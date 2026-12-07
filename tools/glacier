@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""glacier: fetch, check and build the GLACIER component stack from glacier.lock.toml.
+
+    tools/glacier fetch [--only NAME ...] [--override NAME=COMMIT ...] [--no-post]
+    tools/glacier status
+    tools/glacier verify-data [--record]
+    tools/glacier build --preset cuda|metal|cpu [--xscape DIR] [--jobs N]
+
+`fetch` clones each component at its pinned commit into its `path` and runs its `post` steps
+(the data downloads and builds of X-SCAPE's get_*.sh scripts). `--override NAME=COMMIT` tests
+another commit of one component inside the otherwise pinned stack. `status` compares the
+checkouts with the manifest. `verify-data` checks the downloaded data against
+data/checksums.toml (`--record` writes that file from the current tree). `build` configures and
+builds X-SCAPE with a preset from tools/presets.toml, in the current environment.
+
+Python 3.11 or later, standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "glacier.lock.toml"
+PRESETS = ROOT / "tools" / "presets.toml"
+CHECKSUMS = ROOT / "data" / "checksums.toml"
+STATE = ROOT / "external" / ".glacier-state.json"
+
+
+class GlacierError(RuntimeError):
+    pass
+
+
+# ── helpers ──────────────────────────────────────────────────────────────────────────────
+
+def say(msg: str) -> None:
+    print(f"glacier: {msg}", flush=True)
+
+
+def run(cmd: list[str] | str, cwd: Path | None = None, capture: bool = False,
+        shell: bool = False) -> str:
+    """Run a command; raise GlacierError with its output when it fails."""
+    res = subprocess.run(cmd, cwd=cwd, shell=shell, text=True,
+                         executable="/bin/bash" if shell else None,
+                         stdout=subprocess.PIPE if capture else None,
+                         stderr=subprocess.PIPE if capture else None)
+    if res.returncode != 0:
+        detail = (res.stderr or "").strip() if capture else ""
+        raise GlacierError(f"command failed ({res.returncode}) in {cwd or os.getcwd()}: "
+                           f"{cmd if shell else ' '.join(cmd)}" + (f"\n{detail}" if detail else ""))
+    return (res.stdout or "").strip() if capture else ""
+
+
+def git(dest: Path, *args: str) -> str:
+    return run(["git", "-C", str(dest), *args], capture=True)
+
+
+def load_manifest() -> dict:
+    with open(MANIFEST, "rb") as fh:
+        man = tomllib.load(fh)
+    if not man.get("components"):
+        raise GlacierError(f"{MANIFEST}: no [components]")
+    return man
+
+
+def load_state() -> dict:
+    if STATE.exists():
+        return json.loads(STATE.read_text())
+    return {}
+
+
+def save_state(state: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+
+def parse_overrides(items: list[str], comps: dict) -> dict[str, str]:
+    out = {}
+    for item in items:
+        name, sep, commit = item.partition("=")
+        if not sep or not commit:
+            raise GlacierError(f"--override expects NAME=COMMIT, got {item!r}")
+        if name not in comps:
+            raise GlacierError(f"--override: unknown component {name!r} "
+                               f"(known: {', '.join(comps)})")
+        out[name] = commit
+    return out
+
+
+# ── fetch ────────────────────────────────────────────────────────────────────────────────
+
+def checkout(name: str, comp: dict, want: str) -> str:
+    """Bring the component's checkout to commit `want`; return the full commit hash."""
+    dest = ROOT / comp["path"]
+    if not (dest / ".git").exists():
+        if dest.exists() and any(dest.iterdir()):
+            raise GlacierError(f"{name}: {dest} exists and is not a git checkout")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        say(f"{name}: cloning {comp['repo']}")
+        run(["git", "clone", "--quiet", "--no-checkout", comp["repo"], str(dest)])
+    else:
+        dirty = git(dest, "status", "--porcelain", "--untracked-files=no")
+        if dirty:
+            raise GlacierError(f"{name}: tracked files are modified in {dest}; "
+                               f"commit, stash or remove them first:\n{dirty}")
+    # the commit may not be on a branch the clone fetched (an override, a moved branch)
+    try:
+        git(dest, "cat-file", "-e", f"{want}^{{commit}}")
+    except GlacierError:
+        say(f"{name}: fetching {want}")
+        git(dest, "fetch", "--quiet", "--tags", "origin")
+        try:
+            git(dest, "cat-file", "-e", f"{want}^{{commit}}")
+        except GlacierError:
+            git(dest, "fetch", "--quiet", "origin", want)
+    full = git(dest, "rev-parse", f"{want}^{{commit}}")
+    try:
+        head = git(dest, "rev-parse", "HEAD")
+    except GlacierError:
+        head = ""
+    if head != full:
+        git(dest, "checkout", "--quiet", "--detach", full)
+    head = git(dest, "rev-parse", "HEAD")
+    if head != full:
+        raise GlacierError(f"{name}: HEAD is {head}, expected {full}")
+    return full
+
+
+def lbt_unsplit(repo_dir: Path) -> None:
+    """X-SCAPE's get_lbtTab.sh without its clone: unpack the split archives of the
+    LBT-tables repository and join the .partN pieces into ../LBT-tables."""
+    archive_dir = repo_dir / "LBT-tables-split-archive"
+    if not archive_dir.is_dir():
+        raise GlacierError(f"{archive_dir}: no split archive directory")
+    base = repo_dir.parent
+    extract = base / "tmp" / "LBT-tables-split-extract"
+    out = base / "LBT-tables"
+    extract.mkdir(parents=True, exist_ok=True)
+    out.mkdir(exist_ok=True)
+    for tgz in sorted(archive_dir.glob("*.tar.gz")):
+        with tarfile.open(tgz) as tf:
+            if hasattr(tarfile, "data_filter"):
+                tf.extractall(extract, filter="data")
+            else:
+                tf.extractall(extract)
+    parts: dict[str, list[Path]] = {}
+    for f in extract.iterdir():
+        stem, sep, idx = f.name.rpartition(".part")
+        if not sep or not idx.isdigit():
+            raise GlacierError(f"{f.name}: every file must end with .partN")
+        parts.setdefault(stem, []).append(f)
+    for stem in sorted(parts):
+        pieces = sorted(parts[stem], key=lambda p: int(p.name.rpartition(".part")[2]))
+        expected = [f"{stem}.part{i}" for i in range(len(pieces))]
+        if [p.name for p in pieces] != expected:
+            raise GlacierError(f"{stem}: pieces are not part0..part{len(pieces) - 1}")
+        with open(out / stem, "wb") as dst:
+            for p in pieces:
+                with open(p, "rb") as src:
+                    shutil.copyfileobj(src, dst, 1 << 24)
+    shutil.rmtree(base / "tmp")
+
+
+def run_post(name: str, comp: dict) -> None:
+    dest = ROOT / comp["path"]
+    for step in comp.get("post", []):
+        say(f"{name}: {step}")
+        if step == "builtin:lbt-unsplit":
+            lbt_unsplit(dest)
+        elif step.startswith("builtin:"):
+            raise GlacierError(f"{name}: unknown post step {step}")
+        else:
+            run(step, cwd=dest, shell=True)
+
+
+def cmd_fetch(args) -> int:
+    man = load_manifest()
+    comps = man["components"]
+    overrides = parse_overrides(args.override, comps)
+    names = args.only or list(comps)
+    for n in names:
+        if n not in comps:
+            raise GlacierError(f"unknown component {n!r} (known: {', '.join(comps)})")
+    state = load_state()
+    for name in names:
+        comp = comps[name]
+        want = overrides.get(name, comp["commit"])
+        full = checkout(name, comp, want)
+        entry = state.get(name, {})
+        if not args.no_post and comp.get("post") and entry.get("post_done_for") != full:
+            run_post(name, comp)
+            entry["post_done_for"] = full
+        entry["commit"] = full
+        entry["override"] = name in overrides
+        state[name] = entry
+        save_state(state)
+        say(f"{name}: at {full[:12]}" + (" (override)" if name in overrides else ""))
+    return 0
+
+
+# ── status ───────────────────────────────────────────────────────────────────────────────
+
+def cmd_status(args) -> int:
+    man = load_manifest()
+    bad = 0
+    for name, comp in man["components"].items():
+        dest = ROOT / comp["path"]
+        if not (dest / ".git").exists():
+            print(f"  {name:12s} missing     ({comp['path']})")
+            bad += 1
+            continue
+        head = git(dest, "rev-parse", "HEAD")
+        dirty = git(dest, "status", "--porcelain", "--untracked-files=no")
+        ok = head == comp["commit"]
+        bad += (not ok) or bool(dirty)
+        print(f"  {name:12s} {'ok   ' if ok else 'DRIFT'} {head[:12]}"
+              + ("" if ok else f" (manifest {comp['commit'][:12]})")
+              + ("  modified files" if dirty else ""))
+    return 1 if bad else 0
+
+
+# ── verify-data ──────────────────────────────────────────────────────────────────────────
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 24), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def data_files(man: dict) -> list[Path]:
+    files: set[Path] = set()
+    for comp in man["components"].values():
+        dest = ROOT / comp["path"]
+        for pattern in comp.get("data", []):
+            for f in glob.glob(str(dest / pattern), recursive=True):
+                p = Path(os.path.normpath(f))
+                if p.is_file():
+                    files.add(p)
+    return sorted(files)
+
+
+def cmd_verify_data(args) -> int:
+    man = load_manifest()
+    files = data_files(man)
+    rel = {str(f.relative_to(ROOT)): f for f in files}
+    if args.record:
+        lines = ["# sha256 and size of the data glacier fetch downloads; written by",
+                 "# `tools/glacier verify-data --record`, checked by `tools/glacier verify-data`.",
+                 "", "[files]"]
+        for r, f in rel.items():
+            lines.append(f'"{r}" = {{ sha256 = "{sha256(f)}", size = {f.stat().st_size} }}')
+        CHECKSUMS.parent.mkdir(exist_ok=True)
+        CHECKSUMS.write_text("\n".join(lines) + "\n")
+        say(f"recorded {len(rel)} files in {CHECKSUMS.relative_to(ROOT)}")
+        return 0
+    with open(CHECKSUMS, "rb") as fh:
+        recorded = tomllib.load(fh)["files"]
+    bad = 0
+    for r, want in recorded.items():
+        f = ROOT / r
+        if not f.is_file():
+            print(f"  missing   {r}")
+            bad += 1
+        elif f.stat().st_size != want["size"] or sha256(f) != want["sha256"]:
+            print(f"  MISMATCH  {r}")
+            bad += 1
+    for r in sorted(set(rel) - set(recorded)):
+        print(f"  extra     {r} (not in {CHECKSUMS.name})")
+    say(f"{len(recorded) - bad} of {len(recorded)} data files verified")
+    return 1 if bad else 0
+
+
+# ── build ────────────────────────────────────────────────────────────────────────────────
+
+def cmd_build(args) -> int:
+    with open(PRESETS, "rb") as fh:
+        presets = tomllib.load(fh)
+    if args.preset not in presets:
+        raise GlacierError(f"unknown preset {args.preset!r} (known: {', '.join(presets)})")
+    p = presets[args.preset]
+    for var in p.get("requires_env", []):
+        if not os.environ.get(var):
+            raise GlacierError(f"preset {args.preset}: ${var} is not set "
+                               f"(activate the build environment first)")
+    xscape = Path(args.xscape).resolve() if args.xscape else ROOT / "external" / "xscape"
+    build = xscape / p["build_dir"]
+    flags = [os.path.expandvars(f) for f in p["cmake"]]
+    if not (build / "CMakeCache.txt").exists() or args.reconfigure:
+        say(f"configuring {build}")
+        run(["cmake", "-S", str(xscape), "-B", str(build), *flags])
+    jobs = args.jobs or os.cpu_count() or 4
+    say(f"building {build} with {jobs} jobs")
+    run(["cmake", "--build", str(build), f"-j{jobs}"])
+    info = {"preset": args.preset, "flags": flags, "xscape": str(xscape),
+            "env": {k: os.environ.get(k, "") for k in ("CONDA_PREFIX", "CC", "CXX", "CXXFLAGS")}}
+    (build / "glacier-build.json").write_text(json.dumps(info, indent=2) + "\n")
+    say(f"built {build}")
+    return 0
+
+
+# ── main ─────────────────────────────────────────────────────────────────────────────────
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="glacier", description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    f = sub.add_parser("fetch", help="clone every component at its pinned commit")
+    f.add_argument("--only", nargs="+", metavar="NAME", help="these components only")
+    f.add_argument("--override", action="append", default=[], metavar="NAME=COMMIT",
+                   help="use COMMIT for component NAME instead of the pin")
+    f.add_argument("--no-post", action="store_true", help="skip the data downloads and builds")
+    sub.add_parser("status", help="compare the checkouts with the manifest")
+    v = sub.add_parser("verify-data", help="check the data against data/checksums.toml")
+    v.add_argument("--record", action="store_true", help="write data/checksums.toml")
+    b = sub.add_parser("build", help="configure and build X-SCAPE with a preset")
+    b.add_argument("--preset", required=True)
+    b.add_argument("--xscape", help="X-SCAPE tree (default: external/xscape)")
+    b.add_argument("--jobs", type=int, default=0)
+    b.add_argument("--reconfigure", action="store_true")
+    args = ap.parse_args(argv)
+    try:
+        return {"fetch": cmd_fetch, "status": cmd_status, "verify-data": cmd_verify_data,
+                "build": cmd_build}[args.cmd](args)
+    except GlacierError as exc:
+        print(f"glacier: error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

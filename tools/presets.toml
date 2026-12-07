@@ -1,0 +1,46 @@
+# Build presets for `tools/glacier build --preset NAME`.
+#
+# Each preset configures X-SCAPE's own CMake with the flags of the reference build, so the
+# reference (tools/build_reference.sh) and the manifest build use the same compiler, build
+# type and options. Run it inside the build environment (on the GB10: conda activate js_fno),
+# which supplies the compilers and their flags. ${VAR} is taken from the environment.
+#
+# build_dir is the tree the production drivers use by default (--build, $JETSCAPE_BUILD).
+
+[cuda]
+# the production build on the GB10 (build_gpu/CMakeCache.txt, 2026-12-03) and Dockerfile.prod
+build_dir = "build_gpu"
+requires_env = ["CONDA_PREFIX"]
+cmake = [
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DUSE_CUDA=ON",
+  "-DUSE_MUSIC=ON",
+  "-DUSE_ISS=ON",
+  "-DUSE_3DGlauber=ON",
+  "-DUSE_FREESTREAM=ON",
+  "-DUSE_ROOT=ON",
+  "-DUSE_JS_CONTRIB=ON",
+  "-DUSE_JS_PYJETSCAPE=ON",
+  "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+  "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+]
+
+[cpu]
+# the same without CUDA: MUSIC4GPU's CPU path
+build_dir = "build_cpu"
+requires_env = ["CONDA_PREFIX"]
+cmake = [
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DUSE_CUDA=OFF",
+  "-DUSE_MUSIC=ON",
+  "-DUSE_ISS=ON",
+  "-DUSE_3DGlauber=ON",
+  "-DUSE_FREESTREAM=ON",
+  "-DUSE_ROOT=ON",
+  "-DUSE_JS_CONTRIB=ON",
+  "-DUSE_JS_PYJETSCAPE=ON",
+  "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+  "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+]

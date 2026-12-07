@@ -1,0 +1,70 @@
+# GLACIER manifest: one entry per component, each pinned to one commit.
+#
+# `tools/glacier fetch` clones every component at its commit into `path` (where X-SCAPE's
+# CMake and the get_*.sh scripts put it), then runs its `post` steps in that directory:
+# the same data downloads and builds the get_*.sh scripts of the reference run.
+# `tools/glacier verify-data` checks the files matched by `data` against data/checksums.toml.
+#
+# Reference: js-contrib tag glacier-transition (1d59d50, v1.8 + #99) with the components the
+# get_*.sh scripts of X-SCAPE contrib a5992989 pin.
+
+[glacier]
+version = "0.0.0-dev"
+reference = "js-contrib glacier-transition (1d59d50) on X-SCAPE contrib a5992989"
+
+[components.xscape]
+repo = "https://github.com/jhputschke/X-SCAPE-Contrib.git"
+ref = "glacier"
+commit = "a5992989f3e16abc5f603dfb2cb239fb3cf353b3"
+path = "external/xscape"
+
+[components.music4gpu]
+repo = "https://github.com/jhputschke/MUSIC4GPU.git"
+ref = "glacier"
+commit = "a4fd188fa3aba1afe11d237c454b9e14f47ecef0"
+path = "external/xscape/external_packages/music4gpu"
+post = [
+  "cd EOS && bash download_hotQCD.sh SMASH_binary",
+  "cd EOS && bash download_hotQCD.sh binary",
+]
+data = ["EOS/hotQCD/*.dat"]
+
+[components.iss]
+repo = "https://github.com/jhputschke/iSS.git"
+ref = "glacier"
+commit = "fdf50d39eb4d00dbc320d0f1b99e4c0aabfac2ed"
+path = "external/xscape/external_packages/iSS"
+post = [
+  "cd iSS_tables/EOS_tables && bash download_HRG4D.sh",
+  "cd iSS_tables/deltaf_tables/urqmd && bash download_NEoS4D_deltafCoeffs.sh",
+]
+data = ["iSS_tables/EOS_tables/HRG4D/*", "iSS_tables/deltaf_tables/urqmd/NEoS4D*/**"]
+
+[components.mcglauber]
+repo = "https://github.com/jhputschke/3dMCGlauber.git"
+ref = "glacier"
+commit = "1e7402a24fc1d3c23ec0b734607f7ec40d52ed07"
+path = "external/xscape/external_packages/3dMCGlauber"
+post = ["./get_LHAPDF.sh"]
+data = ["LHAPDF_Lib/share/LHAPDF/CT10nnlo/*"]
+
+[components.freestream]
+repo = "https://github.com/jhputschke/freestream-milne.git"
+ref = "glacier"
+commit = "2e56ac0a2ff01d7d50d9f6b5e3816958e1a69ea2"
+path = "external/xscape/external_packages/freestream-milne"
+
+[components.js-contrib]
+repo = "https://github.com/jhputschke/js-contrib.git"
+ref = "glacier-transition"
+commit = "1d59d5030a1f98805f120575c6e703f04d7363b1"
+path = "external/xscape/external_packages/js-contrib"
+
+[components.lbt-tables]
+repo = "https://github.com/JETSCAPE/LBT-tables.git"
+ref = "main"
+commit = "76f11234f5baec5d083723a9ad427618534aff01"
+path = "external/xscape/external_packages/LBT-tables-repo"
+# the same unsplitting as X-SCAPE's get_lbtTab.sh: the split archives -> ../LBT-tables
+post = ["builtin:lbt-unsplit"]
+data = ["../LBT-tables/*"]

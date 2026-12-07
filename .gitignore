@@ -1,0 +1,5 @@
+# filled by tools/glacier fetch
+/external/
+# gate results and logs
+/results/
+__pycache__/
