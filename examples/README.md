@@ -1,13 +1,15 @@
-# PyJetscape examples — productions, analyses, single-feature scripts
+# GLACIER's examples — and an overview of the productions
 
-Everything here uses PyJetscape, the Python bindings of X-SCAPE
-([`../README.md`](../README.md)). The folders are complete workflows: productions of hydro
-data for FNO4d training, hadronization, and the analyses of their outputs. The scripts at
-the top each show one feature of the bindings.
+Everything here uses pyglacier, the Python bindings of X-SCAPE
+([`../python/README.md`](../python/README.md); `import jetscape` is the same package). This
+folder holds the Pythonic examples (`pythonic/`), Python modules (`python_modules/`), the ROOT
+pointer (`analysis_root/`) and scripts that each show one feature of the bindings; the
+productions (hydro data for FNO4d training, the jet productions, hadronization) are in
+[`../production/`](../production/), the analyses of their outputs in js-analysis.
 
 **What a part needs.**
 - **X-SCAPE build:** the productions and the scripts run X-SCAPE. They need its build with
-  PyJetscape (`pyjetscape_core`), usually in the `js_fno` conda env, or the production
+  pyglacier's bindings (`pyjetscape_core`), usually in the `js_fno` conda env, or the production
   container.
 - **Python venv:** the analyses only read files, in the venv of
   [js-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md). No X-SCAPE build is needed.
@@ -96,7 +98,7 @@ says whether the notebook is committed with its outputs.
 | [`analysis/tutorials/jet_fastjet_awkward.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/jet_fastjet_awkward.ipynb) | the same with the array interface (awkward), every event clustered in one call; §6 substructure | `HADRON_DIR` | `fastjet`, awkward, vector | yes |
 
 FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in
-[`../../FastHydro/notebooks/`](https://github.com/jhputschke/js-contrib/tree/main/contribs/FastHydro/notebooks).
+[glacier-contrib's `FastHydro/notebooks/`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/FastHydro/notebooks).
 
 ## Single-feature scripts
 
@@ -113,9 +115,9 @@ FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in
 | [`prod_OO_isr/hadro_compare/run_hadro_compare.sh`](../production/prod_OO_isr/hadro_compare/) | hadronization of two builds compared | the script | no: two builds |
 | [`prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py`](../production/prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py) | MUSIC on the CPU and the GPU on the same event | the script | no: a CPU MUSIC |
 
-**Running them.** The scripts run from the X-SCAPE build directory, with PyJetscape
-importable (`PYTHONPATH` or the editable install, [PyJetscape README,
-*Installation*](../README.md#installation)). The XML paths are those of the X-SCAPE
+**Running them.** The scripts run from the X-SCAPE build directory, with pyglacier
+importable (`PYTHONPATH` or the editable install, [pyglacier README,
+*Building it*](../python/README.md#building-it)). The XML paths are those of the X-SCAPE
 `config/` folder, e.g.:
 
 ```bash
@@ -125,7 +127,7 @@ python ../../../examples/python_bulk_h5_writer.py \
 ```
 
 Their XML defaults are X-SCAPE's `config/` and FnoHydro's `config/`, found from where
-js-contrib sits (`X-SCAPE/external_packages/js-contrib`). Without FnoHydro (a copy of the
+glacier-contrib sits (`external/xscape/external_packages/js-contrib`). Without FnoHydro (a copy of the
 examples, the Mac wheel), `inspect_bulk_info.py` and `python_bulk_root_writer.py` default to
 [`config/bulk_info_test.xml`](../production/config/bulk_info_test.xml): FnoHydro's
 `jetscape_user_root_bulk_test.xml` without its FNO blocks, so MUSIC only.

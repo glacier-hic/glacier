@@ -151,7 +151,7 @@ JETSCAPE's published curves) is in [`../analysis/AuAu-RHIC/`](https://github.com
 (`run_validation.sh`). Colorless writes the medium's holes as negative hadrons (pstat −1); the analysis there
 subtracts them at hadron level.
 
-Design notes and measurements are in [js-contrib `docs/`](../../docs/notes/README.md): the hadron-level path
+Design notes and measurements are in [`docs/notes/`](../../docs/notes/README.md): the hadron-level path
 ([`PLAN_particlize_h5.md`](../../docs/notes/Plans/PLAN_particlize_h5.md)), faster iSS and correlated
 jet/background sampling ([`PLAN_iSS_optim.md`](../../docs/notes/Plans/PLAN_iSS_optim.md)), and the machine
 settings ([`BENCHMARK_GB10.md`](../../docs/notes/BENCHMARK_GB10.md),
@@ -896,7 +896,7 @@ python run_prod_jet.py --events 30 --seed 1 --pthat-bins 20-40,50-70,70-90 --jet
   file, the particlize file and the `.json`). A single window (`--pthat-bins 50-70`) runs
   exactly as `--pthat-min 50 --pthat-max 70` and records the same.
 - **Needs** X-SCAPE branch `N_ptHat_per_hydro` (PythiaGun and the `<pTHatBins>` default in
-  `config/jetscape_main.xml`) and PyJetscape built against it. An older X-SCAPE refuses the
+  `config/jetscape_main.xml`) and pyglacier's bindings built against it. An older X-SCAPE refuses the
   XML (the tag has no default in its main XML), and the driver refuses to run unless
   PythiaGun reports exactly the requested windows.
 - **Refused:** window edges with more than one decimal (PythiaGun passes them to Pythia
@@ -1062,7 +1062,7 @@ OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps --campaign pth10-40-y06 20 15 0 out_p
   24,892 tried: 4.2 s, against 2.6 s without the cut, startup included); every hydro run is then an accepted event: 1/0.40 = 2.5×
   more usable 10–20 GeV events per GPU hour at \|y\| < 0.6.
 - **Needs** X-SCAPE branch `pyGun_eta_cut` (PythiaGun and the `<partonYMax>` /
-  `<partonYMode>` defaults in `config/jetscape_main.xml`) and PyJetscape built against it;
+  `<partonYMode>` defaults in `config/jetscape_main.xml`) and pyglacier's bindings built against it;
   the driver checks that PythiaGun reports the requested cut. Without `--parton-ymax`
   nothing is cut and the files are as before.
 

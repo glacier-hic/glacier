@@ -1,24 +1,26 @@
 # Building and Publishing the Production Container Images
 
-> **Status: the js-contrib v1.9 images.** [`Dockerfile.prod`](Dockerfile.prod) exists, one
-> Dockerfile for all CUDA variants (see [Images](#images)). The variants of a release are built
-> from its tag by the [GitHub workflow](#option-a--github-actions-recommended) and carry the
-> release in `org.opencontainers.image.version` and `BUILD_INFO.txt`, with the commits:
+> **Status: GLACIER's images, from 2.0.0.** [`Dockerfile.prod`](Dockerfile.prod) builds the glacier
+> repository at `GLACIER_REF` with every component at its manifest commit (`tools/glacier fetch`),
+> one Dockerfile for all CUDA variants (see [Images](#images)). The variants of a release are built
+> by the [GitHub workflow](#option-a--github-actions-recommended), pushed to the GitHub Container
+> Registry as `ghcr.io/<owner>/glacier-prod`, and carry the release in
+> `org.opencontainers.image.version` and `BUILD_INFO.txt`, with the commits:
 >
 > | tag | sm_70 (V100) |
 > |---|---|
-> | **`cu124` = `cu124-v1.9`** (amd64) | yes |
-> | **`cu126` = `cu126-v1.9`** (amd64 + arm64) | yes |
-> | **`cu130` = `cu130-v1.9`** (amd64 + arm64) | no (CUDA 13) |
+> | **`cu124` = `cu124-v2.0.0`** (amd64) | yes |
+> | **`cu126` = `cu126-v2.0.0`** (amd64 + arm64) | yes |
+> | **`cu130` = `cu130-v2.0.0`** (amd64 + arm64) | no (CUDA 13) |
 >
-> - **The images of earlier releases** (`-v1.5`, `-v1.6`, `-v1.7`) stay on Docker Hub for
->   campaigns begun with them; the physics changed between them (the changes page).
+> - **js-contrib's images up to v1.9** (`jhputschke/xscape-prod:cu126-v1.9`, ..., `-v1.5` to
+>   `-v1.7` before) stay on Docker Hub for campaigns begun with them; v1.9's give the same
+>   production files as GLACIER 2.0.0's.
+> - **Tested before the first push (2026-12-08):** a local arm64 `cu130` build on the GB10
+>   (sm_121 only) ran a 2-event Au+Au jet job with its hadronization and one O+O event exactly as
+>   `cu130-v1.9` did (identical particlize, hadron and O+O files; the pair file's `source/flux`
+>   diagnostic within 7e-16), `image_check.py --analysis` all ok.
 > - **No `-gcs` tags are published yet:** the workflow has not run with `with_gcs=true`.
-> - **Tested (older images):** `cu124-final_optim` (amd64) ran the Au+Au and O+O campaigns on the 2 × RTX 3090
->   box ([`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) §1,
->   [`docs/REPORT_FINAL_OPTIM.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/REPORT_FINAL_OPTIM.md)); a local arm64 `cu130` build
->   on the GB10 (see [Tested](#tested)) agrees with the native build. The 2026-10-14 images
->   have not been run on a machine yet; their hydro code is that of `cu124-final_optim`.
 >
 > The dev images are in [`BuildContainerDev.md`](BuildContainerDev.md): published for amd64
 > and arm64, not tested on aarch64.
@@ -139,15 +141,12 @@ Three details the first builds turned up:
 Sources at **pinned commits** (build arguments, recorded in the image, see
 [Provenance](#provenance)):
 
-| repo | fetched by | pin today |
+| what | fetched by | pin |
 |---|---|---|
-| X-SCAPE (`contrib`) | shallow fetch of `$XSCAPE_REF` (a full 40-character hash, a branch or a tag) | `9e844508` (the 2026-10-14 images): #157/#158 (see [ROOT](#root)), the slim `bulk_info` (#161), the CPU fixes and the restart, #171 (the late time step on the X-SCAPE side, the Matter t < 0 guard), and the pins below |
-| MUSIC4GPU (`XSCAPE`) | `external_packages/get_music4gpu.sh` (also downloads the hotQCD EoS) | `46dad43` (PR #22: the solver stall break, the late time step, Cornelius without per-element allocations), the head of `XSCAPE` and what `build_gpu` is built from; pinned since X-SCAPE `8986ae26` |
-| iSS (`iSS_optim`, fork) | `get_iSS.sh` (+ HRG and δf tables) | `98deaff`: Part C speed-ups, the inverse-CDF sum in a register, decay channels and hadron vectors freed (`docs/Plans/PLAN_iSS_optim.md`) |
-| 3dMCGlauber (`cap_hard_quark_draws`, fork) | `get_3dglauber.sh` (+ LHAPDF data) | `b99d680`: upstream `JETSCAPE` `71116fe` plus a cap on the hard-quark position draws (no endless loop with ISR; upstream PR chunshen1987/3dMCGlauber#7), since X-SCAPE `21a06787` |
-| freestream-milne (`music_2d_gpu`, fork) | `get_freestream-milne.sh` | `2e56ac0`: per-thread GSL accelerators, the runtime print switch, the GPU hook for MUSIC4GPU's FreeStreamGPU; built with `-DUSE_FREESTREAM=ON`, for the 2+1D chain (X-SCAPE PR #200) |
-| LBT tables | `get_lbtTab.sh` | (1.2 GB) |
-| js-contrib (`main`) | shallow fetch of `$JS_CONTRIB_REF` | `e8997c7` (#60) |
+| glacier | `git clone $GLACIER_REPO`, checkout `$GLACIER_REF` (a branch, a tag or a full commit hash; the workflow passes the commit) | the release's tag, or `main` |
+| X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib, the LBT tables | `python tools/glacier fetch --only ...` in the glacier checkout, with their data (MUSIC's hotQCD EoS, iSS's HRG and δf tables, 3dMCGlauber's LHAPDF, the LBT tables); `packaging/fetch_iss_deltaf.sh` refetches iSS's δf tables when Dropbox served its preview page; `tools/glacier verify-data` checks them all against `data/checksums.toml` | the commits of `glacier.lock.toml` |
+
+js-analysis is not fetched: the image carries the analysis packages, not the analyses.
 
 Configure and build, into a tree called `build_gpu` so the production scripts' default
 `--build` works unchanged:
@@ -157,7 +156,8 @@ export CUDAHOSTCXX=/usr/bin/g++      # nvcc's host compiler: the system GCC, not
 cmake -S /opt/X-SCAPE -B /opt/X-SCAPE/build_gpu \
   -DCMAKE_BUILD_TYPE=Release \
   -DUSE_CUDA=ON -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_3DGlauber=ON -DUSE_FREESTREAM=ON \
-  -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON -DUSE_JS_FNO_HYDRO=OFF \
+  -DUSE_JS_CONTRIB=OFF -DUSE_JS_PYJETSCAPE=OFF -DUSE_JS_FNO_HYDRO=OFF \
+  -DPYGLACIER_SOURCE_DIR=/opt/glacier/python -DPYJETSCAPE_CORE_OUTPUT_DIR=/opt/glacier/python/pyglacier \
   -DCMAKE_CUDA_ARCHITECTURES="70-real;75-real;80-real;86-real;89-real;90"   # cu130: "90-real;100-real;120-real;121"
 cmake --build /opt/X-SCAPE/build_gpu -j"$(nproc)"
 ```
@@ -250,9 +250,9 @@ The build writes `/opt/X-SCAPE/BUILD_INFO.txt` and OCI labels
 (`org.opencontainers.image.revision`, …) with:
 - the commit of every repo above, and whether its tree was clean;
 - the CUDA version, `CMAKE_CUDA_ARCHITECTURES`, the compilers, the conda package list;
-- the js-contrib release (its tag `v<X.Y>` on the built commit, = pyjetscape's version;
-  "none" for an untagged commit), also in the labels `org.opencontainers.image.version` and
-  `xscape.js_contrib_version`;
+- the glacier commit and release (its tag `v<X.Y.Z>` on the built commit, = pyglacier's
+  version; "none" for an untagged commit), also in the labels `org.opencontainers.image.version`
+  and `xscape.glacier_version`;
 - the `pelican` CLI and `pelicanfs` versions, and `WITH_GCS`. The labels `xscape.pelican`
   and `xscape.with_gcs` carry the same, and `/opt/X-SCAPE/pip-freeze-runtime.txt` lists
   every Python package of the runtime env.
@@ -266,17 +266,17 @@ e.g. in the campaign's `run_jobs.campaign` or the job `.json`. (Planned change t
 
 ## Option A — GitHub Actions (recommended)
 
-The workflow [`.github/workflows/docker-prod.yml`](https://github.com/jhputschke/js-contrib/blob/main/.github/workflows/docker-prod.yml)
-builds the images on GitHub's native runners (amd64 and arm64, no QEMU) and pushes them to
-Docker Hub. It runs **only when started by hand**.
+The workflow [`.github/workflows/docker-prod.yml`](https://github.com/jhputschke/glacier/blob/main/.github/workflows/docker-prod.yml)
+builds the images on GitHub's native runners (amd64 and arm64, no QEMU) and pushes them to the
+GitHub Container Registry with the workflow's own token. It runs **only when started by hand**.
 
 ```
-setup: resolve the refs to commits, pick the variants and arches
+setup: resolve glacier_ref to a commit, list the manifest's components, pick the variants and arches
   ├─ build cu126-amd64 ─┐
-  ├─ build cu126-arm64 ─┴─ merge → <user>/xscape-prod:cu126, :cu126-<date>-<xscape7>
+  ├─ build cu126-arm64 ─┴─ merge → ghcr.io/<owner>/glacier-prod:cu126, :cu126-<date>-<glacier7>
   ├─ build cu130-amd64 ─┐
-  ├─ build cu130-arm64 ─┴─ merge → <user>/xscape-prod:cu130, :cu130-<date>-<xscape7>
-  └─ build cu124-amd64 ─── merge → <user>/xscape-prod:cu124, :cu124-<date>-<xscape7>   (on request)
+  ├─ build cu130-arm64 ─┴─ merge → ghcr.io/<owner>/glacier-prod:cu130, :cu130-<date>-<glacier7>
+  └─ build cu124-amd64 ─── merge → ghcr.io/<owner>/glacier-prod:cu124, :cu124-<date>-<glacier7>   (on request)
 ```
 
 ### Starting a build
@@ -285,70 +285,60 @@ On the website: **Actions** → **Build & push production images** → **Run wor
 the inputs, **Run workflow**. Or from the command line:
 
 ```bash
-gh workflow run docker-prod.yml                          # the latest versions: cu126 + cu130, both arches
+gh workflow run docker-prod.yml                          # glacier main: cu126 + cu130, both arches
 gh workflow run docker-prod.yml -f variants=cu124        # CUDA 12.4, amd64 only
 gh workflow run docker-prod.yml -f variants=all          # cu126, cu130 and cu124
 gh workflow run docker-prod.yml -f variants=cu130 -f platforms=arm64 -f push=false   # test one image
-gh workflow run docker-prod.yml -f release_tag=2026.10   # + tags cu126-2026.10, cu130-2026.10
-gh workflow run docker-prod.yml -f js_contrib_ref=v1.9 -f music4gpu_ref=pinned \
-    -f variants=all -f release_tag=v1.9                  # a js-contrib release: cu126-v1.9, cu130-v1.9, cu124-v1.9
+gh workflow run docker-prod.yml -f glacier_ref=v2.0.0 -f variants=all -f release_tag=v2.0.0
+                                                         # a release: cu126-v2.0.0, cu130-v2.0.0, cu124-v2.0.0
 gh workflow run docker-prod.yml -f with_gcs=true         # with GCS: tags cu126-gcs, cu130-gcs, ...
-gh workflow run docker-prod.yml --ref zjet -f xscape_ref=zjet -f js_contrib_ref=zjet \
-    -f variants=cu124 -f release_tag=zjet -f moving_tag=false   # a branch's test image: cu124-zjet
+gh workflow run docker-prod.yml -f glacier_ref=<branch> -f variants=cu124 \
+    -f release_tag=<name> -f moving_tag=false            # a branch's test image: cu124-<name>
 gh run watch                                             # follow the run
 ```
 
-The run's summary page lists the commits it built and the `docker pull` / `apptainer pull`
-commands for the new tags.
+The run's summary page lists the glacier commit, the manifest's components and the
+`docker pull` / `apptainer pull` commands for the new tags.
 
 ### Which versions are built
 
 | input | default | takes |
 |---|---|---|
-| `xscape_ref` | `contrib` | a branch, a tag or a full commit hash of JETSCAPE/X-SCAPE |
-| `music4gpu_ref` | `XSCAPE` | the same for jhputschke/MUSIC4GPU, or `pinned`: the commit X-SCAPE's `get_music4gpu.sh` pins |
-| `js_contrib_ref` | `main` | the same for jhputschke/js-contrib |
+| `glacier_ref` | `main` | a branch, a tag or a full commit hash of the glacier repository; its manifest pins every component |
 | `variants` | `cu126+cu130` | `cu126+cu130`, `all` (+ `cu124`), `cu126`, `cu130` or `cu124` (see [Images](#images)) |
 | `platforms` | `both` | `amd64`, `arm64` or both; a published tag should have both. `cu124` is built for amd64 only, whatever is chosen (`cu124` with `arm64` stops with an error) |
-| `with_gcs` | off | on: `WITH_GCS=1`, Google Cloud Storage for Python; every tag gets `-gcs` after the variant (`cu126-gcs`, `cu126-gcs-<YYYYMMDD>-<xscape7>`), so the images without it keep their tags |
-| `release_tag` | empty | an extra tag per variant, e.g. `2026.10` → `cu126-2026.10` |
-| `moving_tag` | on | off: the moving tag (`cu124`, …) stays where it is; for a branch's test image, since `launch_2gpu.sh` and the docs default to `cu124` (`--ref <branch>` runs the branch's workflow file) |
+| `flavor` | `full` | `full`, `slim` or `viz` (below) |
+| `with_gcs` | off | on: `WITH_GCS=1`, Google Cloud Storage for Python; every tag gets `-gcs` after the variant (`cu126-gcs`, `cu126-gcs-<YYYYMMDD>-<glacier7>`), so the images without it keep their tags |
+| `release_tag` | empty | an extra tag per variant, e.g. `v2.0.0` → `cu126-v2.0.0` |
+| `moving_tag` | on | off: the moving tag (`cu124`, …) stays where it is; for a branch's test image, since `launch_2gpu.sh` and the docs default to `cu124` |
 | `push` | on | off: build only, to test a change of the Dockerfile |
 
-- **By default you get the latest versions:** the heads of X-SCAPE `contrib`, MUSIC4GPU
-  `XSCAPE` and js-contrib `main` at the moment the run starts.
+- **One input picks every version:** the glacier commit's `glacier.lock.toml` pins X-SCAPE,
+  MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. To build
+  another component commit, pin it on a glacier branch and build that branch.
 - **For specific versions,** pass a tag or a **full 40-character commit hash**; GitHub serves
-  single commits only by their full hash. Get it with `git rev-parse <short hash>`, or from
-  the commit's page on GitHub. A short hash stops the run with an error saying so.
-- **The first job resolves every branch or tag to its commit,** so all builds of a run use the
-  same commits, even if someone pushes during the build. The commits are recorded in the run
-  summary, in the image labels (`docker inspect`), and in `/opt/X-SCAPE/BUILD_INFO.txt`.
-- iSS, 3dMCGlauber and the LBT tables always come at the commits X-SCAPE's `get_*.sh` scripts
-  pin, so they follow `xscape_ref`.
-- A ROOT-free image needs X-SCAPE `d31946c0` or later (#157/#158). An older `xscape_ref`
-  stops right after fetching, with a message.
-- js-contrib `main` from `9356bf4` on needs X-SCAPE `011a4679` or later (JETSCAPE/X-SCAPE#161,
-  the slim `bulk_info`): against an older `xscape_ref`, `pyjetscape_core` does not compile.
-  Build an older X-SCAPE with an older `js_contrib_ref`.
+  single commits only by their full hash. A short hash stops the run with an error saying so.
+- **The first job resolves `glacier_ref` to its commit,** so all builds of a run use the same
+  one, even if someone pushes during the build. The commits are recorded in the run summary, in
+  the image labels (`docker inspect`), and in `/opt/X-SCAPE/BUILD_INFO.txt`.
 
 ### Tags
 
 | tag | moves? | use |
 |---|---|---|
 | `cu126`, `cu130`, `cu124` | yes: every run that builds the variant overwrites it (not with `moving_tag=false`) | trying out the latest build |
-| `cu126-<YYYYMMDD>-<xscape7>` | no | what a campaign should pull: a fixed image |
-| `cu126-<release_tag>` | only if the same `release_tag` is given again | a name for a campaign's image |
+| `cu126-<YYYYMMDD>-<glacier7>` | no | what a campaign should pull: a fixed image |
+| `cu126-<release_tag>` | only if the same `release_tag` is given again | a release (`cu126-v2.0.0`), or a name for a campaign's image |
 
-**A js-contrib release** `vX.Y` gets images built from its tag, with X-SCAPE `contrib` and the
-MUSIC4GPU commit X-SCAPE pins (`music4gpu_ref=pinned`) and `release_tag=vX.Y`: tags
-`cu126-vX.Y`, `cu130-vX.Y`, `cu124-vX.Y`, the same version as the macOS wheel's pyjetscape.
+**A GLACIER release** `vX.Y.Z` gets images built from its tag with `release_tag=vX.Y.Z`: tags
+`cu126-vX.Y.Z`, `cu130-vX.Y.Z`, `cu124-vX.Y.Z`, the same version as the macOS wheel's pyglacier.
 
 With `with_gcs`, the same tags with `-gcs` after the variant: `cu126-gcs`,
-`cu126-gcs-<YYYYMMDD>-<xscape7>`, `cu126-gcs-<release_tag>`.
+`cu126-gcs-<YYYYMMDD>-<glacier7>`, `cu126-gcs-<release_tag>`.
 
 **Flavors** (workflow input `flavor`, the build arguments `WITH_ANALYSIS` / `WITH_VIZ`):
-`full` (the default: + the analysis environment's packages, PyJetscape's `analysis` extra,
-JupyterLab, the helpers of [`container/`](./)),
+`full` (the default: + the analysis environment's packages, pyglacier's `analysis` extra,
+JupyterLab, the helpers of [`packaging/container/`](./)),
 `slim` (production only, tags `cu126-slim`, ...), `viz` (full + pyvista/vtk with off-screen
 rendering, tags `cu126-viz`, ...). The suffixes combine: `cu126-slim-gcs`. What the full image
 adds for its users: [`README_Container_Usage.md`](README_Container_Usage.md).
@@ -359,15 +349,16 @@ tags.
 
 ### One-time setup and costs
 
-- The secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, the same as for the dev images: see
-  the one-time setup in [`BuildContainerDev.md`](BuildContainerDev.md#one-time-setup). The
-  images go to `<DOCKERHUB_USERNAME>/xscape-prod`.
+- **No secret is needed:** the workflow pushes with its own `GITHUB_TOKEN` (`packages: write`).
+  A new package is private: make `glacier-prod` public once in the package's settings. Docker
+  Hub secrets (`DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN`), when the repository has them, only lift
+  the anonymous pull limit for the `nvidia/cuda` base images.
 - The workflow file has to be on `main` for the **Run workflow** button to appear.
 - The builds free runner disk space first (the `free-disk-space` step, as for the dev images)
   and cache their layers in GitHub's cache, one slot per variant and arch.
 - The arm64 runners are billed at twice the minute rate. The GB10, with 20 cores, compiles
   the X-SCAPE part in about 3 min; GitHub's 4-core runners take several times as long. The
-  timeout is 4 h; to be adjusted after the first runs.
+  timeout is 4 h.
 
 ## Option B — Local build on the GB10 (arm64 only)
 
@@ -375,15 +366,19 @@ The GB10 is arm64 with Docker and the NVIDIA container runtime, so it builds and
 **arm64** image natively. It cannot build the amd64 image in reasonable time (see Option C).
 
 ```bash
-cd glacier/tools
+cd glacier/packaging/container
 
-docker build -t xscape-prod:cu130-arm64 -f Dockerfile.prod \
+docker build -t glacier-prod:cu130-arm64 -f Dockerfile.prod \
+  --build-arg GLACIER_REF=main \
   --build-arg CUDA_VERSION=13.2.1 \
   --build-arg CUDA_ARCHITECTURES="90-real;100-real;120-real;121" .
 
-docker run --rm --gpus all -v "$PWD/prod:/work" xscape-prod:cu130-arm64 \
+docker run --rm --gpus all -v "$PWD/prod:/work" glacier-prod:cu130-arm64 \
   python run_prod_jet.py --events 1 --seed 1 --outdir /work/out
 ```
+
+`GLACIER_REF` is a pushed branch, tag or commit: the build clones the glacier repository from
+GitHub. For a quick test of the GB10 alone, `CUDA_ARCHITECTURES=121` compiles one architecture.
 
 This is the place to run the [validation](#validation) before an image is published.
 
@@ -394,7 +389,7 @@ This is the place to run the [validation](#validation) before an image is publis
 ```bash
 docker buildx create --use --name multiarch-builder
 docker buildx build --platform linux/amd64,linux/arm64 \
-  -t yourname/xscape-prod:cu126 -f Dockerfile.prod --push .
+  -t ghcr.io/yourname/glacier-prod:cu126 -f Dockerfile.prod --push .
 ```
 
 > **Warning:** on the GB10 (arm64), `linux/amd64` runs under QEMU: compiling X-SCAPE and
@@ -899,8 +894,9 @@ used a build from X-SCAPE `8c306762`, which has the same tree as `d31946c0`.)
   tag.
 - **Size:** measure the image. If the 1.2 GB of LBT tables matter, they could be fetched once
   per site into a bind-mounted directory instead (`LBT_TABLES_PATH`).
-- **Registry:** Docker Hub (`ghcr.io/jhputschke/glacier-prod`) as for the dev images; the GitHub
-  Container Registry (`ghcr.io`) avoids Docker Hub's pull limits on clusters. For the
+- **Registry:** the GitHub Container Registry (`ghcr.io/<owner>/glacier-prod`, the dev images
+  `glacier-dev` alike), which also avoids Docker Hub's pull limits on clusters; js-contrib's
+  images up to v1.9 stay on Docker Hub (`jhputschke/xscape-prod`). For the
   OSPool, images can also be distributed unpacked through CVMFS.
 - **Corrections elsewhere:** GB10 as sm_121 (not sm_100) in `BuildContainerDev.md`,
   `Dockerfile.dev.blackwell` and `docs/Plans/PlanContainerDev.md`.

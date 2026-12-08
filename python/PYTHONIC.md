@@ -1,17 +1,17 @@
-# The Pythonic interface of PyJetscape
+# The Pythonic interface of pyglacier
 
-PyJetscape binds X-SCAPE's C++ classes with their C++ names and argument orders, so a C++
+pyglacier binds X-SCAPE's C++ classes with their C++ names and argument orders, so a C++
 module ports to Python line by line (README, "Writing modules in Python"). The **Pythonic
 interface** is a layer on top of that: numpy record arrays instead of column indices,
 hadrons that stay one array per field, nested awkward views with `vector` kinematics,
 FastJet in one call per event set, an event loop that is a context manager, modules that
 declare their XML parameters and return their output.
 
-It is **additive**. Importing `jetscape` installs new methods and properties onto the
+It is **additive**. Importing `pyglacier` (or `jetscape`, the same package) installs new methods and properties onto the
 bound classes and refuses any name a class already has, so every existing script, module
 and file keeps working and keeps its output. You can mix the two styles freely.
 
-Design and validation: js-contrib `docs/Plans/PLAN_pyjetscape_pythonic.md`. A complete
+Design and validation: [`docs/notes/Plans/PLAN_pyjetscape_pythonic.md`](../docs/notes/Plans/PLAN_pyjetscape_pythonic.md). A complete
 O+O workflow (run, write, read, FastJet): `example/pythonic/oo_workflow.ipynb`.
 
 ## Contents
@@ -62,7 +62,7 @@ package first, so it installs it too: the layer is always there once the binding
 
 | what | needed for |
 |---|---|
-| PyJetscape built against X-SCAPE (`-DUSE_JS_PYJETSCAPE=ON`; `-DUSE_3DGlauber=ON`, see the README) with pybind11 ≥ 3.0 | everything on the bound classes |
+| pyglacier's bindings built against X-SCAPE (`tools/glacier build`; `-DUSE_3DGlauber=ON`, see the README) with pybind11 ≥ 3.0 | everything on the bound classes |
 | numpy | records, `HadronArray` (these also work without a build, e.g. on files) |
 | `awkward` ≥ 2 and `vector` | `to_awkward()`; imported only when called |
 | `particle` (scikit-hep) | `select()`, `to_awkward(charge=True)`; imported only when called |
@@ -71,7 +71,7 @@ package first, so it installs it too: the layer is always there once the binding
 | `h5py` | `HadronArray.from_h5`, the hadron files |
 
 All are in the `js_fno` environment (`tools/conda_install/install_js_fno_build_minimal.sh`,
-`requirements.txt`), and in the production container image (js-contrib
+`requirements.txt`), and in the production container image (glacier's
 `packaging/container/README_Container_Usage.md`: scripts, notebooks and Jupyter in Docker or Apptainer). Names that depend on the X-SCAPE build (the iColored colour functions,
 iSS primaries) are installed only when the build has them (section 5).
 
@@ -161,7 +161,7 @@ exit, and removes that directory after a run without an exception (`keep=True` k
 The build is `pyglacier.paths.build_dir()`: `$JETSCAPE_BUILD`, else `<X-SCAPE>/build_gpu`,
 where the tree is `$XSCAPE` or the one the package is in (`pyglacier.paths.xscape_root()`,
 `main_xml()`). In the production image `XSCAPE=/opt/X-SCAPE` is set, so scripts run
-unchanged in and out of the container: js-contrib `packaging/container/README_Container_Usage.md`.
+unchanged in and out of the container: glacier's `packaging/container/README_Container_Usage.md`.
 
 ## 5 The results of an event
 
@@ -586,12 +586,12 @@ so editors complete and type-check the code and show the docstrings, and mypy ch
 scripts:
 
 ```bash
-MYPYPATH=contribs/PyJetscape/python mypy my_script.py --follow-imports=silent
+MYPYPATH=glacier/python mypy my_script.py --follow-imports=silent
 ```
 
 The stubs follow the build they were made from (names behind build flags: ROOT, the iColored
 colour functions, iSS primaries). After a build that changes the bindings, regenerate them
-(js-contrib, needs `pip install pybind11-stubgen`):
+(in the glacier checkout, needs `pip install pybind11-stubgen`):
 
 ```bash
 python tools/gen_pyjetscape_stubs.py

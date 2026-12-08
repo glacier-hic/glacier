@@ -2,8 +2,8 @@
 
 Scripts that create and check the `js_fno` conda env: the Python/ML stack of the contribs
 (PyTorch, ROOT, neuraloperator, uproot, …) and, in the `*_build_*` variants, the C++ tools
-and libraries to build X-SCAPE and js-contrib. The step-by-step guide (activate, verify,
-build X-SCAPE, which workflow needs what) is [`contribs/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md);
+and libraries to build GLACIER (X-SCAPE with pyglacier's bindings). The step-by-step guide
+(activate, fetch, build) is the site's [Source build](https://jhputschke.github.io/glacier/install/source/);
 this page is the reference for the scripts themselves.
 
 ## Why a conda install
@@ -14,8 +14,8 @@ published for amd64 and arm64 (aarch64):
 
 | Images | aarch64 status |
 |---|---|
-| production `xscape-prod` ([`packaging/container/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md)): X-SCAPE and PyJetscape built in | working: `cu130` arm64 tested on the GB10 |
-| dev `xscape-fno4d-dev` ([`packaging/container/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)): the build environment, without sources | built and published, not tested yet on aarch64 |
+| production `glacier-prod` ([`packaging/container/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md)): X-SCAPE and pyglacier built in | working: `cu130` arm64 tested on the GB10 |
+| dev `glacier-dev` ([`packaging/container/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)): the build environment, without sources | built and published, not tested yet on aarch64 |
 
 On a Mac neither helps: Docker runs the containers in a Linux VM, which has no access to the
 Apple GPU. Metal, and with it PyTorch's MPS backend and MLX, isn't available inside a
@@ -70,7 +70,7 @@ bash <script> [CUDA_VERSION] [CONDA_PREFIX]
 |---|---|
 | `JS_FNO_ENV_NAME=<name>` | Name of the env (default `js_fno`), e.g. to try a new install next to a working one. |
 | `JS_FNO_FORCE=1` | Replace an existing env of that name; without it the script stops. |
-| `JS_FNO_NO_EDITABLE=1` | Skip the final `pip install -e` of PyJetscape and FastHydro. |
+| `JS_FNO_NO_EDITABLE=1` | Skip the final `pip install -e` of pyglacier and glacier-contrib. |
 | `JS_FNO_NO_MLX=1` | Skip MLX on Apple Silicon. |
 
 `test_js_fno_build_env.sh` takes only `[CUDA_VERSION]`.
@@ -88,7 +88,7 @@ In this order (conda packages from conda-forge; `mamba` is used when available):
 | Analysis (conda) | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, seaborn, tqdm, pyyaml, jupyterlab, notebook, ipykernel, metakernel (for ROOT's C++ kernel), ipywidgets, networkx, vector, pybind11, pytest; fastjet in the minimal Python-only script | all |
 | pip | neuraloperator ≥ 2.0, uproot ≥ 5, awkward ≥ 2, pyvista, imageio, imageio-ffmpeg | all |
 | MLX (pip) | `mlx>=0.30` (pinned: 0.32.3), Apple Silicon only | all |
-| glacier | `pip install -e` of pyglacier (`python/`) and, once fetched, js-contrib's FastHydro, when run from a glacier checkout | all |
+| glacier | `pip install -e` of pyglacier (`python/`) and, once fetched, glacier-contrib (FastHydro, PyFNOHydro), when run from a glacier checkout | all |
 
 pip always runs with the new env's own Python, so an active venv elsewhere on `PATH` is
 left alone.

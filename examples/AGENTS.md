@@ -1,10 +1,12 @@
-# X-SCAPE / js-contrib examples: notes for AI coding assistants
+# GLACIER's productions and examples: notes for AI coding assistants
 
-This directory holds the PyJetscape examples of [js-contrib](https://github.com/jhputschke/js-contrib):
-GPU-accelerated X-SCAPE heavy-ion simulations driven from Python. It is either a user's copy
-made with `xscape-examples DIR` (production container, Mac wheel) or the folder
-`contribs/PyJetscape/example` of a source checkout. The user is usually a physicist who wants
-to run events, a production, or an analysis of production files, not to develop X-SCAPE.
+This file sits next to [GLACIER](https://github.com/jhputschke/glacier)'s production drivers
+(`production/`) and examples (`examples/`): GPU-accelerated X-SCAPE heavy-ion simulations driven
+from Python (`import pyglacier`; `import jetscape` is the same package, the name up to
+js-contrib v1.9). It is either a user's copy made with `xscape-examples DIR` (production
+container, Mac wheel: `DIR/production`, `DIR/examples` and this file in `DIR`) or a glacier
+checkout (`examples/AGENTS.md`). The user is usually a physicist who wants to run events, a
+production, or an analysis of production files, not to develop X-SCAPE.
 
 The full documentation is the website, <https://jhputschke.github.io/glacier/>. Its index
 for language models is <https://jhputschke.github.io/glacier/llms.txt> (every page as
@@ -18,7 +20,7 @@ Ask the user if it is not clear; the commands differ.
 |---|---|---|
 | **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/jhputschke/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
 | **Mac wheel** (Apple Silicon) | `~/.venvs/xscape-VER`, commands `xscape-selftest`, `xscape-run` | `source ~/.venvs/xscape-VER/bin/activate`, then `python script.py` or `xscape-*` |
-| **source build** | this directory is inside `X-SCAPE/external_packages/js-contrib` | in the environment X-SCAPE was built in (often conda `js_fno`), build in `glacier/external/xscape/build_gpu` |
+| **source build** | a glacier checkout: `glacier.lock.toml` at its top, X-SCAPE in `external/xscape` | in the environment it was built in (often conda `js_fno`), build in `external/xscape/build_gpu` |
 | **analysis only** | no X-SCAPE; the analysis venv of a js-analysis clone (`~/.venvs/js_analysis`) | reads files; cannot run events or `hadronize.py` |
 
 The **analyses** of the production files are not here: they are in
@@ -28,7 +30,7 @@ analyses.
 
 **Container.** You run on the host, X-SCAPE runs in the image. Wrap every command. `WORK` is
 the host directory that is `/work` inside: if this copy was made with
-`xscape-examples /work`, it is this directory's parent.
+`xscape-examples /work`, it is the directory that holds this file.
 
 ```bash
 # Docker: --gpus all for the GPU, --user so that the outputs belong to the user
@@ -39,9 +41,8 @@ apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_pr
   python oo_workflow.py --events 1 --outdir /work/out_oo
 ```
 
-- The image is read-only: the tree is `/opt/X-SCAPE`, the examples in the image are
-  `/opt/glacier/production`, js-contrib's tools
-  `/opt/glacier/tools`. Write only below `/work`.
+- The image is read-only: GLACIER is `/opt/glacier` (its `production/`, `examples/`, `tools/`),
+  X-SCAPE `/opt/X-SCAPE`. Write only below `/work`.
 - Without `--gpus all` / `--nv` MUSIC falls back to the CPU: about 10 times slower, and the
   numbers are not the GPU's. Never mix such output into a GPU campaign.
 - Use the image tag the user already has (`cu124`, `cu126`, `cu130`); do not pull another one
@@ -61,13 +62,13 @@ the block's first line comes too late), or have them add `setopt interactivecomm
 Before anything else, see that one event runs (under a minute with a GPU):
 
 ```bash
-cd pythonic && python oo_workflow.py --events 1 --outdir OUT     # one O+O event, all stages
+cd examples/pythonic && python oo_workflow.py --events 1 --outdir OUT     # one O+O event, all stages
 ```
 
 Then, for the Au+Au jet production (a few minutes):
 
 ```bash
-cd prod_AuAu_0_10_jet
+cd production/prod_AuAu_0_10_jet
 python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir OUT/out   # GPU
 python run_hadronize.py OUT/out -j 4 --oversample 500 --n-frag 50                      # CPU
 ```
@@ -81,14 +82,14 @@ On the Mac wheel, `xscape-selftest` checks the installation itself.
 
 | path | what |
 |---|---|
-| `pythonic/` | the Pythonic interface (`import pyglacier as js`): `oo_workflow.py`, its XML, notebooks |
-| `prod_AuAu_0_10/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
-| `prod_AuAu_0_10_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
-| `prod_OO_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
-| `analysis/`, `analysis_root/` | pointers: the analyses of the production files (Python, ROOT/C++, Rivet) are in [js-analysis](https://github.com/jhputschke/js-analysis); clone it and run them from the clone |
-| `rivet_ana/` | a pointer: the Rivet analyses (on HepMC3 files made with `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`) are in js-analysis's `rivet_ana/` |
-| `python_modules/`, the scripts at the top | X-SCAPE modules written in Python; single features of the bindings |
-| `config/` | user XMLs |
+| `examples/pythonic/` | the Pythonic interface (`import pyglacier as js`): `oo_workflow.py`, its XML, notebooks |
+| `production/prod_AuAu_0_10/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
+| `production/prod_AuAu_0_10_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
+| `production/prod_OO_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
+| `examples/analysis_root/` | a pointer: the analyses of the production files (Python, ROOT/C++, Rivet) are in [js-analysis](https://github.com/jhputschke/js-analysis); clone it and run them from the clone |
+| (Rivet) | the Rivet analyses (on HepMC3 files made with `production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`) are in js-analysis's `rivet_ana/` |
+| `examples/python_modules/`, the scripts in `examples/` | X-SCAPE modules written in Python; single features of the bindings |
+| `production/config/` | user XMLs |
 
 Every folder has a `README.md`, and every driver prints its options with `--help`. Read both
 before you change a command line.
@@ -147,7 +148,7 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
 
 - Always `import hdf5plugin` before reading with plain `h5py`: the files are Blosc-compressed
   and every read fails without it (`OSError: Can't synchronously read data`). The readers of
-  `jetscape` import it themselves.
+  `pyglacier` import it themselves.
 - Look at a file first: `h5_inspect.py FILE`. Compare two files or directories bit by bit:
   `h5_compare.py A B --ignore-stamps`. Both are in GLACIER's `tools/`.
 - `HadronFileReader` takes the directory that holds the `_particlize.h5` files with their
@@ -185,8 +186,8 @@ same environment as this directory:
 
 If there is no clone, ask before cloning it:
 `git clone https://github.com/jhputschke/js-analysis.git` into the place above. For analysis
-work, read its `AGENTS.md` (at the clone's top) before anything else. It needs js-contrib v1.9
-or later; an older installation fails there with `AttributeError: ... parse_decay_to` or a
+work, read its `AGENTS.md` (at the clone's top) before anything else. It needs GLACIER (or
+js-contrib v1.9); an older installation fails there with `AttributeError: ... parse_decay_to` or a
 message from `analysis/common`.
 
 ## 7. Rules
@@ -194,7 +195,7 @@ message from `analysis/common`.
 1. **Test small first.** One or two events with a fixed `--seed` and a new output directory
    before any campaign. Do not start a campaign, a long job or a large download without the
    user's explicit go: they take hours of GPU time and many GB of disk.
-2. **Never write into the installation**: not into `/opt/X-SCAPE`, the wheel's
+2. **Never write into the installation**: not into `/opt/glacier` or `/opt/X-SCAPE`, the wheel's
    `site-packages`, or (unless the user develops it) the source tree. Work in this copy and in
    the user's output directories. `xscape-examples` never overwrites; a fresh copy needs a
    new directory.
