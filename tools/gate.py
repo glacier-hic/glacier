@@ -84,6 +84,13 @@ class Tree:
         env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
                                                      if env.get("PYTHONPATH") else []))
         env["JETSCAPE_BUILD"] = str(self.build)
+        # Pythia needs its xmldoc; a login shell may set it (the Mac's ~/.zshrc), a
+        # non-interactive one does not: take it from pythia8-config
+        if not env.get("PYTHIA8DATA") and shutil.which("pythia8-config", path=env.get("PATH")):
+            xmldoc = subprocess.run(["pythia8-config", "--xmldoc"], text=True,
+                                    capture_output=True, env=env).stdout.strip()
+            if xmldoc and Path(xmldoc).is_dir():
+                env["PYTHIA8DATA"] = xmldoc
         return env
 
     def commits(self) -> dict:
