@@ -72,12 +72,12 @@ Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The phys
 From js-contrib's `prod_AuAu_0_10_jet`, with your clone of
 [js-analysis](../install/index.md#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its
 `analysis/AuAu-RHIC` holds the validation's options and hadronization XML). The first two lines
-are for the Mac wheel; in the container use `/work/examples/prod_AuAu_0_10_jet` and
-`/work/js-analysis`, in a source build the tree's `contribs/PyJetscape/example/prod_AuAu_0_10_jet`
+are for the Mac wheel; in the container use `/work/production/prod_AuAu_0_10_jet` and
+`/work/js-analysis`, in a source build the tree's `production/prod_AuAu_0_10_jet`
 and your clone:
 
 ```bash
-cd ~/xscape/examples/prod_AuAu_0_10_jet      # your copy of the examples (xscape-examples)
+cd ~/xscape/production/prod_AuAu_0_10_jet      # your copy of the examples (xscape-examples)
 JSA=~/xscape/js-analysis                     # your js-analysis clone
 
 # jets and bulk (the default): 200 jet events, 10 MUSIC events, the validation's windows and cuts

@@ -85,18 +85,18 @@ iSS for the medium's hadrons.
 === "Linux + NVIDIA GPU (container)"
 
     ```bash
-    docker pull jhputschke/xscape-prod:cu126-v1.9
+    docker pull ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0
     mkdir -p work
     git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses (once)
     # one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-      jhputschke/xscape-prod:cu126-v1.9 bash -c \
-      'test -d /work/examples || xscape-examples /work/examples; cd /work/examples/prod_AuAu_0_10_jet &&
+      ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0 bash -c \
+      'test -d /work/examples || xscape-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     # its analysis, from the js-analysis clone (no GPU needed)
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-      jhputschke/xscape-prod:cu126-v1.9 python analysis/tutorials/first_event.py /work/out_auau
+      ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0 python analysis/tutorials/first_event.py /work/out_auau
     ```
 
     Everything lands in `./work/`, which the container sees as `/work`: the examples, the
@@ -109,8 +109,8 @@ iSS for the medium's hadrons.
     curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
     source ~/.venvs/xscape-1.9/bin/activate
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
-    xscape-examples ~/xscape/examples
-    cd ~/xscape/examples/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
+    xscape-examples ~/xscape
+    cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
     cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
     ```
 
@@ -149,7 +149,7 @@ iSS for the medium's hadrons.
     cd X-SCAPE
     conda activate js_fno
     git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
-    (cd external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet &&
+    (cd external_packages/glacier/production/prod_AuAu_0_10_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
     source ~/js-analysis/env/use_tree.sh "$PWD"
@@ -189,7 +189,7 @@ jet hadrons, sample 0: 3 anti-kT R=0.4 jets above 5 GeV, leading pT 20.5 GeV, 19
 ```
 
 Another GPU gives slightly different numbers. The script is a short one on js-contrib's readers
-(`HadronArray`, `select`, `jetscape.jets`): read it, copy it, change it. An analysis of your
+(`HadronArray`, `select`, `pyglacier.jets`): read it, copy it, change it. An analysis of your
 own builds on the same blocks, the analyses of js-analysis (R<sub>AA</sub>, the jet wake, Z+jet,
 bulk and flow, Pb+Pb, ROOT, Rivet) on productions: [Writing an analysis](analysis/writing.md),
 [Analyse](analysis/index.md). More on this event and its files:
@@ -260,7 +260,7 @@ simulations in a publication, cite the papers listed in
       moved to their own repository, [js-analysis](https://github.com/jhputschke/js-analysis);
       their building blocks and the drivers' shared code are in the `jetscape` package
       ([Writing an analysis](analysis/writing.md)); the campaign runner behind `run_jobs.sh` is
-      `jetscape.jobs` (also the command `xscape-run-jobs`), with a dry run; every driver checks
+      `pyglacier.jobs` (also the command `xscape-run-jobs`), with a dry run; every driver checks
       `--xml-set` the same way.
     - **v1.8:** the decay levels, productions stored at the base level and decayed when read,
       with the decay history ([Run](run/index.md) and [Analyse](analysis/index.md), the boxes at

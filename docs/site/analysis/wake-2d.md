@@ -11,7 +11,7 @@
     20–30 % case). Model results, not vetted.
 
 !!! warning "Requires js-contrib later than 1.7"
-    The production, `jetscape.wake2d` and the comparison scripts are in the releases after v1.7;
+    The production, `pyglacier.wake2d` and the comparison scripts are in the releases after v1.7;
     v1.7 and its containers and Mac wheel do not have them.
 
 How good is the [wake approximation in 2+1D](../run/wake-2d.md)? Every event of a 2D job was
@@ -149,7 +149,7 @@ be rebuilt.*
 
 ## Using the files
 
-`jetscape.wake2d.Wake2D` opens a job's files and gives, per event and sample, every leg's and the
+`pyglacier.wake2d.Wake2D` opens a job's files and gives, per event and sample, every leg's and the
 background's hadrons with their weights (`ev["wake"]`) and the jet's own hadrons (`ev["frag"]`).
 Sum the weights in your bins; the background's hadrons carry negative weights, so the sum is the
 wake. An example, the wake's hadrons at 1 < p<sub>T</sub> < 2 GeV against Δφ to the leading jet,
@@ -159,7 +159,7 @@ with errors over jet events:
 import glob
 import numpy as np
 import fastjet
-from jetscape.wake2d import Wake2D
+from pyglacier.wake2d import Wake2D
 
 edges = np.linspace(-np.pi, np.pi, 25)
 jd = fastjet.JetDefinition(fastjet.antikt_algorithm, 0.4)
@@ -197,7 +197,7 @@ err = per_event.std(0, ddof=1) / np.sqrt(len(per_event))   # errors over jet eve
 ```
 
 - **The route:** `Wake2D(stem, m2="solver")` for files made with `--m2 solver` or `both`;
-  `sigma_r=` changes the calibrated σ<sub>r</sub> (default `jetscape.wake2d.SIGMA_R_DEFAULT`, 0.20).
+  `sigma_r=` changes the calibrated σ<sub>r</sub> (default `pyglacier.wake2d.SIGMA_R_DEFAULT`, 0.20).
 - **Weights are per unit η<sub>s</sub>** and come from each hadron's production point
   (η<sub>s</sub> = atanh(z/t)); keep the analysis window inside the files' `--y-window`.
 - **Statistics:** errors over jet events, as everywhere; the sampled wake is noisy, so expect to need

@@ -6,7 +6,7 @@ to know which models, which parameters and which approximations are behind the f
 analysing them. Every module is an X-SCAPE module or an X-SCAPE external package; js-contrib
 chooses the settings, chains the modules, runs them on the GPU and writes the results. The
 values below are taken from the production inputs in
-[`contribs/PyJetscape/example/config/`](https://github.com/jhputschke/glacier/tree/main/production/config).
+[`production/config/`](https://github.com/jhputschke/glacier/tree/main/production/config).
 Every job also stores the XML it ran (`prod_user_xml`), so a file always records its own
 settings. Publications are linked where each model appears and collected in
 [Publications and citing](references.md).

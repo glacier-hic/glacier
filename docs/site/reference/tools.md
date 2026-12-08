@@ -1,13 +1,13 @@
 # Tools
 
-The [`utils/`](https://github.com/jhputschke/glacier/tree/main/tools) folder holds the
+The [`tools/`](https://github.com/jhputschke/glacier/tree/main/tools) folder holds the
 tools around the simulations. They help you plan a production, watch it run, check its files,
 and move them. Each one is a plain script, and `--help` lists all of its options.
 
 !!! info "On a Mac: commands of the xscape wheel"
-    From 0.2.0 the [xscape wheel](../install/mac.md) ships `utils/` and has the tools as
+    From 0.2.0 the [xscape wheel](../install/mac.md) ships `tools/` and has the tools as
     commands, run in the wheel's environment with the same options (`--help` shows them under
-    the command's name). `xscape-utils DEST` copies `utils/` to read or adapt.
+    the command's name). `xscape-utils DEST` copies `tools/` to read or adapt.
 
     | command | script |
     |---|---|
@@ -27,10 +27,10 @@ settings measured on that machine. It estimates events per hour, duration, disk 
 (each marked measured or estimated) and checks the plan. **It never starts jobs.**
 
 ```bash
-python utils/prodwizard.py --list                                  # presets and machines
-python utils/prodwizard.py --preset auau_jet --machine 2x3090 --events 2000
-python utils/prodwizard.py --preset oo_hadrons --machine slurm_a100 --events 10000 --save launch_oo.sh
-python utils/prodwizard_tui.py                                     # the same as an interactive wizard (Textual)
+python tools/prodwizard.py --list                                  # presets and machines
+python tools/prodwizard.py --preset auau_jet --machine 2x3090 --events 2000
+python tools/prodwizard.py --preset oo_hadrons --machine slurm_a100 --events 10000 --save launch_oo.sh
+python tools/prodwizard_tui.py                                     # the same as an interactive wizard (Textual)
 ```
 
 | Presets | Machines |
@@ -52,7 +52,7 @@ xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300    # on a M
 
 | Script | What it does |
 |---|---|
-| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). From v1.9 a thin wrapper around the package's runner [`jetscape.jobs`][pyglacier.jobs], also the command `xscape-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
+| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). From v1.9 a thin wrapper around the package's runner [`pyglacier.jobs`][pyglacier.jobs], also the command `xscape-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
 | [`launch_2gpu.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu.sh), [`launch_2gpu_oo.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu_oo.sh) | one Docker container per GPU on a two-GPU machine, a disk guard, and optional upload to the OSDF while it runs |
 | [`slurm_prod_array.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_prod_array.sh) | stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; `PROD=oo` for O+O |
 | [`slurm_hadronize.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_hadronize.sh) | stage 2 (hadronization) as a SLURM array on a CPU partition |
@@ -67,9 +67,9 @@ event, the machine's GPUs and memory, and the most frequent warnings. It also fl
 jobs with their last log lines.
 
 ```bash
-python utils/jobmon.py out/                 # one summary; exit code 1 if a job failed or is flagged
-python utils/jobmon.py out/ --watch         # live view, refreshed every 10 s
-python utils/jobmon.py out/ --tui           # terminal UI: sortable job table, live log, problems tab
+python tools/jobmon.py out/                 # one summary; exit code 1 if a job failed or is flagged
+python tools/jobmon.py out/ --watch         # live view, refreshed every 10 s
+python tools/jobmon.py out/ --tui           # terminal UI: sortable job table, live log, problems tab
 xscape-jobmon out/ --tui                    # the same with the Mac wheel
 ```
 
@@ -85,9 +85,9 @@ freeze-out, the `shower/`, `source/` and `diag/` tables, and flags inconsistenci
 only h5py and numpy.
 
 ```bash
-python utils/h5_inspect.py out/AuAu_0_10_jet_seed0001.h5           # summary + tree
-python utils/h5_inspect.py FILE.h5 --stats [--event 0]              # per-feature min/max/mean, NaN/inf
-python utils/h5_inspect.py FILE.h5 --attr prod_user_xml             # one attribute in full
+python tools/h5_inspect.py out/AuAu_0_10_jet_seed0001.h5           # summary + tree
+python tools/h5_inspect.py FILE.h5 --stats [--event 0]              # per-feature min/max/mean, NaN/inf
+python tools/h5_inspect.py FILE.h5 --attr prod_user_xml             # one attribute in full
 xscape-h5-inspect FILE.h5                                           # the Mac wheel's command
 ```
 
@@ -99,11 +99,11 @@ after a change that should not alter the output: run the same job with the same 
 after, and compare.
 
 ```bash
-python utils/h5_compare.py A.h5 B.h5                               # datasets and attributes that differ
-python utils/h5_compare.py before/ after/ --ignore-stamps          # two directories; run stamps skipped
-python utils/h5_compare.py A.h5 B.h5 --ignore 'diag/*' --no-attrs  # skip by pattern; datasets only
-python utils/h5_compare.py A.h5 B.h5 --rtol 1e-6                   # floats may differ by 1e-6 (relative)
-python utils/h5_compare.py A.h5 B.h5 -q && echo same               # exit code: 0 same, 1 different, 2 error
+python tools/h5_compare.py A.h5 B.h5                               # datasets and attributes that differ
+python tools/h5_compare.py before/ after/ --ignore-stamps          # two directories; run stamps skipped
+python tools/h5_compare.py A.h5 B.h5 --ignore 'diag/*' --no-attrs  # skip by pattern; datasets only
+python tools/h5_compare.py A.h5 B.h5 --rtol 1e-6                   # floats may differ by 1e-6 (relative)
+python tools/h5_compare.py A.h5 B.h5 -q && echo same               # exit code: 0 same, 1 different, 2 error
 ```
 
 The comparison is bit-exact unless you give a tolerance: a dataset is the same only if shape,

@@ -112,10 +112,10 @@ All productions live in
 [`contribs/PyJetscape/example/`](https://github.com/jhputschke/glacier/tree/main/examples),
 each in a folder with a driver script, a user XML in `example/config/`, and a `run_jobs.sh`
 for campaigns. In the container they are under
-`/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example` (Docker starts in its
+`/opt/glacier/production` (Docker starts in its
 `prod_AuAu_0_10_jet`; the productions run from there with their output under `/work`), and
-`xscape-examples /work/examples` copies them into your mounted directory. On a Mac,
-`xscape-examples ~/xscape/examples` does the same. The analyses of the outputs are in
+`xscape-examples /work` copies them into your mounted directory. On a Mac,
+`xscape-examples ~/xscape` does the same. The analyses of the outputs are in
 [js-analysis](https://github.com/jhputschke/js-analysis) ([Analyse](../analysis/index.md)).
 
 | production | physics | writes | page |
@@ -127,7 +127,7 @@ for campaigns. In the container they are under
 | `prod_AuAu_0_10_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain (after v1.7) | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
 | `prod_OO_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md) |
 | `prod_OO_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md) |
-| Z+jet (`utils/zjet/`) | Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
+| Z+jet (`tools/zjet/`) | Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
 | your own system | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed | as `prod_AuAu_0_10_jet` | [Z+jet and other systems](zjet-other.md#another-collision-system-pbpb-at-the-lhc) |
 | extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV | any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | as `prod_AuAu_0_10_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
 
@@ -147,7 +147,7 @@ Every production works the same way.
   that occurs more than once needs its index, `Hydro[2]/MUSIC/...`), not one with child
   elements, and a value the driver sets itself, or in a block it does not run, stops the job at
   start instead of being lost. What the drivers share (options, the medium, the hard process,
-  the XML editing) is the package [`jetscape.prod`][pyglacier.prod], from v1.9.
+  the XML editing) is the package [`pyglacier.prod`][pyglacier.prod], from v1.9.
 - **`run_jobs.sh` for campaigns.** It runs many jobs, `-j P` at a time on one GPU, each in its
   own working directory, and is resumable: run the same command again and finished jobs are
   skipped.
@@ -156,7 +156,7 @@ Every production works the same way.
   ./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver options]
   ```
 
-  From v1.9 the runner is the package's [`jetscape.jobs`][pyglacier.jobs] (also the command
+  From v1.9 the runner is the package's [`pyglacier.jobs`][pyglacier.jobs] (also the command
   `xscape-run-jobs`, with the driver in `$PROD_SCRIPT`); the three `run_jobs.sh` set their
   production's driver and file names and run it. `--dry-run` prints every job's command and
   writes nothing.

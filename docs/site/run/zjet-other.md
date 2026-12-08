@@ -16,7 +16,7 @@ process that makes a Z boson decaying to e⁺e⁻ or μ⁺μ⁻ and a recoiling 
 leptons pass through the medium untouched, so the Z tags the initial jet momentum; the recoil
 jet loses energy and leaves a wake. The inputs are in
 [`example/config/`](https://github.com/jhputschke/glacier/tree/main/production/config)
-(in the image: `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config`):
+(in the image: `/opt/glacier/production/config`):
 
 - `PbPb_0_30_ZJet.xml`: the Pb+Pb jet XML at 0–30 % (`b_max` 8.57 fm) with a Z+jet
   `<PythiaGun>` (Z + parton processes, Z → ee/μμ, `<trigger>Z`);
@@ -60,8 +60,8 @@ do, and the Z, its recoil and the background stay bit-identical for the same see
 Check with `--dry-run` inside the image (no GPU work), then run. In Docker:
 
 ```bash
-IMG=jhputschke/xscape-prod:cu126                      # pinned by digest for a campaign
-D=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config
+IMG=ghcr.io/jhputschke/glacier-prod:cu126                      # pinned by digest for a campaign
+D=/opt/glacier/production/config
 mkdir -p ~/prod/lbt_cache
 docker run -d --name zjet --gpus all --user "$(id -u):$(id -g)" \
   -e TAG_PREFIX=PbPb_0_30_seed -e OMP_NUM_THREADS=5 -e OMP_WAIT_POLICY=passive \
@@ -91,18 +91,18 @@ Ten jobs of 96 events (4 backgrounds each), three at a time: a Pb+Pb Z+jet job p
 box. It takes 2.1× the time of an Au+Au jet job and writes 1.7× the disk.
 
 **The scripts of the published campaigns** are in
-[`utils/zjet/`](https://github.com/jhputschke/glacier/tree/main/tools/zjet): ten campaigns
+[`tools/zjet/`](https://github.com/jhputschke/glacier/tree/main/tools/zjet): ten campaigns
 `zjet_c00` … `zjet_c09` of 9,600 events each (100 jobs × 96 events), with disjoint seed ranges
 (campaign C uses seeds from 1 + 1000 C), so campaigns from different machines combine. Run
 them from a js-contrib checkout:
 
 | script | runs |
 |---|---|
-| `zjet_slurm_campaign.sh` | one campaign as a SLURM array through `utils/slurm_prod_array.sh`: `C=0 sbatch zjet_slurm_campaign.sh` (set up for NCSA Delta's A40 nodes, 3 jobs per GPU; edit the `#SBATCH` lines for your site). `C=0 NJOBS=1` is a ~1,000-event smoke test |
-| `zjet_3090_campaign.sh` | one campaign on a two-GPU workstation through `utils/launch_2gpu.sh`: `IMAGE=… ./zjet_3090_campaign.sh 0` |
+| `zjet_slurm_campaign.sh` | one campaign as a SLURM array through `tools/slurm_prod_array.sh`: `C=0 sbatch zjet_slurm_campaign.sh` (set up for NCSA Delta's A40 nodes, 3 jobs per GPU; edit the `#SBATCH` lines for your site). `C=0 NJOBS=1` is a ~1,000-event smoke test |
+| `zjet_3090_campaign.sh` | one campaign on a two-GPU workstation through `tools/launch_2gpu.sh`: `IMAGE=… ./zjet_3090_campaign.sh 0` |
 | `zjet_3090_test.sh` | before the first campaign on a workstation: `info` (digest, commits, dry run), `bench 3`, `bench 4`, `report`, `smoke` |
 
-After each campaign: `utils/check_deposition.py OUTDIR` ([Clusters](clusters.md#monitoring-a-campaign)),
+After each campaign: `tools/check_deposition.py OUTDIR` ([Clusters](clusters.md#monitoring-a-campaign)),
 then the upload to the OSDF ([Data on the OSDF](osdf.md)).
 
 ### The pp reference
@@ -143,7 +143,7 @@ PP19's Matter, so for the PP19 reference pass `--user-xml $D/pp19_5020_ZJet.xml`
 The Z–hadron and Z+jet analyses, step by step:
 [`analysis/zjet/`](https://github.com/jhputschke/js-analysis/tree/main/analysis/zjet)
 and [Hadrons](../analysis/hadrons.md). The campaign design (windows, cuts, expected
-statistics): [`utils/zjet/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md).
+statistics): [`tools/zjet/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md).
 
 ## Another collision system: Pb+Pb at the LHC
 
@@ -228,7 +228,7 @@ during a campaign.
 
 ```bash
 # in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")
-PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --nv --env MUSIC_CUDA_SYNC=block --pwd "$PROD" \
   --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xscape_prod.sif \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10_jet.xml --events 3 --seed 1 \
@@ -268,7 +268,7 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
 === "SLURM"
 
     ```bash
-    # from the folder holding xml/ and the .sif; the scripts are utils/ of a js-contrib checkout
+    # from the folder holding xml/ and the .sif; the scripts are tools/ of a glacier checkout
     JSC=~/js-contrib                       # your js-contrib checkout on the cluster
     # stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au
     SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb_c1 P=5 BINDS="$PWD/xml:/xml" \
@@ -295,7 +295,7 @@ path. Full details:
 
 ## Planning a production: the wizard
 
-[`utils/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
+[`tools/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
 plans a campaign before anything runs. Pick a production preset and a machine; it writes the
 launch command with the settings measured for that machine (`launch_2gpu.sh` on a two-GPU
 workstation, `run_jobs.sh` on a single machine or Mac, `slurm_prod_array.sh` on a cluster)
@@ -304,11 +304,11 @@ its source. It checks the plan: events per job a multiple of the pT̂ windows ×
 disk, upload rate, the image, the campaign name. It never starts jobs.
 
 ```bash
-utils/prodwizard.py --list                 # presets and machines
-utils/prodwizard.py --preset auau_jet --machine 2x3090 --events 2700 --campaign c5 --out /data/c5
-utils/prodwizard.py --preset pbpb_zjet --machine slurm_a40 --events 19200 --gpus 20 \
+tools/prodwizard.py --list                 # presets and machines
+tools/prodwizard.py --preset auau_jet --machine 2x3090 --events 2700 --campaign c5 --out /data/c5
+tools/prodwizard.py --preset pbpb_zjet --machine slurm_a40 --events 19200 --gpus 20 \
     --campaign zjet_c10 --save launch_zjet_c10.sh      # a script, the plan in its header
-utils/prodwizard.py                        # the interactive wizard: a form, the plan beside it
+tools/prodwizard.py                        # the interactive wizard: a form, the plan beside it
 ```
 
 With the Mac wheel the command is `xscape-prodwizard` (machine `mac_wheel`).
@@ -326,8 +326,8 @@ The machines (`--machine`) are `2x3090`, `gb10`, `m3max`, `mac_wheel` and SLURM 
 `--events-per-job`, `--image`, `--first-seed`, `--jobs-per-gpu`, `--omp`, `--upload`,
 `--delete` and `--min-free`. The command-line mode needs only the standard library; the
 interactive wizard needs `textual` (in the analysis venv), and runs in a browser with
-`textual serve "utils/prodwizard.py"`. The presets and measured rates are in
-`utils/prod_presets.json`.
+`textual serve "tools/prodwizard.py"`. The presets and measured rates are in
+`tools/prod_presets.json`.
 
 ## Next steps
 

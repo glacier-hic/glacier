@@ -93,7 +93,7 @@ keeps the jet production's stem, `AuAu_0_10_jet_seed…`, although the system is
 [analysis environment](../install/analysis-env.md) (on a Mac too: [see above](#requirements)):
 
 ```bash
-cd js-contrib/utils/remote_transfer
+cd glacier/tools/remote_transfer
 ./js_osdf.py download 'LHC/zjet_viz/*.mp4' --to ~/zjet_viz        # only the movies (2.3 MB)
 ./js_osdf.py download LHC/zjet_viz --what pair --to ~             # the pair file -> ~/zjet_viz/ (0.93 GB)
 ./js_osdf.py download 'LHC/zjet_viz/*_hadrons_*' --to ~/zjet_viz  # its hadron files (13 MB)
@@ -152,7 +152,7 @@ synthetic nuclei at b = 3.5 fm (`--glauber-seed 7`).
 own, and the script runs in the [analysis environment](../install/analysis-env.md):
 
 ```bash
-cd js-contrib/utils/remote_transfer
+cd glacier/tools/remote_transfer
 ./js_osdf.py download 'RHIC/AuAu_dijet_viz/*.mp4' --to ~/AuAu_dijet_viz     # only the movies (6.8 MB)
 ./js_osdf.py download RHIC/AuAu_dijet_viz --what pair --to ~                # the pair file -> ~/AuAu_dijet_viz/ (233 MB)
 ./js_osdf.py download 'RHIC/AuAu_dijet_viz/*_hadrons_*' --to ~/AuAu_dijet_viz   # its hadron files (4.4 MB)

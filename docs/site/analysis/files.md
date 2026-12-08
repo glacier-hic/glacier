@@ -70,7 +70,7 @@ fluctuations to subtract. How to use them: [Hydro and hadrons together](hydro-ha
 | `ntau_freezeout`, `ntau_freezeout_bg` | `(nevents,)` | frames written per leg; every frame from there on is 0 |
 | `tau_freezeout`, `tau_freezeout_bg` | `(nevents,)` | when each leg's hydro ended [fm/c] |
 | `source/droplets`, `source/offsets` | `(M, 8)`, `(nevents + 1,)` | the droplets MUSIC_2 received: `tau, x, y, eta, E, px, py, pz`; event i is rows `offsets[i]:offsets[i+1]` |
-| `shower/` | | the shower graphs (partons, vertices, initiators), read with [`jetscape.showers`][pyglacier.showers] |
+| `shower/` | | the shower graphs (partons, vertices, initiators), read with [`pyglacier.showers`][pyglacier.showers] |
 | `diag/` | `(nevents,)` each | `E_droplets`, `n_droplets`, `bg_id`, `frames_identical`, boundary and edge flags, `tau0_music`, `eloss_tstart`, `wall_s`; with pT̂ windows `pthat_bin`, `pthat`, `event_weight` |
 
 - **The grid** is in the attributes: `x_min`, `dx`, `nx` (and `y_*`, `eta_*`), `tau_min`,
@@ -93,7 +93,7 @@ fluctuations to subtract. How to use them: [Hydro and hadrons together](hydro-ha
 ## 3. Particlize files
 
 The input to hadronization, stored instead of hadrons so that hadronization can run later, on
-CPUs, as often as needed ([`jetscape.particlize_h5`][pyglacier.particlize_h5]):
+CPUs, as often as needed ([`pyglacier.particlize_h5`][pyglacier.particlize_h5]):
 
 | group | content |
 |---|---|
@@ -115,7 +115,7 @@ CPUs, as often as needed ([`jetscape.particlize_h5`][pyglacier.particlize_h5]):
 Reading one event:
 
 ```python
-from jetscape.particlize_h5 import ParticlizeFile, SURFACE_COLUMNS
+from pyglacier.particlize_h5 import ParticlizeFile, SURFACE_COLUMNS
 
 with ParticlizeFile("AuAu_0_10_jet_c1_0001_particlize.h5") as pf:
     cells    = pf.surface("jet", 0)          # (N, 32) float32: MUSIC_2's surface, event 0
@@ -132,7 +132,7 @@ Particlize files from before the initiators were added have no `initiators/` gro
 ## 4. Hadron files
 
 `hadronize.py` (or the job itself, in hadrons-only mode) writes one file per **tag**
-([`jetscape.hadrons_h5`][pyglacier.hadrons_h5], format `xscape/hadrons`):
+([`pyglacier.hadrons_h5`][pyglacier.hadrons_h5], format `xscape/hadrons`):
 
 | tag | from | one unit is |
 |---|---|---|
@@ -270,7 +270,7 @@ the liquefier normalisation:
 
 ## 7. Looking inside any file: `h5_inspect.py`
 
-[`utils/h5_inspect.py`](https://github.com/jhputschke/glacier/blob/main/tools/h5_inspect.py)
+[`tools/h5_inspect.py`](https://github.com/jhputschke/glacier/blob/main/tools/h5_inspect.py)
 prints every group and dataset with its shape, dtype, storage and attributes. For the hydro
 files it adds a summary that decodes the conventions: the output and MUSIC grids, the axes,
 the per-event freeze-out, the ragged `*offsets` groups with their columns, the `diag/` vectors,
@@ -279,12 +279,12 @@ datasets unless asked:
 
 ```bash
 # from a js-contrib checkout; with the Mac wheel: xscape-h5-inspect FILE; elsewhere
-# python "$(python -c 'from jetscape import paths; print(paths.utils_dir())')/h5_inspect.py" FILE
-python utils/h5_inspect.py AuAu_0_10_jet_seed0001.h5                  # tree + summary
-python utils/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --no-tree        # summary only
-python utils/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --attr prod_user_xml   # one attribute in full
-python utils/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --stats --event 0      # min/max/mean, NaN/inf of event 0
-python utils/h5_inspect.py AuAu_0_10_jet_seed0001_hadrons_bulk_jet.h5 --json > meta.json
+# python "$(python -c 'from pyglacier import paths; print(paths.utils_dir())')/h5_inspect.py" FILE
+python tools/h5_inspect.py AuAu_0_10_jet_seed0001.h5                  # tree + summary
+python tools/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --no-tree        # summary only
+python tools/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --attr prod_user_xml   # one attribute in full
+python tools/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --stats --event 0      # min/max/mean, NaN/inf of event 0
+python tools/h5_inspect.py AuAu_0_10_jet_seed0001_hadrons_bulk_jet.h5 --json > meta.json
 ```
 
 For the HDF5 command-line tools (`h5dump`, `h5ls`) on Blosc data, point them at the plugin:

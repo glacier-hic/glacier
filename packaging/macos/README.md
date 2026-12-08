@@ -1,6 +1,6 @@
 # X-SCAPE on a Mac
 
-> The same guide is in js-contrib, next to the container guide: [`utils/README_Mac_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/README.md). Change both together.
+> The same guide is in js-contrib, next to the container guide: [`packaging/macos/README.md`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/README.md). Change both together.
 
 X-SCAPE with MUSIC on the Mac's own GPU (Metal), installed with one command, no compiler
 and no containers. Docker and other containers on a Mac can't reach the GPU, so on a Mac
@@ -64,7 +64,7 @@ analysis:
 ```bash
 source ~/.venvs/xscape-1.9/bin/activate
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
-xscape-examples ~/xscape/examples
+xscape-examples ~/xscape
 cd ~/xscape/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
 ```
@@ -102,7 +102,7 @@ version (e.g. `1.9`).
 **Version numbers.** From 1.5 on, a release has the number of the
 [js-contrib](https://github.com/jhputschke/js-contrib) release it is built from: xscape 1.9
 is js-contrib's tag `v1.9`, its `pyjetscape` wheel is pyjetscape 1.9, and the production
-containers of that release are tagged the same way (`jhputschke/xscape-prod:cu126-v1.9`,
+containers of that release are tagged the same way (`ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0`,
 `cu130-v1.9`, `cu124-v1.9`). A Mac environment and a container with the same version are
 built from the same X-SCAPE, MUSIC4GPU, iSS and js-contrib commits (Metal here, CUDA there).
 Earlier releases were numbered on their own (0.1.0, 0.2.0); 1.5 follows 0.2.0. A fix of the
@@ -161,7 +161,7 @@ with initial-state radiation → MUSIC on the GPU → Matter + LBT → iColored 
 minute (27 s on an M3 Max), two hadron files in `~/xscape/out_oo/`):
 
 ```bash
-xscape-examples ~/xscape/examples
+xscape-examples ~/xscape
 cd ~/xscape/examples/pythonic
 python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 ```
@@ -194,7 +194,7 @@ them: they are commands of the environment ([section 4](#4-productions-and-data)
    to one release, and don't mix files of two releases (physics fixes change results). The
    environment's `BUILD_INFO.txt` lists the commits it was built from:
    `cat "$(python -c 'import xscape; print(xscape.TREE)')/BUILD_INFO.txt"`.
-4. **Everything finds the installed X-SCAPE by itself** (`jetscape.paths`). Leave the
+4. **Everything finds the installed X-SCAPE by itself** (`pyglacier.paths`). Leave the
    variables `XSCAPE`, `JETSCAPE_BUILD`, `PYTHONPATH` and `DYLD_LIBRARY_PATH` unset in this
    environment: they are for a source build and would point it elsewhere.
 5. **The GPU is used automatically.** MUSIC runs on Metal; there is nothing to switch on.
@@ -221,7 +221,7 @@ server or in the container. Their full documentation:
 (the two stages).
 
 ```bash
-cd ~/xscape/examples/prod_AuAu_0_10_jet
+cd ~/xscape/production/prod_AuAu_0_10_jet
 
 # Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
 python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/xscape/prod/out
@@ -234,13 +234,13 @@ OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
 python run_hadronize.py ~/xscape/prod/out -j 4 --oversample 500 --n-frag 50
 
 # O+O with initial-state radiation
-cd ~/xscape/examples/prod_OO_isr
+cd ~/xscape/production/prod_OO_isr
 python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
 ```
 
 - **Put OUTDIR one level inside a directory of yours** (`~/xscape/prod/out`): every job
   records its seed in `OUTDIR/../seeds_used.tsv`.
-- **Your own physics settings:** copy a user XML from `~/xscape/examples/config/`, edit it,
+- **Your own physics settings:** copy a user XML from `~/xscape/production/config/`, edit it,
   and pass it with `--user-xml my.xml`.
 - **Several jobs at once:** on an M3 Max, `-j 3` with `OMP_NUM_THREADS=5` and
   `OMP_WAIT_POLICY=passive` gave the most events per hour (`-j` × threads ≈ the
@@ -253,7 +253,7 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
   events. The O+O and Ne+Ne XMLs at 5.36 TeV are in `config/`:
 
   ```bash
-  cd ~/xscape/examples/prod_AuAu_0_10_jet
+  cd ~/xscape/production/prod_AuAu_0_10_jet
   python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only --outdir ~/xscape/prod/extra
   python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
       --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5 \
@@ -279,7 +279,7 @@ production notebooks and the user XMLs. It never overwrites; for a fresh copy gi
 directory. The analyses are not among them: they are in js-analysis ([§3](#3-analysis)).
 
 ```bash
-xscape-examples ~/xscape/examples          # once (done in Get started)
+xscape-examples ~/xscape          # once (done in Get started)
 cd ~/xscape/examples/pythonic
 python oo_workflow.py --events 3 --seed 7 --outdir ~/xscape/out_oo
 ```
@@ -328,8 +328,8 @@ Put your script and its user XML in a directory of yours (start from a copy of
 ```python
 # ~/xscape/mine/my_job.py
 import os
-import jetscape as js
-from jetscape.hadrons_h5 import HadronH5Writer
+import pyglacier as js
+from pyglacier.hadrons_h5 import HadronH5Writer
 
 out = os.path.expanduser("~/xscape/out_mine")
 with js.JobDir(out, os.path.expanduser("~/xscape/mine/my_job.xml")) as job:   # private working directory
@@ -349,7 +349,7 @@ cd ~/xscape/mine && python my_job.py
   X-SCAPE's tables, gives the job a private working directory `out_dir/work/<name>` and removes
   it after a successful run. Use absolute output paths: inside the `with` the current directory
   is that working directory. It checks the XMLs as `xscape-run` does: a tag the main XML lacks
-  or an input with no file behind it raises `jetscape.workdir.XMLProblem` before X-SCAPE starts.
+  or an input with no file behind it raises `pyglacier.workdir.XMLProblem` before X-SCAPE starts.
 - `driver.events()`, `final_parton_array()`, `hadron_array()`, the hadron files, writing a
   module of your own in Python: [`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
 - **Modules of your own in Python** (a hard process, energy loss, hadronization, an afterburner,
@@ -448,7 +448,7 @@ the notebooks work there; running X-SCAPE does not.
 ## 4 Productions and data
 
 js-contrib's production tools are commands of the environment. They run the copies of
-js-contrib's `utils/` scripts that the wheel ships, in this environment, from any directory.
+GLACIER's `tools/` scripts that the wheel ships, in this environment, from any directory.
 Each command's `--help` is the script's.
 
 **Plan** a production with the settings measured on an M3 Max: the commands, events per hour,
@@ -468,7 +468,7 @@ activates `$VIRTUAL_ENV` (default `~/.venvs/xscape`), `cd`s into your copy of th
 **Run and watch:**
 
 ```bash
-cd ~/xscape/examples/prod_AuAu_0_10_jet
+cd ~/xscape/production/prod_AuAu_0_10_jet
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
   caffeinate -i ./run_jobs.sh -j 3 --campaign c1 20 15 0 ~/xscape/prod/c1
 xscape-jobmon ~/xscape/prod/c1 --tui                       # in a second Terminal window
@@ -494,7 +494,7 @@ These run in this environment, which has pelicanfs: they make no environment of 
 Storage with a service-account key; on its first use it makes its own environment in
 `~/.cache/js_gcs` (google-cloud-storage is not in this one).
 
-The tools' documentation: [`utils/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/README.md),
+The tools' documentation: [`tools/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/README.md),
 [`remote_transfer/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md),
 [`README_launch.md`](https://github.com/jhputschke/glacier/blob/main/tools/README_launch.md).
 
@@ -557,7 +557,7 @@ software. With the script (the latest release, or `sh -s -- --version VER`):
 ```bash
 curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
 source ~/.venvs/xscape-<new version>/bin/activate
-xscape-examples ~/xscape/examples-<new version>   # the examples of this release
+xscape-examples ~/xscape-<new version>   # the examples of this release
 ```
 
 or by hand:
@@ -570,7 +570,7 @@ uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13 && source ~/.venvs/x
 uv pip sync xscape-$VER-cp313.lock.txt
 xscape-fetch-data lbt                    # reuses the tables in the cache when they match
 xscape-selftest
-xscape-examples ~/xscape/examples-$VER   # the examples of this release
+xscape-examples ~/xscape-$VER   # the examples of this release
 xscape-utils ~/xscape/utils-$VER         # its tools, to read (optional)
 ```
 
@@ -591,17 +591,17 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | `... has no wheels with a matching platform tag` | the Mac runs macOS older than 26, or has an Intel processor: update macOS; Intel Macs are not supported |
 | `zsh: no matches found: pyjetscape[analysis]...` | quote the argument: `"pyjetscape[analysis] @ ..."` |
 | `ModuleNotFoundError: No module named 'jetscape'` | the environment is not active: `source ~/.venvs/xscape-VER/bin/activate` |
-| `import jetscape` takes a source checkout, or `JobDir: not found: .../music_input` | `PYTHONPATH`, `XSCAPE` or `JETSCAPE_BUILD` set (e.g. in `~/.zshrc`): `unset PYTHONPATH XSCAPE JETSCAPE_BUILD` |
+| `import pyglacier` takes a source checkout, or `JobDir: not found: .../music_input` | `PYTHONPATH`, `XSCAPE` or `JETSCAPE_BUILD` set (e.g. in `~/.zshrc`): `unset PYTHONPATH XSCAPE JETSCAPE_BUILD` |
 | LBT: `cannot open ... LBT-tables` | step 3 not done in this environment: `xscape-fetch-data lbt` |
 | `xscape-fetch-data: ... file(s) missing or different` | an interrupted download: `rm -rf ~/Library/Caches/xscape/LBT-tables-*` and run it again |
 | `xscape-examples: ... exists and is not empty` | it never overwrites: give another directory |
-| `python: can't open file 'run_prod_jet.py'` | run it from `~/xscape/examples/prod_AuAu_0_10_jet` (the copy), not from elsewhere |
+| `python: can't open file 'run_prod_jet.py'` | run it from `~/xscape/production/prod_AuAu_0_10_jet` (the copy), not from elsewhere |
 | `sh: ./Metropolis.e: No such file or directory`, then `Can not generate ...` | `runJetscape` (0.1.0) in a directory without 3dMCGlauber's `tables/`: use `xscape-run -w RUN_DIR -u USER_XML`. From 0.2.0 `runJetscape` stops first and says so |
 | `runJetscape: ... reads files relative to the current directory` | the same: `xscape-run` (section [2.2](#22-one-xml-xscape-run)); `XSCAPE_RUN_HERE=1` runs there anyway |
 | `xscape-run: ... needs modules this xscape wheel does not have`, `... automatic module setup off`, `... LHAPDF6` | the XML can't run with the wheel ([What runs with the wheel](#what-runs-with-the-wheel)); `-f` runs anyway |
 | `tags of ... that the main XML ... lacks: <extraHard>` | an XML newer than the environment's X-SCAPE: install the current release |
 | `ValueError: Protocol not known: osdf` | an environment older than 0.2.0, which has no pelicanfs: install the current release, or `uv pip install pelicanfs` |
-| `js_osdf: No module named 'google_crc32c' ... ~/.cache/js_osdf/venv` | the same, with `utils/remote_transfer/js_osdf.py` from a copy: use `xscape-osdf` of a 0.2.0 environment |
+| `js_osdf: No module named 'google_crc32c' ... ~/.cache/js_osdf/venv` | the same, with `tools/remote_transfer/js_osdf.py` from a copy: use `xscape-osdf` of a 0.2.0 environment |
 | MUSIC slow, no GPU | inside a virtual machine or a container there is no Metal GPU: run natively in Terminal |
 | `ModuleNotFoundError: ROOT` | ROOT is not in this environment (see section 1); uproot reads ROOT files |
 
@@ -616,19 +616,19 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | `xscape-fetch-data lbt [--from DIR]` | the LBT tables into `~/Library/Caches/xscape` (`$XSCAPE_CACHE`), checked, linked into this environment; `--from` uses tables already on disk |
 | `xscape-selftest` | checks the environment ([Step 4](#get-started)) |
 | `xscape-examples [DEST]` | copies the examples to `DEST` (default `./examples`); never overwrites |
-| `xscape-utils [DEST]` | copies js-contrib's `utils/` to `DEST` (default `./utils`); never overwrites |
+| `xscape-utils [DEST]` | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites |
 | `xscape-run -w RUN_DIR -u USER_XML [-m MAIN_XML] [-f]` | X-SCAPE's `runJetscape` on a user XML in its own directory (`run_in_workdir.sh`), the XML's `../` paths made absolute in copies, checked first ([2.2](#22-one-xml-xscape-run)); e.g. 2 pp events: `xscape-run -w ~/xscape/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"` |
 | `runJetscape USER_XML [MAIN_XML]` | X-SCAPE's executable with this environment's data, in the current directory (stops if the XML needs files the directory lacks) |
-| `xscape-prodwizard [--preset P --machine mac_wheel --events N ...]` | plans a production: commands, rates, disk, memory, checks (`utils/prodwizard.py`; no options: the terminal UI) |
-| `xscape-jobmon OUTDIR [--tui] [--watch]` | a `run_jobs.sh` production's progress, rate, ETA and failures (`utils/jobmon.py`) |
-| `xscape-check-deposition DIR...` | jet jobs whose jets deposited far less than the campaign's median (`utils/check_deposition.py`) |
-| `xscape-h5-inspect FILE... [--stats]` | any HDF5 file, js-contrib's formats decoded (`utils/h5_inspect.py`) |
-| `xscape-osdf {login,status,ls,du,upload,download,rm} ...` | production files on the OSDF, `osdf:///fno4hic` (`utils/remote_transfer/js_osdf.py`, in this environment) |
-| `xscape-upload-follow OUTBASE REMOTE [--follow] [--delete ...]` | uploads a production's finished jobs while it runs (`utils/upload_follow.py`) |
-| `xscape-gcs {ls,upload,download,...} ...` | the same for Google Cloud Storage (`utils/remote_transfer/js_gcs.py`; its own environment in `~/.cache/js_gcs`) |
+| `xscape-prodwizard [--preset P --machine mac_wheel --events N ...]` | plans a production: commands, rates, disk, memory, checks (`tools/prodwizard.py`; no options: the terminal UI) |
+| `xscape-jobmon OUTDIR [--tui] [--watch]` | a `run_jobs.sh` production's progress, rate, ETA and failures (`tools/jobmon.py`) |
+| `xscape-check-deposition DIR...` | jet jobs whose jets deposited far less than the campaign's median (`tools/check_deposition.py`) |
+| `xscape-h5-inspect FILE... [--stats]` | any HDF5 file, js-contrib's formats decoded (`tools/h5_inspect.py`) |
+| `xscape-osdf {login,status,ls,du,upload,download,rm} ...` | production files on the OSDF, `osdf:///fno4hic` (`tools/remote_transfer/js_osdf.py`, in this environment) |
+| `xscape-upload-follow OUTBASE REMOTE [--follow] [--delete ...]` | uploads a production's finished jobs while it runs (`tools/upload_follow.py`) |
+| `xscape-gcs {ls,upload,download,...} ...` | the same for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`; its own environment in `~/.cache/js_gcs`) |
 
-**Python:** `import jetscape as js` (PyJetscape; `js.JobDir`, `js.per_event`, the readers);
-`jetscape.paths.xscape_root()`, `build_dir()`, `main_xml()`, `examples_dir()`, `utils_dir()`;
+**Python:** `import pyglacier as js` (PyJetscape; `js.JobDir`, `js.per_event`, the readers);
+`pyglacier.paths.xscape_root()`, `build_dir()`, `main_xml()`, `examples_dir()`, `utils_dir()`;
 `xscape.TREE` (the installed X-SCAPE), `xscape.PACKAGE`.
 
 **Variables:**

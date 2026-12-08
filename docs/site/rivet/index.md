@@ -39,7 +39,7 @@ with js-contrib's OSDF tool and start at step 2
 
 ```bash
 # 1. HepMC3 files (in the environment with jetscape and pyhepmc: container, Mac wheel or analysis venv)
-EX=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # js-contrib's examples, in any setup
+EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's examples, in any setup
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUT/campaign --out ~/hepmc/auau.hepmc.gz -j 8 --centrality 5 \
     --beams Au,Au,200          # the campaign's collision (best practice)
 

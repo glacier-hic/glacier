@@ -186,7 +186,7 @@ class, per composition and per difference, every quantity as (value, jackknife e
 import sys
 sys.path.insert(0, "/path/to/js-analysis/analysis/bulk")
 from flow import Cuts, event_table, select, class_averages
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 
 with HadronFileReader("out_had") as r:
     t = event_table(r, Cuts(eta_max=0.8, pt_min=0.2, pt_max=3.0, eta_gap=1.0))

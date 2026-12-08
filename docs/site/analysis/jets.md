@@ -60,7 +60,7 @@ subtracted spectrum per event:
 ```python
 import numpy as np
 import fastjet as fj
-from jetscape.hadrons_h5 import CHARGED, HadronFileReader
+from pyglacier.hadrons_h5 import CHARGED, HadronFileReader
 
 ETA_MAX, R = 1.5, 0.4
 JET_DEF  = fj.JetDefinition(fj.antikt_algorithm, R)
@@ -179,7 +179,7 @@ cons = cs.constituent_index(min_pt=10.0)                                 # indic
 ??? example "With v1.5: the samples by hand"
     ```python
     import awkward as ak, vector, fastjet as fj
-    from jetscape.hadrons_h5 import HadronFile
+    from pyglacier.hadrons_h5 import HadronFile
     vector.register_awkward()
 
     def samples(path, unit, n=None):

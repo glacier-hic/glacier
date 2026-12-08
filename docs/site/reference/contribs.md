@@ -27,7 +27,7 @@ the PyJetscape bindings and so need a current `pyjetscape_core`.
 | LBT tables | [JETSCAPE/LBT-tables](https://github.com/JETSCAPE/LBT-tables) | LBT's scattering tables (fetched by `get_lbtTab.sh`, or `xscape-fetch-data lbt` with the wheel) |
 | js-contrib | [jhputschke/js-contrib](https://github.com/jhputschke/js-contrib) | this package: bindings, drivers, productions, the readers and converters (`jetscape`), tools |
 | js-analysis | [jhputschke/js-analysis](https://github.com/jhputschke/js-analysis) | the physics analyses, their notebooks, the ROOT readers and the Rivet analyses; needs js-contrib v1.9 or later |
-| Production images | [`jhputschke/xscape-prod`](https://hub.docker.com/r/jhputschke/xscape-prod) | everything above, built, for Linux with NVIDIA GPUs (amd64 and arm64) |
+| Production images | [`ghcr.io/jhputschke/glacier-prod`](https://hub.docker.com/r/ghcr.io/jhputschke/glacier-prod) | everything above, built, for Linux with NVIDIA GPUs (amd64 and arm64) |
 | Development images | `jhputschke/xscape-fno4d-dev` | the build environment without sources, for a source build on Linux with NVIDIA GPUs |
 | Mac wheel | [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos) | everything above, built for Apple Silicon with Metal, installed with uv |
 | FNO models | [Zenodo record 16647726](https://doi.org/10.5281/zenodo.16647726) | the trained FNO hydro models and their training data ([Live PyTorch FNO hydro](../python/fno.md#where-the-models-come-from)) |

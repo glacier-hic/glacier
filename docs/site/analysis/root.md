@@ -38,7 +38,7 @@ compiled macros, `conda activate root` first: without it ACLiC does not find the
 turns every hadronized production file into one ROOT file, plus one campaign file:
 
 ```bash
-P=$(python -c 'from jetscape import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet
+P=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet
 python $P/run_h5toROOT.py /path/to/campaign -j 4                        # RNTuple, next to the inputs
 python $P/run_h5toROOT.py /path/to/campaign -j 4 --format ttree         # TTree, for ROOT < 6.34
 python $P/run_h5toROOT.py /path/to/campaign -j 4 --out-dir root --no-x --charged --eta-max 1
@@ -292,7 +292,7 @@ with `jets_main.cxx`, a `main` that calls it.
 
     ```bash
     conda activate root                         # the env with ROOT and fastjet-cxx
-    cd js-contrib/docs/analysis_snippets        # jets_fastjet.C: a js-contrib checkout (or download it)
+    cd glacier/docs/notes/analysis_snippets        # jets_fastjet.C: a js-contrib checkout (or download it)
     AR=~/js-analysis/analysis_root
     root -l -b -q \
       -e "gSystem->AddIncludePath(\"-I$AR -I$CONDA_PREFIX/include\"); gSystem->Load(\"libfastjet\"); gSystem->Load(\"libfastjettools\")" \
@@ -302,7 +302,7 @@ with `jets_main.cxx`, a `main` that calls it.
 === "g++"
 
     ```bash
-    cd js-contrib/docs/analysis_snippets        # jets_main.cxx includes jets_fastjet.C; AR as in the ACLiC tab
+    cd glacier/docs/notes/analysis_snippets        # jets_main.cxx includes jets_fastjet.C; AR as in the ACLiC tab
     g++ -O2 -std=c++17 -I$AR jets_main.cxx $(root-config --cflags --libs) \
         $(fastjet-config --cxxflags) $(fastjet-config --libs) -lROOTNTuple -o jets
     ./jets /path/to/campaign
@@ -336,7 +336,7 @@ for both:
 ```bash
 # DATA (the campaign), PP (the pp reference) and ANA (the outputs) as on the FastJet page
 cd ~/js-analysis/analysis_root/zjet && make     # root-config and fastjet-config on PATH
-P=$(python -c 'from jetscape import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet
+P=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet
 python $P/run_h5toROOT.py $DATA/gpu0 $DATA/gpu1 -j 8 --out-dir $ANA/root/pbpb \
     --campaign-file $ANA/root/pbpb/zjet_c00_campaign.root
 python $P/run_h5toROOT.py $PP --out-dir $ANA/root/pp --campaign-file $ANA/root/pp/zjet_pp_campaign.root

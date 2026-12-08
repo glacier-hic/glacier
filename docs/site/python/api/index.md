@@ -15,12 +15,12 @@ write the files, analyse them. Each page starts with short examples of its most 
 
 ## Reading these pages
 
-- **Names.** The package is imported as `import jetscape as js`; the bound C++ classes are in
-  `jetscape.pyjetscape_core` (`from jetscape import pyjetscape_core as core`). `import jetscape`
+- **Names.** The package is imported as `import pyglacier as js`; the bound C++ classes are in
+  `pyglacier.pyjetscape_core` (`from pyglacier import pyjetscape_core as core`). `import pyglacier`
   also re-exports the most used names at the top level (`js.JetScape`, `js.HadronArray`, ...).
 - **What needs a build.** Running events needs the compiled extension (container, Mac wheel or a
   source build). Reading files needs only the [analysis environment](../../install/analysis-env.md).
-- **The Pythonic layer on the C++ classes.** `import jetscape` adds methods and properties to the
+- **The Pythonic layer on the C++ classes.** `import pyglacier` adds methods and properties to the
   bound classes (`final_parton_array()`, `hadron_array()`, ...). They are listed on the
   [C++ bindings](core.md) page under the class they belong to.
 - **Build flags.** The stubs follow the build they were made from. Names behind a build option

@@ -14,7 +14,7 @@ the top each show one feature of the bindings.
 - **ROOT:** `analysis_root` needs ROOT itself.
 - **macOS xscape wheel** ([`packaging/macos/README.md`](../packaging/macos/README.md)):
   X-SCAPE precompiled, without ROOT, PyTorch, SMASH and a few other modules. The examples run
-  from a copy, `xscape-examples ~/xscape/examples` (and js-contrib's `utils/` with
+  from a copy, `xscape-examples ~/xscape` (and GLACIER's `tools/` with
   `xscape-utils ~/xscape/utils`); the "Mac wheel" columns below say what runs there.
 
 **With an AI assistant** (Claude Code, OpenAI Codex, Cursor, ...): start it in this directory.
@@ -34,7 +34,7 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../docs/notes/README_
    │    ├─ js-analysis validation/           → hadrons from the saved history vs MUSIC's surface, ...
    │    └─ run_h5toROOT.py                   → ROOT files
    │         └─ js-analysis analysis_root/   → HadronFileReader.h, distributions (C++/ROOT)
-   └─ moved between machines with utils/remote_transfer (GCS, OSDF)
+   └─ moved between machines with tools/remote_transfer (GCS, OSDF)
  prod_OO_isr               O+O, ISR + jet    → hydro file, jet hadrons (in the job)
    │  --bulk-hadrons N                       → bulk hadrons in the job too
    │  (default: particlize file)             → hadronize.py --tags bulk_bg → bulk hadrons
@@ -56,7 +56,7 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../docs/notes/README_
 | [`analysis_root/`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md) | ROOT analyses of the files of `run_h5toROOT.py`: `HadronFileReader.h` (an event's background, background + deposition and whole jet event as `std::vector<Hadron>`), `read_hadrons.C`, `hadron_distributions.C` | ROOT ≥ 6.34 | no: ROOT |
 | [`validation/hydro_hist_vs_surface/`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md) (js-analysis) | a study: hadrons from a freeze-out surface found in the saved hydro history (what an FNO prediction can be hadronized with), against iSS on MUSIC's own surface with viscous corrections | X-SCAPE build with iSS | not checked |
 
-**Multi-GPU output (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …; `utils/launch_2gpu.sh`).** The readers
+**Multi-GPU output (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …; `tools/launch_2gpu.sh`).** The readers
 look only in the directory they are given, not below it (2026-10-16). Pass the subdirectories:
 the Python `HadronFileReader` a glob, `'OUTBASE/gpu*/*_hadrons_jet_frag.h5'` (or
 `*_particlize.h5`); `run_h5toROOT.py` the directories themselves, `OUTBASE/gpu0 OUTBASE/gpu1`,
@@ -120,7 +120,7 @@ importable (`PYTHONPATH` or the editable install, [PyJetscape README,
 
 ```bash
 cd X-SCAPE/build_gpu
-python ../external_packages/js-contrib/contribs/PyJetscape/example/python_bulk_h5_writer.py \
+python ../../../examples/python_bulk_h5_writer.py \
   --user ../config/BulkFastTest/OO_one_event_fast.xml --out hydro_evo.h5
 ```
 
@@ -131,9 +131,9 @@ examples, the Mac wheel), `inspect_bulk_info.py` and `python_bulk_root_writer.py
 `jetscape_user_root_bulk_test.xml` without its FNO blocks, so MUSIC only.
 
 **From a copy** (`xscape-examples DEST`, in the container and the Mac wheel) the scripts find
-the X-SCAPE tree through `jetscape.paths` and run in a private working directory
-(`jetscape.workdir.JobDir`). Before X-SCAPE starts, it checks the XMLs. A tag the main XML
-lacks, or a `../` input with no file behind it, raises `jetscape.workdir.XMLProblem`, which
+the X-SCAPE tree through `pyglacier.paths` and run in a private working directory
+(`pyglacier.workdir.JobDir`). Before X-SCAPE starts, it checks the XMLs. A tag the main XML
+lacks, or a `../` input with no file behind it, raises `pyglacier.workdir.XMLProblem`, which
 names them. A missing `../` path is first looked up in the installed tree by its last parts
 (`iSS_tables`, `config/...`). `python_fno_test.py` also needs
 an FNO model in `contribs/FnoHydro/models/`; the `.pt` files aren't in git, see that
@@ -152,5 +152,5 @@ The tests are in [`../tests`](../tests/):
   `test_hist_surface.py`).
 
 ```bash
-pytest external_packages/js-contrib/contribs/PyJetscape/tests -q
+pytest external_packages/glacier/tests/pyglacier -q
 ```

@@ -42,7 +42,7 @@ O+O workflow (run, write, read, FastJet): `example/pythonic/oo_workflow.ipynb`.
 
 ```python
 import fastjet
-import jetscape as js
+import pyglacier as js
 
 with js.per_event("jetscape_main.xml", "my_user.xml") as driver:
     for i in driver.events():
@@ -55,7 +55,7 @@ with js.per_event("jetscape_main.xml", "my_user.xml") as driver:
         print(i, len(partons), "partons;", jets.pt.tolist())
 ```
 
-`import jetscape` installs the layer. `from jetscape import pyjetscape_core` imports the
+`import pyglacier` installs the layer. `from pyglacier import pyjetscape_core` imports the
 package first, so it installs it too: the layer is always there once the bindings are.
 
 ## 2 Requirements
@@ -70,9 +70,9 @@ package first, so it installs it too: the layer is always there once the binding
 | `hist`, `mplhep` | histograms with statistical errors and their plots (the O+O notebook's spectra) |
 | `h5py` | `HadronArray.from_h5`, the hadron files |
 
-All are in the `js_fno` environment (`utils/conda_install/install_js_fno_build_minimal.sh`,
+All are in the `js_fno` environment (`tools/conda_install/install_js_fno_build_minimal.sh`,
 `requirements.txt`), and in the production container image (js-contrib
-`utils/README_Container_Usage.md`: scripts, notebooks and Jupyter in Docker or Apptainer). Names that depend on the X-SCAPE build (the iColored colour functions,
+`packaging/container/README_Container_Usage.md`: scripts, notebooks and Jupyter in Docker or Apptainer). Names that depend on the X-SCAPE build (the iColored colour functions,
 iSS primaries) are installed only when the build has them (section 5).
 
 ## 3 Conventions
@@ -146,7 +146,7 @@ Other modules: `driver.GetTaskList()` (top-level tasks, most derived bound types
 **Where the run happens: `js.JobDir`.** MUSIC, 3dMCGlauber and iSS read their inputs from,
 and write side files to, the current directory, and X-SCAPE's XMLs give some paths relative
 to the build (`../external_packages/iSS/...`). The production scripts therefore run every
-job in a private working directory; `js.JobDir` (`jetscape.workdir`) does the same for a
+job in a private working directory; `js.JobDir` (`pyglacier.workdir`) does the same for a
 script or notebook of one's own, wherever it lives (a copy in a container's `/work`):
 
 ```python
@@ -158,10 +158,10 @@ with js.JobDir("out", "my_job.xml") as job:     # out/my_job.xml, out/work/my_jo
 It copies the user XML to `out/`, makes the `../` paths of both XMLs absolute for the build,
 copies `music_input`, links the build's tables, changes into `out/work/<name>` and back on
 exit, and removes that directory after a run without an exception (`keep=True` keeps it).
-The build is `jetscape.paths.build_dir()`: `$JETSCAPE_BUILD`, else `<X-SCAPE>/build_gpu`,
-where the tree is `$XSCAPE` or the one the package is in (`jetscape.paths.xscape_root()`,
+The build is `pyglacier.paths.build_dir()`: `$JETSCAPE_BUILD`, else `<X-SCAPE>/build_gpu`,
+where the tree is `$XSCAPE` or the one the package is in (`pyglacier.paths.xscape_root()`,
 `main_xml()`). In the production image `XSCAPE=/opt/X-SCAPE` is set, so scripts run
-unchanged in and out of the container: js-contrib `utils/README_Container_Usage.md`.
+unchanged in and out of the container: js-contrib `packaging/container/README_Container_Usage.md`.
 
 ## 5 The results of an event
 
@@ -206,7 +206,7 @@ Notes:
 ## 6 Record arrays
 
 The small per-event tables are numpy structured arrays: `rec["px"]` instead of
-`rec[:, 4]`. Each equals the array it reorders bit for bit (`jetscape.records`):
+`rec[:, 4]`. Each equals the array it reorders bit for bit (`pyglacier.records`):
 
 **`FINAL_PARTON_DTYPE`**: `final_parton_array()`, `final_parton_records(rows)`
 
@@ -233,7 +233,7 @@ second `y_l, y_r`, the end rapidities, are `y_f_l, y_f_r` here; `remnant_l/_r` a
 Converters, for arrays from files or older code:
 
 ```python
-from jetscape.records import (final_parton_records, final_parton_rows,
+from pyglacier.records import (final_parton_records, final_parton_rows,
                               initiator_records, initiator_rows,
                               edge_records, node_records, hard_parton_records,
                               qcd_string_records)
@@ -315,7 +315,7 @@ dndeta = ak.mean(ak.num(mid), axis=0)              # mean over the oversamples
 - `ak.flatten(a, axis=1)` merges the outer level (units x samples -> samples);
   `ak.num(a, axis=k)` counts at each level.
 
-awkward and vector are imported when `to_awkward` is called, never at `import jetscape`.
+awkward and vector are imported when `to_awkward` is called, never at `import pyglacier`.
 
 ## 9 Selecting species: `select`
 
@@ -346,8 +346,8 @@ The hadron files (`hadrons_h5`, the format of the productions and `hadronize.py`
 `HadronArray` per unit (event) and give one back:
 
 ```python
-from jetscape.hadrons_h5 import HadronH5Writer
-from jetscape.records import initiator_rows
+from pyglacier.hadrons_h5 import HadronH5Writer
+from pyglacier.records import initiator_rows
 
 with HadronH5Writer("x_hadrons_bulk_bg.h5", tag="bulk_bg", n_samples=20) as bulk_w, \
      HadronH5Writer("x_hadrons_jet_frag.h5", tag="jet_frag", n_samples=1,
@@ -430,7 +430,7 @@ hadrons.
 **`FourVector`** gains Python protocols in `comp()` order (t, x, y, z) = (E, px, py, pz):
 
 ```python
-from jetscape import pyjetscape_core as core        # the bound classes; jetscape (js) has the Pythonic helpers
+from pyglacier import pyjetscape_core as core        # the bound classes; jetscape (js) has the Pythonic helpers
 
 v = core.FourVector.momentum(10.0, 1.0, 2.0, 3.0)  # E, px, py, pz
 E, px, py, pz = v                                   # iteration
@@ -463,10 +463,10 @@ colour tags and formation time; hadrons mass, charge, baryon number, strangeness
 multiprocessing.
 
 **Property view.** The bound classes keep their methods (`p.pt()`): properties there would
-break every script that calls them. `jetscape.particles.view(p)` gives properties instead:
+break every script that calls them. `pyglacier.particles.view(p)` gives properties instead:
 
 ```python
-from jetscape.particles import view
+from pyglacier.particles import view
 v = view(p)
 v.pt, v.eta, v.phi, v.rapidity, v.e, v.px, v.mass, v.t, v.momentum
 v.unwrap() is p
@@ -507,8 +507,8 @@ records (`edge_array()`, `final_parton_array()`) are copies and outlive it.
 ## 14 Writing modules
 
 ```python
-import jetscape as js
-from jetscape import pyjetscape_core as core   # the base classes (JetEnergyLoss, ...) live here
+import pyglacier as js
+from pyglacier import pyjetscape_core as core   # the base classes (JetEnergyLoss, ...) live here
 
 @js.module("CustomModuleHalve", section="Eloss")
 class Halve(core.JetEnergyLoss):
@@ -606,7 +606,7 @@ python tools/gen_pyjetscape_stubs.py
 - **New names only.** The installer refuses any name a class already has (own or
   inherited) and any dunder outside a short list (`__iter__`, `__getitem__`, `__array__`,
   `__eq__`, `__ne__`, `__hash__`, `__reduce__`, `__enter__`, `__exit__`).
-  `jetscape.pythonic.installed_names()` lists everything it added.
+  `pyglacier.pythonic.installed_names()` lists everything it added.
 - **Your attributes win.** The layer's properties are non-data descriptors: a module that
   sets `self.rng`, `self.info`, ... keeps its own.
 - **Particles stay hashable**, `PartonShower` has no `len()` (an empty shower stays true),

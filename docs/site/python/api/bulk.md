@@ -13,7 +13,7 @@ Files of X-SCAPE's C++ `FastRootBulkWriter` hold one event per entry; the reader
 arrays and the grid (needs `uproot`):
 
 ```python
-from jetscape.fast_root_bulk import read_fast_root_bulk
+from pyglacier.fast_root_bulk import read_fast_root_bulk
 
 d = read_fast_root_bulk("hydro_evo_fast.root", entry_stop=2)     # the first two events
 evo = d["events"][0]              # (ntau, nx, ny, neta, 4) float32
@@ -27,7 +27,7 @@ x = d["grid"]["x"]                # cell centres [fm]; also "y", "eta", "dx", "t
 Inside a `per_event` loop ([Run events](run.md)), after the hydro ran:
 
 ```python
-from jetscape.utils import bulk_info_to_numpy
+from pyglacier.utils import bulk_info_to_numpy
 
 arr = bulk_info_to_numpy(driver.hydro.get_bulk_info(), n_features=4)
 # (ntau, nx, ny, 4): energy density, temperature, vx, vy

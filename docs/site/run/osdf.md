@@ -25,7 +25,7 @@ The test data named in this documentation:
 
 ## The transfer tool: `js_osdf.py`
 
-[`utils/remote_transfer/js_osdf.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_osdf.py)
+[`tools/remote_transfer/js_osdf.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_osdf.py)
 lists, downloads, uploads and removes whole productions, single files or patterns, and picks
 the files by kind. It runs from a js-contrib checkout and makes its own Python environment on
 its first run (in `~/.cache/js_osdf/venv`; a `python3` ≥ 3.9 with `venv` and access to PyPI,
@@ -33,7 +33,7 @@ a few seconds), so it needs no conda env or venv of yours:
 
 ```bash
 git clone https://github.com/jhputschke/js-contrib.git
-cd js-contrib/utils/remote_transfer
+cd glacier/tools/remote_transfer
 ./js_osdf.py ls                     # the namespace: one folder per production
 ```
 
@@ -52,7 +52,7 @@ source ~/.venvs/xscape-1.9/bin/activate
 xscape-osdf ls test                                    # as ./js_osdf.py ls test below
 xscape-osdf download AuAu_c1 --what h5 --to ~/data
 xscape-osdf login                                      # once, for uploads
-xscape-upload-follow ~/xscape/examples/prod_AuAu_0_10_jet/out AuAu_c1 --follow
+xscape-upload-follow ~/xscape/production/prod_AuAu_0_10_jet/out AuAu_c1 --follow
 ```
 
 In the examples below, `xscape-osdf` stands for `./js_osdf.py` on the Mac.
@@ -170,13 +170,13 @@ Measured: ~80 MB/s up from a workstation, 4 or 8 files at once alike.
 
 ### Uploading while a production runs
 
-A campaign can write faster than a local disk holds. [`utils/upload_follow.py`](https://github.com/jhputschke/glacier/blob/main/tools/upload_follow.py)
+A campaign can write faster than a local disk holds. [`tools/upload_follow.py`](https://github.com/jhputschke/glacier/blob/main/tools/upload_follow.py)
 uploads each job as soon as its `<stem>.json` says complete and, if asked, deletes the local
 copies after a verified upload, so the local disk no longer limits the campaign:
 
 ```bash
-utils/upload_follow.py /data/AuAu_a AuAu_a                      # one pass, upload only
-utils/upload_follow.py /data/AuAu_a AuAu_a --follow --delete pair   # while the campaign runs
+tools/upload_follow.py /data/AuAu_a AuAu_a                      # one pass, upload only
+tools/upload_follow.py /data/AuAu_a AuAu_a --follow --delete pair   # while the campaign runs
 touch /data/AuAu_a/.upload_final       # when the campaign is done: a last pass, then it exits
 ```
 
@@ -223,7 +223,7 @@ its own environment in `~/.cache/js_gcs` (google-cloud-storage is not in the whe
 its first run.
 
 All options, credentials and the tests:
-[`utils/remote_transfer/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md).
+[`tools/remote_transfer/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md).
 
 ## Next steps
 

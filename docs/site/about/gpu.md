@@ -512,7 +512,7 @@ cores, GPU and memory. These are the measured best values:
       --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
     ```
 
-    With Docker on two GPUs, `utils/launch_2gpu.sh` (Au+Au) and `utils/launch_2gpu_oo.sh`
+    With Docker on two GPUs, `tools/launch_2gpu.sh` (Au+Au) and `tools/launch_2gpu_oo.sh`
     (O+O) start one container and one MPS daemon per GPU, with the settings above as their
     defaults (Au+Au: 10 jobs and 3 threads per GPU, the LBT cache, `--stagger 12`).
 
@@ -537,7 +537,7 @@ cores, GPU and memory. These are the measured best values:
     apply. Keep the Mac awake for long campaigns (`caffeinate -i ./run_jobs.sh ...`).
 
 !!! tip "Let the wizard write the command"
-    [`utils/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
+    [`tools/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
     takes a production preset and a machine (`2x3090`, `gb10`, `m3max`, or a SLURM cluster with
     V100, A40, A100 or L40S) and writes the launch command with these settings, with estimates
     of events/h, duration, disk and memory. It never starts jobs.

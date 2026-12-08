@@ -14,7 +14,7 @@
 
 !!! warning "Requires js-contrib later than 1.7"
     The wake approximation is in the releases after v1.7: js-contrib's `run_prod_wake_2d.py` and
-    `jetscape.wake2d`, with X-SCAPE contrib's liquefier 2D mode, per-leg droplet weights and
+    `pyglacier.wake2d`, with X-SCAPE contrib's liquefier 2D mode, per-leg droplet weights and
     η-moment solver, and iSS with `decay_vertex_at_production`. v1.7 and its containers and Mac
     wheel do not have it. Tested with CUDA (NVIDIA GB10); Apple Metal is untested.
 
@@ -42,7 +42,7 @@ therefore runs the background and four 2+1D **moment legs**:
 | B+, B− (MUSIC_3, 4) | u where u > 0, −u where u < 0 | `bulk_jet_m1p`, `bulk_jet_m1m` | M1 = B+ − B−: the wake's shift in η (exact) |
 | C (MUSIC_5) | u² | `bulk_jet_m2` | M2: the wake's width in η (approximate, two routes below) |
 
-At the analysis, `jetscape.wake2d` rebuilds the wake's η<sub>s</sub> distribution from these moments
+At the analysis, `pyglacier.wake2d` rebuilds the wake's η<sub>s</sub> distribution from these moments
 (one Gram–Charlier basis per event around η<sub>c</sub>) and gives each hadron of each leg a weight
 that depends on the η<sub>s</sub> where it was made. The weighted hadrons of all legs together,
 minus the background's, are the event's rapidity-resolved wake. The jet's own hadrons
@@ -51,7 +51,7 @@ minus the background's, are the event's rapidity-resolved wake. The jet's own ha
 **The second moment, two routes** (`--m2`):
 
 - **calibrated** (default): M2 = (C − bg) + σ<sub>r</sub>² M0. σ<sub>r</sub> is the hydro's own
-  longitudinal spreading, calibrated on 3D: `jetscape.wake2d.SIGMA_R_DEFAULT` = 0.20. The 3D runs ask
+  longitudinal spreading, calibrated on 3D: `pyglacier.wake2d.SIGMA_R_DEFAULT` = 0.20. The 3D runs ask
   for σ<sub>r</sub>² ≈ 0.02 at τ = 4 fm/c and 0.035–0.05 at 8 fm/c, the same in 0–10 % and
   20–30 % Au+Au.
 - **solver** (opt-in): leg C also runs X-SCAPE's linearized η-moment solver (ideal hydro), so no
@@ -135,7 +135,7 @@ One call = one job, files `<stem>_hadrons_<tag>.h5` in the usual hadron format
 | `_hadrons_jet_frag.h5` | Colorless on the jet's final partons, unweighted |
 | `.json`, `.xml` | the job's summary and the XML that ran |
 
-Read them together with `jetscape.wake2d.Wake2D` (the analysis page:
+Read them together with `pyglacier.wake2d.Wake2D` (the analysis page:
 [how to use the files](../analysis/wake-2d.md#using-the-files)). The leg files are ordinary hadron
 files, so `HadronFileReader` and the other tools open them, but only the weighted combination of all
 legs is the wake.

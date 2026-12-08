@@ -1,6 +1,6 @@
 # HepMC3 from the hadron files
 
-`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py` (the module `jetscape.hepmc3_out`) writes a
+`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py` (the module `pyglacier.hepmc3_out`) writes a
 production's hadron files as HepMC3: one event per physical event, the hadrons decayed to a
 chosen level with their decay vertices and mother links, the holes, the beams, the weights,
 the cross sections and the heavy-ion record. It runs where the readers run: the production
@@ -11,7 +11,7 @@ wheels for Linux x86-64 and aarch64 and for macOS arm64). Requires js-contrib la
 python hadrons_to_hepmc3.py OUT/campaign --out hepmc/auau.hepmc.gz -j 8 --centrality 5 --beams Au,Au,200   # Au+Au 0-10 %
 python hadrons_to_hepmc3.py OUT/vacuum --out hepmc/pp.hepmc.gz --parton-ymax 1 --beams p,p,200   # p+p reference
 python hadrons_to_hepmc3.py OUT/campaign --out test.hepmc --events 0:20 --one-file --beams Au,Au,200   # a quick look
-python -m jetscape.hepmc3_check test.hepmc                                             # the graph checks
+python -m pyglacier.hepmc3_check test.hepmc                                             # the graph checks
 ```
 
 !!! note "The beams: give them with `--beams` (best practice)"
@@ -30,7 +30,7 @@ python -m jetscape.hepmc3_check test.hepmc                                      
     When it finds none (hadrons written elsewhere with `--out-dir`), it warns and writes no
     beams, and Rivet stops on the file with `Could not identify beam particles`. Up to
     js-contrib 1.8 the converter read the hadron files only: convert such files again, with
-    `--beams`. `python -m jetscape.hepmc3_check FILE` shows the beams as status `4` (two per
+    `--beams`. `python -m pyglacier.hepmc3_check FILE` shows the beams as status `4` (two per
     event).
 
 ## Options
@@ -96,7 +96,7 @@ been checked.
 window sets give the same name to a shared window, which
 [`merge_pthat_windows.py`](rivet.md#pt-hat-windows-and-several-campaigns) uses.
 
-**The graph checks**, `python -m jetscape.hepmc3_check FILE`: allowed statuses, final particles
+**The graph checks**, `python -m pyglacier.hepmc3_check FILE`: allowed statuses, final particles
 without children and decayed ones with, every particle traced back to a hadronization vertex,
 four-momentum conserved in every decay, holes never status 1 or 2, massive attached beams.
 

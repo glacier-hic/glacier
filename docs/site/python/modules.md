@@ -12,7 +12,7 @@ Python modules need no compiler: they run with the [production container](../ins
 and the [Mac wheel](../install/mac.md) as they are, against the compiled X-SCAPE inside. The
 examples on this page are in `python_modules/` of the copied examples (`xscape-examples DEST`),
 or in the repository under
-[`contribs/PyJetscape/example/python_modules/`](https://github.com/jhputschke/glacier/tree/main/examples/python_modules).
+[`examples/python_modules/`](https://github.com/jhputschke/glacier/tree/main/examples/python_modules).
 
 ## How JETSCAPE calls a module
 
@@ -30,7 +30,7 @@ base explicitly when you extend it, e.g. `core.SoftParticlization.ClearTask(self
 
 ## The base classes
 
-All are in [`jetscape.pyjetscape_core`][pyglacier.pyjetscape_core] (below `core`).
+All are in [`pyglacier.pyjetscape_core`][pyglacier.pyjetscape_core] (below `core`).
 
 | stage | base class | override | gets / gives |
 |---|---|---|---|
@@ -61,8 +61,8 @@ an energy-loss module that splits every parton above `e_min` into two halves onc
 those of `toy_modules_pythonic.py`.
 
 ```python title="my_modules.py"
-import jetscape as js
-from jetscape import pyjetscape_core as core
+import pyglacier as js
+from pyglacier import pyjetscape_core as core
 
 
 @js.module("CustomModuleToyGunV2", section="Hard")
@@ -121,9 +121,9 @@ containers are made in Python and the modules put inside, as the XML would do.
 
 ```python title="run_my_modules.py"
 import numpy as np
-import jetscape as js
-from jetscape import paths
-from jetscape import pyjetscape_core as core
+import pyglacier as js
+from pyglacier import paths
+from pyglacier import pyjetscape_core as core
 from my_modules import ToyGunV2, ToySplitV2, ToyHadronizerV2
 
 eloss_manager = core.JetEnergyLossManager()   # copies `eloss` once per shower
@@ -202,8 +202,8 @@ the managers itself. Import the module file so the decorators register the class
 ```
 
 ```python
-import jetscape as js
-from jetscape import paths
+import pyglacier as js
+from pyglacier import paths
 import my_modules  # noqa: F401  (the decorators register the modules)
 
 main_xml = paths.xscape_root() / "config" / "jetscape_main.xml"
@@ -397,7 +397,7 @@ one thread (each call takes the GIL).
 |---|---|
 | `User XML tag <X> is unrecognized` and the run stops | the module or a parameter is not registered (`@js.module` / `register_module` with `section=` and defaults) before `Init()` |
 | a module named in the XML never runs | its name does not contain `CustomModule` |
-| `AttributeError: module 'jetscape' has no attribute 'JetEnergyLoss'` | most bound classes are in `jetscape.pyjetscape_core`, not re-exported by `jetscape` |
+| `AttributeError: module 'jetscape' has no attribute 'JetEnergyLoss'` | most bound classes are in `pyglacier.pyjetscape_core`, not re-exported by `jetscape` |
 | a parton's `t()` is not its virtuality | `t()` is the position time; use `virtuality()` |
 | state shared between showers | the default `Clone()` copies attributes shallowly; override `Clone` |
 | a liquefier attached from Python is gone | C++ keeps only a weak reference; keep the Python object alive |

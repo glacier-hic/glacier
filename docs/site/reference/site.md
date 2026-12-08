@@ -60,12 +60,12 @@ page holds `::: jetscape.<module>` lines, and the plugin fills in that module's 
 functions:
 
 - **From the source, statically.** The docstrings are read from
-  `contribs/PyJetscape/python/jetscape/` without importing anything, so the site builds
+  `python/pyglacier/` without importing anything, so the site builds
   without X-SCAPE, the compiled extension or PyTorch.
-- **The C++ bindings come from their stubs.** The page of [`jetscape.pyjetscape_core`][pyglacier.pyjetscape_core] is made
-  from `pyjetscape_core.pyi`. After a change to the bindings (`contribs/PyJetscape/src/`) or
+- **The C++ bindings come from their stubs.** The page of [`pyglacier.pyjetscape_core`][pyglacier.pyjetscape_core] is made
+  from `pyjetscape_core.pyi`. After a change to the bindings (`python/src/`) or
   to the Pythonic layer, rebuild PyJetscape and regenerate the stubs:
-  `python utils/gen_pyjetscape_stubs.py` (needs `pybind11-stubgen`). The stubs follow the
+  `python tools/gen_pyjetscape_stubs.py` (needs `pybind11-stubgen`). The stubs follow the
   build they are made from, including its build options.
 - **A new module** needs a `::: jetscape.<module>` line on the fitting page in
   `website/python/api/`.
@@ -94,7 +94,7 @@ next to its HTML (`run/auau-jet/index.md`), and `/llms-full.txt` (all pages in o
   prompts and copy buttons, and keeps math as TeX.
 - **The description at the top** of `llms.txt` is `markdown_description` in `mkdocs.yml`.
 - **The instruction file for coding agents** is not part of the site: it is
-  [`contribs/PyJetscape/example/AGENTS.md`](https://github.com/jhputschke/glacier/blob/main/examples/AGENTS.md),
+  [`examples/AGENTS.md`](https://github.com/jhputschke/glacier/blob/main/examples/AGENTS.md),
   copied to users by `xscape-examples`. Keep it short (it is read at the start of every
   session) and in step with the pages it summarizes.
 

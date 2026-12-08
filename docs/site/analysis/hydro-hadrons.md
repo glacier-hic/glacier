@@ -75,9 +75,9 @@ with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
 - **Read frame by frame.** Each chunk is one event and one τ frame; a frame is ~2 MB.
 - **The grid** (cell centres, steps) is in the attributes; the production grid is 64 × 64 × 32,
   ±12.2 fm in x and y, ±4.84 in η_s, every 0.1 fm/c from τ = 0.5 fm/c.
-- **The showers** that made the droplets are in `shower/`, read with [`jetscape.showers`][pyglacier.showers]
+- **The showers** that made the droplets are in `shower/`, read with [`pyglacier.showers`][pyglacier.showers]
   (`fates`, `segments`, `to_milne`).
-- **A campaign to one τ length:** `python -m jetscape.repad_h5 FILES`
+- **A campaign to one τ length:** `python -m pyglacier.repad_h5 FILES`
   grows `arr` and `arr_bg` in place (a metadata resize), for loaders that need equal shapes.
 - **FNO training:** FNO4d's `read_3d_data_hdf5(files, h5_key="arr"/"arr_bg", unique_bg=...)`
   reads many pair files lazily; `unique_bg` drops the repeated backgrounds of a reuse campaign.
@@ -144,8 +144,8 @@ job and the local event:
 
 ```python
 import h5py, hdf5plugin, numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
-from jetscape.particlize_h5 import ParticlizeFile
+from pyglacier.hadrons_h5 import HadronFileReader
+from pyglacier.particlize_h5 import ParticlizeFile
 
 with HadronFileReader("/path/to/campaign") as r:
     for g in r.events():
@@ -229,7 +229,7 @@ and scipy (and `jetscape` for the hadron section):
 
 ```bash
 cd prod_AuAu_0_10_jet   # in your xscape-examples copy (container /work/examples, Mac ~/xscape/examples);
-                        # in the analysis venv: cd "$(python -c 'from jetscape import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
+                        # in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
 WAKE_H5=/path/to/AuAu_0_10_jet_seed0001.h5 jupyter lab jet_wake.ipynb
 ```
 

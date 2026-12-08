@@ -14,7 +14,7 @@ into the current directory) and points the XML's relative paths at the build. `p
 
 ```python
 import numpy as np
-import jetscape as js
+import pyglacier as js
 
 with js.JobDir("out_first", "oo_workflow.xml") as job:          # the O+O example's XML
     with js.per_event(job.main_xml, job.user_xml, n_events=1) as driver:
@@ -45,7 +45,7 @@ for i in driver.events(on_error=lambda i, exc: skipped.append((i, str(exc)))):
 ### Run a whole XML without a Python loop
 
 ```python
-from jetscape.run_jetscape import run_automatic
+from pyglacier.run_jetscape import run_automatic
 
 run_automatic(main_xml, user_xml)          # modules from the XML, the C++ event loop
 ```
@@ -56,8 +56,8 @@ Subclass the C++ base class and register it; an XML can then name it, and `xml_p
 become XML parameters (from [Writing modules in Python](../modules.md)):
 
 ```python
-import jetscape as js
-from jetscape import pyjetscape_core as core
+import pyglacier as js
+from pyglacier import pyjetscape_core as core
 
 @js.module("CustomModuleToySplitV2", section="Eloss")
 class ToySplitV2(core.JetEnergyLoss):

@@ -4,7 +4,7 @@ The Pythonic interface is the layer of PyJetscape you will use most. It runs X-S
 Python loop and hands you each event's partons, hadrons and showers as numpy record arrays,
 awkward arrays with four-vector kinematics, or Python objects, ready for numpy, FastJet and
 histogramming. Use it for any study that reads what the modules produce: a script of your own, a
-notebook, or a small production. It is installed by `import jetscape` and only adds names to the
+notebook, or a small production. It is installed by `import pyglacier` and only adds names to the
 bound C++ classes, so scripts written against the bare bindings keep working and keep their
 output. Where to get it: [Python](index.md#where-you-get-it).
 
@@ -12,7 +12,7 @@ output. Where to get it: [Python](index.md#where-you-get-it).
 
 ```python
 import fastjet
-import jetscape as js
+import pyglacier as js
 
 with js.JobDir("out_quick", "oo_workflow.xml") as job, \
      js.per_event(job.main_xml, job.user_xml) as driver:     # a working directory of its own
@@ -100,7 +100,7 @@ with js.JobDir("out", "my_job.xml") as job:      # out/my_job.xml; runs in out/w
 
 It copies the user XML to `out/`, makes its `../` paths absolute, copies `music_input`, links the
 build's tables, changes into `out/work/<name>` and back, and removes that directory after a run
-without an exception (`keep=True` keeps it). The build is found through [`jetscape.paths`][pyglacier.paths]:
+without an exception (`keep=True` keeps it). The build is found through [`pyglacier.paths`][pyglacier.paths]:
 `$JETSCAPE_BUILD`, else `<X-SCAPE>/build_gpu`, where X-SCAPE is `$XSCAPE` or the tree the package
 sits in. In the container `XSCAPE=/opt/X-SCAPE` is set, so scripts run unchanged in and out of it.
 
@@ -133,7 +133,7 @@ C++, so the results stay valid after the event is cleared.
 
 ## Record arrays
 
-The small per-event tables are numpy structured arrays (`jetscape.records`): `rec["px"]` instead
+The small per-event tables are numpy structured arrays (`pyglacier.records`): `rec["px"]` instead
 of `rec[:, 4]`. Each holds exactly the values of the older column array it reorders.
 
 | dtype | from | fields |
@@ -148,7 +148,7 @@ of `rec[:, 4]`. Each holds exactly the values of the older column array it reord
 Records work with the usual tools: `rec[rec["pstat"] >= 0]`, `np.unique(rec["shower"])`,
 `np.hypot(rec["px"], rec["py"])`, `pandas.DataFrame(rec)`. Converters for arrays from files:
 `final_parton_records(rows)`, `final_parton_rows(rec)`, `initiator_rows(rec)`, ... in
-`jetscape.records`.
+`pyglacier.records`.
 
 ## HadronArray
 
@@ -232,12 +232,12 @@ Each distinct pid is looked up once.
 
 ## Hadron files
 
-The productions' hadron files ([`jetscape.hadrons_h5`][pyglacier.hadrons_h5]) take a `HadronArray` per unit (event) and
+The productions' hadron files ([`pyglacier.hadrons_h5`][pyglacier.hadrons_h5]) take a `HadronArray` per unit (event) and
 give one back:
 
 ```python
-from jetscape.hadrons_h5 import HadronH5Writer
-from jetscape.records import initiator_rows
+from pyglacier.hadrons_h5 import HadronH5Writer
+from pyglacier.records import initiator_rows
 
 with HadronH5Writer("x_hadrons_bulk_bg.h5", tag="bulk_bg", n_samples=20) as bulk_w, \
      HadronH5Writer("x_hadrons_jet_frag.h5", tag="jet_frag", n_samples=1,
@@ -332,7 +332,7 @@ compares by value, and pickles:
 
 ```python
 import numpy as np
-from jetscape import pyjetscape_core as core
+from pyglacier import pyjetscape_core as core
 
 v = core.FourVector.momentum(10.0, 1.0, 2.0, 3.0)    # E, px, py, pz
 E, px, py, pz = v
@@ -355,7 +355,7 @@ t, x, y, z = p.position
 ```
 
 The bound methods stay methods (`p.pt()`, `p.eta()`). For properties, wrap a particle:
-`from jetscape.particles import view; view(p).pt`. Each is one call into C++ (about 1.4 µs), so
+`from pyglacier.particles import view; view(p).pt`. Each is one call into C++ (about 1.4 µs), so
 for many particles use the arrays.
 
 !!! warning "A particle's `t()` is its time"
@@ -401,16 +401,16 @@ Measured on a GB10:
   `oo_workflow.py` does.
 - **Field names and `vector`.** Do not add fields named t, x, y, z, `tau`, `rho`, `phi`, `eta`,
   ... to a Momentum4D record; `vector` reads them as coordinates. Use nested records.
-- **Bound classes are in `pyjetscape_core`.** `import jetscape as js` re-exports only some of
+- **Bound classes are in `pyjetscape_core`.** `import pyglacier as js` re-exports only some of
   them (`js.JetScapePerEvent`, `js.JetScapeSignalManager`, `js.FluidDynamics`, ...). For the
-  others write `from jetscape import pyjetscape_core as core` and `core.FourVector`,
+  others write `from pyglacier import pyjetscape_core as core` and `core.FourVector`,
   `core.JetEnergyLoss`, `core.Parton`.
 - **ISR runs** have two energy-loss managers; `driver.energy_loss_manager` is the final-state one.
 - **Import `torch` before `jetscape`** when you use PyTorch (see [Python](index.md)).
 
 The full guide, with every member, the guarantees of the layer and a side-by-side table of the
 old and new calls:
-[`contribs/PyJetscape/PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
+[`python/PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
 
 ## Next steps
 

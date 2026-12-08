@@ -18,7 +18,7 @@ errors are per event.
 
 ```python
 import numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 
 with HadronFileReader("/path/to/campaign") as r:
     print(r.n_files, "files,", r.n_events, "events, tags", r.tags())
@@ -36,7 +36,7 @@ with HadronFileReader("/path/to/campaign") as r:
 ### The tags
 
 The first argument of `hist` and `total` names one of the hadron files of each production file,
-`<stem>_hadrons_<tag>.h5`. The four tags are `jetscape.hadrons_h5.TAGS`:
+`<stem>_hadrons_<tag>.h5`. The four tags are `pyglacier.hadrons_h5.TAGS`:
 
 | tag | hadrons | one unit is | also used by |
 |---|---|---|---|
@@ -121,7 +121,7 @@ medium included, without background subtraction; areas and subtraction are on
 
 ```python
 import fastjet as fj
-from jetscape.hadrons_h5 import CHARGED
+from pyglacier.hadrons_h5 import CHARGED
 
 with HadronFileReader("/path/to/campaign") as r:
     ev = r.jet_event(0, 0)
@@ -164,7 +164,7 @@ arr.info["units"]["event"], arr.info["samples"]     # which event and sample eac
 ### One file, or arrays for awkward
 
 ```python
-from jetscape.hadrons_h5 import HadronFile, Hadrons
+from pyglacier.hadrons_h5 import HadronFile, Hadrons
 
 stem = "/path/to/campaign/AuAu_0_10_jet_seed0001"
 with HadronFile(f"{stem}_hadrons_bulk_jet.h5") as hf:     # one file, nothing loaded
@@ -178,7 +178,7 @@ awkward and FastJet's array interface:
 
 ```python
 import awkward as ak
-import jetscape as js
+import pyglacier as js
 
 bulk = js.HadronArray.from_h5(f"{stem}_hadrons_bulk_bg.h5")   # decay_to="auto", as the readers
 had = bulk.to_awkward(by_unit=True)             # units x samples x hadrons, Momentum4D
@@ -190,7 +190,7 @@ mean_pt = ak.mean(charged.pt)
 ### Freeze-out surfaces and final partons
 
 ```python
-from jetscape.particlize_h5 import ParticlizeFile
+from pyglacier.particlize_h5 import ParticlizeFile
 
 with ParticlizeFile(f"{stem}_particlize.h5") as pf:
     cells = pf.surface("jet", 0)          # the jet leg's freeze-out cells of event 0, (N, 32)

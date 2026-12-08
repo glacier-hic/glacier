@@ -14,7 +14,7 @@ and runs the same all-Python pipeline two ways.
 The toys are not physics; they show the interface. The design, the validation (Python modules
 reproducing C++ ones byte for byte) and the full list of bound classes are in js-contrib
 `docs/Plans/PLAN_pyjetscape_complete.md`; the reference summary is the section "Writing modules
-in Python" of `contribs/PyJetscape/README.md`.
+in Python" of `python/README.md`.
 
 ## Running the examples
 
@@ -24,7 +24,7 @@ the scripts put on `sys.path` themselves.
 
 ```bash
 conda activate js_fno
-cd contribs/PyJetscape/example/python_modules
+cd examples/python_modules
 python run_from_xml.py --outdir /tmp/toy     # modules named in user_from_xml.xml
 python run_by_hand.py  --outdir /tmp/toy     # the same pipeline built in Python
 ```

@@ -42,7 +42,7 @@ flowchart TD
 
 ## The four setups in one paragraph each
 
-**[Production container](container.md)** (`jhputschke/xscape-prod`). One image holds X-SCAPE
+**[Production container](container.md)** (`ghcr.io/jhputschke/glacier-prod`). One image holds X-SCAPE
 with MUSIC on the GPU, iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, PyJetscape and its
 Pythonic layer, and the analysis packages with JupyterLab. It runs the productions, your own
 scripts and notebooks, and the analysis. The same image runs on CPU-only nodes for the second

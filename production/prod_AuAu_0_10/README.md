@@ -3,7 +3,7 @@
 This folder produces 0–10% Au+Au 200 GeV hydro evolutions (3D MC-Glauber strings, then
 MUSIC on the GPU) and writes them directly to FNO4d training HDF5 files. There is no ROOT
 file, no framework copy of the evolution and no `root2hdf5` step.
-`jetscape.fast_h5_bulk.H5BulkWriter` reads MUSIC's native in-memory store after each event
+`pyglacier.fast_h5_bulk.H5BulkWriter` reads MUSIC's native in-memory store after each event
 and resamples it onto an output grid you choose in a YAML file (default: the FNO4d grid).
 
 > **The medium changed on 2026-12-02.** The 3dMCGlauber string parameters are now the RHIC bulk tune
@@ -27,7 +27,7 @@ and resamples it onto an output grid you choose in a YAML file (default: the FNO
 conda activate js_fno        # GB10 env; sets PYTHIA8DATA (its conda Pythia aborts the import without it)
                              # macOS: any env pyjetscape_core was built for, e.g. fno_env_mlx;
                              # Homebrew Pythia needs no PYTHIA8DATA
-cd external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10
+cd external_packages/glacier/production/prod_AuAu_0_10
 
 python run_prod.py --events 10 --seed 1         # -> out/AuAu_0_10_seed0001.h5
 python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a grid
@@ -42,7 +42,7 @@ python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a
 ```
 
 You can launch it from any directory. From js-contrib v1.9 the runner is the package's
-`jetscape.jobs` (also `xscape-run-jobs`); `run_jobs.sh` sets this production's driver, file
+`pyglacier.jobs` (also `xscape-run-jobs`); `run_jobs.sh` sets this production's driver, file
 prefix and default OUTDIR and runs it, with the same options, messages and files as before.
 
 **Several GPUs: one campaign per GPU.** music4gpu always runs on the first visible CUDA
@@ -207,7 +207,7 @@ two ways to get there, set by `tau.max_ntau`.
   ```
 
   (`repad_h5.py` runs as a plain script, so it needs no install; the paths above are
-  relative to this folder. With PyJetscape pip-installed, `python -m jetscape.repad_h5`
+  relative to this folder. With PyJetscape pip-installed, `python -m pyglacier.repad_h5`
   does the same.) This is a metadata resize. No data moves, and the files don't grow, because the new frames
   are unallocated chunks that read back as exactly 0. You can pick a generous length (it's
   free) and repad again later if a new batch runs longer. `repad_to` never shrinks a file.
@@ -252,7 +252,7 @@ from loc_libs.read_3d_hdf5 import read_3d_data_hdf5
 d = read_3d_data_hdf5(sorted(glob.glob("out/AuAu_0_10_seed*.h5")))   # lazy MultiH5Array
 ```
 
-From PyJetscape, `jetscape.fast_h5_bulk.read_fast_h5_bulk(path)` returns each event as
+From PyJetscape, `pyglacier.fast_h5_bulk.read_fast_h5_bulk(path)` returns each event as
 `(ntau, nx, ny, neta, 4)`.
 
 ## Choices worth knowing

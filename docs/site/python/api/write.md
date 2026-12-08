@@ -13,9 +13,9 @@ production files. Which file holds what is on
 
 ```python
 import os
-import jetscape as js
-from jetscape.hadrons_h5 import HadronH5Writer
-from jetscape.records import initiator_rows
+import pyglacier as js
+from pyglacier.hadrons_h5 import HadronH5Writer
+from pyglacier.records import initiator_rows
 
 out = os.path.abspath("my_hadrons_jet_frag.h5")     # absolute: JobDir changes directory
 with js.JobDir("out", "oo_workflow.xml") as job, \

@@ -26,12 +26,12 @@ or the wheel).
     mkdir -p work
     git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses (once)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-      jhputschke/xscape-prod:cu126 bash -c \
-      'test -d /work/examples || xscape-examples /work/examples; cd /work/examples/prod_AuAu_0_10_jet &&
+      ghcr.io/jhputschke/glacier-prod:cu126 bash -c \
+      'test -d /work/examples || xscape-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-      jhputschke/xscape-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
+      ghcr.io/jhputschke/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
     ```
 
     The hadron files land in `./work/out_auau/`, next to the js-analysis clone. `--gpus all` gives the container the GPU and
@@ -41,11 +41,11 @@ or the wheel).
 === "Apptainer"
 
     ```bash
-    apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu126
+    apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126
     W=$SCRATCH/xscape; mkdir -p $W
     git clone https://github.com/jhputschke/js-analysis.git $W/js-analysis     # the analyses (once)
-    apptainer exec --bind $W:/work xscape_prod.sif xscape-examples /work/examples
-    apptainer exec --nv --pwd /work/examples/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+    apptainer exec --bind $W:/work xscape_prod.sif xscape-examples /work
+    apptainer exec --nv --pwd /work/production/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
       python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     apptainer exec --pwd /work/js-analysis --bind $W:/work xscape_prod.sif \
@@ -61,8 +61,8 @@ or the wheel).
     ```bash
     source ~/.venvs/xscape-1.9/bin/activate
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
-    xscape-examples ~/xscape/examples
-    cd ~/xscape/examples/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
+    xscape-examples ~/xscape
+    cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
     cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
     ```
 
@@ -77,7 +77,7 @@ or the wheel).
     ```bash
     cd X-SCAPE
     git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
-    (cd external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet &&
+    (cd external_packages/glacier/production/prod_AuAu_0_10_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
     source ~/js-analysis/env/use_tree.sh "$PWD"
@@ -138,12 +138,12 @@ Another GPU gives slightly different numbers.
 
 ### A look at the hadrons
 
-The files are in the [`jetscape.hadrons_h5`][pyglacier.hadrons_h5] format of all productions. In the same environment
+The files are in the [`pyglacier.hadrons_h5`][pyglacier.hadrons_h5] format of all productions. In the same environment
 (or the [analysis environment](../install/analysis-env.md), which needs no X-SCAPE):
 
 ```python
 import awkward as ak
-import jetscape as js
+import pyglacier as js
 
 jet = js.HadronArray.from_h5("out_auau/single_jet_seed0001_hadrons_jet_frag.h5")
 bulk = js.HadronArray.from_h5("out_auau/single_jet_seed0001_hadrons_bulk_bg.h5")
@@ -178,7 +178,7 @@ hadrons on the CPU.
 === "Docker"
 
     ```bash
-    IMG=jhputschke/xscape-prod:cu126
+    IMG=ghcr.io/jhputschke/glacier-prod:cu126
     mkdir -p prod
     # stage 1 (Docker starts in prod_AuAu_0_10_jet)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
@@ -191,7 +191,7 @@ hadrons on the CPU.
 === "Apptainer"
 
     ```bash
-    EX=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+    EX=/opt/glacier/production
     W=$SCRATCH/xscape; mkdir -p $W
     # stage 1
     apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
@@ -204,7 +204,7 @@ hadrons on the CPU.
 === "Mac"
 
     ```bash
-    cd ~/xscape/examples/prod_AuAu_0_10_jet
+    cd ~/xscape/production/prod_AuAu_0_10_jet
     # stage 1: about 40 s on an M3 Max
     python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/xscape/prod/out
     # stage 2, on the CPU
@@ -214,7 +214,7 @@ hadrons on the CPU.
 === "Source build"
 
     ```bash
-    cd X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+    cd glacier/production/prod_AuAu_0_10_jet
     python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir out
     python run_hadronize.py out -j 4 --oversample 500 --n-frag 50
     ```

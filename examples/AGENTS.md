@@ -16,7 +16,7 @@ Ask the user if it is not clear; the commands differ.
 
 | installation | how to recognise it | how a command runs |
 |---|---|---|
-| **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `jhputschke/xscape-prod:cuNNN` or a `.sif` file; `import jetscape` fails on the host | inside the container only, see below |
+| **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/jhputschke/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
 | **Mac wheel** (Apple Silicon) | `~/.venvs/xscape-VER`, commands `xscape-selftest`, `xscape-run` | `source ~/.venvs/xscape-VER/bin/activate`, then `python script.py` or `xscape-*` |
 | **source build** | this directory is inside `X-SCAPE/external_packages/js-contrib` | in the environment X-SCAPE was built in (often conda `js_fno`), build in `X-SCAPE/build_gpu` |
 | **analysis only** | no X-SCAPE; the analysis venv of a js-analysis clone (`~/.venvs/js_analysis`) | reads files; cannot run events or `hadronize.py` |
@@ -28,20 +28,20 @@ analyses.
 
 **Container.** You run on the host, X-SCAPE runs in the image. Wrap every command. `WORK` is
 the host directory that is `/work` inside: if this copy was made with
-`xscape-examples /work/examples`, it is this directory's parent.
+`xscape-examples /work`, it is this directory's parent.
 
 ```bash
 # Docker: --gpus all for the GPU, --user so that the outputs belong to the user
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/examples/pythonic \
-  jhputschke/xscape-prod:cu126 python oo_workflow.py --events 1 --outdir /work/out_oo
+  ghcr.io/jhputschke/glacier-prod:cu126 python oo_workflow.py --events 1 --outdir /work/out_oo
 # Apptainer: --nv for the GPU, --pwd for the working directory
 apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_prod.sif \
   python oo_workflow.py --events 1 --outdir /work/out_oo
 ```
 
 - The image is read-only: the tree is `/opt/X-SCAPE`, the examples in the image are
-  `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example`, js-contrib's tools
-  `/opt/X-SCAPE/external_packages/js-contrib/utils`. Write only below `/work`.
+  `/opt/glacier/production`, js-contrib's tools
+  `/opt/glacier/tools`. Write only below `/work`.
 - Without `--gpus all` / `--nv` MUSIC falls back to the CPU: about 10 times slower, and the
   numbers are not the GPU's. Never mix such output into a GPU campaign.
 - Use the image tag the user already has (`cu124`, `cu126`, `cu130`); do not pull another one
@@ -49,7 +49,7 @@ apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_pr
 
 **Mac wheel.** MUSIC runs on the Mac's GPU without a setting. Tools are commands:
 `xscape-run`, `xscape-prodwizard`, `xscape-jobmon`, `xscape-h5-inspect`, `xscape-osdf`,
-`xscape-selftest`, `xscape-fetch-data`; `xscape-utils DIR` copies js-contrib's `utils/`. The
+`xscape-selftest`, `xscape-fetch-data`; `xscape-utils DIR` copies GLACIER's `tools/`. The
 wheel has no ROOT, PyTorch or SMASH. The user's Terminal runs zsh, which hands a pasted
 `# comment` on to the command unless `interactivecomments` is on, and then runs nothing of the
 pasted block (`zsh: number expected`): give a Mac user commands without comments (a `setopt` as
@@ -81,7 +81,7 @@ On the Mac wheel, `xscape-selftest` checks the installation itself.
 
 | path | what |
 |---|---|
-| `pythonic/` | the Pythonic interface (`import jetscape as js`): `oo_workflow.py`, its XML, notebooks |
+| `pythonic/` | the Pythonic interface (`import pyglacier as js`): `oo_workflow.py`, its XML, notebooks |
 | `prod_AuAu_0_10/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
 | `prod_AuAu_0_10_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
 | `prod_OO_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
@@ -104,7 +104,7 @@ before you change a command line.
   registry `seeds_used.tsv` is written to its parent. Finished jobs are skipped when the same
   command runs again. `--dry-run` prints every job's command and runs nothing: show it to the
   user before a campaign. `run_jobs.sh` is a thin wrapper of the package's runner
-  `jetscape.jobs` (also the command `xscape-run-jobs`), which runs the driver in `$PROD_SCRIPT`.
+  `pyglacier.jobs` (also the command `xscape-run-jobs`), which runs the driver in `$PROD_SCRIPT`.
 - **Which files a campaign needs** depends on the analysis: the hadron-level analyses (the wake
   in hadrons, R<sub>AA</sub>, jets) need `--write-particlize both` and then stage 2, or
   `--hadrons-only` (hadrons made in the job); without either, a jet job writes only the hydro
@@ -122,7 +122,7 @@ before you change a command line.
   hadron files on CPUs and can be repeated with other settings.
 - **Planning and watching:** `prodwizard.py` writes the launch commands for a machine,
   `jobmon.py OUTDIR` shows jobs, events per hour and failures, `check_deposition.py OUTDIR`
-  flags jobs that lost almost no jet energy (js-contrib's `utils/`; on the Mac wheel
+  flags jobs that lost almost no jet energy (GLACIER's `tools/`; on the Mac wheel
   `xscape-prodwizard`, `xscape-jobmon`, `xscape-check-deposition`). A failed job's reason is in
   `OUTDIR/<stem>.log`.
 
@@ -131,14 +131,14 @@ before you change a command line.
 | file | content | reader |
 |---|---|---|
 | `<stem>.h5` | the hydro pair: `arr` (jet leg), `arr_bg` (background), shape `(events, 4, nx, ny, neta, ntau)` | `h5py` |
-| `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `jetscape.particlize_h5.ParticlizeFile` |
-| `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, fragments of extra hard scatterings | `jetscape.hadrons_h5.HadronFileReader` |
+| `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `pyglacier.particlize_h5.ParticlizeFile` |
+| `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, fragments of extra hard scatterings | `pyglacier.hadrons_h5.HadronFileReader` |
 | `<stem>_hadrons.root`, `<campaign>_campaign.root` | the hadrons as ROOT files (`run_h5toROOT.py`) | uproot, js-analysis's `analysis_root/HadronFileReader.h` |
 | `<stem>.json`, `.xml`, `.log` | job summary, the exact XML, the log | |
 
 ```python
 import numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 with HadronFileReader("/path/to/campaign") as r:            # a directory, a file or a glob
     print(r.n_files, r.n_events, r.tags())
     dn, err = r.hist("bulk_bg", "pt", np.linspace(0, 4, 41), mask="charged")   # per event
@@ -149,7 +149,7 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   and every read fails without it (`OSError: Can't synchronously read data`). The readers of
   `jetscape` import it themselves.
 - Look at a file first: `h5_inspect.py FILE`. Compare two files or directories bit by bit:
-  `h5_compare.py A B --ignore-stamps`. Both are in js-contrib's `utils/`.
+  `h5_compare.py A B --ignore-stamps`. Both are in GLACIER's `tools/`.
 - `HadronFileReader` takes the directory that holds the `_particlize.h5` files with their
   hadron files next to them (or the hadron files of a `--hadrons-only` job, or of
   `pythonic/oo_workflow.py`).
@@ -158,15 +158,15 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   (`HadronFileReader`, `JetEvents`, `HadronFile`, `Hadrons.from_h5`, `HadronArray.from_h5`)
   takes `decay_to`, default `"auto"`: base-level files are decayed to `"standard"` (cτ > 10 mm
   stable) with mother links, older files read as stored. Scripts take `--decay-to`
-  (`jetscape.hadrons_h5.add_decay_to_option`), notebooks `DECAY_TO`. Code that reads hadron
+  (`pyglacier.hadrons_h5.add_decay_to_option`), notebooks `DECAY_TO`. Code that reads hadron
   files with plain `h5py` gets the stored, undecayed hadrons: use a reader, or decay with
-  `jetscape.hadrons_h5.decay_sample`. Tools that write or re-make files read with
+  `pyglacier.hadrons_h5.decay_sample`. Tools that write or re-make files read with
   `decay_to=None`. Productions choose with `--decay-level base|legacy`.
 - **HepMC3 for Rivet:** `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUTDIR --out FILE.hepmc.gz
   --beams Au,Au,200`. Always give the campaign's collision with `--beams` (best practice;
   without beams Rivet stops with `Could not identify beam particles`). Without it the converter
   takes the collision from the files (for `hadronize.py`'s hadron files: the particlize or pair
-  file next to them) and warns when it finds none. `python -m jetscape.hepmc3_check FILE` shows
+  file next to them) and warns when it finds none. `python -m pyglacier.hepmc3_check FILE` shows
   the beams as status 4.
 - The analyses need no X-SCAPE and no GPU; `hadronize.py` needs X-SCAPE, but no GPU.
 
@@ -224,6 +224,6 @@ message from `analysis/common`.
 | file layouts, hadrons, jets, the wake, ROOT | <https://jhputschke.github.io/js-contrib/analysis/> |
 | an analysis of your own on the readers' building blocks | <https://jhputschke.github.io/js-contrib/analysis/writing/> |
 | HepMC3 and Rivet | <https://jhputschke.github.io/js-contrib/rivet/> |
-| the Pythonic interface, modules in Python | <https://jhputschke.github.io/js-contrib/python/> |
+| the Pythonic interface, modules in Python | <https://jhputschke.github.io/glacier/python/> |
 | tools (`prodwizard`, `jobmon`, `h5_inspect`, `h5_compare`, `js_osdf`) | <https://jhputschke.github.io/js-contrib/reference/tools/> |
 | the whole site in one file | <https://jhputschke.github.io/js-contrib/llms-full.txt> |

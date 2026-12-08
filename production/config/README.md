@@ -3,7 +3,7 @@
 One user XML per setup, the hadronization settings they share, and the output-grid YAMLs. The
 drivers in `../prod_*` take their defaults from here (`run_prod.CONFIG`); pass another file with
 `--user-xml`, `--hadronize-xml` or `--grid`. In the image this folder is
-`/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config/`.
+`/opt/glacier/production/config/`.
 
 | file | setup | driver |
 |---|---|---|

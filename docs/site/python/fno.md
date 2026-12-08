@@ -37,7 +37,7 @@ Inside `EvolveHydro()`, `PyFNOHydro`:
 
 ```python
 import torch                                   # always before jetscape
-from jetscape.fno_hydro import PyFNOHydro
+from pyglacier.fno_hydro import PyFNOHydro
 
 # 1. a JIT-traced TorchScript file (the format the C++ FnoHydro reads)
 hydro = PyFNOHydro("models/traced.pt", config)
@@ -60,10 +60,10 @@ training, runs inside a full X-SCAPE event:
 ```python
 import torch                                   # (1) before jetscape
 import torch.nn as nn
-from jetscape import create_module, paths
-from jetscape.fno_hydro import PyFNOHydro, fno_config_from_xml
-from jetscape.run_jetscape import run_manual
-from jetscape.utils import bulk_info_to_numpy
+from pyglacier import create_module, paths
+from pyglacier.fno_hydro import PyFNOHydro, fno_config_from_xml
+from pyglacier.run_jetscape import run_manual
+from pyglacier.utils import bulk_info_to_numpy
 
 net = ...                                      # your nn.Module, e.g. the FNO you are training:
                                                # (1, F, nx, ny, ntau) -> (1, F, nx, ny, ntau)
@@ -93,7 +93,7 @@ energy loss and hadronization on the predicted medium, add the managers by hand 
 !!! warning "Pitfalls of the live model"
     - **Import `torch` before `jetscape`.** PyTorch and the compiled extension each load an
       OpenMP runtime, and the one initialised second can crash the process. On macOS
-      `import jetscape` imports torch first if it is installed; on Linux torch is otherwise only
+      `import pyglacier` imports torch first if it is installed; on Linux torch is otherwise only
       loaded when `PyFNOHydro` is constructed, after the extension. Put `import torch` at the top.
     - **`PyFNOHydro` calls `net.eval()`** when it is constructed. If you continue training the
       same object, call `net.train()` for the training steps and `net.eval()` again before the
@@ -163,7 +163,7 @@ the evolution as numpy and torch tensors and the number of surface cells, and sa
 
 ```bash
 cd X-SCAPE/build_gpu
-python ../external_packages/js-contrib/contribs/PyJetscape/example/python_fno_test.py \
+python ../external_packages/glacier/examples/python_fno_test.py \
   --model ../external_packages/js-contrib/contribs/FnoHydro/models/traced_JS3.7_10k_3feat_fno_model_cpu_40_60_59bins.pt \
   --events 1 --device cpu
 ```
@@ -178,10 +178,10 @@ environment of a [source build](../install/source.md), which has it.
 
 ## Utilities: the evolution as arrays and tensors
 
-[`jetscape.utils`][pyglacier.utils] converts between X-SCAPE's evolution history and numpy / torch:
+[`pyglacier.utils`][pyglacier.utils] converts between X-SCAPE's evolution history and numpy / torch:
 
 ```python
-from jetscape.utils import (bulk_info_to_numpy, bulk_info_to_tensor,
+from pyglacier.utils import (bulk_info_to_numpy, bulk_info_to_tensor,
                             numpy_to_bulk_info, tensor_to_bulk_info, rebin_preeq_to_fno_grid)
 
 info = hydro.get_bulk_info()                               # EvolutionHistory, any hydro module

@@ -169,7 +169,7 @@ the same YAML have the same spatial grid.
 
 ```bash
 conda activate js_fno        # GB10; on macOS e.g. fno_env_mlx (see ../prod_AuAu_0_10/README.md)
-cd external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+cd external_packages/glacier/production/prod_AuAu_0_10_jet
 
 python run_prod_jet.py --events 1 --seed 1 --no-deposit      # null test first: arr == arr_bg
 python run_prod_jet.py --events 10 --seed 1                  # PythiaGun, pTHat 50-70 GeV
@@ -263,7 +263,7 @@ OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 20 
   `--campaign`: `PbPb_0_30_seed0001.*`). Letters, digits, `.`, `_`, `-`, ending in `_seed`;
   one per `OUTDIR` (`OUTDIR/run_jobs.prefix`, a different one is refused). `run_jobs.sh` passes
   every job its name as `--out`, so all the driver's files carry it. `launch_2gpu.sh` and
-  `slurm_prod_array.sh` pass `TAG_PREFIX` into the container (`utils/README_launch.md`).
+  `slurm_prod_array.sh` pass `TAG_PREFIX` into the container (`tools/README_launch.md`).
 
 **Recommended campaign settings** (measured; machine-specific, so they are not built into
 the scripts). The campaign setting is `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5
@@ -271,7 +271,7 @@ the scripts). The campaign setting is `--pthat-bins 10-20,20-30,30-40 --jets-per
 
 | machine | code | launch | events/h | memory | details |
 |---|---|---|---|---|---|
-| **2 × RTX 3090** (24 cores, 125 GB) | **`cu124-final_optim`** (C4, late Δτ, A12) | per GPU: `OMP_NUM_THREADS=3 MUSIC_CUDA_SYNC=block LBT_TABLE_CACHE=… ./run_jobs.sh -j 10 --mps --stagger 12 …` (`utils/launch_2gpu.sh`); campaign setting | **2,160** (1,080 per GPU; ~2,400–2,500 expected in 45-event jobs) | 105 GB peak, ~6 GB per job | [REPORT_FINAL_OPTIM.md](../../docs/notes/REPORT_FINAL_OPTIM.md) |
+| **2 × RTX 3090** (24 cores, 125 GB) | **`cu124-final_optim`** (C4, late Δτ, A12) | per GPU: `OMP_NUM_THREADS=3 MUSIC_CUDA_SYNC=block LBT_TABLE_CACHE=… ./run_jobs.sh -j 10 --mps --stagger 12 …` (`tools/launch_2gpu.sh`); campaign setting | **2,160** (1,080 per GPU; ~2,400–2,500 expected in 45-event jobs) | 105 GB peak, ~6 GB per job | [REPORT_FINAL_OPTIM.md](../../docs/notes/REPORT_FINAL_OPTIM.md) |
 | 2 × RTX 3090 | `cu124-freezeoutcopies` (A1–A11) | the same | 1,271 | 108 GB | [BENCHMARK_2x3090.md](../../docs/notes/BENCHMARK_2x3090.md) |
 | GB10 (CUDA, 20 cores, 121 GB unified) | A1–A8 + restart (2026-10-11) | `OMP_NUM_THREADS=5 MUSIC_CUDA_SYNC=block ./run_jobs.sh -j 4 --mps …`; campaign setting | 381 (~750–800 expected with `final_optim`, not measured) | 31.5 GB | [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) |
 | GB10 | 2026-10-03 | `OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps …`; a new background every event, no particlize | ~190 | ~29 GB | [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) |
@@ -536,7 +536,7 @@ python run_hadronize.py out_had --dry-run --oversample 500    # what it would do
 | `--eta-max X` | store only hadrons with pseudorapidity \|η\| < X, in all three tags (default: all). iSS still samples the whole surface: every sample and every result inside the cut is unchanged. `2` keeps ~54% of the bulk hadrons, ~60% of the bytes. Set once per campaign (below) |
 | `--charged` | store only charged hadrons, in all three tags: 58% of the bulk hadrons (below) |
 | `--no-x` | store no positions `t, x, y, z`: ~60% of the bytes; readers give `x` as empty `(N, 0)` arrays (below) |
-| `--decay-level base\|legacy` | how far the stored hadrons are decayed, the same option and default in every production driver (`hadronize.py`, `run_prod_jet.py --hadrons-only`, `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`, `prod_OO_isr/run_prod_oo_isr.py` and its re-hadronizers). `base` (default since 2026-12): four `mayDecay = off` lines (111, 221, 3212, 311) are added to `<JetHadronization><LinesToRead>`, so the jets stop where iSS with the SMASH list (EOS 91) stores the bulk: strong resonances decayed, π⁰, η, Σ⁰, K⁰ and the weak decays kept (a few K0S/K0L still come straight from Pythia's φ decays); decayed further, with history, when read (`jetscape.decays`). Recorded as `decay_level = "base"` (jet files also `may_decay_off`); the readers decay such files to `standard` (cτ > 10 mm stable) when reading, with mother links, by default (`decay_to="auto"`, one info line per process); `--decay-to` in the analysis scripts, `DECAY_TO` in the tutorials, or `decay_to=` in Python choose another level (`stored`/`base` as stored, `pi0_stable`, a pid list, or per file type, e.g. `jet_frag=standard,bulk_jet=base,bulk_bg=base`). Needs every hadron stored (refused with `--charged`, a note with `--eta-max`: keep a margin of ~0.5) and, for a bulk file, the SMASH list. `legacy`: as before (the jets' Pythia decays everything with cτ < 10 mm, π⁰, η, Σ⁰ decayed, K⁰ → K0S/K0L), no new attribute: for `--charged`, EOS 9 / the UrQMD list (which decays η and Σ⁰), or to continue a campaign. `hadronize.py --check` and `rehadronize_jets.py --check` replay at the level the file records (legacy without one) |
+| `--decay-level base\|legacy` | how far the stored hadrons are decayed, the same option and default in every production driver (`hadronize.py`, `run_prod_jet.py --hadrons-only`, `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`, `prod_OO_isr/run_prod_oo_isr.py` and its re-hadronizers). `base` (default since 2026-12): four `mayDecay = off` lines (111, 221, 3212, 311) are added to `<JetHadronization><LinesToRead>`, so the jets stop where iSS with the SMASH list (EOS 91) stores the bulk: strong resonances decayed, π⁰, η, Σ⁰, K⁰ and the weak decays kept (a few K0S/K0L still come straight from Pythia's φ decays); decayed further, with history, when read (`pyglacier.decays`). Recorded as `decay_level = "base"` (jet files also `may_decay_off`); the readers decay such files to `standard` (cτ > 10 mm stable) when reading, with mother links, by default (`decay_to="auto"`, one info line per process); `--decay-to` in the analysis scripts, `DECAY_TO` in the tutorials, or `decay_to=` in Python choose another level (`stored`/`base` as stored, `pi0_stable`, a pid list, or per file type, e.g. `jet_frag=standard,bulk_jet=base,bulk_bg=base`). Needs every hadron stored (refused with `--charged`, a note with `--eta-max`: keep a margin of ~0.5) and, for a bulk file, the SMASH list. `legacy`: as before (the jets' Pythia decays everything with cτ < 10 mm, π⁰, η, Σ⁰ decayed, K⁰ → K0S/K0L), no new attribute: for `--charged`, EOS 9 / the UrQMD list (which decays η and Σ⁰), or to continue a campaign. `hadronize.py --check` and `rehadronize_jets.py --check` replay at the level the file records (legacy without one) |
 | `--add-initiators` | only add `initiators/` (each event's shower-initiating partons, from the particlize file, or for an older one the pair file) to existing `bulk_jet` / `jet_frag` outputs, without hadronizing again: for files made before hadronize.py copied them. `--force` replaces an existing group |
 | `--no-initiators` | don't copy the initiators (by default they are copied from the particlize file, or for an older one from the pair file next to it) |
 | `--seed-uuid UUID` | derive the seeds from this uuid instead of the particlize file's: reproduces a `run_prod_jet.py --hadrons-only` job (its hadron files' `source_uuid`) from a particlize run of the same seed |
@@ -584,7 +584,7 @@ The dN/dp_T column is the largest shift over 60 bins of 50 MeV (charged, \|η\| 
 - **Nothing is lost for good.** The particlize file and `units/seed` reproduce the exact
   hadrons: `hadronize.py --force` without `--keep-bits-*` on any production file.
 - **Provenance.** Each dataset records `keep_mantissa_bits` and `max_rel_error`.
-  `jetscape.hadrons_h5.hadron_precision(path)` and `HadronFileReader.precision(i)` read them
+  `pyglacier.hadrons_h5.hadron_precision(path)` and `HadronFileReader.precision(i)` read them
   back. Reading is unchanged.
 
 **For a campaign:**
@@ -607,7 +607,7 @@ part of it, in all three tags:
 | option | stores | bulk hadrons kept | bytes |
 |---|---|---|---|
 | `--eta-max X` | hadrons with pseudorapidity \|η\| < X | 54% at X = 2 | ~60% |
-| `--charged` | charged hadrons (\|pid\| in `jetscape.hadrons_h5.CHARGED`) | 58% | |
+| `--charged` | charged hadrons (\|pid\| in `pyglacier.hadrons_h5.CHARGED`) | 58% | |
 | `--no-x` | no positions `t, x, y, z` | 100% | ~60% |
 | `--charged --no-x` | both | 58% | 39–42% |
 
@@ -635,7 +635,7 @@ to 0.39, and the options combine.
   on c1 file 0001). `--no-x`: space-time observables
   (freeze-out positions, femtoscopy).
 - **Provenance.** The files record `charged_only` and `positions`.
-  `jetscape.hadrons_h5.hadron_selection(path)` reads all three selections back.
+  `pyglacier.hadrons_h5.hadron_selection(path)` reads all three selections back.
   `HadronFileReader.selection()` returns the campaign's, and `selection(i)` returns it per
   tag for production file i.
 
@@ -672,7 +672,7 @@ Charged hadrons alone give the same fractions to within 1%.
   the hadrons. The cut combines with `--keep-bits-*` and `--correlated`.
 - **Time and memory** are unchanged: iSS samples the whole surface either way.
 - **The definition.** The cut uses pseudorapidity η = atanh(p_z/\|p\|) of the stored,
-  i.e. rounded, momenta (`jetscape.hadrons_h5.pseudorapidity`). `Hadrons.eta` and
+  i.e. rounded, momenta (`pyglacier.hadrons_h5.pseudorapidity`). `Hadrons.eta` and
   `EventHadrons.eta` use the same function, so every hadron read back has \|η\| < X exactly.
   It is a cut on η, not on the rapidity y. For massive hadrons \|y\| ≤ \|η\|, so a hadron at
   \|y\| < Y can have \|η\| > Y: an analysis in y at \|y\| < Y needs X well above Y (slow
@@ -687,7 +687,7 @@ Charged hadrons alone give the same fractions to within 1%.
   (check 1 in *Checks before a campaign*) without `--eta-max`: the in-job hadrons it
   compares against are not cut.
 - **Provenance.** The files record the cut as the `eta_max` attribute (absent: no cut).
-  `jetscape.hadrons_h5.hadron_eta_max(path)` reads it. `HadronFileReader.eta_max()` returns
+  `pyglacier.hadrons_h5.hadron_eta_max(path)` reads it. `HadronFileReader.eta_max()` returns
   the campaign's cut: the smallest of all its files, None without one. `eta_max(i)` returns
   `{tag: cut}` for production file i.
 - **Nothing is lost for good.** As with the precision, the particlize file and
@@ -733,12 +733,12 @@ reads ~1.8× faster than a TTree) and how to weight and pair events are in
 ### C. Analysing a campaign: `HadronFileReader`
 
 The hadron files are read the way the hydro files are: side by side, one production file
-per seed, no merging. `HadronFileReader` (in `jetscape.hadrons_h5`) opens every production
+per seed, no merging. `HadronFileReader` (in `pyglacier.hadrons_h5`) opens every production
 file of a campaign as one data set:
 
 ```python
 import numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 
 def jet_axis(info):
     """phi and rapidity of the event's hardest shower-initiating parton."""
@@ -1082,7 +1082,7 @@ python run_prod_jet.py --events 30 --seed 1 --pthat-bins 10-20,20-30,30-40 --had
 **Output per job:** `<stem>_hadrons_bulk_jet.h5`, `<stem>_hadrons_bulk_bg.h5`,
 `<stem>_hadrons_jet_frag.h5`, the undecayed bulk hadrons `<stem>_hadrons_bulk_jet_primary.h5`
 and `<stem>_hadrons_bulk_bg_primary.h5` (own files, for SMASH later), and `<stem>.json`.
-They are the files `hadronize.py` writes (`jetscape.hadrons_h5`), plus:
+They are the files `hadronize.py` writes (`pyglacier.hadrons_h5`), plus:
 - the **event record** in `units/` of the jet files (`bg_unit`, `bg_key`, the droplet
   energies, the edge flags, `pthat_bin`/`pthat`/`event_weight` ...: the particlize file's
   `events/`), and the run's settings as attributes (`hadrons_only`, `source_uuid` = the job's
@@ -1107,7 +1107,7 @@ They are the files `hadronize.py` writes (`jetscape.hadrons_h5`), plus:
 | `--hadronize-xml FILE` | iSS and jet-hadronization settings (default `hadronize.xml`) |
 
 **The same as two stages, bit for bit.** The job runs `hadronize.py`'s per-unit code
-(`jetscape.hadronizer`), on the cells and partons the particlize writer would have stored
+(`pyglacier.hadronizer`), on the cells and partons the particlize writer would have stored
 (its memory sink), with `hadronize.py`'s seeds. iSS samples them directly
 (`core.soft_sample_cells`, X-SCAPE `SoftParticlization::SampleCells`), outside the event
 loop. Checked (4 events, `--reuse 2`, 3 samples, 2 fragmentations, GB10): every dataset of
@@ -1351,7 +1351,7 @@ On top of the single-leg schema (`arr`, `ntau_freezeout`, `tau_freezeout`, grid 
 | `arr_bg`, `ntau_freezeout_bg`, `tau_freezeout_bg` | the **background leg** (MUSIC_1). Always the same shape as `arr`. The τ axis grows to the longer leg of any event, and each leg is exactly 0 after its own freeze-out. With a reused background, `arr_bg` is a virtual dataset over `arr_bg_store` (below); it reads the same. |
 | `arr_bg_store`, `arr_bg_rows`, attribute `bg_layout = "shared"` | only with a reused background (`--bg-layout` shared, the default under reuse): each background once, in the row of the first event that used it (the other rows are never written and take no space), and every event's row. Read `arr_bg`, not the store. |
 | `source/droplets`, `source/offsets` | the droplets MUSIC_2 was given, `(M, 8)`: `tau, x, y, eta, E, px, py, pz` (Milne position, Cartesian momentum). Event `i` is rows `offsets[i]:offsets[i+1]`. Each droplet deposits at `tau + liquefier_tau_delay`. |
-| `shower/` | partons, vertices and initiators per event, as FastHydro writes them (`jetscape.showers`) |
+| `shower/` | partons, vertices and initiators per event, as FastHydro writes them (`pyglacier.showers`) |
 | `diag/` | `n_droplets`, `E_droplets`, `n/E_droplets_late` (deposit after the jet leg froze out), `n/E_droplets_early`, `n_showers`, `n_partons`, `tau0_music`, `eloss_tstart` (where Matter and LBT started the medium interaction: `<Eloss><tStart>`, or the background hydro's start time with `<Eloss><tStartFromHydro> 1`; up to v1.6 always the hydro's start time), `ntau_jet`, `ntau_bg`, `bg_id`, `frames_identical`, `{bg,jet}_hit_boundary`, `{bg,jet}_edge_e_max[_eta]`, `{bg,jet}_hit_edge` (see `--edge-e-threshold`), `wall_s`; with `--pthat-bins` also `pthat_bin`, `pthat`, `event_weight` |
 | attributes | `pairing = "bg_jet"`, `arr_is`, `arr_bg_is`, `deposition`, `source_model`, `hard_vertex`, `liquefier_{dtau, tau_delay, time_relax, d_diff, width_delta, c_diff, gamma_relax}`, `freezeout_convention_id = "frames_written"`, and the run provenance (`prod_seed`, `prod_user_xml`, `prod_grid_yaml`, `prod_hard`, `prod_reuse`, ...); with `--pthat-bins` also `pthat_bins` (K, 2), `pthat_jets_per_bin` and, written when the job ends, per window `pthat_bin_sigma_gen`, `pthat_bin_sigma_err` [mb], `pthat_bin_n_accepted`, `pthat_bin_seeds` (the same in the particlize file) |
 
@@ -1426,7 +1426,7 @@ python run_prod_jet.py --events 10 --seed 1 --write-particlize both        # GPU
 python hadronize.py out/AuAu_0_10_jet_seed0001_particlize.h5 --oversample 500 --n-frag 50
 ```
 
-**`<stem>_particlize.h5`** (`jetscape.particlize_h5`, read with `ParticlizeFile`):
+**`<stem>_particlize.h5`** (`pyglacier.particlize_h5`, read with `ParticlizeFile`):
 
 | | |
 |---|---|
@@ -1446,7 +1446,7 @@ once from their pair files:
 ./add_initiators.py out_had            # a directory, particlize files or globs; needs the pair files once
 ```
 
-**`hadronize.py`** (CPU only: no MUSIC, no GPU) writes one file per tag (`jetscape.hadrons_h5`,
+**`hadronize.py`** (CPU only: no MUSIC, no GPU) writes one file per tag (`pyglacier.hadrons_h5`,
 read with `Hadrons.from_h5`):
 
 | tag | from | unit |
@@ -1471,7 +1471,7 @@ selected them. The file's `eta_max`, `charged_only` and `positions` attributes r
 **Every oversample is an event on its own**, and `JetEvents` puts the tags together per event:
 
 ```python
-from jetscape.hadrons_h5 import JetEvents, HadronFile, ORIGIN
+from pyglacier.hadrons_h5 import JetEvents, HadronFile, ORIGIN
 with JetEvents.from_stem("out/AuAu_0_10_jet_seed0001") as je:   # the three files + particlize
     ev = je.jet_event(0, 17)          # event 0: bulk_jet oversample 17 + one fragmentation
     ev["pid"], ev["p"], ev["x"]       # p = [E, px, py, pz]; ev["origin"]: 0 bulk, 1 fragment
@@ -1905,7 +1905,7 @@ for tag in ("bulk_jet", "jet_frag"):
     print(tag, all(np.array_equal(a[k][:], b[k][:]) for k in ("pid", "p", "sample_offsets")))
 EOF
 # 2. null test: the two surfaces are identical
-python -c "import numpy as np; from jetscape.particlize_h5 import ParticlizeFile as P; \
+python -c "import numpy as np; from pyglacier.particlize_h5 import ParticlizeFile as P; \
 p = P('out_val/AuAu_0_10_jet_seed0901_particlize.h5'); \
 print(np.array_equal(p.surface('jet', 0), p.surface('bg', 0)))"
 ```

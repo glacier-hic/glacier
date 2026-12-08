@@ -1,6 +1,6 @@
 # Hadrons for ROOT: format study and converter prototype
 
-`hadronize.py` writes the hadrons as HDF5 (`jetscape.hadrons_h5`), the natural format next to
+`hadronize.py` writes the hadrons as HDF5 (`pyglacier.hadrons_h5`), the natural format next to
 the hydro files used for ML training. Most analyses in the field are written in ROOT. This
 directory holds a converter prototype, `hadrons_to_root.py`, that turns a hadron file into a
 ROOT file. It also holds the benchmark, `bench_formats.py`, that compared the candidate ROOT
@@ -9,7 +9,7 @@ layouts on a production file.
 | file | what |
 |---|---|
 | [`../run_h5toROOT.py`](../run_h5toROOT.py) | **a whole campaign**: every production file → one ROOT file with all its hadrons and event information, plus a campaign file with the cross sections (below) |
-| `hadrons_to_root.py` | one `<stem>_hadrons_<tag>.h5` → a TTree or RNTuple, one entry per oversample; optional `--eta-max`, `--charged`, `--no-x`, truncated floats. A thin script: the code is `jetscape.root_out` in PyJetscape's package |
+| `hadrons_to_root.py` | one `<stem>_hadrons_<tag>.h5` → a TTree or RNTuple, one entry per oversample; optional `--eta-max`, `--charged`, `--no-x`, truncated floats. A thin script: the code is `pyglacier.root_out` in PyJetscape's package |
 | `jetscape/root_writers.h` (in PyJetscape's package) | its C++ writers (TTree, RNTuple), compiled by PyROOT at the first call |
 | `bench_formats.py` | converts one file with every writer and measures size, write and read time |
 | `read_bench.C` | the C++ side of the read timing (TTree loop, RNTupleReader, RDataFrame) |

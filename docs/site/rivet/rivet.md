@@ -63,7 +63,7 @@ the `rivet` environment alone, without a production or X-SCAPE.
 | `yoda/`, `yoda_pi0/` | the Rivet outputs of the R<sub>AA</sub> and π⁰ examples, for comparison | 1.3 MB |
 
 Download with js-contrib's OSDF tool ([Data on the OSDF](../run/osdf.md);
-`utils/remote_transfer/js_osdf.py` makes its own Python environment on its first run, so it
+`tools/remote_transfer/js_osdf.py` makes its own Python environment on its first run, so it
 does not touch the `rivet` environment; in the Mac wheel the same command is `xscape-osdf`):
 
 ```bash
@@ -140,7 +140,7 @@ within ΔR < R subtracted from the jet's transverse momentum; every jet spectrum
 
 ```bash
 # in the environment with jetscape (container, Mac wheel or analysis venv), in ~/js-analysis/rivet_ana:
-EX=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # js-contrib's examples, in any setup
+EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's examples, in any setup
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
 # then in the rivet environment (conda activate rivet), in the same folder:

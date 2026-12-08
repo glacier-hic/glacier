@@ -23,41 +23,41 @@ flowchart TB
   line by line. Every module base class has a *trampoline*: a Python subclass runs as a real
   JETSCAPE module.
 - **The `jetscape` package** is pure Python around it: event-loop drivers
-  ([`jetscape.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro],
-  conversion helpers ([`jetscape.utils`][pyglacier.utils]), and [`jetscape.paths`][pyglacier.paths] / [`JobDir`][pyglacier.workdir.JobDir], which find the X-SCAPE
+  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro],
+  conversion helpers ([`pyglacier.utils`][pyglacier.utils]), and [`pyglacier.paths`][pyglacier.paths] / [`JobDir`][pyglacier.workdir.JobDir], which find the X-SCAPE
   tree and give each run a working directory. The HDF5 readers work without the compiled
   extension; `jetscape.HAS_CORE` says whether it is there.
-- **The Pythonic layer** is installed onto the bound classes by `import jetscape`: numpy record
+- **The Pythonic layer** is installed onto the bound classes by `import pyglacier`: numpy record
   arrays instead of column indices, hadrons as one array per field, awkward views with `vector`
   kinematics, an event loop that is a context manager, and modules that declare their XML
   parameters. It only adds names, so code written against the bare bindings keeps working.
 
-In code, `import jetscape as js` gives the package and the Pythonic layer; the bound classes
-themselves are in `jetscape.pyjetscape_core`:
+In code, `import pyglacier as js` gives the package and the Pythonic layer; the bound classes
+themselves are in `pyglacier.pyjetscape_core`:
 
 ```python
-import jetscape as js                         # package + Pythonic layer
-from jetscape import pyjetscape_core as core  # the bound C++ classes: core.JetEnergyLoss, core.FourVector, ...
+import pyglacier as js                         # package + Pythonic layer
+from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.JetEnergyLoss, core.FourVector, ...
 ```
 
 !!! warning "PyTorch: import it first"
     `torch` and the compiled extension each bring an OpenMP runtime; the one loaded second can
-    crash the process. When you use PyTorch, `import torch` **before** `import jetscape`. On
-    macOS `import jetscape` does this for you if PyTorch is installed.
+    crash the process. When you use PyTorch, `import torch` **before** `import pyglacier`. On
+    macOS `import pyglacier` does this for you if PyTorch is installed.
 
 ## Where you get it
 
 === "Container"
 
-    The production image `jhputschke/xscape-prod` has `pyjetscape_core` and the `jetscape`
+    The production image `ghcr.io/jhputschke/glacier-prod` has `pyjetscape_core` and the `jetscape`
     package on `PYTHONPATH`, plus the analysis packages (awkward, vector, FastJet, Jupyter).
     PyTorch is not included. Copy the examples out of the read-only image once, and clone the
     analyses next to them:
 
     ```bash
     mkdir -p work
-    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" jhputschke/xscape-prod:cu126 \
-      xscape-examples /work/examples
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+      xscape-examples /work
     git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses
     ```
 
@@ -67,11 +67,11 @@ from jetscape import pyjetscape_core as core  # the bound C++ classes: core.JetE
 
     The `xscape` wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled `pyjetscape_core`)
     and the `pyjetscape` wheel (the `jetscape` package) install into one Python environment;
-    `import jetscape` finds the compiled core there. PyTorch is not included. Copy the examples,
+    `import pyglacier` finds the compiled core there. PyTorch is not included. Copy the examples,
     and clone the analyses next to them:
 
     ```bash
-    xscape-examples ~/xscape/examples
+    xscape-examples ~/xscape
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # the analyses
     ```
 
@@ -80,7 +80,7 @@ from jetscape import pyjetscape_core as core  # the bound C++ classes: core.JetE
 === "Source build"
 
     Build X-SCAPE (branch `contrib`) with js-contrib and the bindings into `build_gpu`, where
-    [`jetscape.paths`][pyglacier.paths] looks. `-DUSE_MUSIC=ON` and `-DUSE_3DGlauber=ON` are
+    [`pyglacier.paths`][pyglacier.paths] looks. `-DUSE_MUSIC=ON` and `-DUSE_3DGlauber=ON` are
     required (the bindings use MUSIC's wrapper, iColoredHadronization and iMATTER); add
     `-DUSE_CUDA=ON` or `-DUSE_METAL=ON` for MUSIC on the GPU:
 
@@ -90,7 +90,7 @@ from jetscape import pyjetscape_core as core  # the bound C++ classes: core.JetE
     cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release -DUSE_MUSIC=ON -DUSE_ISS=ON \
       -DUSE_3DGlauber=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON
     cmake --build build_gpu -j"$(nproc)"
-    python -c "import jetscape; print(jetscape.HAS_CORE)"               # True
+    python -c "import pyglacier; print(jetscape.HAS_CORE)"               # True
     git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis   # the analyses
     ```
 
@@ -112,7 +112,7 @@ what the jet left behind. Save it as `my_first.py` in `pythonic/` of your exampl
 
 ```python
 import numpy as np
-import jetscape as js
+import pyglacier as js
 
 with js.JobDir("out_first", "oo_workflow.xml") as job:          # a private working directory
     with js.per_event(job.main_xml, job.user_xml, n_events=1) as driver:
@@ -130,7 +130,7 @@ Run it there:
 
     ```bash
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
-      -w /work/examples/pythonic jhputschke/xscape-prod:cu126 python my_first.py
+      -w /work/examples/pythonic ghcr.io/jhputschke/glacier-prod:cu126 python my_first.py
     ```
 
 === "Mac (xscape wheel)"
@@ -142,7 +142,7 @@ Run it there:
 === "Source build"
 
     ```bash
-    cd X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/pythonic && python my_first.py
+    cd glacier/examples/pythonic && python my_first.py
     ```
 
 On a GB10 (v1.9, CUDA) it took a few seconds and printed
@@ -162,7 +162,7 @@ A longer version that writes the hadrons to files is `pythonic/oo_workflow.py`
 
 | | how | modules come from | event loop |
 |---|---|---|---|
-| A, from the XML | `jetscape.run_jetscape.run_automatic(main_xml, user_xml)` | the XML (C++ factory, plus registered Python modules) | C++ |
+| A, from the XML | `pyglacier.run_jetscape.run_automatic(main_xml, user_xml)` | the XML (C++ factory, plus registered Python modules) | C++ |
 | B, by hand | `run_manual(main_xml, user_xml, modules=[...])` | a Python list; the user XML sets `<enableAutomaticTaskListDetermination>false` | C++ |
 | C, per event | `js.per_event(main_xml, user_xml, tasks=None)` | the XML, or `tasks=[...]` as in B | Python |
 
@@ -183,6 +183,6 @@ event's data still in memory when your code runs.
   generated from the source.
 
 The full reference of the bindings and the package is
-[`contribs/PyJetscape/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md);
+[`python/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md);
 all examples are listed in
-[`contribs/PyJetscape/example/README.md`](https://github.com/jhputschke/glacier/blob/main/examples/README.md).
+[`examples/README.md`](https://github.com/jhputschke/glacier/blob/main/examples/README.md).

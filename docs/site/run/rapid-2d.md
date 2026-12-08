@@ -69,7 +69,7 @@ PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed \
 ### Bulk hadrons
 
 The jobs write the medium's bulk hadrons by default, next to the jet file (`<stem>_hadrons_bulk_bg.h5`,
-read together with it by `jetscape.hadrons_h5.HadronFileReader`): iSS samples MUSIC's freeze-out surface,
+read together with it by `pyglacier.hadrons_h5.HadronFileReader`): iSS samples MUSIC's freeze-out surface,
 and every jet event gets its own sample of the unmodified medium (the medium does not respond to the jet).
 
 | option | what |

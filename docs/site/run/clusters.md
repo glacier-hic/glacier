@@ -63,7 +63,7 @@ rule holds without MPS: `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME
 
 ## SLURM: one GPU per array task
 
-[`utils/slurm_prod_array.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_prod_array.sh)
+[`tools/slurm_prod_array.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_prod_array.sh)
 runs a campaign as a job array in the production container: each task gets one GPU and runs
 `P` jobs on it with the launch settings above. SLURM gives whole GPUs, and only jobs in one
 allocation can share a GPU, so one SLURM job per production job would leave the GPUs mostly
@@ -73,14 +73,14 @@ idle.
 login nodes with arm64 GPU nodes such as GH200, add `--arch arm64`):
 
 ```bash
-apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu126-<date>-<commit>
+apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126-<date>-<commit>
 ```
 
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting
 together each write their own copy; add your site's `-p`/`-A`):
 
 ```bash
-PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
 srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
   apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
@@ -100,12 +100,12 @@ and amd64 nodes share a file system, keep one file per architecture
 # trial: 2 tasks, 2 jobs of 15 events each
 SIF=$PWD/xscape_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=2 EVENTS=15 P=2 \
   EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-  sbatch --array=0-1 --time=2:00:00 utils/slurm_prod_array.sh
+  sbatch --array=0-1 --time=2:00:00 tools/slurm_prod_array.sh
 
 # the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds
 SIF=$PWD/xscape_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=40 EVENTS=15 \
   EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-  sbatch --array=0-19 utils/slurm_prod_array.sh
+  sbatch --array=0-19 tools/slurm_prod_array.sh
 ```
 
 The defaults, `P=10` jobs per GPU with `--gres=gpu:1 --cpus-per-task=20 --mem=96G`, are an
@@ -126,7 +126,7 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 | `SEED_MODE` | `registry` | `ranges` with `SEED_BASE`: task t runs seeds `SEED_BASE + t·NJOBS …`, no cross-node lock needed |
 | `MUSIC_CUDA_SYNC`, `LBT_CACHE`, `STAGGER`, `USE_MPS` | `block`, `/work/lbt_cache/lbt_tables_v1.bin`, 12, 0 | the launch settings (`LBT_CACHE=none`, `STAGGER=0` to turn off) |
 | `CHECK_DEPOSITION` | 1 | after the jobs, flag jobs whose droplets per event fall below half the median |
-| `DRY_RUN` | 0 | 1 (or `--dry-run` as the argument): print the task's settings and container command, run nothing; on the login node, `DRY_RUN=1 bash utils/slurm_prod_array.sh` |
+| `DRY_RUN` | 0 | 1 (or `--dry-run` as the argument): print the task's settings and container command, run nothing; on the login node, `DRY_RUN=1 bash tools/slurm_prod_array.sh` |
 
 - **Output:** `WORK/CAMPAIGN/t000/`, `t001/`, … with one shared seed registry
   `WORK/CAMPAIGN/seeds_used.tsv`. The script checks that file locks work across nodes, or use
@@ -140,18 +140,18 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 - **Disk:** one fast GPU can write more than an OSDF upload takes (an L40S up to ~0.7 TB/h
   with pair files). Use `--particlize-only` unless the hydro history is needed, and
   `upload_follow.py` ([Data on the OSDF](osdf.md#uploading-while-a-production-runs)).
-- **O+O:** `PROD=oo CAMPAIGN=OO_c1 EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G utils/slurm_prod_array.sh`.
+- **O+O:** `PROD=oo CAMPAIGN=OO_c1 EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G tools/slurm_prod_array.sh`.
 
 ### Stage 2 on CPU nodes
 
-[`utils/slurm_hadronize.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_hadronize.sh)
+[`tools/slurm_hadronize.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_hadronize.sh)
 hadronizes the campaign with the same image, without a GPU: task *t* runs `run_hadronize.py`
 on `WORK/CAMPAIGN/t<ttt>/`, the directory of stage-1 task *t*, one process per core.
 
 ```bash
 SIF=$PWD/xscape_prod.sif CAMPAIGN=pth10-40_eta06_c2 \
   HAD_ARGS="--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
-  sbatch --array=0-19 utils/slurm_hadronize.sh
+  sbatch --array=0-19 tools/slurm_hadronize.sh
 ```
 
 - Defaults: `--cpus-per-task=16 --mem=32G`; `HAD_ARGS` defaults to
@@ -169,17 +169,17 @@ with several GPUs, run **one campaign per GPU**, each with its own `CUDA_VISIBLE
 its own container), OUTDIR and campaign name. OUTDIRs side by side share the seed registry.
 
 **Ready-made for Docker on two GPUs:**
-[`utils/launch_2gpu.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu.sh)
+[`tools/launch_2gpu.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu.sh)
 starts one container per GPU, each running `run_jobs.sh` with MPS, guards the disk and can
 upload every finished job to the OSDF while the campaign runs.
-[`utils/launch_2gpu_oo.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu_oo.sh)
-does the same for O+O. Run them from `utils/` of a js-contrib checkout:
+[`tools/launch_2gpu_oo.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu_oo.sh)
+does the same for O+O. Run them from `tools/` of a js-contrib checkout:
 
 ```bash
-cd js-contrib/utils
+cd glacier/tools
 # Au+Au with the defaults: 10 jobs per GPU, 3 threads, shared LBT tables, staggered start,
 # blocking CUDA sync; 60 jobs x 45 events (a multiple of 20 jobs)
-IMAGE=jhputschke/xscape-prod:cu126 \
+IMAGE=ghcr.io/jhputschke/glacier-prod:cu126 \
 nohup ./launch_2gpu.sh 60 45 0 /data/camp_pth3 --campaign pth3 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 \
     --write-particlize both > /data/camp_pth3.log 2>&1 &
@@ -211,7 +211,7 @@ nohup ./launch_2gpu_oo.sh 64 100 0 /data/OO_had --campaign had1 \
 
 Measured on 2 × RTX 3090 (24 cores, 125 GB) with the campaign setting: **2,160 events/h** for
 Au+Au at 10 jobs per GPU, 105 GB host memory peak; **13,728 events/h** for O+O with hadron
-files only. Details: [`utils/README_launch.md`](https://github.com/jhputschke/glacier/blob/main/tools/README_launch.md).
+files only. Details: [`tools/README_launch.md`](https://github.com/jhputschke/glacier/blob/main/tools/README_launch.md).
 
 **By hand, or with Apptainer** (one container for all GPUs, no `--mps`):
 
@@ -229,23 +229,23 @@ Under SLURM, if `CUDA_VISIBLE_DEVICES` is already set (e.g. `2,3`), use those nu
 
 ## Monitoring a campaign
 
-[`utils/jobmon.py`](https://github.com/jhputschke/glacier/blob/main/tools/jobmon.py) reads
+[`tools/jobmon.py`](https://github.com/jhputschke/glacier/blob/main/tools/jobmon.py) reads
 what the jobs write (their logs, `.json` summaries and the `run_jobs.*` markers) and shows jobs
 done / running / failed, events, events/h, the ETA, disk per event, the failed jobs with their
 last log lines, the deposition check, edge hits, skipped events and the most frequent
 warnings. It works on Docker, SLURM and Mac output alike, during a run or after.
 
 ```bash
-utils/jobmon.py /data/c1                  # OUTBASE: its gpu0/, gpu1/, ... (or t000/, ...) are taken
-utils/jobmon.py /data/c1 --njobs 100      # count the jobs not started yet too
-utils/jobmon.py /data/c1 --watch          # live view, every 10 s
-utils/jobmon.py /data/c1 --tui            # terminal UI: sort, filter, a job's details and live log
-utils/jobmon.py /data/c1 --all            # every job; exit code 1 if one failed or is flagged
+tools/jobmon.py /data/c1                  # OUTBASE: its gpu0/, gpu1/, ... (or t000/, ...) are taken
+tools/jobmon.py /data/c1 --njobs 100      # count the jobs not started yet too
+tools/jobmon.py /data/c1 --watch          # live view, every 10 s
+tools/jobmon.py /data/c1 --tui            # terminal UI: sort, filter, a job's details and live log
+tools/jobmon.py /data/c1 --all            # every job; exit code 1 if one failed or is flagged
 ```
 
 With the Mac wheel the command is `xscape-jobmon`. It needs only the standard library; `--watch` uses `rich` if installed and `--tui` needs
 `textual` (both in the [analysis environment](../install/analysis-env.md)). For a workshop,
-the TUI runs in a browser: `textual serve "utils/jobmon.py /data/c1 --tui"` (package
+the TUI runs in a browser: `textual serve "tools/jobmon.py /data/c1 --tui"` (package
 `textual-dev`).
 
 - A job counts as running while its driver process is alive (on the machine that runs the
@@ -260,8 +260,8 @@ jet energy (1–5 droplets per event instead of 13–34), with a correct backgro
 warning in the log; the same seed alone was normal. Check every campaign for it:
 
 ```bash
-utils/check_deposition.py /work/AuAu_a                     # every job summary below it
-utils/check_deposition.py /data/c1/gpu0 /data/c1/gpu1      # one campaign in two directories
+tools/check_deposition.py /work/AuAu_a                     # every job summary below it
+tools/check_deposition.py /data/c1/gpu0 /data/c1/gpu1      # one campaign in two directories
 ```
 
 It flags a job whose droplets per event fall below half the campaign's median (`--fraction`)

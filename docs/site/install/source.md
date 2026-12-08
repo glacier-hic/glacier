@@ -61,21 +61,21 @@ import is the one you build.
 
 ```bash
 cd X-SCAPE/external_packages/js-contrib
-bash utils/conda_install/test_js_fno_build_env.sh          # dry run: is every package reachable?
+bash tools/conda_install/test_js_fno_build_env.sh          # dry run: is every package reachable?
 ```
 
 === "Linux"
 
     ```bash
-    bash utils/conda_install/install_js_fno_build_minimal.sh        # CUDA detected from nvcc / nvidia-smi
-    # bash utils/conda_install/install_js_fno_build_minimal.sh 12.4 # or force a CUDA version
+    bash tools/conda_install/install_js_fno_build_minimal.sh        # CUDA detected from nvcc / nvidia-smi
+    # bash tools/conda_install/install_js_fno_build_minimal.sh 12.4 # or force a CUDA version
     conda activate js_fno
     ```
 
 === "macOS"
 
     ```bash
-    bash utils/conda_install/install_js_fno_build_minimal.sh none   # CPU/MPS PyTorch from PyPI
+    bash tools/conda_install/install_js_fno_build_minimal.sh none   # CPU/MPS PyTorch from PyPI
     conda activate js_fno
     ```
 
@@ -103,9 +103,9 @@ Arguments and settings, the same for all install scripts:
 | `JS_FNO_NO_EDITABLE=1` | skip the final editable install of PyJetscape and FastHydro |
 | `JS_FNO_NO_MLX=1` | skip MLX on Apple Silicon |
 
-For exact reproducibility there are pinned variants in `utils/conda_install/pinned/`
+For exact reproducibility there are pinned variants in `tools/conda_install/pinned/`
 (`install_js_fno_build_pinned.sh`, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). Details:
-[`utils/conda_install/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/conda_install/README.md).
+[`tools/conda_install/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/conda_install/README.md).
 
 ## 3. Fetch the external packages
 
@@ -138,7 +138,7 @@ cd X-SCAPE/external_packages
 ## 4. Configure and build
 
 Build into a directory called **`build_gpu`** at the top of the X-SCAPE tree: the production
-scripts (`--build`) and [`jetscape.paths`][pyglacier.paths] look there by default. With another name, pass
+scripts (`--build`) and [`pyglacier.paths`][pyglacier.paths] look there by default. With another name, pass
 `--build` to the scripts or set `JETSCAPE_BUILD`.
 
 === "Linux, NVIDIA GPU"
@@ -215,12 +215,12 @@ environment, which `js_fno` has: [Live PyTorch FNO hydro](../python/fno.md).
 ## 5. Make `jetscape` importable
 
 The build writes the compiled extension `pyjetscape_core*.so` into
-`external_packages/js-contrib/contribs/PyJetscape/python/jetscape/`. The install script of
+`external_packages/glacier/python/pyglacier/`. The install script of
 step 2 already installed that package in editable mode, so with `conda activate js_fno` it
 imports from anywhere:
 
 ```bash
-python -c "import jetscape as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"
+python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"
 # -> True music4gpu-cuda      (Linux)    or    True music4gpu-metal   (macOS)
 ```
 
@@ -230,25 +230,25 @@ in one of two ways:
 
 ```bash
 # editable install (recommended, e.g. for Jupyter)
-pip install -e X-SCAPE/external_packages/js-contrib/contribs/PyJetscape
+pip install -e glacier/python
 # or, without installing
-export PYTHONPATH="/path/to/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/python:$PYTHONPATH"
+export PYTHONPATH="glacier/python:$PYTHONPATH"
 ```
 
 The compiled core must match that environment's Python version (the one it was built with).
 
 - **`PYTHIA8DATA`:** the compiled core needs it, and `conda activate js_fno` sets it. Without
-  it `import jetscape` aborts with
+  it `import pyglacier` aborts with
   `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed`.
 - **Import order with PyTorch and ROOT:** both ship their own `libomp`. Import `torch`
-  before `jetscape` and ROOT (on macOS, `import jetscape` does this for you); if you see a
+  before `jetscape` and ROOT (on macOS, `import pyglacier` does this for you); if you see a
   segfault at import, check the order first.
 
 ## 6. Run the tests
 
 ```bash
 cd X-SCAPE
-pytest external_packages/js-contrib/contribs/PyJetscape/tests -q
+pytest external_packages/glacier/tests/pyglacier -q
 ```
 
 Most of the Python tooling is tested without a build; the tests that need the compiled core
@@ -295,7 +295,7 @@ docker run --rm -it --gpus all -v "$PWD/X-SCAPE:/workspace/X-SCAPE" \
 
 The image starts in `/workspace` and sets `CUDAHOSTCXX` for nvcc. It is published for amd64
 and arm64, but has not been tested on aarch64 yet; there, use the conda environment. Image
-details: [`utils/BuildContainerDev.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/BuildContainerDev.md).
+details: [`packaging/container/BuildContainerDev.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/BuildContainerDev.md).
 
 ## Linux aarch64
 
@@ -321,13 +321,13 @@ For X-SCAPE checkouts older than the `contrib` integration there is a manual pat
 | `Environment 'js_fno' exists already` | remove it (`conda env remove -n js_fno`), replace it with `JS_FNO_FORCE=1`, or install next to it with `JS_FNO_ENV_NAME=js_fno_new` |
 | CMake doesn't find ROOT on macOS | activate the environment before `cmake`; if it still fails, add `-DCMAKE_PREFIX_PATH="${CONDA_PREFIX}"` |
 | `pyjetscape_core` fails to load: `undefined symbol ... iColoredHadronization` | configure with `-DUSE_3DGlauber=ON` |
-| `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed` on `import jetscape` | `PYTHIA8DATA` not set: `conda activate js_fno` |
+| `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed` on `import pyglacier` | `PYTHIA8DATA` not set: `conda activate js_fno` |
 | `MPS: False` for PyTorch on Apple Silicon | the environment was made without `none`, or Python runs under Rosetta: `python -c "import platform; print(platform.machine())"` must print `arm64` |
 | `JobDir: not found: .../music_input` | the build directory is not `build_gpu`: set `JETSCAPE_BUILD` or pass `--build` |
 
 Step-by-step reference for the environment and the workflows it covers:
 [`contribs/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md);
-the bindings: [`contribs/PyJetscape/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md).
+the bindings: [`python/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md).
 
 ## Next: run your first event
 

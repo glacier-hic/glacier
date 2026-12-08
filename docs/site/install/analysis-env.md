@@ -34,7 +34,7 @@ made, in the wheel and the image their own copy.
 
 | works | doesn't |
 |---|---|
-| every HDF5 file of a production: pair, particlize and hadron files ([`jetscape.hadrons_h5`][pyglacier.hadrons_h5], [`jetscape.particlize_h5`][pyglacier.particlize_h5], [`jetscape.showers`][pyglacier.showers]) | anything that runs X-SCAPE: `run_prod_jet.py`, `run_jobs.sh` |
+| every HDF5 file of a production: pair, particlize and hadron files ([`pyglacier.hadrons_h5`][pyglacier.hadrons_h5], [`pyglacier.particlize_h5`][pyglacier.particlize_h5], [`pyglacier.showers`][pyglacier.showers]) | anything that runs X-SCAPE: `run_prod_jet.py`, `run_jobs.sh` |
 | `run_h5toROOT.py` (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot | re-hadronization (`hadronize.py`, `run_hadronize.py`): iSS and Pythia live in the compiled core |
 | the analysis scripts and notebooks of js-analysis, `jet_wake.ipynb`, the FastJet tutorials | the ROOT macros and the C++ reader, unless ROOT is added ([below](#root-next-to-it)) |
 | the visualization of stored files (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py --file`) | the visualization of a live event |
@@ -66,8 +66,8 @@ compiled core.
     Check the decayer and its version, and run the decay tests of the js-contrib the venv uses:
 
     ```bash
-    python -c "from jetscape.decays import Decayer; print(Decayer('standard').info())"
-    cd "$(python -c 'from jetscape import paths; print(paths.pyjetscape_dir())')"
+    python -c "from pyglacier.decays import Decayer; print(Decayer('standard').info())"
+    cd "$(python -c 'from pyglacier import paths; print(paths.pyjetscape_dir())')"
     python -m pytest -q tests/test_decays.py tests/test_read_decays.py
     ```
 
@@ -170,7 +170,7 @@ land in your clone, and mount the production files next to it:
 ```bash
 git clone https://github.com/jhputschke/js-analysis.git work/js-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/js-analysis jhputschke/xscape-prod:cu126-v1.9 \
+  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
@@ -207,10 +207,10 @@ after `JS_FNO_NO_EDITABLE=1`). Only its Python files; the compiled core stays in
 
 ```bash
 conda activate js_fno
-pip install --no-deps -e ~/JetScape/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape
+pip install --no-deps -e glacier/python
 ```
 
-Then `import jetscape` works in every shell of that env, and `jetscape.paths` gives the
+Then `import pyglacier` works in every shell of that env, and `pyglacier.paths` gives the
 analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
 
 - `--no-deps`: without it pip installs PyJetscape's dependencies and may replace the numpy
@@ -219,7 +219,7 @@ analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
   installed one's readers. `use_tree.sh` (or `PYTHONPATH`) comes first and overrides it for a
   shell; `pip uninstall pyjetscape` takes it out again.
 
-js-analysis needs a js-contrib from v1.9 on (the readers' `read_units`, `jetscape.kinematics`,
+js-analysis needs a js-contrib from v1.9 on (the readers' `read_units`, `pyglacier.kinematics`,
 `jets` and `stitching`): with an older tree, `analysis/common` stops with a message that says
 so.
 
@@ -254,7 +254,7 @@ for**, with `--system-site-packages`.
 
     ```bash
     source ~/.venvs/js_analysis_root/bin/activate
-    EX=$(python -c 'from jetscape import paths; print(paths.examples_dir())')   # js-contrib's example/
+    EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's example/
     python "$EX/prod_AuAu_0_10_jet/run_h5toROOT.py" /path/to/out -j 4
 
     conda activate root
@@ -271,7 +271,7 @@ for**, with `--system-site-packages`.
     cd js-analysis
     conda env create -f env/environment.yml    # env "js_analysis"
     conda activate js_analysis
-    pip install --no-deps -e /path/to/js-contrib/contribs/PyJetscape   # the readers (a js-contrib checkout)
+    pip install --no-deps -e /path/to/glacier/python   # the readers (a js-contrib checkout)
     python env/check_env.py /path/to/out
     ```
 
@@ -314,7 +314,7 @@ and read the published productions: [Data on the OSDF](../run/osdf.md).
 ```bash
 source ~/.venvs/js_analysis/bin/activate
 cd ~/js-analysis && jupyter lab analysis/wake_hadrons.ipynb             # js-analysis's notebooks
-cd "$(python -c 'from jetscape import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
+cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
 jupyter notebook jet_wake.ipynb                                         # js-contrib's
 ```
 

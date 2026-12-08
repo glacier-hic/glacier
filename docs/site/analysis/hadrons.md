@@ -8,7 +8,7 @@
 This page shows how to read the hadron files of a whole campaign as one data set, fill
 histograms with the right per-event statistics, pull out single events, weight pT̂ windows by
 their cross sections, and spot bad runs. The tool for almost all of it is [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]
-from [`jetscape.hadrons_h5`][pyglacier.hadrons_h5]; lower-level readers and the Pythonic [`HadronArray`][pyglacier.hadron_array.HadronArray] are at the end,
+from [`pyglacier.hadrons_h5`][pyglacier.hadrons_h5]; lower-level readers and the Pythonic [`HadronArray`][pyglacier.hadron_array.HadronArray] are at the end,
 for when you need one file, one sample or awkward arrays. It applies to the Au+Au jet
 productions (two stages or hadrons-only jobs), the Z+jet productions and the productions with
 extra hard scatterings or minimum bias; O+O hadron files made in the job by the O+O with ISR
@@ -20,7 +20,7 @@ The file layout and what an event is: [What a production writes](files.md#4-hadr
 
 ```python
 import numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 
 r = HadronFileReader("/path/to/campaign")       # or: with HadronFileReader(...) as r:
 print(r.n_files, "files,", r.n_events, "events, tags", r.tags())
@@ -121,7 +121,7 @@ The charged dN/dη of the background and of the jet events, the identified spect
 
 ```python
 import numpy as np
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 
 eta_e = np.linspace(-5, 5, 41)
 pt_e = np.linspace(0, 3, 31)
@@ -184,7 +184,7 @@ belong to the event, not to the trigger.** By default the full event is
 exactly as before.
 
 ```python
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 import numpy as np
 
 with HadronFileReader("/path/to/campaign") as r:
@@ -239,13 +239,13 @@ Two rare failures show up in the data, not in the logs. Check for them before an
   it is off by more than 20 %. In the job logs, `grep -l "Maximum allowed time reached"
   DIR/*.log` finds such jobs.
 - **A job whose jets lost almost no energy** (once in ~250 campaign jobs): its droplets per event
-  fall far below the campaign's. `utils/check_deposition.py` reads every job summary and flags
+  fall far below the campaign's. `tools/check_deposition.py` reads every job summary and flags
   it (exit code 1):
 
 ```bash
 # from a js-contrib checkout (with the Mac wheel: xscape-check-deposition DIR)
-python utils/check_deposition.py /path/to/campaign              # every <stem>.json below it
-python utils/check_deposition.py /data/c1/gpu0 /data/c1/gpu1    # one campaign, two directories
+python tools/check_deposition.py /path/to/campaign              # every <stem>.json below it
+python tools/check_deposition.py /data/c1/gpu0 /data/c1/gpu1    # one campaign, two directories
 ```
 
 Move a flagged job's files away and rerun the campaign command, which redoes the job.
@@ -255,7 +255,7 @@ Move a flagged job's files away and rerun the campaign command, which redoes the
 For one file, one sample, or a whole small file in memory:
 
 ```python
-from jetscape.hadrons_h5 import HadronFile, JetEvents, Hadrons
+from pyglacier.hadrons_h5 import HadronFile, JetEvents, Hadrons
 
 # each takes decay_to= as HadronFileReader does (default "auto")
 with HadronFile("<stem>_hadrons_bulk_jet.h5") as hf:       # random access, nothing loaded
@@ -279,7 +279,7 @@ columns, and turns it into awkward arrays of `vector` four-momenta on demand, fo
 FastJet's array interface:
 
 ```python
-import jetscape as js
+import pyglacier as js
 
 bulk = js.HadronArray.from_h5("<stem>_hadrons_bulk_bg.h5")
 had = bulk.to_awkward(by_unit=True)            # units x samples x hadrons, Momentum4D records

@@ -62,7 +62,7 @@ the automatic task list to it.
 
 ```bash
 conda activate js_fno        # sets PYTHIA8DATA: iMATTER reads Pythia's PDF tables next to it
-cd external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr
+cd external_packages/glacier/production/prod_OO_isr
 
 python run_prod_oo_isr.py --events 1 --seed 1 --dry-run     # check the XML/grid, print the plan
 python run_prod_oo_isr.py --events 10 --seed 1              # pTHat 20-40 GeV, b < 3 fm
@@ -142,15 +142,15 @@ numbers of `run_jobs.sh`. The same options and seed give the same files, bit for
 
 ## Containers
 
-The production image (`utils/Dockerfile.prod`, [`docs/README_2stage.md`](../../docs/notes/README_2stage.md))
+The production image (`packaging/container/Dockerfile.prod`, [`docs/README_2stage.md`](../../docs/notes/README_2stage.md))
 starts in `prod_AuAu_0_10_jet`. For O+O, point its working directory at this folder, or call
 the scripts by their full path: they find their XML, grid and helpers next to themselves.
 
 ```
-/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr
+/opt/glacier/production/prod_OO_isr
 ```
 
-> **Image.** Use `jhputschke/xscape-prod:cu124-v1.9` (or `cu126-v1.9` /
+> **Image.** Use `ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0` (or `cu126-v1.9` /
 > `cu130-v1.9`, js-contrib v1.9): it has this folder, X-SCAPE's `<Hard><ISR>` task list, the
 > ±10.5 fm grid, the late time step, both O+O fixes that came after `cu124-final_optim`
 > (Matter's guard against a qhat lookup before t = 0, `8c975d37`, see
@@ -161,7 +161,7 @@ the scripts by their full path: they find their XML, grid and helpers next to th
 **Docker:** `-w` sets the working directory.
 
 ```bash
-OO=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr
+OO=/opt/glacier/production/prod_OO_isr
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
   -e OMP_NUM_THREADS=3 -e OMP_WAIT_POLICY=passive -e MUSIC_CUDA_SYNC=block \
   -v "$HOME/prod:/work" -w "$OO" $IMG \
@@ -175,7 +175,7 @@ one container per GPU with these settings (8 jobs per GPU, 3 threads,
 **Apptainer:** `--pwd` sets it (Apptainer ignores the image's working directory anyway).
 
 ```bash
-OO=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr
+OO=/opt/glacier/production/prod_OO_isr
 apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
   --pwd "$OO" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   ./run_jobs.sh -j 8 --mps 32 60 0 /work/OO_a --bulk-hadrons 100 --no-particlize
@@ -198,7 +198,7 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
 
 ## Hadronization: in the job or afterwards
 
-An O+O event's hadrons come in two files, both in the `jetscape.hadrons_h5` format of the
+An O+O event's hadrons come in two files, both in the `pyglacier.hadrons_h5` format of the
 Au+Au productions:
 
 | hadrons | file | made by | when |
@@ -260,7 +260,7 @@ Options for the hadrons made in the job:
 | `--lbt-colour-tags 0\|1` | `<Eloss><Lbt><colour_tags>` when the job has LBT. Default by the jet hadronization: 0 for Hybrid (no tags, as in JETSCAPE), 1 for iColored and `--no-jet-hadrons` (the closure needs them; 0 there stops the job). Recorded as `lbt_colour_tags` (-1: no LBT) |
 | `--matter-only` | the same as `--eloss matter` (kept for existing scripts). With a current X-SCAPE Matter alone is the reference for the colour studies: unique tags and iColored's checks, no hole, so the closure never acts (add `--colour-closure none` to make an open line throw) |
 | `--store-hadronization-input` | opt-in: also store each event's Pythia input of the jet hadronization in the jet file (`hadronization_input/`, ~2 kB per event), so `rehadronize_jets.py` can redo the jet hadrons later |
-| `--store-partons` | opt-in: also store each event's final partons in the jet file (`partons/`, `jetscape.hadrons_h5.PARTON_COLUMNS`; `HadronFileReader`/`Hadrons.partons(unit)`): what the jet hadronization is handed, shower partons, recoils and the medium's holes (pstat −1, which iColored does not hadronize), e.g. to subtract the holes from jets. With `--store-hadronization-input` the colour partners iColored inserts for holes are in `hadronization_input/` (the same 3-momentum as their hole). **Use both for every physics run with the jet in the medium** ([Holes and partners](#holes-and-partners-what-a-physics-run-must-store)) |
+| `--store-partons` | opt-in: also store each event's final partons in the jet file (`partons/`, `pyglacier.hadrons_h5.PARTON_COLUMNS`; `HadronFileReader`/`Hadrons.partons(unit)`): what the jet hadronization is handed, shower partons, recoils and the medium's holes (pstat −1, which iColored does not hadronize), e.g. to subtract the holes from jets. With `--store-hadronization-input` the colour partners iColored inserts for holes are in `hadronization_input/` (the same 3-momentum as their hole). **Use both for every physics run with the jet in the medium** ([Holes and partners](#holes-and-partners-what-a-physics-run-must-store)) |
 | `--keep-primaries N` | with `--bulk-hadrons`: also write the undecayed bulk hadrons of the first N oversamples → `<stem>_hadrons_bulk_bg_primary.h5`, for SMASH later (full precision, positions, no selection; the decayed hadrons are the same with or without it) |
 | `--eloss-threads N` | the final-state showers of an event in parallel (X-SCAPE `<Eloss><nThreads>`; **-1, this driver's default**: `OMP_NUM_THREADS` threads; N > 0: N threads; 0: serial, X-SCAPE's own default and that of the Au+Au drivers). Set `OMP_NUM_THREADS` (≈ cores / jobs at a time): unset, every job takes all cores for its showers, and the driver warns. The events do not depend on N but differ from 0 (own random streams and colour tags per shower): one setting per campaign, so `--eloss-threads 0` to continue or compare with files made serially; recorded as `prod_eloss_threads`. An `<nThreads>` in the user XML's `<Eloss>` wins over the default, the option over both. On an X-SCAPE without the setting (before branch `eloss_omp`) the default runs serially with a note and records 0; asking for threads there stops the job. GB10, 40 events, `OMP_NUM_THREADS=4`: energy loss (final state + the serial ISR) 18.1 → 6.2 s, events 13 % faster |
 | `--eos 9\|91` | MUSIC's EOS (default: the XML's, 91); 9 only to rerun older campaigns |
@@ -480,10 +480,10 @@ Each job writes, next to each other (stem `OO_isr_seedNNNN`, or `OO_isr_<campaig
 | file | content | written by |
 |---|---|---|
 | `<stem>.h5` | MUSIC's evolution (e, vx, vy, vz) on `grid_oo.yaml`, read from the framework copy Matter also reads; `diag/` per event: `event`, `pthat`, `sigma_gen`, `sigma_err`, `event_weight`, `glauber_npart`, `glauber_ncoll`, `glauber_nstrings`, `glauber_b`, `tau0_music`, `has_medium`, `hit_grid_boundary`, the ISR energy bookkeeping
-`isr_sub_*`, `remnant_*`, `strings_*` (see *Physics notes*) (`--no-hydro-file`: not written) | `jetscape.fast_h5_bulk.H5BulkWriter` (`grid_mode="framework"`) |
-| `<stem>_particlize.h5` | MUSIC's freeze-out surface (`surface/bg`, one unit per event), the final partons (`partons/`) and the shower initiators; `events/` as `diag/` plus `hydro_row`, `wall_s` (`--no-particlize`: not written) | `jetscape.particlize_h5.ParticlizeH5Writer` (`legs=("bg",)`) |
-| `<stem>_hadrons_bulk_bg.h5` | the bulk hadrons: in the job with `--bulk-hadrons N`, else later from `hadronize.py` | `jetscape.hadrons_h5.HadronH5Writer` |
-| `<stem>_hadrons_jet_frag.h5` | the jet hadrons of iColoredHadronization, one unit per event, with the initiators | `jetscape.hadrons_h5.HadronH5Writer`, in the job |
+`isr_sub_*`, `remnant_*`, `strings_*` (see *Physics notes*) (`--no-hydro-file`: not written) | `pyglacier.fast_h5_bulk.H5BulkWriter` (`grid_mode="framework"`) |
+| `<stem>_particlize.h5` | MUSIC's freeze-out surface (`surface/bg`, one unit per event), the final partons (`partons/`) and the shower initiators; `events/` as `diag/` plus `hydro_row`, `wall_s` (`--no-particlize`: not written) | `pyglacier.particlize_h5.ParticlizeH5Writer` (`legs=("bg",)`) |
+| `<stem>_hadrons_bulk_bg.h5` | the bulk hadrons: in the job with `--bulk-hadrons N`, else later from `hadronize.py` | `pyglacier.hadrons_h5.HadronH5Writer` |
+| `<stem>_hadrons_jet_frag.h5` | the jet hadrons of iColoredHadronization, one unit per event, with the initiators | `pyglacier.hadrons_h5.HadronH5Writer`, in the job |
 | `<stem>.xml`, `.json` | the job XML; a summary (events, cross section, outputs, wall time) | |
 
 - **The hadron files' `units/`** carry the event's whole record (as `diag/`: pTHat, window,

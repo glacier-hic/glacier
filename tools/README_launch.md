@@ -1,7 +1,7 @@
 # launch_2gpu.sh: production campaigns on a two-GPU workstation
 
 `launch_2gpu.sh` runs `prod_AuAu_0_10_jet` from the production image (default
-`jhputschke/xscape-prod:cu124`) on both GPUs of one machine with Docker, and can upload the
+`ghcr.io/jhputschke/glacier-prod:cu124`) on both GPUs of one machine with Docker, and can upload the
 finished jobs to the OSDF while it runs ([`upload_follow.py`](#uploading-to-the-osdf-fno4hic)).
 [`launch_2gpu_oo.sh`](#oo-launch_2gpu_oosh) does the same for `prod_OO_isr` (O+O with ISR).
 It was written for, and all numbers below were measured on, a workstation with **2 × RTX 3090
@@ -25,7 +25,7 @@ setup before that: `JOBS_PER_GPU=8 OMP_THREADS=4 ./launch_2gpu.sh --lbt-cache no
 > - the 64 × 64 × 32 output grid and the edge flag;
 > - `prod_OO_isr`.
 >
-> For a campaign, pin a release or dated tag (`IMAGE=jhputschke/xscape-prod:cu124-v1.9`).
+> For a campaign, pin a release or dated tag (`IMAGE=ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0`).
 > The Au+Au memory and disk numbers below were measured with earlier images (named in each section).
 
 ## Campaign default (2 × RTX 3090)
@@ -171,7 +171,7 @@ Environment overrides:
 |---|---|---|
 | `JOBS_PER_GPU` | 10 (O+O: 8) | jobs at once per GPU; 10 needs `--lbt-cache` and `--stagger 12` (the defaults), see [10 jobs per GPU](#10-jobs-per-gpu); 8 with `OMP_THREADS=4` for an image older than 2026-10-10 |
 | `OMP_THREADS` | 3 | OpenMP threads per job (20 jobs × 3 threads ≈ the 48 hardware threads) |
-| `IMAGE` | `jhputschke/xscape-prod:cu124` | |
+| `IMAGE` | `ghcr.io/jhputschke/glacier-prod:cu124` | |
 | `WORKDIR` | `$HOME/prod_test` | mounted as `/work` |
 | `MUSIC_CUDA_SYNC` | `block` | passed to the jobs; `block`: ~30 % less CPU per event, same output; `auto` is the image's own default |
 | `TAG_PREFIX` | unset (the production's: `AuAu_0_10_jet_seed`, `OO_isr_seed`) | the file names: `<prefix><seed>.*`, or `<prefix without _seed>_<campaign>_…` with `--campaign`; e.g. `PbPb_0_30_seed` for Pb+Pb jobs (`PbPb_0_30_zjet_c00_seed0001.*`). Letters, digits, `.`, `_`, `-`, ending in `_seed`; one per OUTDIR. Needs an image of js-contrib 2026-10-16 or later (checked before the jobs start); `slurm_prod_array.sh` takes it too |

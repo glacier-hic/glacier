@@ -203,7 +203,7 @@ math libraries. Then:
    make, the compilers, binutils, the sysroot, pybind11), so every library is the exact build
    it was linked against. `h5py`, `hdf5plugin` and `pyyaml` at the versions stage 1 installed.
 1. **Remote storage** (stage 2 only; stage 1 doesn't need it):
-   - **`pelicanfs`**, from PyJetscape's `pelican` extra (`contribs/PyJetscape/pyproject.toml`),
+   - **`pelicanfs`**, from PyJetscape's `pelican` extra (`python/pyproject.toml`),
      the list the analysis venv and the Mac wheel install too, so all get the same packages;
    - **the `pelican` CLI**, `/usr/local/bin/pelican`: the release binary of
      `PELICAN_VERSION` (default `7.26.2`), checked against the release's `checksums.txt`;
@@ -217,7 +217,7 @@ math libraries. Then:
    | path | what | size |
    |---|---|---|
    | `build_gpu/` libraries | X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber | (to be measured) |
-   | `external_packages/js-contrib/contribs/PyJetscape/python/jetscape/` | `pyjetscape_core` + the HDF5 writers | |
+   | `external_packages/glacier/python/pyglacier/` | `pyjetscape_core` + the HDF5 writers | |
    | `build_gpu/music_input`, `mcglauber.input`, `iSS_parameters.dat` | inputs the scripts copy into each job's directory | small |
    | `build_gpu/EOS/`, `iSS_tables/` | MUSIC's hotQCD EoS; iSS's HRG / δf tables | 6 MB, 250 MB |
    | `build_gpu/LBT-tables/` | LBT (and Matter's heavy-quark recoil) | 1.2 GB |
@@ -232,7 +232,7 @@ math libraries. Then:
        LD_LIBRARY_PATH=/opt/miniforge3/envs/xscape/lib:$LD_LIBRARY_PATH \
        PYTHIA8DATA=/opt/miniforge3/envs/xscape/share/Pythia8/xmldoc \
        XSCAPE=/opt/X-SCAPE
-   WORKDIR /opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+   WORKDIR /opt/glacier/production/prod_AuAu_0_10_jet
    ```
 
    `PYTHIA8DATA` has to be set: without it, importing `pyjetscape_core` can hang
@@ -375,7 +375,7 @@ The GB10 is arm64 with Docker and the NVIDIA container runtime, so it builds and
 **arm64** image natively. It cannot build the amd64 image in reasonable time (see Option C).
 
 ```bash
-cd js-contrib/utils
+cd glacier/tools
 
 docker build -t xscape-prod:cu130-arm64 -f Dockerfile.prod \
   --build-arg CUDA_VERSION=13.2.1 \
@@ -423,9 +423,9 @@ precompiled image is for, so treat it as a fallback.
 ### HPC: Apptainer / Singularity
 
 ```bash
-apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu126
+apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126
 
-PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   python run_prod_jet.py --events 25 --seed 0 --write-particlize both --outdir /work/out
 ```
@@ -472,7 +472,7 @@ share its GPU. If the site offers GPU sharing (`--gres=shard` or `--gres=mps`), 
 SLURM jobs are an option too.
 
 ```bash
-apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu124-v1.9
+apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
   tools/slurm_prod_array.sh                                                  # 20 V100s
@@ -573,7 +573,7 @@ seed ranges and the lock checks were tested earlier with stand-ins for `findmnt`
 ### Cloud VMs: Docker
 
 ```bash
-docker run --rm --gpus all -v "$PWD/prod:/work" jhputschke/xscape-prod:cu126 \
+docker run --rm --gpus all -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
   python run_prod_jet.py --events 25 --seed 0 --outdir /work/out
 ```
 
@@ -592,14 +592,14 @@ enough:**
 ```bash
 # Docker: one container with all GPUs, one campaign per GPU inside it
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
-  jhputschke/xscape-prod:cu126 bash -c '
+  ghcr.io/jhputschke/glacier-prod:cu126 bash -c '
   trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
   CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0 &
   CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 /work/out_gpu1 &
   wait'
 
 # Apptainer: the same inside one apptainer exec
-PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif bash -c '
   trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
   CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0 &
@@ -634,9 +634,9 @@ the container's first process here and handles `docker stop` itself. Mount the s
 in both so they share the seed registry:
 
 ```bash
-docker run -d --gpus device=0 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" jhputschke/xscape-prod:cu126 \
+docker run -d --gpus device=0 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
   ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0
-docker run -d --gpus device=1 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" jhputschke/xscape-prod:cu126 \
+docker run -d --gpus device=1 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
   ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 /work/out_gpu1
 ```
 
@@ -670,7 +670,7 @@ docker run -d --gpus device=1 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" jh
 A `run_jobs.sh --gpus 0,1,…` option that spreads one campaign over the GPUs is on the
 js-contrib branch `run_jobs_gpus`, being tested. The images are built from js-contrib
 `main`, so to try it in a container, build with `--build-arg JS_CONTRIB_REF=run_jobs_gpus`,
-or bind-mount the branch's `contribs/PyJetscape/example/prod_AuAu_0_10/run_jobs.sh` over
+or bind-mount the branch's `production/prod_AuAu_0_10/run_jobs.sh` over
 the image's.
 
 ### A different collision system: your own user XML
@@ -683,18 +683,18 @@ one inside the container. Example for a `PbPb_0_10.xml` in `./xml`:
 ```bash
 # Docker
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
-  -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work" jhputschke/xscape-prod:cu124-v1.9 \
+  -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0 \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10.xml \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
 # Apptainer
-PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xscape_prod.sif \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10.xml \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
 # a campaign: run_jobs.sh passes the arguments after OUTDIR on to run_prod_jet.py
-... jhputschke/xscape-prod:cu124-v1.9 \
+... ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0 \
   ./run_jobs.sh -j 4 --campaign PbPb 20 25 0 /work/out --user-xml /xml/PbPb_0_10.xml
 ```
 
@@ -729,10 +729,10 @@ of a production: the hydro pairs with `--write-particlize both` on GPU nodes, th
 later on CPU nodes, from the stored `*_particlize.h5` files.
 
 ```bash
-PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" jhputschke/xscape-prod:cu126 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
   python hadronize.py /work/out/AuAu_0_10_jet_seed0001_particlize.h5 --oversample 500 --n-frag 50
 ```
 
@@ -811,7 +811,7 @@ public reads were tried.
 
 Before publishing an image (Option B on the GB10), and once on every new cluster or GPU type:
 
-1. **Starts:** `nvidia-smi`; `python -c "import jetscape; assert jetscape.HAS_CORE"`;
+1. **Starts:** `nvidia-smi`; `python -c "import pyglacier; assert jetscape.HAS_CORE"`;
    `cat /opt/X-SCAPE/BUILD_INFO.txt`.
 2. **Configuration:** `python run_prod_jet.py --events 1 --seed 1 --dry-run`.
 3. **Null test:** `--no-deposit`: the jet leg must equal the background leg exactly
@@ -899,7 +899,7 @@ used a build from X-SCAPE `8c306762`, which has the same tree as `d31946c0`.)
   tag.
 - **Size:** measure the image. If the 1.2 GB of LBT tables matter, they could be fetched once
   per site into a bind-mounted directory instead (`LBT_TABLES_PATH`).
-- **Registry:** Docker Hub (`jhputschke/xscape-prod`) as for the dev images; the GitHub
+- **Registry:** Docker Hub (`ghcr.io/jhputschke/glacier-prod`) as for the dev images; the GitHub
   Container Registry (`ghcr.io`) avoids Docker Hub's pull limits on clusters. For the
   OSPool, images can also be distributed unpacked through CVMFS.
 - **Corrections elsewhere:** GB10 as sm_121 (not sm_100) in `BuildContainerDev.md`,

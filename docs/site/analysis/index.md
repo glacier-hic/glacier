@@ -109,10 +109,10 @@ into the folder mounted at `/work` (`/work/js-analysis`); for the Mac wheel,
 `~/js-analysis` on these pages stands for it. js-analysis needs js-contrib v1.9 or later. The
 production notebooks (`jet_wake.ipynb`, `pythonic/`) and the
 converters stay in js-contrib's examples: your `xscape-examples` copy, or
-`$(python -c 'from jetscape import paths; print(paths.examples_dir())')` in any setup.
+`$(python -c 'from pyglacier import paths; print(paths.examples_dir())')` in any setup.
 
-The venv installs PyJetscape's pure-Python readers ([`jetscape.hadrons_h5`][pyglacier.hadrons_h5],
-[`jetscape.particlize_h5`][pyglacier.particlize_h5], ...), h5py with `hdf5plugin` (the files are Blosc-compressed),
+The venv installs PyJetscape's pure-Python readers ([`pyglacier.hadrons_h5`][pyglacier.hadrons_h5],
+[`pyglacier.particlize_h5`][pyglacier.particlize_h5], ...), h5py with `hdf5plugin` (the files are Blosc-compressed),
 uproot, awkward, scikit-hep `fastjet`, matplotlib and Jupyter, and it sets `MUSIC_EOS_TABLE`
 for converting energy density to temperature.
 
@@ -140,7 +140,7 @@ The charged-hadron pT spectrum of the background events of a whole campaign, at
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
-from jetscape.hadrons_h5 import HadronFileReader
+from pyglacier.hadrons_h5 import HadronFileReader
 
 edges = np.linspace(0, 4, 41)                                  # pT bins [GeV]
 with HadronFileReader("/path/to/campaign") as r:               # the production files in there
@@ -172,7 +172,7 @@ the fragments of the event's other hard scatterings (productions with `--extra-h
 | [Bulk and flow](bulk.md) | Nch, [pT] and its fluctuation, vₙ{2} with an η gap, per N_coll class, and the paired difference to the background: what the extra hard scatterings and the wakes do to the bulk |
 | [ROOT and C++](root.md) | `run_h5toROOT.py`, uproot, RDataFrame, `HadronFileReader.h`, FastJet in C++, the ROOT Z+jet map steps |
 | [Notebooks](notebooks.md) | every analysis notebook, its input, its environment |
-| [Writing an analysis](writing.md) | your own script from the readers' building blocks: `read_units`, `jetscape.kinematics`, `jets`, `stitching`; a charged-hadron R<sub>AA</sub> in 60 lines |
+| [Writing an analysis](writing.md) | your own script from the readers' building blocks: `read_units`, `pyglacier.kinematics`, `jets`, `stitching`; a charged-hadron R<sub>AA</sub> in 60 lines |
 | [The wake in 2+1D](wake-2d.md) | the 2+1D wake approximation against the same events in 3+1D hydro |
 
 ## Next steps

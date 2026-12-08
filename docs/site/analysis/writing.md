@@ -12,9 +12,9 @@ the analysis venv, the Mac wheel, the production container and a source build al
 |---|---|---|
 | the hadrons of a file's events at a decay level | [`hadrons_h5.read_units`][pyglacier.hadrons_h5.read_units], [`unit_momenta`][pyglacier.hadrons_h5.unit_momenta], [`decay_level_for`][pyglacier.hadrons_h5.decay_level_for], [`CHARGED_ABS`][pyglacier.hadrons_h5.CHARGED_ABS] | arrays straight from an open file: momenta, species, status, the oversample layout; the same decays as every reader and the HepMC3 converter |
 | the fragmentations of an event | [`samples_of`][pyglacier.hadrons_h5.samples_of], [`rows_to_samples`][pyglacier.hadrons_h5.rows_to_samples], [`mean_over_samples`][pyglacier.hadrons_h5.mean_over_samples] | `--n-frag`: analyse each fragmentation as a sub-event, average them into the event |
-| kinematics | [`jetscape.kinematics`][pyglacier.kinematics]: [`pt_eta_phi`][pyglacier.kinematics.pt_eta_phi], [`delta_phi`][pyglacier.kinematics.delta_phi], [`wrap_dphi`][pyglacier.kinematics.wrap_dphi], [`hist_per_event`][pyglacier.kinematics.hist_per_event] | pT, η, φ of momentum rows; per-event histograms |
-| jets | [`jetscape.jets`][pyglacier.jets]: [`antikt`][pyglacier.jets.antikt], [`subtract_negatives`][pyglacier.jets.subtract_negatives], [`has_leading_track`][pyglacier.jets.has_leading_track], [`negative_partons`][pyglacier.jets.negative_partons], [`hard_partons`][pyglacier.jets.hard_partons], [`jet_flavour`][pyglacier.jets.jet_flavour] | anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets |
-| pT&#770; windows and errors | [`jetscape.stitching`][pyglacier.stitching]: [`pooled_window_sigma`][pyglacier.stitching.pooled_window_sigma], [`stitch_pieces`][pyglacier.stitching.stitch_pieces], [`error_groups`][pyglacier.stitching.error_groups], [`grouped_sum`][pyglacier.stitching.grouped_sum] | each window's cross section over many files, the event weights σ<sub>k</sub>/N<sub>k</sub> (also for overlapping windows), sums with errors per event and per reused medium |
+| kinematics | [`pyglacier.kinematics`][pyglacier.kinematics]: [`pt_eta_phi`][pyglacier.kinematics.pt_eta_phi], [`delta_phi`][pyglacier.kinematics.delta_phi], [`wrap_dphi`][pyglacier.kinematics.wrap_dphi], [`hist_per_event`][pyglacier.kinematics.hist_per_event] | pT, η, φ of momentum rows; per-event histograms |
+| jets | [`pyglacier.jets`][pyglacier.jets]: [`antikt`][pyglacier.jets.antikt], [`subtract_negatives`][pyglacier.jets.subtract_negatives], [`has_leading_track`][pyglacier.jets.has_leading_track], [`negative_partons`][pyglacier.jets.negative_partons], [`hard_partons`][pyglacier.jets.hard_partons], [`jet_flavour`][pyglacier.jets.jet_flavour] | anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets |
+| pT&#770; windows and errors | [`pyglacier.stitching`][pyglacier.stitching]: [`pooled_window_sigma`][pyglacier.stitching.pooled_window_sigma], [`stitch_pieces`][pyglacier.stitching.stitch_pieces], [`error_groups`][pyglacier.stitching.error_groups], [`grouped_sum`][pyglacier.stitching.grouped_sum] | each window's cross section over many files, the event weights σ<sub>k</sub>/N<sub>k</sub> (also for overlapping windows), sums with errors per event and per reused medium |
 | events with their record | [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] ([Hadrons](hadrons.md)) | event by event, with the event record (N<sub>coll</sub>, the windows, the Z), histograms with per-event statistics |
 | the analyses' own conventions | js-analysis [`analysis/common`](https://github.com/jhputschke/js-analysis/tree/main/analysis/common): `decay` (the `--decay-to` option for a script and its worker processes), `stitch_rule` (the minimum-entries stitching rule, spectra), `hstat` (weighted statistics, R<sub>AA</sub> and R<sub>CP</sub> of classes) | scripts that behave like the ones in js-analysis |
 
@@ -42,7 +42,7 @@ import h5py
 import hdf5plugin  # noqa: F401  (the files are Blosc-compressed)
 import numpy as np
 
-from jetscape import hadrons_h5 as H, kinematics as K, stitching as S
+from pyglacier import hadrons_h5 as H, kinematics as K, stitching as S
 
 EDGES = np.array([5, 6, 7, 8, 10, 12, 15, 20, 25.0])            # charged-hadron pT [GeV]
 
@@ -132,7 +132,7 @@ import h5py
 import hdf5plugin  # noqa: F401  (the files are Blosc-compressed)
 import numpy as np
 
-from jetscape import hadrons_h5 as H, kinematics as K, stitching as S
+from pyglacier import hadrons_h5 as H, kinematics as K, stitching as S
 
 EDGES = np.array([2, 3, 4, 6, 8, 12, 20.0])                    # charged-hadron pT [GeV]
 with h5py.File(sys.argv[1]) as f:                              # a jet_frag file made with --n-frag N
@@ -201,7 +201,7 @@ holes' hadrons inside the cone are subtracted from the jet's transverse momentum
 does (arXiv:2204.01163, eq. 28):
 
 ```python
-from jetscape import jets as J
+from pyglacier import jets as J
 
 pt, eta, phi = K.pt_eta_phi(p)
 ch = np.isin(np.abs(pid), H.CHARGED_ABS) & (pt > 0.2) & (np.abs(eta) < 1.0)

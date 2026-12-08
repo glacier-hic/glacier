@@ -53,7 +53,7 @@ the wheel will also carry the tutorials.
     ```bash
     mkdir -p work && (cd work && curl -L https://github.com/jhputschke/js-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz | tar xz)
     docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -p 8888:8888 \
-      -v "$PWD/work:/work" jhputschke/xscape-prod:cu126 xscape-jupyter /work/pyjetscape-tutorials
+      -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 xscape-jupyter /work/pyjetscape-tutorials
     ```
 
     Open the `http://127.0.0.1:8888/lab?token=...` line it prints.

@@ -66,7 +66,7 @@ Using native runners avoids QEMU emulation, which would otherwise extend arm64 b
 Building a CUDA image locally does **not** require a GPU. `nvcc` is never invoked during `docker build`; the CUDA toolkit is only used at container runtime.
 
 ```bash
-cd js-contrib/utils
+cd glacier/tools
 
 # GH200 / cu126
 docker build -t xscape-fno4d-dev:cu126 -f Dockerfile.dev .

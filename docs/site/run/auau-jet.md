@@ -35,7 +35,7 @@ are not combinable.
 ## 1. Checks before a campaign
 
 The driver `run_prod_jet.py` runs one job: one seed, N events. Run these from the production
-folder (in the container: `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet`,
+folder (in the container: `/opt/glacier/production/prod_AuAu_0_10_jet`,
 Docker's start directory; on a Mac: your `xscape-examples` copy), with the output under a
 directory you can write (in the container, `--outdir /work/out_val` with your directory mounted
 at `/work`):
@@ -55,7 +55,7 @@ python run_prod_jet.py --events 2 --seed 900 --write-particlize both --validate-
   pair file), and the two stored surfaces are identical:
 
   ```bash
-  python -c "import numpy as np; from jetscape.particlize_h5 import ParticlizeFile as P; \
+  python -c "import numpy as np; from pyglacier.particlize_h5 import ParticlizeFile as P; \
   p = P('out_val/AuAu_0_10_jet_seed0901_particlize.h5'); \
   print(np.array_equal(p.surface('jet', 0), p.surface('bg', 0)))"      # True
   ```
@@ -226,7 +226,7 @@ hadrons are complete:
 === "Docker"
 
     ```bash
-    IMG=jhputschke/xscape-prod:cu126          # the image of stage 1
+    IMG=ghcr.io/jhputschke/glacier-prod:cu126          # the image of stage 1
     docker run --rm --user "$(id -u):$(id -g)" -e OMP_NUM_THREADS=2 \
       -v "$HOME/prod:/work" $IMG \
       ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
@@ -235,7 +235,7 @@ hadrons are complete:
 === "Apptainer"
 
     ```bash
-    PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+    PROD=/opt/glacier/production/prod_AuAu_0_10_jet
     apptainer exec --env OMP_NUM_THREADS=2 --pwd "$PROD" --bind "$SCRATCH/prod:/work" \
       xscape_prod.sif ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
     ```
@@ -308,7 +308,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 === "Docker"
 
     ```bash
-    IMG=jhputschke/xscape-prod:cu126          # for a campaign: a dated tag or the digest
+    IMG=ghcr.io/jhputschke/glacier-prod:cu126          # for a campaign: a dated tag or the digest
     mkdir -p ~/prod/lbt_cache
     docker run -d --name c1 --gpus all --user "$(id -u):$(id -g)" \
       -e OMP_NUM_THREADS=3 -e OMP_WAIT_POLICY=passive -e MUSIC_CUDA_SYNC=block \
@@ -325,7 +325,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 === "Apptainer"
 
     ```bash
-    PROD=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_AuAu_0_10_jet
+    PROD=/opt/glacier/production/prod_AuAu_0_10_jet
     mkdir -p $SCRATCH/prod/lbt_cache
     apptainer exec --nv \
       --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
@@ -341,7 +341,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 === "Mac"
 
     ```bash
-    cd ~/xscape/examples/prod_AuAu_0_10_jet
+    cd ~/xscape/production/prod_AuAu_0_10_jet
     OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
       caffeinate -i ./run_jobs.sh -j 3 --campaign pth10-40_eta06_c1 67 15 0 ~/xscape/prod/AuAu_c1 \
         --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
@@ -413,8 +413,8 @@ settings (`config/AuAu_JS_tune_AA22_3d.xml`), options, outputs and costs.
 
 ## After the campaign
 
-- **Watch and check it:** `utils/jobmon.py OUTDIR --watch`, and the deposition check
-  `utils/check_deposition.py OUTDIR` (Mac wheel: `xscape-jobmon`, `xscape-check-deposition`), which flags the rare job whose jets deposited far
+- **Watch and check it:** `tools/jobmon.py OUTDIR --watch`, and the deposition check
+  `tools/check_deposition.py OUTDIR` (Mac wheel: `xscape-jobmon`, `xscape-check-deposition`), which flags the rare job whose jets deposited far
   less than the rest: [Clusters, GPUs and monitoring](clusters.md#monitoring-a-campaign).
 - **Move the files:** `--what h5` (particlize + hadron files) for the analysis,
   `--what pair` for FNO training: [Data on the OSDF](osdf.md).

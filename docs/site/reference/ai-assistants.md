@@ -24,7 +24,7 @@ each hold an instruction file. Start the assistant in the one that fits what you
 | analyse the files, write an analysis | your js-analysis clone | the environment per setup, a first check, the map of the analyses, the readers and their building blocks, decay levels and errors, Rivet, the rules |
 
 ```bash
-xscape-examples ~/xscape/examples      # once; in the container: xscape-examples /work/examples
+xscape-examples ~/xscape      # once; in the container: xscape-examples /work
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # once
 cd ~/xscape/examples                   # to run; or: cd ~/xscape/js-analysis to analyse
 claude                                 # Claude Code; or codex, cursor-agent, ...
@@ -32,8 +32,8 @@ claude                                 # Claude Code; or codex, cursor-agent, ..
 
 Each file points to the other, so an assistant started for one task can look the other up: the
 examples' file names js-analysis and where its clone is, and js-analysis's file finds the
-examples' through `jetscape.paths` in every setup
-(`$(python -c 'from jetscape import paths; print(paths.examples_dir())')/AGENTS.md`). The rules
+examples' through `pyglacier.paths` in every setup
+(`$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/AGENTS.md`). The rules
 are the same in both: test with one or two events first, start no campaign without your go,
 never write into the installation, do not treat oversamples as events, look options up instead
 of guessing.
@@ -72,7 +72,7 @@ in a branch of your own.
 
 **With the container** the assistant runs on the host and X-SCAPE in the image, so it wraps
 every command in `docker run` or `apptainer exec`; the instruction file shows how. Tell it
-your image (`jhputschke/xscape-prod:cu126`, or the `.sif` file) and which host directory is
+your image (`ghcr.io/jhputschke/glacier-prod:cu126`, or the `.sif` file) and which host directory is
 `/work`. **In a source checkout** the examples' files are in `contribs/PyJetscape/example`,
 and work the same way when the assistant is started there.
 
