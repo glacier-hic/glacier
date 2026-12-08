@@ -164,7 +164,7 @@ def __getattr__(name):
         return forward(__name__, name)
     if name in _CORE_NAMES:
         raise ImportError(
-            f"jetscape.{name} needs the compiled pyjetscape_core extension, which is not "
+            f"pyglacier.{name} needs the compiled pyjetscape_core extension, which is not "
             "importable here (no X-SCAPE build in this environment). The HDF5 tooling -- "
             "FnoH5Writer, grid_attrs, repad_to, read_fast_h5_bulk, h5_compression -- works "
             "without it.")
