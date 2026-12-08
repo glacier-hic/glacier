@@ -15,8 +15,8 @@
 >   campaigns begun with them; the physics changed between them (the changes page).
 > - **No `-gcs` tags are published yet:** the workflow has not run with `with_gcs=true`.
 > - **Tested (older images):** `cu124-final_optim` (amd64) ran the Au+Au and O+O campaigns on the 2 × RTX 3090
->   box ([`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) §1,
->   [`docs/REPORT_FINAL_OPTIM.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/REPORT_FINAL_OPTIM.md)); a local arm64 `cu130` build
+>   box ([`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) §1,
+>   [`docs/REPORT_FINAL_OPTIM.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/REPORT_FINAL_OPTIM.md)); a local arm64 `cu130` build
 >   on the GB10 (see [Tested](#tested)) agrees with the native build. The 2026-10-14 images
 >   have not been run on a machine yet; their hydro code is that of `cu124-final_optim`.
 >
@@ -27,7 +27,7 @@
 notebooks of one's own, analysis only; Docker, Apptainer, Jupyter):
 [`README_Container_Usage.md`](README_Container_Usage.md). Running productions in detail
 (SLURM, hadronization on CPUs, ROOT export): the user guide
-[`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md).
+[`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md).
 This file is about the images themselves.
 
 The production images run the two-stage hydro productions of
@@ -448,7 +448,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   architecture of the machine it runs on. Where the login nodes are x86 but the GPU nodes are
   GH200/GB200 (arm64), pull with `--arch arm64`, or pull on a compute node.
 - **Threads:** set `OMP_NUM_THREADS` to the job's cores (see the machine settings in
-  [`BENCHMARK_GB10.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_GB10.md)).
+  [`BENCHMARK_GB10.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_GB10.md)).
 - **Campaigns:** `run_jobs.sh -j P` inside one allocation, and a SLURM job array for many
   GPUs, one GPU per array task ([SLURM](#slurm-one-gpu-per-array-task)). `run_jobs.sh --mps`
   starts CUDA MPS. Inside a container that is not assured: on the GB10 under Docker the MPS
@@ -515,7 +515,7 @@ script.
   in the script, for `P=10` (an A100 or A40 share of a node). A job takes ~2–3 cores and
   ~7 GB of host memory (Au+Au; 5 GB with `--particlize-only`, ~1.5 GB for O+O), plus ~8 GB
   per node and 10–15 % for the page cache SLURM counts. Per GPU type
-  ([`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) §1; extrapolated, none of these GPUs
+  ([`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) §1; extrapolated, none of these GPUs
   measured):
 
   | GPU | `P` | `--cpus-per-task` | `--mem` Au+Au | `--mem` O+O |
@@ -706,7 +706,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xsc
 - **A grid of your own** (`--grid /xml/grid_PbPb.yaml`) is mounted the same way.
 
 **What to change for Pb+Pb**, with a tested recipe, the choices left (tune, Pythia's MPI, the
-output grid) and one measured 5.02 TeV event: [`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md)
+output grid) and one measured 5.02 TeV event: [`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md)
 §9. In short: `Pb` nuclei, `<sqrts>5020`, `<b_max>4.95` for 0–10 %, MUSIC's `<IS>` grid
 ±20 fm × ±8, Pythia's `<eCM>5020`, and `<eCMforHadronization>5020` in a copy of `hadronize.xml`
 for stage 2 (`--hadronize-xml`). `<cenMin>`/`<cenMax>` are ignored inside X-SCAPE; the impact

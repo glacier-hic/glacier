@@ -1,7 +1,7 @@
 # Analysing the O+O productions (`prod_OO_isr`)
 
 This guide is for the analysis of O+O 200 GeV events with initial-state radiation from
-[`prod_OO_isr`](../contribs/PyJetscape/example/prod_OO_isr/README.md): what an event is, what
+[`prod_OO_isr`](../../production/prod_OO_isr/README.md): what an event is, what
 the files hold, how to read and weight them, and recipes for the bulk, flow and jets, in Python
 and in ROOT. Running the production is in the folder's README and
 [`README_2stage.md`](README_2stage.md) §8; the environments, threads and FastJet installation
@@ -57,7 +57,7 @@ Differences from the Au+Au jet production that matter for an analysis:
 - **The hard partons' momentum is taken from the strings** (`Subtract_hard_momentum` 1, the
   default): the bulk loses what the hard pair and its remnants carry. That biases a
   multiplicity-based centrality towards peripheral, more so at small Npart
-  ([`hard_sub_compare`](../contribs/PyJetscape/example/prod_OO_isr/hard_sub_compare/README.md)).
+  ([`hard_sub_compare`](../../production/prod_OO_isr/hard_sub_compare/README.md)).
 - **The jet hadrons are the whole hard nucleon pair:** the dijet showered by Matter, the ISR
   emissions, Pythia's MPI partons and the pair's beam remnants, hadronized together by
   iColored. Their pstat is mostly 1000 (PythiaIsrGun's mark, which Matter's daughters keep);
@@ -69,7 +69,7 @@ Differences from the Au+Au jet production that matter for an analysis:
   hadronized, and iColored closes the colour lines that end in the medium
   (`<colour_closure>`, default `reconnect`); the jet file's `units/colour_*` and the job
   summary's `jet_colour_totals` record it per event and per job
-  ([`prod_OO_isr/README.md`](../contribs/PyJetscape/example/prod_OO_isr/README.md), "Jet
+  ([`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md), "Jet
   hadronization colour checks"; X-SCAPE `README_ColourFlow.md`).
 - **Events without a medium:** when the hard collision is the only one, the pair makes no
   string. There is no evolution, Matter showers in vacuum, the bulk unit is empty
@@ -507,9 +507,9 @@ events. FastJet in C++ takes the hadrons of an entry as in [`README_analysis.md`
 
 | | what |
 |---|---|
-| [`prod_OO_isr/oo_isr_overview.ipynb`](../contribs/PyJetscape/example/prod_OO_isr/oo_isr_overview.ipynb) | one job: the medium at three τ with the freeze-out contour and the dijet; η, φ, pT and Δφ-to-the-leading-parton of bulk and jet hadrons (`OO_STEM`, `XSCAPE_BUILD` for the EoS) |
-| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../contribs/PyJetscape/example/prod_OO_isr/hard_sub_compare/README.md) | two campaigns with and without the hard-momentum subtraction: the centrality bias from a multiplicity estimator, bulk and jet-hadron dN/dη, dE/dη and spectra, the energy vs the parton pT, a table per window; Ncoll-weighted (`HSC_DIR`) |
-| [`prod_OO_isr/README.md`](../contribs/PyJetscape/example/prod_OO_isr/README.md) | running it, the options, the outputs, physics notes and limits |
+| [`prod_OO_isr/oo_isr_overview.ipynb`](../../production/prod_OO_isr/oo_isr_overview.ipynb) | one job: the medium at three τ with the freeze-out contour and the dijet; η, φ, pT and Δφ-to-the-leading-parton of bulk and jet hadrons (`OO_STEM`, `XSCAPE_BUILD` for the EoS) |
+| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../../production/prod_OO_isr/hard_sub_compare/README.md) | two campaigns with and without the hard-momentum subtraction: the centrality bias from a multiplicity estimator, bulk and jet-hadron dN/dη, dE/dη and spectra, the energy vs the parton pT, a table per window; Ncoll-weighted (`HSC_DIR`) |
+| [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md) | running it, the options, the outputs, physics notes and limits |
 | [`README_2stage.md`](README_2stage.md) §8 | the container, the launch settings, SLURM (`PROD=oo`) |
 | [`REPORT_FINAL_OPTIM.md`](REPORT_FINAL_OPTIM.md) §5 | the O+O check of the late time step and the solver stall break (720 events) |
 | [`REPORT_SUMMARY_CLUSTER.md`](REPORT_SUMMARY_CLUSTER.md) | O+O throughput per machine and per cluster GPU |

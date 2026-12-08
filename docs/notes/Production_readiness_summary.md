@@ -335,15 +335,15 @@ The GPU saturates at ~86% busy on the GB10, with a ceiling of ~225 events/h with
 | topic | document |
 |---|---|
 | running a production (containers, SLURM, stage 2, analysis) | [`README_2stage.md`](README_2stage.md) |
-| the jet production, every option, file layouts | [`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md) |
+| the jet production, every option, file layouts | [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md) |
 | pair files, particlize files | [`PLAN_pair_h5_music.md`](Plans/PLAN_pair_h5_music.md), [`PLAN_particlize_h5.md`](Plans/PLAN_particlize_h5.md) |
 | iSS speed and correlated sampling | [`PLAN_iSS_optim.md`](Plans/PLAN_iSS_optim.md) |
 | memory | [`PLAN_slim_bulk_info.md`](Plans/PLAN_slim_bulk_info.md) |
-| throughput, MPS, `-j` | [`BENCHMARK_GB10.md`](BENCHMARK_GB10.md), [`BENCHMARK_M3MAX.md`](BENCHMARK_M3MAX.md), [`utils/README_launch.md`](../utils/README_launch.md) |
+| throughput, MPS, `-j` | [`BENCHMARK_GB10.md`](BENCHMARK_GB10.md), [`BENCHMARK_M3MAX.md`](BENCHMARK_M3MAX.md), [`utils/README_launch.md`](../../tools/README_launch.md) |
 | HDF5 compression | [`README_h5_optim.md`](README_h5_optim.md) |
 | output grid and wake | [`Wake_grid_comparison.md`](Wake_grid_comparison.md) |
 | GPU vs CPU | [`MUSIC_CPU_vs_GPU.md`](MUSIC_CPU_vs_GPU.md); MUSIC4GPU [`docs/VacReset_BUG.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/VacReset_BUG.md), [`docs/PORT_GPU.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/PORT_GPU.md), [`README_CUDA.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/README_CUDA.md), [`docs/MUSIC_CPU_vs_GPU.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/MUSIC_CPU_vs_GPU.md) |
-| history vs surface hadrons | [`hydro_hist_vs_surface/README.md`](../contribs/PyJetscape/example/hydro_hist_vs_surface/README.md) |
-| FastHydro | [`contribs/FastHydro/README.md`](../contribs/FastHydro/README.md) |
+| history vs surface hadrons | [`hydro_hist_vs_surface/README.md`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md) |
+| FastHydro | [`contribs/FastHydro/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md) |
 | the FNO writer consolidation (not done) | [`PLAN_consolidate_h5_writer.md`](Plans/PLAN_consolidate_h5_writer.md) |
 | X-SCAPE fast writers | X-SCAPE `README_BulkFast.md`, `config/FVvsMUSIC/README.md` |

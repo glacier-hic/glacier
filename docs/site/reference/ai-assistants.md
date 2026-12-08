@@ -96,7 +96,7 @@ page, each linking to that page as Markdown.
   the assistant searches an uploaded file instead of reading all of it (a Claude project,
   a custom GPT, NotebookLM), or with a model that has a context of a million tokens.
 - **For commands,** also paste the instruction file of the task:
-  [js-contrib's `AGENTS.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/AGENTS.md)
+  [js-contrib's `AGENTS.md`](https://github.com/jhputschke/glacier/blob/main/examples/AGENTS.md)
   to run X-SCAPE, [js-analysis's `AGENTS.md`](https://github.com/jhputschke/js-analysis/blob/main/AGENTS.md)
   to analyse. Each is short and holds the rules and the per-setup command forms.
 

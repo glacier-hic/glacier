@@ -139,7 +139,7 @@ the cone. Random cones in `r.background_event(e, k)` give the background's fluct
 ## 5. The array interface (awkward)
 
 One `ClusterSequence` call clusters all samples of an event in C++, with no Python loop
-(continuing the first block: `r`). [`r.hadron_array`][jetscape.hadrons_h5.HadronFileReader.hadron_array]
+(continuing the first block: `r`). [`r.hadron_array`][pyglacier.hadrons_h5.HadronFileReader.hadron_array]
 reads the samples of the events asked for, with the same `mask` as `hist`, and `to_awkward`
 makes them `vector` four-momenta:
 

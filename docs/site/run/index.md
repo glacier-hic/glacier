@@ -109,7 +109,7 @@ or a [source build](../install/source.md).
 ## The productions
 
 All productions live in
-[`contribs/PyJetscape/example/`](https://github.com/jhputschke/js-contrib/tree/main/contribs/PyJetscape/example),
+[`contribs/PyJetscape/example/`](https://github.com/jhputschke/glacier/tree/main/examples),
 each in a folder with a driver script, a user XML in `example/config/`, and a `run_jobs.sh`
 for campaigns. In the container they are under
 `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example` (Docker starts in its
@@ -125,8 +125,8 @@ for campaigns. In the container they are under
 | `prod_AuAu_0_10_jet`, one hydro leg (`run_prod_jet_single.py`) | Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for `--reuse N` jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression | the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (`--no-bulk-hadrons`: jets only); no hydro files | [Au+Au jets in one stage](auau-one-stage.md) |
 | `prod_AuAu_0_10_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs (after v1.6) | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |
 | `prod_AuAu_0_10_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain (after v1.7) | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
-| `prod_OO_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_OO_isr/README.md) |
-| `prod_OO_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_OO_isr/README.md) |
+| `prod_OO_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md) |
+| `prod_OO_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md) |
 | Z+jet (`utils/zjet/`) | Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
 | your own system | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed | as `prod_AuAu_0_10_jet` | [Z+jet and other systems](zjet-other.md#another-collision-system-pbpb-at-the-lhc) |
 | extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV | any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | as `prod_AuAu_0_10_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
@@ -147,7 +147,7 @@ Every production works the same way.
   that occurs more than once needs its index, `Hydro[2]/MUSIC/...`), not one with child
   elements, and a value the driver sets itself, or in a block it does not run, stops the job at
   start instead of being lost. What the drivers share (options, the medium, the hard process,
-  the XML editing) is the package [`jetscape.prod`][jetscape.prod], from v1.9.
+  the XML editing) is the package [`jetscape.prod`][pyglacier.prod], from v1.9.
 - **`run_jobs.sh` for campaigns.** It runs many jobs, `-j P` at a time on one GPU, each in its
   own working directory, and is resumable: run the same command again and finished jobs are
   skipped.
@@ -156,7 +156,7 @@ Every production works the same way.
   ./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver options]
   ```
 
-  From v1.9 the runner is the package's [`jetscape.jobs`][jetscape.jobs] (also the command
+  From v1.9 the runner is the package's [`jetscape.jobs`][pyglacier.jobs] (also the command
   `xscape-run-jobs`, with the driver in `$PROD_SCRIPT`); the three `run_jobs.sh` set their
   production's driver and file names and run it. `--dry-run` prints every job's command and
   writes nothing.
@@ -229,7 +229,7 @@ python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a
 Each job writes `<stem>.h5` (the evolutions), `.xml`, `.json` and, through `run_jobs.sh`,
 `.log`. Since 2026-12-02 the medium's string parameters are the RHIC bulk tune, as in the other Au+Au
 files ([The physics](../about/physics.md#7-hydrodynamics-music)). Hydro evolutions made before and after are not the same medium: do not mix them in one training set. Full options: the folder's
-[README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10/README.md).
+[README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10/README.md).
 What the files hold: [What a production writes](../analysis/files.md).
 
 ## What a job writes

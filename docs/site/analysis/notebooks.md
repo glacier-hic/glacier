@@ -54,11 +54,11 @@ the [Mac wheel](../install/mac.md) or a [source build](../install/source.md).
 
 | notebook | what it shows | input | environment |
 |---|---|---|---|
-| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) | one pair from the energy density through the deposit and freeze-out to hadrons, and the jet energy balance ([walk-through](hydro-hadrons.md#5-one-event-end-to-end-jet_wakeipynb)) | `WAKE_H5`: a pair file, with its particlize and hadron files next to it; `MUSIC_EOS_TABLE` | venv |
+| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb) | one pair from the energy density through the deposit and freeze-out to hadrons, and the jet energy balance ([walk-through](hydro-hadrons.md#5-one-event-end-to-end-jet_wakeipynb)) | `WAKE_H5`: a pair file, with its particlize and hadron files next to it; `MUSIC_EOS_TABLE` | venv |
 | [`analysis/wake_observables.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_observables.ipynb) | jet energy loss and the wake at parton and hydro level over a campaign | `WAKE_OBS`: `wake_observables.h5` of `wake_observables.py` | venv |
 | [`analysis/wake_hadrons.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_hadrons.ipynb) | the same at hadron level: jet frame, ΔR profiles, identified spectra, energy balance | `WAKE_HAD`: `wake_hadrons.h5` of `wake_hadrons.py`, and `WAKE_OBS` | venv |
-| [`hydro_hist_vs_surface/hydro_hist_vs_surface.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/hydro_hist_vs_surface/hydro_hist_vs_surface.ipynb) | hadrons from a surface found in the stored hydro history against MUSIC's full surface: yields, ⟨pT⟩, v_n, the wake, corrections ([summary](hydro-hadrons.md#6-hadrons-from-the-stored-hydro-history)) | `HVS_SUMMARY`: the study's `summary.npz` | venv (the study itself: X-SCAPE) |
-| [`prod_AuAu_0_10/check_output.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10/check_output.ipynb) | hydro-only files: a sanity scan (finite, e ≥ 0, \|v\| < 1), e and flow against τ, freeze-out times | `PROD_H5_GLOB` | venv |
+| [`hydro_hist_vs_surface/hydro_hist_vs_surface.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/hydro_hist_vs_surface.ipynb) | hadrons from a surface found in the stored hydro history against MUSIC's full surface: yields, ⟨pT⟩, v_n, the wake, corrections ([summary](hydro-hadrons.md#6-hadrons-from-the-stored-hydro-history)) | `HVS_SUMMARY`: the study's `summary.npz` | venv (the study itself: X-SCAPE) |
+| [`prod_AuAu_0_10/check_output.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10/check_output.ipynb) | hydro-only files: a sanity scan (finite, e ≥ 0, \|v\| < 1), e and flow against τ, freeze-out times | `PROD_H5_GLOB` | venv |
 
 ## Z+jet
 
@@ -84,8 +84,8 @@ ready for physics.
 
 | notebook | what it shows | input | environment |
 |---|---|---|---|
-| [`pythonic/oo_analysis.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/pythonic/oo_analysis.ipynb) | the O+O hadron files of a public test run, streamed from the OSDF: the job, the event record, nested awkward views, spectra, jets with FastJet | the OSDF (`osdf:///fno4hic/test/OO_test`), or `OO_DIR` for downloaded files | venv (with `pelicanfs`), or the Mac wheel: nothing extra from 0.2.0 |
-| [`pythonic/oo_workflow.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/pythonic/oo_workflow.ipynb) | three O+O events through the full chain with the Pythonic interface, the hadron files written and read back, awkward views, FastJet on every oversample in one call, a jet embedded in the bulk | runs X-SCAPE; writes `OO_OUT` (default `out_oo`) | X-SCAPE |
+| [`pythonic/oo_analysis.ipynb`](https://github.com/jhputschke/glacier/blob/main/examples/pythonic/oo_analysis.ipynb) | the O+O hadron files of a public test run, streamed from the OSDF: the job, the event record, nested awkward views, spectra, jets with FastJet | the OSDF (`osdf:///fno4hic/test/OO_test`), or `OO_DIR` for downloaded files | venv (with `pelicanfs`), or the Mac wheel: nothing extra from 0.2.0 |
+| [`pythonic/oo_workflow.ipynb`](https://github.com/jhputschke/glacier/blob/main/examples/pythonic/oo_workflow.ipynb) | three O+O events through the full chain with the Pythonic interface, the hadron files written and read back, awkward views, FastJet on every oversample in one call, a jet embedded in the bulk | runs X-SCAPE; writes `OO_OUT` (default `out_oo`) | X-SCAPE |
 
 More on the Pythonic notebooks: [The Pythonic interface](../python/pythonic.md).
 
@@ -99,7 +99,7 @@ More on the Pythonic notebooks: [The Pythonic interface](../python/pythonic.md).
 
 | notebook | what it shows | input | environment |
 |---|---|---|---|
-| [`liquefier_in_2d/liquefier_in_2d_results.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/liquefier_in_2d/liquefier_in_2d_results.ipynb) | the 2+1D wake approximation against the same events in 3+1D hydro: fluid moments, sigma_r, hadrons in Δφ and Δy, PythiaGun with the leading-jet axis, 20–30 % ([the page](wake-2d.md)); tracked with its outputs | the validation runs of `make_data.sh` (`L2D_OUT`) | `js_fno` (source build, after v1.7) |
+| [`liquefier_in_2d/liquefier_in_2d_results.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/validation/liquefier_in_2d/liquefier_in_2d_results.ipynb) | the 2+1D wake approximation against the same events in 3+1D hydro: fluid moments, sigma_r, hadrons in Δφ and Δy, PythiaGun with the leading-jet axis, 20–30 % ([the page](wake-2d.md)); tracked with its outputs | the validation runs of `make_data.sh` (`L2D_OUT`) | `js_fno` (source build, after v1.7) |
 
 ## ROOT
 

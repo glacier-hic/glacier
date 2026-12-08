@@ -3,17 +3,17 @@ site_description: >-
   GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch:
   install, run the productions, analyse the files, write your own modules.
 site_author: Joern Putschke and the js-contrib contributors
-site_url: https://jhputschke.github.io/js-contrib/
-repo_url: https://github.com/jhputschke/js-contrib
-repo_name: jhputschke/js-contrib
-edit_uri: edit/main/website/
+site_url: https://jhputschke.github.io/glacier/
+repo_url: https://github.com/jhputschke/glacier
+repo_name: jhputschke/glacier
+edit_uri: edit/main/docs/site/
 copyright: >-
   js-contrib is distributed under the GNU General Public License v3.0
   (GPLv3 or later), like X-SCAPE.
 
 # The site's sources. docs/ holds the design notes, plans and benchmarks of the
 # repository and is not part of the site; the pages link to it on GitHub.
-docs_dir: website
+docs_dir: docs/site
 site_dir: _site
 
 exclude_docs: |
@@ -103,13 +103,13 @@ extra_javascript:
   - assets/api-signatures.js  # the Python API pages: module path muted, the name bold
 
 hooks:
-  - website/_tools/llms_nav_check.py
+  - docs/site/_tools/llms_nav_check.py
 
 plugins:
   - search
   # The tutorials' notebooks, rendered with their stored outputs (never executed here).
   # notebook_dirs mounts tutorials/<contrib>/ at the same path in the site without copying it
-  # into website/; its README.md and downloaded data/ are left out by exclude_docs above.
+  # into docs/site/; its README.md and downloaded data/ are left out by exclude_docs above.
   - mkdocs-jupyter:
       include: ["*.ipynb"]
       execute: false
@@ -122,17 +122,17 @@ plugins:
       effect: zoom
       zoomable: true
       draggable: true
-  # The Python API pages (website/python/api/): generated from the docstrings of the jetscape
+  # The Python API pages (docs/site/python/api/): generated from the docstrings of the jetscape
   # package and, for the compiled bindings, from the stubs pyjetscape_core.pyi. Static only:
   # nothing is imported, so building the site needs neither X-SCAPE nor PyTorch.
   - mkdocstrings:
       default_handler: python
       handlers:
         python:
-          paths: [contribs/PyJetscape/python]
+          paths: [python]
           options:
             extensions:
-              - website/_tools/griffe_sphinx_roles.py   # :meth:`x` in docstrings -> `x`
+              - docs/site/_tools/griffe_sphinx_roles.py   # :meth:`x` in docstrings -> `x`
             allow_inspection: false
             docstring_style: numpy
             docstring_options:
@@ -149,7 +149,7 @@ plugins:
             filters: ["!^_"]
             merge_init_into_class: true
             # Sphinx-like: the whole signature in the heading, parameters as a field list;
-            # the look is website/assets/api.css
+            # the look is docs/site/assets/api.css
             separate_signature: false
             docstring_section_style: list
             show_signature_annotations: true
@@ -158,12 +158,12 @@ plugins:
   # llms.txt for language models (https://llmstxt.org): /llms.txt lists every page below with
   # one line, each page is also written as Markdown next to its HTML (run/auau-jet/index.md), and
   # /llms-full.txt holds all of them in one file. A page added to the nav needs a line here
-  # too; website/hooks/llms_nav_check.py warns (an error with --strict) when one is missing.
+  # too; docs/site/_tools/llms_nav_check.py warns (an error with --strict) when one is missing.
   - llmstxt:
       full_output: llms-full.txt
       # the cleaning is done in the preprocess module, which keeps the labels of content tabs
       autoclean: false
-      preprocess: website/_tools/llms_preprocess.py
+      preprocess: docs/site/_tools/llms_preprocess.py
       markdown_description: |
         js-contrib is the contrib package of the X-SCAPE (JETSCAPE) heavy-ion event generator:
         MUSIC hydrodynamics on the GPU (CUDA, Apple Metal), Python bindings down to the module

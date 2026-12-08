@@ -15,7 +15,7 @@ The Z+jet production runs Pb+Pb collisions at √s_NN = 5.02 TeV, 0–30 %, with
 process that makes a Z boson decaying to e⁺e⁻ or μ⁺μ⁻ and a recoiling parton. The Z's
 leptons pass through the medium untouched, so the Z tags the initial jet momentum; the recoil
 jet loses energy and leaves a wake. The inputs are in
-[`example/config/`](https://github.com/jhputschke/js-contrib/tree/main/contribs/PyJetscape/example/config)
+[`example/config/`](https://github.com/jhputschke/glacier/tree/main/production/config)
 (in the image: `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config`):
 
 - `PbPb_0_30_ZJet.xml`: the Pb+Pb jet XML at 0–30 % (`b_max` 8.57 fm) with a Z+jet
@@ -91,7 +91,7 @@ Ten jobs of 96 events (4 backgrounds each), three at a time: a Pb+Pb Z+jet job p
 box. It takes 2.1× the time of an Au+Au jet job and writes 1.7× the disk.
 
 **The scripts of the published campaigns** are in
-[`utils/zjet/`](https://github.com/jhputschke/js-contrib/tree/main/utils/zjet): ten campaigns
+[`utils/zjet/`](https://github.com/jhputschke/glacier/tree/main/tools/zjet): ten campaigns
 `zjet_c00` … `zjet_c09` of 9,600 events each (100 jobs × 96 events), with disjoint seed ranges
 (campaign C uses seeds from 1 + 1000 C), so campaigns from different machines combine. Run
 them from a js-contrib checkout:
@@ -143,7 +143,7 @@ PP19's Matter, so for the PP19 reference pass `--user-xml $D/pp19_5020_ZJet.xml`
 The Z–hadron and Z+jet analyses, step by step:
 [`analysis/zjet/`](https://github.com/jhputschke/js-analysis/tree/main/analysis/zjet)
 and [Hadrons](../analysis/hadrons.md). The campaign design (windows, cuts, expected
-statistics): [`utils/zjet/README.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/zjet/README.md).
+statistics): [`utils/zjet/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md).
 
 ## Another collision system: Pb+Pb at the LHC
 
@@ -291,11 +291,11 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
 
 Here the grid is bound from `xml/`: copy `grid_PbPb.yaml` there, or pass the image's own
 path. Full details:
-[`docs/README_2stage.md`, §9](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md#9-another-collision-system-pbpb-at-the-lhc).
+[`docs/README_2stage.md`, §9](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md#9-another-collision-system-pbpb-at-the-lhc).
 
 ## Planning a production: the wizard
 
-[`utils/prodwizard.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/prodwizard.py)
+[`utils/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
 plans a campaign before anything runs. Pick a production preset and a machine; it writes the
 launch command with the settings measured for that machine (`launch_2gpu.sh` on a two-GPU
 workstation, `run_jobs.sh` on a single machine or Mac, `slurm_prod_array.sh` on a cluster)

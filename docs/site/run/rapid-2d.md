@@ -34,7 +34,7 @@ for dN/dη from it).
 | hydro | 2+1D MUSIC on the GPU, η/s(T) and ζ/s(T) of the SIMS tune, T<sub>sw</sub> 136 MeV, grid ±15 fm in 0.2 fm |
 | energy loss | the 3D chain's `<Eloss>` block: AA22 (MATTER + LBT), starting at `<Eloss><tStart>` = 0.6 fm/c, i.e. inside free streaming (the free-streaming medium's T from its conformal EoS) |
 | hadronization | Colorless for the jets; iSS for the bulk (one unit of η<sub>s</sub>) |
-| user XML | [`config/AuAu_SIMS_2d_AA22.xml`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/config/AuAu_SIMS_2d_AA22.xml) |
+| user XML | [`config/AuAu_SIMS_2d_AA22.xml`](https://github.com/jhputschke/glacier/blob/main/production/config/AuAu_SIMS_2d_AA22.xml) |
 
 ## Running
 
@@ -144,7 +144,7 @@ Each job's log prints the energy loss's start time per event, and the job's JSON
 ## Speed
 
 Jet events per hour on an **Apple M3 Max** (16 cores, 64 GB, Metal), jobs of 200 events with one medium
-for 20 jets, 3 threads per job ([the full benchmark](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_2d_vs_3d_M3MAX.md)):
+for 20 jets, 3 threads per job ([the full benchmark](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_2d_vs_3d_M3MAX.md)):
 
 | jobs at once | 3D | 2+1D, free streaming on the CPU | 2+1D, free streaming on the GPU | 2+1D / 3D |
 |---|---|---|---|---|

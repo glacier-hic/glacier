@@ -219,71 +219,71 @@ with h5py.File(f"{stem}.h5", "r") as f:
 
 ## Hadron file readers
 
-::: jetscape.hadrons_h5
+::: pyglacier.hadrons_h5
     options:
       members: false
 
-::: jetscape.hadrons_h5.HadronFileReader
+::: pyglacier.hadrons_h5.HadronFileReader
 
-::: jetscape.hadrons_h5.EventHadrons
+::: pyglacier.hadrons_h5.EventHadrons
 
-::: jetscape.hadrons_h5.EventInfo
+::: pyglacier.hadrons_h5.EventInfo
 
-::: jetscape.hadrons_h5.HadronFile
+::: pyglacier.hadrons_h5.HadronFile
 
-::: jetscape.hadrons_h5.Hadrons
+::: pyglacier.hadrons_h5.Hadrons
 
-::: jetscape.hadrons_h5.JetEvents
+::: pyglacier.hadrons_h5.JetEvents
 
-::: jetscape.hadrons_h5.pseudorapidity
+::: pyglacier.hadrons_h5.pseudorapidity
 
-::: jetscape.hadrons_h5.hadron_precision
+::: pyglacier.hadrons_h5.hadron_precision
 
-::: jetscape.hadrons_h5.hadron_eta_max
+::: pyglacier.hadrons_h5.hadron_eta_max
 
-::: jetscape.hadrons_h5.hadron_selection
+::: pyglacier.hadrons_h5.hadron_selection
 
-::: jetscape.hadrons_h5.TAGS
+::: pyglacier.hadrons_h5.TAGS
 
-::: jetscape.hadrons_h5.PRIMARY_TAGS
+::: pyglacier.hadrons_h5.PRIMARY_TAGS
 
-::: jetscape.hadrons_h5.FIELDS
+::: pyglacier.hadrons_h5.FIELDS
 
-::: jetscape.hadrons_h5.ORIGIN
+::: pyglacier.hadrons_h5.ORIGIN
 
-::: jetscape.hadrons_h5.CHARGED
+::: pyglacier.hadrons_h5.CHARGED
 
-::: jetscape.hadrons_h5.SPECIES
+::: pyglacier.hadrons_h5.SPECIES
 
 ## Particlize file reader
 
-::: jetscape.particlize_h5
+::: pyglacier.particlize_h5
     options:
       members: false
 
-::: jetscape.particlize_h5.ParticlizeFile
+::: pyglacier.particlize_h5.ParticlizeFile
 
-::: jetscape.particlize_h5.split_by_scatter
+::: pyglacier.particlize_h5.split_by_scatter
 
-::: jetscape.particlize_h5.SURFACE_COLUMNS
+::: pyglacier.particlize_h5.SURFACE_COLUMNS
 
-::: jetscape.particlize_h5.FINAL_PARTON_COLUMNS
+::: pyglacier.particlize_h5.FINAL_PARTON_COLUMNS
 
-::: jetscape.particlize_h5.SCATTER_COLUMNS
+::: pyglacier.particlize_h5.SCATTER_COLUMNS
 
 ## Arrays and awkward views
 
-::: jetscape.hadron_array
+::: pyglacier.hadron_array
 
-::: jetscape.awkward_views
+::: pyglacier.awkward_views
 
-::: jetscape.records
+::: pyglacier.records
 
-::: jetscape.particles
+::: pyglacier.particles
 
 ## Shower graphs
 
-::: jetscape.showers
+::: pyglacier.showers
 
 ## Decay levels and HepMC3 (after v1.7)
 
@@ -291,27 +291,27 @@ The readers' `decay_to` (default `"auto"`) and the decays behind it, the HepMC3 
 its graph checks: [Analyse](../../analysis/index.md) (the box at the top) and
 [Rivet / HepMC](../../rivet/index.md) explain them.
 
-::: jetscape.hadrons_h5.check_decay_to
+::: pyglacier.hadrons_h5.check_decay_to
 
-::: jetscape.hadrons_h5.decay_for
+::: pyglacier.hadrons_h5.decay_for
 
-::: jetscape.hadrons_h5.decay_levels
+::: pyglacier.hadrons_h5.decay_levels
 
-::: jetscape.hadrons_h5.parse_decay_to
+::: pyglacier.hadrons_h5.parse_decay_to
 
-::: jetscape.hadrons_h5.add_decay_to_option
+::: pyglacier.hadrons_h5.add_decay_to_option
 
-::: jetscape.hadrons_h5.quiet_auto_info
+::: pyglacier.hadrons_h5.quiet_auto_info
 
-::: jetscape.hadrons_h5.decay_sample
+::: pyglacier.hadrons_h5.decay_sample
 
-::: jetscape.hadrons_h5.decay_samples
+::: pyglacier.hadrons_h5.decay_samples
 
-::: jetscape.decays
+::: pyglacier.decays
 
-::: jetscape.hepmc3_out
+::: pyglacier.hepmc3_out
 
-::: jetscape.hepmc3_check
+::: pyglacier.hepmc3_check
 
 ## The analyses' building blocks
 
@@ -320,25 +320,25 @@ js-contrib v1.9): the hadrons of a file's events as arrays at a decay level, the
 jets with the medium's holes subtracted, and the weights and errors of pT&#770; windows. A worked
 example: [Writing an analysis](../../analysis/writing.md).
 
-::: jetscape.hadrons_h5.read_units
+::: pyglacier.hadrons_h5.read_units
 
-::: jetscape.hadrons_h5.unit_momenta
+::: pyglacier.hadrons_h5.unit_momenta
 
-::: jetscape.hadrons_h5.decay_level_for
+::: pyglacier.hadrons_h5.decay_level_for
 
-::: jetscape.hadrons_h5.CHARGED_ABS
+::: pyglacier.hadrons_h5.CHARGED_ABS
 
-::: jetscape.hadrons_h5.samples_of
+::: pyglacier.hadrons_h5.samples_of
 
-::: jetscape.hadrons_h5.rows_to_samples
+::: pyglacier.hadrons_h5.rows_to_samples
 
-::: jetscape.hadrons_h5.mean_over_samples
+::: pyglacier.hadrons_h5.mean_over_samples
 
-::: jetscape.kinematics
+::: pyglacier.kinematics
 
-::: jetscape.jets
+::: pyglacier.jets
 
-::: jetscape.stitching
+::: pyglacier.stitching
 
 ## Surfaces without sampling
 
@@ -346,13 +346,13 @@ A smooth Cooper–Frye integral over a stored freeze-out surface, without sampli
 surface's volume and flow summaries (in the package from js-contrib v1.9; `wake_2d_smooth.py`,
 `music_cpu_gpu_hadrons.py` and the validation studies use them).
 
-::: jetscape.cooper_frye
+::: pyglacier.cooper_frye
 
-::: jetscape.surface_summary
+::: pyglacier.surface_summary
 
 ## The 2+1D wake's η response
 
 The moment legs' weights and the rebuilt η<sub>s</sub> distribution of the wake on a 2+1D medium
 ([The wake in 2+1D](../../analysis/wake-2d.md)).
 
-::: jetscape.wake2d
+::: pyglacier.wake2d

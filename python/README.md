@@ -12,7 +12,7 @@ bindings for the JETSCAPE C++ framework, enabling:
   to C++ modules, built by hand or named in the XML (see
   [Writing modules in Python](#writing-modules-in-python)).
 - `PyFNOHydro` — a ready-to-use Python hydro module backed by a PyTorch FNO
-  model (see [FnoHydro](../FnoHydro/README.md) for the C++ counterpart and
+  model (see [FnoHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md) for the C++ counterpart and
   the trained model files).
 - Helper utilities for converting JETSCAPE bulk-info objects to NumPy/PyTorch
   tensors and writing ROOT output from Python with
@@ -92,7 +92,7 @@ Original development repository:
 | pybind11 | ≥ 2.11 | Build time only: in `js_fno`, else `pip install pybind11` or conda; CMake stops if it is not found |
 | numpy | ≥ 1.21 | |
 | h5py | ≥ 3 | HDF5 writers and readers (`fno_h5_writer.py`, `fast_h5_bulk.py`, `pair_h5.py`); sets `jetscape.HAS_H5PY` |
-| hdf5plugin | | Blosc filter of the default compression ([README_h5_optim.md](../../docs/README_h5_optim.md)). Without it the writers fall back to lzf with a warning and Blosc files cannot be read; `import jetscape` registers the filter |
+| hdf5plugin | | Blosc filter of the default compression ([README_h5_optim.md](../docs/notes/README_h5_optim.md)). Without it the writers fall back to lzf with a warning and Blosc files cannot be read; `import jetscape` registers the filter |
 | pyyaml | ≥ 6.0 | Grid YAML of the `prod_AuAu_0_10*` scripts (`run_prod.py`, `run_prod_jet.py`) |
 | matplotlib, scipy, pandas, ipywidgets, ipykernel, notebook | | The example notebooks (`check_output.ipynb`, `jet_wake.ipynb`); they need no X-SCAPE build |
 | — | — | All of the above are installed by `pip install -e contribs/PyJetscape`. `jetscape.HAS_CORE` reports whether the compiled extension is importable. The HDF5 tooling (`FnoH5Writer`, `grid_attrs`, `repad_to`, `read_fast_h5_bulk`) stays usable without an X-SCAPE build; `H5BulkWriter` is a framework module and raises a clear error without one. |
@@ -641,7 +641,7 @@ config = fno_config_from_xml("jetscape_user_fno.xml", device="cpu")
 ```
 
 > For pre-trained model files see the
-> [FnoHydro README](../FnoHydro/README.md#obtaining-pre-trained-model-files)
+> [FnoHydro README](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md#obtaining-pre-trained-model-files)
 > and https://zenodo.org/records/16647726.
 
 ---
@@ -866,7 +866,7 @@ H5BulkWriter(grid_mode="framework", out_grid=dict(
 
 * A key that is missing, `None` or `0` falls back to the **source** grid's value.
 * Transverse counts are derived as `nx = 2*int(|x_min|/dx) + 1`, copied from
-  `FastRootBulkWriter::fill_grid` ([FastRootBulkWriter.cc:182-206](../../../../src/root/FastRootBulkWriter.cc#L182-L206))
+  `FastRootBulkWriter::fill_grid` ([FastRootBulkWriter.cc:182-206](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/src/root/FastRootBulkWriter.cc#L182-L206))
   so this reproduces the C++ rather than inventing a second convention. That derivation
   assumes a grid symmetric about the origin, so it does **not** round-trip an even-sized
   source axis: MUSIC's `nx=100, x_min=-15, dx=0.3` comes back as 101 cells spanning
@@ -1375,7 +1375,7 @@ A two-stage run can store what hadronization needs instead of hadrons: each leg'
 freeze-out surface and the final partons. Hadronizing them later gives exactly what iSS and
 `ColorlessHadronization` would have given inside the job (checked bit for bit). The production
 driver is `example/prod_AuAu_0_10_jet` (`run_prod_jet.py --write-particlize`, `hadronize.py`,
-see its README); the design is in [`docs/Plans/PLAN_particlize_h5.md`](../../docs/Plans/PLAN_particlize_h5.md) (js-contrib top level). Needs
+see its README); the design is in [`docs/Plans/PLAN_particlize_h5.md`](../docs/notes/Plans/PLAN_particlize_h5.md) (js-contrib top level). Needs
 X-SCAPE `contrib`: the seed hooks in `SoftParticlization` and `ColorlessHadronization`,
 `<JetHadronization><reseed_per_event>`, and iSS's compact output (PRs #148, #150, #151).
 

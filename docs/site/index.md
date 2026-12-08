@@ -270,4 +270,4 @@ simulations in a publication, cite the papers listed in
       (0.6 fm/c in the A+A configs), the faster iSS.
 
     All changes: [Changes](reference/changes.md) and the
-    [v1.9 release notes](https://github.com/jhputschke/js-contrib/blob/main/docs/RELEASE_v1.9.md).
+    [v1.9 release notes](https://github.com/jhputschke/glacier/blob/main/docs/notes/RELEASE_v1.9.md).

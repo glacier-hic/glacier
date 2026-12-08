@@ -75,7 +75,7 @@ with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
 - **Read frame by frame.** Each chunk is one event and one τ frame; a frame is ~2 MB.
 - **The grid** (cell centres, steps) is in the attributes; the production grid is 64 × 64 × 32,
   ±12.2 fm in x and y, ±4.84 in η_s, every 0.1 fm/c from τ = 0.5 fm/c.
-- **The showers** that made the droplets are in `shower/`, read with [`jetscape.showers`][jetscape.showers]
+- **The showers** that made the droplets are in `shower/`, read with [`jetscape.showers`][pyglacier.showers]
   (`fates`, `segments`, `to_milne`).
 - **A campaign to one τ length:** `python -m jetscape.repad_h5 FILES`
   grows `arr` and `arr_bg` in place (a metadata resize), for loaders that need equal shapes.
@@ -129,7 +129,7 @@ MUSIC's grid and on the output grids found: the wake's net energy within ~1 % of
 shape at scales of 0.5 fm and up within ~10 %; peaks at 0.76 of MUSIC's height; and a ~30 %
 point-by-point loss that every resampling has, even one at MUSIC's own spacing shifted by half a
 cell. The background is unaffected (0.2 %). Details:
-[`docs/Wake_grid_comparison.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/Wake_grid_comparison.md).
+[`docs/Wake_grid_comparison.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Wake_grid_comparison.md).
 
 ## 4. The wake at hadron level
 
@@ -139,7 +139,7 @@ All files of one job share its stem and its event order. Event i of the pair fil
 the particlize file, unit i of `bulk_jet` and of `jet_frag`; its background in `bulk_bg` is unit
 `events/bg_unit[i]` of the particlize file (backgrounds are stored once, so their numbering is
 not the events'). In the pair file `arr_bg[i]` already resolves a shared background.
-[`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader] numbers events over the whole campaign, and its `event_info` leads back to the
+[`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] numbers events over the whole campaign, and its `event_info` leads back to the
 job and the local event:
 
 ```python
@@ -214,7 +214,7 @@ R = 0.4 and 70 % inside 1.5. Details:
 
 ## 5. One event, end to end: `jet_wake.ipynb`
 
-[`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb)
+[`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb)
 follows one pair from the energy density to the hadrons. It needs only numpy, h5py, matplotlib
 and scipy (and `jetscape` for the hadron section):
 
@@ -245,7 +245,7 @@ medium lifetime extended by 1.1 fm/c. One event shows the shape and the mechanis
 The pair files keep only e, vx, vy, vz on the output grid, with no viscous fields. That is all a
 neural operator (FNO) trained on them would predict. Such a history can only be hadronized
 through a freeze-out surface **found in it**, sampled **without viscous corrections**. The study
-in [`hydro_hist_vs_surface/`](https://github.com/jhputschke/js-contrib/tree/main/contribs/PyJetscape/example/hydro_hist_vs_surface)
+in [`hydro_hist_vs_surface/`](https://github.com/jhputschke/js-analysis/tree/main/validation/hydro_hist_vs_surface)
 measures how far those hadrons are from the correct ones: iSS on MUSIC's own surface, with
 π^{μν} and Π. Same events, same `hadronize.py` settings, same seeds; only the surface changes:
 
@@ -305,7 +305,7 @@ correlated, variant − reference is far less noisy than either.
 
 The study also lists its limits (the output grid ends at \(|\eta_s|\) = 5, where the medium is
 still above T_sw, so forward hadrons are missing) and next steps. Full write-up:
-[`hydro_hist_vs_surface/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/hydro_hist_vs_surface/README.md).
+[`hydro_hist_vs_surface/README.md`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
 
 ## Next steps
 

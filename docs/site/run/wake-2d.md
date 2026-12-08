@@ -74,7 +74,7 @@ The [rapid 2+1D chain](rapid-2d.md#the-chain) with the CausalLiquefier in its 2D
 | energy loss | AA22 (MATTER + LBT), starting at 0.6 fm/c |
 | medium response | CausalLiquefier, 2D mode: each droplet deposits its causal kernel integrated over η<sub>s</sub> (exact kernel moments), Bjorken frame, τ<sub>delay</sub> 1 fm/c; four (`--moments 3`: six) jet legs per event |
 | hadronization | Colorless for the jets (`jet_frag`); iSS on every leg's surface, boost-invariant sampling in \|y\| < Y + 2, the files keep \|η\| < Y (`--y-window Y`, default 1.5); decay products start at their primary's production point, so every hadron carries its cell's η<sub>s</sub> |
-| user XML | [`config/AuAu_SIMS_2d_AA22_v2.xml`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/config/AuAu_SIMS_2d_AA22_v2.xml) |
+| user XML | [`config/AuAu_SIMS_2d_AA22_v2.xml`](https://github.com/jhputschke/glacier/blob/main/production/config/AuAu_SIMS_2d_AA22_v2.xml) |
 
 ## Running
 

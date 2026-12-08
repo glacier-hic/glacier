@@ -59,25 +59,25 @@ droplets out of the liquefier during a run.
 
 ## Reference
 
-::: jetscape.hadrons_h5.HadronH5Writer
+::: pyglacier.hadrons_h5.HadronH5Writer
 
-::: jetscape.hadrons_h5.add_initiators
+::: pyglacier.hadrons_h5.add_initiators
 
-::: jetscape.hadrons_h5.particlize_initiators
+::: pyglacier.hadrons_h5.particlize_initiators
 
-::: jetscape.hadrons_h5.pair_initiators
+::: pyglacier.hadrons_h5.pair_initiators
 
-::: jetscape.hadrons_h5.z_record
+::: pyglacier.hadrons_h5.z_record
 
-::: jetscape.hadrons_h5.hadronization_input_rows
+::: pyglacier.hadrons_h5.hadronization_input_rows
 
-::: jetscape.hadrons_h5.hadronization_input_dict
+::: pyglacier.hadrons_h5.hadronization_input_dict
 
-::: jetscape.particlize_h5.ParticlizeH5Writer
+::: pyglacier.particlize_h5.ParticlizeH5Writer
 
-::: jetscape.particlize_h5.add_initiators_from_pair
+::: pyglacier.particlize_h5.add_initiators_from_pair
 
-::: jetscape.hadronizer
+::: pyglacier.hadronizer
 
 ### The hadronization and the converters
 
@@ -85,20 +85,20 @@ The second stage and the converters of the productions (from js-contrib v1.9 in 
 the scripts `hadronize.py`, `run_h5toROOT.py` and `root_export/hadrons_to_root.py` of
 `prod_AuAu_0_10_jet` run them with the same options).
 
-::: jetscape.hadronize
+::: pyglacier.hadronize
     options:
       members: [parse_args, main, background_samples, production_key, open_input]
 
-::: jetscape.h5_to_root
+::: pyglacier.h5_to_root
     options:
       members: [main, find_stems, convert_stem, write_campaign]
 
-::: jetscape.root_out
+::: pyglacier.root_out
     options:
       members: [load_columns, write_root, write_uproot, have_pyroot, export_level, main]
 
-::: jetscape.pair_h5
+::: pyglacier.pair_h5
 
-::: jetscape.surface_replay
+::: pyglacier.surface_replay
 
-::: jetscape.liquefier_io
+::: pyglacier.liquefier_io

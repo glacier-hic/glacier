@@ -328,7 +328,7 @@ of scratch, often purged after 30–90 days.
   both. On Anvil the 100 TB per user is enough as it is.
 - **Upload while producing:** `upload_follow.py --delete pair|all` with `--keep-free`, and the
   disk guard `--min-free` on, as on the 3090 box ([README_2stage.md](README_2stage.md) §5,
-  [utils/remote_transfer](../utils/remote_transfer/README.md)).
+  [utils/remote_transfer](../../tools/remote_transfer/README.md)).
 - **The upload rate decides the buffer:** the 3090 box reached ~290 GB/h to OSDF; one DeltaAI
   node writes ~1.1 TB/h with `--particlize-only`. If the upload is slower than production, the
   buffer has to absorb the difference for the whole campaign: e.g. (1.1 − 0.3) TB/h × 10 h ≈

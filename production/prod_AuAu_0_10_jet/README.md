@@ -12,7 +12,7 @@ IS (3dMCGlauber) -> Hard (PythiaGun | PGun) -> NullPreDynamics
 ```
 
 > **Running it with the containers** (Docker, Apptainer, SLURM), hadronizing on CPUs with the
-> same image, and analysing in a local venv or in ROOT: [`docs/README_2stage.md`](../../../../docs/README_2stage.md).
+> same image, and analysing in a local venv or in ROOT: [`docs/README_2stage.md`](../../docs/notes/README_2stage.md).
 
 `arr - arr_bg` is the jet's effect on the medium and nothing else: both legs start from the
 same initial condition, and before the first droplet deposits they are bit-identical.
@@ -26,13 +26,13 @@ same initial condition, and before the first droplet deposits they are bit-ident
 > `pair_h5_music_surface_off` and MUSIC4GPU branch `XSCAPE_surface_off`.
 >
 > Without the slot, MUSIC_2 silently ignores the droplets, and the writer then warns that the
-> jet leg is identical to the background. Plan and status: [`PLAN_pair_h5_music.md`](../../../../docs/Plans/PLAN_pair_h5_music.md).
+> jet leg is identical to the background. Plan and status: [`PLAN_pair_h5_music.md`](../../docs/notes/Plans/PLAN_pair_h5_music.md).
 >
 > **Hadron level (2026-09-26, branches `surface_to_hadrons` in X-SCAPE and js-contrib).**
 > `--write-particlize` stores both freeze-out surfaces and the final partons next to the pair;
 > `hadronize.py` turns them into iSS and Colorless hadrons offline, bit-identical to running
 > them inside the job. See [Hadron level](#hadron-level-surfaces-partons-hadronizepy) and
-> [`PLAN_particlize_h5.md`](../../../../docs/Plans/PLAN_particlize_h5.md).
+> [`PLAN_particlize_h5.md`](../../docs/notes/Plans/PLAN_particlize_h5.md).
 >
 > **Several pT̂ windows per background (2026-09-27, branches `N_ptHat_per_hydro` in X-SCAPE
 > and js-contrib).** `--pthat-bins 20-40,50-70,70-90` runs every background with one jet per
@@ -44,7 +44,7 @@ same initial condition, and before the first droplet deposits they are bit-ident
 > 0` turns it off), and Cornelius allocates no memory per element (A12). The campaign runs
 > at 2,160 instead of 1,271 events/h on 2 × RTX 3090; the medium changes at 1e-3, so keep one
 > late-step setting per campaign. See [MUSIC's late time step](#musics-late-time-step-default)
-> and [`docs/REPORT_FINAL_OPTIM.md`](../../../../docs/REPORT_FINAL_OPTIM.md).
+> and [`docs/REPORT_FINAL_OPTIM.md`](../../docs/notes/REPORT_FINAL_OPTIM.md).
 
 | file | purpose |
 |---|---|
@@ -56,7 +56,7 @@ same initial condition, and before the first droplet deposits they are bit-ident
 | `hadronize.py` | offline: iSS on the stored surfaces, Colorless on the stored partons → hadron files |
 | `run_hadronize.py` | `hadronize.py` over a whole campaign, `-j P` at a time; `--follow` runs it alongside `run_jobs.sh` |
 | `add_initiators.py` | makes older particlize files (before 2026-10-01) self-contained: copies the shower initiators in from their pair files |
-| `paired_noise.py` | noise of jet − background per oversample, independent vs correlated legs (`--correlated`), and each leg's physics in both modes ([`PLAN_iSS_optim.md`](../../../../docs/Plans/PLAN_iSS_optim.md), Part B) |
+| `paired_noise.py` | noise of jet − background per oversample, independent vs correlated legs (`--correlated`), and each leg's physics in both modes ([`PLAN_iSS_optim.md`](../../docs/notes/Plans/PLAN_iSS_optim.md), Part B) |
 | `../config/hadronize.xml` | the iSS and jet-hadronization settings of every system (used by `hadronize.py`, `--hadrons-only`, `--validate-inline` and `run_prod_vacuum.py`; `eCMforHadronization` is always set to the job's collision energy) |
 | `jet_wake.ipynb` | one pair, from the energy density (§1–9) to hadrons (§10) |
 
@@ -151,11 +151,11 @@ JETSCAPE's published curves) is in [`../analysis/AuAu-RHIC/`](https://github.com
 (`run_validation.sh`). Colorless writes the medium's holes as negative hadrons (pstat −1); the analysis there
 subtracts them at hadron level.
 
-Design notes and measurements are in [js-contrib `docs/`](../../../../docs/README.md): the hadron-level path
-([`PLAN_particlize_h5.md`](../../../../docs/Plans/PLAN_particlize_h5.md)), faster iSS and correlated
-jet/background sampling ([`PLAN_iSS_optim.md`](../../../../docs/Plans/PLAN_iSS_optim.md)), and the machine
-settings ([`BENCHMARK_GB10.md`](../../../../docs/BENCHMARK_GB10.md),
-[`BENCHMARK_M3MAX.md`](../../../../docs/BENCHMARK_M3MAX.md)).
+Design notes and measurements are in [js-contrib `docs/`](../../docs/notes/README.md): the hadron-level path
+([`PLAN_particlize_h5.md`](../../docs/notes/Plans/PLAN_particlize_h5.md)), faster iSS and correlated
+jet/background sampling ([`PLAN_iSS_optim.md`](../../docs/notes/Plans/PLAN_iSS_optim.md)), and the machine
+settings ([`BENCHMARK_GB10.md`](../../docs/notes/BENCHMARK_GB10.md),
+[`BENCHMARK_M3MAX.md`](../../docs/notes/BENCHMARK_M3MAX.md)).
 
 The grid YAMLs (`../config/grid_fno.yaml` by default) and all grid and environment
 checks are shared with the single-leg production. Pair files and single-leg files made with
@@ -271,13 +271,13 @@ the scripts). The campaign setting is `--pthat-bins 10-20,20-30,30-40 --jets-per
 
 | machine | code | launch | events/h | memory | details |
 |---|---|---|---|---|---|
-| **2 × RTX 3090** (24 cores, 125 GB) | **`cu124-final_optim`** (C4, late Δτ, A12) | per GPU: `OMP_NUM_THREADS=3 MUSIC_CUDA_SYNC=block LBT_TABLE_CACHE=… ./run_jobs.sh -j 10 --mps --stagger 12 …` (`utils/launch_2gpu.sh`); campaign setting | **2,160** (1,080 per GPU; ~2,400–2,500 expected in 45-event jobs) | 105 GB peak, ~6 GB per job | [REPORT_FINAL_OPTIM.md](../../../../docs/REPORT_FINAL_OPTIM.md) |
-| 2 × RTX 3090 | `cu124-freezeoutcopies` (A1–A11) | the same | 1,271 | 108 GB | [BENCHMARK_2x3090.md](../../../../docs/BENCHMARK_2x3090.md) |
-| GB10 (CUDA, 20 cores, 121 GB unified) | A1–A8 + restart (2026-10-11) | `OMP_NUM_THREADS=5 MUSIC_CUDA_SYNC=block ./run_jobs.sh -j 4 --mps …`; campaign setting | 381 (~750–800 expected with `final_optim`, not measured) | 31.5 GB | [BENCHMARK_GB10.md](../../../../docs/BENCHMARK_GB10.md) |
-| GB10 | 2026-10-03 | `OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps …`; a new background every event, no particlize | ~190 | ~29 GB | [BENCHMARK_GB10.md](../../../../docs/BENCHMARK_GB10.md) |
-| Apple M3 Max (Metal, 16 cores, 64 GB) | A1–A8 + `cuda_blocking_sync` (2026-10-10) | `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 …`; a new background every event, no particlize | 263 by makespan (284 from the per-event times; 213 before A1) | ~34 GB | [BENCHMARK_M3MAX.md](../../../../docs/BENCHMARK_M3MAX.md) |
+| **2 × RTX 3090** (24 cores, 125 GB) | **`cu124-final_optim`** (C4, late Δτ, A12) | per GPU: `OMP_NUM_THREADS=3 MUSIC_CUDA_SYNC=block LBT_TABLE_CACHE=… ./run_jobs.sh -j 10 --mps --stagger 12 …` (`utils/launch_2gpu.sh`); campaign setting | **2,160** (1,080 per GPU; ~2,400–2,500 expected in 45-event jobs) | 105 GB peak, ~6 GB per job | [REPORT_FINAL_OPTIM.md](../../docs/notes/REPORT_FINAL_OPTIM.md) |
+| 2 × RTX 3090 | `cu124-freezeoutcopies` (A1–A11) | the same | 1,271 | 108 GB | [BENCHMARK_2x3090.md](../../docs/notes/BENCHMARK_2x3090.md) |
+| GB10 (CUDA, 20 cores, 121 GB unified) | A1–A8 + restart (2026-10-11) | `OMP_NUM_THREADS=5 MUSIC_CUDA_SYNC=block ./run_jobs.sh -j 4 --mps …`; campaign setting | 381 (~750–800 expected with `final_optim`, not measured) | 31.5 GB | [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) |
+| GB10 | 2026-10-03 | `OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps …`; a new background every event, no particlize | ~190 | ~29 GB | [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) |
+| Apple M3 Max (Metal, 16 cores, 64 GB) | A1–A8 + `cuda_blocking_sync` (2026-10-10) | `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 …`; a new background every event, no particlize | 263 by makespan (284 from the per-event times; 213 before A1) | ~34 GB | [BENCHMARK_M3MAX.md](../../docs/notes/BENCHMARK_M3MAX.md) |
 
-Cluster GPUs (V100, A40, A100, L40S), extrapolated: [`docs/README_2stage.md`](../../../../docs/README_2stage.md) §1.
+Cluster GPUs (V100, A40, A100, L40S), extrapolated: [`docs/README_2stage.md`](../../docs/notes/README_2stage.md) §1.
 
 - **With `final_optim` the host is the limit** on the 3090 box (GPUs 63 % busy, ~35 core-s per
   event): a job keeps ~1 core busy on average and wants 2–3 OpenMP threads. Size the number
@@ -295,7 +295,7 @@ Cluster GPUs (V100, A40, A100, L40S), extrapolated: [`docs/README_2stage.md`](..
   event at the same throughput; `LBT_TABLE_CACHE` and `--stagger` are under *Planning
   numbers* below.
 - **On another machine,** re-measure as described in
-  [Finding the settings on another machine](../../../../docs/BENCHMARK_GB10.md#finding-the-settings-on-another-machine).
+  [Finding the settings on another machine](../../docs/notes/BENCHMARK_GB10.md#finding-the-settings-on-another-machine).
 
 Each job writes the following, next to each other. The stem is `AuAu_0_10_jet_seedNNNN` for
 an explicit `--seed` (`AuAu_0_10_jet_<campaign>_seedNNNN` with `--campaign`), and
@@ -387,7 +387,7 @@ OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 0 out     # 20 jobs x 25 events
 ```
 
 On the GB10, `OMP_NUM_THREADS=5 ... -j 4 --mps` gives about 190 events/h
-([BENCHMARK_GB10.md](../../../../docs/BENCHMARK_GB10.md); on macOS see the Metal line under *Run*). No
+([BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md); on macOS see the Metal line under *Run*). No
 freeze-out surface is built (`--surface none`, the default), which is the fastest setting.
 
 ### B. Hydro pairs + hadronization input
@@ -858,13 +858,13 @@ python run_prod_jet.py --events 30 --seed 1 --pthat-bins 20-40,50-70,70-90 --jet
   MUSIC_1 and MUSIC_2 cost about the same, down to half for many windows. Campaign
   throughput with `-j 4 --mps`: 336 events/h for K·M = 15 with `--parton-ymax 0.6`
   (campaign `pth10-40_eta06_c1`, against ~190 with a new background every event;
-  [`docs/README_2stage.md`](../../../../docs/README_2stage.md) §4). With `--write-particlize both`,
+  [`docs/README_2stage.md`](../../docs/notes/README_2stage.md) §4). With `--write-particlize both`,
   the background surface is also stored (and `hadronize.py` samples it) once per K·M events.
 - **Memory (measured, GB10, seed 1: `--reuse 1` over 2 events against 3 windows over 6
   events, the same two backgrounds).** The same: peak RSS (`ru_maxrss`) 20.1 vs 20.5 GB,
   ~12.3 vs ~12.7 GB between MUSIC runs, ~4 MB per extra Pythia instance. These are from
   before the memory fixes; with them a job peaks at 8.7 GiB, and at 7.5 GiB with `--reuse 2`
-  ([`PLAN_slim_bulk_info.md`](../../../../docs/Plans/PLAN_slim_bulk_info.md)): reuse still doesn't raise it.
+  ([`PLAN_slim_bulk_info.md`](../../docs/notes/Plans/PLAN_slim_bulk_info.md)): reuse still doesn't raise it.
   - The background's framework copy stays in memory for its whole group of events
     (Matter/LBT query it for every jet). With `--reuse 1` it is held just as long within
     its event, so reuse keeps it longer, not larger.
@@ -1070,7 +1070,7 @@ OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps --campaign pth10-40-y06 20 15 0 out_p
 
 For campaigns with little or no oversampling: iSS on both legs and the jet hadronization run
 **in the production job**, which writes only hadron files -- no pair file, no particlize
-file, no stage 2 ([`PLAN_AuAu_hadrons_only.md`](../../../../docs/Plans/PLAN_AuAu_hadrons_only.md)).
+file, no stage 2 ([`PLAN_AuAu_hadrons_only.md`](../../docs/notes/Plans/PLAN_AuAu_hadrons_only.md)).
 
 ```bash
 python run_prod_jet.py --events 30 --seed 1 --reuse 3 --hadrons-only
@@ -1092,7 +1092,7 @@ They are the files `hadronize.py` writes (`jetscape.hadrons_h5`), plus:
   hadronized again from the jet file alone: `hadronize.py <stem>_hadrons_jet_frag.h5 --check`
   replays them, `--out-dir D --n-frag K --seed S` makes others. Only the production points:
   `x_had = "none"` until the partons' hadronization points exist
-  ([`PLAN_smash_ready_hadrons.md`](../../../../docs/Plans/PLAN_smash_ready_hadrons.md) 2.2).
+  ([`PLAN_smash_ready_hadrons.md`](../../docs/notes/Plans/PLAN_smash_ready_hadrons.md) 2.2).
 
 | option | |
 |---|---|
@@ -1138,7 +1138,7 @@ as they take hadronized campaigns; there is no particlize file to pass.
 
 ### G. The event's other hard scatterings (`--extra-hard`), minimum bias (`--hard none`)
 
-The full guide: [`docs/README_extra_hard.md`](../../../../docs/README_extra_hard.md).
+The full guide: [`docs/README_extra_hard.md`](../../docs/notes/README_extra_hard.md).
 
 A nucleus–nucleus collision has N_coll × σ(p̂T > p₀)/σ_NN hard scatterings, not one.
 `--extra-hard` adds them on top of the triggering one: per jet event N ~ Poisson(N_coll σ/σ_NN)
@@ -1148,7 +1148,7 @@ background's 3dMCGlauber event, from a Pythia instance of their own (HardQCD, IS
 FSR as `<FSR_on>`; σ from a 20,000-event warm-up at Init). Their partons shower in the jet
 leg like the trigger's and deposit into MUSIC_2 (two legs, so `bulk_jet − bulk_bg` is the
 response to all scatterings). Their energy is not taken out of the strings, as for the trigger
-([`PLAN_multi_hard.md`](../../../../docs/Plans/PLAN_multi_hard.md), decisions D1–D17).
+([`PLAN_multi_hard.md`](../../docs/notes/Plans/PLAN_multi_hard.md), decisions D1–D17).
 
 ```bash
 python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only
@@ -1212,7 +1212,7 @@ ratios, the vertices follow the binary collisions (as the trigger's, weighted by
 ### Planning numbers
 
 **With the current image** (`cu124-final_optim`; the 2026-10-14 `cu124-20261013-9e84450` is bit-identical for Au+Au; 2 × RTX 3090, the campaign setting with
-`--write-particlize both`, 10 jobs per GPU; [`REPORT_FINAL_OPTIM.md`](../../../../docs/REPORT_FINAL_OPTIM.md)):
+`--write-particlize both`, 10 jobs per GPU; [`REPORT_FINAL_OPTIM.md`](../../docs/notes/REPORT_FINAL_OPTIM.md)):
 
 | per event | |
 |---|---|
@@ -1231,7 +1231,7 @@ ratios, the vertices follow the binary collisions (as the trigger's, weighted by
 | B: + `--write-particlize both` | 34.6–35.3 s alone (+5.4 s: MUSIC builds and hands over the two surfaces; +13.5 s before MUSIC4GPU `5058545`); `-j` throughput not measured | + 154 MB |
 | A with `--reuse N` or `--pthat-bins` (shared `arr_bg`) | as A, MUSIC_1 once per N events | ~160 MB + 148/N MB (measured at N = 3: 210 MB) |
 | B with `--reuse N` | the background surface once per N events | + 78 MB + 78/N MB |
-| `hadronize.py`, both legs, 500 oversamples, 50 fragmentations | ~14 s on one core, ~10 s with `OMP_NUM_THREADS=5` (per surface ~5 s fixed + ~7 ms per oversample); ~58 s before [`PLAN_iSS_optim.md`](../../../../docs/Plans/PLAN_iSS_optim.md) Part A | ~100 MB per leg (~0.2 MB per oversample); 58% with `--keep-bits-p 12 --keep-bits-x 8`, and ~60% of that with `--eta-max 2` |
+| `hadronize.py`, both legs, 500 oversamples, 50 fragmentations | ~14 s on one core, ~10 s with `OMP_NUM_THREADS=5` (per surface ~5 s fixed + ~7 ms per oversample); ~58 s before [`PLAN_iSS_optim.md`](../../docs/notes/Plans/PLAN_iSS_optim.md) Part A | ~100 MB per leg (~0.2 MB per oversample); 58% with `--keep-bits-p 12 --keep-bits-x 8`, and ~60% of that with `--eta-max 2` |
 
 **Memory per job, for more jobs per machine** (2026-10-10, docs/BENCHMARK_GB10.md, *Host
 memory per job*). The jet leg is now read one frame at a time, which needs nothing from you.
@@ -1262,8 +1262,8 @@ The drivers also set `OPENBLAS_NUM_THREADS=1` unless it is already set: more Ope
 don't speed up the resampling, and their spinning cost 8 % CPU per event.
 
 **Less host CPU per event** (2026-10-11, the bit-identical fixes A1–A9 of
-[`REPORT_CPU_GPU.md`](../../../../docs/Plans/REPORT_CPU_GPU.md); plan and measurements:
-[`PLAN_cpu_fixes_A.md`](../../../../docs/Plans/PLAN_cpu_fixes_A.md)). These need no setting:
+[`REPORT_CPU_GPU.md`](../../docs/notes/Plans/REPORT_CPU_GPU.md); plan and measurements:
+[`PLAN_cpu_fixes_A.md`](../../docs/notes/Plans/PLAN_cpu_fixes_A.md)). These need no setting:
 - the writer recognises a reused background without resampling it again (A1);
 - the resampling is ~3× faster (A2);
 - MUSIC4GPU makes no string-source fills for charges it doesn't evolve (A3), packs the stored
@@ -1280,7 +1280,7 @@ without the restart, 93 s with it; job CPU 370 → 239 s. Every output identical
 
 The campaign setting, `-j 4 --mps` with `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5`:
 **329 → 381 events/h (+16 %)**, at about half the CPU per event; the GPU is then 89 % busy
-([BENCHMARK_GB10.md](../../../../docs/BENCHMARK_GB10.md#host-cpu-fixes-a1a9-and-the-restart-2026-10-11)).
+([BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md#host-cpu-fixes-a1a9-and-the-restart-2026-10-11)).
 The host-limited 3090 box should gain more; that's not measured yet.
 
 Measured on the GB10 with the jet leg frame by frame and the cache: a job alone peaks at
@@ -1418,7 +1418,7 @@ datasets, attributes and file size as before.
 ## Hadron level: surfaces, partons, `hadronize.py`
 
 The hydro pair stops at the fluid. To compare the wake in hadrons, the job stores the
-**input** to hadronization, not hadrons, and hadronization runs later ([`PLAN_particlize_h5.md`](../../../../docs/Plans/PLAN_particlize_h5.md)
+**input** to hadronization, not hadrons, and hadronization runs later ([`PLAN_particlize_h5.md`](../../docs/notes/Plans/PLAN_particlize_h5.md)
 has the reasons and the alternatives):
 
 ```bash
@@ -1508,10 +1508,10 @@ unit with no samples.
   extra GPU→host copies 1.2 s, the hand-off and the write ~1.4 s). With the serial surface
   finder of MUSIC4GPU before `5058545` it was 43.0 s (+13.5 s, ~9.6 s of it the search).
   The surfaces are bit-identical either way, apart from the pressure column (see
-  [`PLAN_particlize_h5.md`](../../../../docs/Plans/PLAN_particlize_h5.md), *Surface finder*). Peak memory
+  [`PLAN_particlize_h5.md`](../../docs/notes/Plans/PLAN_particlize_h5.md), *Surface finder*). Peak memory
   +0.5 GB.
 - `hadronize.py`: ~3 s per surface for 100 iSS oversamples and ~5.5 s for 500 on one core
-  (~20 s and ~30 s before [`PLAN_iSS_optim.md`](../../../../docs/Plans/PLAN_iSS_optim.md) Part A,
+  (~20 s and ~30 s before [`PLAN_iSS_optim.md`](../../docs/notes/Plans/PLAN_iSS_optim.md) Part A,
   ~6 s and ~8 s before its Part C); Colorless is negligible.
 - **Exact.** A `--validate-inline` job (2 events, 100 oversamples) and
   `hadronize.py --use-stored-seeds` on its particlize file give bit-identical hadrons:
@@ -1548,7 +1548,7 @@ events reported as different, exit 1).
 **Things to know:**
 - **Colored jet hadronization is not supported** for this setup: LBT assigns no colour tags and
   the liquefier removes partons from colour chains. `hadronize.py --diagnose-colored` measures
-  it; [`PLAN_particlize_h5.md`](../../../../docs/Plans/PLAN_particlize_h5.md) has the details.
+  it; [`PLAN_particlize_h5.md`](../../docs/notes/Plans/PLAN_particlize_h5.md) has the details.
 - **pstat decides what is fragmented.** Colorless takes 0 (shower), 1 (recoil), 22 and −1.
   Partons the liquefier absorbed (−11), absorbed holes (−17) and the momentum missing at a
   vertex (−13) went into the droplets, so they are never hadronized twice. In the seed-1 event
@@ -1581,7 +1581,7 @@ stays bit-identical to it until its first droplet deposits: `diag/frames_identic
 those frames. A CausalLiquefier droplet deposits in the step that contains
 τ_drop + τ_delay, so nothing deposits before `tau_delay` (1 fm/c here), ~30 of ~500 steps.
 Since 2026-10-11 (A8 of docs/Plans/REPORT_CPU_GPU.md; design and checks:
-[`PLAN_music2_restart.md`](../../../../docs/Plans/PLAN_music2_restart.md)) MUSIC_2 doesn't
+[`PLAN_music2_restart.md`](../../docs/notes/Plans/PLAN_music2_restart.md)) MUSIC_2 doesn't
 recompute them:
 
 1. **MUSIC_1 keeps a checkpoint.** In every run, at the last freeze-out step before
@@ -1660,7 +1660,7 @@ to the next.
 ## MUSIC's late time step (default)
 
 From τ = 3 fm/c MUSIC takes steps of 0.05 fm/c instead of 0.02 (D1 of
-[`Final_Optims.md`](../../../../docs/Plans/Final_Optims.md); MUSIC4GPU `547da26`, X-SCAPE
+[`Final_Optims.md`](../../docs/notes/Plans/Final_Optims.md); MUSIC4GPU `547da26`, X-SCAPE
 `d425575e`, on the `final_optim` branches). The production XML sets it:
 
 ```xml
@@ -1687,7 +1687,7 @@ or be missed. With a constant step everything is bit-identical to before.
 
 **What it changes.** Checked on the 3090 box against `--late-dtau 0` with the same seeds,
 300 Au+Au campaign events on 20 backgrounds and 720 O+O events
-([`REPORT_FINAL_OPTIM.md`](../../../../docs/REPORT_FINAL_OPTIM.md) §2, §3, §5):
+([`REPORT_FINAL_OPTIM.md`](../../docs/notes/REPORT_FINAL_OPTIM.md) §2, §3, §5):
 
 | | Au+Au | O+O |
 |---|---|---|
@@ -1877,17 +1877,17 @@ In short:
     events/h and `-j 3 --mps` 163. **On the GB10,
     `OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps …` gives ~190 events/h** (recommended,
     ~66 GB). These are machine-specific: see "Recommended settings" in
-    [BENCHMARK_GB10.md](../../../../docs/BENCHMARK_GB10.md) for how to find them elsewhere. Jobs no longer need to be staggered: each
+    [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) for how to find them elsewhere. Jobs no longer need to be staggered: each
     runs in its own working directory (see
     [`../prod_AuAu_0_10/README.md`](../prod_AuAu_0_10/README.md)). Details, profile and
-    the former startup hang: [BENCHMARK_GB10.md](../../../../docs/BENCHMARK_GB10.md).
+    the former startup hang: [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md).
   - **Apple M3 Max (Metal, 16 cores, 64 GB):** 26.1 / 28.7 s per event for seed 1, one
     job ~132 events/h. Several jobs at once only pay off with the cores split between
     them: **`OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3
     …` gives 263 events/h by makespan (284 from the per-event times, ~34 GB; recommended)**
     with the code of 2026-10-10, against 213 before A1. `-j 4` gained nothing on top (202–256
     by makespan, ±15 % between runs). Before A1, with the default settings, `-j 3` gave only
-    148 and `-j 4` 129. `--mps` is CUDA-only. Details: [BENCHMARK_M3MAX.md](../../../../docs/BENCHMARK_M3MAX.md).
+    148 and `-j 4` 129. `--mps` is CUDA-only. Details: [BENCHMARK_M3MAX.md](../../docs/notes/BENCHMARK_M3MAX.md).
 
 ## Checks before a campaign
 
@@ -1929,7 +1929,7 @@ in-job hadrons it compares against are full precision.
    events_written` (in its `.json`) is below half the campaign median lost its jets' energy
    for an unknown reason (seen once in ~250 jobs, not reproducible). Redo it.
    [`tools/check_deposition.py`](../../tools/check_deposition.py) `OUTDIR` finds such
-   jobs ([`docs/README_2stage.md`](../../../../docs/README_2stage.md#checking-a-run)).
+   jobs ([`docs/README_2stage.md`](../../docs/notes/README_2stage.md#checking-a-run)).
 
 ## Potential next steps
 

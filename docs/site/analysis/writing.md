@@ -10,12 +10,12 @@ the analysis venv, the Mac wheel, the production container and a source build al
 
 | what | where | for |
 |---|---|---|
-| the hadrons of a file's events at a decay level | [`hadrons_h5.read_units`][jetscape.hadrons_h5.read_units], [`unit_momenta`][jetscape.hadrons_h5.unit_momenta], [`decay_level_for`][jetscape.hadrons_h5.decay_level_for], [`CHARGED_ABS`][jetscape.hadrons_h5.CHARGED_ABS] | arrays straight from an open file: momenta, species, status, the oversample layout; the same decays as every reader and the HepMC3 converter |
-| the fragmentations of an event | [`samples_of`][jetscape.hadrons_h5.samples_of], [`rows_to_samples`][jetscape.hadrons_h5.rows_to_samples], [`mean_over_samples`][jetscape.hadrons_h5.mean_over_samples] | `--n-frag`: analyse each fragmentation as a sub-event, average them into the event |
-| kinematics | [`jetscape.kinematics`][jetscape.kinematics]: [`pt_eta_phi`][jetscape.kinematics.pt_eta_phi], [`delta_phi`][jetscape.kinematics.delta_phi], [`wrap_dphi`][jetscape.kinematics.wrap_dphi], [`hist_per_event`][jetscape.kinematics.hist_per_event] | pT, η, φ of momentum rows; per-event histograms |
-| jets | [`jetscape.jets`][jetscape.jets]: [`antikt`][jetscape.jets.antikt], [`subtract_negatives`][jetscape.jets.subtract_negatives], [`has_leading_track`][jetscape.jets.has_leading_track], [`negative_partons`][jetscape.jets.negative_partons], [`hard_partons`][jetscape.jets.hard_partons], [`jet_flavour`][jetscape.jets.jet_flavour] | anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets |
-| pT&#770; windows and errors | [`jetscape.stitching`][jetscape.stitching]: [`pooled_window_sigma`][jetscape.stitching.pooled_window_sigma], [`stitch_pieces`][jetscape.stitching.stitch_pieces], [`error_groups`][jetscape.stitching.error_groups], [`grouped_sum`][jetscape.stitching.grouped_sum] | each window's cross section over many files, the event weights σ<sub>k</sub>/N<sub>k</sub> (also for overlapping windows), sums with errors per event and per reused medium |
-| events with their record | [`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader] ([Hadrons](hadrons.md)) | event by event, with the event record (N<sub>coll</sub>, the windows, the Z), histograms with per-event statistics |
+| the hadrons of a file's events at a decay level | [`hadrons_h5.read_units`][pyglacier.hadrons_h5.read_units], [`unit_momenta`][pyglacier.hadrons_h5.unit_momenta], [`decay_level_for`][pyglacier.hadrons_h5.decay_level_for], [`CHARGED_ABS`][pyglacier.hadrons_h5.CHARGED_ABS] | arrays straight from an open file: momenta, species, status, the oversample layout; the same decays as every reader and the HepMC3 converter |
+| the fragmentations of an event | [`samples_of`][pyglacier.hadrons_h5.samples_of], [`rows_to_samples`][pyglacier.hadrons_h5.rows_to_samples], [`mean_over_samples`][pyglacier.hadrons_h5.mean_over_samples] | `--n-frag`: analyse each fragmentation as a sub-event, average them into the event |
+| kinematics | [`jetscape.kinematics`][pyglacier.kinematics]: [`pt_eta_phi`][pyglacier.kinematics.pt_eta_phi], [`delta_phi`][pyglacier.kinematics.delta_phi], [`wrap_dphi`][pyglacier.kinematics.wrap_dphi], [`hist_per_event`][pyglacier.kinematics.hist_per_event] | pT, η, φ of momentum rows; per-event histograms |
+| jets | [`jetscape.jets`][pyglacier.jets]: [`antikt`][pyglacier.jets.antikt], [`subtract_negatives`][pyglacier.jets.subtract_negatives], [`has_leading_track`][pyglacier.jets.has_leading_track], [`negative_partons`][pyglacier.jets.negative_partons], [`hard_partons`][pyglacier.jets.hard_partons], [`jet_flavour`][pyglacier.jets.jet_flavour] | anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets |
+| pT&#770; windows and errors | [`jetscape.stitching`][pyglacier.stitching]: [`pooled_window_sigma`][pyglacier.stitching.pooled_window_sigma], [`stitch_pieces`][pyglacier.stitching.stitch_pieces], [`error_groups`][pyglacier.stitching.error_groups], [`grouped_sum`][pyglacier.stitching.grouped_sum] | each window's cross section over many files, the event weights σ<sub>k</sub>/N<sub>k</sub> (also for overlapping windows), sums with errors per event and per reused medium |
+| events with their record | [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] ([Hadrons](hadrons.md)) | event by event, with the event record (N<sub>coll</sub>, the windows, the Z), histograms with per-event statistics |
 | the analyses' own conventions | js-analysis [`analysis/common`](https://github.com/jhputschke/js-analysis/tree/main/analysis/common): `decay` (the `--decay-to` option for a script and its worker processes), `stitch_rule` (the minimum-entries stitching rule, spectra), `hstat` (weighted statistics, R<sub>AA</sub> and R<sub>CP</sub> of classes) | scripts that behave like the ones in js-analysis |
 
 The analyses of js-analysis are built from the same pieces: `AuAu-RHIC/auau_raa.py`,
@@ -94,10 +94,10 @@ for lo, hi, r, e in zip(EDGES[:-1], EDGES[1:], raa, err):
 ```
 
 **The API it uses**, each with its arguments and return values:
-[`read_units`][jetscape.hadrons_h5.read_units], [`samples_of`][jetscape.hadrons_h5.samples_of], [`mean_over_samples`][jetscape.hadrons_h5.mean_over_samples] and
-[`CHARGED_ABS`][jetscape.hadrons_h5.CHARGED_ABS] (reading, the fragmentations);
-[`pt_eta_phi`][jetscape.kinematics.pt_eta_phi], [`hist_per_event`][jetscape.kinematics.hist_per_event] (kinematics, per-event histograms);
-[`pooled_window_sigma`][jetscape.stitching.pooled_window_sigma], [`stitch_pieces`][jetscape.stitching.stitch_pieces], [`error_groups`][jetscape.stitching.error_groups], [`grouped_sum`][jetscape.stitching.grouped_sum]
+[`read_units`][pyglacier.hadrons_h5.read_units], [`samples_of`][pyglacier.hadrons_h5.samples_of], [`mean_over_samples`][pyglacier.hadrons_h5.mean_over_samples] and
+[`CHARGED_ABS`][pyglacier.hadrons_h5.CHARGED_ABS] (reading, the fragmentations);
+[`pt_eta_phi`][pyglacier.kinematics.pt_eta_phi], [`hist_per_event`][pyglacier.kinematics.hist_per_event] (kinematics, per-event histograms);
+[`pooled_window_sigma`][pyglacier.stitching.pooled_window_sigma], [`stitch_pieces`][pyglacier.stitching.stitch_pieces], [`error_groups`][pyglacier.stitching.error_groups], [`grouped_sum`][pyglacier.stitching.grouped_sum]
 (the windows' cross sections, the event weights, the sums and their errors). All of them:
 [Python API, the analyses' building blocks](../python/api/analyse.md#the-analyses-building-blocks).
 
@@ -122,8 +122,8 @@ samples per event. They are **not N events**: they share the hard scattering, th
 the medium, and differ only in the hadronization. Counted as events of their own, they give the
 right values but errors that are too small. The independent unit is the event (with hydro reuse,
 the medium; above). So: histogram every fragmentation, average the N into their event with
-[`mean_over_samples`][jetscape.hadrons_h5.mean_over_samples], weight the event, and take the
-error from the spread over events with [`grouped_sum`][jetscape.stitching.grouped_sum]:
+[`mean_over_samples`][pyglacier.hadrons_h5.mean_over_samples], weight the event, and take the
+error from the spread over events with [`grouped_sum`][pyglacier.stitching.grouped_sum]:
 
 ```python
 import sys
@@ -183,13 +183,13 @@ per fragmentation are 0.41 to 0.85 of the right ones, the smallest fraction at l
 
 - **The same holds for everything per sample:** the bulk's oversamples (they share one fluid),
   and the jets of the next section, found in each fragmentation: histogram them per sample,
-  then [`mean_over_samples`][jetscape.hadrons_h5.mean_over_samples] before any sum or error.
+  then [`mean_over_samples`][pyglacier.hadrons_h5.mean_over_samples] before any sum or error.
   A sample without hadrons (Pythia could not hadronize it) is left out of its event's average.
 - **More fragmentations** make the average per event smoother, not the error N times smaller:
   the error goes down only as far as the hadronization's share of the event-to-event spread.
 - **With hydro reuse,** give the events of one medium one group (above): the averaging per event
   comes first, then the grouping.
-- The R<sub>AA</sub> script above does exactly this. [`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader]'s
+- The R<sub>AA</sub> script above does exactly this. [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]'s
   `hist` also averages the samples per event first; its error is compound-Poisson per event,
   not the spread over events ([Hadrons](hadrons.md)). `HadronFileReader.n_frag(e)` says how many
   fragmentations an event has.
@@ -215,9 +215,9 @@ lead = J.has_leading_track(je, jeta, jphi, sample[pos], pt[pos], eta[pos], phi[p
 `antikt` returns per jet its sample (here: the event's fragmentation), p<sub>T</sub>, η, φ and,
 with `full=True`, p<sub>x</sub> and p<sub>y</sub>. A file with the medium's holes as partons
 instead (the chain with initial-state radiation) gives them with
-[`negative_partons`][jetscape.jets.negative_partons]; for charged jets scale them with
-`CHARGED_FRAC`. [`hard_partons`][jetscape.jets.hard_partons]
-and [`jet_flavour`][jetscape.jets.jet_flavour] tag quark and gluon jets by the nearest hard
+[`negative_partons`][pyglacier.jets.negative_partons]; for charged jets scale them with
+`CHARGED_FRAC`. [`hard_partons`][pyglacier.jets.hard_partons]
+and [`jet_flavour`][pyglacier.jets.jet_flavour] tag quark and gluon jets by the nearest hard
 parton. FastJet's areas and background subtraction: [Jets with FastJet](jets.md).
 
 ## A script like the ones in js-analysis

@@ -111,8 +111,8 @@ production notebooks (`jet_wake.ipynb`, `pythonic/`) and the
 converters stay in js-contrib's examples: your `xscape-examples` copy, or
 `$(python -c 'from jetscape import paths; print(paths.examples_dir())')` in any setup.
 
-The venv installs PyJetscape's pure-Python readers ([`jetscape.hadrons_h5`][jetscape.hadrons_h5],
-[`jetscape.particlize_h5`][jetscape.particlize_h5], ...), h5py with `hdf5plugin` (the files are Blosc-compressed),
+The venv installs PyJetscape's pure-Python readers ([`jetscape.hadrons_h5`][pyglacier.hadrons_h5],
+[`jetscape.particlize_h5`][pyglacier.particlize_h5], ...), h5py with `hdf5plugin` (the files are Blosc-compressed),
 uproot, awkward, scikit-hep `fastjet`, matplotlib and Jupyter, and it sets `MUSIC_EOS_TABLE`
 for converting energy density to temperature.
 
@@ -165,7 +165,7 @@ the fragments of the event's other hard scatterings (productions with `--extra-h
 | page | what you learn |
 |---|---|
 | [What a production writes](files.md) | every file, its layout, what an "event" is, the settings to check before combining files, `h5_inspect.py` |
-| [Hadrons](hadrons.md) | [`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader] for a campaign, single events, cross sections of pT̂ windows, the lower-level readers, bad runs, [`HadronArray`][jetscape.hadron_array.HadronArray] |
+| [Hadrons](hadrons.md) | [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] for a campaign, single events, cross sections of pT̂ windows, the lower-level readers, bad runs, [`HadronArray`][pyglacier.hadron_array.HadronArray] |
 | [Jets with FastJet](jets.md) | the jet conventions, the classic and the awkward interface, areas and ρ subtraction, embedding, and the Z+jet, Z+hadron and dijet Δη analyses as worked examples |
 | [Hydro and hadrons together](hydro-hadrons.md) | the background/jet hydro pair, the wake in the fluid and in hadrons, matching hadron files to pair events, `jet_wake.ipynb`, and hadrons from the stored hydro history |
 | [Au+Au R<sub>AA</sub> at RHIC](auau-rhic.md) | the one-stage validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's published curve: the samples, the notebook and its figures |

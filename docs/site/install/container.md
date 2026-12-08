@@ -97,7 +97,7 @@ Everything else on this page follows from four rules.
    Without it MUSIC falls back to its CPU path: about 10× slower, and its numbers are not the
    GPU's.
 4. **Everything finds the tree by itself.** `import jetscape` works everywhere; scripts and
-   notebooks find the build through `$XSCAPE=/opt/X-SCAPE` ([`jetscape.paths`][jetscape.paths]), and each job
+   notebooks find the build through `$XSCAPE=/opt/X-SCAPE` ([`jetscape.paths`][pyglacier.paths]), and each job
    runs in a private working directory under its output directory, so jobs never share files
    and nothing writes into the image. Leave `XSCAPE` and `JETSCAPE_BUILD` as the image sets
    them.
@@ -238,7 +238,7 @@ docker run ... -e PYTHONPATH=/work/pylib:$P/PyJetscape/python:$P/FastHydro/pytho
 `--no-deps` installs the package alone: the image has its dependencies (numpy, pandas,
 matplotlib), and without it pip copies its own numpy and the rest into `/work/pylib`, in
 front of the image's. Don't upgrade numpy or h5py this way:
-[`pyjetscape_core`][jetscape.pyjetscape_core] is compiled against the image's numpy. The
+[`pyjetscape_core`][pyglacier.pyjetscape_core] is compiled against the image's numpy. The
 `PYTHONPATH` above is the image's own with `/work/pylib` in front.
 For a group, a small Dockerfile of your own is cleaner:
 `FROM jhputschke/xscape-prod:cu126-<date>-<commit>` plus `RUN pip install --no-cache-dir seaborn`.
@@ -439,8 +439,8 @@ production scripts.
 | Matter warnings `Second instance ... el_vector` for ISR partons | harmless: an ISR parton before t = 0 outside the light cone, where there is no medium |
 
 Full reference (helpers, environment variables, the image build):
-[`utils/README_Container_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md),
-[`utils/BuildContainerProd.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/BuildContainerProd.md).
+[`utils/README_Container_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md),
+[`utils/BuildContainerProd.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/BuildContainerProd.md).
 
 ## Next: run your first event
 

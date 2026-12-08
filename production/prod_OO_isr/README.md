@@ -22,7 +22,7 @@ IS: 3dMCGlauber (O16, positions only)
  -> SoftParticlization: iSS             bulk hadrons, only with --bulk-hadrons
 ```
 
-> **Analysing the output:** [`docs/README_OO.md`](../../../../docs/README_OO.md) (the per-event
+> **Analysing the output:** [`docs/README_OO.md`](../../docs/notes/README_OO.md) (the per-event
 > record, cross-section and Ncoll weights, multiplicity, centrality, flow, jets, ROOT).
 
 The chain is what X-SCAPE's `examples/custom_examples/PythiaIsrMUSIC.cc` builds by hand.
@@ -142,7 +142,7 @@ numbers of `run_jobs.sh`. The same options and seed give the same files, bit for
 
 ## Containers
 
-The production image (`utils/Dockerfile.prod`, [`docs/README_2stage.md`](../../../../docs/README_2stage.md))
+The production image (`utils/Dockerfile.prod`, [`docs/README_2stage.md`](../../docs/notes/README_2stage.md))
 starts in `prod_AuAu_0_10_jet`. For O+O, point its working directory at this folder, or call
 the scripts by their full path: they find their XML, grid and helpers next to themselves.
 
@@ -273,7 +273,7 @@ Pythia's default seed, the same stream in every job, so those jobs' jet hadrons 
 reproduced event by event and differ from a rerun with this driver.
 
 **Jet hadronization colour checks** (X-SCAPE and js-contrib `lbt_colored_hadro`,
-[`PLAN_lbt_colour_tags.md`](../../../../docs/Plans/PLAN_lbt_colour_tags.md)):
+[`PLAN_lbt_colour_tags.md`](../../docs/notes/Plans/PLAN_lbt_colour_tags.md)):
 - **Colour tags were duplicated before.** Matter took its new tags from per-parton blocks
   that overlap iMATTER's ISR blocks once there are MPI scatterings: in two 75-event test jobs
   131 of 150 events had a tag used more than once, which Pythia strings silently. Matter
@@ -311,7 +311,7 @@ reproduced event by event and differ from a rerun with this driver.
   string), Pythia/Herwig colour reconnection (shortest strings), Hybrid Hadronization and
   POWLANG (thermal partners) and ColoredHadronization (fake beam partons); the colour flow of
   medium scatterings is that of Beraudo, Milhano, Wiedemann, Phys. Rev. C 85 (2012) 031901.
-  References and differences: [`PLAN_lbt_colour_tags.md`](../../../../docs/Plans/PLAN_lbt_colour_tags.md),
+  References and differences: [`PLAN_lbt_colour_tags.md`](../../docs/notes/Plans/PLAN_lbt_colour_tags.md),
   "Related work and references".
 
 ### Holes and partners: what a physics run must store
@@ -394,7 +394,7 @@ fragmentation parameter can be scanned on one set of showers.
 
 What it cannot change: anything before the final partons (Matter, the ISR), and the colour
 flow. Hadron positions (for SMASH) are a later step of
-[`PLAN_smash_ready_hadrons.md`](../../../../docs/Plans/PLAN_smash_ready_hadrons.md)
+[`PLAN_smash_ready_hadrons.md`](../../docs/notes/Plans/PLAN_smash_ready_hadrons.md)
 (2.2–2.3): they also need each parton's hadronization point, which needs the hydro in the job.
 
 Au+Au needs none of this: its Colorless jet hadronization runs in `hadronize.py`, from the
@@ -508,8 +508,8 @@ per event (~5,600 hadrons per event over the 50 oversamples).
 
 Hadron files only (`--bulk-hadrons 10 --no-particlize --no-hydro-file`), 8 jobs per GPU with
 3 threads, MPS, `MUSIC_CUDA_SYNC=block`, 60 events per job, ±10.5 fm MUSIC grid
-(`launch_2gpu_oo.sh`; [`REPORT_FINAL_OPTIM.md`](../../../../docs/REPORT_FINAL_OPTIM.md),
-[`BENCHMARK_2x3090.md`](../../../../docs/BENCHMARK_2x3090.md)):
+(`launch_2gpu_oo.sh`; [`REPORT_FINAL_OPTIM.md`](../../docs/notes/REPORT_FINAL_OPTIM.md),
+[`BENCHMARK_2x3090.md`](../../docs/notes/BENCHMARK_2x3090.md)):
 
 | image | output | events/h (machine) | GPU busy | core-s per event | GPU-s per event | per job (VmHWM) | disk per event |
 |---|---|---|---|---|---|---|---|
@@ -543,14 +543,14 @@ events, CUDA MPS, `OMP_NUM_THREADS` = 20 cores / j (2026-10-10, GB10: 20 cores, 
   throughput stays at ~1,600-1,650 events/h. Memory is no constraint (~2.5-3 GB per job).
 - **Recommended:** `OMP_NUM_THREADS=2 ./run_jobs.sh -j 8 --mps ...` (`-j 4` is within 6% if
   the GPU should stay less loaded). That is ~8-9x the Au+Au jet production (~190 events/h,
-  [`BENCHMARK_GB10.md`](../../../../docs/BENCHMARK_GB10.md)).
+  [`BENCHMARK_GB10.md`](../../docs/notes/BENCHMARK_GB10.md)).
 - With the hydro file and the particlize file the jobs write more (~27 MB per event) but do
   the same GPU work; not measured as a campaign.
 - **MUSIC's grid is ±10.5 fm × ±6 (70 × 70 × 60 cells) since 2026-10-12** (`<IS><grid_max_x/y>` in
   the XML; it was ±15 fm when the table above was measured). On the 2 × RTX 3090 machine the
   smaller grid gave +82 % events/h and half the CPU and memory per job, with the hydro and the
   freeze-out surface the same to float32 rounding and no grid-edge hit in 2,994 events
-  ([`BENCHMARK_2x3090.md`](../../../../docs/BENCHMARK_2x3090.md), "O+O campaign"); the GB10
+  ([`BENCHMARK_2x3090.md`](../../docs/notes/BENCHMARK_2x3090.md), "O+O campaign"); the GB10
   campaign is not re-measured. For larger b or another system check `diag/hit_grid_boundary`
   and widen the grid; the output grid (±9.84 fm) must stay inside it.
 - **MUSIC's time step is 0.05 fm/c from 3 fm/c on** (`<late_delta_tau>`, `<late_tau_switch>` in the
@@ -560,7 +560,7 @@ events, CUDA MPS, `OMP_NUM_THREADS` = 20 cores / j (2026-10-10, GB10: 20 cores, 
   [`../prod_AuAu_0_10_jet/README.md`](../prod_AuAu_0_10_jet/README.md#musics-late-time-step-default).
 - **The GB10 is not re-measured** with the ±10.5 fm grid or `final_optim`. It is GPU-bound
   (92 %), so both should help it most: ~3,500–4,500 events/h expected
-  ([`REPORT_SUMMARY_CLUSTER.md`](../../../../docs/REPORT_SUMMARY_CLUSTER.md)).
+  ([`REPORT_SUMMARY_CLUSTER.md`](../../docs/notes/REPORT_SUMMARY_CLUSTER.md)).
 
 ## Energy loss and hadronization defaults
 
@@ -616,7 +616,7 @@ changes the output.
   `.dat` files, which nothing reads, and no serial pass over the grid at four steps per run.
   The output is unchanged. Set 1 in a user XML to get them back. Builds older than X-SCAPE
   `6480dbeb` ignore the tag. The other host-CPU fixes of 2026-10-11 need no setting
-  ([`PLAN_cpu_fixes_A.md`](../../../../docs/Plans/PLAN_cpu_fixes_A.md)).
+  ([`PLAN_cpu_fixes_A.md`](../../docs/notes/Plans/PLAN_cpu_fixes_A.md)).
 - **EOS 91, the tuned set's.** iSS samples the SMASH hadron list and, with
   `hadronize.xml`'s `<decay_smash_list>` 1 (iSS from `smash_ready` on), decays it itself:
   the channels the pole masses close (ω → πρ, η′ → ησ, f₂ → ρρ, ... 215 of them) get

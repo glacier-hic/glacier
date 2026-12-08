@@ -39,26 +39,26 @@ listed under `EvolutionHistory` on [C++ bindings](core.md).
 
 ## Reading and writing ROOT
 
-::: jetscape.fast_root_bulk
+::: pyglacier.fast_root_bulk
 
-::: jetscape.bulk_root_writer
+::: pyglacier.bulk_root_writer
 
 ## The FNO4d HDF5 schema
 
-::: jetscape.fast_h5_bulk
+::: pyglacier.fast_h5_bulk
 
-::: jetscape.bulk_sources
+::: pyglacier.bulk_sources
 
-::: jetscape.fno_h5_writer
+::: pyglacier.fno_h5_writer
 
-::: jetscape.h5_compression
+::: pyglacier.h5_compression
 
-::: jetscape.repad_h5
+::: pyglacier.repad_h5
 
 ## The PyTorch hydro module
 
-::: jetscape.fno_hydro
+::: pyglacier.fno_hydro
 
 ## Conversions
 
-::: jetscape.utils
+::: pyglacier.utils

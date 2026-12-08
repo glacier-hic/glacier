@@ -231,7 +231,7 @@ readers of v1.9 or later, so an environment from 1.9 on.
    one release, and don't mix files of two releases, since physics fixes change results. The
    commits a release was built from:
    `cat "$(python -c 'import xscape; print(xscape.TREE)')/BUILD_INFO.txt"`.
-4. **Everything finds the installed X-SCAPE by itself** ([`jetscape.paths`][jetscape.paths]). Leave `XSCAPE`,
+4. **Everything finds the installed X-SCAPE by itself** ([`jetscape.paths`][pyglacier.paths]). Leave `XSCAPE`,
    `JETSCAPE_BUILD`, `PYTHONPATH` and `DYLD_LIBRARY_PATH` unset in this environment: they belong
    to a source build and would point it elsewhere.
 5. **Results agree statistically, not bit for bit,** across Macs and macOS versions.
@@ -525,12 +525,12 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 | `User XML tag <extraHard> is unrecognized`, or `xscape-run: tags of ... that the main XML lacks` | the XML is newer than the environment (the extra hard scatterings need 0.2.0), or a tag is misspelled: install the current release |
 | `xscape-run: ... needs modules this xscape wheel does not have` | the XML uses ROOT, SMASH, CLVisc, IPGlasma or HepMC: [What runs with the wheel](#what-runs-with-the-wheel) |
 | `xscape-run: ... turns automatic module setup off` | an XML of an X-SCAPE C++ test program: run it with its program in a source build |
-| [`JobDir`][jetscape.workdir.JobDir] / `enter_workdir` raise `XMLProblem` | the same checks from Python, before X-SCAPE starts: the message names the tags or inputs |
+| [`JobDir`][pyglacier.workdir.JobDir] / `enter_workdir` raise `XMLProblem` | the same checks from Python, before X-SCAPE starts: the message names the tags or inputs |
 | `ValueError: Protocol not known: osdf` | an environment before 0.2.0 has no pelicanfs: install the current release (or `uv pip install pelicanfs`) |
 | `AttributeError: 'Client' object has no attribute 'info'` on an `osdf://` path | installed after 2026-11-02, the environment has aiowebdav2 1.x, which pelicanfs (up to 1.5.0) cannot use: `uv pip install "aiowebdav2<1"` in the wheel's environment |
 
 The same guide, with every detail:
-[`utils/README_Mac_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Mac_Usage.md)
+[`utils/README_Mac_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/README.md)
 (also the README of [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos)).
 
 ## Next: run your first event

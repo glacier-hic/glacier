@@ -2,9 +2,9 @@
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and the
 [Material](https://squidfunk.github.io/mkdocs-material/) theme. Its pages are the Markdown files
-in [`website/`](https://github.com/jhputschke/js-contrib/tree/main/website), and its
+in [`website/`](https://github.com/jhputschke/glacier/tree/main/docs/site), and its
 configuration, including the navigation, is in
-[`mkdocs.yml`](https://github.com/jhputschke/js-contrib/blob/main/mkdocs.yml) at the
+[`mkdocs.yml`](https://github.com/jhputschke/glacier/blob/main/mkdocs.yml) at the
 repository root. The `docs/` folder (design notes, plans, benchmarks) is not part of the site.
 
 ## Preview locally
@@ -37,7 +37,7 @@ static site into `_site/` and stop on any broken link or anchor:
 ## The tutorials' notebooks
 
 The [tutorials](../tutorials/index.md) are notebooks in
-[`tutorials/<contrib>/`](https://github.com/jhputschke/js-contrib/tree/main/tutorials), outside
+[`tutorials/<contrib>/`](https://github.com/jhputschke/glacier/tree/main/tutorials), outside
 `website/`. The plugin `mkdocs-jupyter` adds them to the site:
 
 - **How they get in.** Its `notebook_dirs` option mounts each contrib's folder at the same
@@ -62,7 +62,7 @@ functions:
 - **From the source, statically.** The docstrings are read from
   `contribs/PyJetscape/python/jetscape/` without importing anything, so the site builds
   without X-SCAPE, the compiled extension or PyTorch.
-- **The C++ bindings come from their stubs.** The page of [`jetscape.pyjetscape_core`][jetscape.pyjetscape_core] is made
+- **The C++ bindings come from their stubs.** The page of [`jetscape.pyjetscape_core`][pyglacier.pyjetscape_core] is made
   from `pyjetscape_core.pyi`. After a change to the bindings (`contribs/PyJetscape/src/`) or
   to the Pythonic layer, rebuild PyJetscape and regenerate the stubs:
   `python utils/gen_pyjetscape_stubs.py` (needs `pybind11-stubgen`). The stubs follow the
@@ -70,7 +70,7 @@ functions:
 - **A new module** needs a `::: jetscape.<module>` line on the fitting page in
   `website/python/api/`.
 - **Link an API object from a guide** by its Python path, not by page and anchor:
-  ``[`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader]``. The build finds the page,
+  ``[`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]``. The build finds the page,
   and `mkdocs build --strict` fails if the object no longer exists. Link the first mention on
   a page, not every one, and never inside code blocks.
 - **Docstrings are Markdown here.** Text such as `a[i][j]` is read as a Markdown link and
@@ -94,7 +94,7 @@ next to its HTML (`run/auau-jet/index.md`), and `/llms-full.txt` (all pages in o
   prompts and copy buttons, and keeps math as TeX.
 - **The description at the top** of `llms.txt` is `markdown_description` in `mkdocs.yml`.
 - **The instruction file for coding agents** is not part of the site: it is
-  [`contribs/PyJetscape/example/AGENTS.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/AGENTS.md),
+  [`contribs/PyJetscape/example/AGENTS.md`](https://github.com/jhputschke/glacier/blob/main/examples/AGENTS.md),
   copied to users by `xscape-examples`. Keep it short (it is read at the start of every
   session) and in step with the pages it summarizes.
 

@@ -1,10 +1,10 @@
 # X-SCAPE on a Mac
 
-> The same guide is in js-contrib, next to the container guide: [`utils/README_Mac_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Mac_Usage.md). Change both together.
+> The same guide is in js-contrib, next to the container guide: [`utils/README_Mac_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/README.md). Change both together.
 
 X-SCAPE with MUSIC on the Mac's own GPU (Metal), installed with one command, no compiler
 and no containers. Docker and other containers on a Mac can't reach the GPU, so on a Mac
-this replaces the [production image](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md);
+this replaces the [production image](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md);
 the scripts, notebooks and outputs are the same.
 
 One environment, three uses:
@@ -17,7 +17,7 @@ One environment, three uses:
 
 The environment holds X-SCAPE with MUSIC (music4gpu, Metal), iSS, 3dMCGlauber, Matter, LBT,
 iColored and Pythia, compiled, with PyJetscape and its Pythonic layer
-([`PYTHONIC.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/PYTHONIC.md)),
+([`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md)),
 and the analysis packages (awkward, vector, fastjet, particle, hist, mplhep, matplotlib,
 scipy, pandas, uproot, Jupyter), precompiled: for developing X-SCAPE itself see
 [2.5](#25-developing-x-scape-or-pyjetscape-not-with-this-environment). How it is built: [`BUILDING.md`](BUILDING.md).
@@ -215,9 +215,9 @@ Where things are:
 
 The productions run from your copy of the examples, with the same options as on a GPU
 server or in the container. Their full documentation:
-[`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md)
-(Au+Au with jets), [`prod_OO_isr/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_OO_isr/README.md)
-(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md)
+[`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
+(Au+Au with jets), [`prod_OO_isr/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md)
+(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md)
 (the two stages).
 
 ```bash
@@ -248,7 +248,7 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
 - **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...`.
 - **ROOT output** (`run_h5toROOT.py`) needs PyROOT, which this environment does not have;
   uproot (included) reads ROOT files.
-- **The event's other hard scatterings** (from 0.2.0; [`README_extra_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_extra_hard.md)):
+- **The event's other hard scatterings** (from 0.2.0; [`README_extra_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_extra_hard.md)):
   `--extra-hard` adds them to the triggering one, `--hard none --extra-hard` makes minimum-bias
   events. The O+O and Ne+Ne XMLs at 5.36 TeV are in `config/`:
 
@@ -284,7 +284,7 @@ cd ~/xscape/examples/pythonic
 python oo_workflow.py --events 3 --seed 7 --outdir ~/xscape/out_oo
 ```
 
-[`oo_workflow.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/pythonic/oo_workflow.py)
+[`oo_workflow.py`](https://github.com/jhputschke/glacier/blob/main/examples/pythonic/oo_workflow.py)
 takes any user XML with `--xml`. Its notebook version, `oo_workflow.ipynb` (the same run, then
 the hadron files read back, awkward arrays, spectra with errors, FastJet), runs in
 [Jupyter](#jupyter).
@@ -351,7 +351,7 @@ cd ~/xscape/mine && python my_job.py
   is that working directory. It checks the XMLs as `xscape-run` does: a tag the main XML lacks
   or an input with no file behind it raises `jetscape.workdir.XMLProblem` before X-SCAPE starts.
 - `driver.events()`, `final_parton_array()`, `hadron_array()`, the hadron files, writing a
-  module of your own in Python: [`PYTHONIC.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/PYTHONIC.md).
+  module of your own in Python: [`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
 - **Modules of your own in Python** (a hard process, energy loss, hadronization, an afterburner,
   a writer) run in X-SCAPE's event loop with this environment as they are, next to the C++
   modules: start from `examples/python_modules/` (`python run_by_hand_pythonic.py --style new`;
@@ -377,7 +377,7 @@ you can build on top of them in Python, but it can't rebuild them.
 
 | you want to | use |
 |---|---|
-| run productions; write your own scripts, notebooks and Python modules ([`PYTHONIC.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/PYTHONIC.md)); analyse | this environment |
+| run productions; write your own scripts, notebooks and Python modules ([`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md)); analyse | this environment |
 | change X-SCAPE's C++ (modules, framework), MUSIC4GPU (Metal), iSS, 3dMCGlauber, the PyJetscape bindings, or js-contrib's `jetscape` package | a **source build** in the **native conda environment**: Xcode with its Metal toolchain, Homebrew's libraries, a conda environment with Python and pybind11 ([js-contrib README, *Getting started*](https://github.com/jhputschke/js-contrib/blob/main/README.md#getting-started-pick-your-setup); step by step: [`contribs/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md)) |
 
 Both can live on one Mac. Use them in separate Terminal windows: the source build's conda
@@ -417,9 +417,9 @@ python my_analysis.py ~/xscape/prod/out
 
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
 `js.select(...)`, FastJet on the jagged arrays
-([`PYTHONIC.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/PYTHONIC.md));
+([`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md));
 readers for whole campaigns and the analysis notebooks:
-[`README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md).
+[`README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
 The building blocks for your own analyses:
 [Writing an analysis](https://jhputschke.github.io/js-contrib/analysis/writing/).
 Notebooks to start from:
@@ -494,9 +494,9 @@ These run in this environment, which has pelicanfs: they make no environment of 
 Storage with a service-account key; on its first use it makes its own environment in
 `~/.cache/js_gcs` (google-cloud-storage is not in this one).
 
-The tools' documentation: [`utils/README.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README.md),
-[`remote_transfer/README.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/README.md),
-[`README_launch.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_launch.md).
+The tools' documentation: [`utils/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/README.md),
+[`remote_transfer/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md),
+[`README_launch.md`](https://github.com/jhputschke/glacier/blob/main/tools/README_launch.md).
 
 ---
 

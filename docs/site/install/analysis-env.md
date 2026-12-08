@@ -4,7 +4,7 @@ The analyses run from a clone of [js-analysis](https://github.com/jhputschke/js-
 repository of the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O,
 Pb+Pb, the ROOT readers and the Rivet analyses), split from js-contrib with their history. They
 read the production files through js-contrib's readers, the `jetscape` package, so they need no
-GPU, no X-SCAPE build, no compiled [`pyjetscape_core`][jetscape.pyjetscape_core], no conda and
+GPU, no X-SCAPE build, no compiled [`pyjetscape_core`][pyglacier.pyjetscape_core], no conda and
 no ROOT. This page sets up the **analysis venv**, a plain Python venv for any computer with
 Python 3.10 or later; the Mac wheel and the production container carry the same analysis
 packages.
@@ -34,7 +34,7 @@ made, in the wheel and the image their own copy.
 
 | works | doesn't |
 |---|---|
-| every HDF5 file of a production: pair, particlize and hadron files ([`jetscape.hadrons_h5`][jetscape.hadrons_h5], [`jetscape.particlize_h5`][jetscape.particlize_h5], [`jetscape.showers`][jetscape.showers]) | anything that runs X-SCAPE: `run_prod_jet.py`, `run_jobs.sh` |
+| every HDF5 file of a production: pair, particlize and hadron files ([`jetscape.hadrons_h5`][pyglacier.hadrons_h5], [`jetscape.particlize_h5`][pyglacier.particlize_h5], [`jetscape.showers`][pyglacier.showers]) | anything that runs X-SCAPE: `run_prod_jet.py`, `run_jobs.sh` |
 | `run_h5toROOT.py` (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot | re-hadronization (`hadronize.py`, `run_hadronize.py`): iSS and Pythia live in the compiled core |
 | the analysis scripts and notebooks of js-analysis, `jet_wake.ipynb`, the FastJet tutorials | the ROOT macros and the C++ reader, unless ROOT is added ([below](#root-next-to-it)) |
 | the visualization of stored files (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py --file`) | the visualization of a live event |
@@ -177,7 +177,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:r
 Inside, the installed `jetscape` points the analyses at the image's js-contrib, so no
 `JS_EXAMPLE` is needed; the scripts that make data run the image's drivers and write into
 `--out` / `$OUT` (your clone's `runs/`, or a mounted folder). With Apptainer, `--bind` instead
-of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_Container_Usage.md).
+of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md).
 
 ## An X-SCAPE source build
 
@@ -344,7 +344,7 @@ VER=1.9
 uv pip install "pyjetscape[analysis] @ https://github.com/jhputschke/xscape-macos/releases/download/v$VER/pyjetscape-$VER-py3-none-any.whl"
 ```
 
-Quote the argument: zsh treats `[...]` as a pattern. The readers, [`HadronArray`][jetscape.hadron_array.HadronArray], the awkward
+Quote the argument: zsh treats `[...]` as a pattern. The readers, [`HadronArray`][pyglacier.hadron_array.HadronArray], the awkward
 views, the analyses' functions and the notebooks work with it; running X-SCAPE does not. Unlike
 the setup script, it does not install pyvista, and it does not fetch the EoS tables: download
 both as in the conda tab above and point `MUSIC_EOS_TABLE` at one of them (the tools take the
@@ -357,14 +357,14 @@ and keep processes × threads at or below the number of cores.
 
 | tool | parallel with | memory |
 |---|---|---|
-| [`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader] | one process; split a campaign by `events=` over processes | the units it reads: a background of 2000 oversamples is ~14 M hadrons, ~1.5 GB with the derived kinematics (estimate) |
+| [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] | one process; split a campaign by `events=` over processes | the units it reads: a background of 2000 oversamples is ~14 M hadrons, ~1.5 GB with the derived kinematics (estimate) |
 | `wake_observables.py -j N`, `wake_hadrons.py -j N` (js-analysis) | N processes over files | about +0.5 GB per process for the read-ahead (`wake_observables.py`) |
 | `run_h5toROOT.py -j N` | N processes | ~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples |
 | `hadron_distributions.C` (RDataFrame) | its `threads` argument | |
 | numpy (OpenBLAS) | `OPENBLAS_NUM_THREADS` | set it to 1 when running with `-j`, or the processes oversubscribe the cores |
 | Blosc decompression (h5py) | `BLOSC_NTHREADS` | helps little; leave it unset with `-j` |
 
-Measured times and more: [`docs/README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md#threads-and-memory).
+Measured times and more: [`docs/README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md#threads-and-memory).
 
 ## Next: start analysing
 

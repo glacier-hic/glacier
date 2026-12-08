@@ -5,11 +5,11 @@ Plans, measurements and findings behind the contribs, the productions and the co
 **Where things stand:** [`Production_readiness_summary.md`](Production_readiness_summary.md) summarizes the
 changes in MUSIC4GPU, X-SCAPE and js-contrib for the jet-wake analysis and the FNO training data:
 motivation, benchmarks, validation, physics tests, open points.
-The user documentation is in the contrib READMEs ([`contribs/`](../contribs/README.md),
-[PyJetscape](../contribs/PyJetscape/README.md), [FastHydro](../contribs/FastHydro/README.md))
+The user documentation is in the contrib READMEs ([`contribs/`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md),
+[PyJetscape](../../python/README.md), [FastHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md))
 and the production READMEs
-([`prod_AuAu_0_10`](../contribs/PyJetscape/example/prod_AuAu_0_10/README.md),
-[`prod_AuAu_0_10_jet`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md)).
+([`prod_AuAu_0_10`](../../production/prod_AuAu_0_10/README.md),
+[`prod_AuAu_0_10_jet`](../../production/prod_AuAu_0_10_jet/README.md)).
 
 **v1.9** (the analyses in [js-analysis](https://github.com/jhputschke/js-analysis), the
 analyses' building blocks and the drivers' shared code in the `jetscape` package, what to
@@ -25,7 +25,7 @@ scatterings (`--extra-hard`, minimum bias, O+O / Ne+Ne at 5.36 TeV) and the bulk
 tools, [`README_extra_hard.md`](README_extra_hard.md). The scripts behind their tested code:
 [`analysis_snippets/`](analysis_snippets/README.md); the Pb+Pb 5.02 TeV input files of
 README_2stage §9 are with all the productions' XMLs and grid YAMLs in
-[`contribs/PyJetscape/example/config/`](../contribs/PyJetscape/example/config/).
+[`contribs/PyJetscape/example/config/`](../../production/config/).
 
 The plans (`PLAN_*.md`, `PlanContainer*.md`) are in [`Plans/`](Plans/); the user guide,
 the HDF5 study and the benchmarks stay here.
@@ -75,8 +75,8 @@ the HDF5 study and the benchmarks stay here.
 | [`PlanContainer.md`](Plans/PlanContainer.md) | one Docker image with X-SCAPE, music4gpu, js-contrib and FNO4d built in |
 | [`PlanContainerDev.md`](Plans/PlanContainerDev.md) | source-free dev containers (`utils/Dockerfile.dev`, `utils/Dockerfile.dev.blackwell`) |
 
-How to build and publish the images: [`utils/BuildContainerDev.md`](../utils/BuildContainerDev.md)
-(dev) and [`utils/BuildContainerProd.md`](../utils/BuildContainerProd.md) (production).
+How to build and publish the images: [`utils/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)
+(dev) and [`utils/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md) (production).
 
 ## Retired
 

@@ -79,11 +79,11 @@ The tutorials read example files from the OSDF with [pelicanfs](https://github.c
 the OSDF's client for Python, with no account needed (tutorial 01 introduces it). The files
 are streamed as they are read, or downloaded once with `get_data.py`; see
 [Setting up](setup.md#3-the-data). The data sets and their contents are listed in
-[`datasets.json`](https://github.com/jhputschke/js-contrib/blob/main/tutorials/pyjetscape/datasets.json).
+[`datasets.json`](https://github.com/jhputschke/glacier/blob/main/tutorials/pyjetscape/datasets.json).
 
 ## Other contribs
 
 The tutorials live in
-[`tutorials/<contrib>/`](https://github.com/jhputschke/js-contrib/tree/main/tutorials) in
+[`tutorials/<contrib>/`](https://github.com/jhputschke/glacier/tree/main/tutorials) in
 the repository, one folder per contrib. Tutorials for FastHydro and the visualization can
 follow the same layout.

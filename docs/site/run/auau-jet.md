@@ -63,7 +63,7 @@ python run_prod_jet.py --events 2 --seed 900 --write-particlize both --validate-
 - **Validation.** `hadronize.py --use-stored-seeds` on the validation file must reproduce the
   in-job hadrons bit for bit (run it without `--keep-bits-*` or `--eta-max`). The script is in
   *Checks before a campaign* of the
-  [folder's README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md#checks-before-a-campaign).
+  [folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#checks-before-a-campaign).
   `--validate-inline` changes the jet sample of a seed (it adds tasks, which shifts the energy
   loss's random streams): use it for validation jobs only.
 - **One event with a jet:** `diag/n_droplets > 0`, and the legs differ only after the first
@@ -107,7 +107,7 @@ With pT̂ windows, also run the null test with the windows
   off by default here). It changes the showers of a seed, and gains nothing measurable here:
   the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_OO_isr`),
   where it is the default; details in the
-  [folder's README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md#parallel-showers).
+  [folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#parallel-showers).
 - `--active-region 1e-5` lets the GPU evolve only the region with matter and keep the vacuum
   frozen (MUSIC4GPU `<active_region_eps>`; **off by default**; CUDA and Metal). GPU kernel time ×0.69
   with the late step, ×0.74 with `--late-dtau 0`. The medium changes at float rounding, the
@@ -214,7 +214,7 @@ above 15 GeV). Without the option nothing changes, and with it the trigger, `jet
 [Extra hard scatterings](extra-hard.md).
 
 Every option of `run_prod_jet.py`: the *Options* table of the
-[folder's README](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md#options).
+[folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#options).
 
 ## 3. Stage 2: hadronization on CPUs
 
@@ -418,11 +418,11 @@ settings (`config/AuAu_JS_tune_AA22_3d.xml`), options, outputs and costs.
   less than the rest: [Clusters, GPUs and monitoring](clusters.md#monitoring-a-campaign).
 - **Move the files:** `--what h5` (particlize + hadron files) for the analysis,
   `--what pair` for FNO training: [Data on the OSDF](osdf.md).
-- **Analyse:** [Hadrons](../analysis/hadrons.md) ([`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader], cross-section weights,
+- **Analyse:** [Hadrons](../analysis/hadrons.md) ([`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader], cross-section weights,
   jet − background), [Jets with FastJet](../analysis/jets.md),
   [ROOT and C++](../analysis/root.md) (`run_h5toROOT.py`), [Bulk and flow](../analysis/bulk.md)
   (Nch, [pT], vₙ{2}).
 
 Full details, every option and the measurements:
-[`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md)
-and [`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md).
+[`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
+and [`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md).

@@ -34,7 +34,7 @@ compiled macros, `conda activate root` first: without it ACLiC does not find the
 
 ## 2. Convert a campaign: `run_h5toROOT.py`
 
-[`run_h5toROOT.py`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py)
+[`run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py)
 turns every hadronized production file into one ROOT file, plus one campaign file:
 
 ```bash
@@ -84,7 +84,7 @@ python $P/root_export/check_h5_vs_root.py /path/to/campaign /path/to/root --camp
 **`<campaign>_campaign.root`:** `windows` with the campaign's `sigma_mb`, `sigma_err_mb`,
 `acceptance`, `n_events` and **`weight_mb = sigma_mb / n_events`**; `files` with `event_offset`
 per file (global event = `event_offset[file] + event`, the numbering of the Python
-[`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader]); `provenance`.
+[`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]); `provenance`.
 
 **Why one entry per oversample:** one entry per event would hold ~2.8 M hadrons at 400
 oversamples, and one entry per hadron loses the event. One entry per oversample reads like an MC
@@ -95,7 +95,7 @@ events ([What a production writes](files.md#what-an-event-is)).
 converts a single hadron file (the same `--format`, `--writer`, `--no-x`, `--eta-max`,
 `--charged` options); hadron files made in the job (O+O with ISR) are converted that way. The format
 study behind the defaults:
-[`root_export/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md).
+[`root_export/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md).
 
 ## 3. Reading without ROOT: uproot
 
@@ -178,7 +178,7 @@ for (long e : r.select_events()) {          // hadronized events, flagged ones l
 - **Source:** a directory (without its subdirectories) or one `*_hadrons.root` file, or a
   `std::vector<std::string>` of files. For multi-GPU output, convert all subdirectories into one
   directory with `--out-dir`.
-- **[`EventInfo`][jetscape.hadrons_h5.EventInfo]:** `pthat_bin`, `pthat`, `bg_unit`, sample and cell counts, `weight_mb`, the
+- **[`EventInfo`][pyglacier.hadrons_h5.EventInfo]:** `pthat_bin`, `pthat`, `bg_unit`, sample and cell counts, `weight_mb`, the
   `initiators` and `leading()`, `n_coll`, the trigger Z (`z`), and `flagged()`: the background
   has more than 20 % more or fewer freeze-out cells than the jet leg, so one surface is not a
   freeze-out surface. `select_events()` leaves those out.
@@ -285,7 +285,7 @@ void jets_fastjet(const char *dir = "out_root", double eta_max = 1.5, double R =
 ```
 
 The file is in
-[`docs/analysis_snippets/`](https://github.com/jhputschke/js-contrib/tree/main/docs/analysis_snippets),
+[`docs/analysis_snippets/`](https://github.com/jhputschke/glacier/tree/main/docs/notes/analysis_snippets),
 with `jets_main.cxx`, a `main` that calls it.
 
 === "ACLiC"

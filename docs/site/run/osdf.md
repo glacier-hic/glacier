@@ -25,7 +25,7 @@ The test data named in this documentation:
 
 ## The transfer tool: `js_osdf.py`
 
-[`utils/remote_transfer/js_osdf.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/js_osdf.py)
+[`utils/remote_transfer/js_osdf.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_osdf.py)
 lists, downloads, uploads and removes whole productions, single files or patterns, and picks
 the files by kind. It runs from a js-contrib checkout and makes its own Python environment on
 its first run (in `~/.cache/js_osdf/venv`; a `python3` ≥ 3.9 with `venv` and access to PyPI,
@@ -83,7 +83,7 @@ The kinds go by file name:
 
 | `--what` | files | for |
 |---|---|---|
-| `h5` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, the hadronization logs | the hadron analyses: [`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader] needs the particlize files next to the hadron files, and `h5` brings them along |
+| `h5` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, the hadronization logs | the hadron analyses: [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] needs the particlize files next to the hadron files, and `h5` brings them along |
 | `root` | `<stem>_hadrons.root`, `<campaign>_campaign.root` | ROOT analyses alone: complete on their own |
 | `pair` | `<stem>.h5`, the hydro (~0.17–0.29 GB per event), with its `.json`, `.xml`, `.log` | the hydro, the wake observables, FNO training |
 | `all` (default) | everything in the folder | |
@@ -122,7 +122,7 @@ with fs.open("/fno4hic/test/h5_read_test/AuAu_0_10_jet_st1_t000_0001_hadrons_bul
 - **Time:** the first open in a process takes ~1–1.5 s (pelicanfs finds a cache); after that,
   one oversample ~0.1–0.2 s.
 - **When to download instead:** for whole productions and for anything read more than once
-  (in place, every pass goes over the network again). `HadronFileReader`, [`ParticlizeFile`][jetscape.particlize_h5.ParticlizeFile],
+  (in place, every pass goes over the network again). `HadronFileReader`, [`ParticlizeFile`][pyglacier.particlize_h5.ParticlizeFile],
   `run_h5toROOT.py` and the scripts of js-analysis take local paths only.
 - Inside the production container the `pelican` command line does the same for single files:
   `pelican object get osdf:///fno4hic/… /work/…`.
@@ -170,7 +170,7 @@ Measured: ~80 MB/s up from a workstation, 4 or 8 files at once alike.
 
 ### Uploading while a production runs
 
-A campaign can write faster than a local disk holds. [`utils/upload_follow.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/upload_follow.py)
+A campaign can write faster than a local disk holds. [`utils/upload_follow.py`](https://github.com/jhputschke/glacier/blob/main/tools/upload_follow.py)
 uploads each job as soon as its `<stem>.json` says complete and, if asked, deletes the local
 copies after a verified upload, so the local disk no longer limits the campaign:
 
@@ -206,7 +206,7 @@ large pair files (`--what pair`) only go where the hydro is used, e.g. FNO train
 
 ## Google Cloud Storage
 
-[`js_gcs.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/js_gcs.py),
+[`js_gcs.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_gcs.py),
 next to `js_osdf.py`, has the same commands and options for a Google Cloud Storage bucket
 (default `gs://test_fno`). The bucket is not public: reading and writing need a
 service-account JSON key (`--key-file`, `$JS_GCS_KEY_FILE` or
@@ -223,7 +223,7 @@ its own environment in `~/.cache/js_gcs` (google-cloud-storage is not in the whe
 its first run.
 
 All options, credentials and the tests:
-[`utils/remote_transfer/README.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/README.md).
+[`utils/remote_transfer/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md).
 
 ## Next steps
 

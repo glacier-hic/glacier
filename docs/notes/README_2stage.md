@@ -29,12 +29,12 @@ production has two stages, and the analysis comes after them:
   [`README_analysis.md`](README_analysis.md) has the environments, the readers for hydro and
   hadrons, FastJet in Python and in ROOT, and the notebooks.
 - **Between them**, the files can travel through Google Cloud Storage or the OSDF with the
-  tools in [`utils/remote_transfer`](../utils/remote_transfer/README.md)
+  tools in [`utils/remote_transfer`](../../tools/remote_transfer/README.md)
   ([§5](#5-moving-the-files)).
 
-The physics and every option of the production are in [`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md); the images
+The physics and every option of the production are in [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md); the images
 themselves (variants, building, testing) in
-[`utils/BuildContainerProd.md`](../utils/BuildContainerProd.md).
+[`utils/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md).
 
 ---
 
@@ -241,7 +241,7 @@ In images with the restart (§1), the jet leg doesn't recompute the background's
 - **What doesn't change:** the output, bit for bit.
 
 Details and the checks:
-[`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md#music_2-from-music_1s-state-default).
+[`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md#music_2-from-music_1s-state-default).
 
 - **Turning it off:** `--no-music2-restart` after OUTDIR (`run_jobs.sh … OUTDIR
   --no-music2-restart`), or in `EXTRA_ARGS` for the SLURM script. Older images don't know the
@@ -372,13 +372,13 @@ grid. Not set, or 0: the whole grid, as before.
 
 ### Launch settings for several jobs per GPU
 
-**The quick way: [`utils/prodwizard.py`](../utils/prodwizard.py).** Pick a production
+**The quick way: [`utils/prodwizard.py`](../../tools/prodwizard.py).** Pick a production
 preset and a machine (the 3090 box, the GB10, the M3 Max, or a SLURM cluster with V100, A40,
 A100 or L40S). It writes the launch command with the settings below and estimates events/h,
 duration, disk and memory, marking each as measured or estimated with its source. It also checks
 the plan: events per job a multiple of the pT̂ windows × jets, memory, disk, upload rate, the
 image, an OUTBASE that holds another campaign. It never starts jobs. The presets and the measured
-settings are in [`utils/prod_presets.json`](../utils/prod_presets.json); update them after a
+settings are in [`utils/prod_presets.json`](../../tools/prod_presets.json); update them after a
 benchmark.
 
 ```bash
@@ -525,10 +525,10 @@ without it. Nothing has to be built, but on a cluster:
 
 ### SLURM: one GPU per array task
 
-[`utils/slurm_prod_array.sh`](../utils/slurm_prod_array.sh) runs a campaign as a job
+[`utils/slurm_prod_array.sh`](../../tools/slurm_prod_array.sh) runs a campaign as a job
 array: each task gets one GPU and runs `P` jobs on it (`run_jobs.sh -j P`), with the launch
 settings above. `PROD=oo` runs `prod_OO_isr` (§8);
-[`utils/slurm_hadronize.sh`](../utils/slurm_hadronize.sh) is stage 2 (§3).
+[`utils/slurm_hadronize.sh`](../../tools/slurm_hadronize.sh) is stage 2 (§3).
 
 ```bash
 SIF=$PWD/xscape_prod.sif CAMPAIGN=AuAu_a EXTRA_ARGS="--write-particlize both" \
@@ -582,14 +582,14 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
 The `trap` passes Ctrl-C and `docker stop` on to both campaigns; `wait` keeps the container
 alive until both are done.
 
-**Ready-made for Docker on two GPUs:** [`utils/launch_2gpu.sh`](../utils/launch_2gpu.sh) does the
+**Ready-made for Docker on two GPUs:** [`utils/launch_2gpu.sh`](../../tools/launch_2gpu.sh) does the
 Docker variant above with the measured best setup as its default: `run_jobs.sh -j 10 --mps
 --stagger 12` per GPU, 3 threads, `MUSIC_CUDA_SYNC=block` and LBT's tables shared through one
 cache file. It adds a disk guard that stops the campaign before the disk fills (`--min-free`),
 and optionally the upload of every finished job to the OSDF while it runs (`--upload`, below in
 §5). Measured on 2 × RTX 3090 with the c1 settings of §4: **2,160 events/h** with the current
 image (15-event jobs; ~2,400–2,500 expected in 45-event jobs, where the stagger ramp counts
-less). Usage, tuning and the measurements: [`utils/README_launch.md`](../utils/README_launch.md).
+less). Usage, tuning and the measurements: [`utils/README_launch.md`](../../tools/README_launch.md).
 Under SLURM, if `CUDA_VISIBLE_DEVICES` is already set (e.g. `2,3`), use those numbers.
 
 ```bash
@@ -614,7 +614,7 @@ The launcher options:
 - `--lbt-cache FILE` lets all jobs share one read-only copy of LBT's 0.66 GB of tables. If FILE is missing, the launcher makes it first (~1 min).
 - `--stagger 12` starts each GPU's first jobs 12 s apart, so their memory peaks don't coincide.
 
-Details: [README_launch.md](../utils/README_launch.md#10-jobs-per-gpu) and
+Details: [README_launch.md](../../tools/README_launch.md#10-jobs-per-gpu) and
 [BENCHMARK_2x3090.md](BENCHMARK_2x3090.md#memory-10-per-gpu).
 
 **Tested** (2026-10-01): one campaign per GPU on a two-GPU machine with Docker, without MPS:
@@ -672,7 +672,7 @@ of one job lost almost no jet energy (1–5 droplets per event instead of 13–3
 background and correct initial partons and no warning in the log. The same seed alone gave
 the normal result, so the cause is unknown ([`REPORT_FINAL_OPTIM.md`](REPORT_FINAL_OPTIM.md)
 §4). Check every campaign for it: flag a job whose droplets per event fall below half the
-campaign's median, with [`utils/check_deposition.py`](../utils/check_deposition.py) (standard
+campaign's median, with [`utils/check_deposition.py`](../../tools/check_deposition.py) (standard
 library only; on the host, in the venv or in the container; exit code 1 if a job is
 flagged). `slurm_prod_array.sh` runs the same check on each task's directory when its jobs
 are done.
@@ -685,7 +685,7 @@ utils/check_deposition.py /data/c1/gpu0 /data/c1/gpu1      # one campaign in two
 To redo a flagged job, move its files (`<stem>.*`) out of OUTDIR and run the campaign's
 command again: `run_jobs.sh` reruns the job (with a new seed in a seed-0 campaign).
 
-**All of it at once, during the run or after: [`utils/jobmon.py`](../utils/jobmon.py).** It
+**All of it at once, during the run or after: [`utils/jobmon.py`](../../tools/jobmon.py).** It
 reads the same logs and `.json` files and shows jobs done / running / failed, events, events/h,
 the ETA, disk per event, the failed jobs with their last log lines, the deposition check, edge
 hits, skipped events and the most frequent warnings. Standard library only; `--watch` uses
@@ -747,7 +747,7 @@ bulk + wake), `<stem>_hadrons_bulk_bg.h5` (iSS on the background), `<stem>_hadro
 (the fragmented partons). Restart with the same command; incomplete outputs are redone. Only
 the particlize files are needed: copy just those to the CPU cluster (§5).
 
-**On a SLURM CPU partition:** [`utils/slurm_hadronize.sh`](../utils/slurm_hadronize.sh). Task
+**On a SLURM CPU partition:** [`utils/slurm_hadronize.sh`](../../tools/slurm_hadronize.sh). Task
 `t` hadronizes `WORK/CAMPAIGN/t<ttt>/`, the directory of stage-1 task `t`, so the array of
 stage 1 covers the campaign; one process per core (`--cpus-per-task=16 --mem=32G` by
 default):
@@ -850,7 +850,7 @@ is ~750–800 events/h ([`REPORT_SUMMARY_CLUSTER.md`](REPORT_SUMMARY_CLUSTER.md)
   backgrounds. Per-window results and jet − background are unaffected.
 - **The cut** `--parton-ymax 0.6` (mode `leading`) is complete for jets up to
   \|η_jet\| ≈ 0.4–0.5. For inclusive R = 0.4 jets at \|η_jet\| < 0.6, use
-  `--parton-ymax 0.7 --parton-y-mode any`. Details: [`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md),
+  `--parton-ymax 0.7 --parton-y-mode any`. Details: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md),
   sections *D. Several pTHat windows per background* and *E. Parton rapidity cut*.
 
 ### Stage 1
@@ -956,7 +956,7 @@ The `-gcs` images write to Google Cloud Storage from Python (`fsspec.filesystem(
 Credentials: `BuildContainerProd.md`, *Getting the outputs home*.
 
 **With the transfer tools.** For whole campaigns,
-[`utils/remote_transfer`](../utils/remote_transfer/README.md) has `js_gcs.py` (GCS, default
+[`utils/remote_transfer`](../../tools/remote_transfer/README.md) has `js_gcs.py` (GCS, default
 `gs://test_fno`) and `js_osdf.py` (OSDF, default `osdf:///fno4hic`). Both take whole
 directories, single files or patterns, picked by kind with `--what pair|h5|root|all`. They
 skip what is already there, so an interrupted transfer finishes when the command is run
@@ -978,7 +978,7 @@ utils/remote_transfer/js_osdf.py download AuAu_a --what h5 --to /scratch    # on
 - **Credentials:** a service-account key for GCS, a bearer token for writing to OSDF. See
   the tools' README.
 
-**While the campaign runs.** [`utils/upload_follow.py`](../utils/upload_follow.py) uploads each
+**While the campaign runs.** [`utils/upload_follow.py`](../../tools/upload_follow.py) uploads each
 job to the OSDF once it is complete and, with `--delete pair` (or `all`), deletes the local
 copies after a verified upload (size, the manifest's CRC32C, every Nth file downloaded and
 compared), so a campaign is not limited by the local disk. It runs on the host, next to
@@ -991,7 +991,7 @@ touch /data/AuAu_a/.upload_final       # when the campaign is done: a last pass,
 
 `launch_2gpu.sh --upload REMOTE` starts it with the campaign. Options, checks and the measured
 rates (~80 MB/s up, more than the ~57 MB/s a two-GPU campaign writes):
-[`utils/README_launch.md`](../utils/README_launch.md#uploading-to-the-osdf-fno4hic).
+[`utils/README_launch.md`](../../tools/README_launch.md#uploading-to-the-osdf-fno4hic).
 
 **What to move where.** The particlize files are **self-contained** (format version 2, from
 2026-10-01): surfaces, partons and the shower initiators. So the CPU cluster for stage 2,
@@ -1047,15 +1047,15 @@ with HadronFileReader("/path/to/AuAu_a") as r:            # every particlize fil
 ```
 
 `r.jet_minus_background(...)` gives the wake (jet leg − background) with its error; more in
-[`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md), *C. Analysing a campaign: `HadronFileReader`*. Ready-made analyses:
-[`jet_wake.ipynb`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) (a pair file and its hadrons), and
+[`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md), *C. Analysing a campaign: `HadronFileReader`*. Ready-made analyses:
+[`jet_wake.ipynb`](../../production/prod_AuAu_0_10_jet/jet_wake.ipynb) (a pair file and its hadrons), and
 [`analysis/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md) (`wake_hadrons.py`, `jet_edep_balance_check.py`,
-`hadron_distributions.ipynb`, FastJet notebooks). The hydro pair's layout: [`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md),
+`hadron_distributions.ipynb`, FastJet notebooks). The hydro pair's layout: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md),
 *What is written* and *Reading it*.
 
 ### Converting to ROOT for existing analysis code
 
-[`run_h5toROOT.py`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) turns a hadronized campaign into ROOT files, in the same
+[`run_h5toROOT.py`](../../production/prod_AuAu_0_10_jet/run_h5toROOT.py) turns a hadronized campaign into ROOT files, in the same
 venv. It writes with uproot, or with ROOT when PyROOT imports (needed only for the
 truncated-float options):
 
@@ -1080,7 +1080,7 @@ plus `<campaign>_campaign.root` with the cross sections over all files (`windows
 oversample entry like an event: the hadrons of `bulk_jet` (the event with the jet), of
 `bulk_bg` (its background) and of `jet_frag` (the jet's own hadrons). Reading in C++ or
 with uproot (`uproot.open(f)["bulk_jet"].arrays()`) and the format choices are in
-[`root_export/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md).
+[`root_export/README.md`](../../production/prod_AuAu_0_10_jet/root_export/README.md).
 In C++, [`analysis_root/HadronFileReader.h`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md)
 returns an event's oversample as vectors of hadrons (`r.bkg(e, k)`, `r.bkg_dep(e, k)`,
 `r.bkg_dep_frag(e, k)`), and `hadron_distributions.C` there histograms every source and the
@@ -1121,7 +1121,7 @@ wake.
 
 ## 8. O+O with initial-state radiation (`prod_OO_isr`)
 
-The image also holds [`prod_OO_isr`](../contribs/PyJetscape/example/prod_OO_isr/README.md):
+The image also holds [`prod_OO_isr`](../../production/prod_OO_isr/README.md):
 O+O 200 GeV with ISR (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter in the medium,
 and the jet hadrons (iColoredHadronization) made in the job; the bulk hadrons in the job
 (`--bulk-hadrons N`) or afterwards from the stored surfaces (`hadronize.py --tags bulk_bg`).
@@ -1173,7 +1173,7 @@ The late time step is on in this XML as well (`--late-dtau 0` turns it off); it 
 freeze-out surface 0.2 % larger, so keep one setting per campaign (§2). Always
 `--tags bulk_bg` in stage 2: the jet hadrons were made in the job.
 The options, outputs and physics are in the folder's
-[README](../contribs/PyJetscape/example/prod_OO_isr/README.md); the analysis of the files in
+[README](../../production/prod_OO_isr/README.md); the analysis of the files in
 [`README_OO.md`](README_OO.md). On SLURM: `PROD=oo` for `slurm_prod_array.sh` and
 `slurm_hadronize.sh` (§2, §3).
 
@@ -1264,7 +1264,7 @@ diff $T/AuAu_MCGlauber_MUSIC_0_10_jet.xml xml/PbPb_0_10_jet.xml     # 8 lines mu
 ```
 
 **The files as tested** are with all the productions' inputs in
-[`contribs/PyJetscape/example/config/`](../contribs/PyJetscape/example/config/) (in the image:
+[`contribs/PyJetscape/example/config/`](../../production/config/) (in the image:
 `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config/`, no bind
 needed): `PbPb_0_10_jet.xml` (the output of this recipe, with a header comment that says so;
 EOS 91 since 2026-10-15), the larger output grid `grid_PbPb.yaml` (below) and
@@ -1311,7 +1311,7 @@ as they are, or copy them as a start for another system.
   `slurm_prod_array.sh` pass it into the container; it needs js-contrib of 2026-10-16 or
   later in the image (images of 2026-10-14 ignore it: there, put the system into the campaign,
   `--campaign PbPb_c1` → `AuAu_0_10_jet_PbPb_c1_0001.h5`). For single `run_prod_jet.py` runs,
-  `--out`. Details: the [`prod_AuAu_0_10_jet` README](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md#campaigns-with-run_jobssh).
+  `--out`. Details: the [`prod_AuAu_0_10_jet` README](../../production/prod_AuAu_0_10_jet/README.md#campaigns-with-run_jobssh).
 
 ### A first event
 

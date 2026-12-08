@@ -9,7 +9,7 @@ are installed on.
 This page is generated from the type stubs `pyjetscape_core.pyi`, which
 `utils/gen_pyjetscape_stubs.py` writes from a build (see [Building this site](../../reference/site.md)).
 
-::: jetscape.pyjetscape_core
+::: pyglacier.pyjetscape_core
     options:
       heading_level: 2
       show_if_no_docstring: true

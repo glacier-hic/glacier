@@ -4,7 +4,7 @@ How the jet hadrons of the O+O ISR chain (Matter only, iColoredHadronization) ch
 the colour fixes of X-SCAPE `lbt_colored_hadro` (one colour-tag counter per event, the input
 checks), and between the closures of the colour lines that end in the medium
 (`<colour_closure>`: `reconnect`, the default, `thermal`, `fake`). See
-[`docs/Plans/PLAN_lbt_colour_tags.md`](../../../../../docs/Plans/PLAN_lbt_colour_tags.md) and
+[`docs/Plans/PLAN_lbt_colour_tags.md`](../../../docs/notes/Plans/PLAN_lbt_colour_tags.md) and
 X-SCAPE `README_ColourFlow.md` for what the fixes and the closures do.
 
 | file | purpose |
@@ -70,7 +70,7 @@ Pythia's decays as in the job (iColored: decays on, cτ > 10 mm stable: K⁰S, �
 final).
 
 **Related work** (full references in
-[`PLAN_lbt_colour_tags.md`](../../../../../docs/Plans/PLAN_lbt_colour_tags.md), "Related work and
+[`PLAN_lbt_colour_tags.md`](../../../docs/notes/Plans/PLAN_lbt_colour_tags.md), "Related work and
 references"):
 
 | closure | counterpart | reference |

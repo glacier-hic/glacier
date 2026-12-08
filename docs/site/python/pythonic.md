@@ -30,14 +30,14 @@ Run it in `pythonic/` of your copy of the examples (`xscape-examples`), where
 `oo_workflow.xml` is, as on [Python](index.md#a-first-event-from-python); with v1.9 it prints
 `0 8 partons; [[11.9..., 15.2...]]` and two more events (the jets' pT per sample).
 The complete worked example is
-[`example/pythonic/oo_workflow.ipynb`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/example/pythonic/oo_workflow.ipynb):
+[`example/pythonic/oo_workflow.ipynb`](https://github.com/jhputschke/glacier/blob/main/examples/pythonic/oo_workflow.ipynb):
 three O+O events through the whole chain, the hadrons written to files and read back, spectra
 with errors, FastJet. Its simulation half is the script `oo_workflow.py`
 (`--xml`, `--events`, `--seed`, `--outdir`), a template for a production of your own.
 
-**Requirements.** The bound classes need the compiled [`pyjetscape_core`][jetscape.pyjetscape_core]. Records and
-[`HadronArray`][jetscape.hadron_array.HadronArray] need only numpy (they also work on files without a build); [`to_awkward()`][jetscape.hadron_array.HadronArray.to_awkward] needs
-`awkward` and `vector`, [`select()`][jetscape.awkward_views.select] needs `particle`, jets need the `fastjet` Python package, and
+**Requirements.** The bound classes need the compiled [`pyjetscape_core`][pyglacier.pyjetscape_core]. Records and
+[`HadronArray`][pyglacier.hadron_array.HadronArray] need only numpy (they also work on files without a build); [`to_awkward()`][pyglacier.hadron_array.HadronArray.to_awkward] needs
+`awkward` and `vector`, [`select()`][pyglacier.awkward_views.select] needs `particle`, jets need the `fastjet` Python package, and
 the hadron files need `h5py`. All are in the container image, the Mac wheel's environment and the
 analysis environment; awkward and vector are imported only when used.
 
@@ -90,7 +90,7 @@ Anything else: `driver.GetTaskList()` and, for sub-tasks, `task.GetTaskList()`.
 
 **Run in a working directory of its own.** MUSIC, 3dMCGlauber and iSS read inputs from and write
 side files to the current directory, and X-SCAPE's XMLs contain paths relative to the build.
-[`js.JobDir`][jetscape.workdir.JobDir] handles that for a script or notebook anywhere on disk:
+[`js.JobDir`][pyglacier.workdir.JobDir] handles that for a script or notebook anywhere on disk:
 
 ```python
 with js.JobDir("out", "my_job.xml") as job:      # out/my_job.xml; runs in out/work/my_job
@@ -100,7 +100,7 @@ with js.JobDir("out", "my_job.xml") as job:      # out/my_job.xml; runs in out/w
 
 It copies the user XML to `out/`, makes its `../` paths absolute, copies `music_input`, links the
 build's tables, changes into `out/work/<name>` and back, and removes that directory after a run
-without an exception (`keep=True` keeps it). The build is found through [`jetscape.paths`][jetscape.paths]:
+without an exception (`keep=True` keeps it). The build is found through [`jetscape.paths`][pyglacier.paths]:
 `$JETSCAPE_BUILD`, else `<X-SCAPE>/build_gpu`, where X-SCAPE is `$XSCAPE` or the tree the package
 sits in. In the container `XSCAPE=/opt/X-SCAPE` is set, so scripts run unchanged in and out of it.
 
@@ -183,7 +183,7 @@ v1.6):
 |---|---|
 | `HadronArray` | samples x hadrons, on the same buffers |
 | `HadronArray.from_h5(...)` with `by_unit=True` | units (events) x samples x hadrons |
-| [`HadronFileReader.hadron_array(...)`][jetscape.hadrons_h5.HadronFileReader.hadron_array] with `by_unit=True` (new in v1.6) | the events asked for x samples x hadrons |
+| [`HadronFileReader.hadron_array(...)`][pyglacier.hadrons_h5.HadronFileReader.hadron_array] with `by_unit=True` (new in v1.6) | the events asked for x samples x hadrons |
 | final-parton or initiator records | showers x partons |
 | edge, node, hard-parton records | a flat array of records |
 
@@ -232,7 +232,7 @@ Each distinct pid is looked up once.
 
 ## Hadron files
 
-The productions' hadron files ([`jetscape.hadrons_h5`][jetscape.hadrons_h5]) take a `HadronArray` per unit (event) and
+The productions' hadron files ([`jetscape.hadrons_h5`][pyglacier.hadrons_h5]) take a `HadronArray` per unit (event) and
 give one back:
 
 ```python
@@ -286,7 +286,7 @@ pi0 = stored.decayed_to("pi0_stable")                       # decayed later, the
 | `to_awkward(...)` | adds `parent` for decayed arrays; for `decayed_array()` with `position=True` also `decay_position` |
 
 For whole campaigns, with event-averaged histograms and compound-Poisson errors, use
-[`hadrons_h5.HadronFileReader`][jetscape.hadrons_h5.HadronFileReader] and [`Hadrons`][jetscape.hadrons_h5.Hadrons]: [Hadrons](../analysis/hadrons.md).
+[`hadrons_h5.HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] and [`Hadrons`][pyglacier.hadrons_h5.Hadrons]: [Hadrons](../analysis/hadrons.md).
 
 ## Jets with FastJet
 
@@ -318,7 +318,7 @@ bulk_jets = ak.unflatten(bulk_jets, ak.num(b, axis=1))                 # units x
 ```
 
 For chosen events of a campaign, with a hadron selection applied while reading,
-[`HadronFileReader.hadron_array`][jetscape.hadrons_h5.HadronFileReader.hadron_array] gives the
+[`HadronFileReader.hadron_array`][pyglacier.hadrons_h5.HadronFileReader.hadron_array] gives the
 same arrays from global event numbers (new in v1.6; [Jets with FastJet](../analysis/jets.md#5-the-array-interface-awkward)).
 
 The jagged call gives the same jets as a loop over the samples. Jets are `vector` records too
@@ -410,7 +410,7 @@ Measured on a GB10:
 
 The full guide, with every member, the guarantees of the layer and a side-by-side table of the
 old and new calls:
-[`contribs/PyJetscape/PYTHONIC.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/PyJetscape/PYTHONIC.md).
+[`contribs/PyJetscape/PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
 
 ## Next steps
 

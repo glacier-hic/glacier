@@ -1,6 +1,6 @@
 # Tools
 
-The [`utils/`](https://github.com/jhputschke/js-contrib/tree/main/utils) folder holds the
+The [`utils/`](https://github.com/jhputschke/glacier/tree/main/tools) folder holds the
 tools around the simulations. They help you plan a production, watch it run, check its files,
 and move them. Each one is a plain script, and `--help` lists all of its options.
 
@@ -52,10 +52,10 @@ xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300    # on a M
 
 | Script | What it does |
 |---|---|
-| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). From v1.9 a thin wrapper around the package's runner [`jetscape.jobs`][jetscape.jobs], also the command `xscape-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
-| [`launch_2gpu.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/launch_2gpu.sh), [`launch_2gpu_oo.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/launch_2gpu_oo.sh) | one Docker container per GPU on a two-GPU machine, a disk guard, and optional upload to the OSDF while it runs |
-| [`slurm_prod_array.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/slurm_prod_array.sh) | stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; `PROD=oo` for O+O |
-| [`slurm_hadronize.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/slurm_hadronize.sh) | stage 2 (hadronization) as a SLURM array on a CPU partition |
+| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). From v1.9 a thin wrapper around the package's runner [`jetscape.jobs`][pyglacier.jobs], also the command `xscape-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
+| [`launch_2gpu.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu.sh), [`launch_2gpu_oo.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu_oo.sh) | one Docker container per GPU on a two-GPU machine, a disk guard, and optional upload to the OSDF while it runs |
+| [`slurm_prod_array.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_prod_array.sh) | stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; `PROD=oo` for O+O |
+| [`slurm_hadronize.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_hadronize.sh) | stage 2 (hadronization) as a SLURM array on a CPU partition |
 
 See [Clusters, GPUs and monitoring](../run/clusters.md) for how they fit together.
 
@@ -73,7 +73,7 @@ python utils/jobmon.py out/ --tui           # terminal UI: sortable job table, l
 xscape-jobmon out/ --tui                    # the same with the Mac wheel
 ```
 
-[`check_deposition.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/check_deposition.py)
+[`check_deposition.py`](https://github.com/jhputschke/glacier/blob/main/tools/check_deposition.py)
 flags Au+Au jet jobs whose deposited droplets per event fall below half the campaign's median.
 This is a rare failure that leaves no log message.
 
@@ -93,7 +93,7 @@ xscape-h5-inspect FILE.h5                                           # the Mac wh
 
 ## Comparing files: `h5_compare.py`
 
-[`h5_compare.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/h5_compare.py)
+[`h5_compare.py`](https://github.com/jhputschke/glacier/blob/main/tools/h5_compare.py)
 compares two HDF5 files, or every `*.h5` of the same name in two directories. It is the check
 after a change that should not alter the output: run the same job with the same seed before and
 after, and compare.
@@ -136,9 +136,9 @@ for Blosc-compressed files.
 
 | Script | What it does |
 |---|---|
-| [`remote_transfer/js_osdf.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/js_osdf.py) | `ls`, `du`, `download`, `upload`, `rm` and `login` for the Pelican namespace `osdf:///fno4hic` (reading is public; writing needs a browser login or a token) |
-| [`remote_transfer/js_gcs.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/remote_transfer/js_gcs.py) | the same commands for a Google Cloud Storage bucket |
-| [`upload_follow.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/upload_follow.py) | uploads a campaign's finished jobs to the OSDF **while it runs**, and can delete the verified uploads locally |
+| [`remote_transfer/js_osdf.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_osdf.py) | `ls`, `du`, `download`, `upload`, `rm` and `login` for the Pelican namespace `osdf:///fno4hic` (reading is public; writing needs a browser login or a token) |
+| [`remote_transfer/js_gcs.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_gcs.py) | the same commands for a Google Cloud Storage bucket |
+| [`upload_follow.py`](https://github.com/jhputschke/glacier/blob/main/tools/upload_follow.py) | uploads a campaign's finished jobs to the OSDF **while it runs**, and can delete the verified uploads locally |
 
 Both transfer scripts select files by kind (`--what pair|h5|root|all`), skip files that are
 already there, and check every transfer by size and CRC32C. Each one builds its own Python
@@ -149,9 +149,9 @@ wheel's environment instead. See [Data on the OSDF](../run/osdf.md).
 
 | Tool | What it does |
 |---|---|
-| [`container/image_check.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/container/image_check.py) | the production image's check: the bindings, HDF5 filters, pelicanfs, paths; `--analysis` the analysis packages, one synthetic event and MUSIC's EoS table (`$MUSIC_EOS_TABLE`, else the build's); `xscape-selftest` on the Mac |
+| [`container/image_check.py`](https://github.com/jhputschke/glacier/blob/main/packaging/container/image_check.py) | the production image's check: the bindings, HDF5 filters, pelicanfs, paths; `--analysis` the analysis packages, one synthetic event and MUSIC's EoS table (`$MUSIC_EOS_TABLE`, else the build's); `xscape-selftest` on the Mac |
 | [`env/setup_analysis_env.sh`](https://github.com/jhputschke/js-analysis/blob/main/env/setup_analysis_env.sh), `check_env.py` (js-analysis) | the analysis venv, and a check that opens every file of a production ([Analysis environment](../install/analysis-env.md)) |
-| [`conda_install/`](https://github.com/jhputschke/js-contrib/tree/main/utils/conda_install) | creates and checks the `js_fno` conda environment ([Source build](../install/source.md)) |
-| [`configure.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/configure.sh) | interactive CMake configurator for X-SCAPE + js-contrib (needs `dialog`) |
-| [`gen_pyjetscape_stubs.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/gen_pyjetscape_stubs.py) | regenerates the `.pyi` type stubs of `pyjetscape_core` for editors |
-| `Dockerfile.dev`, `Dockerfile.prod` | the development and production images ([BuildContainerProd.md](https://github.com/jhputschke/js-contrib/blob/main/utils/BuildContainerProd.md), [BuildContainerDev.md](https://github.com/jhputschke/js-contrib/blob/main/utils/BuildContainerDev.md)) |
+| [`conda_install/`](https://github.com/jhputschke/glacier/tree/main/tools/conda_install) | creates and checks the `js_fno` conda environment ([Source build](../install/source.md)) |
+| [`configure.sh`](https://github.com/jhputschke/glacier/blob/main/tools/configure.sh) | interactive CMake configurator for X-SCAPE + js-contrib (needs `dialog`) |
+| [`gen_pyjetscape_stubs.py`](https://github.com/jhputschke/glacier/blob/main/tools/gen_pyjetscape_stubs.py) | regenerates the `.pyi` type stubs of `pyjetscape_core` for editors |
+| `Dockerfile.dev`, `Dockerfile.prod` | the development and production images ([BuildContainerProd.md](https://github.com/jhputschke/glacier/blob/main/packaging/container/BuildContainerProd.md), [BuildContainerDev.md](https://github.com/jhputschke/glacier/blob/main/packaging/container/BuildContainerDev.md)) |

@@ -128,7 +128,7 @@ EX=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
 The productions run from the image's scripts, with their outputs in `/work`. Their full
 documentation: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md)
 (Au+Au with jets), [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md)
-(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) (the two stages);
+(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) (the two stages);
 for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildContainerProd.md#running-the-image).
 
 ```bash
@@ -308,7 +308,7 @@ readers of v1.9 or later: an image from v1.9 on.
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
 `js.select(...)`, FastJet on the jagged arrays ([`PYTHONIC.md`](../../python/PYTHONIC.md));
 the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
-[`README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). Notebooks to start from:
+[`README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md). Notebooks to start from:
 
 | notebook | where | reads |
 |---|---|---|

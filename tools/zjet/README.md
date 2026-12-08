@@ -80,13 +80,13 @@ that does not pass `TAG_PREFIX` on (copies from before 2026-10-16, e.g. an old
 `TAG_PREFIX`). This needs an image of js-contrib 2026-10-16 or later; the launchers check it
 before any job starts.
 
-**Cost (GB10, 2026-10-15; [docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_PbPb_vs_AuAu.md)):**
+**Cost (GB10, 2026-10-15; [docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md)):**
 a Pb+Pb Z+jet job takes 2.1× the time of an Au+Au jet job (323 against 693 events/h, 2 jobs
 at once), peaks at **14–16 GB** (2.1×) and writes 1.7× the disk. The memory is mostly MUSIC's
 larger box (x, y ±20 fm, η_s ±8: 2.4× the cells): the background's evolution is kept in
 memory on the whole grid. The launchers' defaults (3 jobs per 3090, `P=3` per A40) and the
 times above follow from these GB10 numbers and the box's Au+Au rates: ~500–720 events/h on
-the box, all ten campaigns in 6–8 days ([PLAN_ZJET_CMS10x.md](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_ZJET_CMS10x.md)
+the box, all ten campaigns in 6–8 days ([PLAN_ZJET_CMS10x.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_ZJET_CMS10x.md)
 §6); **to be confirmed on the RTX box** (step 4 below).
 
 The inputs are the image's own `contribs/PyJetscape/example/config/` files, so they always match

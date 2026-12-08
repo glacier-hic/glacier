@@ -63,7 +63,7 @@ rule holds without MPS: `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME
 
 ## SLURM: one GPU per array task
 
-[`utils/slurm_prod_array.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/slurm_prod_array.sh)
+[`utils/slurm_prod_array.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_prod_array.sh)
 runs a campaign as a job array in the production container: each task gets one GPU and runs
 `P` jobs on it with the launch settings above. SLURM gives whole GPUs, and only jobs in one
 allocation can share a GPU, so one SLURM job per production job would leave the GPUs mostly
@@ -144,7 +144,7 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 
 ### Stage 2 on CPU nodes
 
-[`utils/slurm_hadronize.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/slurm_hadronize.sh)
+[`utils/slurm_hadronize.sh`](https://github.com/jhputschke/glacier/blob/main/tools/slurm_hadronize.sh)
 hadronizes the campaign with the same image, without a GPU: task *t* runs `run_hadronize.py`
 on `WORK/CAMPAIGN/t<ttt>/`, the directory of stage-1 task *t*, one process per core.
 
@@ -169,10 +169,10 @@ with several GPUs, run **one campaign per GPU**, each with its own `CUDA_VISIBLE
 its own container), OUTDIR and campaign name. OUTDIRs side by side share the seed registry.
 
 **Ready-made for Docker on two GPUs:**
-[`utils/launch_2gpu.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/launch_2gpu.sh)
+[`utils/launch_2gpu.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu.sh)
 starts one container per GPU, each running `run_jobs.sh` with MPS, guards the disk and can
 upload every finished job to the OSDF while the campaign runs.
-[`utils/launch_2gpu_oo.sh`](https://github.com/jhputschke/js-contrib/blob/main/utils/launch_2gpu_oo.sh)
+[`utils/launch_2gpu_oo.sh`](https://github.com/jhputschke/glacier/blob/main/tools/launch_2gpu_oo.sh)
 does the same for O+O. Run them from `utils/` of a js-contrib checkout:
 
 ```bash
@@ -211,7 +211,7 @@ nohup ./launch_2gpu_oo.sh 64 100 0 /data/OO_had --campaign had1 \
 
 Measured on 2 × RTX 3090 (24 cores, 125 GB) with the campaign setting: **2,160 events/h** for
 Au+Au at 10 jobs per GPU, 105 GB host memory peak; **13,728 events/h** for O+O with hadron
-files only. Details: [`utils/README_launch.md`](https://github.com/jhputschke/js-contrib/blob/main/utils/README_launch.md).
+files only. Details: [`utils/README_launch.md`](https://github.com/jhputschke/glacier/blob/main/tools/README_launch.md).
 
 **By hand, or with Apptainer** (one container for all GPUs, no `--mps`):
 
@@ -229,7 +229,7 @@ Under SLURM, if `CUDA_VISIBLE_DEVICES` is already set (e.g. `2,3`), use those nu
 
 ## Monitoring a campaign
 
-[`utils/jobmon.py`](https://github.com/jhputschke/js-contrib/blob/main/utils/jobmon.py) reads
+[`utils/jobmon.py`](https://github.com/jhputschke/glacier/blob/main/tools/jobmon.py) reads
 what the jobs write (their logs, `.json` summaries and the `run_jobs.*` markers) and shows jobs
 done / running / failed, events, events/h, the ETA, disk per event, the failed jobs with their
 last log lines, the deposition check, edge hits, skipped events and the most frequent
@@ -307,7 +307,7 @@ Each job also writes `<stem>.json` (seed, events written, settings, `events_hit_
 | `unrecognized arguments: --late-dtau` (or `--no-music2-restart`) | an older image without the option: drop it |
 | a failed job | its `OUTDIR/<stem>.log`; rerun the same command (finished jobs are skipped) |
 
-More cases: [`docs/README_2stage.md`, §7](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md#7-troubleshooting).
+More cases: [`docs/README_2stage.md`, §7](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md#7-troubleshooting).
 
 ## Next steps
 

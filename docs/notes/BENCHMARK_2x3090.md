@@ -53,7 +53,7 @@ Findings:
   hadron files only runs at **13,728 events/h (+33 %)**. Both are now host-bound. Physics check of
   C4 and D1: [below](#final-optim).
 
-**Recommended launch: [`launch_2gpu.sh`](../utils/launch_2gpu.sh)** (usage in [README_launch.md](../utils/README_launch.md)).
+**Recommended launch: [`launch_2gpu.sh`](../../tools/launch_2gpu.sh)** (usage in [README_launch.md](../../tools/README_launch.md)).
 It starts one container per GPU, each with `run_jobs.sh -j 8 --mps` and `OMP_NUM_THREADS=4`,
 splits NJOBS between the GPUs and writes to `OUTBASE/gpu0` and `OUTBASE/gpu1`. OUTBASE can be
 under `~/prod_test` (`/work/...`) or on another disk, e.g. `/data/...` (1.6 TB free; tested).
@@ -411,7 +411,7 @@ All jobs completed: `events_written` and `particlize_events_written` equal the e
         --write-particlize both > /data/camp_pth3.log 2>&1 &
     ```
 
-    60 jobs × 45 events = 2,700 events in 3 rounds of 20 jobs: ~3 h, ~0.6 TB ([README_launch.md](../utils/README_launch.md#10-jobs-per-gpu)).
+    60 jobs × 45 events = 2,700 events in 3 rounds of 20 jobs: ~3 h, ~0.6 TB ([README_launch.md](../../tools/README_launch.md#10-jobs-per-gpu)).
 
 Raw data on this machine: `~/prod_test/bench/memtest_20261010/` (`REPORT.md`, `summary.jsonl`, per-run monitor and job logs, `correctness.txt`); launcher copy `~/prod_test/launch_2gpu_memtest.sh`.
 

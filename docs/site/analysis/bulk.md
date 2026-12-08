@@ -263,8 +263,8 @@ fluid's vₙ without decay non-flow), event weights, and a C++ twin for the ROOT
 ## Next steps
 
 - Make the files: [Extra hard scatterings](../run/extra-hard.md).
-- The extras in [`HadronFileReader`][jetscape.hadrons_h5.HadronFileReader]:
+- The extras in [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]:
   [Hadrons](hadrons.md#the-events-other-hard-scatterings).
 - Full reference:
   [`bulk/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md)
-  and [`docs/README_extra_hard.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_extra_hard.md).
+  and [`docs/README_extra_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_extra_hard.md).

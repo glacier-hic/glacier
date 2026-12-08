@@ -33,7 +33,7 @@ the analysis in ROOT, again with FastJet. Running the productions is in
 
 None of the analysis needs X-SCAPE, a GPU or the container. A Python venv reads every HDF5
 file and writes the ROOT files; the production image carries the same packages too, for
-those who use it anyway ([`README_Container_Usage.md`](../utils/README_Container_Usage.md#3-analysis-only)). ROOT itself is needed only for the C++ side (§2). The O+O
+those who use it anyway ([`README_Container_Usage.md`](../../packaging/container/README_Container_Usage.md#3-analysis-only)). ROOT itself is needed only for the C++ side (§2). The O+O
 production (one hydro per event, hadrons made in the job) has its own guide,
 [`README_OO.md`](README_OO.md).
 
@@ -94,7 +94,7 @@ next section.
 
 Productions are shared on the OSDF in the Pelican namespace **`osdf:///fno4hic`**. **Reading
 it is public:** listing and downloading need no account, no login and no token (writing
-does). [`utils/remote_transfer/js_osdf.py`](../utils/remote_transfer/README.md) downloads
+does). [`utils/remote_transfer/js_osdf.py`](../../tools/remote_transfer/README.md) downloads
 whole campaigns, single files or patterns, picked by kind. It runs from a js-contrib checkout
 and makes its own Python environment on the first run (a `python3` ≥ 3.9 with `venv` and
 access to PyPI; a few seconds):
@@ -172,7 +172,7 @@ cd js-contrib/utils/remote_transfer
     `HadronFile`, `run_h5toROOT.py` and the `analysis/` scripts also take local paths only.
 - **Google Cloud Storage** (`gs://test_fno`) works the same way with `js_gcs.py`, but the
   bucket is not public: it needs a service-account key
-  ([credentials](../utils/remote_transfer/README.md#credentials)).
+  ([credentials](../../tools/remote_transfer/README.md#credentials)).
 - **Inside the production container** the `pelican` command line does the same for single
   files (`pelican object get osdf:///fno4hic/… /work/…`).
 
@@ -183,7 +183,7 @@ None of these shows in the data arrays. Check them before combining files:
 | setting | why it matters | where it is recorded |
 |---|---|---|
 | **MUSIC's late time step** (D1; on by default from the `cu124-final_optim` image, 2026-10-13): Δτ 0.02 → 0.05 fm/c from τ = 3 fm/c | The stored frames and the freeze-out checks stay at 0.1 fm/c, so the files look alike. But the medium differs from the constant step at 1e-3 (the GPU-vs-CPU difference is 2e-3), the cell-level wake δe by ~5 % at scales below ~1 fm (0.8 % after 2 fm smoothing), and the O+O freeze-out surface by +0.2 %. Hadron observables agree within ±2 % ([`REPORT_FINAL_OPTIM.md`](REPORT_FINAL_OPTIM.md)). **Don't mix late-step and constant-step files** in one training set or one comparison | `<late_delta_tau>` in the job XML (attribute `prod_user_xml`, file `<stem>.xml`); absent or 0: constant step |
-| the image or build | MUSIC on the GPU and on the CPU differ at 2e-3; images with and without C4 (the solver stall break) at float rounding. One image per campaign | not in the files: the campaign's notes (image digest, see [`BuildContainerProd.md`](../utils/BuildContainerProd.md)); `prod_build`, `prod_host` |
+| the image or build | MUSIC on the GPU and on the CPU differ at 2e-3; images with and without C4 (the solver stall break) at float rounding. One image per campaign | not in the files: the campaign's notes (image digest, see [`BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md)); `prod_build`, `prod_host` |
 | the output grid | 64 × 64 × 32 (±12.2 fm, from 2026-10-06) or 65 × 65 × 33 (±10 fm, earlier): never in one training set | `prod_grid_yaml`; `nx`, `dx`, … in the pair file |
 | hadron precision and selection | `--keep-bits-*`, `--eta-max`, `--charged`, `--no-x`: one setting per campaign | `HadronFileReader.precision(i)`, `.eta_max()`, `.selection()`; the reader warns on a mix |
 | correlated sampling | `--correlated` pairs sample k of a jet leg with sample k of its background; the errors must be paired | `HadronFileReader.correlated` |
@@ -361,10 +361,10 @@ with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
 | `jetscape.fast_h5_bulk.read_fast_h5_bulk(path)` | hydro-only files: each event as `(ntau, nx, ny, neta, 4)`, trimmed at its freeze-out |
 | `python ../../python/jetscape/repad_h5.py FILES` | brings the files of a campaign to one τ length, in place (a metadata resize) |
 | `fasthydro.browse.PairBrowser` (`--with-fasthydro`) | FastHydro's browser of a pair file: `p.diff(event, frame)`, `p.summary(event)` |
-| [`jet_wake.ipynb`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) | one pair from e to hadrons, step by step (`WAKE_H5=<pair file>`) |
+| [`jet_wake.ipynb`](../../production/prod_AuAu_0_10_jet/jet_wake.ipynb) | one pair from e to hadrons, step by step (`WAKE_H5=<pair file>`) |
 | [`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) | one pass over a campaign's pair files: P^μ and S of both legs through every τ, the jet-frame wake, the showers' path lengths → `wake_observables.h5` |
-| [`check_output.ipynb`](../contribs/PyJetscape/example/prod_AuAu_0_10/check_output.ipynb), [`oo_isr_overview.ipynb`](../contribs/PyJetscape/example/prod_OO_isr/oo_isr_overview.ipynb) | hydro-only and O+O files |
-| [`contribs/Visualization`](../contribs/Visualization/README.md) | `wake_pyvista.py`, `hydro_jet_particles_pyvista.py`: 3D views and movies of a pair file |
+| [`check_output.ipynb`](../../production/prod_AuAu_0_10/check_output.ipynb), [`oo_isr_overview.ipynb`](../../production/prod_OO_isr/oo_isr_overview.ipynb) | hydro-only and O+O files |
+| [`contribs/Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md) | `wake_pyvista.py`, `hydro_jet_particles_pyvista.py`: 3D views and movies of a pair file |
 
 The shower graph in `shower/` is read with `jetscape.showers` (`fates`, `segments`,
 `to_milne`); `analysis/jet_edep_balance_check.py` shows its use for the energy balance.
@@ -672,11 +672,11 @@ measures by how much.
 ## 7. Notebooks and scripts
 
 Everything here runs in the analysis venv. Paths are under
-[`contribs/PyJetscape/example`](../contribs/PyJetscape/example/README.md).
+[`contribs/PyJetscape/example`](../../examples/README.md).
 
 | file | reads | what | settings |
 |---|---|---|---|
-| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file + its hadron files | one event from the energy density, the deposit and the freeze-out to hadrons and the energy balance | `WAKE_H5`, `MUSIC_EOS_TABLE` |
+| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](../../production/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file + its hadron files | one event from the energy density, the deposit and the freeze-out to hadrons and the energy balance | `WAKE_H5`, `MUSIC_EOS_TABLE` |
 | [`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) + [`.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_observables.ipynb) | a campaign's pair files | P^μ, S of both legs vs τ, the jet-frame wake, showers and path lengths → `wake_observables.h5`; the figures from it | `-j`, `-o`; notebook `WAKE_OBS` |
 | [`analysis/wake_hadrons.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#7-the-wake-at-hadron-level-script-then-notebook) + [`.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_hadrons.ipynb) | the hadron files | the wake at hadron level per event: jet frame, ΔR profiles, identified spectra, totals; batch errors for correlated files → `wake_hadrons.h5` | `-j`, `--batches`; notebook `WAKE_HAD`, `WAKE_OBS` |
 | [`analysis/tutorials/hadron_distributions.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/hadron_distributions.ipynb) | the hadron files | η, φ, pT of background, background + deposition, fragments and the wake | `HADRON_DIR`, `MAX_EVENTS`, `PAIRED` |
@@ -684,9 +684,9 @@ Everything here runs in the analysis venv. Paths are under
 | [`analysis/jet_edep_balance_check.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair files | the energy balance per event; finds doubly counted partons | |
 | [`analysis/fix_lbt_double_counting.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair + particlize files | repairs productions made before X-SCAPE #154 (writes, reversibly) | `--apply`, `--revert` |
 | [`analysis_root/read_hadrons.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/read_hadrons.ipynb) | the ROOT files | `read_hadrons.C` cell by cell, in ROOT's C++ kernel (§8) | `HADRON_DIR`, `HADRON_OUT`, `MAX_SAMPLES` |
-| [`prod_AuAu_0_10/check_output.ipynb`](../contribs/PyJetscape/example/prod_AuAu_0_10/check_output.ipynb) | hydro-only files | sanity scan, e and flow vs τ, freeze-out times | `PROD_H5_GLOB` |
-| [`prod_OO_isr/oo_isr_overview.ipynb`](../contribs/PyJetscape/example/prod_OO_isr/oo_isr_overview.ipynb) | one O+O job | the medium at three τ with the dijet; η, φ, pT, Δφ of bulk and jet hadrons | `OO_STEM`, `XSCAPE_BUILD` (EoS) |
-| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../contribs/PyJetscape/example/prod_OO_isr/hard_sub_compare/README.md) | two O+O campaigns | with and without the hard-momentum subtraction | `HSC_DIR` |
+| [`prod_AuAu_0_10/check_output.ipynb`](../../production/prod_AuAu_0_10/check_output.ipynb) | hydro-only files | sanity scan, e and flow vs τ, freeze-out times | `PROD_H5_GLOB` |
+| [`prod_OO_isr/oo_isr_overview.ipynb`](../../production/prod_OO_isr/oo_isr_overview.ipynb) | one O+O job | the medium at three τ with the dijet; η, φ, pT, Δφ of bulk and jet hadrons | `OO_STEM`, `XSCAPE_BUILD` (EoS) |
+| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../../production/prod_OO_isr/hard_sub_compare/README.md) | two O+O campaigns | with and without the hard-momentum subtraction | `HSC_DIR` |
 
 Run a notebook headless with `jupyter nbconvert --to notebook --execute --inplace NB.ipynb`,
 after setting its variables. The notebooks name the kernel they were saved with; in the venv
@@ -698,7 +698,7 @@ choose `Python 3 (ipykernel)`, or the kernel registered with `--kernel`.
 
 ### Converting a campaign: `run_h5toROOT.py`
 
-[`run_h5toROOT.py`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_h5toROOT.py) turns
+[`run_h5toROOT.py`](../../production/prod_AuAu_0_10_jet/run_h5toROOT.py) turns
 every hadronized production file into one ROOT file. It runs in the venv: with uproot, or
 with ROOT when PyROOT imports.
 
@@ -742,7 +742,7 @@ HDF5 (read it with h5py, also from PyROOT).
 `HadronFileReader`); `provenance`.
 
 Layout, format study and the pairing of correlated samples:
-[`root_export/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/root_export/README.md).
+[`root_export/README.md`](../../production/prod_AuAu_0_10_jet/root_export/README.md).
 
 ### Reading without ROOT: uproot *(tested)*
 
