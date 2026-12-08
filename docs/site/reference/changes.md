@@ -3,7 +3,7 @@
 ## GLACIER
 
 GLACIER's own changes, release by release, are in its
-[`CHANGELOG.md`](https://github.com/jhputschke/glacier/blob/main/CHANGELOG.md). **2.0.0** is
+[`CHANGELOG.md`](https://github.com/jhputschke/glacier/blob/main/CHANGELOG.md). **1.0.0** is
 js-contrib v1.9's stack under one name, one manifest and one Python API, with identical
 production files; the changelog has a table of where everything went (the package `pyglacier`,
 `production/`, `examples/`, `tools/`, the images, the Mac wheel). Its X-SCAPE is

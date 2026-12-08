@@ -51,7 +51,7 @@ git clone https://github.com/jhputschke/glacier.git
 cd glacier
 ```
 
-A tagged release (`git checkout v2.0.0`) pins the stack of that release; `main` is the latest
+A tagged release (`git checkout v1.0.0`) pins the stack of that release; `main` is the latest
 tested stack.
 
 ## 2. Create the `js_fno` environment
@@ -204,7 +204,7 @@ python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_B
 
 `HAS_CORE` is `True` once the compiled extension loads; `MUSIC_BACKEND` names the MUSIC it was
 built against. `import jetscape` gives the same package (the name up to js-contrib v1.9), so
-older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 3.0. In another environment, make the package importable in one of two
+older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. In another environment, make the package importable in one of two
 ways:
 
 ```bash

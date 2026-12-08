@@ -3,9 +3,9 @@
 # the LBT tables and the self-test (steps 1-4 of the README, "Get started").
 #
 #   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
-#   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 2.0.0
+#   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0
 #
-# The wheels come from the glacier releases (GLACIER 2.0 on); the js-contrib-era wheels, up to
+# The wheels come from the glacier releases (GLACIER 1.0 on); the js-contrib-era wheels, up to
 # 1.9, from jhputschke/xscape-macos and its own install.sh.
 #
 # Options (after `sh -s --`):
@@ -36,7 +36,7 @@ fail() { printf '\033[1;31minstall.sh: %s\033[0m\n' "$*" >&2; exit 1; }
 usage() { cat <<EOF
 install.sh -- X-SCAPE on a Mac: uv, the environment from a release's lock file, the LBT tables
 and the self-test.  Piped from curl, options go after 'sh -s --':
-  curl -LsSf https://raw.githubusercontent.com/$REPO/main/packaging/macos/install.sh | sh -s -- --version 2.0.0
+  curl -LsSf https://raw.githubusercontent.com/$REPO/main/packaging/macos/install.sh | sh -s -- --version 1.0.0
 
   --version VER    the release to install (default: the latest on github.com/$REPO/releases)
   --venv DIR       the environment (default: ~/.venvs/xscape-VER)

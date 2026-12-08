@@ -1,6 +1,6 @@
 # Building and Publishing the Production Container Images
 
-> **Status: GLACIER's images, from 2.0.0.** [`Dockerfile.prod`](Dockerfile.prod) builds the glacier
+> **Status: GLACIER's images, from 1.0.0.** [`Dockerfile.prod`](Dockerfile.prod) builds the glacier
 > repository at `GLACIER_REF` with every component at its manifest commit (`tools/glacier fetch`),
 > one Dockerfile for all CUDA variants (see [Images](#images)). The variants of a release are built
 > by the [GitHub workflow](#option-a--github-actions-recommended), pushed to the GitHub Container
@@ -9,13 +9,13 @@
 >
 > | tag | sm_70 (V100) |
 > |---|---|
-> | **`cu124` = `cu124-v2.0.0`** (amd64) | yes |
-> | **`cu126` = `cu126-v2.0.0`** (amd64 + arm64) | yes |
-> | **`cu130` = `cu130-v2.0.0`** (amd64 + arm64) | no (CUDA 13) |
+> | **`cu124` = `cu124-v1.0.0`** (amd64) | yes |
+> | **`cu126` = `cu126-v1.0.0`** (amd64 + arm64) | yes |
+> | **`cu130` = `cu130-v1.0.0`** (amd64 + arm64) | no (CUDA 13) |
 >
 > - **js-contrib's images up to v1.9** (`jhputschke/xscape-prod:cu126-v1.9`, ..., `-v1.5` to
 >   `-v1.7` before) stay on Docker Hub for campaigns begun with them; v1.9's give the same
->   production files as GLACIER 2.0.0's.
+>   production files as GLACIER 1.0.0's.
 > - **Tested before the first push (2026-12-08):** a local arm64 `cu130` build on the GB10
 >   (sm_121 only) ran a 2-event Au+Au jet job with its hadronization and one O+O event exactly as
 >   `cu130-v1.9` did (identical particlize, hadron and O+O files; the pair file's `source/flux`
@@ -289,8 +289,8 @@ gh workflow run docker-prod.yml                          # glacier main: cu126 +
 gh workflow run docker-prod.yml -f variants=cu124        # CUDA 12.4, amd64 only
 gh workflow run docker-prod.yml -f variants=all          # cu126, cu130 and cu124
 gh workflow run docker-prod.yml -f variants=cu130 -f platforms=arm64 -f push=false   # test one image
-gh workflow run docker-prod.yml -f glacier_ref=v2.0.0 -f variants=all -f release_tag=v2.0.0
-                                                         # a release: cu126-v2.0.0, cu130-v2.0.0, cu124-v2.0.0
+gh workflow run docker-prod.yml -f glacier_ref=v1.0.0 -f variants=all -f release_tag=v1.0.0
+                                                         # a release: cu126-v1.0.0, cu130-v1.0.0, cu124-v1.0.0
 gh workflow run docker-prod.yml -f with_gcs=true         # with GCS: tags cu126-gcs, cu130-gcs, ...
 gh workflow run docker-prod.yml -f glacier_ref=<branch> -f variants=cu124 \
     -f release_tag=<name> -f moving_tag=false            # a branch's test image: cu124-<name>
@@ -309,7 +309,7 @@ The run's summary page lists the glacier commit, the manifest's components and t
 | `platforms` | `both` | `amd64`, `arm64` or both; a published tag should have both. `cu124` is built for amd64 only, whatever is chosen (`cu124` with `arm64` stops with an error) |
 | `flavor` | `full` | `full`, `slim` or `viz` (below) |
 | `with_gcs` | off | on: `WITH_GCS=1`, Google Cloud Storage for Python; every tag gets `-gcs` after the variant (`cu126-gcs`, `cu126-gcs-<YYYYMMDD>-<glacier7>`), so the images without it keep their tags |
-| `release_tag` | empty | an extra tag per variant, e.g. `v2.0.0` → `cu126-v2.0.0` |
+| `release_tag` | empty | an extra tag per variant, e.g. `v1.0.0` → `cu126-v1.0.0` |
 | `moving_tag` | on | off: the moving tag (`cu124`, …) stays where it is; for a branch's test image, since `launch_2gpu.sh` and the docs default to `cu124` |
 | `push` | on | off: build only, to test a change of the Dockerfile |
 
@@ -328,7 +328,7 @@ The run's summary page lists the glacier commit, the manifest's components and t
 |---|---|---|
 | `cu126`, `cu130`, `cu124` | yes: every run that builds the variant overwrites it (not with `moving_tag=false`) | trying out the latest build |
 | `cu126-<YYYYMMDD>-<glacier7>` | no | what a campaign should pull: a fixed image |
-| `cu126-<release_tag>` | only if the same `release_tag` is given again | a release (`cu126-v2.0.0`), or a name for a campaign's image |
+| `cu126-<release_tag>` | only if the same `release_tag` is given again | a release (`cu126-v1.0.0`), or a name for a campaign's image |
 
 **A GLACIER release** `vX.Y.Z` gets images built from its tag with `release_tag=vX.Y.Z`: tags
 `cu126-vX.Y.Z`, `cu130-vX.Y.Z`, `cu124-vX.Y.Z`, the same version as the macOS wheel's pyglacier.
@@ -467,7 +467,7 @@ share its GPU. If the site offers GPU sharing (`--gres=shard` or `--gres=mps`), 
 SLURM jobs are an option too.
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0
+apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
   tools/slurm_prod_array.sh                                                  # 20 V100s
@@ -678,7 +678,7 @@ one inside the container. Example for a `PbPb_0_10.xml` in `./xml`:
 ```bash
 # Docker
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
-  -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0 \
+  -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0 \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10.xml \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
@@ -689,7 +689,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xsc
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
 # a campaign: run_jobs.sh passes the arguments after OUTDIR on to run_prod_jet.py
-... ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0 \
+... ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0 \
   ./run_jobs.sh -j 4 --campaign PbPb 20 25 0 /work/out --user-xml /xml/PbPb_0_10.xml
 ```
 

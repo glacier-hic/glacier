@@ -62,7 +62,7 @@ and the line that activates the environment. Then, line by line, the analyses
 analysis:
 
 ```bash
-source ~/.venvs/xscape-2.0.0/bin/activate
+source ~/.venvs/xscape-1.0.0/bin/activate
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
 xscape-examples ~/xscape
 cd ~/xscape/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
@@ -73,7 +73,7 @@ The `source` line is the one the script printed; it is needed in every new Termi
 clone of the analyses is needed once.
 
 Options go after `sh -s --`, e.g.
-`curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 2.0.0 --examples ~/xscape`:
+`curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0 --examples ~/xscape`:
 
 | option | |
 |---|---|
@@ -97,15 +97,17 @@ Each one carries three files for the Mac: the `xscape` wheel (X-SCAPE, 175 MB), 
 wheel (the Python package) and a **lock file**, `xscape-<version>-cp313.lock.txt`, which
 names every package of the environment with its exact version and checksum. You install
 from the lock file, so every Mac gets the same software. Below, `VER` is the release's
-version (e.g. `2.0.0`).
+version (e.g. `1.0.0`).
 
-**Version numbers.** A release has GLACIER's number: xscape 2.0.0 is glacier's tag `v2.0.0`,
-its `pyglacier` wheel is pyglacier 2.0.0, and the production containers of that release are
-tagged the same way (`ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0`, `cu130-v2.0.0`,
-`cu124-v2.0.0`). A Mac environment and a container with the same version are built from the
-same manifest (Metal here, CUDA there). Up to 1.9 the numbers were js-contrib's (xscape 1.9 =
-js-contrib `v1.9` = pyjetscape 1.9, on jhputschke/xscape-macos; 0.1.0 and 0.2.0 before). A fix
-of the packaging alone gets `.postN` (e.g. `2.0.0.post1`).
+**Version numbers.** A release has GLACIER's number: xscape 1.0.0 is glacier's tag `v1.0.0`,
+its `pyglacier` wheel is pyglacier 1.0.0, and the production containers of that release are
+tagged the same way (`ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0`, `cu130-v1.0.0`,
+`cu124-v1.0.0`). A Mac environment and a container with the same version are built from the
+same manifest (Metal here, CUDA there). GLACIER starts its own numbering at 1.0.0: up to 1.9 the
+numbers were js-contrib's (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9, on
+jhputschke/xscape-macos; 0.1.0 and 0.2.0 before), so xscape 1.0.0 (GLACIER) comes after xscape
+1.9, not before; `install.sh` gives each version its own environment. A fix
+of the packaging alone gets `.postN` (e.g. `1.0.0.post1`).
 
 **Step 1: install uv** (Astral's Python package manager; one program, in `~/.local/bin`):
 
@@ -119,7 +121,7 @@ With Homebrew, `brew install uv` works too.
 **Step 2: the environment** (uv downloads Python 3.13 and about 200 MB of packages; seconds to a few minutes, depending on the connection):
 
 ```bash
-VER=2.0.0
+VER=1.0.0
 mkdir -p ~/xscape && cd ~/xscape
 curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13

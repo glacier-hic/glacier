@@ -69,7 +69,7 @@ the wheel will also carry the tutorials.
 === "Mac (xscape wheel)"
 
     ```bash
-    source ~/.venvs/xscape-2.0.0/bin/activate        # the line install.sh printed
+    source ~/.venvs/xscape-1.0.0/bin/activate        # the line install.sh printed
     jupyter lab pyjetscape-tutorials
     ```
 

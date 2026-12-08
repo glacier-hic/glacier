@@ -13,7 +13,7 @@ The same objects, not copies: classes, caches and monkeypatches are shared betwe
 names. New code imports pyglacier: since GLACIER step 6.9 the first ``import jetscape`` of a
 process gives a DeprecationWarning, attributed to the line that imported it (Python shows it
 by default for ``__main__``, i.e. scripts and notebooks; pytest lists it). GLACIER removes the
-shim in 3.0.
+shim in 2.0.
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ if not any(isinstance(f, _Alias) for f in sys.meta_path):
     sys.meta_path.insert(0, _Alias())
 
 _MESSAGE = ("the package name 'jetscape' (js-contrib's PyJetscape up to v1.9) is 'pyglacier' in "
-            "GLACIER: import pyglacier instead; the old name goes in GLACIER 3.0")
+            "GLACIER: import pyglacier instead; the old name goes in GLACIER 2.0")
 _IMPORTLIB = os.path.dirname(importlib.__file__)
 
 

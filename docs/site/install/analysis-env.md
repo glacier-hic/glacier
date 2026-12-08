@@ -86,7 +86,7 @@ The script
 1. creates the venv (default `~/.venvs/js_analysis`; give another directory as the first
    argument). Re-running it on an existing venv updates it;
 2. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default
-   `main`; `GLACIER_REF=v2.0.0` for a release), or takes your checkout with `--glacier DIR`
+   `main`; `GLACIER_REF=v1.0.0` for a release), or takes your checkout with `--glacier DIR`
    (a js-contrib up to v1.9: `--js-contrib DIR`);
 3. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis`
    (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia`
@@ -173,7 +173,7 @@ land in your clone, and mount the production files next to it:
 ```bash
 git clone https://github.com/jhputschke/js-analysis.git work/js-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0 \
+  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
@@ -343,7 +343,7 @@ pure-Python wheel, part of every [glacier release](https://github.com/jhputschke
 in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash
-VER=2.0.0
+VER=1.0.0
 uv pip install "pyglacier[analysis] @ https://github.com/jhputschke/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 

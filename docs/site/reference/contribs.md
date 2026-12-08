@@ -50,7 +50,7 @@ shows what differs. See [Source build](../install/source.md).
 
 | glacier | components | Mac wheel | container | js-analysis |
 |---|---|---|---|---|
-| `v2.0.0` | the commits of its `glacier.lock.toml` | 2.0.0 | `cu126-v2.0.0` (`cu130-v2.0.0`, `cu124-v2.0.0`) | the commit its manifest names |
+| `v1.0.0` | the commits of its `glacier.lock.toml` | 1.0.0 | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`) | the commit its manifest names |
 | `main` | the commits of its `glacier.lock.toml` | | `cu126` (moving) | `main` |
 
 The container images and the Mac wheel of a release are built from its manifest, so there is
@@ -60,4 +60,4 @@ js-analysis `main` needs the readers of js-contrib v1.9 or later, so any GLACIER
 Up to v1.9 the stack was js-contrib's: js-contrib in an X-SCAPE `contrib` tree, the images
 `jhputschke/xscape-prod:cu126-v1.9` (Docker Hub), the Mac wheels on
 [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases); js-contrib v1.9
-and GLACIER v2.0.0 give identical production files.
+and GLACIER v1.0.0 give identical production files.

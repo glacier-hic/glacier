@@ -26,7 +26,7 @@ GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Unt
 ```
 
 Results made with js-contrib (up to v1.9) cite <https://github.com/jhputschke/js-contrib> with
-its version; GLACIER 2.0.0 reproduces v1.9's production files.
+its version; GLACIER 1.0.0 reproduces v1.9's production files.
 
 Add the version you used (a release tag or commit, and the container tag or the Mac wheel
 version) in the text or a footnote. If your results come from an analysis of

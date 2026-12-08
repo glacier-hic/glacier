@@ -59,7 +59,7 @@ or the wheel).
 === "Mac"
 
     ```bash
-    source ~/.venvs/xscape-2.0.0/bin/activate
+    source ~/.venvs/xscape-1.0.0/bin/activate
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
     xscape-examples ~/xscape
     cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau

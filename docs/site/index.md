@@ -16,7 +16,7 @@ ready-made productions, containers and a Mac wheel. It takes the full multistage
 particlization and hadronization) and makes it fast enough, scriptable enough and portable
 enough to produce large event samples. Those samples are used for physics analyses and as
 training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the
-contrib package of X-SCAPE; GLACIER 2.0 is the same stack under one name, one manifest and
+contrib package of X-SCAPE; GLACIER 1.0 is the same stack under one name, one manifest and
 one Python API, with output identical to v1.9.
 
 GLACIER is the side that **produces the files**: the simulation, the productions and their
@@ -89,18 +89,18 @@ iSS for the medium's hadrons.
 === "Linux + NVIDIA GPU (container)"
 
     ```bash
-    docker pull ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0
+    docker pull ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0
     mkdir -p work
     git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses (once)
     # one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-      ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0 bash -c \
+      ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0 bash -c \
       'test -d /work/examples || xscape-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     # its analysis, from the js-analysis clone (no GPU needed)
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-      ghcr.io/jhputschke/glacier-prod:cu126-v2.0.0 python analysis/tutorials/first_event.py /work/out_auau
+      ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
     ```
 
     Everything lands in `./work/`, which the container sees as `/work`: the examples, the
@@ -111,7 +111,7 @@ iSS for the medium's hadrons.
 
     ```bash
     curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
-    source ~/.venvs/xscape-2.0.0/bin/activate
+    source ~/.venvs/xscape-1.0.0/bin/activate
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
     xscape-examples ~/xscape
     cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
@@ -135,7 +135,7 @@ iSS for the medium's hadrons.
         fetches the LBT tables (240 MB) and `xscape-selftest` checks the environment:
 
         ```bash
-        VER=2.0.0
+        VER=1.0.0
         mkdir -p ~/xscape && cd ~/xscape
         curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
         uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
@@ -258,12 +258,12 @@ simulations in a publication, cite the papers listed in
 !!! info "Status"
     GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier`
     branch, X-SCAPE `contrib` plus the build hook of the bindings), MUSIC4GPU, iSS, 3dMCGlauber,
-    freestream-milne, glacier-contrib and the LBT tables. The current release is **v2.0.0**; the
+    freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.0.0**; the
     Mac wheel, the `pyglacier` package and the production images carry its number: the images
-    are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v2.0.0` etc.
+    are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.0.0` etc.
     See [Contribs and repositories](reference/contribs.md) for the full list of components.
 
-    - **v2.0.0** (GLACIER) gives the same production outputs as js-contrib v1.9 (checked file by
+    - **v1.0.0** (GLACIER) gives the same production outputs as js-contrib v1.9 (checked file by
       file on CUDA and Metal): js-contrib's PyJetscape is the package `pyglacier` (`import
       jetscape` still works), its production drivers are glacier's `production/`, its tools
       `tools/`; the images and the wheel are built from the manifest; PyFNOHydro is

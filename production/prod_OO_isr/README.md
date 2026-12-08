@@ -150,7 +150,7 @@ the scripts by their full path: they find their XML, grid and helpers next to th
 /opt/glacier/production/prod_OO_isr
 ```
 
-> **Image.** Use `ghcr.io/jhputschke/glacier-prod:cu124-v2.0.0` (or `cu126-v1.9` /
+> **Image.** Use `ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0` (or `cu126-v1.9` /
 > `cu130-v1.9`, js-contrib v1.9): it has this folder, X-SCAPE's `<Hard><ISR>` task list, the
 > ±10.5 fm grid, the late time step, both O+O fixes that came after `cu124-final_optim`
 > (Matter's guard against a qhat lookup before t = 0, `8c975d37`, see

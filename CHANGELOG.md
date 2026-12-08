@@ -7,19 +7,20 @@ MUSIC4GPU's in [jhputschke/MUSIC4GPU](https://github.com/jhputschke/MUSIC4GPU). 
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
-## 2.0.0 (unreleased)
+## 1.0.0 (unreleased)
 
 The first GLACIER release: js-contrib v1.9's stack under one name, one manifest and one Python
-API. **No physics change:** every production file of v1.9 is reproduced byte for byte (CUDA on a
+API. GLACIER starts its own numbering here; js-contrib's releases up to v1.9 (never published)
+are its history. **No physics change:** every production file of v1.9 is reproduced byte for byte (CUDA on a
 GB10, Metal on an M3 Max), the analyses give identical results, the Mac wheel and the image the
 same files as v1.9's.
 
 ### Where things went
 
-| up to js-contrib v1.9 | GLACIER 2.0.0 |
+| up to js-contrib v1.9 | GLACIER 1.0.0 |
 |---|---|
 | X-SCAPE `contrib` with `get_js_contrib.sh` | glacier's manifest `glacier.lock.toml`; `tools/glacier fetch`, `tools/glacier build --preset cuda\|metal\|cpu` |
-| `contribs/PyJetscape/python/jetscape` (`import jetscape`) | `python/pyglacier` (`import pyglacier`; `import jetscape` is the same package, with a DeprecationWarning; it goes in 3.0) |
+| `contribs/PyJetscape/python/jetscape` (`import jetscape`) | `python/pyglacier` (`import pyglacier`; `import jetscape` is the same package, with a DeprecationWarning; it goes in 2.0) |
 | `contribs/PyJetscape/example/prod_*`, `example/config` | `production/` |
 | the rest of `contribs/PyJetscape/example` | `examples/` |
 | `contribs/PyJetscape/tests` | `tests/pyglacier` |
@@ -30,7 +31,7 @@ same files as v1.9's.
 | `jetscape.jets`' prescriptions (`subtract_negatives`, `has_leading_track`, ...) | js-analysis's `analysis/common/jets.py`; `pyglacier.jets` keeps `antikt` |
 | the validation studies `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` | js-analysis's `validation/` |
 | js-contrib (FastHydro, FnoHydro, Visualization) | glacier-contrib (js-contrib's repository, branch `glacier`), one distribution `glacier-contrib` |
-| the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/jhputschke/glacier-prod:cuNNN-v2.0.0`, built from the manifest |
+| the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/jhputschke/glacier-prod:cuNNN-v1.0.0`, built from the manifest |
 | the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`) | the glacier releases (`xscape`, `pyglacier`); `install.sh` in `packaging/macos/` |
 | `xscape-examples ~/xscape/examples` (one folder) | `xscape-examples ~/xscape`: `~/xscape/production` and `~/xscape/examples` |
 
@@ -48,6 +49,6 @@ same files as v1.9's.
 - The package name `jetscape`: `import jetscape` still gives `pyglacier` (the same module
   objects), but warns once per process (DeprecationWarning, at the importing line; shown by
   default in scripts and notebooks). The production drivers, the examples, the tools,
-  glacier-contrib and js-analysis import `pyglacier`. The old name goes in GLACIER 3.0.
+  glacier-contrib and js-analysis import `pyglacier`. The old name goes in GLACIER 2.0.
 - `pyglacier.fno_hydro` and the FNO's tensor helpers in `pyglacier.utils`: glacier-contrib's
   `pyfnohydro`.

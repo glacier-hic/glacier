@@ -12,7 +12,7 @@ name: Build & push production images
 #   gh workflow run docker-prod.yml                                     # all defaults
 #   gh workflow run docker-prod.yml -f variants=cu130 -f platforms=arm64   # one image, a test
 #   gh workflow run docker-prod.yml -f variants=cu124                   # CUDA 12.4, amd64 only
-#   gh workflow run docker-prod.yml -f glacier_ref=v2.0.0 -f variants=all -f release_tag=v2.0.0
+#   gh workflow run docker-prod.yml -f glacier_ref=v1.0.0 -f variants=all -f release_tag=v1.0.0
 #   gh workflow run docker-prod.yml -f with_gcs=true                    # + GCS, tags cu126-gcs, ...
 #   gh workflow run docker-prod.yml -f flavor=slim                      # production only, cu126-slim, ...
 #   gh workflow run docker-prod.yml -f push=false                       # build only, a Dockerfile test
