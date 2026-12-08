@@ -196,7 +196,7 @@ class Checker:
                 return True                     # a file the repository ignores: an output, a download
         name = Path(p).name
         if (re.match(r"^(my_|your_|test_|run_my_|launch_my)", name) or len(Path(p).stem) <= 2
-                or re.match(r"^(\./)?(out|work|data|tmp|results_local)/", p)
+                or re.match(r"^(\./)?(out|work|data|figures|tmp|results_local)/", p)
                 or set(p.split("/")[1:]) & {"out", "sub", "runs", "work"}):
             return True                         # the reader's own file, or one a snippet writes
         return any(r.has_suffix(p) for r in self.repos)
@@ -321,6 +321,7 @@ class Checker:
                         d = self.find_script(drv)
                         if d:
                             text += self.script_text(d[0].name, d[1])
+                rest = re.split(r"(?:^|\s)--(?:\s|$)", rest)[0]   # after a bare --: the options it passes on
                 for opt in OPTION.findall(rest):
                     if opt in ("--help",) or re.search(rf"(?<![\w-]){re.escape(opt)}(?![\w-])", text):
                         continue
@@ -355,7 +356,7 @@ class Checker:
                 except ValueError:
                     continue
                 p = self.site / repo_dir / p_rel
-            if not p.is_relative_to(self.site) and self.tree:
+            if not p.is_relative_to(self.site) and self.tree and page.is_relative_to(self.site):
                 inner = Path(self.tree) / "external_packages" / "js-contrib" / page.parent.relative_to(self.site)
                 p = Path(os.path.normpath(inner / t))
             if not p.exists() and not p.with_suffix(".md").exists() and not (p / "index.md").exists():
@@ -403,6 +404,7 @@ class Checker:
             return []
         seen = set()
         for p in PATHLIKE.findall(body):
+            p = p.lstrip("-")                   # an arrow in a diagram: --mix.py-->
             if Path(p).name in getattr(self, "written", ()):
                 continue
             if lang in PY_LANGS and "/" not in p:
@@ -463,6 +465,16 @@ def readme_pages(site: Path):
         yield site / f, f
 
 
+def analysis_pages(analysis: Path):
+    """js-analysis's own Markdown (its READMEs and AGENTS.md), which the site and js-contrib's
+    AGENTS.md point to; labelled js-analysis/<path>."""
+    files = subprocess.run(["git", "-C", str(analysis), "ls-files", "*.md"], capture_output=True,
+                           text=True, check=True).stdout.splitlines()
+    for f in sorted(files):
+        if "/node_modules/" not in f:
+            yield analysis / f, f"js-analysis/{f}"
+
+
 def pages(site: Path):
     web = site / "website"
     for p in sorted(web.rglob("*.md")):
@@ -486,14 +498,16 @@ def main(argv=None) -> int:
                     help="X-SCAPE tree with a build (XSCAPE, JETSCAPE_BUILD for the scripts' --help)")
     ap.add_argument("--page", action="append", default=[], help="only these pages (repeatable)")
     ap.add_argument("--readmes", action="store_true",
-                    help="also js-contrib's READMEs and docs/ (the Markdown the site links to)")
+                    help="also js-contrib's READMEs and docs/ (the Markdown the site links to), and "
+                         "js-analysis's Markdown (its READMEs, AGENTS.md)")
     ap.add_argument("--extra-repo", action="append", default=[], type=Path,
                     help="another checkout whose paths the READMEs name (e.g. FNO4d; repeatable)")
     ap.add_argument("--json", type=Path, default=None, help="write the report as JSON")
     a = ap.parse_args(argv)
     chk = Checker(a.site, a.analysis, a.tree, a.extra_repo)
     report = {}
-    todo = list(pages(a.site)) + (list(readme_pages(a.site)) if a.readmes else [])
+    todo = list(pages(a.site)) + (list(readme_pages(a.site)) + list(analysis_pages(a.analysis))
+                                  if a.readmes else [])
     for path, label in todo:
         if a.page and label not in a.page:
             continue
