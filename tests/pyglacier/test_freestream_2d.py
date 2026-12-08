@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-PYTHON_DIR = Path(__file__).resolve().parents[1] / "python"
+PYTHON_DIR = Path(__file__).resolve().parents[2] / "python"
 sys.path.insert(0, str(PYTHON_DIR))
 # a pyjetscape_core that is there but does not load is an error, not a skip
 core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)

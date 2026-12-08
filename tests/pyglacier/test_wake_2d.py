@@ -21,12 +21,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 from jetscape import wake2d  # noqa: E402
 
-EXAMPLE = ROOT / "example"
+EXAMPLE = ROOT / "production"
 DRIVER = EXAMPLE / "prod_AuAu_0_10_jet" / "run_prod_wake_2d.py"
 XML_2D = EXAMPLE / "config" / "AuAu_SIMS_2d_AA22_v2.xml"
 XML_3D = EXAMPLE / "config" / "AuAu_JS_tune_AA22_3d.xml"

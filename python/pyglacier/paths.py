@@ -9,7 +9,7 @@ Paths are absolute but not resolved (symlinks kept), as the production scripts m
     XSCAPE          the X-SCAPE tree (the production image sets it to /opt/X-SCAPE);
                     default: the checkout this package sits in -- js-contrib's layout
                     (X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/python/jetscape)
-                    or glacier's (glacier/python/python/pyglacier, X-SCAPE in
+                    or glacier's (glacier/python/pyglacier, X-SCAPE in
                     glacier/external/xscape) -- else the installed tree of the xscape wheel
                     (macOS: site-packages/xscape/share/xscape)
     JETSCAPE_BUILD  the build tree to run; default: <XSCAPE>/build_gpu, or the installed
@@ -25,14 +25,14 @@ import importlib.util
 import os
 from pathlib import Path
 
-__all__ = ["pyjetscape_dir", "examples_dir", "utils_dir", "xscape_root", "build_dir",
-           "main_xml", "installed_package", "installed_tree"]
+__all__ = ["pyjetscape_dir", "production_dir", "examples_dir", "utils_dir", "xscape_root",
+           "build_dir", "main_xml", "installed_package", "installed_tree"]
 
 
 def pyjetscape_dir() -> Path:
-    """contribs/PyJetscape, or glacier's python/ (this package is its python/jetscape, or python/pyglacier) -- in a
-    checkout."""
-    return Path(os.path.abspath(__file__)).parents[2]
+    """The folder that holds this package (glacier's python/: pyglacier/, the jetscape shim,
+    src/, CMakeLists.txt) -- the folder on sys.path."""
+    return Path(os.path.abspath(__file__)).parents[1]
 
 
 def _glacier_root() -> Path | None:
@@ -61,23 +61,36 @@ def installed_tree() -> Path | None:
 
 
 def _checkout_root() -> Path | None:
-    """The X-SCAPE checkout this package sits in, or None (an installed package): in a glacier
-    checkout its external/xscape, else the tree around js-contrib's contribs/PyJetscape."""
+    """The X-SCAPE checkout this package sits in, or None (an installed package): a glacier
+    checkout's external/xscape."""
     glacier = _glacier_root()
-    root = glacier / "external" / "xscape" if glacier is not None else pyjetscape_dir().parents[3]
-    return root if (root / "config" / "jetscape_main.xml").is_file() else None
+    root = glacier / "external" / "xscape" if glacier is not None else None
+    return root if root is not None and (root / "config" / "jetscape_main.xml").is_file() else None
+
+
+def _installed(name: str) -> Path | None:
+    tree = installed_tree()
+    return tree / name if tree is not None and (tree / name).is_dir() else None
+
+
+def production_dir() -> Path:
+    """The production drivers (prod_AuAu_0_10, prod_AuAu_0_10_jet, prod_OO_isr) and their
+    config/: a glacier checkout's production/, else the installed tree's (its production/, or
+    the examples/ of a tree that keeps both in one folder, as js-contrib up to v1.9 did)."""
+    glacier = _glacier_root()
+    if glacier is not None and (glacier / "production").is_dir():
+        return glacier / "production"
+    return (_installed("production") or _installed("examples")
+            or (glacier or pyjetscape_dir().parent) / "production")
 
 
 def examples_dir() -> Path:
-    """contribs/PyJetscape/example: the production scripts, notebooks and their XMLs --
-    the checkout's, else the copy in the xscape wheel's installed tree."""
-    local = pyjetscape_dir() / "example"
-    if local.is_dir():
-        return local
-    tree = installed_tree()
-    if tree is not None and (tree / "examples").is_dir():
-        return tree / "examples"
-    return local
+    """The examples (pythonic/, python_modules/, the example scripts and notebooks): a glacier
+    checkout's examples/, else the installed tree's examples/."""
+    glacier = _glacier_root()
+    if glacier is not None and (glacier / "examples").is_dir():
+        return glacier / "examples"
+    return _installed("examples") or (glacier or pyjetscape_dir().parent) / "examples"
 
 
 def utils_dir() -> Path:
@@ -85,10 +98,9 @@ def utils_dir() -> Path:
     the checkout's (in a glacier checkout: its X-SCAPE's js-contrib), else the one in
     $XSCAPE's js-contrib (the production image), else the copy in the xscape wheel's installed
     tree (share/xscape/utils)."""
-    local = pyjetscape_dir().parents[1] / "utils"
-    if local.is_dir():
-        return local
     glacier = _glacier_root()
+    local = (glacier or pyjetscape_dir().parent) / "external" / "xscape" / "external_packages" \
+        / "js-contrib" / "utils"
     if glacier is not None:
         cand = glacier / "external" / "xscape" / "external_packages" / "js-contrib" / "utils"
         if cand.is_dir():

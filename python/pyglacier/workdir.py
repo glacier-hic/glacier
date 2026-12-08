@@ -454,7 +454,7 @@ def pythia_data_problem():
     if os.environ.get("PYTHIA8DATA"):
         return None
     import subprocess
-    probe = (f"import sys; sys.path.insert(0, {str(paths.pyjetscape_dir() / 'python')!r}); "
+    probe = (f"import sys; sys.path.insert(0, {str(paths.pyjetscape_dir())!r}); "
              "import jetscape")
     try:
         r = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,

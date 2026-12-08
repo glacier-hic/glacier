@@ -19,7 +19,7 @@ import pytest
 from jetscape import paths, workdir
 from jetscape.workdir import JobDir
 
-PYJETSCAPE = Path(os.path.abspath(__file__)).parents[1]
+PYJETSCAPE = Path(os.path.abspath(__file__)).parents[2] / "python"   # the folder holding the package
 
 
 @pytest.fixture
@@ -35,7 +35,8 @@ def clean_env(monkeypatch):
 
 def test_paths_from_the_package_location(clean_env):
     assert paths.pyjetscape_dir() == PYJETSCAPE
-    assert paths.examples_dir() == PYJETSCAPE / "example"
+    assert paths.examples_dir() == PYJETSCAPE.parent / "examples"
+    assert paths.production_dir() == PYJETSCAPE.parent / "production"
     glacier = PYJETSCAPE.parent           # glacier's layout: python/ next to glacier.lock.toml
     root = (glacier / "external" / "xscape" if (glacier / "glacier.lock.toml").is_file()
             else PYJETSCAPE.parents[3])
@@ -56,7 +57,7 @@ def test_paths_from_the_environment(clean_env, tmp_path):
 
 def test_run_prod_re_exports_the_same_functions():
     spec = importlib.util.spec_from_file_location(
-        "_run_prod_w", PYJETSCAPE / "example" / "prod_AuAu_0_10" / "run_prod.py")
+        "_run_prod_w", PYJETSCAPE.parent / "production" / "prod_AuAu_0_10" / "run_prod.py")
     rp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rp)
     for name in ("enter_workdir", "job_workdir", "leave_workdir", "add_workdir_args",

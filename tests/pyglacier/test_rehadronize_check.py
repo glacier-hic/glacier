@@ -16,13 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 from jetscape.hadrons_h5 import (CHARGED, HadronFile, HadronH5Writer,  # noqa: E402
                                  hadron_precision, hadron_selection, pseudorapidity)
 
-OO = ROOT / "example" / "prod_OO_isr"
+OO = ROOT / "production" / "prod_OO_isr"
 SEL = dict(keep_bits={"p": 12, "x": 8}, eta_max=1.5, charged_only=True, positions=True)
 
 

@@ -18,9 +18,9 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-EX = ROOT / "example"
+EX = ROOT / "production"
 DRIVER_DIRS = ("prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr")
 
 

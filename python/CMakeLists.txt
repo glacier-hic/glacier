@@ -104,7 +104,7 @@ endif()
 # pyglacier Python package (and its jetscape shim) works via sys.path or PYTHONPATH without
 # any installation step.  A second build tree (the xscape wheel's) sets
 # PYJETSCAPE_CORE_OUTPUT_DIR elsewhere, so it does not replace that module.
-set(PYJETSCAPE_CORE_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/python/pyglacier"
+set(PYJETSCAPE_CORE_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pyglacier"
     CACHE PATH "Where the build writes pyjetscape_core")
 set_target_properties(pyjetscape_core PROPERTIES
   LIBRARY_OUTPUT_DIRECTORY "${PYJETSCAPE_CORE_OUTPUT_DIR}"

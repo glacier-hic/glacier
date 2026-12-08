@@ -10,7 +10,7 @@ import pytest
 h5py = pytest.importorskip("h5py")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "python"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
 from jetscape import paths  # noqa: E402
 
 # js-contrib's utils/ (in a glacier checkout: its X-SCAPE's js-contrib)

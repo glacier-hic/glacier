@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-PYTHON_DIR = Path(__file__).resolve().parents[1] / "python"
+PYTHON_DIR = Path(__file__).resolve().parents[2] / "python"
 sys.path.insert(0, str(PYTHON_DIR))
 # a pyjetscape_core that is there but does not load is an error, not a skip
 core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
@@ -225,7 +225,7 @@ def test_the_colour_methods_wrap_the_colour_functions(tmp_path):
 def test_run_by_hand_with_the_context_manager_and_new_style_toys(tmp_path):
     """Step 5: run_by_hand.py's SUMMARY from js.per_event(...) + driver.events(), with the
     old toys and with the toys of toy_modules_pythonic.py."""
-    example = PYTHON_DIR.parent / "example" / "python_modules"
+    example = PYTHON_DIR.parent / "examples" / "python_modules"
 
     def summary(script, *args):
         res = subprocess.run([sys.executable, str(example / script), "--outdir",

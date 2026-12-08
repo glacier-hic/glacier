@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
 h5py = pytest.importorskip("h5py")
 uproot = pytest.importorskip("uproot")
@@ -25,7 +25,7 @@ ak = pytest.importorskip("awkward")
 
 from jetscape.hadrons_h5 import HadronH5Writer  # noqa: E402
 
-EXPORT = Path(__file__).resolve().parents[1] / "example" / "prod_AuAu_0_10_jet" / "root_export"
+EXPORT = Path(__file__).resolve().parents[2] / "production" / "prod_AuAu_0_10_jet" / "root_export"
 
 
 def test_the_old_script_is_the_package_converter():

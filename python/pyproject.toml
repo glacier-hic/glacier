@@ -87,7 +87,8 @@ xscape-utils = "pyglacier.copy_examples:utils_main"
 xscape-run-jobs = "pyglacier.jobs:main"
 
 [tool.setuptools.packages.find]
-where = ["python"]
+where = ["."]
+include = ["pyglacier*", "jetscape*"]
 
 # The version comes from the glacier repository's git tags v<X.Y.Z> (other tags are ignored):
 # at a tag it is X.Y.Z, after it the next version's .devN+g<commit> (+.d<date> with uncommitted

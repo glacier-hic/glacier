@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PYTHON = Path(__file__).resolve().parents[1] / "python"
+PYTHON = Path(__file__).resolve().parents[2] / "python"
 sys.path.insert(0, str(PYTHON))
 
 import jetscape  # noqa: E402

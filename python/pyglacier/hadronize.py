@@ -175,8 +175,8 @@ _PYTHON_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def default_config_dir():
-    """The examples' config/ (hadronize.xml): the hadronize.py script passes its own."""
-    return str(_paths.examples_dir() / "config")
+    """The production's config/ (hadronize.xml): the hadronize.py script passes its own."""
+    return str(_paths.production_dir() / "config")
 
 
 def _mantissa_bits(text):

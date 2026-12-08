@@ -58,17 +58,18 @@ _SAFE = re.compile(r"[A-Za-z0-9._-]+")
 
 
 def _python_dir() -> Path:
-    """The folder that holds the jetscape package (js-contrib's contribs/PyJetscape/python)."""
+    """The folder that holds the package (glacier's python/)."""
     return Path(__file__).resolve().parents[1]
 
 
-def examples_dir() -> Path:
-    """js-contrib's contribs/PyJetscape/example: pyglacier.paths' when imported as part of the
-    package (the console script), else the one next to this file (run as a file from a tree)."""
+def production_dir() -> Path:
+    """The production drivers (glacier's production/): pyglacier.paths' when imported as part of
+    the package (the console script), else the checkout's, next to this file's python/ (run as a
+    file from a tree, as run_jobs.sh does)."""
     if __package__:
         from pyglacier import paths
-        return Path(paths.examples_dir())
-    return _python_dir().parent / "example"
+        return Path(paths.production_dir())
+    return _python_dir().parent / "production"
 
 
 def stamp() -> str:
@@ -414,7 +415,7 @@ def main(argv=None) -> int:
             usage()
     njobs, events, seed0 = (int(v) for v in argv[:3])
 
-    ex = examples_dir()
+    ex = production_dir()
     script = os.environ.get("PROD_SCRIPT") or str(ex / "prod_AuAu_0_10" / "run_prod.py")
     prefix = os.environ.get("TAG_PREFIX") or DEFAULT_PREFIX.get(Path(script).name, "AuAu_0_10_seed")
     if prefix.startswith((".", "-")) or not _SAFE.fullmatch(prefix):

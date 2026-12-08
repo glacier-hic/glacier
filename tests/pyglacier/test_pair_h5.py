@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
 from jetscape.fno_h5_writer import (FREEZEOUT_CONVENTION_ID, FnoH5Writer, grid_attrs,
                                     repad_to)

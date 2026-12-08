@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 h5py = pytest.importorskip("h5py")
@@ -885,7 +885,7 @@ def test_reader_weighs_every_event_the_same(tmp_path):
 # ───────────────────────────────────────────── hadronize.py / run_hadronize.py helpers
 def _load_example(name):
     import importlib.util
-    path = Path(__file__).resolve().parents[1] / "example" / "prod_AuAu_0_10_jet" / name
+    path = Path(__file__).resolve().parents[2] / "production" / "prod_AuAu_0_10_jet" / name
     spec = importlib.util.spec_from_file_location(name[:-3], path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -1318,7 +1318,7 @@ def test_root_export_takes_initiators_from_the_particlize_file(tmp_path):
     from jetscape.particlize_h5 import add_initiators_from_pair
     from jetscape.showers import INITIATOR_COLUMNS
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "example"
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production"
                            / "prod_AuAu_0_10_jet"))
     import run_h5toROOT as r2r
 

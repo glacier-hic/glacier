@@ -20,14 +20,14 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 from jetscape import hadronizer as hz  # noqa: E402
 from jetscape.hadrons_h5 import (PARTON_COLUMNS, HadronFile, HadronFileReader,  # noqa: E402
                                  HadronH5Writer, JetEvents)
 
-EXAMPLE = ROOT / "example" / "prod_AuAu_0_10_jet"
+EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
 
 
 def _load(name):

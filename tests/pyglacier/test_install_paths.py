@@ -183,6 +183,7 @@ def test_copy_examples(monkeypatch, tmp_path):
     (src / "pythonic" / "out_oo" / "x.h5").write_text("")
     (src / "pythonic" / "run.h5").write_text("")
     monkeypatch.setattr(paths, "examples_dir", lambda: src)
+    monkeypatch.setattr(paths, "production_dir", lambda: src)     # one folder for both
     dest = tmp_path / "copy"
     assert copy_examples.main([str(dest)]) == 0
     assert (dest / "pythonic" / "oo_workflow.py").is_file()
@@ -261,10 +262,10 @@ def test_build_or_job_dir(monkeypatch, tmp_path):
 def test_example_xmls_parse():
     """Every XML the examples ship parses (an XML comment may not hold '--'): xscape-run,
     JobDir and X-SCAPE's run_xml.py read them with ElementTree before X-SCAPE does."""
-    example = Path(__file__).resolve().parents[1] / "example"
+    root = Path(__file__).resolve().parents[2]
     bad = []
-    for xml in sorted(example.rglob("*.xml")):
-        if "runs" in xml.relative_to(example).parts:       # campaign outputs, not shipped
+    for xml in sorted([*(root / "production").rglob("*.xml"), *(root / "examples").rglob("*.xml")]):
+        if "runs" in xml.relative_to(root).parts:          # campaign outputs, not shipped
             continue
         try:
             ET.parse(xml)

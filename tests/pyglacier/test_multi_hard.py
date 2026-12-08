@@ -19,9 +19,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tests" / "pyglacier"))
 
 h5py = pytest.importorskip("h5py")
 
@@ -32,7 +32,7 @@ from jetscape.particlize_h5 import (FINAL_PARTON_COLUMNS, SCATTER_COLUMNS,  # no
                                     ParticlizeFile, split_by_scatter)
 from jetscape.showers import INITIATOR_COLUMNS  # noqa: E402
 
-EXAMPLE = ROOT / "example" / "prod_AuAu_0_10_jet"
+EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
 
 
 def _load(name):

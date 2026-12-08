@@ -17,13 +17,13 @@ from types import SimpleNamespace
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 from jetscape import hadronizer as hz  # noqa: E402
 
-EXAMPLE = ROOT / "example" / "prod_AuAu_0_10_jet"
-HADRONIZE_XML = ROOT / "example" / "config" / "hadronize.xml"
+EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
+HADRONIZE_XML = ROOT / "production" / "config" / "hadronize.xml"
 
 
 def _load(name):
@@ -206,7 +206,7 @@ def test_readers_decay_base_level_files_by_default(tmp_path):
 
 
 # ── every production driver ─────────────────────────────────────────────────────────
-OO = ROOT / "example" / "prod_OO_isr"
+OO = ROOT / "production" / "prod_OO_isr"
 
 
 def _load_from(folder, name):

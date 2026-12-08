@@ -14,9 +14,13 @@ they run from a copy:
     xscape-examples                 # -> /work/examples in the image, else ./examples
     xscape-examples ~/xscape/examples
 
-Copies pyglacier.paths.examples_dir() (production scripts, notebooks, user XMLs, configs),
-without outputs (out/, out_*/, *.h5, *.root) and caches; in a git checkout, the tracked
-files only.  Never overwrites: DEST must be new or empty.  The copies find the X-SCAPE
+Copies the production drivers and their configs (pyglacier.paths.production_dir()) to
+DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, python_modules/,
+the example scripts) to DEST/examples, side by side as in the glacier repository, so their links
+to each other (examples -> ../../production/config) keep working; AGENTS.md and CLAUDE.md (the
+notes for coding assistants) also to DEST.  An installed tree that keeps both in one folder (up
+to js-contrib v1.9) is copied as it is.  Without outputs (out/, out_*/, *.h5, *.root) and
+caches; in a git checkout, the tracked files only.  Never overwrites: DEST must be new or empty.  The copies find the X-SCAPE
 tree and its build through pyglacier.paths ($XSCAPE, $JETSCAPE_BUILD, else the checkout
 or the installed tree).
 """
@@ -86,8 +90,20 @@ def copy_tree(src: str, dest: str, prog: str = "xscape-examples") -> str:
 
 
 def copy_examples(dest: str) -> str:
-    """Copy the examples into ``dest`` (new or empty) -> the source directory."""
-    return copy_tree(str(paths.examples_dir()), dest, "xscape-examples")
+    """Copy the production and the examples into ``dest`` (new or empty) -> the source
+    directory (their parent in the split layout)."""
+    prod, ex = paths.production_dir(), paths.examples_dir()
+    if os.path.realpath(prod) == os.path.realpath(ex):          # one folder for both
+        return copy_tree(str(ex), dest, "xscape-examples")
+    if os.path.exists(dest) and os.listdir(dest):
+        raise FileExistsError(f"xscape-examples: {dest} exists and is not empty; give another "
+                              "directory (nothing is overwritten)")
+    copy_tree(str(prod), os.path.join(dest, "production"), "xscape-examples")
+    copy_tree(str(ex), os.path.join(dest, "examples"), "xscape-examples")
+    for name in ("AGENTS.md", "CLAUDE.md"):            # for an assistant opened in DEST
+        if os.path.isfile(os.path.join(ex, name)):
+            shutil.copy2(os.path.join(ex, name), os.path.join(dest, name))
+    return str(os.path.dirname(os.path.realpath(prod)))
 
 
 def copy_utils(dest: str) -> str:
@@ -110,7 +126,9 @@ def main(argv=None) -> int:
         print(e, file=sys.stderr)
         return 1
     print(f"xscape-examples: {src} -> {dest}")
-    print(f"  e.g. cd {os.path.join(dest, 'pythonic')} && python oo_workflow.py --events 1")
+    first = (os.path.join(dest, "examples", "pythonic")
+             if os.path.isdir(os.path.join(dest, "examples")) else os.path.join(dest, "pythonic"))
+    print(f"  e.g. cd {first} && python oo_workflow.py --events 1")
     return 0
 
 

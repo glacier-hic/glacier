@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 core = pytest.importorskip("jetscape.pyjetscape_core")
@@ -28,7 +28,7 @@ if not getattr(core, "ICOLORED_HAS_COLOUR_AUDIT", False):
     pytest.skip("X-SCAPE without iColoredHadronization's colour audit",
                 allow_module_level=True)
 
-PROD = ROOT / "example" / "prod_AuAu_0_10"
+PROD = ROOT / "production" / "prod_AuAu_0_10"
 _spec = importlib.util.spec_from_file_location("_run_prod", PROD / "run_prod.py")
 rp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rp)

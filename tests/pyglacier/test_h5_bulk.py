@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
 from jetscape.bulk_sources import Grid, attrs_from_grids, resample, resolve_out_grid
 from jetscape.fno_h5_writer import SCALAR_KEYS, FnoH5Writer
@@ -621,7 +621,7 @@ def test_h5_tooling_imports_without_the_compiled_extension(tmp_path):
     import shutil
     import subprocess
 
-    pkg = Path(__file__).resolve().parents[1] / "python" / "pyglacier"
+    pkg = Path(__file__).resolve().parents[2] / "python" / "pyglacier"
     dst = tmp_path / "jetscape"
     shutil.copytree(pkg, dst, ignore=shutil.ignore_patterns("__pycache__", "*.so"))
 
@@ -649,7 +649,7 @@ def test_repad_h5_runs_as_a_plain_script(tmp_path):
     import shutil
     import subprocess
 
-    pkg = Path(__file__).resolve().parents[1] / "python" / "pyglacier"
+    pkg = Path(__file__).resolve().parents[2] / "python" / "pyglacier"
     for name in ("fno_h5_writer.py", "repad_h5.py", "h5_compression.py"):
         shutil.copy(pkg / name, tmp_path / name)
 

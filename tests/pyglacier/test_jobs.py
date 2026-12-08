@@ -26,10 +26,10 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 from jetscape import paths  # noqa: E402
-EXAMPLE = ROOT / "example"
+EXAMPLE = ROOT / "production"
 UTILS = paths.utils_dir()      # js-contrib's utils/ (in a glacier checkout: its X-SCAPE's js-contrib)
 OLD = Path(__file__).parent / "fixtures" / "run_jobs_v1_8.sh"
 NEW = EXAMPLE / "prod_AuAu_0_10" / "run_jobs.sh"

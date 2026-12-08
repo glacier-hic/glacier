@@ -59,7 +59,7 @@ Original development repository:
 | `python/jetscape/awkward_views.py`, `particles.py` | `to_awkward()` and `select()` (awkward, vector, particle); the particle property view |
 | `python/jetscape/pyjetscape_core.pyi`, `py.typed` | Type stubs of the bindings and the layer (`utils/gen_pyjetscape_stubs.py`) |
 | [`PYTHONIC.md`](PYTHONIC.md) | The Pythonic interface: guide and reference |
-| [`example/pythonic/`](example/pythonic/oo_workflow.ipynb) | `oo_workflow.ipynb`: 3 O+O events with the Pythonic interface, hadron files, FastJet |
+| [`example/pythonic/`](../examples/pythonic/oo_workflow.ipynb) | `oo_workflow.ipynb`: 3 O+O events with the Pythonic interface, hadron files, FastJet |
 | `python/jetscape/bulk_root_writer.py` | Python ROOT bulk-evolution writer via uproot |
 | `python/jetscape/fast_root_bulk.py` | Reader for `FastRootBulkWriter` ROOT files (uproot) |
 | `python/jetscape/fast_h5_bulk.py` | `H5BulkWriter`: one hydro evolution per event → FNO4d HDF5 |
@@ -73,7 +73,7 @@ Original development repository:
 | `python/jetscape/surface_replay.py` | `SurfaceReplay`: a FluidDynamics that hands a stored surface to iSS |
 | `src/bind_hadronization.cc` | iSS / jet-hadronization output as numpy, per-event seeds, `hadronize_partons` on stored partons |
 | `python/jetscape/showers.py`, `liquefier_io.py` | Parton-shower graph and liquefier droplet/parameter readers (numpy only) |
-| [`example/`](example/README.md) | Index of the examples: productions, analyses (Python and ROOT), single-feature scripts |
+| [`example/`](../examples/README.md) | Index of the examples: productions, analyses (Python and ROOT), single-feature scripts |
 | `example/prod_AuAu_0_10/`, `example/prod_AuAu_0_10_jet/` | Productions: 0–10% Au+Au hydro-only, and the same with a jet as background/jet pairs |
 | `example/prod_OO_isr/` | Production: O+O with initial-state radiation (iMATTER) and Matter + LBT (`--matter-only`: Matter alone) in one MUSIC medium, tuned O+O parameters; jet hadrons (iColored) and optionally the bulk (iSS) hadronized in the job |
 | `example/python_fast_bulk_root_writer.py` | Runs the C++ `FastRootBulkWriter` from Python, reads the file back |
@@ -461,7 +461,7 @@ js.register_module("CustomModuleHalve", Halve, section="Eloss")
 
 **The full guide and reference: [`PYTHONIC.md`](PYTHONIC.md).** A complete O+O workflow (3
 events through the whole chain, the hadron files written and read back, FastJet):
-[`example/pythonic/oo_workflow.ipynb`](example/pythonic/oo_workflow.ipynb). This section is
+[`example/pythonic/oo_workflow.ipynb`](../examples/pythonic/oo_workflow.ipynb). This section is
 the summary.
 
 An additive layer over the bindings (js-contrib `docs/Plans/PLAN_pyjetscape_pythonic.md`):
@@ -1596,7 +1596,7 @@ iColored is Matter alone).
 
 ## Example Scripts
 
-All examples are listed in [`example/README.md`](example/README.md). The single-feature
+All examples are listed in [`example/README.md`](../examples/README.md). The single-feature
 scripts run from the X-SCAPE build directory; their XML defaults are X-SCAPE's `config/`
 and FnoHydro's `config/`.
 

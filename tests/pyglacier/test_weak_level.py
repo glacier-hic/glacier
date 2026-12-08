@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
 try:  # a decay backend: conda's pythia8 / PyPI's pythia8mc, or the core's HadronDecayer
     import pythia8  # noqa: F401

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 # a pyjetscape_core that is there but does not load is an error, not a skip
 core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
 
@@ -168,7 +168,7 @@ def test_task_generators_are_reproducible(tmp_path):
     user = tmp_path / "user.xml"
     user.write_text("<jetscape><Random><seed>12345</seed></Random></jetscape>")
     script = tmp_path / "run.py"
-    script.write_text(RANDOM_RUN.format(python_dir=str(Path(__file__).resolve().parents[1] / "python"),
+    script.write_text(RANDOM_RUN.format(python_dir=str(Path(__file__).resolve().parents[2] / "python"),
                                         main=str(MAIN_XML), user=str(user)))
     res = subprocess.run([sys.executable, str(script)], cwd=tmp_path, capture_output=True,
                          check=False, text=True, timeout=300)
