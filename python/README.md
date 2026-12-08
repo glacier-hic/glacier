@@ -1,6 +1,7 @@
-# PyJetscape — Python Bindings for the JETSCAPE Framework
+# pyglacier — Python Bindings for the JETSCAPE Framework
 
-PyJetscape provides [pybind11](https://github.com/pybind11/pybind11) Python
+pyglacier, GLACIER's Python package (js-contrib's PyJetscape up to v1.9; `import jetscape` is
+the same package), provides [pybind11](https://github.com/pybind11/pybind11) Python
 bindings for the JETSCAPE C++ framework, enabling:
 
 - Full Python control of the simulation pipeline (module construction, event
@@ -12,8 +13,9 @@ bindings for the JETSCAPE C++ framework, enabling:
   to C++ modules, built by hand or named in the XML (see
   [Writing modules in Python](#writing-modules-in-python)).
 - `PyFNOHydro` — a ready-to-use Python hydro module backed by a PyTorch FNO
-  model (see [FnoHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md) for the C++ counterpart and
-  the trained model files).
+  model, now glacier-contrib's `pyfnohydro` (see
+  [FnoHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md) for
+  the C++ counterpart and the trained model files).
 - Helper utilities for converting JETSCAPE bulk-info objects to NumPy/PyTorch
   tensors and writing ROOT output from Python with
   [uproot](https://github.com/scikit-hep/uproot5).
@@ -49,30 +51,30 @@ Original development repository:
 | `src/bind_hard_process.cc` | The hard process: `hard_process_info`, `pythia_gun_bins`, `hard_partons_numpy` |
 | `src/bind_root_bulk_writer.cc` | Binding for the C++ `FastRootBulkWriter` (ROOT builds only, see `HAS_ROOT`) |
 | `src/bind_signal_manager.cc` | Bindings for `JetScapeSignalManager` |
-| `python/jetscape/__init__.py` | Package entry point; re-exports key symbols from `pyjetscape_core` and the HDF5 tooling; `HAS_CORE`, `HAS_H5PY`, `HAS_ROOT` |
+| `pyglacier/__init__.py` | Package entry point; re-exports key symbols from `pyjetscape_core` and the HDF5 tooling; `HAS_CORE`, `HAS_H5PY`, `HAS_ROOT` |
 | `pyglacier/fno_hydro.py` | forwards to glacier-contrib's `pyfnohydro` (`PyFNOHydro`, a Python FluidDynamics backed by a PyTorch FNO model; `pip install glacier-contrib[fno]`), with a DeprecationWarning |
-| `python/jetscape/utils.py` | NumPy/PyTorch ↔ JETSCAPE bulk-info conversion helpers |
-| `python/jetscape/run_jetscape.py` | High-level simulation drivers: `run_automatic()` (Mode A), `run_manual()` (Mode B), `per_event_loop()` / `run_per_event()` (Mode C) |
+| `pyglacier/utils.py` | NumPy/PyTorch ↔ JETSCAPE bulk-info conversion helpers |
+| `pyglacier/run_jetscape.py` | High-level simulation drivers: `run_automatic()` (Mode A), `run_manual()` (Mode B), `per_event_loop()` / `run_per_event()` (Mode C) |
 | `example/python_modules/` | One toy Python module per stage (templates) and the same all-Python pipeline from the XML and by hand |
-| `python/jetscape/pythonic.py` | The Pythonic layer: `install()` onto the bound classes, `make_parton` / `make_hadron`, `@module`, `per_event`, `ShowerNode` |
-| `python/jetscape/records.py`, `hadron_array.py` | Record dtypes of the per-event tables; `HadronArray` (hadrons per field, sample offsets, no copy) |
-| `python/jetscape/awkward_views.py`, `particles.py` | `to_awkward()` and `select()` (awkward, vector, particle); the particle property view |
-| `python/jetscape/pyjetscape_core.pyi`, `py.typed` | Type stubs of the bindings and the layer (`tools/gen_pyjetscape_stubs.py`) |
+| `pyglacier/pythonic.py` | The Pythonic layer: `install()` onto the bound classes, `make_parton` / `make_hadron`, `@module`, `per_event`, `ShowerNode` |
+| `pyglacier/records.py`, `hadron_array.py` | Record dtypes of the per-event tables; `HadronArray` (hadrons per field, sample offsets, no copy) |
+| `pyglacier/awkward_views.py`, `particles.py` | `to_awkward()` and `select()` (awkward, vector, particle); the particle property view |
+| `pyglacier/pyjetscape_core.pyi`, `py.typed` | Type stubs of the bindings and the layer (`tools/gen_pyjetscape_stubs.py`) |
 | [`PYTHONIC.md`](PYTHONIC.md) | The Pythonic interface: guide and reference |
 | [`example/pythonic/`](../examples/pythonic/oo_workflow.ipynb) | `oo_workflow.ipynb`: 3 O+O events with the Pythonic interface, hadron files, FastJet |
-| `python/jetscape/bulk_root_writer.py` | Python ROOT bulk-evolution writer via uproot |
-| `python/jetscape/fast_root_bulk.py` | Reader for `FastRootBulkWriter` ROOT files (uproot) |
-| `python/jetscape/fast_h5_bulk.py` | `H5BulkWriter`: one hydro evolution per event → FNO4d HDF5 |
-| `python/jetscape/fno_h5_writer.py` | The FNO4d HDF5 writer the HDF5 writers use (h5py + numpy only), `RaggedGroup`, plus `repad_to` |
-| `python/jetscape/bulk_sources.py` | The hydro sources of the HDF5 writers (native, grid, framework), `Grid`, resampling |
-| `python/jetscape/h5_compression.py` | Compression filters (Blosc-zstd default, lzf, gzip), `round_mantissa` |
-| `python/jetscape/repad_h5.py` | `python -m pyglacier.repad_h5`: one `choose_ntau` for a set of files |
-| `python/jetscape/pair_h5.py` | `PairH5Writer`: a two-stage MUSIC run (background + jet leg) → one pair file in FastHydro's layout |
-| `python/jetscape/particlize_h5.py` | `ParticlizeH5Writer` / `ParticlizeFile`: each leg's freeze-out surface (every field iSS reads) + the final partons, to hadronize later |
-| `python/jetscape/hadrons_h5.py` | `HadronH5Writer` / `Hadrons`: hadrons with every oversample kept apart, sample averages with compound-Poisson errors |
-| `python/jetscape/surface_replay.py` | `SurfaceReplay`: a FluidDynamics that hands a stored surface to iSS |
+| `pyglacier/bulk_root_writer.py` | Python ROOT bulk-evolution writer via uproot |
+| `pyglacier/fast_root_bulk.py` | Reader for `FastRootBulkWriter` ROOT files (uproot) |
+| `pyglacier/fast_h5_bulk.py` | `H5BulkWriter`: one hydro evolution per event → FNO4d HDF5 |
+| `pyglacier/fno_h5_writer.py` | The FNO4d HDF5 writer the HDF5 writers use (h5py + numpy only), `RaggedGroup`, plus `repad_to` |
+| `pyglacier/bulk_sources.py` | The hydro sources of the HDF5 writers (native, grid, framework), `Grid`, resampling |
+| `pyglacier/h5_compression.py` | Compression filters (Blosc-zstd default, lzf, gzip), `round_mantissa` |
+| `pyglacier/repad_h5.py` | `python -m pyglacier.repad_h5`: one `choose_ntau` for a set of files |
+| `pyglacier/pair_h5.py` | `PairH5Writer`: a two-stage MUSIC run (background + jet leg) → one pair file in FastHydro's layout |
+| `pyglacier/particlize_h5.py` | `ParticlizeH5Writer` / `ParticlizeFile`: each leg's freeze-out surface (every field iSS reads) + the final partons, to hadronize later |
+| `pyglacier/hadrons_h5.py` | `HadronH5Writer` / `Hadrons`: hadrons with every oversample kept apart, sample averages with compound-Poisson errors |
+| `pyglacier/surface_replay.py` | `SurfaceReplay`: a FluidDynamics that hands a stored surface to iSS |
 | `src/bind_hadronization.cc` | iSS / jet-hadronization output as numpy, per-event seeds, `hadronize_partons` on stored partons |
-| `python/jetscape/showers.py`, `liquefier_io.py` | Parton-shower graph and liquefier droplet/parameter readers (numpy only) |
+| `pyglacier/showers.py`, `liquefier_io.py` | Parton-shower graph and liquefier droplet/parameter readers (numpy only) |
 | [`example/`](../examples/README.md) | Index of the examples: productions, analyses (Python and ROOT), single-feature scripts |
 | `example/prod_AuAu_0_10/`, `example/prod_AuAu_0_10_jet/` | Productions: 0–10% Au+Au hydro-only, and the same with a jet as background/jet pairs |
 | `example/prod_OO_isr/` | Production: O+O with initial-state radiation (iMATTER) and Matter + LBT (`--matter-only`: Matter alone) in one MUSIC medium, tuned O+O parameters; jet hadrons (iColored) and optionally the bulk (iSS) hadronized in the job |
@@ -91,12 +93,12 @@ Original development repository:
 | Python | ≥ 3.9 | 3.11 used in the `js_fno` conda environment |
 | pybind11 | ≥ 2.11 | Build time only: in `js_fno`, else `pip install pybind11` or conda; CMake stops if it is not found |
 | numpy | ≥ 1.21 | |
-| h5py | ≥ 3 | HDF5 writers and readers (`fno_h5_writer.py`, `fast_h5_bulk.py`, `pair_h5.py`); sets `jetscape.HAS_H5PY` |
+| h5py | ≥ 3 | HDF5 writers and readers (`fno_h5_writer.py`, `fast_h5_bulk.py`, `pair_h5.py`); sets `pyglacier.HAS_H5PY` |
 | hdf5plugin | | Blosc filter of the default compression ([README_h5_optim.md](../docs/notes/README_h5_optim.md)). Without it the writers fall back to lzf with a warning and Blosc files cannot be read; `import pyglacier` registers the filter |
 | pyyaml | ≥ 6.0 | Grid YAML of the `prod_AuAu_0_10*` scripts (`run_prod.py`, `run_prod_jet.py`) |
 | matplotlib, scipy, pandas, ipywidgets, ipykernel, notebook | | The example notebooks (`check_output.ipynb`, `jet_wake.ipynb`); they need no X-SCAPE build |
-| — | — | All of the above are installed by `pip install -e contribs/PyJetscape`. `jetscape.HAS_CORE` reports whether the compiled extension is importable. The HDF5 tooling (`FnoH5Writer`, `grid_attrs`, `repad_to`, `read_fast_h5_bulk`) stays usable without an X-SCAPE build; `H5BulkWriter` is a framework module and raises a clear error without one. |
-| PyTorch | ≥ 2.0 | Optional (`pip install -e "contribs/PyJetscape[fno]"`): only `PyFNOHydro` needs it; `pyjetscape_core` does not link libtorch |
+| — | — | All of the above are installed by `pip install -e python` (in the glacier checkout). `pyglacier.HAS_CORE` reports whether the compiled extension is importable. The HDF5 tooling (`FnoH5Writer`, `grid_attrs`, `repad_to`, `read_fast_h5_bulk`) stays usable without an X-SCAPE build; `H5BulkWriter` is a framework module and raises a clear error without one. |
+| PyTorch | ≥ 2.0 | Not needed: `PyFNOHydro`, which needs it, is glacier-contrib's (`pip install glacier-contrib[fno]`); `pyjetscape_core` does not link libtorch |
 | uproot | ≥ 5 | Optional (`[root]`): only `bulk_root_writer.py` and `fast_root_bulk.py` |
 | networkx | | Optional: only `pyglacier.utils.shower_to_networkx` |
 
@@ -111,79 +113,27 @@ Original development repository:
 
 ---
 
-## Conda Environment Setup
+## Building it
 
-The `js_fno` conda environment contains all Python and build-time dependencies.
-Setup scripts are in [`tools/conda_install/`](../tools/conda_install/) (details in
-[contribs/README.md](../README.md)):
-
-| Script | Description |
-|--------|-------------|
-| `install_js_fno_minimal.sh` | The Python/ML stack only (PyTorch, ROOT, uproot, HDF5, notebooks) — top-level packages, conda resolves dependencies; enough to run, not to build |
-| `pinned/install_js_fno_pinned.sh` | The same with fully pinned versions |
-| `install_js_fno_build_minimal.sh` | Full install: the Python/ML stack **plus** the C++ build dependencies of X-SCAPE and js-contrib (CMake, compilers, Boost, HDF5, Pythia8, HepMC3, FastJet, GSL, OpenMPI) |
-| `pinned/install_js_fno_build_pinned.sh` | The full install with pinned versions |
-| `test_js_fno_build_env.sh` | Dry run, before installing: checks that every package of `install_js_fno_build_minimal.sh` is available, without creating or installing anything |
-
-**Quick start, to build X-SCAPE and PyJetscape:**
+pyglacier is built inside X-SCAPE's tree from a glacier checkout: the manifest pins every
+component, `tools/glacier fetch` puts them in `external/`, and `tools/glacier build` configures
+X-SCAPE with `PYGLACIER_SOURCE_DIR` pointing here, so the bindings are compiled with X-SCAPE's
+own definitions. The step-by-step guide, with the conda environment, is the site's
+[Source build](https://jhputschke.github.io/glacier/install/source/); in short:
 
 ```bash
-cd tools/conda_install                      # from the js-contrib root
-bash test_js_fno_build_env.sh               # optional: are all packages available?
-bash install_js_fno_build_minimal.sh        # auto-detects CUDA
-#    bash install_js_fno_build_minimal.sh none   # CPU/MPS, e.g. macOS Apple Silicon
-#    bash install_js_fno_build_minimal.sh 12.1   # force a CUDA version
+git clone https://github.com/jhputschke/glacier.git && cd glacier
+bash tools/conda_install/install_js_fno_build_minimal.sh     # the js_fno env (none: macOS)
 conda activate js_fno
+python tools/glacier fetch
+python tools/glacier build --preset cuda                     # metal on a Mac, cpu without a GPU
+python -c "import pyglacier; print(pyglacier.HAS_CORE)"      # True
 ```
 
-`install_js_fno_minimal.sh` (same arguments) installs only the Python side, for running
-against an existing build; it has no CMake or compilers.
-
-After activation, the `js_fno` environment provides `python`, PyTorch, ROOT, pybind11,
-pytest, the HDF5 and analysis packages (`h5py`, `hdf5plugin`, `pyyaml`, `numpy`, `scipy`,
-`matplotlib`, `pandas`, `uproot`, `awkward`, `fastjet`, `vector`), Jupyter, PyVista, and
-PyJetscape and FastHydro as editable installs; the build scripts add CMake, the compilers
-and the C++ libraries. What each workflow needs: [contribs/README.md](../README.md#what-each-workflow-needs).
-
----
-
-## Installation
-
-### Path A — via X-SCAPE CMake
-
-This is the recommended approach when you are already building X-SCAPE.
-
-**Step 1**: Download js-contrib into X-SCAPE's `external_packages/`. X-SCAPE must be on its
-`contrib` branch, which has the script and the CMake options below:
-
-```bash
-cd /path/to/X-SCAPE
-git checkout contrib
-cd external_packages
-./get_js_contrib.sh        # clones https://github.com/jhputschke/js-contrib
-```
-
-**Step 2**: Activate the conda environment (or ensure prerequisites are in `PATH`):
-
-```bash
-conda activate js_fno
-```
-
-**Step 3**: Configure X-SCAPE with PyJetscape enabled:
-
-```bash
-cd /path/to/X-SCAPE
-mkdir -p build && cd build
-
-cmake .. \
-  -DUSE_MUSIC=ON \
-  -DUSE_ISS=ON \
-  -DUSE_3DGlauber=ON \
-  -DUSE_JS_CONTRIB=ON \
-  -DUSE_JS_PYJETSCAPE=ON
-
-make -j$(nproc) pyjetscape_core
-```
+The compiled extension `pyjetscape_core*.so` is written to `python/pyglacier/`; the install
+script made the package an editable install of the environment (`pip install -e python`), so it
+imports from anywhere. Without installing: `export PYTHONPATH="$PWD/python:$PYTHONPATH"`.
+After a change to the bindings only: `cmake --build external/xscape/build_gpu --target pyjetscape_core`.
 
 - `-DUSE_MUSIC=ON` is required: the bindings include MUSIC's wrapper.
 - `-DUSE_3DGlauber=ON` is required: without it X-SCAPE compiles neither
@@ -191,57 +141,12 @@ make -j$(nproc) pyjetscape_core
   load (`undefined symbol ... iColoredHadronization`). Tests that `pytest.importorskip` the
   core then skip instead of failing.
 - `-DUSE_ISS=ON` is needed for the hadron-level tools (`hadronize.py`).
-- `-DUSE_ROOT=ON` adds the `FastRootBulkWriter` binding (`jetscape.HAS_ROOT`).
-- PyJetscape doesn't link libtorch, so it needs no `CMAKE_PREFIX_PATH` to PyTorch. Only
-  the C++ FnoHydro contrib does (`-DUSE_JS_FNO_HYDRO=ON`, see its README).
+- With ROOT in the environment the `FastRootBulkWriter` binding is built (`pyglacier.HAS_ROOT`).
+- pyglacier doesn't link libtorch. PyFNOHydro, the one user of PyTorch, is glacier-contrib's
+  `pyfnohydro` (`pip install glacier-contrib[fno]`).
 
-The compiled extension `pyjetscape_core.so` (or `.pyd` on Windows) is written
-to `python/pyglacier/` inside the js-contrib source tree.
-
-**Step 4**: Make the package importable — choose one of:
-
-**Option A — PYTHONPATH** (no install, works immediately):
-
-```bash
-# Add to your shell configuration (~/.zshrc, ~/.bashrc):
-export PYTHONPATH="glacier/python:$PYTHONPATH"
-```
-
-**Option B — editable pip install** (recommended for persistent use, e.g. Jupyter):
-
-```bash
-pip install -e glacier/python
-# add PyTorch for PyFNOHydro and/or uproot for the ROOT bulk readers:
-pip install -e "glacier/python[fno,root]"
-```
-
-This installs the Python dependencies of the HDF5 tooling, the example production scripts
-and the notebooks (see [Prerequisites](#prerequisites)); PyTorch stays optional.
-
-Or let CMake do this automatically on every build by adding
-`-DJS_PIP_INSTALL_PYJETSCAPE=ON` to the `cmake` command above.
-
-Verify (`True` once the compiled extension is found):
-
-```bash
-python -c "import pyglacier; print(jetscape.HAS_CORE)"
-```
-
----
-
-### Path B — Standalone Build (not working at present)
-
-js-contrib's CMake has a standalone mode against an existing X-SCAPE build:
-
-```bash
-cmake .. -DBUILD_PYJETSCAPE=ON -DJETSCAPE_DIR=/path/to/xscape-build
-make -j$(nproc) pyjetscape_core
-```
-
-It is not tested, and as things stand it can't compile the bindings. The `JetScape`
-package config that X-SCAPE exports doesn't carry the include directories of MUSIC
-(`bind_music.cc` needs `music.h`), GSL, Pythia8, Boost or ROOT, and without `USE_ROOT`
-`HAS_ROOT` is always False. Use [Path A](#path-a--via-x-scape-cmake).
+The presets (`tools/presets.toml`) set all of these. Up to js-contrib v1.9 the bindings were
+built from js-contrib's `contribs/PyJetscape` (`-DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON`).
 
 ---
 
@@ -250,7 +155,7 @@ package config that X-SCAPE exports doesn't carry the include directories of MUS
 ### Importing the Package
 
 ```python
-# torch MUST be imported before jetscape
+# torch MUST be imported before pyglacier
 import torch
 import pyglacier
 ```
@@ -284,7 +189,7 @@ Modules are supplied explicitly as a Python list.  Python trampoline modules
 ```python
 import torch
 from pyglacier import create_module
-from pyglacier.fno_hydro import PyFNOHydro, fno_config_from_xml
+from pyfnohydro import PyFNOHydro, fno_config_from_xml
 from pyglacier.run_jetscape import run_manual
 
 # a user XML with a <Hydro><FNO> block, e.g. FnoHydro's config/jetscape_user_root_bulk_test.xml
@@ -375,7 +280,7 @@ js.Finish()
 Every JETSCAPE stage can be a Python class: subclass the C++ base class and override what
 JETSCAPE calls, with the C++ names and argument order, so a C++ module ports line by line.
 `example/python_modules/toy_modules.py` has one template per stage; the design and its
-validation are in js-contrib `docs/Plans/PLAN_pyjetscape_complete.md`.
+validation are in [`docs/notes/Plans/PLAN_pyjetscape_complete.md`](../docs/notes/Plans/PLAN_pyjetscape_complete.md).
 
 | stage | base class | override | gets / gives |
 |---|---|---|---|
@@ -464,7 +369,7 @@ events through the whole chain, the hadron files written and read back, FastJet)
 [`example/pythonic/oo_workflow.ipynb`](../examples/pythonic/oo_workflow.ipynb). This section is
 the summary.
 
-An additive layer over the bindings (js-contrib `docs/Plans/PLAN_pyjetscape_pythonic.md`):
+An additive layer over the bindings ([`docs/notes/Plans/PLAN_pyjetscape_pythonic.md`](../docs/notes/Plans/PLAN_pyjetscape_pythonic.md)):
 `import pyglacier` (or `from pyglacier import pyjetscape_core`, which imports the package
 first) installs new methods and properties onto the bound classes. It refuses any name a
 class already has, so every call above keeps working and keeps its output; nothing else
@@ -587,14 +492,18 @@ class Halve(core.JetEnergyLoss):
 `run_by_hand_pythonic.py` runs them (or the old ones, `--style old`) with the context
 manager; both print `run_by_hand.py`'s SUMMARY line (`tests/test_pythonic_run.py`).
 
-**Type stubs.** `python/jetscape/pyjetscape_core.pyi` (with `py.typed`) covers the bindings
+**Type stubs.** `pyglacier/pyjetscape_core.pyi` (with `py.typed`) covers the bindings
 and the layer, for editors and mypy. They follow the build they were made from;
-`python tools/gen_pyjetscape_stubs.py` (js-contrib, needs `pybind11-stubgen`) regenerates
+`python tools/gen_pyjetscape_stubs.py` (in the glacier checkout, needs `pybind11-stubgen`) regenerates
 them after a build.
 
 ---
 
-## `PyFNOHydro` — Python FNO Hydro Module
+## `PyFNOHydro` — Python FNO Hydro Module (glacier-contrib)
+
+PyFNOHydro moved to glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`) with
+GLACIER; `pyglacier.fno_hydro` and `pyglacier.fno_config_from_xml` forward to it with a
+DeprecationWarning. Import it as `from pyfnohydro import PyFNOHydro, fno_config_from_xml`.
 
 `PyFNOHydro` inherits from the `FluidDynamics` trampoline, making it a
 drop-in replacement for any C++ hydro module in a JETSCAPE pipeline.
@@ -602,7 +511,7 @@ drop-in replacement for any C++ hydro module in a JETSCAPE pipeline.
 Three model-loading approaches are supported:
 
 ```python
-from pyglacier.fno_hydro import PyFNOHydro
+from pyfnohydro import PyFNOHydro
 
 # Approach 1 — JIT-traced .pt (compatible with C++ FnoHydro traced models)
 hydro = PyFNOHydro("models/traced.pt", config)
@@ -636,7 +545,7 @@ parse the config from the `<Hydro><FNO>` block of a user XML, or pass `config=No
 `PyFNOHydro` reads that block itself at `InitializeHydro`:
 
 ```python
-from pyglacier.fno_hydro import fno_config_from_xml
+from pyfnohydro import fno_config_from_xml
 config = fno_config_from_xml("jetscape_user_fno.xml", device="cpu")
 ```
 
@@ -648,8 +557,13 @@ config = fno_config_from_xml("jetscape_user_fno.xml", device="cpu")
 
 ## Utility Functions (`utils.py`)
 
+The FNO's tensor helpers (`bulk_info_to_tensor`, `tensor_to_bulk_info`,
+`rebin_preeq_to_fno_grid`) are glacier-contrib's `pyfnohydro.tensors` now; the names here forward
+to them with a DeprecationWarning. The numpy helpers stay in `pyglacier.utils`.
+
 ```python
-from pyglacier.utils import bulk_info_to_numpy, bulk_info_to_tensor, rebin_preeq_to_fno_grid
+from pyglacier.utils import bulk_info_to_numpy
+from pyfnohydro import bulk_info_to_tensor, rebin_preeq_to_fno_grid   # glacier-contrib[fno]
 
 # EvolutionHistory (hydro.get_bulk_info()) -> numpy, float32, (ntau, nx, ny, n_features)
 arr = bulk_info_to_numpy(bulk_info, n_features=4)
@@ -695,7 +609,7 @@ is a C++ module configured from the XML; the bindings let Python add it to a
 pipeline and read its state.
 
 It is compiled only when X-SCAPE is built with `USE_ROOT`. In-tree builds
-(Path A) pick this up automatically; `jetscape.HAS_ROOT` tells you at runtime.
+(Path A) pick this up automatically; `pyglacier.HAS_ROOT` tells you at runtime.
 
 The user XML needs:
 
@@ -841,7 +755,7 @@ does. Further options: `tau_stride`, `compression`, `keep_bits`, `choose_ntau`, 
 ### Output
 
 ```
-/arr             (nevents, 4, nx, ny, neta, choose_ntau)  float32, Blosc-zstd (js-contrib docs/README_h5_optim.md)
+/arr             (nevents, 4, nx, ny, neta, choose_ntau)  float32, Blosc-zstd (docs/notes/README_h5_optim.md)
 /ntau_freezeout  (nevents,)  int32
 /tau_freezeout   (nevents,)  float32
 root attrs: nFeatures nx ny neta choose_ntau nevents            (int64)
@@ -920,8 +834,8 @@ the value to pin for the next run.
 
 #### Fix 2: re-pad existing files in place — `repad_to()`
 
-`repad_to` is a **pure HDF5 utility**: it imports nothing from PyJetscape, needs no
-X-SCAPE build, and never loads the compiled extension. `jetscape/__init__.py` degrades
+`repad_to` is a **pure HDF5 utility**: it imports nothing from the bindings, needs no
+X-SCAPE build, and never loads the compiled extension. `pyglacier/__init__.py` degrades
 gracefully when the extension is absent (`HAS_CORE` is False, and touching a core name
 raises a clear `ImportError`), so this works unchanged on a training machine:
 
@@ -1375,7 +1289,7 @@ A two-stage run can store what hadronization needs instead of hadrons: each leg'
 freeze-out surface and the final partons. Hadronizing them later gives exactly what iSS and
 `ColorlessHadronization` would have given inside the job (checked bit for bit). The production
 driver is `example/prod_AuAu_0_10_jet` (`run_prod_jet.py --write-particlize`, `hadronize.py`,
-see its README); the design is in [`docs/Plans/PLAN_particlize_h5.md`](../docs/notes/Plans/PLAN_particlize_h5.md) (js-contrib top level). Needs
+see its README); the design is in [`docs/Plans/PLAN_particlize_h5.md`](../docs/notes/Plans/PLAN_particlize_h5.md). Needs
 X-SCAPE `contrib`: the seed hooks in `SoftParticlization` and `ColorlessHadronization`,
 `<JetHadronization><reseed_per_event>`, and iSS's compact output (PRs #148, #150, #151).
 
@@ -1607,7 +1521,7 @@ pipeline:
 ```bash
 conda activate js_fno
 cd glacier/external/xscape/build_gpu
-EX=../external_packages/js-contrib/contribs/PyJetscape/example
+EX=../../../examples
 
 # XML-driven task list (user XML: enableAutomaticTaskListDetermination = true)
 python $EX/per_event_loop.py \
@@ -1643,13 +1557,14 @@ python $EX/python_fno_test.py \
 
 ## Troubleshooting
 
-**`ImportError: cannot import name 'pyjetscape_core'`**, or `jetscape.HAS_CORE` is False
-: The `.so` is not in `python/jetscape/`.  Rebuild with `make pyjetscape_core`
-and confirm `PYTHONPATH` includes `contribs/PyJetscape/python` (or use `pip install -e`).
+**`ImportError: cannot import name 'pyjetscape_core'`**, or `pyglacier.HAS_CORE` is False
+: The `.so` is not in `python/pyglacier/`.  Rebuild with
+`cmake --build external/xscape/build_gpu --target pyjetscape_core` and confirm `PYTHONPATH`
+includes the checkout's `python/` (or use `pip install -e python`).
 The HDF5 tooling works without it.
 
 **Segfault on `import pyglacier` after `import ROOT`**
-: Import `torch` before `jetscape` (and before any ROOT import) to avoid the
+: Import `torch` before `pyglacier` (and before any ROOT import) to avoid the
 dual-OpenMP initialisation crash.  See note in [Prerequisites](#prerequisites).
 
 **`Could not find pybind11`** (CMake stops)
@@ -1658,14 +1573,15 @@ dual-OpenMP initialisation crash.  See note in [Prerequisites](#prerequisites).
 directory. Or set `pybind11_DIR` to the directory with `pybind11Config.cmake`.
 
 **`No module named 'torch'`** from `PyFNOHydro`
-: Only `PyFNOHydro` needs PyTorch: `pip install -e "contribs/PyJetscape[fno]"`, or the
-`js_fno` env. `pyjetscape_core` itself doesn't link libtorch.
+: Only `PyFNOHydro` needs PyTorch: it is glacier-contrib's `pyfnohydro`,
+`pip install glacier-contrib[fno]`, or the `js_fno` env. `pyjetscape_core` itself doesn't link
+libtorch.
 
 ---
 
 ## Reference
 
-If you use PyJetscape in scientific work, please cite:
+If you use pyglacier (PyJetscape) in scientific work, please cite:
 
 ```bibtex
 @article{Stewart:FNOhydro,

@@ -28,7 +28,7 @@ static site into `_site/` and stop on any broken link or anchor:
   on GitHub.
 - A new page also needs an entry under `nav:` in `mkdocs.yml`.
 - Link to other pages with relative `.md` paths (`../run/osdf.md`). Link to files in the
-  repository with full GitHub URLs (`https://github.com/jhputschke/js-contrib/blob/main/...`),
+  repository with full GitHub URLs (`https://github.com/jhputschke/glacier/blob/main/...`),
   because those files are not part of the site.
 - Available features include admonitions (`!!! note`), content tabs (`=== "Docker"`), Mermaid
   diagrams, and math (`\( … \)`). See the
@@ -64,10 +64,10 @@ functions:
   without X-SCAPE, the compiled extension or PyTorch.
 - **The C++ bindings come from their stubs.** The page of [`pyglacier.pyjetscape_core`][pyglacier.pyjetscape_core] is made
   from `pyjetscape_core.pyi`. After a change to the bindings (`python/src/`) or
-  to the Pythonic layer, rebuild PyJetscape and regenerate the stubs:
+  to the Pythonic layer, rebuild the bindings and regenerate the stubs:
   `python tools/gen_pyjetscape_stubs.py` (needs `pybind11-stubgen`). The stubs follow the
   build they are made from, including its build options.
-- **A new module** needs a `::: jetscape.<module>` line on the fitting page in
+- **A new module** needs a `::: pyglacier.<module>` line on the fitting page in
   `website/python/api/`.
 - **Link an API object from a guide** by its Python path, not by page and anchor:
   ``[`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]``. The build finds the page,
@@ -101,7 +101,7 @@ next to its HTML (`run/auau-jet/index.md`), and `/llms-full.txt` (all pages in o
 ## Publish
 
 Building the site does not publish anything. One way to put it on GitHub Pages at
-`https://jhputschke.github.io/js-contrib/` is:
+`https://jhputschke.github.io/glacier/` is:
 
 ```bash
 ~/.venvs/js_docs/bin/mkdocs gh-deploy      # builds and pushes to the gh-pages branch

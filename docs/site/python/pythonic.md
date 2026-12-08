@@ -1,6 +1,6 @@
 # The Pythonic interface
 
-The Pythonic interface is the layer of PyJetscape you will use most. It runs X-SCAPE events in a
+The Pythonic interface is the layer of pyglacier you will use most. It runs X-SCAPE events in a
 Python loop and hands you each event's partons, hadrons and showers as numpy record arrays,
 awkward arrays with four-vector kinematics, or Python objects, ready for numpy, FastJet and
 histogramming. Use it for any study that reads what the modules produce: a script of your own, a
@@ -406,7 +406,7 @@ Measured on a GB10:
   others write `from pyglacier import pyjetscape_core as core` and `core.FourVector`,
   `core.JetEnergyLoss`, `core.Parton`.
 - **ISR runs** have two energy-loss managers; `driver.energy_loss_manager` is the final-state one.
-- **Import `torch` before `jetscape`** when you use PyTorch (see [Python](index.md)).
+- **Import `torch` before `pyglacier`** when you use PyTorch (see [Python](index.md)).
 
 The full guide, with every member, the guarantees of the layer and a side-by-side table of the
 old and new calls:

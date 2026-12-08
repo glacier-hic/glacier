@@ -5,7 +5,7 @@ national network of data origins and caches, reached through the Pelican platfor
 on an *origin* under a *namespace*; clients ask a *director* for the closest cache and read
 from it with plain HTTP. For us that means: one place where a production made on a cluster,
 a workstation or a Mac can go, from which anyone can download it, or read just the part of a
-file they need without downloading it, from any machine and without an account. js-contrib's
+file they need without downloading it, from any machine and without an account. GLACIER's
 namespace is **`osdf:///fno4hic`**. Reading it is public; writing needs a login.
 
 !!! info "What is there"
@@ -27,12 +27,12 @@ The test data named in this documentation:
 
 [`tools/remote_transfer/js_osdf.py`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/js_osdf.py)
 lists, downloads, uploads and removes whole productions, single files or patterns, and picks
-the files by kind. It runs from a js-contrib checkout and makes its own Python environment on
+the files by kind. It runs from a glacier checkout (or a copy of the tools: `xscape-utils`) and makes its own Python environment on
 its first run (in `~/.cache/js_osdf/venv`; a `python3` ≥ 3.9 with `venv` and access to PyPI,
 a few seconds), so it needs no conda env or venv of yours:
 
 ```bash
-git clone https://github.com/jhputschke/js-contrib.git
+git clone https://github.com/jhputschke/glacier.git
 cd glacier/tools/remote_transfer
 ./js_osdf.py ls                     # the namespace: one folder per production
 ```
@@ -129,7 +129,7 @@ with fs.open("/fno4hic/test/h5_read_test/AuAu_0_10_jet_st1_t000_0001_hadrons_bul
 - **`AttributeError: 'Client' object has no attribute 'info'`** (or `list_files`): pelicanfs
   up to 1.5.0 does not work with aiowebdav2 1.x (released 2026-11-02), so environments
   installed since then cannot open `osdf://` URLs in uproot or list folders. Fix:
-  `pip install "aiowebdav2<1"`. js-contrib's requirement files pin it.
+  `pip install "aiowebdav2<1"`. pyglacier's extras pin it.
 - A first, hands-on look at pelicanfs (browsing, uproot, h5py, downloading) is
   [tutorial 01](../tutorials/pyjetscape/01_check_setup.ipynb), section 2.
 
@@ -191,7 +191,7 @@ touch /data/AuAu_a/.upload_final       # when the campaign is done: a last pass,
   the local file, and every Nth file was downloaded and compared. The `.json`, `.log` and `.xml`
   files are never deleted (`run_jobs.sh` needs the `.json` to skip finished jobs).
 - **It runs on the host**, next to Docker or on a node that sees a SLURM campaign's
-  directories, from a js-contrib checkout (on a Mac with the xscape wheel:
+  directories, from a glacier checkout (on a Mac with the xscape wheel:
   `xscape-upload-follow`, no checkout); any directory of `run_jobs.sh` output directories
   works (`OUTBASE/<sub>/` → `REMOTE/<sub>/`). Its state survives restarts
   (`OUTBASE/upload_state.json`, log in `OUTBASE/upload.log`).

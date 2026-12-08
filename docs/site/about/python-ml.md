@@ -1,6 +1,6 @@
 # Python and machine learning
 
-X-SCAPE is a C++ framework. js-contrib opens it to Python, not as a wrapper that runs a finished
+X-SCAPE is a C++ framework. GLACIER opens it to Python, not as a wrapper that runs a finished
 binary, but down to the module level: Python can drive the event loop, read every intermediate
 result as numpy arrays, and replace any stage of the simulation with a class of its own. This page
 explains why that matters for heavy-ion physics and what you can do with it today; the
@@ -10,7 +10,7 @@ explains why that matters for heavy-ion physics and what you can do with it toda
 
 **Machine learning lives in Python.** Neural networks are trained, evaluated and changed in PyTorch.
 A surrogate model that is only usable after it has been exported, frozen and re-linked into C++ is
-slow to iterate on. With js-contrib a PyTorch model can be a JETSCAPE module: it receives the
+slow to iterate on. With GLACIER a PyTorch model can be a JETSCAPE module: it receives the
 initial condition from the framework, predicts the medium, and Matter, LBT and iSS run on its
 prediction as they would on MUSIC.
 

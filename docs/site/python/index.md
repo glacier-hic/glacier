@@ -1,6 +1,6 @@
 # Python
 
-js-contrib's Python interface, PyJetscape, lets you run X-SCAPE events from Python, read what
+GLACIER's Python interface, the package `pyglacier` (`import jetscape` is the same package), lets you run X-SCAPE events from Python, read what
 every module produced as numpy arrays while the event is still in memory, and put modules of your
 own, written in Python, into the chain. Use it when the productions' command-line scripts are not
 enough: for a study of your own, for a notebook, for machine learning, or to try a new physics
@@ -79,18 +79,17 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
 === "Source build"
 
-    Build X-SCAPE (branch `contrib`) with js-contrib and the bindings into `build_gpu`, where
-    [`pyglacier.paths`][pyglacier.paths] looks. `-DUSE_MUSIC=ON` and `-DUSE_3DGlauber=ON` are
-    required (the bindings use MUSIC's wrapper, iColoredHadronization and iMATTER); add
-    `-DUSE_CUDA=ON` or `-DUSE_METAL=ON` for MUSIC on the GPU:
+    Build a glacier checkout with the bindings into `external/xscape/build_gpu`, where
+    [`pyglacier.paths`][pyglacier.paths] looks. The presets set `-DUSE_MUSIC=ON` and
+    `-DUSE_3DGlauber=ON`, which the bindings need (MUSIC's wrapper, iColoredHadronization and
+    iMATTER), and MUSIC on the GPU:
 
     ```bash
-    conda activate js_fno                  # its install script installed PyJetscape (editable)
+    conda activate js_fno                  # its install script installed pyglacier (editable)
     cd glacier
-    cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release -DUSE_MUSIC=ON -DUSE_ISS=ON \
-      -DUSE_3DGlauber=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON
-    cmake --build build_gpu -j"$(nproc)"
-    python -c "import pyglacier; print(jetscape.HAS_CORE)"               # True
+    python tools/glacier fetch
+    python tools/glacier build --preset cuda                         # metal on a Mac
+    python -c "import pyglacier; print(pyglacier.HAS_CORE)"               # True
     git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis   # the analyses
     ```
 

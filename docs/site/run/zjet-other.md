@@ -94,7 +94,7 @@ box. It takes 2.1× the time of an Au+Au jet job and writes 1.7× the disk.
 [`tools/zjet/`](https://github.com/jhputschke/glacier/tree/main/tools/zjet): ten campaigns
 `zjet_c00` … `zjet_c09` of 9,600 events each (100 jobs × 96 events), with disjoint seed ranges
 (campaign C uses seeds from 1 + 1000 C), so campaigns from different machines combine. Run
-them from a js-contrib checkout:
+them from a glacier checkout:
 
 | script | runs |
 |---|---|
@@ -269,15 +269,15 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
 
     ```bash
     # from the folder holding xml/ and the .sif; the scripts are tools/ of a glacier checkout
-    JSC=~/js-contrib                       # your js-contrib checkout on the cluster
+    G=~/glacier                            # your glacier checkout on the cluster
     # stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au
     SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb_c1 P=5 BINDS="$PWD/xml:/xml" \
       EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --grid /xml/grid_PbPb.yaml --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-      sbatch --array=0-19 --cpus-per-task=20 --mem=96G $JSC/utils/slurm_prod_array.sh
+      sbatch --array=0-19 --cpus-per-task=20 --mem=96G $G/tools/slurm_prod_array.sh
     # stage 2
     SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb_c1 \
       HAD_ARGS="--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
-      sbatch --array=0-19 --mem=48G $JSC/utils/slurm_hadronize.sh
+      sbatch --array=0-19 --mem=48G $G/tools/slurm_hadronize.sh
     ```
 
 - **Memory:** plan ~16 GB per job, 4–5 jobs on 96 GB; measure events/h with a short sweep of

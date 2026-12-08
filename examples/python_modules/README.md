@@ -171,7 +171,7 @@ Not in the toy file, with examples elsewhere:
 |---|---|---|---|
 | initial state | `InitialState` | `ExecuteTask`, `GetNcoll`, `GetNpart`, `SampleABinaryCollisionPoint` (returns `(t, x, y, z)`) | `example/inspect_bulk_info.py` (`GaussianIC`), FastHydro's `initial_state.py` |
 | pre-equilibrium | `PreequilibriumDynamics` | `InitializePreequilibrium`, `EvolvePreequilibrium` (fill with `set_e_numpy`, `set_utau_numpy`, …) | `tests/test_bindings_stages.py` |
-| hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | `python/pyglacier/fno_hydro.py` (`PyFNOHydro`), `surface_replay.py`, FastHydro's `hydro.py` |
+| hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | glacier-contrib's `pyfnohydro` (`PyFNOHydro`), `surface_replay.py`, FastHydro's `hydro.py` |
 | liquefier | `LiquefierBase` | `smearing_kernel(tau, x, y, eta, droplet)` → `[j^tau, j^x, j^y, j^eta]` | `tests/test_bindings_stages.py` |
 | shower growth | `PartonShowerGenerator` | `DoShower(jloss)` | `tests/test_bindings_pipeline.py` |
 

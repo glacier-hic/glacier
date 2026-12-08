@@ -1,9 +1,9 @@
 # The physics
 
-This page describes what the js-contrib productions simulate, stage by stage, as their XML
+This page describes what the GLACIER productions simulate, stage by stage, as their XML
 files and drivers configure it. It is meant for a reader who knows heavy-ion physics and wants
 to know which models, which parameters and which approximations are behind the files before
-analysing them. Every module is an X-SCAPE module or an X-SCAPE external package; js-contrib
+analysing them. Every module is an X-SCAPE module or an X-SCAPE external package; GLACIER
 chooses the settings, chains the modules, runs them on the GPU and writes the results. The
 values below are taken from the production inputs in
 [`production/config/`](https://github.com/jhputschke/glacier/tree/main/production/config).

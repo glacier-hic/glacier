@@ -6,8 +6,8 @@ made with `xscape-examples DIR` (production container, Mac wheel) or the folder
 `contribs/PyJetscape/example` of a source checkout. The user is usually a physicist who wants
 to run events, a production, or an analysis of production files, not to develop X-SCAPE.
 
-The full documentation is the website, <https://jhputschke.github.io/js-contrib/>. Its index
-for language models is <https://jhputschke.github.io/js-contrib/llms.txt> (every page as
+The full documentation is the website, <https://jhputschke.github.io/glacier/>. Its index
+for language models is <https://jhputschke.github.io/glacier/llms.txt> (every page as
 Markdown, one line each); read the page for a topic before you guess an option or a file layout.
 
 ## 1. Find out which installation this is
@@ -219,11 +219,11 @@ message from `analysis/common`.
 
 | topic | page |
 |---|---|
-| install: container, Mac wheel, analysis venv, source build | <https://jhputschke.github.io/js-contrib/install/> |
-| first event, the productions, clusters, the OSDF data | <https://jhputschke.github.io/js-contrib/run/> |
-| file layouts, hadrons, jets, the wake, ROOT | <https://jhputschke.github.io/js-contrib/analysis/> |
-| an analysis of your own on the readers' building blocks | <https://jhputschke.github.io/js-contrib/analysis/writing/> |
-| HepMC3 and Rivet | <https://jhputschke.github.io/js-contrib/rivet/> |
+| install: container, Mac wheel, analysis venv, source build | <https://jhputschke.github.io/glacier/install/> |
+| first event, the productions, clusters, the OSDF data | <https://jhputschke.github.io/glacier/run/> |
+| file layouts, hadrons, jets, the wake, ROOT | <https://jhputschke.github.io/glacier/analysis/> |
+| an analysis of your own on the readers' building blocks | <https://jhputschke.github.io/glacier/analysis/writing/> |
+| HepMC3 and Rivet | <https://jhputschke.github.io/glacier/rivet/> |
 | the Pythonic interface, modules in Python | <https://jhputschke.github.io/glacier/python/> |
-| tools (`prodwizard`, `jobmon`, `h5_inspect`, `h5_compare`, `js_osdf`) | <https://jhputschke.github.io/js-contrib/reference/tools/> |
-| the whole site in one file | <https://jhputschke.github.io/js-contrib/llms-full.txt> |
+| tools (`prodwizard`, `jobmon`, `h5_inspect`, `h5_compare`, `js_osdf`) | <https://jhputschke.github.io/glacier/reference/tools/> |
+| the whole site in one file | <https://jhputschke.github.io/glacier/llms-full.txt> |

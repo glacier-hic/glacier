@@ -69,7 +69,7 @@ Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The phys
 
 ## Commands
 
-From js-contrib's `prod_AuAu_0_10_jet`, with your clone of
+From GLACIER's `prod_AuAu_0_10_jet`, with your clone of
 [js-analysis](../install/index.md#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its
 `analysis/AuAu-RHIC` holds the validation's options and hadronization XML). The first two lines
 are for the Mac wheel; in the container use `/work/production/prod_AuAu_0_10_jet` and

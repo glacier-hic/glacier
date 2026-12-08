@@ -1,29 +1,32 @@
 # Publications and citing
 
-If you publish results made with js-contrib, cite the repository and the papers of the physics
+If you publish results made with GLACIER, cite the repository and the papers of the physics
 modules your results depend on. This page lists them by stage of the simulation, says which
-ones belong to which production, and gives a citation for js-contrib itself. Every arXiv
+ones belong to which production, and gives a citation for GLACIER itself. Every arXiv
 number below links to the paper's abstract page. For BibTeX entries, look up the arXiv number
 on [INSPIRE-HEP](https://inspirehep.net). Which module does what is explained in
 [The physics](physics.md).
 
-## How to cite js-contrib
+## How to cite GLACIER
 
-js-contrib has no DOI and no paper of its own. Cite:
+GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Until then, cite:
 
-1. **the repository:** <https://github.com/jhputschke/js-contrib>;
+1. **the repository:** <https://github.com/jhputschke/glacier>;
 2. **the JETSCAPE framework paper** ([arXiv:1903.07706](https://arxiv.org/abs/1903.07706)),
    always;
 3. **the papers of the modules you used**, from the table below and the lists on this page.
 
 ```bibtex
-@misc{js-contrib,
+@misc{glacier,
   author       = {Putschke, Joern and others},
-  title        = {{js-contrib}: contributions for the {JETSCAPE}/{X-SCAPE} framework},
-  howpublished = {\url{https://github.com/jhputschke/js-contrib}},
+  title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, a distribution of the {JETSCAPE}/{X-SCAPE} framework},
+  howpublished = {\url{https://github.com/jhputschke/glacier}},
   year         = {2026}
 }
 ```
+
+Results made with js-contrib (up to v1.9) cite <https://github.com/jhputschke/js-contrib> with
+its version; GLACIER 2.0.0 reproduces v1.9's production files.
 
 Add the version you used (a release tag or commit, and the container tag or the Mac wheel
 version) in the text or a footnote. If your results come from an analysis of
@@ -35,7 +38,7 @@ which is the precise record of the physics settings.
 
 | you use | cite |
 |---|---|
-| any js-contrib production | the [JETSCAPE framework](#framework); [3D MC-Glauber](#initial-state); [MUSIC](#hydrodynamics-and-equation-of-state) and the [HotQCD EoS](#hydrodynamics-and-equation-of-state); [Cornelius, Cooper–Frye and iSS](#freeze-out-and-particlization) |
+| any GLACIER (or js-contrib) production | the [JETSCAPE framework](#framework); [3D MC-Glauber](#initial-state); [MUSIC](#hydrodynamics-and-equation-of-state) and the [HotQCD EoS](#hydrodynamics-and-equation-of-state); [Cornelius, Cooper–Frye and iSS](#freeze-out-and-particlization) |
 | Au+Au, Pb+Pb or Z+jet with jets | in addition: [PYTHIA 8](#hard-process); [MATTER, LBT and the multistage approach](#jet-energy-loss); the [CausalLiquefier](#energymomentum-deposition) |
 | O+O with ISR | in addition: the [X-SCAPE small-system papers](#framework); [PYTHIA 8](#hard-process); [MATTER and LBT](#jet-energy-loss) |
 | FNO hydro (FnoHydro, PyFNOHydro) | in addition: [FNO and the FNO hydro paper](#machine-learning) |

@@ -28,7 +28,7 @@ our 3D medium? This page shows the chain, how to run it, and its comparison with
 JETSCAPE's published calculation. Everything is in js-analysis's
 [`analysis/AuAu-RHIC`](https://github.com/jhputschke/js-analysis/tree/main/analysis/AuAu-RHIC)
 (README, scripts, the notebook with its figures and the result files); the driver and its XML
-are js-contrib's.
+are GLACIER's.
 
 ## The chain
 
@@ -43,7 +43,7 @@ are js-contrib's.
 `config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly:
 
 ```bash
-cd prod_AuAu_0_10_jet      # in your copy of the examples (xscape-examples; source build: contribs/PyJetscape/example)
+cd prod_AuAu_0_10_jet      # in your copy of the production (xscape-examples: DEST/production; source build: production/)
 python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
     --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
@@ -55,7 +55,7 @@ driver's options (the bulk hadrons written by default, `--n-frag`, `--file-uuid`
 
 ## Running the validation
 
-From `analysis/AuAu-RHIC` of your clone of [js-analysis](../install/analysis-env.md) (`run_validation.sh` runs js-contrib's
+From `analysis/AuAu-RHIC` of your clone of [js-analysis](../install/analysis-env.md) (`run_validation.sh` runs GLACIER's
 production drivers, so it needs an environment that runs X-SCAPE: the container, the Mac wheel or a source build):
 
 ```bash
@@ -104,7 +104,7 @@ Rivet, are in `RHIC/AuAu200_eloss_validation_hepmc/`
 | `pp_PP19_nfrag10/` | PP19 with its 5–9 GeV extension: 24 files, 288,000 p+p events, 10 fragmentations per event | 2.3 GB | `PP19_ROOT` |
 | `pp_pythia8/default/`, `pp_pythia8/detroit/` | Pythia 8 Monash and STAR's Detroit tune: 8 files and 160,000 events each | 137 MB, 123 MB | `PYTHIA_REFS` (= `pp_pythia8`) |
 
-With js-contrib's OSDF tool, found through `pyglacier.paths` in any setup
+With GLACIER's OSDF tool, found through `pyglacier.paths` in any setup
 ([Data on the OSDF](../run/osdf.md) has more on it; it makes its own Python environment on its
 first run; in the Mac wheel the same command is `xscape-osdf`), then from your js-analysis clone:
 

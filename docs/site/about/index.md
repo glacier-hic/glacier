@@ -1,20 +1,23 @@
-# About js-contrib
+# About GLACIER
 
-js-contrib is the contrib package of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
-[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) heavy-ion event generator (and of C-SCAPE, which is
-in development). It plays the same role for X-SCAPE as
-[fastjet-contrib](https://fastjet.hepforge.org/contrib/) does for FastJet. The framework and
-its physics modules stay in X-SCAPE. js-contrib adds what is needed to run them at scale and
-to use the results: GPU hydrodynamics, Python bindings and a Python layer, machine-learning
-hydro modules, HDF5 writers and the readers that analyse their files (the `jetscape` package),
-the production scripts, containers and a Mac wheel, and data sharing on the Open Science Data
-Federation (OSDF). The physics analyses built on these readers, and the analysis environment,
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a distribution
+of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
+[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) heavy-ion event generator (and meant for C-SCAPE,
+which is in development): not a fork of the framework, but a tested combination of its
+components, pinned in one manifest. The framework and its physics modules stay in X-SCAPE.
+GLACIER adds what is needed to run them at scale and to use the results: GPU hydrodynamics,
+Python bindings and a Python layer, HDF5 writers and the readers that analyse their files (the
+`pyglacier` package), the production scripts, containers and a Mac wheel, and data sharing on
+the Open Science Data Federation (OSDF). Machine-learning hydro modules and the other contribs
+live in glacier-contrib, which plays the role for it that
+[fastjet-contrib](https://fastjet.hepforge.org/contrib/) does for FastJet. Up to its release
+v1.9 all of this was js-contrib, the contrib package of X-SCAPE. The physics analyses built on these readers, and the analysis environment,
 are in their own repository, [js-analysis](https://github.com/jhputschke/js-analysis).
 
 The physics is the standard X-SCAPE multistage chain: a 3D Monte Carlo Glauber initial state
 with dynamical strings, PYTHIA 8 hard scatterings, MATTER + LBT jet energy loss with recoils,
 energy–momentum deposition of the jet into the fluid, 3+1D viscous MUSIC hydrodynamics,
-Cooper–Frye particlization with iSS and string hadronization of the jets. js-contrib's
+Cooper–Frye particlization with iSS and string hadronization of the jets. GLACIER's
 productions run this chain on the GPU for large event samples: Au+Au with a jet and its
 medium response, O+O with initial-state radiation, and Pb+Pb Z+jet.
 
@@ -24,14 +27,14 @@ GPU and Python parts fit in, and what to cite. To get going right away, see
 
 <div class="grid cards" markdown>
 
--   :material-help-circle-outline:{ .lg .middle } **Why js-contrib**
+-   :material-help-circle-outline:{ .lg .middle } **Why GLACIER**
 
     ---
 
     What it adds on top of X-SCAPE: large GPU productions with jets and their wake, ML
     training data, Python access to the framework, portable setups and open data.
 
-    [:octicons-arrow-right-24: Why js-contrib](why.md)
+    [:octicons-arrow-right-24: Why GLACIER](why.md)
 
 -   :material-atom:{ .lg .middle } **The physics**
 
@@ -64,7 +67,7 @@ GPU and Python parts fit in, and what to cite. To get going right away, see
 
     ---
 
-    The papers behind the framework and every module, and how to cite js-contrib.
+    The papers behind the framework and every module, and how to cite GLACIER.
 
     [:octicons-arrow-right-24: Publications and citing](references.md)
 

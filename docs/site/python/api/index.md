@@ -1,7 +1,7 @@
 # Python API
 
-Every class and function of PyJetscape with its signature and documentation, generated from the
-source: the docstrings of the `jetscape` package and, for the compiled C++ bindings, the type
+Every class and function of pyglacier with its signature and documentation, generated from the
+source: the docstrings of the `pyglacier` package and, for the compiled C++ bindings, the type
 stubs `pyjetscape_core.pyi`. The pages follow the order of the rest of this site: run events,
 write the files, analyse them. Each page starts with short examples of its most used calls.
 

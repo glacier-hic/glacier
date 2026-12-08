@@ -243,7 +243,7 @@ Two rare failures show up in the data, not in the logs. Check for them before an
   it (exit code 1):
 
 ```bash
-# from a js-contrib checkout (with the Mac wheel: xscape-check-deposition DIR)
+# from a glacier checkout (with the Mac wheel: xscape-check-deposition DIR)
 python tools/check_deposition.py /path/to/campaign              # every <stem>.json below it
 python tools/check_deposition.py /data/c1/gpu0 /data/c1/gpu1    # one campaign, two directories
 ```

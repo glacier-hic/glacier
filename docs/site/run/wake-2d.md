@@ -13,7 +13,7 @@
     [Wake approx. in 2+1D](../analysis/wake-2d.md) under Analyse.
 
 !!! warning "Requires js-contrib later than 1.7"
-    The wake approximation is in the releases after v1.7: js-contrib's `run_prod_wake_2d.py` and
+    The wake approximation is in the releases after v1.7 (and every GLACIER): `run_prod_wake_2d.py` and
     `pyglacier.wake2d`, with X-SCAPE contrib's liquefier 2D mode, per-leg droplet weights and
     η-moment solver, and iSS with `decay_vertex_at_production`. v1.7 and its containers and Mac
     wheel do not have it. Tested with CUDA (NVIDIA GB10); Apple Metal is untested.

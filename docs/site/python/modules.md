@@ -237,7 +237,7 @@ module that does not contain `CustomModule` in its name is never created from th
 of the user XML with `config/jetscape_main.xml` and **stops the process** (`exit`) on a tag the
 main XML lacks: your module's name and each of its parameters. For a C++ module that means adding
 default blocks to `jetscape_main.xml` (js-contrib's
-[README](https://github.com/jhputschke/js-contrib/blob/main/README.md#xml-configuration-requirements-for-new-modules)
+[README](https://github.com/jhputschke/js-contrib/blob/v1.9/README.md#xml-configuration-requirements-for-new-modules)
 explains it). A Python module needs no edit: registering it gives the defaults, and `Init()` adds
 `<section><name>defaults</name>` to the main XML **in memory** (the file is not changed).
 
@@ -410,6 +410,6 @@ one thread (each call takes the GIL).
 - [The Pythonic interface](pythonic.md): reading what your module produced.
 - [Python API → C++ bindings](api/core.md): every base class and its methods, and
   [Run events](api/run.md) for `@js.module`.
-- The full reference: PyJetscape's
+- The full reference: pyglacier's
   [README, *Writing modules in Python*](https://github.com/jhputschke/glacier/blob/main/python/README.md#writing-modules-in-python)
   and [`example/python_modules/README.md`](https://github.com/jhputschke/glacier/blob/main/examples/python_modules/README.md).

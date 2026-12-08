@@ -421,7 +421,7 @@ Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awk
 readers for whole campaigns and the analysis notebooks:
 [`README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
 The building blocks for your own analyses:
-[Writing an analysis](https://jhputschke.github.io/js-contrib/analysis/writing/).
+[Writing an analysis](https://jhputschke.github.io/glacier/analysis/writing/).
 Notebooks to start from:
 
 | notebook | where | reads |

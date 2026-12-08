@@ -37,7 +37,7 @@ python tools/prodwizard_tui.py                                     # the same as
 |---|---|
 | `auau_jet`, `auau_particlize_only`, `auau_hadrons_only`, `oo_hadrons`, `oo_full`, `pbpb_zjet` | `2x3090`, `gb10`, `m3max`, `mac_wheel`, `slurm_v100`, `slurm_a40`, `slurm_a100`, `slurm_l40s` |
 
-`m3max` is a Mac with a js-contrib checkout and the `fno_env_mlx` conda environment.
+`m3max` is a Mac with a glacier checkout and the `fno_env_mlx` conda environment.
 `mac_wheel` is a Mac with the xscape wheel: the commands activate `$VIRTUAL_ENV` (outside an
 environment the default is `~/.venvs/xscape`, so run the wizard in the activated
 `~/.venvs/xscape-VER`), run `run_jobs.sh` in your copy of the examples, `$XSCAPE_EXAMPLES`
@@ -80,7 +80,7 @@ This is a rare failure that leaves no log message.
 ## Inspecting files: `h5_inspect.py`
 
 `h5_inspect.py` lists every group and dataset of an HDF5 file with its shape, dtype, storage
-and attributes. For the js-contrib hydro formats it also summarises the grid, the axes, the
+and attributes. For GLACIER's hydro formats it also summarises the grid, the axes, the
 freeze-out, the `shower/`, `source/` and `diag/` tables, and flags inconsistencies. It needs
 only h5py and numpy.
 

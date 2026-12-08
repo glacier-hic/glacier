@@ -1,6 +1,6 @@
 # Writing an analysis
 
-js-contrib's `jetscape` package has the building blocks the analyses of
+GLACIER's `pyglacier` package has the building blocks the analyses of
 [js-analysis](https://github.com/jhputschke/js-analysis) are made of: reading the hadrons at a
 decay level, their kinematics, jets with the medium's holes subtracted, and the weights and
 errors of a production in pT&#770; windows. With them, an analysis of your own is a short

@@ -15,17 +15,19 @@ The solver and the initial state are FNO4d's `fast_data`, vendored unchanged und
 
 ## Requirements
 
-- An X-SCAPE build (branch `contrib`) with PyJetscape: `-DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON`
-  ([source build](../install/source.md)). FastHydro is pure Python: it compiles nothing and needs
-  no CMake option of its own.
+- A GLACIER build with pyglacier's bindings ([source build](../install/source.md)); FastHydro is
+  glacier-contrib's, fetched with the other components into
+  `external/xscape/external_packages/js-contrib/contribs/FastHydro`. It is pure Python: it compiles
+  nothing and needs no CMake option of its own.
 - **The Python that [`pyjetscape_core`][pyglacier.pyjetscape_core] was built with**, with numpy, scipy, h5py, hdf5plugin,
   pyyaml, and PyTorch ≥ 2.0 for the solver. The `js_fno` conda environment has all of them and
-  installs FastHydro as an editable package. PyTorch is not in the production container.
+  installs glacier-contrib (FastHydro, PyFNOHydro) as an editable package. PyTorch is not in the
+  production container.
 
 ```bash
-pip install -e external_packages/js-contrib/contribs/FastHydro          # from the X-SCAPE root
+pip install -e "external/xscape/external_packages/js-contrib[fno]"      # glacier-contrib, from the glacier checkout
 # or without installing:
-export PYTHONPATH=$PWD/external_packages/js-contrib/contribs/FastHydro/python:$PYTHONPATH
+export PYTHONPATH=$PWD/external/xscape/external_packages/js-contrib/contribs/FastHydro/python:$PYTHONPATH
 ```
 
 The example scripts find their own paths, so they also run from a checkout without the install.
@@ -287,7 +289,7 @@ jet leg equal to the background bit for bit, four-momentum is conserved to 1e-10
 deposit kernel matches the real C++ one.
 
 The full documentation, with every measurement and design decision:
-[`contribs/FastHydro/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md).
+[`contribs/FastHydro/README.md`](https://github.com/jhputschke/js-contrib/blob/glacier/contribs/FastHydro/README.md).
 
 ## Next steps
 

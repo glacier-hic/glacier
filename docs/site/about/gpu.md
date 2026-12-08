@@ -1,7 +1,7 @@
 # GPU acceleration
 
 The viscous hydrodynamics is the most expensive part of an X-SCAPE heavy-ion event, and
-js-contrib runs it on the GPU with **MUSIC4GPU**, a port of MUSIC to CUDA (NVIDIA) and Metal
+GLACIER runs it on the GPU with **MUSIC4GPU**, a port of MUSIC to CUDA (NVIDIA) and Metal
 (Apple Silicon). This page explains what runs on the GPU and what does not, how closely the GPU
 results agree with CPU MUSIC, what throughput to expect on the machines it was measured on, and
 the launch settings that give that throughput. Read it before you plan a campaign or pick
@@ -631,4 +631,4 @@ share gives lower rates than the table above.
 - [Install the production container](../install/container.md) (CUDA) or
   [the Mac wheel](../install/mac.md) (Metal).
 - [Launch campaigns on clusters and multi-GPU machines](../run/clusters.md).
-- [Why js-contrib](why.md) and [the physics of the productions](physics.md).
+- [Why GLACIER](why.md) and [the physics of the productions](physics.md).

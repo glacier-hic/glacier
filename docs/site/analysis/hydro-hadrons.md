@@ -216,7 +216,7 @@ R = 0.4 and 70 % inside 1.5. Details:
 
 [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb)
 follows one pair from the energy density to the hadrons. It needs only numpy, h5py, matplotlib
-and scipy (and `jetscape` for the hadron section):
+and scipy (and `pyglacier` for the hadron section):
 
 | section | shows |
 |---|---|
@@ -259,12 +259,12 @@ measures how far those hadrons are from the correct ones: iSS on MUSIC's own sur
 
 ### Running it
 
-It needs an X-SCAPE build with iSS and PyJetscape (as for `hadronize.py`; see
+It needs an X-SCAPE build with iSS and pyglacier's bindings (as for `hadronize.py`; see
 [Source build](../install/source.md)), and a production directory made with
 `run_prod_jet.py --write-particlize both` plus its reference hadrons:
 
 ```bash
-cd hydro_hist_vs_surface      # in your copy of the examples (source build: contribs/PyJetscape/example/)
+cd validation/hydro_hist_vs_surface      # in your js-analysis clone
 PYTHON=$(which python) ./run_study.sh /path/to/production       # all variants, resumable
 HVS_SUMMARY=/path/to/production/hist_vs_surface/summary.npz jupyter lab hydro_hist_vs_surface.ipynb
 ```

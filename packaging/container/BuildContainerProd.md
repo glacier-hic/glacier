@@ -811,7 +811,7 @@ public reads were tried.
 
 Before publishing an image (Option B on the GB10), and once on every new cluster or GPU type:
 
-1. **Starts:** `nvidia-smi`; `python -c "import pyglacier; assert jetscape.HAS_CORE"`;
+1. **Starts:** `nvidia-smi`; `python -c "import pyglacier; assert pyglacier.HAS_CORE"`;
    `cat /opt/X-SCAPE/BUILD_INFO.txt`.
 2. **Configuration:** `python run_prod_jet.py --events 1 --seed 1 --dry-run`.
 3. **Null test:** `--no-deposit`: the jet leg must equal the background leg exactly

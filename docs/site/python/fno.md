@@ -36,8 +36,8 @@ Inside `EvolveHydro()`, `PyFNOHydro`:
 ## Three ways to give it a model
 
 ```python
-import torch                                   # always before jetscape
-from pyglacier.fno_hydro import PyFNOHydro
+import torch                                   # always before pyglacier
+from pyfnohydro import PyFNOHydro
 
 # 1. a JIT-traced TorchScript file (the format the C++ FnoHydro reads)
 hydro = PyFNOHydro("models/traced.pt", config)
@@ -58,10 +58,10 @@ reference to *your* `nn.Module`, not a copy, so a model you have just trained, o
 training, runs inside a full X-SCAPE event:
 
 ```python
-import torch                                   # (1) before jetscape
+import torch                                   # (1) before pyglacier
 import torch.nn as nn
 from pyglacier import create_module, paths
-from pyglacier.fno_hydro import PyFNOHydro, fno_config_from_xml
+from pyfnohydro import PyFNOHydro, fno_config_from_xml
 from pyglacier.run_jetscape import run_manual
 from pyglacier.utils import bulk_info_to_numpy
 
@@ -91,7 +91,7 @@ energy loss and hadronization on the predicted medium, add the managers by hand 
 `js.per_event(..., tasks=[...])` to read each event's results.
 
 !!! warning "Pitfalls of the live model"
-    - **Import `torch` before `jetscape`.** PyTorch and the compiled extension each load an
+    - **Import `torch` before `pyglacier`.** PyTorch and the compiled extension each load an
       OpenMP runtime, and the one initialised second can crash the process. On macOS
       `import pyglacier` imports torch first if it is installed; on Linux torch is otherwise only
       loaded when `PyFNOHydro` is constructed, after the extension. Put `import torch` at the top.
@@ -155,7 +155,7 @@ XML may carry it. `PyFNOHydro` takes the model from its constructor, not from `<
 
 ## Try it: `python_fno_test.py`
 
-[`example/python_fno_test.py`](https://github.com/jhputschke/js-contrib/tree/main/contribs/PyFNOHydro/example/python_fno_test.py)
+[`example/python_fno_test.py`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro/example/python_fno_test.py)
 runs TrentoInitial → NullPreDynamics → `PyFNOHydro` with a traced model, prints the stored grid,
 the evolution as numpy and torch tensors and the number of surface cells, and saves
 `python_fno_test_bulk.png` (energy-density slices). Put the model file into
@@ -173,16 +173,18 @@ python ../../../examples/python_fno_test.py \
 `--no-plots` skips matplotlib.
 
 PyTorch is not part of the [container](../install/container.md) or the
-[Mac wheel](../install/mac.md) environment; install it there, or use the `js_fno` conda
-environment of a [source build](../install/source.md), which has it.
+[Mac wheel](../install/mac.md) environment: `pip install glacier-contrib[fno]` adds PyFNOHydro
+and PyTorch, or use the `js_fno` conda environment of a [source build](../install/source.md),
+which has both (its install script installs glacier-contrib).
 
 ## Utilities: the evolution as arrays and tensors
 
-[`pyglacier.utils`][pyglacier.utils] converts between X-SCAPE's evolution history and numpy / torch:
+[`pyglacier.utils`][pyglacier.utils] converts between X-SCAPE's evolution history and numpy,
+glacier-contrib's `pyfnohydro` between it and torch:
 
 ```python
-from pyglacier.utils import (bulk_info_to_numpy, bulk_info_to_tensor,
-                            numpy_to_bulk_info, tensor_to_bulk_info, rebin_preeq_to_fno_grid)
+from pyglacier.utils import bulk_info_to_numpy, numpy_to_bulk_info
+from pyfnohydro import bulk_info_to_tensor, tensor_to_bulk_info, rebin_preeq_to_fno_grid
 
 info = hydro.get_bulk_info()                               # EvolutionHistory, any hydro module
 arr = bulk_info_to_numpy(info, n_features=4)               # (ntau, nx, ny, 4): e, T, vx, vy; float32
@@ -221,7 +223,7 @@ stored evolution from ROOT) and the ROOT bulk writers of the original training p
 
 ## Where the models come from
 
-The trained models are not in js-contrib, because they are too large for git (about 1.5 GB
+The trained models are not in git, because they are too large for git (about 1.5 GB
 each). They are published with the paper on **Zenodo**,
 [record 16647726](https://doi.org/10.5281/zenodo.16647726), together with the training data in
 ROOT format:
@@ -244,7 +246,7 @@ production outputs; see [Data on the OSDF](../run/osdf.md).
 
 ## Training data from the productions
 
-A model is only as good as its training set, and js-contrib's productions write it directly in the
+A model is only as good as its training set, and GLACIER's productions write it directly in the
 HDF5 layout of the FNO4d training code (`/arr` of shape
 `(nevents, 4, nx, ny, neta, ntau)` with `e, vx, vy, vz`, plus the grid as attributes), with no
 ROOT step in between:

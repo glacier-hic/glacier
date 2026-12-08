@@ -278,7 +278,7 @@ and it flags inconsistencies. It needs only h5py and numpy, and reads nothing fr
 datasets unless asked:
 
 ```bash
-# from a js-contrib checkout; with the Mac wheel: xscape-h5-inspect FILE; elsewhere
+# from a glacier checkout; with the Mac wheel: xscape-h5-inspect FILE; elsewhere
 # python "$(python -c 'from pyglacier import paths; print(paths.utils_dir())')/h5_inspect.py" FILE
 python tools/h5_inspect.py AuAu_0_10_jet_seed0001.h5                  # tree + summary
 python tools/h5_inspect.py AuAu_0_10_jet_seed0001.h5 --no-tree        # summary only

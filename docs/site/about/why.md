@@ -1,10 +1,10 @@
-# Why js-contrib
+# Why GLACIER
 
 X-SCAPE can simulate a heavy-ion collision from the initial state to the final hadrons, with
 jets that lose energy in a 3+1D viscous fluid and feed that energy back into it. A few such
 events are easy to make. Hundreds of thousands are not: MUSIC on a CPU takes minutes per event,
 the event record is written in formats meant for small samples, and the framework is driven
-from C++ and XML only. js-contrib closes that gap. It makes large, GPU-accelerated
+from C++ and XML only. GLACIER closes that gap. It makes large, GPU-accelerated
 productions of the full chain possible, writes them in a form that both physics analyses and
 machine learning can use, gives access to all of it from Python, and shares the results openly.
 Read this page to see what the package adds and how it relates to the framework; the physics
@@ -37,7 +37,7 @@ stages at once when little oversampling is needed. How to run them: [Run](../run
 
 The medium's response to a jet (the wake) is a small perturbation on top of a fireball that
 fluctuates strongly from event to event. Subtracting a separate, average background leaves
-these fluctuations in. js-contrib's jet productions therefore evolve every event **twice, on
+these fluctuations in. GLACIER's jet productions therefore evolve every event **twice, on
 the same initial condition**: once without the jet (the background leg) and once with the
 energy and momentum the jet deposits (the jet leg). Before the first deposit the two legs are
 bit-identical. The difference, jet leg minus background leg, is the jet's effect on the medium
@@ -55,7 +55,7 @@ Hydro is the most expensive part of the chain, and it is smooth enough to be lea
 Fourier neural operator (FNO) trained on MUSIC evolutions predicts the hydrodynamic evolution
 orders of magnitude faster
 ([Stewart and Putschke, Phys. Rev. C 113, 014904 (2026)](https://arxiv.org/abs/2507.23598)).
-js-contrib provides both sides of this:
+GLACIER provides both sides of this:
 
 - **Training data.** The productions resample MUSIC's evolution (energy density and flow
   velocity, every 0.1 fm/c) onto a fixed output grid chosen in a YAML file, and store
@@ -68,7 +68,7 @@ js-contrib provides both sides of this:
 
 ### 4. Python access to the whole framework
 
-PyJetscape exposes the X-SCAPE framework to Python ([`pyjetscape_core`][pyglacier.pyjetscape_core], built with pybind11),
+pyglacier exposes the X-SCAPE framework to Python ([`pyjetscape_core`][pyglacier.pyjetscape_core], built with pybind11),
 and the `jetscape` package adds a "Pythonic" layer on top. With it you can build and run the
 task list from Python, read the hydro, surfaces, partons and hadrons as numpy arrays, and write
 your own modules in Python (a hard process, energy loss, hadronization, an afterburner, a
@@ -104,16 +104,17 @@ just to analyse it. See [Data on the OSDF](../run/osdf.md).
   state with strings, initial-state radiation with iMATTER, and exact four-momentum
   conservation between the hard and soft sectors
   ([arXiv:2308.02650](https://arxiv.org/abs/2308.02650),
-  [arXiv:2407.17443](https://arxiv.org/abs/2407.17443)). js-contrib follows X-SCAPE's
+  [arXiv:2407.17443](https://arxiv.org/abs/2407.17443)). GLACIER follows X-SCAPE's
   `contrib` branch.
-- **C-SCAPE** is in development; js-contrib is meant to serve it too.
+- **C-SCAPE** is in development; GLACIER is meant to serve it too.
 
-js-contrib is to X-SCAPE what fastjet-contrib is to FastJet: contributions that live in their
-own repository, outside the framework's core, and plug into it. X-SCAPE fetches js-contrib into
-`external_packages/js-contrib` with `external_packages/get_js_contrib.sh` and builds it with
-`-DUSE_JS_CONTRIB=ON` and a flag per contrib. The hydro (MUSIC4GPU), the Cooper–Frye sampler
-(iSS) and the initial state (3dMCGlauber) are X-SCAPE external packages, fetched by X-SCAPE's
-own `get_*.sh` scripts. The full list of components and repositories is in
+GLACIER is a distribution on top of X-SCAPE, not a fork: its manifest pins a tested commit of
+X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS),
+the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch`
+puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs
+(FastHydro, FnoHydro, PyFNOHydro, Visualization) live in glacier-contrib, to X-SCAPE what
+fastjet-contrib is to FastJet: contributions in their own repository that plug into the
+framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in
 [Contribs and repositories](../reference/contribs.md).
 
 ```mermaid
@@ -126,10 +127,10 @@ flowchart TB
     M4G --> ISS["iSS<br/>Cooper–Frye"]
     ELOSS --> HAD["string<br/>hadronization"]
   end
-  subgraph jc["js-contrib"]
+  subgraph jc["GLACIER"]
     direction LR
-    PYJ["PyJetscape<br/>bindings + jetscape package"]
-    ML["FnoHydro · PyFNOHydro<br/>FastHydro"]
+    PYJ["pyglacier<br/>bindings + Python package"]
+    ML["glacier-contrib: FnoHydro ·<br/>PyFNOHydro · FastHydro"]
     PROD["productions<br/>Au+Au jet pairs · O+O ISR · Z+jet"]
     PYJ --> PROD
     ML --- PYJ
