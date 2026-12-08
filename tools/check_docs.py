@@ -4,6 +4,7 @@ tools/check_docs.py -- every code snippet and link of the website against the co
 
     python tools/check_docs.py --site ~/JetScape/js-contrib --analysis ~/JetScape/js-analysis \
         [--tree <X-SCAPE tree with a build>] [--json report.json] [--page analysis/jets.md]
+        [--readmes [--extra-repo ~/FNO4d]]
 
 The site is js-contrib's mkdocs site: the pages under website/ and the notebooks mkdocs-jupyter
 renders (mkdocs.yml notebook_dirs).  Per page and notebook it checks
@@ -18,7 +19,13 @@ renders (mkdocs.yml notebook_dirs).  Per page and notebook it checks
   links    relative links resolve to a page or file, GitHub links of js-contrib and js-analysis
            to a file in that repository
 
-and prints what does not, page by page (exit 1 if anything is reported).  It runs nothing but
+With --readmes also js-contrib's READMEs and docs/ (docs/Plans left out).  There, paths of the
+tree's component checkouts (external_packages/*, e.g. MUSIC4GPU) and of --extra-repo checkouts
+count, GitHub links pinned to a commit are checked at that commit, relative links out of
+js-contrib resolve in the X-SCAPE tree, and git-ignored paths (outputs, downloads), a script
+the page shows in full and a path `on branch x` are not reported.
+
+It prints what does not hold, page by page (exit 1 if anything is reported).  It runs nothing but
 `--help`.  Model: GLACIER step 4 (docs PR); later the gate's documentation check.
 """
 
@@ -37,7 +44,7 @@ from pathlib import Path
 FENCE = re.compile(r"^(?P<ind>[ \t]*)(?P<fence>```+|~~~+)\s*(?P<lang>[\w+-]*)[^\n]*\n(?P<body>.*?)^(?P=ind)(?P=fence)\s*$",
                    re.S | re.M)
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-GITHUB = re.compile(r"https://github\.com/jhputschke/(js-contrib|js-analysis)/(?:blob|tree)/[^/]+/([^)#?\s]+)")
+GITHUB = re.compile(r"https://github\.com/jhputschke/(js-contrib|js-analysis)/(?:blob|tree)/([^/]+)/([^)#?\s]+)")
 PATHLIKE = re.compile(r"(?<![\w$./{-])((?:\.\./|\./)?(?:[\w.-]+/)+[\w.-]+\.(?:py|sh|xml|yaml|yml|ipynb|C|h|md|toml|json|txt)"
                       r"|(?:\.\./|\./)?(?:[\w.-]+/)*[\w-]+\.(?:py|sh))(?![\w/])")
 PY_LANGS = {"python", "py", "python3", "pycon"}
@@ -74,7 +81,7 @@ class Repo:
 
     def has_suffix(self, path: str) -> bool:
         """A path that some file of the repository ends with (the snippet's folder unknown)."""
-        p = path.lstrip("./")
+        p = re.sub(r"^(\./)+", "", path)
         while p.startswith("../"):
             p = p[3:]
         if p in self.rel:
@@ -101,8 +108,21 @@ WRITES = re.compile(r"%%writefile\s+(\S+)|open\(\s*[\"']([^\"']+)[\"']\s*,\s*[\"
 
 
 def written_files(text: str) -> set:
-    """Names of the files a page or notebook writes itself (%%writefile, open(..., 'w'), cat >)."""
-    return {Path(x).name for m in WRITES.findall(text) for x in m if x}
+    """Names of the files a page or notebook writes itself (%%writefile, open(..., 'w'), cat >),
+    and scripts it shows in full (a block whose first line is `# name.py ...`, or that starts with
+    #! after prose naming `name.sh`)."""
+    out = {Path(x).name for m in WRITES.findall(text) for x in m if x}
+    for m in FENCE.finditer(text):
+        first = m.group("body").split("\n", 1)[0]
+        named = re.match(r"#\s*([\w.-]+\.(?:py|sh))\b", first)
+        if named:
+            out.add(named.group(1))
+        elif first.startswith("#!"):
+            para = re.split(r"\n\s*\n", text[:m.start()].rstrip())[-1]
+            named = re.findall(r"`([\w.-]+\.(?:py|sh))\b", para)
+            if named:
+                out.add(named[0])
+    return out
 
 
 def python_imports(src: str):
@@ -122,13 +142,19 @@ def python_imports(src: str):
 
 
 class Checker:
-    def __init__(self, site: Path, analysis: Path, tree: Path | None):
+    def __init__(self, site: Path, analysis: Path, tree: Path | None, extra_repos=None):
         self.site, self.analysis_root, self.tree = site.resolve(), analysis.resolve(), tree
         self.jsc, self.jsa = Repo(self.site, "js-contrib"), Repo(self.analysis_root, "js-analysis")
         self.repos = [self.jsc, self.jsa]
         for extra, name in ((tree, "X-SCAPE"), (Path(__file__).resolve().parents[1], "glacier")):
             if extra and (Path(extra) / ".git").exists():
                 self.repos.append(Repo(Path(extra), name))
+        if tree:                                # MUSIC4GPU, iSS, ... (their own checkouts)
+            for comp in sorted((Path(tree) / "external_packages").glob("*/.git")):
+                if comp.parent.name != "js-contrib":
+                    self.repos.append(Repo(comp.parent, comp.parent.name))
+        for extra in extra_repos or ():
+            self.repos.append(Repo(Path(extra), Path(extra).name))
         self.env = dict(os.environ)
         py = [str(self.site / "contribs" / "PyJetscape" / "python"),
               str(self.site / "contribs" / "FastHydro" / "python")]
@@ -148,6 +174,13 @@ class Checker:
     def path_ok(self, p: str) -> bool:
         if any(c in p for c in "<>*{}$") or p.startswith(("/", "~", "http")):
             return True                         # a placeholder, a glob, an absolute or user path
+        p = re.sub(r":\d+(-\d+)?$", "", p)      # file.cpp:53
+        m = re.match(r"^(?:\.\./)*external_packages/([\w.-]+)/(.+)$", p)
+        if m and m.group(1) != "js-contrib":    # a component's own file: in its checkout
+            return any(r.has_suffix(m.group(2)) for r in self.repos if r.name.lower() in
+                       (m.group(1).lower(), "music4gpu" if m.group(1).lower() == "music" else ""))
+        if re.match(r"^(\./)?build[\w-]*/", p):
+            return True                         # an X-SCAPE build folder
         if "external_packages/js-contrib/" in p:   # js-contrib inside an X-SCAPE tree
             p = p.split("external_packages/js-contrib/", 1)[1]
         if re.match(r"^(\.\./)*external_packages/[\w.-]+/?$", p):
@@ -157,9 +190,14 @@ class Checker:
         web = self.site / "website"
         if (web / p).exists() or (p.endswith("/index.md") and (web / (p[:-9] + ".md")).exists()):
             return True                         # a page of the site (or its built folder)
+        for base in (getattr(self, "page_dir", None), self.site):
+            if base is not None and subprocess.run(["git", "-C", str(base), "check-ignore", "-q", p],
+                                                   capture_output=True).returncode == 0:
+                return True                     # a file the repository ignores: an output, a download
         name = Path(p).name
         if (re.match(r"^(my_|your_|test_|run_my_|launch_my)", name) or len(Path(p).stem) <= 2
-                or re.match(r"^(\./)?(out|work|data|tmp|results_local)/", p)):
+                or re.match(r"^(\./)?(out|work|data|tmp|results_local)/", p)
+                or set(p.split("/")[1:]) & {"out", "sub", "runs", "work"}):
             return True                         # the reader's own file, or one a snippet writes
         return any(r.has_suffix(p) for r in self.repos)
 
@@ -268,6 +306,13 @@ class Checker:
                     continue
                 repo, rel = hit
                 text = self.script_text(repo.name, rel)
+                for passed in set(re.findall(r"\[([\w.-]+\.py) options\]", text)):
+                    d = self.find_script(str(Path(rel).parent / passed))
+                    if d:
+                        text += self.script_text(d[0].name, d[1])
+                same = [(r, x) for r in self.repos for x in r.base.get(Path(call).name, [])]
+                if len(same) > 1 and not ("/" in call.lstrip("./")):   # a bare name: any of them
+                    text += "".join(self.script_text(r.name, x) for r, x in same)
                 if Path(rel).name == "run_jobs.sh":    # the rest goes to the driver it starts
                     for drv in RUN_JOBS_DRIVERS:
                         d = self.find_script(drv)
@@ -286,8 +331,14 @@ class Checker:
             g = GITHUB.match(target)
             if g:
                 repo = self.jsc if g.group(1) == "js-contrib" else self.jsa
-                if g.group(2).rstrip("/") not in repo.rel:
-                    out.append(f"link {target}: no {g.group(2)} in {g.group(1)}")
+                ref, rel = g.group(2), g.group(3).rstrip("/")
+                if re.fullmatch(r"[0-9a-f]{7,40}", ref):     # pinned to a commit: the file then
+                    ok = subprocess.run(["git", "-C", str(repo.root), "cat-file", "-e", f"{ref}:{rel}"],
+                                        capture_output=True).returncode == 0
+                else:
+                    ok = rel in repo.rel
+                if not ok:
+                    out.append(f"link {target}: no {rel} in {g.group(1)}" + (f" at {ref}" if ref != "main" else ""))
                 continue
             if re.match(r"^[a-z]+:", target) or target.startswith("#"):
                 continue
@@ -301,6 +352,9 @@ class Checker:
                 except ValueError:
                     continue
                 p = self.site / repo_dir / p_rel
+            if not p.is_relative_to(self.site) and self.tree:
+                inner = Path(self.tree) / "external_packages" / "js-contrib" / page.parent.relative_to(self.site)
+                p = Path(os.path.normpath(inner / t))
             if not p.exists() and not p.with_suffix(".md").exists() and not (p / "index.md").exists():
                 out.append(f"link {target}: no such page or file")
         return out
@@ -311,6 +365,10 @@ class Checker:
         out = []
         prose = FENCE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
         for m in re.finditer(r"(?<!`)`([^`\n]+)`(?!`)", prose):
+            if re.match(r"\s*on branch\b", prose[m.end():m.end() + 12]):
+                continue                        # a path on another branch (`a/b` on branch `x`)
+            if prose[m.start() - 1:m.start()] == "[" and prose[m.end():m.end() + 2] == "](":
+                continue                        # a link's text: the link itself is checked
             tok = m.group(1).strip().rstrip("/,.;:")
             if (" " in tok or "/" not in tok or tok.startswith(("/", "~", "http", "$", "-", "<"))
                     or any(c in tok for c in "<>*{}$=()[]|")):
@@ -326,6 +384,7 @@ class Checker:
 
     def check_text(self, label, text, page=None, lang_default=""):
         self.written = written_files(text)
+        self.page_dir = page.parent if page is not None else None
         problems = []
         blocks = list(code_blocks(text)) if page is None or page.suffix == ".md" else []
         for lang, body, line in blocks:
@@ -390,6 +449,17 @@ class Checker:
         return out
 
 
+def readme_pages(site: Path):
+    """js-contrib's own Markdown outside the site (READMEs, docs/), which the site links to;
+    the historical plans (docs/Plans) left out."""
+    files = subprocess.run(["git", "-C", str(site), "ls-files", "*.md"], capture_output=True,
+                           text=True, check=True).stdout.splitlines()
+    for f in sorted(files):
+        if f.startswith(("website/", "docs/Plans/")) or "/node_modules/" in f:
+            continue
+        yield site / f, f
+
+
 def pages(site: Path):
     web = site / "website"
     for p in sorted(web.rglob("*.md")):
@@ -412,11 +482,16 @@ def main(argv=None) -> int:
     ap.add_argument("--tree", type=Path, default=None,
                     help="X-SCAPE tree with a build (XSCAPE, JETSCAPE_BUILD for the scripts' --help)")
     ap.add_argument("--page", action="append", default=[], help="only these pages (repeatable)")
+    ap.add_argument("--readmes", action="store_true",
+                    help="also js-contrib's READMEs and docs/ (the Markdown the site links to)")
+    ap.add_argument("--extra-repo", action="append", default=[], type=Path,
+                    help="another checkout whose paths the READMEs name (e.g. FNO4d; repeatable)")
     ap.add_argument("--json", type=Path, default=None, help="write the report as JSON")
     a = ap.parse_args(argv)
-    chk = Checker(a.site, a.analysis, a.tree)
+    chk = Checker(a.site, a.analysis, a.tree, a.extra_repo)
     report = {}
-    for path, label in pages(a.site):
+    todo = list(pages(a.site)) + (list(readme_pages(a.site)) if a.readmes else [])
+    for path, label in todo:
         if a.page and label not in a.page:
             continue
         probs = chk.check_notebook(path, label) if path.suffix == ".ipynb" else \
