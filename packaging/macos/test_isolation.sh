@@ -2,7 +2,7 @@
 # test_isolation.sh ENV_HOME -- run an installed environment with everything else unreadable.
 #
 # ENV_HOME: a home folder as the README builds it (~/.venvs/xscape-VER from `uv venv
-# --managed-python`, ~/xscape/examples, the LBT tables in ~/Library/Caches/xscape).  macOS's
+# --managed-python`, ~/xscape/production and ~/xscape/examples, the LBT tables in ~/Library/Caches/xscape).  macOS's
 # sandbox denies reading and writing /opt/homebrew (Homebrew, and conda installed by it),
 # /usr/local, ~/miniconda3, ~/anaconda3, uv's own caches and the folders in $BLOCK (default:
 # ~/JetScape, the checkouts); then the first O+O event, the Au+Au production, hadronize.py
@@ -29,7 +29,7 @@ cat /opt/homebrew/bin/brew > /dev/null 2>&1 && echo "NOT ISOLATED: /opt/homebrew
 O=~/xscape/isolation; rm -rf "$O"; mkdir "$O"
 run() { name=$1; shift; DYLD_PRINT_LIBRARIES=1 "$@" > "$O/$name.log" 2>&1; echo "$name exit $?"; }
 cd ~/xscape/examples/pythonic && run oo python oo_workflow.py --events 1 --outdir "$O/oo"
-cd ~/xscape/examples/prod_AuAu_0_10_jet
+cd ~/xscape/production/prod_AuAu_0_10_jet
 run auau python run_prod_jet.py --events 2 --seed 1 --reuse 2 --write-particlize both --outdir "$O/out" --seed-registry none
 run had python hadronize.py "$O/out/AuAu_0_10_jet_seed0001_particlize.h5" --seed-uuid 11111111-2222-3333-4444-555555555555 --oversample 3 --n-frag 2 --out-dir "$O/had"
 run pp xscape-run -w "$O/pp" -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"

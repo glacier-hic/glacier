@@ -48,8 +48,8 @@ DYLD_PRINT_LIBRARIES=1 runJetscape --help 2>&1 | grep -E '/opt/homebrew|/usr/loc
 if [ -n "${LBT_FROM:-}" ]; then xscape-fetch-data lbt --from "$LBT_FROM"; else xscape-fetch-data lbt; fi
 
 mkdir -p "$OUT/run" && cd "$OUT/run"
-xscape-examples "$OUT/run/examples"
-cd "$OUT/run/examples/prod_AuAu_0_10_jet"
+xscape-examples "$OUT/run"
+cd "$OUT/run/production/prod_AuAu_0_10_jet"
 python -c 'import jetscape as js; print("core", js.pyjetscape_core.__file__, js.pyjetscape_core.MUSIC_BACKEND)'
 /usr/bin/time -p python run_prod_jet.py --events 2 --seed 1 --reuse 2 --write-particlize both \
   --outdir "$OUT/out" --seed-registry none > "$OUT/run.log" 2>&1

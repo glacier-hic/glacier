@@ -30,7 +30,7 @@ import sys
 
 
 #: --help: the command of the macOS xscape wheel (xscape-macos cli.py runs this script)
-WHEEL = "In the macOS xscape wheel this is the command xscape-check-deposition, in the wheel's environment: xscape-check-deposition ~/xscape/examples/prod_AuAu_0_10_jet/out/c1"
+WHEEL = "In the macOS xscape wheel this is the command xscape-check-deposition, in the wheel's environment: xscape-check-deposition ~/xscape/production/prod_AuAu_0_10_jet/out/c1"
 
 
 def rows(dirs):

@@ -19,8 +19,9 @@ jobs: print the plan, or save it as a launch script to read and run.
         --campaign OO_c3 --save launch_OO_c3.sh           # a script to submit
     xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300   # the macOS wheel
 
-mac_wheel takes the environment from $VIRTUAL_ENV (default ~/.venvs/xscape) and the copy of
-the examples from $XSCAPE_EXAMPLES (default ~/xscape/examples, as xscape-examples makes it).
+mac_wheel takes the environment from $VIRTUAL_ENV (default ~/.venvs/xscape) and the copies
+of the production and the examples from $XSCAPE_EXAMPLES/production (default ~/xscape, the
+DEST of xscape-examples).
 
 The presets are tools/prod_presets.json: productions (driver arguments, events per job,
 memory per job, disk per event) and machines (launch settings and rates per production, with
@@ -66,9 +67,10 @@ def in_xscape_wheel() -> bool:
 
 
 def wheel_paths():
-    """(the environment, the examples copy) for mac_wheel: $VIRTUAL_ENV, $XSCAPE_EXAMPLES."""
+    """(the environment, the copies' parent) for mac_wheel: $VIRTUAL_ENV, $XSCAPE_EXAMPLES
+    (xscape-examples' DEST: its production/ and examples/)."""
     venv = os.environ.get("VIRTUAL_ENV") or "~/.venvs/xscape"
-    examples = os.environ.get("XSCAPE_EXAMPLES") or "~/xscape/examples"
+    examples = os.environ.get("XSCAPE_EXAMPLES") or "~/xscape"
     home = os.path.expanduser("~")
     tilde = lambda p: "~" + p[len(home):] if p == home or p.startswith(home + "/") else p
     return tilde(venv), tilde(examples)
@@ -269,10 +271,10 @@ def build(o: Options, presets=None) -> Plan:
             venv, examples = wheel_paths()
             plan.commands = [
                 f"source {venv}/bin/activate",
-                f"cd {examples}/{pdir}",
+                f"cd {examples}/production/{pdir}",
                 "export " + " ".join(exports),
                 " ".join(map(q, rj)) + cont(args)]
-            where = out if os.path.isabs(out) else f"{examples}/{pdir}/{out}"
+            where = out if os.path.isabs(out) else f"{examples}/production/{pdir}/{out}"
             watch = where
             plan.prereq = [f"xscape-examples {examples}   # if there is no copy yet",
                            "xscape-fetch-data lbt"]

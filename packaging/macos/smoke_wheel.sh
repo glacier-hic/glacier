@@ -74,12 +74,13 @@ for c in runJetscape xscape-run xscape-fetch-data xscape-examples xscape-utils x
 done
 
 echo "== copies"
-check examples 0 "$OUT" xscape-examples "$OUT/ex"
+check examples 0 "$OUT" xscape-examples "$OUT/ex"                # -> ex/production, ex/examples
+check examples_again 1 "$OUT" xscape-examples "$OUT/ex"          # never overwrites
 check utils 0 "$OUT" xscape-utils "$OUT/utils"
 check utils_again 1 "$OUT" xscape-utils "$OUT/utils"         # never overwrites
 [ -f "$OUT/utils/jobmon.py" ] && [ -f "$OUT/utils/remote_transfer/js_osdf.py" ] \
   || { printf 'utils copy: files\t-\t-\t-\tFAIL\n' | tee -a "$R"; FAILED=1; }
-EX=$OUT/ex
+EX=$OUT/ex/examples; P=$OUT/ex/production
 
 echo "== checks"
 mkdir -p "$OUT/empty"
@@ -105,9 +106,9 @@ done
 echo "== examples (from $EX)"
 O=$OUT/py
 check oo_workflow_py 0 "$EX/pythonic" python oo_workflow.py --events 1 --outdir "$O/oo_workflow"
-check run_prod 0 "$EX/prod_AuAu_0_10" python run_prod.py --events 1 --outdir "$O/run_prod" --seed-registry none
-check run_prod_vacuum 0 "$EX/prod_AuAu_0_10_jet" python run_prod_vacuum.py --events 1 --outdir "$O/run_prod_vacuum" --seed-registry none
-check run_prod_oo_isr 0 "$EX/prod_OO_isr" python run_prod_oo_isr.py --events 1 --outdir "$O/run_prod_oo_isr" --seed-registry none
+check run_prod 0 "$P/prod_AuAu_0_10" python run_prod.py --events 1 --outdir "$O/run_prod" --seed-registry none
+check run_prod_vacuum 0 "$P/prod_AuAu_0_10_jet" python run_prod_vacuum.py --events 1 --outdir "$O/run_prod_vacuum" --seed-registry none
+check run_prod_oo_isr 0 "$P/prod_OO_isr" python run_prod_oo_isr.py --events 1 --outdir "$O/run_prod_oo_isr" --seed-registry none
 check per_event_loop 0 "$EX" python per_event_loop.py --events 1 --outdir "$O/per_event_loop"
 check bulk_h5_writer 0 "$EX" python python_bulk_h5_writer.py --events 1 --out "$O/bulk_h5/hydro_evo.h5" --no-plot
 check inspect_bulk_info 0 "$EX" python inspect_bulk_info.py --events 1 --outdir "$O/inspect_bulk" --no-show
@@ -116,7 +117,7 @@ check pymod_from_xml 0 "$EX/python_modules" python run_from_xml.py --outdir "$O/
 check pymod_by_hand 0 "$EX/python_modules" python run_by_hand.py --outdir "$O/pymod_hand"
 check pymod_pythonic 0 "$EX/python_modules" python run_by_hand_pythonic.py --style new --outdir "$O/pymod_py"
 # multi_hard: the event's other hard scatterings
-J=$EX/prod_AuAu_0_10_jet
+J=$P/prod_AuAu_0_10_jet
 check auau_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 --extra-hard --hadrons-only \
   --outdir "$O/auau_extra" --seed-registry none
 grep_log auau_extra_hard "extra scattering"

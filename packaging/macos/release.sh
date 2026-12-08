@@ -8,13 +8,13 @@
 #    `tools/glacier fetch` there: every component at its glacier.lock.toml commit, with the
 #    EOS, iSS, LHAPDF and LBT data its post steps download (iSS's NEoS4D delta-f tables are
 #    fetched again here when Dropbox served its preview page); then `tools/glacier status`
-#    and `verify-data` (the data against data/checksums.toml), and a refusal of js-contrib
-#    example XMLs with tags X-SCAPE's main XML lacks (runJetscape would stop on them: the two
-#    pins must move together, e.g. multi_hard's <extraHard>)
+#    and `verify-data` (the data against data/checksums.toml), and a refusal of glacier's
+#    production and example XMLs with tags X-SCAPE's main XML lacks (runJetscape would stop on
+#    them: glacier and the X-SCAPE pin must move together, e.g. multi_hard's <extraHard>)
 # 3. build_wheel.sh on that tree -> dist/
-# 4. --upload: GitHub release v$XSCAPE_VERSION of $GITHUB_REPO (default: the frozen
-#    jhputschke/xscape-macos, which holds the js-contrib-era wheels; a pre-release for dev/rc
-#    versions) with the two wheels, its notes from release_notes/$XSCAPE_VERSION.md when that
+# 4. --upload: GitHub release v$XSCAPE_VERSION of $GITHUB_REPO (default: this repository,
+#    jhputschke/glacier; the js-contrib-era wheels, up to 1.9, stay on jhputschke/xscape-macos;
+#    a pre-release for dev/rc versions) with the two wheels, its notes from release_notes/$XSCAPE_VERSION.md when that
 #    exists (what's new), then the install commands, the components and BUILD_INFO.txt,
 #    then a lock that names them by their release URLs (hash-checked), uploaded too
 set -euo pipefail
@@ -30,7 +30,7 @@ SRC=$HERE/build/src
 G=$SRC/glacier
 X=$G/external/xscape
 EP=$X/external_packages
-REPO=${GITHUB_REPO:-jhputschke/xscape-macos}
+REPO=${GITHUB_REPO:-jhputschke/glacier}
 TAG=v$XSCAPE_VERSION
 PYTAG=cp${PYTHON_VERSION/./}
 
@@ -71,8 +71,8 @@ XSCAPE_REF=$(glacier pin xscape); JS_CONTRIB_REF=$(glacier pin js-contrib)
 MUSIC4GPU_REF=$(glacier pin music4gpu); ISS_REF=$(glacier pin iss)
 GLAUBER_REF=$(glacier pin mcglauber); FREESTREAM_REF=$(glacier pin freestream)
 LBT_TABLES_COMMIT=$(glacier pin lbt-tables)
-say "js-contrib's example XMLs against X-SCAPE's main XML"
-(cd "$EP/js-contrib" && git ls-files -z 'contribs/PyJetscape/example/*.xml') \
+say "glacier's production and example XMLs against X-SCAPE's main XML"
+(cd "$G" && git ls-files -z 'production/*.xml' 'examples/*.xml') \
   | "$PYTHON_BIN" -c '
 import sys, xml.etree.ElementTree as ET
 main, root = sys.argv[1], sys.argv[2]
@@ -89,10 +89,12 @@ for rel in sys.stdin.read().split("\0"):
             bad.append(f"{rel}: <{el.tag}>")
         stack += [(c, custom) for c in el]
 if bad:
-    sys.exit("tags the main XML lacks (X-SCAPE older than js-contrib?):\n  " + "\n  ".join(sorted(set(bad))))
+    sys.exit("tags the main XML lacks (X-SCAPE older than glacier?):\n  " + "\n  ".join(sorted(set(bad))))
 print("all tags known")
-' "$X/config/jetscape_main.xml" "$EP/js-contrib"
+' "$X/config/jetscape_main.xml" "$G"
 LBT=$EP/LBT-tables            # unsplit by tools/glacier fetch at LBT_TABLES_COMMIT
+GLACIER_REF=$(git -C "$G" rev-parse HEAD)
+echo "glacier $GLACIER_REF"
 for d in . external_packages/js-contrib external_packages/music4gpu external_packages/iSS \
          external_packages/3dMCGlauber external_packages/freestream-milne; do
   echo "$d $(git -C "$X/$d" rev-parse HEAD)"
@@ -105,7 +107,7 @@ XSCAPE_SRC=$X LBT_TABLES_DIR=$LBT LBT_TABLES_COMMIT=$LBT_TABLES_COMMIT "$HERE/bu
 [ "$UPLOAD" = 1 ] || exit 0
 
 say "GitHub release $REPO $TAG"
-XWHL=$(cd "$HERE/dist" && ls xscape-*.whl); PWHL=$(cd "$HERE/dist" && ls pyjetscape-*.whl)
+XWHL=$(cd "$HERE/dist" && ls xscape-*.whl); PWHL=$(cd "$HERE/dist" && ls pyglacier-*.whl)
 # a pre-release only for dev/rc/alpha/beta versions (PEP 440), else the latest release
 case "$XSCAPE_VERSION" in
   *dev*|*rc*|*a[0-9]*|*b[0-9]*) PRE=--prerelease; TITLE="xscape $XSCAPE_VERSION (test)";
@@ -122,9 +124,9 @@ JV=$(sed -n 's/.*JetScapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version
     cat "$HERE/release_notes/$XSCAPE_VERSION.md"
     echo
   fi
-  echo "Step-by-step guide: https://github.com/jhputschke/xscape-macos#readme"
+  echo "Step-by-step guide: https://github.com/$REPO/blob/$TAG/packaging/macos/README.md"
   echo
-  echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyjetscape $PYJETSCAPE_VERSION (js-contrib ${JS_CONTRIB_REF:0:7}); MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; freestream-milne ${FREESTREAM_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
+  echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyglacier $PYGLACIER_VERSION (glacier ${GLACIER_REF:0:7}); js-contrib ${JS_CONTRIB_REF:0:7}; MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; freestream-milne ${FREESTREAM_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
   echo
   echo '```bash'
   echo "curl -LO https://github.com/$REPO/releases/download/$TAG/xscape-$XSCAPE_VERSION-$PYTAG.lock.txt"
@@ -132,7 +134,7 @@ JV=$(sed -n 's/.*JetScapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version
   echo "source ~/.venvs/xscape-$XSCAPE_VERSION/bin/activate"
   echo "uv pip sync xscape-$XSCAPE_VERSION-$PYTAG.lock.txt"
   echo "xscape-fetch-data lbt && xscape-selftest"
-  echo "xscape-examples ~/xscape/examples && xscape-utils ~/xscape/utils"
+  echo "xscape-examples ~/xscape && xscape-utils ~/xscape/utils"
   echo '```'
   echo
   echo "Built from:"
@@ -145,7 +147,7 @@ gh release create "$TAG" --repo "$REPO" $PRE --title "$TITLE" \
 BASE=https://github.com/$REPO/releases/download/$TAG
 LOCK=$HERE/dist/release/xscape-$XSCAPE_VERSION-$PYTAG.lock.txt
 mkdir -p "$HERE/dist/release"
-printf 'xscape @ %s/%s\npyjetscape @ %s/%s\n' "$BASE" "$XWHL" "$BASE" "$PWHL" \
+printf 'xscape @ %s/%s\npyglacier @ %s/%s\n' "$BASE" "$XWHL" "$BASE" "$PWHL" \
   | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --generate-hashes \
       --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin -o "$LOCK" -q
 gh release upload "$TAG" --repo "$REPO" "$LOCK"

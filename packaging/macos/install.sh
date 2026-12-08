@@ -2,13 +2,17 @@
 # install.sh -- X-SCAPE on a Mac in one command: uv, the environment from a release's lock file,
 # the LBT tables and the self-test (steps 1-4 of the README, "Get started").
 #
-#   curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
-#   curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh -s -- --version 0.2.0
+#   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+#   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 2.0.0
+#
+# The wheels come from the glacier releases (GLACIER 2.0 on); the js-contrib-era wheels, up to
+# 1.9, from jhputschke/xscape-macos and its own install.sh.
 #
 # Options (after `sh -s --`):
 #   --version VER    the release to install (default: the latest release on GitHub)
 #   --venv DIR       the environment (default: ~/.venvs/xscape-VER)
-#   --examples DIR   also copy the examples to DIR (xscape-examples; never overwrites)
+#   --examples DIR   also copy the production and the examples into DIR/production and
+#                    DIR/examples (xscape-examples; never overwrites), e.g. ~/xscape
 #   --force          delete an existing environment DIR first (default: reuse it; the lock
 #                    makes it exactly the release again)
 #   --no-lbt         skip the LBT tables (xscape-fetch-data lbt, 240 MB download)
@@ -21,7 +25,7 @@
 
 set -eu
 
-REPO=jhputschke/xscape-macos
+REPO=jhputschke/glacier
 PYVER=3.13
 PYTAG=cp313
 
@@ -32,11 +36,12 @@ fail() { printf '\033[1;31minstall.sh: %s\033[0m\n' "$*" >&2; exit 1; }
 usage() { cat <<EOF
 install.sh -- X-SCAPE on a Mac: uv, the environment from a release's lock file, the LBT tables
 and the self-test.  Piped from curl, options go after 'sh -s --':
-  curl -LsSf https://raw.githubusercontent.com/$REPO/main/install.sh | sh -s -- --version 0.2.0
+  curl -LsSf https://raw.githubusercontent.com/$REPO/main/packaging/macos/install.sh | sh -s -- --version 2.0.0
 
   --version VER    the release to install (default: the latest on github.com/$REPO/releases)
   --venv DIR       the environment (default: ~/.venvs/xscape-VER)
-  --examples DIR   also copy the examples to DIR (never overwrites)
+  --examples DIR   also copy the production and the examples into DIR/production and
+                   DIR/examples (never overwrites), e.g. ~/xscape
   --force          delete an existing environment DIR first (default: reuse it)
   --no-lbt         skip the LBT tables (240 MB download)
   --no-selftest    skip xscape-selftest
@@ -60,7 +65,7 @@ while [ $# -gt 0 ]; do
 done
 
 # ---- 1. this Mac --------------------------------------------------------------------------
-[ "$(uname -s)" = Darwin ] || fail "this is for macOS; on Linux use the production container (js-contrib utils/README_Container_Usage.md)"
+[ "$(uname -s)" = Darwin ] || fail "this is for macOS; on Linux use the production container (glacier packaging/container/README_Container_Usage.md)"
 if [ "$(uname -m)" != arm64 ]; then
   if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ]; then
     fail "this shell runs under Rosetta (x86_64): run it in a native Terminal (arm64)"
@@ -128,7 +133,7 @@ elif [ -e "$VENV" ]; then
 else
   "$UV" venv --managed-python --python "$PYVER" "$VENV" || fail "uv venv failed"
 fi
-"$UV" pip sync --python "$VENV/bin/python" "$TMP/$LOCK" || fail "uv pip sync failed (troubleshooting: https://github.com/$REPO#troubleshooting)"
+"$UV" pip sync --python "$VENV/bin/python" "$TMP/$LOCK" || fail "uv pip sync failed (troubleshooting: https://github.com/$REPO/blob/main/packaging/macos/README.md#troubleshooting)"
 cp "$TMP/$LOCK" "$VENV/$LOCK"     # the record of what this environment is
 
 # what `activate` does, without sourcing it (it is not `set -u` safe in every sh)
@@ -152,7 +157,7 @@ if [ -n "$EXAMPLES" ]; then
 fi
 
 # ---- done ----------------------------------------------------------------------------------
-EX=${EXAMPLES:-~/xscape/examples}
+EX=${EXAMPLES:-~/xscape}
 cat <<EOF
 
 $(printf '\033[1;32m')xscape $VER is installed in $VENV$(printf '\033[0m')
@@ -164,12 +169,12 @@ In every new Terminal window, activate it:
 Your first event (one O+O event on the GPU, under a minute):
 
 EOF
-[ -n "$EXAMPLES" ] || echo "    xscape-examples ~/xscape/examples"
+[ -n "$EXAMPLES" ] || echo "    xscape-examples ~/xscape"
 cat <<EOF
-    cd $EX/pythonic
+    cd $EX/examples/pythonic
     python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 
-The guide: https://github.com/$REPO#x-scape-on-a-mac
+The guide: https://github.com/$REPO/blob/main/packaging/macos/README.md
 EOF
 case ":$PATH:" in
   *":$(dirname "$UV"):"*) ;;

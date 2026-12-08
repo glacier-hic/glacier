@@ -50,7 +50,7 @@ curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v<ver>/xsc
 uv pip sync xscape-<ver>-cp313.lock.txt     # the lock names the wheels by URL, hash-checked
 xscape-fetch-data lbt                 # LBT tables into ~/Library/Caches/xscape, linked in
 xscape-selftest                       # the environment
-xscape-examples ~/xscape/examples     # the production scripts and notebooks, editable
-cd ~/xscape/examples/prod_AuAu_0_10_jet
+xscape-examples ~/xscape              # ~/xscape/production and ~/xscape/examples, editable
+cd ~/xscape/production/prod_AuAu_0_10_jet
 python run_prod_jet.py --events 1 --seed 1 --outdir ~/xscape/runs/out
 ```
