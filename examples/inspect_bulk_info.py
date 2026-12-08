@@ -392,9 +392,10 @@ def plot_torch_tensor_summary(bulk_info, n_features: int, outdir: str, plt) -> N
     """
     try:
         import torch
-        from jetscape.utils import bulk_info_to_tensor
+        from pyfnohydro import bulk_info_to_tensor     # glacier-contrib[fno]
     except ImportError:
-        print("  [!] PyTorch not available — skipping tensor summary.")
+        print("  [!] PyTorch or pyfnohydro (pip install glacier-contrib[fno]) not available "
+              "— skipping tensor summary.")
         return
 
     t = bulk_info_to_tensor(bulk_info, n_features)

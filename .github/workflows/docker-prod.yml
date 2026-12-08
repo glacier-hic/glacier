@@ -1,0 +1,331 @@
+name: Build & push production images
+
+# Builds GLACIER's production images from packaging/container/Dockerfile.prod (see
+# packaging/container/BuildContainerProd.md): the glacier repository at glacier_ref, every
+# component at its glacier.lock.toml commit (X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber,
+# freestream-milne, glacier-contrib, the LBT tables), pyglacier's core built in, no
+# ROOT/PyTorch, with the analysis packages and Jupyter (README_Container_Usage.md).
+# Up to v1.9 the images were js-contrib's (Docker Hub, <user>/xscape-prod).
+#
+# Manual only: Actions -> "Build & push production images" -> "Run workflow", or
+#
+#   gh workflow run docker-prod.yml                                     # all defaults
+#   gh workflow run docker-prod.yml -f variants=cu130 -f platforms=arm64   # one image, a test
+#   gh workflow run docker-prod.yml -f variants=cu124                   # CUDA 12.4, amd64 only
+#   gh workflow run docker-prod.yml -f glacier_ref=v2.0.0 -f variants=all -f release_tag=v2.0.0
+#   gh workflow run docker-prod.yml -f with_gcs=true                    # + GCS, tags cu126-gcs, ...
+#   gh workflow run docker-prod.yml -f flavor=slim                      # production only, cu126-slim, ...
+#   gh workflow run docker-prod.yml -f push=false                       # build only, a Dockerfile test
+#   gh run watch                                                        # follow the run
+#
+# Which versions are built: glacier_ref takes a branch, a tag or a FULL 40-character commit
+# hash; the first job resolves it to a commit, so all builds of a run use the same one; the
+# manifest at that commit pins every component.  The commits are in the run summary, the
+# image labels (docker inspect) and /opt/X-SCAPE/BUILD_INFO.txt inside the image.
+#
+# Variants (the build arguments of Dockerfile.prod):
+#   cu126  CUDA 12.6, Ubuntu 24.04, sm_70-90 + PTX       amd64 + arm64   (default)
+#   cu130  CUDA 13.2, Ubuntu 24.04, sm_90-121 + PTX      amd64 + arm64   (default)
+#   cu124  CUDA 12.4, Ubuntu 22.04, sm_70-90 + PTX       amd64 only      (on request)
+#          for hosts with R550 drivers (CUDA 12.4): Docker's NVIDIA runtime refuses the
+#          cuda:12.6 images there.  NVIDIA has no CUDA 12.4 image for Ubuntu 24.04.
+#
+# Remote storage: every image has Pelican/OSDF (pelicanfs, the pelican CLI); with_gcs adds
+# Google Cloud Storage for Python (WITH_GCS=1: gcsfs, google-cloud-storage) and puts "-gcs"
+# after the variant in every tag, so the images without it keep theirs.
+#
+# Flavors (flavor input; Dockerfile.prod's WITH_ANALYSIS / WITH_VIZ):
+#   full   the default: + the analysis environment's packages (awkward, fastjet, hist,
+#          matplotlib, Jupyter, ...), for scripts and notebooks of one's own and analysis
+#   slim   production only; tags get "-slim"
+#   viz    full + pyvista/vtk with off-screen rendering (Visualization); "-viz"
+#
+# Tags pushed to the GitHub Container Registry as ghcr.io/<owner>/glacier-prod (with_gcs:
+# cu126-gcs, ...; flavor slim/viz: cu126-slim, cu126-viz-gcs, ...):
+#   cu126, cu130, cu124             moving: the latest build of each variant (not with
+#                                   moving_tag=false: a branch's test images leave it)
+#   cu126-<YYYYMMDD>-<glacier7>     date + glacier commit of this run
+#   cu126-<release_tag>             only with the release_tag input; use one per campaign
+# Each tag is a multi-arch manifest (amd64 + arm64; cu124: amd64 only): docker/apptainer
+# pull pick the arch.  The push uses the workflow's GITHUB_TOKEN (packages: write): no
+# secret to set up.  A new package is private: make it public once in the package's settings.
+# Docker Hub secrets (DOCKERHUB_USERNAME / DOCKERHUB_TOKEN), when set, only lift the anonymous
+# pull limit for the nvidia/cuda base images.  The workflow file must be on the default
+# branch (main) for the "Run workflow" button to appear.
+
+on:
+  workflow_dispatch:
+    inputs:
+      glacier_ref:
+        description: "glacier (this repository): branch, tag or full commit hash; its manifest pins the components"
+        default: main
+        required: true
+        type: string
+      variants:
+        description: "CUDA variants: cu126 (sm_70-90: V100, A100, H100, GH200, ...), cu130 (sm_90-121: + Blackwell, GB10), cu124 (as cu126 for R550 drivers; amd64 only)"
+        default: cu126+cu130
+        type: choice
+        options: [cu126+cu130, all, cu126, cu130, cu124]
+      platforms:
+        description: "CPU architectures (a manifest normally has both; cu124 is amd64 only)"
+        default: both
+        type: choice
+        options: [both, amd64, arm64]
+      flavor:
+        description: "full: + analysis packages and Jupyter (default); slim: production only, tags '-slim'; viz: full + pyvista, tags '-viz'"
+        default: full
+        type: choice
+        options: [full, slim, viz]
+      with_gcs:
+        description: "Add Google Cloud Storage for Python (gcsfs, google-cloud-storage); tags get '-gcs' (cu126-gcs, ...)"
+        default: false
+        type: boolean
+      release_tag:
+        description: "Optional extra tag, e.g. 2026.10 -> cu126-2026.10 (never overwrite one in use)"
+        default: ""
+        required: false
+        type: string
+      moving_tag:
+        description: "Also move the variant's moving tag (cu126, cu130, cu124) to this build; off for a branch's test image"
+        default: true
+        type: boolean
+      push:
+        description: "Push to the GitHub Container Registry (off: build only, to test the Dockerfile)"
+        default: true
+        type: boolean
+
+# One production build at a time: the moving tags would otherwise race.
+concurrency:
+  group: docker-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  GLACIER_REPO: https://github.com/${{ github.repository }}.git
+  IMAGE: ghcr.io/${{ github.repository_owner }}/glacier-prod
+
+jobs:
+  # ── Resolve the refs to commits, and build the job matrix ───────────────────────────
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      glacier_sha: ${{ steps.refs.outputs.glacier_sha }}
+      glacier_version: ${{ steps.refs.outputs.glacier_version }}
+      date: ${{ steps.refs.outputs.date }}
+      build_matrix: ${{ steps.matrix.outputs.build_matrix }}
+      variants: ${{ steps.matrix.outputs.variants }}
+    steps:
+      - name: Resolve branches and tags to commit hashes
+        id: refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          # resolve REPO REF -> the commit hash (a full hash is taken as it is)
+          resolve() {
+            local repo=$1 ref=$2 out sha
+            if [[ $ref =~ ^[0-9a-f]{40}$ ]]; then echo "$ref"; return; fi
+            if [[ $ref =~ ^[0-9a-f]{7,39}$ ]]; then
+              echo "::error::'$ref' looks like a short commit hash: pass the full 40-character hash ($repo)" >&2
+              return 1
+            fi
+            out=$(git ls-remote "$repo" "refs/heads/$ref" "refs/tags/$ref" "refs/tags/$ref^{}")
+            # an annotated tag: its ^{} line is the commit
+            sha=$(awk '$2 ~ /\^\{\}$/ {print $1; exit}' <<<"$out")
+            [ -n "$sha" ] || sha=$(awk 'NR==1 {print $1}' <<<"$out")
+            if [ -z "$sha" ]; then
+              echo "::error::'$ref' is neither a branch nor a tag of $repo" >&2
+              return 1
+            fi
+            echo "$sha"
+          }
+          gl=$(resolve "$GLACIER_REPO" "${{ inputs.glacier_ref }}")
+          # glacier's release: the tag v<X.Y.Z> on that commit, if any
+          gv=$(git ls-remote --tags "$GLACIER_REPO" 'v[0-9]*' \
+                 | awk -v c="$gl" '$1 == c {t=$2; sub("refs/tags/", "", t); sub(/\^\{\}$/, "", t); print t}' \
+                 | sort -uV | tail -1)
+          { echo "glacier_sha=$gl"; echo "glacier_version=$gv"; echo "date=$(date -u +%Y%m%d)"; } >> "$GITHUB_OUTPUT"
+          # the components the manifest pins at that commit
+          git clone -q --filter=blob:none --no-checkout "$GLACIER_REPO" /tmp/g && git -C /tmp/g checkout -q "$gl" -- glacier.lock.toml
+          {
+            echo "### Sources of this run"
+            echo "glacier \`${{ inputs.glacier_ref }}\` = \`$gl\` (release: ${gv:-none, no tag v<X.Y.Z>})"
+            echo ""
+            echo "| component | commit |"
+            echo "|---|---|"
+            python3 -c "import tomllib; c = tomllib.load(open('/tmp/g/glacier.lock.toml', 'rb'))['components']; print('\n'.join(f'| {n} | \`{v[\"commit\"]}\` |' for n, v in c.items()))"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build matrix
+        id: matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          import sys
+          # the build-argument sets of Dockerfile.prod, and the CPU architectures each is
+          # built for
+          variants = {
+              "cu126": {"cuda": "12.6.3", "ubuntu": "ubuntu24.04",
+                        "archs": "70-real;75-real;80-real;86-real;89-real;90", "arches": ["amd64", "arm64"]},
+              "cu130": {"cuda": "13.2.1", "ubuntu": "ubuntu24.04",
+                        "archs": "90-real;100-real;120-real;121", "arches": ["amd64", "arm64"]},
+              # CUDA 12.4 images exist only up to Ubuntu 22.04; published for amd64 only
+              "cu124": {"cuda": "12.4.1", "ubuntu": "ubuntu22.04",
+                        "archs": "70-real;75-real;80-real;86-real;89-real;90", "arches": ["amd64"]},
+          }
+          platforms = {  # native runners: no QEMU emulation
+              "amd64": {"runner": "ubuntu-latest", "platform": "linux/amd64"},
+              "arm64": {"runner": "ubuntu-24.04-arm", "platform": "linux/arm64"},
+          }
+          vchoice, pchoice = "${{ inputs.variants }}", "${{ inputs.platforms }}"
+          vs = {"all": list(variants), "cu126+cu130": ["cu126", "cu130"]}.get(vchoice, [vchoice])
+          ps = list(platforms) if pchoice == "both" else [pchoice]
+          include = [{"variant": v, "arch": p, "cuda": variants[v]["cuda"],
+                      "ubuntu": variants[v]["ubuntu"], "archs": variants[v]["archs"], **platforms[p]}
+                     for v in vs for p in ps if p in variants[v]["arches"]]
+          if not include:
+              sys.exit(f"::error::nothing to build: {vchoice} is not built for {pchoice} "
+                       "(cu124 is amd64 only)")
+          built = sorted({i["variant"] for i in include}, key=vs.index)
+          print("build_matrix=" + json.dumps({"include": include}))
+          print("variants=" + json.dumps(built))
+          EOF
+
+  # ── One image per variant and CPU architecture, each on a native runner ─────────────
+  build:
+    needs: setup
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240   # X-SCAPE + MUSIC4GPU for 4-5 CUDA architectures on 4 cores
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}   # empty: no Docker Hub login
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.build_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        # The build stage holds the CUDA devel image, the conda env, the sources, ~1.5 GB of
+        # tables and the build tree.
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: false
+
+      - name: Log in to Docker Hub (optional, for the base images' pull limit)
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Log in to the GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build (${{ matrix.variant }}-${{ matrix.arch }})
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: packaging/container/
+          file: packaging/container/Dockerfile.prod
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            CUDA_VERSION=${{ matrix.cuda }}
+            UBUNTU=${{ matrix.ubuntu }}
+            CUDA_ARCHITECTURES=${{ matrix.archs }}
+            GLACIER_REPO=${{ env.GLACIER_REPO }}
+            GLACIER_REF=${{ needs.setup.outputs.glacier_sha }}
+            GLACIER_VERSION=${{ needs.setup.outputs.glacier_version }}
+            WITH_GCS=${{ inputs.with_gcs && '1' || '0' }}
+            WITH_ANALYSIS=${{ inputs.flavor == 'slim' && '0' || '1' }}
+            WITH_VIZ=${{ inputs.flavor == 'viz' && '1' || '0' }}
+          # Pushed untagged, by digest; the merge job puts the tags on the multi-arch
+          # manifest.  Without push the image is only built (a Dockerfile test).
+          outputs: ${{ inputs.push && format('type=image,name={0},push-by-digest=true,name-canonical=true,push=true', env.IMAGE) || 'type=cacheonly' }}
+          # One GHA cache slot per variant and arch (10 GB in total, evicted LRU: a cold
+          # build after an eviction is slower, not wrong).
+          cache-from: type=gha,scope=prod-${{ matrix.variant }}-${{ matrix.arch }}
+          cache-to: type=gha,scope=prod-${{ matrix.variant }}-${{ matrix.arch }},mode=max
+
+      - name: Save the digest for the merge
+        if: inputs.push
+        shell: bash
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"      # sha256:<hex>
+          touch "/tmp/digests/${digest#sha256:}"
+          echo "${{ matrix.variant }}-${{ matrix.arch }}: ${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.push
+        with:
+          name: digests-${{ matrix.variant }}-${{ matrix.arch }}
+          path: /tmp/digests/*
+          retention-days: 1
+
+  # ── Tag the multi-arch manifests ─────────────────────────────────────────────────────
+  merge:
+    needs: [setup, build]
+    if: inputs.push
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant: ${{ fromJSON(needs.setup.outputs.variants) }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digests-${{ matrix.variant }}-*
+          merge-multiple: true
+          path: /tmp/digests
+
+      - name: Log in to the GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Create and tag the manifest (${{ matrix.variant }})
+        shell: bash
+        env:
+          V: ${{ matrix.variant }}${{ inputs.flavor == 'slim' && '-slim' || inputs.flavor == 'viz' && '-viz' || '' }}${{ inputs.with_gcs && '-gcs' || '' }}
+          XS: ${{ needs.setup.outputs.glacier_sha }}
+          DATE: ${{ needs.setup.outputs.date }}
+          RELEASE: ${{ inputs.release_tag }}
+          MOVING: ${{ inputs.moving_tag }}
+        run: |
+          set -euo pipefail
+          names=("$IMAGE:$V-$DATE-${XS:0:7}")
+          [ "$MOVING" = true ] && names+=("$IMAGE:$V")
+          [ -n "$RELEASE" ] && names+=("$IMAGE:$V-$RELEASE")
+          tags=(); for n in "${names[@]}"; do tags+=(-t "$n"); done
+          srcs=$(cd /tmp/digests && printf "$IMAGE@sha256:%s " *)
+          docker buildx imagetools create "${tags[@]}" $srcs
+          docker buildx imagetools inspect "$IMAGE:$V-$DATE-${XS:0:7}"
+          {
+            echo "### $V"
+            echo "Pushed: $(printf '`%s` ' "${names[@]}")"
+            echo '```bash'
+            echo "apptainer pull glacier_prod_$V.sif docker://$IMAGE:$V-$DATE-${XS:0:7}"
+            echo "docker pull $IMAGE:$V-$DATE-${XS:0:7}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

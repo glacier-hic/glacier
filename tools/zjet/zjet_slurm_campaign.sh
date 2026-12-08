@@ -36,7 +36,7 @@ case $C in [0-9]) ;; *) echo "C must be 0..9, got '$C'" >&2; exit 2 ;; esac
 
 export SIF=${SIF:-$HOME/xscape_prod_zjet.sif}          # the Z+jet image (plan 5a, step 9)
 export WORK=${WORK:-/work/hdd/$USER/xscape_prod}       # shared by all tasks and campaigns
-XML_DIR=${XML_DIR:-/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config}
+XML_DIR=${XML_DIR:-/opt/glacier/production/config}   # js-contrib's images: /opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config
 export PROD=auau
 export CAMPAIGN=$(printf "zjet_c%02d" "$C")
 export P=${P:-3}                                       # jobs at once per A40 (GB10 memory; confirm)

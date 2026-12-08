@@ -98,6 +98,8 @@ class Tree:
         env = dict(os.environ)
         paths = [str(self.pkg),
                  str(self.jsc / "contribs" / "FastHydro" / "python")]
+        if (self.jsc / "contribs" / "PyFNOHydro" / "python").is_dir():     # glacier-contrib
+            paths.append(str(self.jsc / "contribs" / "PyFNOHydro" / "python"))
         env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
                                                      if env.get("PYTHONPATH") else []))
         env["JETSCAPE_BUILD"] = str(self.build)
@@ -199,6 +201,8 @@ def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
         suites["js-analysis"] = tree.analysis / "tests"
     if (ROOT / "tools" / "remote_transfer" / "test").is_dir():    # GLACIER's tools (step 6.4)
         suites["tools"] = ROOT / "tools" / "remote_transfer" / "test"
+    if (tree.jsc / "contribs" / "PyFNOHydro" / "tests").is_dir():  # glacier-contrib (step 6.7)
+        suites["pyfnohydro"] = tree.jsc / "contribs" / "PyFNOHydro" / "tests"
     summary = {}
     for name, path in suites.items():
         xml = d / f"{name}.xml"

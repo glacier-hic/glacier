@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# xscape-utils [DEST] -- copy GLACIER's tools (jobmon.py, prodwizard.py, h5_inspect.py,
+# remote_transfer/, the launchers; default DEST: /work/utils) into a writable directory, to
+# read or adapt: pyglacier.copy_examples, the same command as in the Mac wheel.
+exec python -c 'import sys; from pyglacier.copy_examples import utils_main; sys.exit(utils_main())' "$@"
