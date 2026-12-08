@@ -41,7 +41,7 @@ Pipeline placement
 
 Usage
 -----
-    from python.jetscape.bulk_root_writer import PyBulkRootWriter
+    from pyglacier.bulk_root_writer import PyBulkRootWriter
 
     bulk_writer = PyBulkRootWriter(
         output_name = "bulk_output.root",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/run_prod_jet_single.py
+production/prod_AuAu_0_10_jet/run_prod_jet_single.py
 
 Jets in a medium with ONE hydro leg: the initial state and MUSIC of the user XML (the first
 <Hydro><MUSIC> block, the background leg of run_prod_jet.py), the jet's energy loss in it (the
@@ -13,7 +13,7 @@ the job a few times cheaper than run_prod_jet.py's two legs.
 The hard process is the user XML's <Hard><PythiaGun> with run_prod_jet.py's pTHat windows, parton
 rapidity cut and trigger options (its LinesToRead set Pythia's ISR/MPI); X-SCAPE places the hard
 vertex at a binary collision of the initial state.  Colorless hadronizes the final partons --n-frag
-times per event with run_prod_vacuum.py's code (jetscape.hadronizer) and the <JetHadronization>
+times per event with run_prod_vacuum.py's code (pyglacier.hadronizer) and the <JetHadronization>
 block of --hadronize-xml (eCMforHadronization set to the PythiaGun's eCM).
 
 One call = one job = one seed:
@@ -58,7 +58,7 @@ stable, Colorless with tau0 < 10 mm decays them):
                                  B - 1 further iSS passes over the same surface cells (own seeds)
                                  give samples 1 .. B - 1 the same way, so sample 0 is the B = 1
                                  sample.  units/bg_unit = i in the jet file, so
-                                 jetscape.hadrons_h5.HadronFileReader reads the two together.
+                                 pyglacier.hadrons_h5.HadronFileReader reads the two together.
                                  Acceptance: --bulk-eta-max, default the jet file's --eta-max.
                                  Pairing with F fragmentations (--n-frag): combined sample k uses
                                  fragmentation k mod F and bulk sample k mod B (the reader's
@@ -97,16 +97,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 
-# the names of the code that moved to jetscape.prod, for this script and whatever loads it
+# the names of the code that moved to pyglacier.prod, for this script and whatever loads it
 apply_xml_set = jsxml.apply_xml_set
 medium_desc = jsbulk.medium_desc
 BULK_2D_Y_MARGIN = jsbulk.BULK_2D_Y_MARGIN
@@ -166,7 +166,7 @@ def parse_args() -> argparse.Namespace:
     h.add_argument("--eta-max", type=float, default=None, dest="eta_max")
     h.add_argument("--charged", action="store_true")
     h.add_argument("--no-x", action="store_true", dest="no_x")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.add_decay_level_option(h)
     jswd.add_file_uuid_arg(h)
     b = p.add_argument_group("bulk", "iSS on MUSIC's freeze-out surface: the medium alone (see above)")
@@ -217,7 +217,7 @@ def parse_args() -> argparse.Namespace:
 
 def check_args(a) -> None:
     jshard.check_hard_job_args(a)                                 # sets a.hard, a.reuse, a.jets_per_bin
-    from jetscape import hadronizer as hz            # --decay-level base: the bulk file too
+    from pyglacier import hadronizer as hz            # --decay-level base: the bulk file too
     hz.check_decay_level_args("run_prod_jet_single.py", a.decay_level, charged=a.bulk_charged)
     a.reuse = a.reuse_req
     problems = []
@@ -476,11 +476,11 @@ def main() -> int:
         return 0
 
     import numpy as np
-    import jetscape as js
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
-    from jetscape.particlize_h5 import FINAL_PARTON_COLUMNS
-    from jetscape.showers import initiators_from_manager
+    import pyglacier as js
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.particlize_h5 import FINAL_PARTON_COLUMNS
+    from pyglacier.showers import initiators_from_manager
 
     provenance = {
         "prod": "PyJetscape/example/prod_AuAu_0_10_jet/run_prod_jet_single.py",
@@ -558,7 +558,7 @@ def main() -> int:
                initiators=True, partons=True)
     bwriter = None
     if out_bulk:
-        from jetscape.hadrons_h5 import HadronH5Writer
+        from pyglacier.hadrons_h5 import HadronH5Writer
         core.soft_set_compact_output(iss, True)     # arrays, ~8x less memory per sample
         soft = root.find("SoftParticlization/iSS")
         smash = getattr(core, "ISS_DECAYS_SMASH_LIST", False) and jsxml.text(soft, "decay_smash_list") == "1"

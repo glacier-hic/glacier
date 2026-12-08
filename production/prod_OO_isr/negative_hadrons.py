@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_OO_isr/negative_hadrons.py
+production/prod_OO_isr/negative_hadrons.py
 
 The medium's holes as negative hadrons, for a run_prod_oo_isr.py job made with
 --store-partons --store-hadronization-input (the jet in the medium: Matter with recoil_on 1
@@ -46,7 +46,7 @@ The negative system (one per event; all holes together, robust against small mas
     is written as its negative partons (pstat -2; neg_mode 1, 2 for a failure): soft, exact,
     subtracted at parton level.
 
-Output <stem>_hadrons_jet_neg.h5: jetscape.hadrons_h5 jet_frag layout, one sample per unit,
+Output <stem>_hadrons_jet_neg.h5: pyglacier.hadrons_h5 jet_frag layout, one sample per unit,
 the jet_frag file's units (unit, event, seed of this pass), hadrons pstat -1, and per unit
 neg_n_holes, neg_hole_E, neg_n_partners, neg_partner_E, neg_n_soft, neg_soft_E,
 neg_in_E/px/py/pz (holes + partner copies) and neg_out_E/px/py/pz (what is written),
@@ -68,11 +68,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
@@ -240,8 +240,8 @@ def main(argv=None):
     a = parse_args(argv)
     for k in ("jet_frag", "build", "main_xml"):
         setattr(a, k, os.path.abspath(getattr(a, k)))
-    from jetscape import pyjetscape_core as core
-    from jetscape.hadrons_h5 import HadronFile, HadronH5Writer
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.hadrons_h5 import HadronFile, HadronH5Writer
     if not getattr(core, "ICOLORED_HAS_INPUT_RECORD", False):
         sys.exit("negative_hadrons.py: this PyJetscape has no hadronize_input")
     hf = HadronFile(a.jet_frag, decay_to=None)                   # as stored

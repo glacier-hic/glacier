@@ -2,9 +2,9 @@
 tests/test_analysis_api.py
 
 The analyses' reading, kinematics, jet and pT-hat window functions (GLACIER plan step 4(a)):
-jetscape.hadrons_h5 read_units / unit_momenta / decay_level_for / samples_of /
-rows_to_samples / mean_over_samples, jetscape.kinematics, jetscape.jets (anti-kT) and
-jetscape.stitching, on synthetic files and arrays.  read_units against the readers (needs a
+pyglacier.hadrons_h5 read_units / unit_momenta / decay_level_for / samples_of /
+rows_to_samples / mean_over_samples, pyglacier.kinematics, pyglacier.jets (anti-kT) and
+pyglacier.stitching, on synthetic files and arrays.  read_units against the readers (needs a
 decay backend, skipped without one); anti-kT needs FastJet (skipped without it).  The jet
 prescriptions (the hole subtraction, the leading track, quark/gluon) and their tests are
 js-analysis's analysis/common/jets.py and tests/test_common_jets.py (GLACIER step 5).
@@ -22,10 +22,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from jetscape import hadrons_h5 as H  # noqa: E402
-from jetscape import jets as J  # noqa: E402
-from jetscape import kinematics as K  # noqa: E402
-from jetscape import stitching as S  # noqa: E402
+from pyglacier import hadrons_h5 as H  # noqa: E402
+from pyglacier import jets as J  # noqa: E402
+from pyglacier import kinematics as K  # noqa: E402
+from pyglacier import stitching as S  # noqa: E402
 
 MASS = {111: 0.138, 221: 0.5478, 211: 0.1396, 2212: 0.9383, 22: 0.0}
 

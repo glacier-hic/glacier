@@ -55,7 +55,7 @@
 # the skip test looks for.  One prefix per OUTDIR (kept in OUTDIR/run_jobs.prefix), as for
 # the campaign.
 #
-# Since js-contrib v1.9 the runner is the jetscape package's jetscape.jobs (also the console
+# Since js-contrib v1.9 the runner is the package's pyglacier.jobs (jetscape.jobs then; also the console
 # script xscape-run-jobs, and run_commands() for other launchers); this script sets this
 # production's defaults and runs it, with the same options, messages and files as before.
 # It runs jobs.py as a file, so the runner itself does not load pyjetscape_core.  --dry-run

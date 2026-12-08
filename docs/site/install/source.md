@@ -204,7 +204,7 @@ python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_B
 
 `HAS_CORE` is `True` once the compiled extension loads; `MUSIC_BACKEND` names the MUSIC it was
 built against. `import jetscape` gives the same package (the name up to js-contrib v1.9), so
-older scripts run unchanged. In another environment, make the package importable in one of two
+older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 3.0. In another environment, make the package importable in one of two
 ways:
 
 ```bash

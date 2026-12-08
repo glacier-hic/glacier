@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/wake_grid_compare.py
+production/prod_AuAu_0_10_jet/wake_grid_compare.py
 
 How much of the jet's wake survives the output grid: a pair file written on MUSIC's own grid
 (``run_prod_jet.py --native``) is resampled offline onto other grids with the same
-:func:`jetscape.bulk_sources.resample` that ``PairH5Writer`` uses, so the hydro is identical
+:func:`pyglacier.bulk_sources.resample` that ``PairH5Writer`` uses, so the hydro is identical
 and only the sampling differs.  See docs/Wake_grid_comparison.md for the method and results.
 
     python run_prod_jet.py --native --events 6 --reuse 2 --seed 7 --outdir OUT --seed-registry none
@@ -21,7 +21,7 @@ Per frame with both legs alive, for the wake de = e_jet - e_bg:
                     0.3 in eta): the error at the scales of 0.5 fm and up
     bg              the background's sum of e * tau * dV, grid / native
 
-Needs the environment PyJetscape was built in (js_fno on the GB10) for jetscape and scipy;
+Needs the environment pyglacier's core was built in (js_fno on the GB10) for pyglacier and scipy;
 ~1 GB of memory per leg and event at 0-10%.
 """
 
@@ -38,7 +38,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
 
-from jetscape.bulk_sources import Grid, resample  # noqa: E402
+from pyglacier.bulk_sources import Grid, resample  # noqa: E402
 
 #: name -> (x and y axis, eta axis) as (min, max, n) cell centres
 GRIDS = {

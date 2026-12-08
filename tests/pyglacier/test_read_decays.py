@@ -23,7 +23,7 @@ try:  # a decay backend: conda's pythia8 / PyPI's pythia8mc, or the core's Hadro
 except ImportError:
     pytest.importorskip("pythia8mc")
 
-from jetscape.hadrons_h5 import HadronFile, HadronH5Writer, Hadrons, JetEvents  # noqa: E402
+from pyglacier.hadrons_h5 import HadronFile, HadronH5Writer, Hadrons, JetEvents  # noqa: E402
 
 M = {111: 0.138, 221: 0.5478, 3212: 1.1926, 311: 0.4976, 211: 0.1396, 2212: 0.9383}
 
@@ -135,7 +135,7 @@ def test_a_pid_list_keeps_those_species(tmp_path):
 
 def test_per_file_type_levels(tmp_path):
     """decay_to as a dict: the jet fragments decayed, the bulk as stored (decay_for)."""
-    from jetscape.hadrons_h5 import HadronFileReader, decay_for, decay_levels
+    from pyglacier.hadrons_h5 import HadronFileReader, decay_for, decay_levels
 
     stem = tmp_path / "e"
     _write(f"{stem}_hadrons_bulk_jet.h5", "bulk_jet", [1], [31])
@@ -168,7 +168,7 @@ def test_per_file_type_levels(tmp_path):
 def test_default_decays_base_files_to_standard_and_says_so_once(tmp_path, capsys):
     """decay_to "auto" (the default): base-level files decayed to standard, one info line per
     process; legacy files as stored; decay_to=None reads base files as stored."""
-    import jetscape.hadrons_h5 as H
+    import pyglacier.hadrons_h5 as H
 
     H._AUTO_ANNOUNCED.clear()
     pb = _write(tmp_path / "b.h5", "bulk_bg", [1], [11])
@@ -188,7 +188,7 @@ def test_default_decays_base_files_to_standard_and_says_so_once(tmp_path, capsys
 
 
 def test_parse_decay_to():
-    from jetscape.hadrons_h5 import AUTO, parse_decay_to
+    from pyglacier.hadrons_h5 import AUTO, parse_decay_to
 
     assert parse_decay_to("auto") == AUTO and parse_decay_to("") == AUTO
     assert parse_decay_to("stored") is None and parse_decay_to("none") is None
@@ -212,7 +212,7 @@ def _same_events(arr, h):
 
 
 def test_hadron_array_decays_like_the_readers(tmp_path):
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     path = _write(tmp_path / "a_bulk_jet.h5", "bulk_jet", [3, 2], [81, 82])
     arr = HadronArray.from_h5(path)                       # default "auto": base -> standard
@@ -231,7 +231,7 @@ def test_hadron_array_decays_like_the_readers(tmp_path):
 
 
 def test_hadron_array_units_decay_with_their_own_seeds(tmp_path):
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     path = _write(tmp_path / "u_bulk_bg.h5", "bulk_bg", [2, 3, 1], [91, 92, 93])
     full = HadronArray.from_h5(path, decay_to="standard")
@@ -244,7 +244,7 @@ def test_hadron_array_units_decay_with_their_own_seeds(tmp_path):
 
 
 def test_hadron_array_legacy_and_per_type(tmp_path):
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     legacy = _write(tmp_path / "l_bulk_bg.h5", "bulk_bg", [1], [95], level=None)
     arr = HadronArray.from_h5(legacy)
@@ -258,7 +258,7 @@ def test_hadron_array_legacy_and_per_type(tmp_path):
 def test_hadron_array_awkward_history(tmp_path):
     pytest.importorskip("awkward")
     pytest.importorskip("vector")
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     path = _write(tmp_path / "w_bulk_jet.h5", "bulk_jet", [2], [97])
     arr = HadronArray.from_h5(path)

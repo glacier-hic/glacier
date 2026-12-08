@@ -25,12 +25,12 @@ sys.path.insert(0, str(ROOT / "tests" / "pyglacier"))
 
 h5py = pytest.importorskip("h5py")
 
-from jetscape import hadronizer as hz  # noqa: E402
-from jetscape.hadrons_h5 import (FIELDS, ORIGIN, TAGS, HadronFile, HadronH5Writer,  # noqa: E402
+from pyglacier import hadronizer as hz  # noqa: E402
+from pyglacier.hadrons_h5 import (FIELDS, ORIGIN, TAGS, HadronFile, HadronH5Writer,  # noqa: E402
                                  JetEvents)
-from jetscape.particlize_h5 import (FINAL_PARTON_COLUMNS, SCATTER_COLUMNS,  # noqa: E402
+from pyglacier.particlize_h5 import (FINAL_PARTON_COLUMNS, SCATTER_COLUMNS,  # noqa: E402
                                     ParticlizeFile, split_by_scatter)
-from jetscape.showers import INITIATOR_COLUMNS  # noqa: E402
+from pyglacier.showers import INITIATOR_COLUMNS  # noqa: E402
 
 EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
 
@@ -107,7 +107,7 @@ def test_particlize_stores_scatterings_and_initiator_scatter(tmp_path):
     w, jet, bg, mgr = _writer(tmp_path, extra_hard=True)
     mgr.rows = _partons([0, 1, 2])
     mgr.get_shower_initiating_partons = lambda: []
-    import jetscape.particlize_h5 as ph
+    import pyglacier.particlize_h5 as ph
     orig = ph.initiators_from_manager
     ph.initiators_from_manager = lambda m: _initiators(3)
     try:
@@ -139,14 +139,14 @@ def test_particlize_without_extras_has_no_scatterings(tmp_path):
 
 def test_particlize_sink_hands_over_the_scatterings(tmp_path):
     from test_particlize_h5 import _Leg, _Mgr, _JS
-    from jetscape.particlize_h5 import ParticlizeH5Writer
+    from pyglacier.particlize_h5 import ParticlizeH5Writer
 
     got = []
     jet, bg, mgr = _Leg("MUSIC_2"), _Leg("MUSIC_1"), _Mgr()
     w = ParticlizeH5Writer(None, legs=("jet", "bg"), music_input="", sink=got.append,
                            extra_hard=True)
     w.attach(_JS(bg, jet), manager=mgr)
-    import jetscape.particlize_h5 as ph
+    import pyglacier.particlize_h5 as ph
     orig = ph.initiators_from_manager
     ph.initiators_from_manager = lambda m: _initiators(2)
     try:
@@ -308,7 +308,7 @@ def test_run_prod_jet_writes_the_extra_hard_block():
 # ── HadronFileReader ─────────────────────────────────────────────────────────────
 def test_jet_minus_background_adds_the_extras_to_the_fragments(tmp_path):
     from extras_campaign import zjet_files
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     zjet_files(tmp_path / "x", extras=True)
     zjet_files(tmp_path / "n", extras=False)

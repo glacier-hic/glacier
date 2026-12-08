@@ -1,7 +1,7 @@
 """
 tests/test_pair_h5.py
 
-Tests for the pair extensions of jetscape.fno_h5_writer (a second evolution, ragged
+Tests for the pair extensions of pyglacier.fno_h5_writer (a second evolution, ragged
 per-event tables, per-event diagnostics, tau-axis discovery in repad_to).  Nothing here
 needs the compiled extension or MUSIC.
 
@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
-from jetscape.fno_h5_writer import (FREEZEOUT_CONVENTION_ID, FnoH5Writer, grid_attrs,
+from pyglacier.fno_h5_writer import (FREEZEOUT_CONVENTION_ID, FnoH5Writer, grid_attrs,
                                     repad_to)
 
 h5py = pytest.importorskip("h5py")
@@ -241,7 +241,7 @@ class _FakeLiquefier:
 
 
 def test_droplets_come_out_as_an_m_by_8_float64_array():
-    from jetscape.liquefier_io import DROPLET_COLUMNS, droplets
+    from pyglacier.liquefier_io import DROPLET_COLUMNS, droplets
 
     d = droplets(_FakeLiquefier([[1, 2, 3, 4, 5, 6, 7, 8]] * 3))
     assert d.shape == (3, 8) and d.dtype == np.float64 and len(DROPLET_COLUMNS) == 8
@@ -249,7 +249,7 @@ def test_droplets_come_out_as_an_m_by_8_float64_array():
 
 
 def test_liquefier_params_prefer_the_objects_derived_values():
-    from jetscape.liquefier_io import PARAM_KEYS, liquefier_params
+    from pyglacier.liquefier_io import PARAM_KEYS, liquefier_params
 
     p = liquefier_params(_FakeLiquefier([], with_derived=True))
     assert tuple(p) == PARAM_KEYS and p["c_diff"] == 0.9 and p["gamma_relax"] == 5.0
@@ -365,7 +365,7 @@ def _evo(ntau, value, nx=NX, ny=NY, neta=NETA):
 
 
 def _pair_writer(tmp_path, bg_evo, jet_evo, *, drops=(), deposition=True, **kw):
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
 
     liq = _Liq(drops)
     bg = _Music("MUSIC_1", bg_evo)
@@ -531,7 +531,7 @@ def test_store_evolution_off_still_clips_at_a_pinned_ntau(tmp_path):
 def test_read_jet_off_takes_the_jet_leg_from_musics_metadata(tmp_path):
     """--particlize-only: the jet leg's evolution is never read, its native store still
     released; the background bookkeeping is unchanged."""
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
 
     def run(name, **kw):
         bg_evo = _evo(3, 1.0)
@@ -599,7 +599,7 @@ class _FramedBulk(_Bulk):
 @pytest.mark.parametrize("grid_mode", ["native", "grid"])
 def test_background_read_frame_by_frame_writes_the_same_file(tmp_path, grid_mode):
     """F3: the framework copy fetched per tau frame gives a byte-identical pair file."""
-    from jetscape.bulk_sources import Grid
+    from pyglacier.bulk_sources import Grid
 
     out = Grid.from_bounds((-0.6, 0.6, 3), (-0.4, 0.4, 2), (-0.3, 0.3, 2),
                            tau_min=0.4, dtau=0.15)
@@ -632,7 +632,7 @@ def test_background_read_frame_by_frame_writes_the_same_file(tmp_path, grid_mode
 
 
 def test_framework_frames_index_like_the_whole_array():
-    from jetscape.bulk_sources import FrameworkFrames
+    from pyglacier.bulk_sources import FrameworkFrames
 
     evo = _evo(5, 1.0)
     f = FrameworkFrames(_FramedBulk(evo, []), tau_stride=2)
@@ -663,7 +663,7 @@ class _FramedMusic:
 
 
 def test_native_frames_index_like_the_whole_array():
-    from jetscape.bulk_sources import NativeFrames, native_frames
+    from pyglacier.bulk_sources import NativeFrames, native_frames
 
     evo = _evo(5, 1.0)
     log = []
@@ -685,7 +685,7 @@ def test_native_frames_index_like_the_whole_array():
 @pytest.mark.parametrize("grid_mode", ["native", "grid"])
 def test_jet_leg_read_frame_by_frame_writes_the_same_file(tmp_path, grid_mode):
     """The jet leg fetched per tau frame (NativeFrames) gives a byte-identical pair file."""
-    from jetscape.bulk_sources import Grid
+    from pyglacier.bulk_sources import Grid
 
     out = Grid.from_bounds((-0.6, 0.6, 3), (-0.4, 0.4, 2), (-0.3, 0.3, 2),
                            tau_min=0.4, dtau=0.15)
@@ -718,7 +718,7 @@ def test_jet_leg_read_frame_by_frame_writes_the_same_file(tmp_path, grid_mode):
 
 
 def test_bg_layout_auto_follows_reuse(tmp_path):
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
 
     one = PairH5Writer(tmp_path / "a.h5", reuse=1)
     three = PairH5Writer(tmp_path / "b.h5", reuse=3)
@@ -751,7 +751,7 @@ def test_legs_on_different_grids_skip_the_event(tmp_path):
 
 
 def test_attach_refuses_a_background_that_keeps_no_framework_copy(tmp_path):
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
 
     bg, jet = _Music("MUSIC_1", _evo(2, 1.0)), _Music("MUSIC_2", _evo(2, 1.0))
     bg.dump = True
@@ -764,11 +764,11 @@ def test_attach_refuses_a_background_that_keeps_no_framework_copy(tmp_path):
 
 def test_grid_mode_resamples_both_legs_onto_one_output_grid(tmp_path):
     pytest.importorskip("scipy")
-    from jetscape.bulk_sources import Grid
+    from pyglacier.bulk_sources import Grid
 
     out = Grid.from_bounds((-0.5, 0.5, 3), (-0.5, 0.5, 3), (0.0, 0.0, 1),
                            tau_min=0.5, dtau=0.1)
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
     bg = _Music("MUSIC_1", _evo(4, 1.0))
     jet = _Music("MUSIC_2", _evo(5, 1.0), liquefier=_Liq([]))
     w = PairH5Writer(tmp_path / "grid.h5", grid_mode="grid", out_grid=out)
@@ -858,8 +858,8 @@ def test_a_leg_above_the_threshold_on_the_edge_is_flagged(tmp_path):
 def test_edge_e_max_follows_the_output_grid_not_musics(tmp_path):
     """grid mode: the faces are those of the resampled box, here the inner 3 x 2 cells."""
     pytest.importorskip("scipy")
-    from jetscape.bulk_sources import Grid
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.bulk_sources import Grid
+    from pyglacier.pair_h5 import PairH5Writer
 
     evo = _edge_evo()                     # NX x NY = 5 x 4, dx = dy = 0.5, x_min -1
     out = Grid.from_bounds((-0.5, 0.5, 3), (-0.25, 0.25, 2), (-0.4, 0.4, 3),
@@ -878,7 +878,7 @@ def test_edge_e_max_follows_the_output_grid_not_musics(tmp_path):
 
 
 def test_a_single_slice_axis_has_no_faces(tmp_path):
-    from jetscape.pair_h5 import _EdgeMax
+    from pyglacier.pair_h5 import _EdgeMax
 
     m = _EdgeMax()
     m.add(np.arange(6.0).reshape(3, 2, 1))       # neta = 1: no eta faces
@@ -890,7 +890,7 @@ def test_a_single_slice_axis_has_no_faces(tmp_path):
 # ───────────────────────────────────────────── compression and mantissa rounding
 @pytest.mark.parametrize("spec", ["lzf", "gzip", None, "blosc-zstd", "blosc-lz4"])
 def test_every_evolution_gets_the_same_filter_and_reads_back_exactly(tmp_path, spec):
-    from jetscape.h5_compression import HAVE_HDF5PLUGIN, h5_filter_kwargs
+    from pyglacier.h5_compression import HAVE_HDF5PLUGIN, h5_filter_kwargs
     if str(spec).startswith("blosc") and not HAVE_HDF5PLUGIN:
         pytest.skip("hdf5plugin not installed")
     p = tmp_path / "c.h5"
@@ -914,7 +914,7 @@ def test_every_evolution_gets_the_same_filter_and_reads_back_exactly(tmp_path, s
 
 
 def test_keep_bits_rounds_both_legs_identically(tmp_path):
-    from jetscape.h5_compression import HAVE_HDF5PLUGIN
+    from pyglacier.h5_compression import HAVE_HDF5PLUGIN
     if not HAVE_HDF5PLUGIN:
         pytest.skip("hdf5plugin not installed")
     p = tmp_path / "k.h5"
@@ -943,7 +943,7 @@ def test_keep_bits_rounds_both_legs_identically(tmp_path):
 
 # ── A1: a reused background is recognised without reading it again ─────────────────
 def _count_resampled(monkeypatch):
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
 
     calls = []
     real = PairH5Writer._resampled
@@ -1004,7 +1004,7 @@ def test_verify_bg_reuse_catches_a_background_its_fingerprint_misses(tmp_path):
 
 def test_liquefier_tau_delay_is_read_at_attach(tmp_path):
     """run_prod_jet.py --music2-restart puts MUSIC_1's checkpoint there."""
-    from jetscape.pair_h5 import PairH5Writer
+    from pyglacier.pair_h5 import PairH5Writer
 
     w, *_ = _pair_writer(tmp_path, _evo(3, 1.0), _evo(3, 1.0))
     assert w.liquefier_tau_delay == 0.2                  # _Liq.params()

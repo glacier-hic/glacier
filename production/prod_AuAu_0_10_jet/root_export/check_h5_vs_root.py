@@ -8,7 +8,7 @@ hadron (pid, pstat, E, px, py, pz; x if both have it) equal to the HDF5 file's, 
 after the float32 the ROOT files store; the ``events`` table equal to the event record
 (particlize file, or a --hadrons-only job's units/), the Z record and n_coll included;
 the ``windows`` table equal to the file's attributes; with ``--campaign``, the campaign
-windows equal to jetscape.hadrons_h5.HadronFileReader's cross sections.  With extra hard
+windows equal to pyglacier.hadrons_h5.HadronFileReader's cross sections.  With extra hard
 scatterings (an extra_frag file) also the extra_frag ntuple, and the events table's
 scatterings (scat_*) and extras' initiators (xini_*) equal to the extra_frag file's.  Prints
 one line per check and exits 1 on any difference."""
@@ -21,10 +21,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 try:
-    import jetscape  # noqa: F401
+    import pyglacier  # noqa: F401
 except ImportError:
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
-from jetscape.hadrons_h5 import TAGS, Hadrons, HadronFileReader  # noqa: E402
+from pyglacier.hadrons_h5 import TAGS, Hadrons, HadronFileReader  # noqa: E402
 
 FAIL = []
 
@@ -119,8 +119,8 @@ def compare_extras(stem, arr):
     file: per event its scatterings and its extras' initiators (with their scattering)."""
     import awkward as ak
     import h5py
-    from jetscape.hadrons_h5 import INITIATOR_COLUMNS
-    from jetscape.particlize_h5 import SCATTER_COLUMNS
+    from pyglacier.hadrons_h5 import INITIATOR_COLUMNS
+    from pyglacier.particlize_h5 import SCATTER_COLUMNS
     path = f"{stem}_hadrons_extra_frag.h5"
     if not os.path.exists(path):
         check(not any(k.startswith(("scat_", "xini_")) for k in arr.fields),

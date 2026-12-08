@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_OO_isr/rehadronize_jets.py
+production/prod_OO_isr/rehadronize_jets.py
 
 Hadronize the O+O jets of a run_prod_oo_isr.py --store-hadronization-input job again, from
 the parton lists its jet_frag file stored (hadronization_input/: the final partons, the beam
@@ -24,7 +24,7 @@ hadrons are stored with the file's own selection (--eta-max, --charged, position
 exit 1 on a difference.  So files with a cut or rounding are checked too.  A few events
 (--events 0:5) are enough to show that this build reproduces a campaign's files.
 
-Output (--out): a jet_frag file (jetscape.hadrons_h5) with --n-frag samples per event (default
+Output (--out): a jet_frag file (pyglacier.hadrons_h5) with --n-frag samples per event (default
 one), the seeds in units/seed (sample 0's), the source file's initiators/, hadronization_input/,
 partons/ (the holes, for the analyses' subtraction), event record (units/: pthat, window,
 weights, the hard partons' rapidities, Glauber values) and cross-section attributes, and the
@@ -54,16 +54,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10")
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 
-# the name of the code that moved to jetscape.prod, for this script and whatever loads it
+# the name of the code that moved to pyglacier.prod, for this script and whatever loads it
 user_xml = jshad.user_xml
 
 
@@ -166,7 +166,7 @@ def compare_check(hf, check_writer, check_path, checked):
     """--check: the regenerated events, stored by check_writer with the file's selection and
     precision, against the file's events: pid, pstat and p of sample 0, event by event.
     Prints one line per event -> the number that differ."""
-    from jetscape.hadrons_h5 import HadronFile
+    from pyglacier.hadrons_h5 import HadronFile
 
     check_writer.close(complete=True)
     with HadronFile(check_path, decay_to=None) as new:          # as stored, like the file
@@ -215,9 +215,9 @@ def main(argv=None):
     if a.max_reseed < 0:
         sys.exit("rehadronize_jets.py: --max-reseed must be >= 0")
 
-    from jetscape import pyjetscape_core as core
-    from jetscape import hadronizer as hz
-    from jetscape.hadrons_h5 import (HadronFile, HadronH5Writer, hadron_precision,
+    from pyglacier import pyjetscape_core as core
+    from pyglacier import hadronizer as hz
+    from pyglacier.hadrons_h5 import (HadronFile, HadronH5Writer, hadron_precision,
                                      hadron_selection)
 
     if not getattr(core, "ICOLORED_HAS_INPUT_RECORD", False):

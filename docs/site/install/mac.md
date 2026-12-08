@@ -520,7 +520,7 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 | `xscape-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `python: can't open file 'run_prod_jet.py'` | run it from your copy, `~/xscape/production/prod_AuAu_0_10_jet` |
 | MUSIC slow, no GPU | inside a virtual machine or a container there is no Metal GPU: run natively in Terminal |
-| `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` in a js-analysis script, or `analysis/common` stops on the `jetscape` it found | the environment is older than 1.9, whose readers js-analysis needs: install the current GLACIER release |
+| `ModuleNotFoundError: No module named 'pyglacier'` in a js-analysis script, or `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` | the environment is older than the readers js-analysis needs: js-analysis's main runs on GLACIER (`pyglacier`), so install the current GLACIER release; with a 1.9 environment check out js-analysis's tag `v1.9` |
 | `ModuleNotFoundError: ROOT` | ROOT is not part of this environment; uproot reads ROOT files |
 | `sh: ./Metropolis.e: No such file or directory` (3dMCGlauber), from `runJetscape` | an environment before 0.2.0, run in a directory without `tables/`: use `xscape-run -w RUN_DIR -u USER_XML` |
 | `runJetscape: ... reads files relative to the current directory` | the same, caught: use `xscape-run` |

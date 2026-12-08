@@ -22,8 +22,8 @@ sys.path.insert(0, str(ROOT / "python"))
 import hdf5plugin  # noqa: E402,F401
 import h5py  # noqa: E402
 
-from jetscape.hadrons_h5 import HadronFile, HadronH5Writer  # noqa: E402
-from jetscape.showers import INITIATOR_COLUMNS  # noqa: E402
+from pyglacier.hadrons_h5 import HadronFile, HadronH5Writer  # noqa: E402
+from pyglacier.showers import INITIATOR_COLUMNS  # noqa: E402
 
 
 def _unit(rng, k):

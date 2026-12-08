@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_OO_isr/run_prod_oo_isr.py
+production/prod_OO_isr/run_prod_oo_isr.py
 
 O+O with initial-state radiation (ISR) and jet energy loss: one MUSIC run per event (no
 two-stage hydro), written straight to HDF5 like the Au+Au productions.
@@ -22,18 +22,18 @@ original design of its fixes with a switch (X-SCAPE docs/README_HadronizationFix
 
 One call = one job = one seed.  Each job writes, next to each other:
 
-    <stem>.h5                    the hydro evolution on the grid YAML (jetscape.fast_h5_bulk
+    <stem>.h5                    the hydro evolution on the grid YAML (pyglacier.fast_h5_bulk
                                  file, as ../prod_AuAu_0_10's), diag/ per event: pTHat,
                                  sigma, Glauber Npart/Ncoll/Nstrings/b ...
     <stem>_particlize.h5         MUSIC's freeze-out surface (surface/bg) + the final partons
-                                 + the shower initiators (jetscape.particlize_h5): iSS
+                                 + the shower initiators (pyglacier.particlize_h5): iSS
                                  offline with ../prod_AuAu_0_10_jet/hadronize.py --tags bulk_bg
                                  (--no-particlize: not written)
     <stem>_hadrons_bulk_bg.h5    with --bulk-hadrons N: the bulk hadrons, iSS on MUSIC's
                                  surface in the job, N oversamples per event, the settings of
                                  hadronize.xml (the file hadronize.py --tags bulk_bg writes)
     <stem>_hadrons_jet_frag.h5   the jet hadrons of iColoredHadronization, made in the job
-                                 (it needs the event's beam remnants), jetscape.hadrons_h5;
+                                 (it needs the event's beam remnants), pyglacier.hadrons_h5;
                                  with --store-hadronization-input also the parton list
                                  handed to Pythia per event (hadronization_input/), so
                                  rehadronize_jets.py can hadronize the jets again later;
@@ -132,11 +132,11 @@ JET_PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10_jet")
 
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
@@ -349,7 +349,7 @@ def parse_args() -> argparse.Namespace:
                    help="in-job hadron files: keep only charged hadrons")
     p.add_argument("--no-x", action="store_true", dest="no_x",
                    help="in-job hadron files: no positions t, x, y, z")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.add_decay_level_option(p)
     p.add_argument("--no-subtraction", action="store_true", dest="no_subtraction",
                    help="REFERENCE run: 3dMCGlauber does not subtract the hard partons' "
@@ -505,7 +505,7 @@ def _tags_below(root, path):
 
 
 def apply_xml_set(a, root):
-    """--xml-set PATH=VALUE on the parsed user XML -> problems (jetscape.prod.xmledit, every
+    """--xml-set PATH=VALUE on the parsed user XML -> problems (pyglacier.prod.xmledit, every
     driver's checks: one element per path, not one with children).  The value is the exact
     text (no padding: names such as a projectile 'p' are compared as written), and only a
     missing last element is created (its parent must exist).  The applied settings are kept
@@ -764,7 +764,7 @@ def job_xml(a, out_h5: str):
         _add_lines(jh, a.hadronization_lines)
     if jh is not None and not a.no_jet_hadrons and not problems:
         # --decay-level base: iColored's / Hybrid's Pythia stops at the base level
-        from jetscape import hadronizer as hz
+        from pyglacier import hadronizer as hz
         try:
             hz.apply_decay_level(jh, a.decay_level)
         except ValueError as err:
@@ -929,7 +929,7 @@ def hadron_selection(a) -> dict:
             sys.exit(f"run_prod_oo_isr.py: --{k.replace('_', '-')} must be 1..23")
     if a.eta_max is not None and not a.eta_max > 0:
         sys.exit("run_prod_oo_isr.py: --eta-max must be > 0")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.check_decay_level_args("run_prod_oo_isr.py", a.decay_level, charged=a.charged,
                               eta_max=a.eta_max)
     keep = {"p": a.keep_bits_p, "x": a.keep_bits_x}
@@ -1245,8 +1245,8 @@ def main() -> int:
         return 0
 
     import numpy as np
-    import jetscape as js
-    from jetscape import pyjetscape_core as core
+    import pyglacier as js
+    from pyglacier import pyjetscape_core as core
     soft = root.find("SoftParticlization/iSS")
     smash_decays = (soft is not None and (_text(soft, "decay_smash_list") or "0") == "1"
                     and getattr(core, "ISS_DECAYS_SMASH_LIST", False))
@@ -1285,8 +1285,8 @@ def main() -> int:
                   "at the pole masses; eta, Sigma0 stable" if hadron_list == "SMASH"
                   and smash_decays else "none" if hadron_list == "SMASH"
                   else "iSS, pole masses")
-    from jetscape.fast_h5_bulk import H5BulkWriter
-    from jetscape.showers import initiators_from_manager
+    from pyglacier.fast_h5_bulk import H5BulkWriter
+    from pyglacier.showers import initiators_from_manager
 
     provenance = {
         "prod": "PyJetscape/example/prod_OO_isr",
@@ -1435,7 +1435,7 @@ def main() -> int:
         writer.Init()
     pwriter = None
     if out_particlize:
-        from jetscape.particlize_h5 import ParticlizeH5Writer
+        from pyglacier.particlize_h5 import ParticlizeH5Writer
         pwriter = ParticlizeH5Writer(
             out_particlize, legs=("bg",), bg_id=HYDRO_ID, T_fo=provenance["T_fo"],
             pair_file=None if a.no_hydro_file else out_h5,
@@ -1445,13 +1445,13 @@ def main() -> int:
                          "bulk_bg_inline": os.path.basename(out_bulk) if out_bulk else ""},
             verbose=True)
         pwriter.attach(jetscape, bg=hydro, manager=mgr)   # reads ./music_input: the job's
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
     # the link the readers check (HadronFileReader, run_h5toROOT.py): every hadron file names
     # the file_uuid of its job's particlize file, as run_prod_jet.py's do
     uuid_attr = ({"source_uuid": str(pwriter.attrs["file_uuid"])}
                  if pwriter is not None else {})
     bwriter = pbwriter = iss = None
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     if out_bulk:
         try:
             bulk_level = hz.decay_level_attrs("bulk_bg", a.decay_level,

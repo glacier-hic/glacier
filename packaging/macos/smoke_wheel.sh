@@ -140,7 +140,7 @@ grep_log run_jobs_dry "seed 2 \\(to run\\): .*run_prod.py --events 1 --seed 2"
 # the event as HepMC3 for Rivet (pyhepmc), with the decay history and the beams
 mkdir -p "$O/hepmc"
 check hepmc3 0 "$O" python "$J/hadrons_to_hepmc3.py" "$O/auau_extra" --out "$O/hepmc/auau_extra.hepmc"
-check hepmc3_graphs 0 "$O" bash -c "python -m jetscape.hepmc3_check '$O'/hepmc/*.hepmc"
+check hepmc3_graphs 0 "$O" bash -c "python -m pyglacier.hepmc3_check '$O'/hepmc/*.hepmc"
 grep_log hepmc3_graphs " 0 problem"
 
 echo "== js-analysis (the guide's step 6)"

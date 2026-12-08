@@ -4,9 +4,9 @@ xscape: X-SCAPE for Apple Silicon Macs, with MUSIC on the Metal GPU.
 This package holds an installed X-SCAPE: bin/ (runJetscape, run_in_workdir.sh), lib/ (the
 libraries, MUSIC's Metal shaders; the Homebrew libraries they need in .dylibs/),
 share/xscape/ (config/, EOS, iSS, 3dMCGlauber and trento data, Pythia's xmldoc and pdfdata,
-the PyJetscape examples, BUILD_INFO.txt) and the compiled PyJetscape core.  The Python
-interface is the ``jetscape`` package (the pyjetscape wheel), which finds all of this
-through jetscape.paths; the LBT tables come separately: ``xscape-fetch-data lbt``.
+GLACIER's production drivers and examples, BUILD_INFO.txt) and pyglacier's compiled core.  The
+Python interface is the ``pyglacier`` package (the pyglacier wheel), which finds all of this
+through pyglacier.paths; the LBT tables come separately: ``xscape-fetch-data lbt``.
 """
 
 from __future__ import annotations

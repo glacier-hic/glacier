@@ -1032,7 +1032,7 @@ def diagnose_colored(a, pf, events, out_dir, stem):
         st = colour_stats(pf.partons(e))
         st["event"] = int(e)
         cmd = [sys.executable, "-c", f"import sys; sys.path.insert(0, {_PYTHON_DIR!r}); "
-               "import jetscape.hadronize as m; sys.exit(m.main())", a.particlize, "--colored-event",
+               "import pyglacier.hadronize as m; sys.exit(m.main())", a.particlize, "--colored-event",
                str(e), "--build", a.build, "--main-xml", a.main_xml,
                "--hadronize-xml", a.hadronize_xml, "--out-dir", out_dir, "--force",
                "--workdir", os.path.join(out_dir, "work_hadronize", f"{stem}_colored_{e}")]

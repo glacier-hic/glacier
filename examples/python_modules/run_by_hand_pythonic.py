@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/python_modules/run_by_hand_pythonic.py
+examples/python_modules/run_by_hand_pythonic.py
 
 run_by_hand.py with the Pythonic layer's driver: js.per_event(...) as a context manager
 (Init on entry, Finish on exit) and driver.events() for the event loop.  --style old

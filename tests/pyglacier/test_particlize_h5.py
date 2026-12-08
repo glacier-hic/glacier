@@ -2,7 +2,7 @@
 tests/test_particlize_h5.py
 
 Tests for the hadronization-input and hadron files (PLAN_particlize_h5.md):
-jetscape.particlize_h5 (surfaces + final partons), jetscape.hadrons_h5 (samples of hadrons)
+pyglacier.particlize_h5 (surfaces + final partons), pyglacier.hadrons_h5 (samples of hadrons)
 and PairH5Writer's keep_surface.  Nothing here needs the compiled extension or MUSIC; the
 column lists are checked against the extension when it is importable.
 
@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 h5py = pytest.importorskip("h5py")
 
-from jetscape.hadrons_h5 import HadronH5Writer, Hadrons  # noqa: E402
-from jetscape.particlize_h5 import (FINAL_PARTON_COLUMNS, SURFACE_COLUMNS,  # noqa: E402
+from pyglacier.hadrons_h5 import HadronH5Writer, Hadrons  # noqa: E402
+from pyglacier.particlize_h5 import (FINAL_PARTON_COLUMNS, SURFACE_COLUMNS,  # noqa: E402
                                     ParticlizeFile, ParticlizeH5Writer)
 
 NCOL = len(SURFACE_COLUMNS)
@@ -184,7 +184,7 @@ def test_event_index_must_follow_the_pair_writer(tmp_path):
 
 
 def test_columns_match_the_extension():
-    core = pytest.importorskip("jetscape.pyjetscape_core")
+    core = pytest.importorskip("pyglacier.pyjetscape_core")
     assert tuple(core.SURFACE_CELL_COLUMNS) == SURFACE_COLUMNS
     assert tuple(core.FINAL_PARTON_COLUMNS) == FINAL_PARTON_COLUMNS
 
@@ -239,7 +239,7 @@ def test_hadron_file_keeps_samples_and_units_apart(tmp_path):
 
 
 def test_ragged_append_many_equals_one_append_per_unit(tmp_path):
-    from jetscape.fno_h5_writer import RaggedGroup
+    from pyglacier.fno_h5_writer import RaggedGroup
 
     rng = np.random.default_rng(3)
     counts = [5, 0, 70, 1, 0, 33]
@@ -264,8 +264,8 @@ def test_ragged_append_many_equals_one_append_per_unit(tmp_path):
 
 
 def test_hadron_file_keep_bits_rounds_p_and_x_only(tmp_path):
-    from jetscape.h5_compression import round_mantissa
-    from jetscape.hadrons_h5 import hadron_precision
+    from pyglacier.h5_compression import round_mantissa
+    from pyglacier.hadrons_h5 import hadron_precision
 
     rng = np.random.default_rng(3)
     s = {"pid": rng.integers(-3334, 3334, 1000).astype(np.int32),
@@ -298,7 +298,7 @@ def test_hadron_file_keep_bits_rounds_p_and_x_only(tmp_path):
 
 
 def test_hadron_file_eta_max_drops_hadrons_not_samples(tmp_path):
-    from jetscape.hadrons_h5 import hadron_eta_max, pseudorapidity
+    from pyglacier.hadrons_h5 import hadron_eta_max, pseudorapidity
 
     def at(etas, e=1.0):
         s = _hadrons(len(etas), e=e)
@@ -337,7 +337,7 @@ def test_hadron_file_eta_max_drops_hadrons_not_samples(tmp_path):
 def test_reader_warns_about_mixed_eta_cuts(tmp_path):
     import h5py
 
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     a, b = _two_seeds(tmp_path)
     with HadronFileReader(str(tmp_path)) as r:
@@ -352,7 +352,7 @@ def test_reader_warns_about_mixed_eta_cuts(tmp_path):
 
 
 def test_hadron_file_charged_only_and_no_positions(tmp_path):
-    from jetscape.hadrons_h5 import (CHARGED, HadronFile, hadron_precision,
+    from pyglacier.hadrons_h5 import (CHARGED, HadronFile, hadron_precision,
                                      hadron_selection)
 
     rng = np.random.default_rng(5)
@@ -396,7 +396,7 @@ def test_hadron_file_charged_only_and_no_positions(tmp_path):
 
 
 def test_reader_warns_about_mixed_selections(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader, JetEvents
+    from pyglacier.hadrons_h5 import HadronFileReader, JetEvents
 
     a, b = _two_seeds(tmp_path)
     with HadronFileReader(str(tmp_path)) as r:
@@ -452,7 +452,7 @@ def _campaign(tmp_path):
 
     bulk_jet: 3 oversamples per event (energy 10*event + k); jet_frag: 2 fragmentations
     (energy 100 + 10*event + j); bulk_bg: 3 oversamples per background (energy 50 + unit)."""
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
 
     stem = tmp_path / "run"
     with HadronH5Writer(f"{stem}_hadrons_bulk_jet.h5", tag="bulk_jet", n_samples=3) as w:
@@ -478,7 +478,7 @@ def _campaign(tmp_path):
 
 
 def test_every_oversample_is_an_event(tmp_path):
-    from jetscape.hadrons_h5 import HadronFile, Hadrons
+    from pyglacier.hadrons_h5 import HadronFile, Hadrons
 
     stem = _campaign(tmp_path)
     path = f"{stem}_hadrons_bulk_jet.h5"
@@ -501,7 +501,7 @@ def test_every_oversample_is_an_event(tmp_path):
 
 
 def test_jet_events_combine_bulk_and_fragments_per_event(tmp_path):
-    from jetscape.hadrons_h5 import ORIGIN, JetEvents
+    from pyglacier.hadrons_h5 import ORIGIN, JetEvents
 
     stem = _campaign(tmp_path)
     with JetEvents.from_stem(str(stem)) as je:
@@ -547,7 +547,7 @@ def _seed_files(tmp_path, name, bg_ids, empty_jet=(), n_os=2, n_jet=3, events_ex
     background hadrons at a fixed phi 0.5 (energy 100 + unit), fragments along the jet."""
     import h5py
 
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
 
     stem = str(tmp_path / f"run_{name}")
     jet, bg, mgr = _Leg("MUSIC_2"), _Leg("MUSIC_1"), _Mgr()
@@ -594,7 +594,7 @@ def _two_seeds(tmp_path, empty_jet_b=()):
 
 
 def test_reader_finds_and_indexes_a_campaign(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader, JetEvents
+    from pyglacier.hadrons_h5 import HadronFileReader, JetEvents
 
     a, b = _two_seeds(tmp_path)
     for source in (str(tmp_path), str(tmp_path / "*_hadrons_bulk_jet.h5"), [b, a],
@@ -619,7 +619,7 @@ def test_reader_finds_and_indexes_a_campaign(tmp_path):
 
 
 def test_reader_histograms_follow_each_event_and_count_reused_backgrounds(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     _two_seeds(tmp_path)
     with HadronFileReader(str(tmp_path)) as r:
@@ -653,7 +653,7 @@ def test_reader_histograms_follow_each_event_and_count_reused_backgrounds(tmp_pa
 
 
 def test_reader_jet_minus_background_uses_common_events(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     _two_seeds(tmp_path, empty_jet_b=(1,))               # seed B event 1: empty surface
     with HadronFileReader(str(tmp_path)) as r:
@@ -672,7 +672,7 @@ def test_reader_jet_minus_background_uses_common_events(tmp_path):
 def test_reader_paired_difference_uses_the_per_sample_spread(tmp_path):
     import h5py
 
-    from jetscape.hadrons_h5 import HadronFileReader, HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronFileReader, HadronH5Writer
 
     _campaign(tmp_path)          # events 0 and 1 share background 0; event 2 has no jet
     bins = np.array([0.0, 10.0])
@@ -705,7 +705,7 @@ def test_reader_paired_difference_uses_the_per_sample_spread(tmp_path):
 def test_reader_common_seeds_sum_the_jet_legs_of_a_background_per_sample(tmp_path):
     import h5py
 
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     _campaign(tmp_path)          # events 0 and 1 share background 0; event 2 has no jet
     bins = np.array([0.0, 10.0])
@@ -735,7 +735,7 @@ def _random_background(stem, rng, n_samples=2, n_hadrons=40):
     a shared background spreads over many bins."""
     import h5py
 
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
 
     with h5py.File(f"{stem}_hadrons_bulk_bg.h5", "r") as f:
         attrs = {"source_uuid": f.attrs["source_uuid"]}
@@ -764,7 +764,7 @@ def _same(a, b):
 
 
 def test_reader_single_pass_over_a_shared_background_equals_per_event(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     rng = np.random.default_rng(7)
     for stem in _two_seeds(tmp_path):                    # seed A: 2 events share unit 0
@@ -805,7 +805,7 @@ def test_reader_single_pass_over_a_shared_background_equals_per_event(tmp_path):
 
 
 def test_correlated_sq_matches_a_sort_over_all_keys():
-    from jetscape.hadrons_h5 import _correlated_sq
+    from pyglacier.hadrons_h5 import _correlated_sq
 
     rng = np.random.default_rng(3)
     n_rows, nbins = 1000, 7
@@ -825,7 +825,7 @@ def test_correlated_sq_matches_a_sort_over_all_keys():
 
 
 def test_reader_paired_single_pass_equals_per_event(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     _campaign(tmp_path)          # events 0 and 1 share background 0
     bins = np.array([0.0, 5.0, 15.0, 60.0])
@@ -838,7 +838,7 @@ def test_reader_paired_single_pass_equals_per_event(tmp_path):
 def test_reader_refuses_files_from_another_run(tmp_path):
     import h5py
 
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     a, b = _two_seeds(tmp_path)
     with h5py.File(b + "_hadrons_bulk_bg.h5", "a") as f:
@@ -858,7 +858,7 @@ def test_reader_refuses_files_from_another_run(tmp_path):
 def test_reader_warns_about_mixed_precision(tmp_path):
     import h5py
 
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     a, b = _two_seeds(tmp_path)
     with h5py.File(b + "_hadrons_bulk_jet.h5", "a") as f:     # as if made with --keep-bits-p 12
@@ -871,7 +871,7 @@ def test_reader_warns_about_mixed_precision(tmp_path):
 
 
 def test_reader_weighs_every_event_the_same(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     _seed_files(tmp_path, "A", (0, 0), n_os=2, n_jet=3)      # 3 hadrons per sample
     _seed_files(tmp_path, "B", (0, 1), n_os=4, n_jet=5)      # 5, and twice the samples
@@ -933,7 +933,7 @@ def test_oversample_bg_per_pthat_bin(tmp_path):
 
 
 def test_run_hadronize_finds_complete_inputs_and_finished_outputs(tmp_path):
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
 
     rh = _load_example("run_hadronize.py")
     done, todo, busy = (str(tmp_path / f"{n}_particlize.h5") for n in ("done", "todo", "busy"))
@@ -970,7 +970,7 @@ def _ini(phi, n=1):
 
 
 def test_hadron_file_keeps_initiators_per_event(tmp_path):
-    from jetscape.hadrons_h5 import INITIATOR_COLUMNS, HadronFile
+    from pyglacier.hadrons_h5 import INITIATOR_COLUMNS, HadronFile
 
     p = tmp_path / "h_hadrons_jet_frag.h5"
     with HadronH5Writer(p, tag="jet_frag", n_samples=1, initiators=True) as w:
@@ -997,7 +997,7 @@ def test_hadron_file_keeps_initiators_per_event(tmp_path):
 
 
 def test_add_initiators_follows_units_event(tmp_path):
-    from jetscape.hadrons_h5 import HadronFile, add_initiators, pair_initiators
+    from pyglacier.hadrons_h5 import HadronFile, add_initiators, pair_initiators
 
     pair = tmp_path / "pair.h5"
     with h5py.File(pair, "w") as f:
@@ -1027,7 +1027,7 @@ def test_add_initiators_follows_units_event(tmp_path):
 def test_reader_takes_initiators_from_the_hadron_files(tmp_path):
     import os
 
-    from jetscape.hadrons_h5 import HadronFileReader, add_initiators, pair_initiators
+    from pyglacier.hadrons_h5 import HadronFileReader, add_initiators, pair_initiators
 
     a, b = _two_seeds(tmp_path)
     for stem in (a, b):
@@ -1047,7 +1047,7 @@ def test_reader_takes_initiators_from_the_hadron_files(tmp_path):
 def test_hadronize_add_initiators_without_the_extension(tmp_path, capsys):
     import os
 
-    from jetscape.hadrons_h5 import HadronFile
+    from pyglacier.hadrons_h5 import HadronFile
 
     hz = _load_example("hadronize.py")
     stem = _seed_files(tmp_path, "A", (0, 0))            # pair file at <stem>.h5
@@ -1116,7 +1116,7 @@ def _particlize_campaign(tmp_path, name, bg_ids, keys, prod_seed, n_cells=(3, 4,
 def test_reader_flags_backgrounds_shared_between_campaigns(tmp_path):
     import warnings
 
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     # a --reuse inside one file is fine: events 0 and 1 share background 0
     _particlize_campaign(tmp_path, "a", (0, 0, 2), {0: "k0", 2: "k2"}, prod_seed=1)
@@ -1141,7 +1141,7 @@ def test_reader_flags_backgrounds_shared_between_campaigns(tmp_path):
 def test_reader_pthat_windows(tmp_path):
     """--pthat-bins campaigns: each event's window, events per window, and each window's
     cross section combined over the files by their accepted events."""
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     bins = np.array([[20.0, 40.0], [50.0, 70.0]])
     for name, sigma, n_acc in (("A", [2.0, 0.2], [10, 30]), ("B", [4.0, 0.4], [30, 10])):
@@ -1168,7 +1168,7 @@ def test_reader_pthat_windows(tmp_path):
 
 def test_reader_pthat_acceptance(tmp_path):
     """--parton-ymax: acceptance summed over the files; 1 without a cut."""
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     bins = np.array([[10.0, 20.0], [20.0, 30.0]])
     for name, tried, kept in (("A", [100, 50], [40, 40]), ("B", [300, 50], [120, 30])):
@@ -1187,7 +1187,7 @@ def test_reader_pthat_acceptance(tmp_path):
 
 
 def test_reader_without_pthat_windows(tmp_path):
-    from jetscape.hadrons_h5 import HadronFileReader
+    from pyglacier.hadrons_h5 import HadronFileReader
 
     _two_seeds(tmp_path)
     with HadronFileReader(str(tmp_path)) as r:
@@ -1222,7 +1222,7 @@ class _MgrIni(_Mgr):
 
 
 def test_particlize_file_stores_the_shower_initiators(tmp_path):
-    from jetscape.showers import INITIATOR_COLUMNS, initiators_from_manager
+    from pyglacier.showers import INITIATOR_COLUMNS, initiators_from_manager
 
     jet, bg, mgr = _Leg("MUSIC_2"), _Leg("MUSIC_1"), _MgrIni()
     w = ParticlizeH5Writer(tmp_path / "p.h5", legs=("jet", "bg"), music_input="")
@@ -1263,7 +1263,7 @@ def test_add_initiators_from_pair_makes_an_old_file_self_contained(tmp_path):
 
     import h5py
 
-    from jetscape.particlize_h5 import add_initiators_from_pair
+    from pyglacier.particlize_h5 import add_initiators_from_pair
 
     a, b = _two_seeds(tmp_path)                 # particlize files without initiators
     with ParticlizeFile(f"{a}_particlize.h5") as pf:
@@ -1292,8 +1292,8 @@ def test_add_initiators_from_pair_makes_an_old_file_self_contained(tmp_path):
 def test_reader_and_hadronize_need_no_pair_file_once_the_particlize_file_has_them(tmp_path):
     import os
 
-    from jetscape.hadrons_h5 import HadronFileReader
-    from jetscape.particlize_h5 import add_initiators_from_pair
+    from pyglacier.hadrons_h5 import HadronFileReader
+    from pyglacier.particlize_h5 import add_initiators_from_pair
 
     a, b = _two_seeds(tmp_path)
     for stem in (a, b):
@@ -1315,8 +1315,8 @@ def test_root_export_takes_initiators_from_the_particlize_file(tmp_path):
     import os
     import sys
 
-    from jetscape.particlize_h5 import add_initiators_from_pair
-    from jetscape.showers import INITIATOR_COLUMNS
+    from pyglacier.particlize_h5 import add_initiators_from_pair
+    from pyglacier.showers import INITIATOR_COLUMNS
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production"
                            / "prod_AuAu_0_10_jet"))
@@ -1332,7 +1332,7 @@ def test_root_export_takes_initiators_from_the_particlize_file(tmp_path):
 
 # ───────────────────────────── undecayed hadrons and the jet hadronization's input
 def test_primary_tags_are_files_of_their_own(tmp_path):
-    from jetscape.hadrons_h5 import PRIMARY_OF, PRIMARY_TAGS, HadronFile, hadron_selection
+    from pyglacier.hadrons_h5 import PRIMARY_OF, PRIMARY_TAGS, HadronFile, hadron_selection
 
     assert set(PRIMARY_OF.values()) == set(PRIMARY_TAGS)
     p = tmp_path / "h_hadrons_bulk_jet_primary.h5"
@@ -1351,7 +1351,7 @@ def test_primary_tags_are_files_of_their_own(tmp_path):
 
 
 def test_hadron_file_keeps_the_hadronization_input_per_event(tmp_path):
-    from jetscape.hadrons_h5 import (HADRONIZATION_INPUT_COLUMNS, HadronFile,
+    from pyglacier.hadrons_h5 import (HADRONIZATION_INPUT_COLUMNS, HadronFile,
                                      hadronization_input_rows)
 
     inp = {"pid": np.array([21, -2, 2101], np.int32), "col": np.array([501, 0, 502], np.int32),

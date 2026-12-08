@@ -66,7 +66,7 @@ def add_extra_frag(stem, name, n_ev, n_frag=2, empty=()):
     scattering row only)."""
     import h5py
 
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
     with h5py.File(f"{stem}_particlize.h5", "r") as f:
         uuid = str(f.attrs["file_uuid"])
     none = {"pid": np.zeros(0, np.int32), "pstat": np.zeros(0, np.int32),
@@ -111,7 +111,7 @@ def zjet_files(directory, name="A", bg_ids=(0, 0), extras=True, minbias=False, *
         f["shower/initiators"][...] = ini
         off = f["shower/initiator_offsets"][:]
     if not minbias:                 # as hadronize.py: the trigger's initiators in bulk_jet
-        from jetscape.hadrons_h5 import add_initiators
+        from pyglacier.hadrons_h5 import add_initiators
         add_initiators(f"{stem}_hadrons_bulk_jet.h5", ini, off)
     if extras or minbias:
         add_extra_frag(stem, name, len(bg_ids))

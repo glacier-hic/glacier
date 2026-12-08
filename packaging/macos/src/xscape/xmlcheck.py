@@ -110,7 +110,7 @@ def automatic_setup(user_xml: str, main_xml: str | None = None) -> bool:
 
 def registered() -> set[str]:
     """The modules this wheel's X-SCAPE can create."""
-    from jetscape import pyjetscape_core
+    from pyglacier import pyjetscape_core
     return set(pyjetscape_core.registered_modules())
 
 
@@ -124,7 +124,7 @@ def missing_modules(user_xml: str, main_xml: str | None = None,
         if name not in have:
             why = WHY.get(name)
             if name.startswith("CustomModule"):
-                why = "a module of one's own: register it from Python (jetscape.module)"
+                why = "a module of one's own: register it from Python (pyglacier.module)"
             out.append(f"{name} ({where}{'; needs ' + why if why else ''})")
     return out
 

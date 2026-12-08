@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/validate_h5_vs_root.py
+examples/validate_h5_vs_root.py
 
 Run the C++ FastRootBulkWriter and the Python H5BulkWriter on the SAME events and compare.
 
@@ -25,8 +25,8 @@ The XML must have a <FastRootBulkWriter> block, plus <dump_hydro_only>1 and
 
     # from the build tree as below, or from anywhere (a copy made by xscape-examples,
     # the container's /work, the macOS wheel): then the defaults come from
-    # jetscape.paths and the run gets its own working directory
-    # (jetscape.workdir.build_or_job_dir)
+    # pyglacier.paths and the run gets its own working directory
+    # (pyglacier.workdir.build_or_job_dir)
     cd X-SCAPE/build_gpu
     python ../external_packages/js-contrib/contribs/PyJetscape/example/validate_h5_vs_root.py \
         --user ../config/BulkFastTest/OO_one_event_fast.xml
@@ -44,15 +44,15 @@ sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))
 
 import numpy as np
 
-import jetscape as js
-from jetscape import paths as _paths
-from jetscape.workdir import build_or_job_dir
+import pyglacier as js
+from pyglacier import paths as _paths
+from pyglacier.workdir import build_or_job_dir
 
 #: the X-SCAPE tree ($XSCAPE, the checkout, or the macOS wheel's installed tree), for the
 #: default XMLs
 _XSCAPE = str(_paths.xscape_root())
-from jetscape.fast_h5_bulk import H5BulkWriter, read_fast_h5_bulk
-from jetscape.fast_root_bulk import read_fast_root_bulk
+from pyglacier.fast_h5_bulk import H5BulkWriter, read_fast_h5_bulk
+from pyglacier.fast_root_bulk import read_fast_root_bulk
 
 #: FNO4d's `_SCALAR_KEYS` that the ROOT files also carry, for the attribute cross-check
 SHARED_KEYS = ("nFeatures", "nx", "ny", "neta", "x_min", "y_min", "eta_min",

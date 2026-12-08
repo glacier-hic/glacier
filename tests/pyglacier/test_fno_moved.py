@@ -10,6 +10,8 @@ from __future__ import annotations
 import importlib
 import sys
 
+import warnings
+
 import pytest
 
 import pyglacier
@@ -34,7 +36,9 @@ def test_old_names_forward_with_a_warning():
     for name in ("bulk_info_to_tensor", "tensor_to_bulk_info", "rebin_preeq_to_fno_grid"):
         with pytest.warns(DeprecationWarning, match=f"pyglacier.utils.{name} moved"):
             assert getattr(utils, name) is getattr(pf, name)
-    import jetscape
+    with warnings.catch_warnings():               # the old package name's own warning
+        warnings.simplefilter("ignore", DeprecationWarning)
+        import jetscape
     with pytest.warns(DeprecationWarning):
         assert jetscape.fno_config_from_xml is pf.fno_config_from_xml
 

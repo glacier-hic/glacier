@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/root_export/bench_formats.py
+production/prod_AuAu_0_10_jet/root_export/bench_formats.py
 
 Which ROOT format for the hadrons?  Converts one hadron file with every writer of
 hadrons_to_root.py and measures size, write time and read time, against the HDF5 file:
@@ -65,7 +65,7 @@ def observable(pid, px, py, pz):
 def read_h5(path):
     import h5py
 
-    from jetscape import h5_compression  # noqa: F401
+    from pyglacier import h5_compression  # noqa: F401
 
     t0 = time.time()
     with h5py.File(path, "r") as f:

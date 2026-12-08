@@ -455,7 +455,7 @@ def pythia_data_problem():
         return None
     import subprocess
     probe = (f"import sys; sys.path.insert(0, {str(paths.pyjetscape_dir())!r}); "
-             "import jetscape")
+             "import pyglacier")
     try:
         r = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,
                            timeout=300)

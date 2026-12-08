@@ -32,7 +32,7 @@ __all__ = ["main"]
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        prog="python -m jetscape.repad_h5",
+        prog="python -m pyglacier.repad_h5",
         description="Grow the tau axis of FNO4d-schema HDF5 files to a common "
                     "choose_ntau, in place, so MultiH5Array will concatenate them.")
     ap.add_argument("paths", nargs="+", help="HDF5 files to reconcile")

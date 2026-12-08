@@ -1,4 +1,4 @@
-"""The decay level "weak" (jetscape.decays): standard plus the weak decays of Lambda,
+"""The decay level "weak" (pyglacier.decays): standard plus the weak decays of Lambda,
 Sigma+-, Xi, Omega and K0S, with decay vertices from the lifetimes.  Mechanics only (each
 species decays, the long-lived ones stay, four-momentum conserved, proper decay lengths at
 c*tau); the level is not validated against data.
@@ -21,7 +21,7 @@ try:  # a decay backend: conda's pythia8 / PyPI's pythia8mc, or the core's Hadro
 except ImportError:
     pytest.importorskip("pythia8mc")
 
-from jetscape.decays import LEVELS, TESTED_LEVELS, Decayer  # noqa: E402
+from pyglacier.decays import LEVELS, TESTED_LEVELS, Decayer  # noqa: E402
 
 MASS = {3122: 1.115683, 310: 0.497611, 3222: 1.18937, 3112: 1.197449, 3312: 1.32171,
         3322: 1.31486, 3334: 1.67245, 311: 0.497611, 111: 0.1349768, 211: 0.13957,

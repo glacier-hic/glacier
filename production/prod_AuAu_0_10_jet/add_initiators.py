@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/add_initiators.py
+production/prod_AuAu_0_10_jet/add_initiators.py
 
 Make particlize files made before 2026-10-01 (format version 1) self-contained: copy each
 production file's shower initiators from its pair file (``shower/initiators``) into its
@@ -47,7 +47,7 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true", help="replace existing initiators/")
     a = ap.parse_args(argv)
 
-    from jetscape.particlize_h5 import add_initiators_from_pair
+    from pyglacier.particlize_h5 import add_initiators_from_pair
 
     paths = scan(a.inputs)
     added = kept = failed = 0

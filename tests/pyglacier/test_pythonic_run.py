@@ -17,9 +17,9 @@ import pytest
 PYTHON_DIR = Path(__file__).resolve().parents[2] / "python"
 sys.path.insert(0, str(PYTHON_DIR))
 # a pyjetscape_core that is there but does not load is an error, not a skip
-core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
+core = pytest.importorskip("pyglacier.pyjetscape_core", exc_type=ModuleNotFoundError)
 
-from jetscape import paths as _paths  # noqa: E402
+from pyglacier import paths as _paths  # noqa: E402
 XSCAPE = _paths.xscape_root()   # the tree this package sits in (js-contrib's or glacier's layout)
 MAIN_XML = XSCAPE / "config" / "jetscape_main.xml"
 pytestmark = pytest.mark.skipif(not MAIN_XML.exists(),
@@ -52,11 +52,11 @@ ACCESSORS = """
 import json, sys
 import numpy as np
 sys.path.insert(0, {python_dir!r})
-import jetscape as js
-from jetscape import pyjetscape_core as core
-from jetscape.records import (final_parton_records, initiator_records,
+import pyglacier as js
+from pyglacier import pyjetscape_core as core
+from pyglacier.records import (final_parton_records, initiator_records,
                               hard_parton_records)
-from jetscape.showers import initiators_from_manager
+from pyglacier.showers import initiators_from_manager
 
 def same(a, b):
     a, b = np.asarray(a), np.asarray(b)
@@ -118,8 +118,8 @@ MODULES = """
 import json, sys
 import numpy as np
 sys.path.insert(0, {python_dir!r})
-import jetscape as js
-from jetscape import pyjetscape_core as core
+import pyglacier as js
+from pyglacier import pyjetscape_core as core
 
 STYLE = sys.argv[1]
 
@@ -197,8 +197,8 @@ def test_the_colour_methods_wrap_the_colour_functions(tmp_path):
     script = """
     import json, sys
     sys.path.insert(0, {python_dir!r})
-    import jetscape as js
-    from jetscape import pyjetscape_core as core
+    import pyglacier as js
+    from pyglacier import pyjetscape_core as core
     js.per_event({main!r}, "user.xml").Init()
     ic = core.create_module("iColoredHadronization")
     ic.Init()
@@ -243,8 +243,8 @@ def test_events_skips_an_event_whose_module_throws(tmp_path):
     script = """
     import json, sys
     sys.path.insert(0, {python_dir!r})
-    import jetscape as js
-    from jetscape import pyjetscape_core as core
+    import pyglacier as js
+    from pyglacier import pyjetscape_core as core
 
     @js.module("CustomModulePyThrows", section="Eloss")
     class Throws(core.JetEnergyLoss):

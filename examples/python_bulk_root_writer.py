@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/python_bulk_root_writer.py
+examples/python_bulk_root_writer.py
 
 Python equivalent of js-contrib's contribs/FnoHydro/root_bulk/bulkRootWriter.cc.
 
@@ -45,12 +45,12 @@ _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))  # c
 sys.path.insert(0, _REPO_ROOT)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))
 # ── JETSCAPE Python bindings ──────────────────────────────────────────────────
-import jetscape as js
-from jetscape import paths as _paths
-from jetscape.bulk_root_writer import PyBulkRootWriter
-from jetscape.workdir import build_or_job_dir
+import pyglacier as js
+from pyglacier import paths as _paths
+from pyglacier.bulk_root_writer import PyBulkRootWriter
+from pyglacier.workdir import build_or_job_dir
 
-# the X-SCAPE tree ($XSCAPE, the checkout, or an installed tree: jetscape.paths)
+# the X-SCAPE tree ($XSCAPE, the checkout, or an installed tree: pyglacier.paths)
 _XSCAPE = str(_paths.xscape_root())
 
 # ── Optional visualisation ────────────────────────────────────────────────────

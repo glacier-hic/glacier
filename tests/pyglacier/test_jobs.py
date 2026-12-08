@@ -1,7 +1,7 @@
 """
 tests/test_jobs.py
 
-The campaign runner jetscape.jobs (GLACIER step 4(d)), which replaced the bash of
+The campaign runner pyglacier.jobs (GLACIER step 4(d)), which replaced the bash of
 example/prod_AuAu_0_10/run_jobs.sh in v1.9:
 - parity: v1.8's run_jobs.sh (frozen in fixtures/) and the new one, with a stub driver, over a
   matrix of options: the same driver calls, files, messages and exit codes (only the usage
@@ -28,7 +28,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-from jetscape import paths  # noqa: E402
+from pyglacier import paths  # noqa: E402
 EXAMPLE = ROOT / "production"
 UTILS = paths.utils_dir()      # js-contrib's utils/ (in a glacier checkout: its X-SCAPE's js-contrib)
 OLD = Path(__file__).parent / "fixtures" / "run_jobs_v1_8.sh"
@@ -132,7 +132,7 @@ def test_dry_run_writes_nothing(tmp_path):
 
 
 def test_run_commands_parallel_order_and_stagger(tmp_path):
-    from jetscape import jobs
+    from pyglacier import jobs
     cmds = [jobs.Command([sys.executable, "-c", f"import time; time.sleep({d})"], str(tmp_path / f"{i}.log"))
             for i, d in enumerate((2.0, 0.1, 0.1, 0.1))]
     starts, ends = [], []
@@ -150,7 +150,7 @@ def test_run_commands_parallel_order_and_stagger(tmp_path):
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX signals")
 def test_run_commands_interrupt_stops_the_jobs(tmp_path):
-    from jetscape import jobs
+    from pyglacier import jobs
     cmds = [jobs.Command([sys.executable, "-c", "import time; time.sleep(30)"], str(tmp_path / f"{i}.log"))
             for i in range(3)]
     noted = []

@@ -1,7 +1,7 @@
 """
 tests/test_workdir.py
 
-jetscape.paths and jetscape.workdir (PLAN_container_user.md, step 1): where the tree and the
+pyglacier.paths and pyglacier.workdir (PLAN_container_user.md, step 1): where the tree and the
 build are, run_prod.py's re-exports, and JobDir on a stand-in build tree.  Nothing here needs
 the compiled extension.
 
@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from jetscape import paths, workdir
-from jetscape.workdir import JobDir
+from pyglacier import paths, workdir
+from pyglacier.workdir import JobDir
 
 PYJETSCAPE = Path(os.path.abspath(__file__)).parents[2] / "python"   # the folder holding the package
 

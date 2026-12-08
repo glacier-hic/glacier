@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/python_modules/run_from_xml.py
+examples/python_modules/run_from_xml.py
 
 Every stage a Python module (toy_modules.py), named in the user XML
 (user_from_xml.xml: <Hard><CustomModuleToyGun>, <Eloss><CustomModuleToySplit>, ...), with
@@ -26,10 +26,10 @@ from toy_modules import (
     register_toy_modules,
 )
 
-from jetscape import paths  # noqa: E402
+from pyglacier import paths  # noqa: E402
 
 #: the X-SCAPE tree: $XSCAPE, the checkout, or the xscape wheel's installed tree
-#: (jetscape.paths), so a copy of the examples (xscape-examples) runs too
+#: (pyglacier.paths), so a copy of the examples (xscape-examples) runs too
 XSCAPE = paths.xscape_root()
 
 

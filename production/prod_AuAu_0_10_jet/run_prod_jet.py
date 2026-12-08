@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/run_prod_jet.py
+production/prod_AuAu_0_10_jet/run_prod_jet.py
 
 prod_AuAu_0_10 with a jet: 0-10% Au+Au 200 GeV, 3D MC-Glauber strings -> the X-SCAPE
 two-stage hydro (MUSIC_1 background -> Matter + LBT + CausalLiquefier -> MUSIC_2 with the
 jet's deposition), written as background/jet PAIRS straight to FNO4d-schema HDF5 in
-FastHydro's layout (jetscape.pair_h5.PairH5Writer): arr = jet leg, arr_bg = background,
+FastHydro's layout (pyglacier.pair_h5.PairH5Writer): arr = jet leg, arr_bg = background,
 source/droplets, shower/, diag/.
 
 One call = one job = one seed = one .h5 file, as in ../prod_AuAu_0_10/run_prod.py, whose
@@ -72,20 +72,20 @@ PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10")
 
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 
-# the names of the code that moved to jetscape.prod, for this script and whatever loads it
-from jetscape.prod.xmledit import (apply_xml_set, check_xml_set,  # noqa: E402,F401
+# the names of the code that moved to pyglacier.prod, for this script and whatever loads it
+from pyglacier.prod.xmledit import (apply_xml_set, check_xml_set,  # noqa: E402,F401
                                    set_text as _set_text, set_value as _set, text as _text,
                                    xml_path as _xml_path)
-from jetscape.prod.hard import (DIJET_ONLY, FIRE_CODE, LEPTON_PIDS, TRIGGER_CUTS,  # noqa: E402,F401
+from pyglacier.prod.hard import (DIJET_ONLY, FIRE_CODE, LEPTON_PIDS, TRIGGER_CUTS,  # noqa: E402,F401
                                 check_parton_ycut, check_pgun, check_pthat_bins, check_trigger,
                                 configure_pythia_gun, open_pgun, open_pgun_dijet, open_pthat_bins,
                                 parse_pthat_bins, pgun_diag, phi_arg as _phi_arg, pthat_bins_text,
@@ -523,10 +523,10 @@ def add_inline_hadronization(root, hadronize_xml):
     same settings.  iSS samples the jet leg (hydro_id MUSIC_2) and reads the job's own
     music_input (iSS_working_path "."); Pythia is reseeded every event so each event's jet
     fragments can be reproduced alone.  '../' paths are made absolute with the main XML's.
-    eCMforHadronization is the job's collision energy (jetscape.hadronizer.collision_ecm), as
+    eCMforHadronization is the job's collision energy (pyglacier.hadronizer.collision_ecm), as
     hadronize.py sets it from the stored job XML.
     """
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
 
     src = ET.parse(hadronize_xml).getroot()
     soft, had = src.find("SoftParticlization"), src.find("JetHadronization")
@@ -702,7 +702,7 @@ def open_extra_hard(a, jetscape):
     (a build without <extraHard> would refuse the XML or ignore it) -> the task, or None."""
     if not a.extra_hard:
         return None
-    from jetscape import pyjetscape_core as core
+    from pyglacier import pyjetscape_core as core
 
     if not getattr(core, "PYTHIA_GUN_HAS_EXTRA_HARD", False):
         sys.exit("run_prod_jet.py: --extra-hard needs X-SCAPE's PythiaGun with <extraHard> "
@@ -735,7 +735,7 @@ def extra_hard_event(xgun):
     if xgun is None:
         return {}, None, None
     import numpy as np
-    from jetscape import pyjetscape_core as core
+    from pyglacier import pyjetscape_core as core
 
     info = core.extra_hard_info(xgun)
     sc = np.asarray(info["scatterings"], dtype=np.float64).reshape(-1, 8)
@@ -749,7 +749,7 @@ def extra_hard_final(xgun) -> dict:
     """The extras' settings and warm-up cross section, as file attributes."""
     if xgun is None:
         return {}
-    from jetscape import pyjetscape_core as core
+    from pyglacier import pyjetscape_core as core
 
     info = core.extra_hard_info(xgun)
     return {"extra_hard": True, "extra_no_trigger": bool(info["no_trigger"]),
@@ -763,7 +763,7 @@ def extra_hard_final(xgun) -> dict:
 def open_initial_state(jetscape):
     """The initial-state task (3dMCGlauber) whose n_coll goes into the event record, or None
     (a build without initial_state_info, or no such task)."""
-    from jetscape import pyjetscape_core as core
+    from pyglacier import pyjetscape_core as core
 
     if not hasattr(core, "initial_state_info"):
         return None
@@ -782,7 +782,7 @@ def geometry_diag(ini) -> dict:
     each) like the data.  Shared by the jets of a reused background."""
     if ini is None:
         return {}
-    from jetscape import pyjetscape_core as core
+    from pyglacier import pyjetscape_core as core
 
     n = core.initial_state_info(ini)["n_coll"]
     return {"n_coll": int(n)} if n >= 0 else {}
@@ -808,7 +808,7 @@ class InlineHadrons:
     """--validate-inline: the in-job iSS (jet leg) and Colorless hadrons, with seeds."""
 
     def __init__(self, iss, hadro_mgr, stem, n_oversample):
-        from jetscape.hadrons_h5 import HadronH5Writer
+        from pyglacier.hadrons_h5 import HadronH5Writer
 
         self.iss, self.mgr = iss, hadro_mgr
         attrs = {"inline": True, "source": os.path.basename(stem) + "_particlize.h5"}
@@ -818,7 +818,7 @@ class InlineHadrons:
                                      n_samples=1, attrs=attrs)
 
     def capture(self, idx):
-        from jetscape import pyjetscape_core as core
+        from pyglacier import pyjetscape_core as core
 
         bulk = core.soft_hadrons_numpy(self.iss)
         iss_seed = int(core.soft_last_random_seed(self.iss))
@@ -855,7 +855,7 @@ HADRON_FLAG_OPTS = ("charged", "no_x", "correlated")
 
 def check_hadrons_only(a) -> None:
     """--hadrons-only: its defaults, and what it cannot be combined with (sys.exit)."""
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
 
     if not a.hadrons_only:
         given = ([k for k in HADRON_VALUE_OPTS if getattr(a, k) is not None]
@@ -927,7 +927,7 @@ def hadronize_xml_for_job(a):
     collision energy (``a.ecm``) -> (its text, recorded as the hadron files' hadronize_xml,
     and the <SoftParticlization> + <JetHadronization> blocks the modules read, as a
     <jetscape> document)."""
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
 
     root = ET.parse(a.hadronize_xml).getroot()
     soft, had = root.find("SoftParticlization"), root.find("JetHadronization")
@@ -954,16 +954,16 @@ def hadronize_xml_for_job(a):
 
 
 class HadronsOnly:
-    """--hadrons-only: the particlize writer's memory sink -> jetscape.hadronizer, per event,
+    """--hadrons-only: the particlize writer's memory sink -> pyglacier.hadronizer, per event,
     with hadronize.py's seeds and settings (docs/Plans/PLAN_AuAu_hadrons_only.md)."""
 
     #: units/ keys the Hadronizer sets itself (not taken from the event record)
     RESERVED = ("unit", "event", "seed", "n_cells", "n_partons", "n_samples")
 
     def __init__(self, a, stem, pwriter, provenance, xml_text, blocks):
-        from jetscape import hadronizer as hz
-        from jetscape import pyjetscape_core as core
-        from jetscape.hadrons_h5 import PRIMARY_OF
+        from pyglacier import hadronizer as hz
+        from pyglacier import pyjetscape_core as core
+        from pyglacier.hadrons_h5 import PRIMARY_OF
 
         for cap in ("SOFT_HAS_SAMPLE_CELLS", "HAS_NEXT_TASK_NUMBER"):
             if not getattr(core, cap, False):
@@ -1068,7 +1068,7 @@ class HadronsOnly:
         scal = {k: v for k, v in rec["row"].items() if k not in self.RESERVED}
         partons, ini = rec["partons"], rec["initiators"]
         if a.extra_hard:                 # the trigger's showers -> jet_frag, the extras'
-            from jetscape.particlize_h5 import split_by_scatter
+            from pyglacier.particlize_h5 import split_by_scatter
             (partons, ini), (x_partons, x_ini, x_scat) = split_by_scatter(
                 partons, ini, rec["initiator_scatter"])
         had, _ = h.bulk("bulk_jet", e, rec["jet"], h.bulk_jet_seed(e, bg_unit), a.oversample,
@@ -1114,7 +1114,7 @@ def restart_plan(a) -> tuple:
         return False, (f"{JET_ID} builds the freeze-out surface and {BG_ID} does not "
                        "(--write-particlize jet / --surface jet), so the checkpoint would "
                        "lack it; --write-particlize both or none restarts")
-    from jetscape import pyjetscape_core as core
+    from pyglacier import pyjetscape_core as core
     if not hasattr(core.MpiMusic, "set_restart_from"):
         return False, ("this build has no MpiMusic.set_restart_from (X-SCAPE and "
                        "music4gpu before the restart)")
@@ -1192,7 +1192,7 @@ def main() -> int:
     out_h5 = os.path.join(a.outdir, jswd.output_name(a, "AuAu_0_10_jet"))
     jswd.resolve_seed(a, out_h5, record=not a.dry_run)
     xml, root = job_xml(a, out_h5)
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     a.ecm = hz.collision_ecm(root)     # Colorless's eCMforHadronization: this collision's
     hxml = hadronize_xml_for_job(a) if a.hadrons_only else None
     box = jsbulk.music_box(root, a.main_xml)
@@ -1298,9 +1298,9 @@ def main() -> int:
 
     import h5py
     import numpy as np
-    import jetscape as js
-    from jetscape.hadrons_h5 import Z_COLUMNS
-    from jetscape.pair_h5 import PairH5Writer
+    import pyglacier as js
+    from pyglacier.hadrons_h5 import Z_COLUMNS
+    from pyglacier.pair_h5 import PairH5Writer
     # diag/ values the particlize file's events/ (and the hadron files' units/) get
     particlize_diag = PARTICLIZE_DIAG + (Z_COLUMNS if a.trigger_kind == "Z" else ())
     if a.hard == "pgun-dijet":
@@ -1365,7 +1365,7 @@ def main() -> int:
     pwriter = None
     records = []                       # --hadrons-only: the particlize writer's memory sink
     if out_particlize or a.hadrons_only:
-        from jetscape.particlize_h5 import ParticlizeH5Writer
+        from pyglacier.particlize_h5 import ParticlizeH5Writer
         pwriter = ParticlizeH5Writer(
             out_particlize, legs=particlize_legs(a), bg_id=BG_ID, jet_id=JET_ID,
             T_fo=provenance["T_fo"], pair_file=None if a.particlize_only else out_h5,

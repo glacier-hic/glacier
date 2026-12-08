@@ -271,7 +271,7 @@ USAGE = """\
   run_jobs.sh 20 25 1                         # seeds 1..20 -> ./out/<prefix>00NN.h5
   run_jobs.sh -j 4 --mps 20 25 0              # four at a time, sharing the GPU via CUDA MPS
   run_jobs.sh 20 25 0 out_eta2p5 --grid ../config/grid_x10_eta2p5.yaml
-  (xscape-run-jobs, python -m jetscape.jobs: the same; the driver is $PROD_SCRIPT)"""
+  (xscape-run-jobs, python -m pyglacier.jobs: the same; the driver is $PROD_SCRIPT)"""
 
 
 def usage():
@@ -505,7 +505,7 @@ def main(argv=None) -> int:
     # Pythia needs PYTHIA8DATA only where its compiled-in xmldoc path is invalid (a relocated
     # conda Pythia, e.g. js_fno); there importing pyjetscape_core aborts. Homebrew's is fine.
     if not os.environ.get("PYTHIA8DATA") and subprocess.run(
-            [camp.python, "-c", f"import sys; sys.path.insert(0, {str(_python_dir())!r}); import jetscape"],
+            [camp.python, "-c", f"import sys; sys.path.insert(0, {str(_python_dir())!r}); import pyglacier"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False).returncode != 0:
         _fail("PYTHIA8DATA is not set and importing pyjetscape_core fails without it: point it to "
               "Pythia's xmldoc ('conda activate js_fno' sets it).", 1)

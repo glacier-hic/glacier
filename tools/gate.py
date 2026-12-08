@@ -126,21 +126,20 @@ class Tree:
 # ── run ──────────────────────────────────────────────────────────────────────────────────
 
 def check_imports(tree: Tree) -> dict:
-    """Where jetscape and fasthydro are imported from: they must come from this tree."""
-    code = ("import json, jetscape, fasthydro; "
-            "print(json.dumps({'jetscape': jetscape.__file__, 'fasthydro': fasthydro.__file__,"
-            " 'core': bool(getattr(jetscape, 'HAS_CORE', False))}))")
-    # (from step 5b jetscape is the shim of pyglacier: jetscape.__file__ is pyglacier's)
+    """Where pyglacier and fasthydro are imported from: they must come from this tree."""
+    code = ("import json, pyglacier, fasthydro; "
+            "print(json.dumps({'pyglacier': pyglacier.__file__, 'fasthydro': fasthydro.__file__,"
+            " 'core': bool(getattr(pyglacier, 'HAS_CORE', False))}))")
     res = subprocess.run([sys.executable, "-c", code], env=tree.env(), text=True,
                          capture_output=True, cwd="/")
     if res.returncode != 0:
-        raise SystemExit(f"gate: importing jetscape/fasthydro failed:\n{res.stderr}")
+        raise SystemExit(f"gate: importing pyglacier/fasthydro failed:\n{res.stderr}")
     info = json.loads(res.stdout.strip().splitlines()[-1])
-    for mod, home in (("jetscape", tree.pyj), ("fasthydro", tree.jsc)):
+    for mod, home in (("pyglacier", tree.pyj), ("fasthydro", tree.jsc)):
         if not Path(info[mod]).resolve().is_relative_to(home):
             raise SystemExit(f"gate: {mod} comes from {info[mod]}, not from {home}")
     if not info["core"]:
-        raise SystemExit(f"gate: jetscape has no compiled core in {tree.pyj}: build first")
+        raise SystemExit(f"gate: pyglacier has no compiled core in {tree.pyj}: build first")
     return info
 
 

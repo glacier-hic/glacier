@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/run_prod_wake_2d.py
+production/prod_AuAu_0_10_jet/run_prod_wake_2d.py
 
 The jet's medium response in 2+1D hydro with an eta response: the moment legs of the plan
 "the liquefier wake in 2+1D hydro with an eta response" (docs/Plans/PLAN_wake_2d.md).
@@ -22,7 +22,7 @@ event's droplets):
     (--moments 3: D+ / D- with u^3 / (-u)^3 on one side each, bulk_jet_m3p / bulk_jet_m3m)
 
 In linear response M0 and M1 are the exact eta_s moments of the 3D wake about eta_c; M2 needs
-the longitudinal response width sigma_r (calibrated on 3D).  jetscape.wake2d rebuilds the
+the longitudinal response width sigma_r (calibrated on 3D).  pyglacier.wake2d rebuilds the
 eta_s distribution from them with one Gram-Charlier basis per event and gives each hadron its
 weight w(eta_s), eta_s = atanh(z / t) of its production point.
 
@@ -75,11 +75,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
@@ -197,7 +197,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     h.add_argument("--hadron-keep-bits-p", type=int, default=None, dest="hadron_keep_bits_p")
     h.add_argument("--hadron-keep-bits-x", type=int, default=None, dest="hadron_keep_bits_x")
     h.add_argument("--charged", action="store_true")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.add_decay_level_option(h)
     jswd.add_file_uuid_arg(h)
     h.add_argument("--write-surfaces", action="store_true", dest="write_surfaces",
@@ -226,7 +226,7 @@ def check_args(a) -> None:
         problems.append("--y-window must be > 0")
     # --decay-level base: no --charged (no note for --y-window: the files hold complete
     # boost-invariant events at |eta| < Y, iSS samples a margin beyond it)
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.check_decay_level_args("run_prod_wake_2d.py", a.decay_level, charged=a.charged)
     if a.eta_c != "event":
         try:
@@ -415,7 +415,7 @@ def hadronize_blocks(a, ecm):
     """--hadronize-xml with this job's iSS settings (boost-invariant window, decay vertex at
     production, correlated sampling) -> (its text, the <jetscape> document of the two blocks
     the modules read)."""
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
 
     root = ET.parse(a.hadronize_xml).getroot()
     soft, had = root.find("SoftParticlization"), root.find("JetHadronization")
@@ -451,7 +451,7 @@ class SurfaceFile:
 
     def __init__(self, path, tags, attrs):
         import h5py
-        from jetscape.particlize_h5 import SURFACE_COLUMNS
+        from pyglacier.particlize_h5 import SURFACE_COLUMNS
 
         self.f = h5py.File(path, "w")
         for k, v in attrs.items():
@@ -582,11 +582,11 @@ def main(argv=None) -> int:
         return 0
 
     import numpy as np
-    import jetscape as js
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
-    from jetscape.particlize_h5 import FINAL_PARTON_COLUMNS
-    from jetscape.showers import initiators_from_manager
+    import pyglacier as js
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.particlize_h5 import FINAL_PARTON_COLUMNS
+    from pyglacier.showers import initiators_from_manager
 
     for cap in ("SOFT_HAS_SAMPLE_CELLS", "HAS_NEXT_TASK_NUMBER"):
         if not getattr(core, cap, False):
@@ -727,7 +727,7 @@ def main(argv=None) -> int:
                 sfile.ragged("droplets", np.asarray(liq.droplets_numpy()) if liq is not None
                              else np.zeros((0, 8)), 8)
                 if a.write_fields:
-                    from jetscape.bulk_sources import event_array
+                    from pyglacier.bulk_sources import event_array
 
                     for mid, t in [(BG_ID, "bulk_bg")] + [(m, t) for m, _, t in legs]:
                         arr, src, _ = event_array(tasks[mid],

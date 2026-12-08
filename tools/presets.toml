@@ -30,6 +30,30 @@ cmake = [
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
 
+[cuda-fno]
+# the cuda build plus glacier-contrib's FnoHydro (C++, LibTorch: libFnoModule.so, fnoHydroTest,
+# ...), in its own tree. No pyglacier core is built here, so the production
+# build's core stays as it is. TORCH_CMAKE is torch's CMake prefix:
+#   export TORCH_CMAKE=$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')
+build_dir = "build_fno"
+requires_env = ["CONDA_PREFIX", "TORCH_CMAKE"]
+cmake = [
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DUSE_CUDA=ON",
+  "-DUSE_MUSIC=ON",
+  "-DUSE_ISS=ON",
+  "-DUSE_3DGlauber=ON",
+  "-DUSE_FREESTREAM=ON",
+  "-DUSE_ROOT=ON",
+  "-DUSE_JS_CONTRIB=ON",
+  "-DUSE_JS_PYJETSCAPE=OFF",
+  "-DUSE_JS_FNO_HYDRO=ON",
+  "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+  "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+  "-DCMAKE_PREFIX_PATH=${TORCH_CMAKE}",
+]
+
+
 [metal]
 # the M3's production build (~/JetScape/X-SCAPE/build_gpu: Metal, ROOT, Xcode's clang, conda env
 # fno_env_mlx), plus 3dMCGlauber as in the Mac wheel, so O+O runs on the Mac too

@@ -15,7 +15,7 @@ notebook_dirs).  Per page and notebook it checks
   paths    every file or folder a snippet names (scripts, configs, example folders, js-contrib
            and js-analysis paths) exists in js-contrib or js-analysis
   imports  every `import` / `from ... import` of a Python snippet or notebook cell resolves:
-           jetscape.* against the tree's package (module and names), the analysis modules
+           pyglacier.* (or jetscape.*) against the tree's package (module and names), the analysis modules
            against js-analysis
   options  every --option a shell command passes to a script is in that script's --help
            (Python scripts, run with the tree's environment) or, for shell scripts, in its text
@@ -43,6 +43,9 @@ import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
+
+#: the package the code samples import: pyglacier, or jetscape, its old name (the shim)
+PACKAGE = ("pyglacier", "jetscape")
 
 FENCE = re.compile(r"^(?P<ind>[ \t]*)(?P<fence>```+|~~~+)\s*(?P<lang>[\w+-]*)[^\n]*\n(?P<body>.*?)^(?P=ind)(?P=fence)\s*$",
                    re.S | re.M)
@@ -228,6 +231,8 @@ class Checker:
     @lru_cache(maxsize=None)
     def module(self, name: str):
         import importlib
+        if name == "jetscape" or name.startswith("jetscape."):
+            name = "pyglacier" + name[len("jetscape"):]     # the old name: the same modules
         try:
             return importlib.import_module(name), None
         except SystemExit as exc:
@@ -239,19 +244,19 @@ class Checker:
         out = []
         for mod, names in imports:
             top = mod.split(".")[0]
-            ours = top == "jetscape" or self.jsa.has_suffix(f"analysis/{top}.py") \
+            ours = top in PACKAGE or self.jsa.has_suffix(f"analysis/{top}.py") \
                 or self.jsa.has_suffix(f"analysis/{top}/__init__.py")
             if not ours:
                 continue
             m, why = self.module(mod)
             if m is None:
-                if top != "jetscape" and why and "No module named" not in why:
+                if top not in PACKAGE and why and "No module named" not in why:
                     continue                    # an analysis module that needs its data or env
                 out.append(f"import {mod}: {why}")
                 continue
             for n in names:
                 if not hasattr(m, n):
-                    sub, _ = self.module(f"{mod}.{n}")     # a submodule (jetscape.prod, common.decay)
+                    sub, _ = self.module(f"{mod}.{n}")     # a submodule (pyglacier.prod, common.decay)
                     if sub is None:
                         out.append(f"from {mod} import {n}: no such name")
         return out
@@ -268,12 +273,12 @@ class Checker:
             if isinstance(n, ast.Import):
                 for a in n.names:
                     top = a.name.split(".")[0]
-                    if top == "jetscape" or self.jsa.has_suffix(f"analysis/{top}.py"):
+                    if top in PACKAGE or self.jsa.has_suffix(f"analysis/{top}.py"):
                         alias[a.asname or a.name] = a.name
             elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
-                for a in n.names:               # from jetscape import kinematics as K
+                for a in n.names:               # from pyglacier import kinematics as K
                     full = f"{n.module}.{a.name}"
-                    if n.module.split(".")[0] == "jetscape" and self.module(full)[0] is not None:
+                    if n.module.split(".")[0] in PACKAGE and self.module(full)[0] is not None:
                         alias[a.asname or a.name] = full
         out = []
         for n in ast.walk(tree):

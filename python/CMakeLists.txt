@@ -127,8 +127,8 @@ if(PYJETSCAPE_INSTALL_DIR)
           COMPONENT xscape_runtime)
 endif()
 
-# Optional: install the jetscape package in editable mode so that
-# `import jetscape` works without any PYTHONPATH / sys.path setup.
+# Optional: install the pyglacier package in editable mode so that
+# `import pyglacier` works without any PYTHONPATH / sys.path setup.
 # Enable with -DJS_PIP_INSTALL_PYJETSCAPE=ON at cmake configure time.
 option(JS_PIP_INSTALL_PYJETSCAPE
   "Run 'pip install -e' on the pyglacier package after every build (requires pip)" OFF)

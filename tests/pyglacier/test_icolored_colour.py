@@ -23,7 +23,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-core = pytest.importorskip("jetscape.pyjetscape_core")
+core = pytest.importorskip("pyglacier.pyjetscape_core")
 if not getattr(core, "ICOLORED_HAS_COLOUR_AUDIT", False):
     pytest.skip("X-SCAPE without iColoredHadronization's colour audit",
                 allow_module_level=True)

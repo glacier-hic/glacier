@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_OO_isr/rehadronize_icolored.py
+production/prod_OO_isr/rehadronize_icolored.py
 
 Hadronize the jets of a jet_frag file again with our iCOLORED (X-SCAPE iColoredHadronization: Lund strings
 along the stored colour tags), from the final partons the file stored (partons/), without beam remnants (or with the job's real ones,
@@ -20,9 +20,9 @@ partons/ for a parton-level hole subtraction.  The closure's partner copies (rec
 partons on the holes' momenta with flipped colour, made inside iColored: not stored, but reconstructable
 from partons/ (one per hole whose colour line is open).  Every parton is massless, E = |p| (as in the job).
 
-Output: a jet_frag file (jetscape.hadrons_h5) with one sample per event, the source's units/ event record,
+Output: a jet_frag file (pyglacier.hadrons_h5) with one sample per event, the source's units/ event record,
 initiators/ and partons/, the cross sections and parton cut, rehadronized_from / hadronization = icolored,
-and units/colour_* (the per-event colour audit).  Seeds: jetscape.hadronizer's per-unit scheme from --seed
+and units/colour_* (the per-event colour audit).  Seeds: pyglacier.hadronizer's per-unit scheme from --seed
 and the source's file name (as rehadronize_colorless.py).
 """
 
@@ -41,11 +41,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10")
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
@@ -120,7 +120,7 @@ def parse_args(argv=None):
                    help="fragmentations per event (oversamples of the same partons; default 1). Sample 0 has the "
                         "seeds of a 1-sample run (identical result); sample j uses seed indices 100 j + retry. The "
                         "colour audit is sample 0's; analyses average the samples per event")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.add_decay_level_option(p)
     p.add_argument("--build", default=jsprod.BUILD)
     p.add_argument("--main-xml", default=jsprod.MAIN_XML, dest="main_xml")
@@ -193,8 +193,8 @@ def main(argv=None) -> int:
     a = parse_args(argv)
     import h5py
     import hdf5plugin  # noqa: F401
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
 
     src, out = os.path.abspath(a.jet_frag), os.path.abspath(a.out)
     if os.path.exists(out) and not a.force:
@@ -214,7 +214,7 @@ def main(argv=None) -> int:
         jh_stored = str(h.attrs.get("jet_hadronization_xml", ""))
     hf_in = None
     if a.beam_ends == "stored":
-        from jetscape.hadrons_h5 import HadronFile
+        from pyglacier.hadrons_h5 import HadronFile
         hf_in = HadronFile(src, decay_to=None)
         if not hf_in.has_hadronization_input:
             sys.exit(f"rehadronize_icolored.py: --beam-ends stored needs hadronization_input/ in {src}")

@@ -1,11 +1,11 @@
 """
 tests/test_converter_scripts.py
 
-The converters' code is in the package (GLACIER step 4(b)): jetscape.hadronize, jetscape.root_out
-and jetscape.h5_to_root.  The scripts at the old paths -- example/prod_AuAu_0_10_jet/hadronize.py,
+The converters' code is in the package (GLACIER step 4(b)): pyglacier.hadronize, pyglacier.root_out
+and pyglacier.h5_to_root.  The scripts at the old paths -- example/prod_AuAu_0_10_jet/hadronize.py,
 run_h5toROOT.py, root_export/hadrons_to_root.py -- are thin wrappers with the same names and
 options, and hadronize.py keeps its default hadronization XML (../config/hadronize.xml);
-run_hadronize.py imports jetscape.hadronize instead of loading hadronize.py by its path.
+run_hadronize.py imports pyglacier.hadronize instead of loading hadronize.py by its path.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def _load(path, name):
 
 
 def test_hadronize_script_is_the_package_code():
-    from jetscape import hadronize
+    from pyglacier import hadronize
     hz = _load(JET / "hadronize.py", "_t_hadronize")
     for name in ("TAGS", "background_samples", "_complete", "open_input", "production_key",
                  "check_settings", "JetFileInput"):
@@ -41,7 +41,7 @@ def test_hadronize_script_is_the_package_code():
 
 
 def test_run_hadronize_imports_the_module():
-    from jetscape import hadronize
+    from pyglacier import hadronize
     rh = _load(JET / "run_hadronize.py", "_t_run_hadronize")
     assert rh.hz is hadronize and rh.HADRONIZE == str(JET / "hadronize.py")
     plan = rh.Plan(["--oversample", "3"])
@@ -49,7 +49,7 @@ def test_run_hadronize_imports_the_module():
 
 
 def test_root_scripts_are_the_package_code():
-    from jetscape import h5_to_root, root_out
+    from pyglacier import h5_to_root, root_out
     r2r = _load(JET / "run_h5toROOT.py", "_t_run_h5toROOT")
     h2r = _load(JET / "root_export" / "hadrons_to_root.py", "_t_hadrons_to_root")
     for name in ("main", "find_stems", "convert_stem", "write_campaign", "TAGS", "DEFAULT_TAGS"):

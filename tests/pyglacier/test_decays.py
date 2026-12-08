@@ -1,7 +1,7 @@
 """
 tests/test_decays.py
 
-jetscape.decays (decay-history plan, Phase A step 2): decays of base-level hadrons with
+pyglacier.decays (decay-history plan, Phase A step 2): decays of base-level hadrons with
 history on the pythia8 Python module.  Only the levels "base" and "standard" are tested
 (TESTED_LEVELS); the others are labelled implemented but untested.  Needs the pythia8
 module (pip install pythia8mc, or conda's pythia8); skipped without it.
@@ -23,7 +23,7 @@ try:  # conda-forge's pythia8, or PyPI's pythia8mc (the same bindings)
 except ImportError:
     pytest.importorskip("pythia8mc")
 
-from jetscape.decays import LEVELS, TESTED_LEVELS, Decayer, decay_seed  # noqa: E402
+from pyglacier.decays import LEVELS, TESTED_LEVELS, Decayer, decay_seed  # noqa: E402
 
 M = {111: 0.138, 221: 0.5478, 3212: 1.1926, 311: 0.4976, 310: 0.4976, 3122: 1.1157,
      3312: 1.3217, 211: 0.1396, -211: 0.1396, 321: 0.4937, 2212: 0.9383}
@@ -177,7 +177,7 @@ def test_core_backend_matches_pythia8_module():
     """The C++ backend (pyjetscape_core.HadronDecayer) and the pythia8 module take the same
     steps, so with the same Pythia version, seed and input order the output is identical.
     Skipped where the installed core has no HadronDecayer (older builds)."""
-    from jetscape.decays import _core_module
+    from pyglacier.decays import _core_module
     core = _core_module()
     if core is None:
         pytest.skip("pyjetscape_core without HadronDecayer")

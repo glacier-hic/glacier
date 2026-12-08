@@ -14,9 +14,9 @@ import pytest
 PYTHON_DIR = Path(__file__).resolve().parents[2] / "python"
 sys.path.insert(0, str(PYTHON_DIR))
 # a pyjetscape_core that is there but does not load is an error, not a skip
-core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
+core = pytest.importorskip("pyglacier.pyjetscape_core", exc_type=ModuleNotFoundError)
 
-from jetscape import paths as _paths  # noqa: E402
+from pyglacier import paths as _paths  # noqa: E402
 XSCAPE = _paths.xscape_root()   # the tree this package sits in (js-contrib's or glacier's layout)
 MAIN_XML = XSCAPE / "config" / "jetscape_main.xml"
 
@@ -94,7 +94,7 @@ def test_a_cpp_module_is_a_jet_energy_loss():
 RUN = textwrap.dedent('''
     import json, sys
     sys.path.insert(0, {python_dir!r})
-    import jetscape.pyjetscape_core as core
+    import pyglacier.pyjetscape_core as core
 
     class Split(core.JetEnergyLoss):
         def __init__(self):

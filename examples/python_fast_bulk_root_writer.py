@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/python_fast_bulk_root_writer.py
+examples/python_fast_bulk_root_writer.py
 
 Run the X-SCAPE C++ FastRootBulkWriter from Python.
 
@@ -18,7 +18,7 @@ Demonstrates:
   3. --check-numpy: per-event loop that also copies MUSIC's native store into
      numpy (MpiMusic.get_native_evolution_numpy) and checks it matches the
      ROOT file bit-for-bit.
-  4. Reading the file back (jetscape.fast_root_bulk) and a quick-look plot.
+  4. Reading the file back (pyglacier.fast_root_bulk) and a quick-look plot.
 
 Requirements in the user XML:
   * <Hydro><MUSIC><dump_hydro_only>1  and  <output_evolution_to_memory>1
@@ -29,8 +29,8 @@ Run from the X-SCAPE build directory (MUSIC resolves its input files relative
 to the current directory):
     # from the build tree as below, or from anywhere (a copy made by xscape-examples,
     # the container's /work, the macOS wheel): then the defaults come from
-    # jetscape.paths and the run gets its own working directory
-    # (jetscape.workdir.build_or_job_dir)
+    # pyglacier.paths and the run gets its own working directory
+    # (pyglacier.workdir.build_or_job_dir)
     cd X-SCAPE/build_gpu
     python ../external_packages/js-contrib/contribs/PyJetscape/example/python_fast_bulk_root_writer.py \\
         --user ../config/BulkFastTest/OO_one_event_fast.xml
@@ -54,14 +54,14 @@ sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))
 
 import numpy as np
 
-import jetscape as js
-from jetscape import paths as _paths
-from jetscape.workdir import build_or_job_dir
+import pyglacier as js
+from pyglacier import paths as _paths
+from pyglacier.workdir import build_or_job_dir
 
 #: the X-SCAPE tree ($XSCAPE, the checkout, or the macOS wheel's installed tree), for the
 #: default XMLs
 _XSCAPE = str(_paths.xscape_root())
-from jetscape.fast_root_bulk import read_fast_root_bulk
+from pyglacier.fast_root_bulk import read_fast_root_bulk
 
 try:
     import matplotlib.pyplot as plt

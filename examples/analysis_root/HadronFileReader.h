@@ -1,7 +1,7 @@
 // example/analysis_root/HadronFileReader.h
 //
 // The ROOT files of a hadronized campaign (prod_AuAu_0_10_jet/run_h5toROOT.py), read event
-// by event as vectors of hadrons: the ROOT counterpart of jetscape.hadrons_h5's
+// by event as vectors of hadrons: the ROOT counterpart of pyglacier.hadrons_h5's
 // HadronFileReader.  Header only; RNTuple or TTree files alike (ROOT >= 6.34 for RNTuple).
 //
 //   #include "HadronFileReader.h"
@@ -91,7 +91,7 @@
 
 namespace hadrons_root {
 
-// Hadron::origin, as jetscape.hadrons_h5.ORIGIN
+// Hadron::origin, as pyglacier.hadrons_h5.ORIGIN
 constexpr int kBulk = 0;
 constexpr int kFrag = 1;
 constexpr int kExtra = 2;                  // the fragments of the extra hard scatterings
@@ -153,7 +153,7 @@ struct Initiator {
   double phi() const { return std::atan2(py, px); }
 };
 
-// PythiaGun's trigger Z (events.z_*, lep{1,2}_*; jetscape.hadrons_h5.Z_COLUMNS): the lepton
+// PythiaGun's trigger Z (events.z_*, lep{1,2}_*; pyglacier.hadrons_h5.Z_COLUMNS): the lepton
 // pair and its two decay leptons, hardest first.  valid is false without a Z.
 struct ZRecord {
   bool valid = false;
@@ -651,7 +651,7 @@ class HadronFileReader {
     return out;
   }
 
-  // the names of jetscape.hadrons_h5.HadronFileReader
+  // the names of pyglacier.hadrons_h5.HadronFileReader
   Hadrons background_event(long event, int k) { return bkg(event, k); }
   Hadrons jet_event(long event, int k, int frag_sample = -1, bool extras = true) {
     return bkg_dep_frag(event, k, frag_sample, extras);

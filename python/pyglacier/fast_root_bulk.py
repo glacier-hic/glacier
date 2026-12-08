@@ -3,7 +3,7 @@ python/pyglacier/fast_root_bulk.py
 
 Reader for ROOT files written by the X-SCAPE C++ FastRootBulkWriter.
 
-The writer itself is a C++ module (bound as ``jetscape.FastRootBulkWriter``
+The writer itself is a C++ module (bound as ``pyglacier.FastRootBulkWriter``
 when PyJetscape is built against a ROOT-enabled X-SCAPE, see ``HAS_ROOT``).
 This module only reads its output, so it needs uproot but not ROOT.
 

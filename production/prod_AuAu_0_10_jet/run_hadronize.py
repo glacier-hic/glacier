@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/run_hadronize.py
+production/prod_AuAu_0_10_jet/run_hadronize.py
 
 Hadronize a campaign: hadronize.py on every complete ``*_particlize.h5``, P at a time.  The
 run_jobs.sh counterpart for the hadronization step (PLAN_particlize_h5.md).
@@ -64,7 +64,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HADRONIZE = os.path.join(HERE, "hadronize.py")       # run per file, in its own process
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
-from jetscape import hadronize as hz  # noqa: E402  (hadronize.py's code: its options, tags, outputs)
+from pyglacier import hadronize as hz  # noqa: E402  (hadronize.py's code: its options, tags, outputs)
 
 FINISHED_MARKER = "run_jobs.finished"
 # peak = max(GB_BASE, GB_HADRONS_FROM + GB_PER_OVERSAMPLE * oversamples): iSS keeps ~40 B
@@ -156,7 +156,7 @@ class Plan:
         n = self.oversample if "bulk_jet" in self.tags else 0
         if "bulk_bg" in self.tags:
             try:
-                from jetscape.particlize_h5 import ParticlizeFile
+                from pyglacier.particlize_h5 import ParticlizeFile
                 with ParticlizeFile(particlize) as pf:
                     bg, _ = hz.background_samples(pf, self.oversample, self.h.oversample_bg,
                                                   self.h.oversample_bg_max)

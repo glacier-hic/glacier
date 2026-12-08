@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py
+production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py
 
-HepMC3 files from a production's hadron files, for Rivet (jetscape.hepmc3_out; the layout of
+HepMC3 files from a production's hadron files, for Rivet (pyglacier.hepmc3_out; the layout of
 X-SCAPE's HepMC3 writers, decay-history plan step 4b):
 
     python hadrons_to_hepmc3.py out/AuAu_0_10_jet_seed0001 --out seed0001.hepmc
@@ -16,7 +16,7 @@ One event per physical event: the jet leg's bulk (sample 0) and the jet hadrons 
 decayed to --decay-to (default standard: stable at c*tau > 10 mm) with mother links, as the
 readers decay them.  Sample 0 of the bulk and of the fragments is the event's proper pair, one
 experiment-like event; the other oversamples / fragmentations are not written (they are not
-events: analyses that use them stay with the h5 files and jetscape.hadrons_h5).  Statuses: 1 final, 2 decayed, 4 beams, 120 / 121 hole hadrons, 3 hole
+events: analyses that use them stay with the h5 files and pyglacier.hadrons_h5).  Statuses: 1 final, 2 decayed, 4 beams, 120 / 121 hole hadrons, 3 hole
 partons.  With several pTHat windows one file per window, named by it (<out>_pthat7-9.hepmc).  Needs pyhepmc.
 """
 
@@ -72,7 +72,7 @@ def parse_args(argv=None):
 
 def main(argv=None):
     a = parse_args(argv)
-    from jetscape.hepmc3_out import convert
+    from pyglacier.hepmc3_out import convert
 
     decay_to = a.decay_to
     if decay_to and "," in decay_to or decay_to.lstrip("-").isdigit():

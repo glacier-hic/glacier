@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/paired_noise.py
+production/prod_AuAu_0_10_jet/paired_noise.py
 
 How noisy is jet - background, sample by sample, and is each leg still the same physics?
 Compares two hadronize.py outputs of the same particlize file: one with independent seeds
@@ -38,7 +38,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
 
-from jetscape.hadrons_h5 import SPECIES, Hadrons  # noqa: E402
+from pyglacier.hadrons_h5 import SPECIES, Hadrons  # noqa: E402
 
 # name -> (variable, bin edges, restrict to |eta| < 1): charged-hadron counts per bin
 OBSERVABLES = {

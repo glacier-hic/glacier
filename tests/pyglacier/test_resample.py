@@ -23,7 +23,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
-from jetscape.bulk_sources import (Grid, _linear_weights, _weight_matrix, resample,
+from pyglacier.bulk_sources import (Grid, _linear_weights, _weight_matrix, resample,
                                    resolve_out_grid)
 
 

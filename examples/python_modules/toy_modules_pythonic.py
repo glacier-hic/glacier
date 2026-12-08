@@ -1,5 +1,5 @@
 """
-example/python_modules/toy_modules_pythonic.py
+examples/python_modules/toy_modules_pythonic.py
 
 The toys of toy_modules.py written with the Pythonic layer
 (docs/Plans/PLAN_pyjetscape_pythonic.md): the same physics, so run_by_hand_pythonic.py
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
-import jetscape as js  # noqa: E402
+import pyglacier as js  # noqa: E402
 from toy_modules import ToyAfterburner, ToyWriter  # noqa: E402,F401
 
 

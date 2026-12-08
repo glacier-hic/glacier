@@ -95,7 +95,7 @@ def test_xml_block():
 
 def test_main_xml_declares_the_tags():
     """X-SCAPE refuses user XML tags its main XML lacks: <rapidity>, <phi>, <points>."""
-    from jetscape import prod                 # the drivers' XSCAPE, MAIN_XML
+    from pyglacier import prod                 # the drivers' XSCAPE, MAIN_XML
     main = Path(prod.MAIN_XML)
     if not main.exists():
         pytest.skip(f"no {main}")
@@ -104,6 +104,6 @@ def test_main_xml_declares_the_tags():
 
 
 def test_binding_flag():
-    core = pytest.importorskip("jetscape.pyjetscape_core")
+    core = pytest.importorskip("pyglacier.pyjetscape_core")
     assert core.PGUN_HAS_POINTS is True
     assert callable(core.pgun_points)
