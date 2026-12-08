@@ -608,7 +608,7 @@ def cmd_compare(args) -> int:
                 problems.append(f"{tag}: {name}: {f}: {why}")
         wa = sum(s["wall_s"] for s in ja["steps"]); wb = sum(s["wall_s"] for s in jb["steps"])
         xa = max(s["max_rss_kb"] for s in ja["steps"]); xb = max(s["max_rss_kb"] for s in jb["steps"])
-        if wa > 0 and wb > wa * (1 + args.perf_tol):
+        if wa >= 2 and wb > wa * (1 + args.perf_tol):      # not the jitter of short steps
             perf.append(f"{tag}: {name}: wall {wb:.0f} s vs {wa:.0f} s")
         if xa > 0 and xb > xa * (1 + mem_tol):
             perf.append(f"{tag}: {name}: peak memory {xb // 1024} MB vs {xa // 1024} MB")
