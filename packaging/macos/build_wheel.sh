@@ -125,6 +125,10 @@ mkdir -p "$TREE/production" "$TREE/examples" "$TREE/utils"
 (cd "$GLACIER_ROOT/examples" && git ls-files -z . | tar --null -T - -cf -) | tar -C "$TREE/examples" -xf -
 (cd "$GLACIER_ROOT/tools" && git ls-files -z . ':!glacier' ':!gate.py' ':!presets.toml' \
    ':!build_reference.sh' ':!check_docs.py' | tar --null -T - -cf -) | tar -C "$TREE/utils" -xf -
+# xscape-selftest runs the image's check (packaging/container/image_check.py) where the wheels
+# up to 1.9 had it, utils/container/
+mkdir -p "$TREE/utils/container"
+cp "$GLACIER_ROOT/packaging/container/image_check.py" "$TREE/utils/container/"
 if grep -rlE '"private_key"|BEGIN [A-Z ]*PRIVATE KEY' "$TREE/production" "$TREE/examples" "$TREE/utils"; then
   echo "a file above holds a private key: not shipped" >&2; exit 1
 fi
