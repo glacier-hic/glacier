@@ -301,7 +301,16 @@ def cmd_build(args) -> int:
                                f"(activate the build environment first)")
     xscape = Path(args.xscape).resolve() if args.xscape else ROOT / "external" / "xscape"
     build = xscape / p["build_dir"]
+    os.environ.setdefault("GLACIER_ROOT", str(ROOT))    # ${GLACIER_ROOT} in the presets
     flags = [os.path.expandvars(f) for f in p["cmake"]]
+    if "PYGLACIER_SOURCE_DIR" not in (xscape / "CMakeLists.txt").read_text():
+        # an X-SCAPE without GLACIER's hook (a js-contrib-era tree, build_reference.sh):
+        # PyJetscape from its js-contrib, as js-contrib users build it
+        swap = {"-DUSE_JS_CONTRIB=OFF": "-DUSE_JS_CONTRIB=ON",
+                "-DUSE_JS_PYJETSCAPE=OFF": "-DUSE_JS_PYJETSCAPE=ON"}
+        flags = [swap.get(f, f) for f in flags
+                 if not f.startswith(("-DPYGLACIER_SOURCE_DIR=", "-DPYJETSCAPE_CORE_OUTPUT_DIR="))]
+        say("this X-SCAPE has no PYGLACIER_SOURCE_DIR: PyJetscape from its js-contrib")
     if not (build / "CMakeCache.txt").exists() or args.reconfigure:
         say(f"configuring {build}")
         run(["cmake", "-S", str(xscape), "-B", str(build), *flags])

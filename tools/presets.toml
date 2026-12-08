@@ -3,7 +3,9 @@
 # Each preset configures X-SCAPE's own CMake with the flags of the reference build, so the
 # reference (tools/build_reference.sh) and the manifest build use the same compiler, build
 # type and options. Run it inside the build environment (on the GB10: conda activate js_fno),
-# which supplies the compilers and their flags. ${VAR} is taken from the environment.
+# which supplies the compilers and their flags. ${VAR} is taken from the environment;
+# ${GLACIER_ROOT} is this repository. PyGlacier's bindings come from its python/
+# (PYGLACIER_SOURCE_DIR, X-SCAPE-Contrib's glacier branch), not from js-contrib.
 #
 # build_dir is the tree the production drivers use by default (--build, $JETSCAPE_BUILD).
 
@@ -19,9 +21,11 @@ cmake = [
   "-DUSE_3DGlauber=ON",
   "-DUSE_FREESTREAM=ON",
   "-DUSE_ROOT=ON",
-  "-DUSE_JS_CONTRIB=ON",
-  "-DUSE_JS_PYJETSCAPE=ON",
+  "-DUSE_JS_CONTRIB=OFF",
+  "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/python/pyglacier",
   "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
@@ -39,9 +43,11 @@ cmake = [
   "-DUSE_3DGlauber=ON",
   "-DUSE_FREESTREAM=ON",
   "-DUSE_ROOT=ON",
-  "-DUSE_JS_CONTRIB=ON",
-  "-DUSE_JS_PYJETSCAPE=ON",
+  "-DUSE_JS_CONTRIB=OFF",
+  "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/python/pyglacier",
   "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
@@ -58,9 +64,11 @@ cmake = [
   "-DUSE_3DGlauber=ON",
   "-DUSE_FREESTREAM=ON",
   "-DUSE_ROOT=ON",
-  "-DUSE_JS_CONTRIB=ON",
-  "-DUSE_JS_PYJETSCAPE=ON",
+  "-DUSE_JS_CONTRIB=OFF",
+  "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/python/pyglacier",
   "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]

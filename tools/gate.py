@@ -79,13 +79,18 @@ class Tree:
         self.analysis = analysis.resolve() if analysis else None
         self.ext = self.xscape / "external_packages"
         self.jsc = self.ext / "js-contrib"
-        self.example = self.jsc / "contribs" / "PyJetscape" / "example"
+        # PyJetscape: glacier's python/ for glacier's own tree (step 5 on), else (a reference
+        # tree, js-contrib's layout) its js-contrib's contribs/PyJetscape
+        own = self.xscape == (ROOT / "external" / "xscape").resolve()
+        self.pyj = (ROOT / "python" if own and (ROOT / "python" / "python" / "pyglacier").is_dir()
+                    else self.jsc / "contribs" / "PyJetscape")
+        self.example = self.pyj / "example"
         self.build = self.xscape / BUILD_DIRS[platform]
         self.platform = platform
 
     def env(self) -> dict:
         env = dict(os.environ)
-        paths = [str(self.jsc / "contribs" / "PyJetscape" / "python"),
+        paths = [str(self.pyj / "python"),
                  str(self.jsc / "contribs" / "FastHydro" / "python")]
         env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
                                                      if env.get("PYTHONPATH") else []))
@@ -117,16 +122,17 @@ def check_imports(tree: Tree) -> dict:
     code = ("import json, jetscape, fasthydro; "
             "print(json.dumps({'jetscape': jetscape.__file__, 'fasthydro': fasthydro.__file__,"
             " 'core': bool(getattr(jetscape, 'HAS_CORE', False))}))")
+    # (from step 5b jetscape is the shim of pyglacier: jetscape.__file__ is pyglacier's)
     res = subprocess.run([sys.executable, "-c", code], env=tree.env(), text=True,
                          capture_output=True, cwd="/")
     if res.returncode != 0:
         raise SystemExit(f"gate: importing jetscape/fasthydro failed:\n{res.stderr}")
     info = json.loads(res.stdout.strip().splitlines()[-1])
-    for mod in ("jetscape", "fasthydro"):
-        if not Path(info[mod]).resolve().is_relative_to(tree.jsc):
-            raise SystemExit(f"gate: {mod} comes from {info[mod]}, not from {tree.jsc}")
+    for mod, home in (("jetscape", tree.pyj), ("fasthydro", tree.jsc)):
+        if not Path(info[mod]).resolve().is_relative_to(home):
+            raise SystemExit(f"gate: {mod} comes from {info[mod]}, not from {home}")
     if not info["core"]:
-        raise SystemExit(f"gate: jetscape has no compiled core in {tree.jsc}: build first")
+        raise SystemExit(f"gate: jetscape has no compiled core in {tree.pyj}: build first")
     return info
 
 
@@ -180,7 +186,7 @@ def tutorial_outcomes(log: Path) -> dict:
 def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
     d = resdir / "level1"
     d.mkdir(parents=True, exist_ok=True)
-    suites = {"pyjetscape": tree.jsc / "contribs" / "PyJetscape" / "tests",
+    suites = {"pyjetscape": tree.pyj / "tests",
               "fasthydro": tree.jsc / "contribs" / "FastHydro" / "tests",
               "visualization": tree.jsc / "contribs" / "Visualization" / "tests"}
     if tree.analysis:
@@ -325,8 +331,8 @@ def cmd_run(args) -> int:
     if meta and meta.get("xscape") != str(tree.xscape):
         raise SystemExit(f"gate: {resdir} holds results of {meta.get('xscape')}: use another label")
     meta.update({"label": args.label, "host": host, "platform": args.platform,
-                 "xscape": str(tree.xscape), "python": sys.version.split()[0],
-                 "machine": pyplatform.machine(),
+                 "xscape": str(tree.xscape), "pyjetscape": str(tree.pyj),
+                 "python": sys.version.split()[0], "machine": pyplatform.machine(),
                  "started": dt.datetime.now().isoformat(timespec="seconds"),
                  "imports": check_imports(tree)})
     if "0" in levels:
@@ -441,10 +447,14 @@ NEAR = {"source/flux": 1e-12}
 class Side:
     """One run's paths, replaced by placeholders before text is compared."""
 
-    def __init__(self, xscape: str, out: Path, ana: str | None = None):
+    def __init__(self, xscape: str, out: Path, ana: str | None = None, pyj: str | None = None):
         self.subs = [(str(out.resolve()), "{OUT}")]
         if ana:  # the analyses: in the reference tree's js-contrib, or a js-analysis checkout
             self.subs.append((str(Path(ana).resolve()), "{ANA}"))
+        # PyJetscape (its examples): js-contrib's contribs/PyJetscape inside the tree, or (step 5
+        # on) glacier's python/ -- before {XSCAPE}, which holds js-contrib's
+        pyj = pyj or str(Path(xscape) / "external_packages" / "js-contrib" / "contribs" / "PyJetscape")
+        self.subs.append((str(Path(pyj).resolve()), "{PYJ}"))
         self.subs.append((str(Path(xscape).resolve()), "{XSCAPE}"))
 
     def norm(self, value):
@@ -610,8 +620,9 @@ def cmd_compare(args) -> int:
         for f in sorted(fa_ ^ fb_):
             problems.append(f"{tag}: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
         ndiff = 0
-        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"))
-        side_b = Side(mb["xscape"], rb / stage / name / "out", mb.get("analysis_root"))
+        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"), ma.get("pyjetscape"))
+        side_b = Side(mb["xscape"], rb / stage / name / "out", mb.get("analysis_root"),
+                      mb.get("pyjetscape"))
         for f in sorted(fa_ & fb_):
             if ja["files"][f]["sha256"] == jb["files"][f]["sha256"]:
                 continue
