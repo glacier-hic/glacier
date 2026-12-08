@@ -23,9 +23,12 @@ out, so the production drivers work unchanged.
 
 ## Reference
 
-The first release must reproduce, byte for byte, the output of the js-contrib tag
-`glacier-transition` (1d59d50) on X-SCAPE contrib a5992989. `tools/build_reference.sh` builds
-that reference the way js-contrib users do, for the comparison.
+The first release must reproduce, byte for byte, the output of js-contrib v1.9 (8fa020e) with
+js-analysis v1.9 (86a8b54) on X-SCAPE contrib a5992989. Its reference results are the gate run
+`final1` on each machine (`results/ref_v19`, levels 0–2 and A): it ran the same code (the tags
+add only documentation), and matched the earlier reference, js-contrib's `glacier-transition`
+(1d59d50), except v1.9's listed output changes (the beams of two-stage HepMC3 files).
+`tools/build_reference.sh` builds a reference tree the way js-contrib users do, for the comparison.
 
 ## License
 

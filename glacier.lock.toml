@@ -5,12 +5,13 @@
 # the same data downloads and builds the get_*.sh scripts of the reference run.
 # `tools/glacier verify-data` checks the files matched by `data` against data/checksums.toml.
 #
-# Reference: js-contrib tag glacier-transition (1d59d50, v1.8 + #99) with the components the
-# get_*.sh scripts of X-SCAPE contrib a5992989 pin.
+# Reference: js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) with the components the
+# get_*.sh scripts of X-SCAPE contrib a5992989 pin. Steps 3 and 4 were checked against the tag
+# glacier-transition (1d59d50, v1.8 + #99); v1.9 reproduces it except its listed output changes.
 
 [glacier]
 version = "0.0.0-dev"
-reference = "js-contrib glacier-transition (1d59d50) on X-SCAPE contrib a5992989"
+reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE contrib a5992989"
 
 [components.xscape]
 repo = "https://github.com/jhputschke/X-SCAPE-Contrib.git"
@@ -72,6 +73,6 @@ data = ["../LBT-tables/*"]
 [components.js-analysis]
 # the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
 repo = "https://github.com/jhputschke/js-analysis.git"
-ref = "main"
+ref = "v1.9"
 commit = "86a8b54033921de9a76748d40b3182a4945dcfeb"
 path = "external/js-analysis"

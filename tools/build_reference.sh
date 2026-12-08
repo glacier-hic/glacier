@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # tools/build_reference.sh DEST [PRESET]
 #
-# Build the transition reference the way js-contrib users build it, without the manifest:
+# Build the reference the way js-contrib users build it, without the manifest:
 # X-SCAPE at contrib a5992989, the components from its get_*.sh scripts, js-contrib at the tag
-# glacier-transition and the LBT tables from get_lbtTab.sh; then the same preset as
+# v1.9 (JS_CONTRIB_REF=glacier-transition: the step-3/4 reference) and the LBT tables from
+# get_lbtTab.sh; then the same preset as
 # `tools/glacier build`, so only the way the sources were fetched differs.
 # Run it in the build environment (on the GB10: conda activate js_fno).
 set -euo pipefail
@@ -12,7 +13,7 @@ DEST=${1:?usage: build_reference.sh DEST [PRESET]}
 PRESET=${2:-cuda}
 XSCAPE_REPO=https://github.com/JETSCAPE/X-SCAPE.git
 XSCAPE_COMMIT=a5992989f3e16abc5f603dfb2cb239fb3cf353b3
-JS_CONTRIB_REF=glacier-transition
+JS_CONTRIB_REF=${JS_CONTRIB_REF:-v1.9}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ ! -d "$DEST/.git" ]; then
