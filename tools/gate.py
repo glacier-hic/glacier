@@ -82,15 +82,21 @@ class Tree:
         # PyJetscape: glacier's python/ for glacier's own tree (step 5 on), else (a reference
         # tree, js-contrib's layout) its js-contrib's contribs/PyJetscape
         own = self.xscape == (ROOT / "external" / "xscape").resolve()
-        self.pyj = (ROOT / "python" if own and (ROOT / "python" / "python" / "pyglacier").is_dir()
-                    else self.jsc / "contribs" / "PyJetscape")
-        self.example = self.pyj / "example"
+        if own and (ROOT / "python" / "pyglacier").is_dir():       # step 6: production/, examples/
+            self.pyj, self.pkg = ROOT / "python", ROOT / "python"
+            self.example, self.tests = ROOT / "production", ROOT / "tests" / "pyglacier"
+        elif own and (ROOT / "python" / "python" / "pyglacier").is_dir():   # step 5
+            self.pyj, self.pkg = ROOT / "python", ROOT / "python" / "python"
+            self.example, self.tests = ROOT / "python" / "example", ROOT / "python" / "tests"
+        else:                                                         # js-contrib's layout
+            self.pyj = self.jsc / "contribs" / "PyJetscape"
+            self.pkg, self.example, self.tests = self.pyj / "python", self.pyj / "example", self.pyj / "tests"
         self.build = self.xscape / BUILD_DIRS[platform]
         self.platform = platform
 
     def env(self) -> dict:
         env = dict(os.environ)
-        paths = [str(self.pyj / "python"),
+        paths = [str(self.pkg),
                  str(self.jsc / "contribs" / "FastHydro" / "python")]
         env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
                                                      if env.get("PYTHONPATH") else []))
@@ -186,7 +192,7 @@ def tutorial_outcomes(log: Path) -> dict:
 def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
     d = resdir / "level1"
     d.mkdir(parents=True, exist_ok=True)
-    suites = {"pyjetscape": tree.pyj / "tests",
+    suites = {"pyjetscape": tree.tests,
               "fasthydro": tree.jsc / "contribs" / "FastHydro" / "tests",
               "visualization": tree.jsc / "contribs" / "Visualization" / "tests"}
     if tree.analysis:
@@ -332,6 +338,7 @@ def cmd_run(args) -> int:
         raise SystemExit(f"gate: {resdir} holds results of {meta.get('xscape')}: use another label")
     meta.update({"label": args.label, "host": host, "platform": args.platform,
                  "xscape": str(tree.xscape), "pyjetscape": str(tree.pyj),
+                 "example": str(tree.example),
                  "python": sys.version.split()[0], "machine": pyplatform.machine(),
                  "started": dt.datetime.now().isoformat(timespec="seconds"),
                  "imports": check_imports(tree)})
@@ -447,13 +454,17 @@ NEAR = {"source/flux": 1e-12}
 class Side:
     """One run's paths, replaced by placeholders before text is compared."""
 
-    def __init__(self, xscape: str, out: Path, ana: str | None = None, pyj: str | None = None):
+    def __init__(self, xscape: str, out: Path, ana: str | None = None, pyj: str | None = None,
+                 example: str | None = None):
         self.subs = [(str(out.resolve()), "{OUT}")]
         if ana:  # the analyses: in the reference tree's js-contrib, or a js-analysis checkout
             self.subs.append((str(Path(ana).resolve()), "{ANA}"))
-        # PyJetscape (its examples): js-contrib's contribs/PyJetscape inside the tree, or (step 5
-        # on) glacier's python/ -- before {XSCAPE}, which holds js-contrib's
+        # PyJetscape and its drivers' folder: js-contrib's contribs/PyJetscape(/example) inside
+        # the tree, glacier's python/(example) (step 5), or python/ and production/ (step 6) --
+        # the drivers' folder first, then the package's, then {XSCAPE}, which holds js-contrib's
         pyj = pyj or str(Path(xscape) / "external_packages" / "js-contrib" / "contribs" / "PyJetscape")
+        example = example or str(Path(pyj) / "example")
+        self.subs.append((str(Path(example).resolve()), "{EX}"))
         self.subs.append((str(Path(pyj).resolve()), "{PYJ}"))
         self.subs.append((str(Path(xscape).resolve()), "{XSCAPE}"))
 
@@ -620,9 +631,10 @@ def cmd_compare(args) -> int:
         for f in sorted(fa_ ^ fb_):
             problems.append(f"{tag}: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
         ndiff = 0
-        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"), ma.get("pyjetscape"))
+        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"), ma.get("pyjetscape"),
+                      ma.get("example"))
         side_b = Side(mb["xscape"], rb / stage / name / "out", mb.get("analysis_root"),
-                      mb.get("pyjetscape"))
+                      mb.get("pyjetscape"), mb.get("example"))
         for f in sorted(fa_ & fb_):
             if ja["files"][f]["sha256"] == jb["files"][f]["sha256"]:
                 continue

@@ -25,7 +25,7 @@ cmake = [
   "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
   "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
-  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/python/pyglacier",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/pyglacier",
   "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
@@ -47,7 +47,7 @@ cmake = [
   "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
   "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
-  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/python/pyglacier",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/pyglacier",
   "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
@@ -68,7 +68,7 @@ cmake = [
   "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
   "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
-  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/python/pyglacier",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/pyglacier",
   "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
