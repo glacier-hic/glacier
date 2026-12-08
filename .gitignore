@@ -3,3 +3,16 @@
 # gate results and logs
 /results/
 __pycache__/
+# python/ (PyGlacier): the compiled core the build writes next to the package, and what
+# builds, ROOT's ACLiC and the tests leave (as js-contrib's .gitignore)
+/python/**/*.so
+/python/**/*.o
+/python/**/*.pcm
+/python/**/*.rootmap
+/python/**/*_C.d
+/python/**/*_cxx.d
+/python/**/*_cpp.d
+/python/**/*.egg-info/
+*.pyc
+.pytest_cache/
+.ruff_cache/

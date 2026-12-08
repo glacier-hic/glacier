@@ -16,7 +16,7 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/jhputschke/X-SCAPE-Contrib.git"
 ref = "glacier"
-commit = "a5992989f3e16abc5f603dfb2cb239fb3cf353b3"
+commit = "8e31d90da239427db245e10475d9d3e105f47f7a"
 path = "external/xscape"
 
 [components.music4gpu]

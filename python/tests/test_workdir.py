@@ -36,7 +36,9 @@ def clean_env(monkeypatch):
 def test_paths_from_the_package_location(clean_env):
     assert paths.pyjetscape_dir() == PYJETSCAPE
     assert paths.examples_dir() == PYJETSCAPE / "example"
-    root = PYJETSCAPE.parents[3]
+    glacier = PYJETSCAPE.parent           # glacier's layout: python/ next to glacier.lock.toml
+    root = (glacier / "external" / "xscape" if (glacier / "glacier.lock.toml").is_file()
+            else PYJETSCAPE.parents[3])
     assert paths.xscape_root() == root
     assert paths.build_dir() == root / "build_gpu"
     assert paths.main_xml() == root / "config" / "jetscape_main.xml"
