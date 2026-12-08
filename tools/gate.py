@@ -42,6 +42,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "regression" / "cases.toml"
 MANIFEST = ROOT / "glacier.lock.toml"
 BUILD_DIRS = {"cuda": "build_gpu", "metal": "build_gpu", "cpu": "build_cpu"}
+# warning threshold for peak memory per platform (wall time: --perf-tol everywhere)
+MEM_TOL = {"metal": 0.20}
 # component folders under external_packages, as the manifest names them
 COMPONENT_DIRS = {"music4gpu": "music4gpu", "iss": "iSS", "mcglauber": "3dMCGlauber",
                   "freestream": "freestream-milne", "js-contrib": "js-contrib"}
@@ -418,6 +420,10 @@ def cmd_compare(args) -> int:
     ma = json.loads((ra / "meta.json").read_text())
     mb = json.loads((rb / "meta.json").read_text())
     problems, perf = [], []
+    # peak memory varies up to ~12% between two runs of the same code on the M3 (macOS counts
+    # the memory shared with the GPU), below 1% on the GB10
+    mem_tol = args.mem_tol if args.mem_tol is not None else \
+        MEM_TOL.get(mb.get("platform"), args.perf_tol)
     print(f"reference: {ra}  ({ma['xscape']})\nnew:       {rb}  ({mb['xscape']})")
     # level 0: same commits, same data
     ca, cb = ma.get("level0", {}).get("commits", {}), mb.get("level0", {}).get("commits", {})
@@ -469,7 +475,7 @@ def cmd_compare(args) -> int:
         xa = max(s["max_rss_kb"] for s in ja["steps"]); xb = max(s["max_rss_kb"] for s in jb["steps"])
         if wa > 0 and wb > wa * (1 + args.perf_tol):
             perf.append(f"level 2: {name}: wall {wb:.0f} s vs {wa:.0f} s")
-        if xa > 0 and xb > xa * (1 + args.perf_tol):
+        if xa > 0 and xb > xa * (1 + mem_tol):
             perf.append(f"level 2: {name}: peak memory {xb // 1024} MB vs {xa // 1024} MB")
         print(f"level 2: {name}: {len(fa_ & fb_)} files, {ndiff} differ; "
               f"wall {wb:.0f}/{wa:.0f} s, peak {xb // 1024}/{xa // 1024} MB (new/ref)")
@@ -498,7 +504,10 @@ def main(argv=None) -> int:
     c = sub.add_parser("compare")
     c.add_argument("ref")
     c.add_argument("new")
-    c.add_argument("--perf-tol", type=float, default=0.10)
+    c.add_argument("--perf-tol", type=float, default=0.10,
+                   help="wall time (and peak memory off the Mac) at most this much above the reference")
+    c.add_argument("--mem-tol", type=float, default=None,
+                   help="peak memory threshold (default: 0.20 on Metal, else --perf-tol)")
     c.add_argument("--strict-perf", action="store_true", help="slower = failure")
     args = ap.parse_args(argv)
     return cmd_run(args) if args.cmd == "run" else cmd_compare(args)
