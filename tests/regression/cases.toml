@@ -73,10 +73,11 @@ steps = [
 ]
 
 [case.single_2d_bulk]
+# no --file-uuid: --bulk-only has no fragmentation, its bulk follows --seed
 cwd = "prod_AuAu_0_10_jet"
 when = "every"
 steps = [
-  "python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --bulk-only --bulk-oversample 2 --events 2 --seed 2 --outdir {out} --file-uuid 00000000-0000-4000-8000-000000000008",
+  "python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --bulk-only --bulk-oversample 2 --events 2 --seed 2 --outdir {out}",
 ]
 
 [case.single_2d_pbpb]
