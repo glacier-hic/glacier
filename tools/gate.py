@@ -290,7 +290,7 @@ def cmd_run(args) -> int:
             f"{len(meta['data'])} data files")
     (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     if 1 in levels:
-        meta["level1"] = {k: len(v) for k, v in level1(tree, resdir, args.with_gate_cases).items()}
+        meta["level1"] = {k: len(v) for k, v in level1(tree, resdir, args.with_tutorials).items()}
     if 2 in levels:
         only = args.cases.split(",") if args.cases else None
         meta["level2"] = level2(tree, resdir, only, args.with_gate_cases)
@@ -430,7 +430,10 @@ def main(argv=None) -> int:
     r.add_argument("--levels", default="0,1,2")
     r.add_argument("--cases", default="", help="comma-separated level-2 cases (default all)")
     r.add_argument("--with-gate-cases", action="store_true",
-                   help="also the cases marked when = \"gate\" and the tutorials (the step-3 gate, releases)")
+                   help="also the cases marked when = \"gate\" (the step-3 gate, releases)")
+    r.add_argument("--with-tutorials", action="store_true",
+                   help="also run the tutorials (written for js-contrib 1.5): not in the "
+                        "refactoring tests, only once they are refreshed (step 6)")
     c = sub.add_parser("compare")
     c.add_argument("ref")
     c.add_argument("new")
