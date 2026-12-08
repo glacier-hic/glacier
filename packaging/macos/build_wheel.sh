@@ -59,7 +59,7 @@ if grep -q '^dynamic = \[.*"version"' "$PYJS/pyproject.toml"; then
   tagc=$(git -C "$JS" rev-parse -q --verify "refs/tags/v$PYJETSCAPE_VERSION^{commit}" || true)
   if [ "$tagc" != "$(git -C "$JS" rev-parse HEAD)" ] && [ "${PYJETSCAPE_UNTAGGED:-0}" != 1 ]; then
     echo "js-contrib $(git -C "$JS" rev-parse --short HEAD) is not tag v$PYJETSCAPE_VERSION${tagc:+ (${tagc:0:7})}:" \
-         "tag the release first and pin JS_CONTRIB_REF to it (PYJETSCAPE_UNTAGGED=1 to test)" >&2
+         "tag the release first and pin js-contrib to it in glacier.lock.toml (PYJETSCAPE_UNTAGGED=1 to test)" >&2
     exit 1
   fi
 else
