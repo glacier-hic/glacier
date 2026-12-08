@@ -82,7 +82,8 @@ PROD=${PROD:-auau}
 case $PROD in
   auau) PROD_W=; PROD_SCRIPT=run_prod_jet.py; DEF_J=10; DEF_OMP=3
         DEF_STAGGER=12; DEF_LBT=/work/lbt_cache/lbt_tables_v1.bin ;;
-  oo)   PROD_W=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr
+  oo)   PROD_W=/opt/glacier/production/prod_OO_isr                 # GLACIER images
+        PROD_W_V19=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr   # js-contrib's, up to v1.9
         PROD_SCRIPT=run_prod_oo_isr.py; DEF_J=8; DEF_OMP=3
         DEF_STAGGER=; DEF_LBT= ;;
   *)    echo "PROD must be auau or oo, got '$PROD'" >&2; exit 2 ;;
@@ -114,7 +115,7 @@ case $STAGGER in ''|[0-9]|[0-9][0-9]|[0-9][0-9][0-9]) ;;
 NJOBS=$1; EVENTS=$2; SEED0=${3:-0}; OUTBASE=${4:-/work/out}
 shift $(( $# < 4 ? $# : 4 ))
 J=${JOBS_PER_GPU:-$DEF_J}; OMP=${OMP_THREADS:-$DEF_OMP}
-IMAGE=${IMAGE:-jhputschke/xscape-prod:cu124}
+IMAGE=${IMAGE:-ghcr.io/jhputschke/glacier-prod:cu124}
 WORKDIR=${WORKDIR:-$HOME/prod_test}
 TAG_PREFIX=${TAG_PREFIX:-}
 case $TAG_PREFIX in
@@ -181,9 +182,13 @@ if [ "$DRY" = 0 ] && [ -n "$REMOTE" ]; then   # check the upload can work before
 fi
 
 if [ "$DRY" = 0 ] && [ -n "$PROD_W" ] && ! docker run --rm --entrypoint test "$IMAGE" -f "$PROD_W/$PROD_SCRIPT"; then
-  echo "$IMAGE has no $PROD_W/$PROD_SCRIPT (needs js-contrib 8765281 or later," \
-       "e.g. xscape-prod:cu124-v1.9)" >&2
-  exit 1
+  if [ -n "${PROD_W_V19:-}" ] && docker run --rm --entrypoint test "$IMAGE" -f "$PROD_W_V19/$PROD_SCRIPT"; then
+    PROD_W=$PROD_W_V19                     # an image of js-contrib (up to v1.9)
+  else
+    echo "$IMAGE has no $PROD_W/$PROD_SCRIPT (a GLACIER image, or js-contrib's from 8765281 on," \
+         "e.g. xscape-prod:cu124-v1.9)" >&2
+    exit 1
+  fi
 fi
 if [ "$DRY" = 0 ] && [ -n "$STAGGER" ] && ! docker run --rm --entrypoint grep "$IMAGE" -q -e '--stagger)' \
        ../prod_AuAu_0_10/run_jobs.sh; then
