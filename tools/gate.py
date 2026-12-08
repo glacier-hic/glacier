@@ -151,7 +151,17 @@ def junit_outcomes(xml_path: Path) -> dict:
     return out
 
 
-def level1(tree: Tree, resdir: Path) -> dict:
+def tutorial_outcomes(log: Path) -> dict:
+    """run_notebooks.py prints one line per notebook: ok / FAIL / skip NAME.ipynb."""
+    out = {}
+    if log.exists():
+        text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(errors="replace"))
+        for m in re.finditer(r"^(ok|FAIL|skip)\s+(\S+\.ipynb)", text, re.M):
+            out[m.group(2)] = {"ok": "passed", "FAIL": "failed", "skip": "skipped"}[m.group(1)]
+    return out
+
+
+def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
     d = resdir / "level1"
     d.mkdir(parents=True, exist_ok=True)
     suites = {"pyjetscape": tree.jsc / "contribs" / "PyJetscape" / "tests",
@@ -169,12 +179,17 @@ def level1(tree: Tree, resdir: Path) -> dict:
         counts = {k: sum(1 for v in summary[name].values() if v == k)
                   for k in ("passed", "failed", "error", "skipped")}
         say(f"level 1: {name}: {counts}")
+    if not with_tutorials:
+        (d / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+        return summary
     say("level 1: tutorials")
     with open(d / "tutorials.log", "w") as log:
         rc = subprocess.run([sys.executable, str(tree.jsc / "tutorials" / "run_notebooks.py"),
                              "pyjetscape"], env=tree.env(), cwd=tree.jsc,
                             stdout=log, stderr=subprocess.STDOUT).returncode
-    summary["tutorials"] = {"run_notebooks.py pyjetscape": "passed" if rc == 0 else "failed"}
+    summary["tutorials"] = tutorial_outcomes(d / "tutorials.log")
+    if not summary["tutorials"]:
+        summary["tutorials"] = {"run_notebooks.py pyjetscape": "passed" if rc == 0 else "failed"}
     (d / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return summary
 
@@ -251,10 +266,16 @@ def cmd_run(args) -> int:
     resdir = ROOT / "results" / args.label / host
     resdir.mkdir(parents=True, exist_ok=True)
     levels = {int(x) for x in args.levels.split(",")}
-    meta = {"label": args.label, "host": host, "platform": args.platform,
-            "xscape": str(tree.xscape), "python": sys.version.split()[0],
-            "machine": pyplatform.machine(), "started": dt.datetime.now().isoformat(timespec="seconds"),
-            "imports": check_imports(tree)}
+    # a run of some levels keeps the results of the others from an earlier run
+    old = resdir / "meta.json"
+    meta = json.loads(old.read_text()) if old.exists() else {}
+    if meta and meta.get("xscape") != str(tree.xscape):
+        raise SystemExit(f"gate: {resdir} holds results of {meta.get('xscape')}: use another label")
+    meta.update({"label": args.label, "host": host, "platform": args.platform,
+                 "xscape": str(tree.xscape), "python": sys.version.split()[0],
+                 "machine": pyplatform.machine(),
+                 "started": dt.datetime.now().isoformat(timespec="seconds"),
+                 "imports": check_imports(tree)})
     if 0 in levels:
         meta["level0"] = level0(tree)
         meta["data"] = data_hashes(tree)
@@ -262,7 +283,7 @@ def cmd_run(args) -> int:
             f"{len(meta['data'])} data files")
     (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     if 1 in levels:
-        meta["level1"] = {k: len(v) for k, v in level1(tree, resdir).items()}
+        meta["level1"] = {k: len(v) for k, v in level1(tree, resdir, args.with_gate_cases).items()}
     if 2 in levels:
         only = args.cases.split(",") if args.cases else None
         meta["level2"] = level2(tree, resdir, only, args.with_gate_cases)
@@ -400,7 +421,7 @@ def main(argv=None) -> int:
     r.add_argument("--levels", default="0,1,2")
     r.add_argument("--cases", default="", help="comma-separated level-2 cases (default all)")
     r.add_argument("--with-gate-cases", action="store_true",
-                   help="also the cases marked when = \"gate\"")
+                   help="also the cases marked when = \"gate\" and the tutorials (the step-3 gate, releases)")
     c = sub.add_parser("compare")
     c.add_argument("ref")
     c.add_argument("new")
