@@ -5,8 +5,9 @@ python/pyglacier/copy_examples.py
 console script of the installed package (the xscape wheel), the Python twin of the
 production image's utils/container/xscape-examples.
 
-``xscape-utils [DEST]`` -- the same for js-contrib's utils/ (jobmon.py, prodwizard.py,
-h5_inspect.py, remote_transfer/, ...), to read or adapt; pyglacier.paths.utils_dir().
+``xscape-utils [DEST]`` -- the same for the tools (glacier's tools/, js-contrib's utils/ up
+to v1.9: jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...), to read or adapt;
+pyglacier.paths.utils_dir().
 
 The examples write next to themselves, and an installed or image tree is read-only, so
 they run from a copy:
@@ -67,9 +68,10 @@ def _tracked_files(src: str) -> list[str] | None:
     return [f for f in r.stdout.decode().split("\0") if f]
 
 
-def copy_tree(src: str, dest: str, prog: str = "xscape-examples") -> str:
+def copy_tree(src: str, dest: str, prog: str = "xscape-examples", skip=()) -> str:
     """Copy ``src`` into ``dest`` (new or empty) -> ``src``: in a git checkout the tracked
-    files only, else everything but outputs and caches (_EXCLUDE)."""
+    files only, else everything but outputs and caches (_EXCLUDE); never the top-level
+    names in ``skip``."""
     if not os.path.isdir(src):
         raise FileNotFoundError(f"{prog}: nothing to copy at {src}")
     if os.path.exists(dest) and os.listdir(dest):
@@ -79,12 +81,16 @@ def copy_tree(src: str, dest: str, prog: str = "xscape-examples") -> str:
     tracked = _tracked_files(src)
     if tracked is not None:
         for rel in tracked:
+            if rel.split("/", 1)[0] in skip:
+                continue
             target = os.path.join(dest, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(os.path.join(src, rel), target)
     else:
         def ignore(_dir, names):
-            return {n for n in names if any(fnmatch.fnmatch(n, p) for p in _EXCLUDE)}
+            top = os.path.realpath(_dir) == os.path.realpath(src)
+            return {n for n in names if any(fnmatch.fnmatch(n, p) for p in _EXCLUDE)
+                    or (top and n in skip)}
         shutil.copytree(src, dest, ignore=ignore, dirs_exist_ok=True)
     return src
 
@@ -106,9 +112,14 @@ def copy_examples(dest: str) -> str:
     return str(os.path.dirname(os.path.realpath(prod)))
 
 
+#: glacier's own tools/ files (fetch, build, the gate): not part of a user's copy of the tools
+GLACIER_ONLY = ("glacier", "gate.py", "presets.toml", "build_reference.sh", "check_docs.py")
+
+
 def copy_utils(dest: str) -> str:
-    """Copy js-contrib's utils/ into ``dest`` (new or empty) -> the source directory."""
-    return copy_tree(str(paths.utils_dir()), dest, "xscape-utils")
+    """Copy the tools (glacier's tools/, js-contrib's utils/ up to v1.9) into ``dest`` (new or
+    empty) -> the source directory."""
+    return copy_tree(str(paths.utils_dir()), dest, "xscape-utils", skip=GLACIER_ONLY)
 
 
 def main(argv=None) -> int:
@@ -136,8 +147,8 @@ def utils_main(argv=None) -> int:
     default = "/work/utils" if os.path.isdir("/work") else "utils"
     p = argparse.ArgumentParser(
         prog="xscape-utils",
-        description="Copy js-contrib's utils/ (production, monitoring, transfer and "
-                    "inspection tools) into a writable directory, to read or adapt.")
+        description="Copy the production, monitoring, transfer and inspection tools "
+                    "(glacier's tools/) into a writable directory, to read or adapt.")
     p.add_argument("dest", nargs="?", default=default,
                    help=f"new or empty directory (default: {default})")
     a = p.parse_args(argv)

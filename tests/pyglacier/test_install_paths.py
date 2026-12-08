@@ -211,6 +211,37 @@ def test_utils_dir_and_copy_utils(installed, monkeypatch, tmp_path):
     assert paths.utils_dir() == xs / "external_packages" / "js-contrib" / "utils"
 
 
+def test_utils_dir_in_a_glacier_checkout(installed, monkeypatch, tmp_path):
+    # GLACIER: the checkout's tools/ (js-contrib's utils/ up to v1.9), before $XSCAPE's
+    g = tmp_path / "glacier"
+    (g / "python").mkdir(parents=True)
+    (g / "glacier.lock.toml").write_text("")
+    (g / "tools" / "remote_transfer").mkdir(parents=True)
+    for name in ("jobmon.py", "remote_transfer/js_osdf.py") + copy_examples.GLACIER_ONLY:
+        (g / "tools" / name).write_text("")
+    monkeypatch.setattr(paths, "pyjetscape_dir", lambda: g / "python")
+    xs = tmp_path / "xs"
+    (xs / "external_packages" / "js-contrib" / "utils").mkdir(parents=True)
+    monkeypatch.setenv("XSCAPE", str(xs))
+    assert paths.utils_dir() == g / "tools"
+    dest = tmp_path / "u"
+    assert copy_examples.utils_main([str(dest)]) == 0
+    assert (dest / "jobmon.py").is_file() and (dest / "remote_transfer" / "js_osdf.py").is_file()
+    assert not any((dest / name).exists() for name in copy_examples.GLACIER_ONLY)
+
+
+def test_copy_utils_of_this_checkout(tmp_path):
+    # the real tools/ of the glacier checkout these tests run in: tracked files, no glacier-only
+    tools = paths.pyjetscape_dir().parent / "tools"
+    if not (tools / "jobmon.py").is_file() or not (tools / "gate.py").is_file():
+        pytest.skip("not a glacier checkout")
+    copy_examples.copy_utils(str(tmp_path / "u"))
+    assert (tmp_path / "u" / "jobmon.py").is_file()
+    assert (tmp_path / "u" / "remote_transfer" / "js_osdf.py").is_file()
+    assert not any((tmp_path / "u" / name).exists() for name in copy_examples.GLACIER_ONLY)
+    assert not (tmp_path / "u" / "__pycache__").exists()
+
+
 def test_hadronize_xml_iss_paths(tmp_path):
     xml = "<jetscape><nEvents>1</nEvents><Random><seed>1</seed></Random><SoftParticlization>" \
           "<iSS/></SoftParticlization></jetscape>"
