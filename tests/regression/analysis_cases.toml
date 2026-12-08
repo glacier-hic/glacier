@@ -1,0 +1,91 @@
+# Level A of `tools/gate.py run --levels A`: the core analyses on fixed inputs, compared file by
+# file with the reference (the analyses in js-contrib at the glacier-transition pin) by
+# `tools/gate.py compare`. The inputs never change: {in} the samples of analysis_inputs.toml
+# (`gate.py inputs`, made once per machine), {l2} the level-2 outputs of the reference run
+# (ref1). So a difference is the analyses' or the readers' (js-contrib's jetscape package).
+#
+#   base    "analysis" (the analyses' root: js-analysis's analysis/, or before the split the
+#           tree's example/analysis; default) or "example" (js-contrib's PyJetscape example)
+#   cwd     folder under base where the steps run
+#   steps   bash commands; {out} the case's output folder, {ana} the analyses' root, {in},
+#           {l2}, {reg} (tests/regression)
+#
+# Every output goes to {out}: the scripts that write into their own results/ folder get the
+# tag "gate", and the step after moves the file out, so the trees stay clean. Figures (.png,
+# .pdf, .svg) are not compared.
+
+[case.auau_raa]
+cwd = "AuAu-RHIC"
+steps = [
+  "python auau_raa.py --auau-glob '{in}/auau_quick/out/quick/run1_a/*_hadrons_jet_frag.h5' --pp-glob '{in}/auau_quick/out/quick/pp19/*_hadrons_jet_frag.h5' --tag gate -j 4",
+  "mv results/auau_raa_gate.json {out}/",
+]
+
+[case.pbpb_raa]
+cwd = "PbPb-LHC"
+steps = [
+  "python pbpb_raa.py --aa-glob '{l2}/single_2d_pbpb/out/*_hadrons_jet_frag.h5' --pp-glob '{in}/pp5020/out/*_hadrons_jet_frag.h5' --tag gate -j 4",
+  "mv results/pbpb_raa_gate.json {out}/",
+]
+
+[case.oo_analysis_rhic]
+cwd = "OO-RHIC"
+steps = [
+  "python oo_analysis_rhic.py --out {in}/oo_phys/out --json {out}/oo_analysis_rhic.json --tag gate -j 4",
+  "mv results/oo_analysis_rhic_*_gate.npz {out}/",
+]
+
+[case.oo_bias_jets]
+cwd = "OO-RHIC"
+steps = [
+  "OO_BIAS_JETS_JSON={out}/oo_bias_jets_oo_vac.json python oo_bias_jets.py --out {in}/oo_phys/out --sample oo_vac -j 4",
+  "OO_BIAS_JETS_JSON={out}/oo_bias_jets_oo_med.json python oo_bias_jets.py --out {in}/oo_phys/out --sample oo_med -j 4",
+]
+
+[case.zjet_mix]
+cwd = "zjet"
+steps = [
+  "python mix.py --pbpb {in}/zjet_pbpb/out --vacuum {in}/zjet_vac/out/vacuum --pools {out}/pools --hists '' --hepdata {in}/zjet_vac/out/hepdata/HEPData-ins2945894-v1-yaml --outdir {out} --tag _gate --jobs 2 --n-mix 2 --blocks 4 --strict-split 2",
+]
+
+[case.zjet_wake_iso]
+# --block 200 for the vacuum: one group (a group without a Z whose recoil is at |eta| < 1 has
+# no J frame, and map stops with a KeyError)
+cwd = "zjet"
+steps = [
+  "python wake_iso.py map --src {in}/zjet_pbpb/out --out {out}/wake_iso_pbpb.npz --jobs 2",
+  "python wake_iso.py map --src {in}/zjet_vac/out/vacuum --out {out}/wake_iso_vacuum.npz --jobs 2 --block 200",
+  "python wake_iso.py check --src {in}/zjet_pbpb/out > {out}/wake_iso_check.txt",
+]
+
+[case.wake_hadrons]
+steps = [
+  "python wake_hadrons.py {l2}/auau_jet/out -o {out}/wake_hadrons.h5 -j 2",
+]
+
+[case.wake_observables]
+steps = [
+  "python wake_observables.py {l2}/auau_jet/out -o {out}/wake_observables.h5 -j 2",
+]
+
+[case.bulk_obs]
+# the Au+Au pair files (bulk_jet and bulk_bg); not single_2d_bulk: HadronFileReader needs a
+# particlize or jet file per stem, and the one-stage driver's --bulk-only writes bulk_bg alone
+cwd = "bulk"
+steps = [
+  "python bulk_obs.py {l2}/auau_jet/out --out {out}/bulk_auau_jet.json --table {out}/bulk_auau_jet_table.npz",
+]
+
+[case.edep_balance]
+steps = [
+  "python jet_edep_balance_check.py {l2}/auau_jet/out/AuAu_0_10_jet_seed0001.h5 {l2}/auau_jet/out/AuAu_0_10_jet_seed0002.h5 --per-event > {out}/balance.txt",
+]
+
+[case.root_reader]
+# the C++ reader HadronFileReader.h and read_hadrons.C on the converted ROOT files (ACLiC
+# builds into {out}/aclic, not next to the macro)
+cwd = "../analysis_root"
+steps = [
+  "root -l -b -q -e 'gSystem->SetBuildDir(\"{out}/aclic\", true)' 'read_hadrons.C+(\"{l2}/auau_jet/out\", -1, true, 1.0, \"{out}/read_hadrons.root\")' > {out}/read_hadrons.txt 2>&1",
+  "rm -rf {out}/aclic",
+]

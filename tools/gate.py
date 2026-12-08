@@ -40,6 +40,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "regression" / "cases.toml"
+ANALYSIS_INPUTS = ROOT / "tests" / "regression" / "analysis_inputs.toml"
+ANALYSIS_CASES = ROOT / "tests" / "regression" / "analysis_cases.toml"
 MANIFEST = ROOT / "glacier.lock.toml"
 BUILD_DIRS = {"cuda": "build_gpu", "metal": "build_gpu", "cpu": "build_cpu"}
 # warning threshold for peak memory per platform (wall time: --perf-tol everywhere)
@@ -47,7 +49,7 @@ MEM_TOL = {"metal": 0.20}
 # component folders under external_packages, as the manifest names them
 COMPONENT_DIRS = {"music4gpu": "music4gpu", "iss": "iSS", "mcglauber": "3dMCGlauber",
                   "freestream": "freestream-milne", "js-contrib": "js-contrib"}
-SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|\.pid)$")
+SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|\.pid|\.png|\.pdf|\.svg)$")
 
 
 def say(msg: str) -> None:
@@ -240,8 +242,11 @@ def inventory(out: Path) -> dict:
     return files
 
 
-def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) -> dict:
-    with open(CASES, "rb") as fh:
+def run_cases(tree: Tree, resdir: Path, cases_file: Path, subdir: str, title: str,
+              only: list[str] | None, with_gate: bool, subs: dict, bases: dict) -> dict:
+    """Run the cases of cases_file into resdir/subdir/<case>/out: their steps in
+    bases[case base] / case cwd, with {out} and the subs placeholders filled in."""
+    with open(cases_file, "rb") as fh:
         cases = tomllib.load(fh)["case"]
     env = tree.env()
     summary = {}
@@ -250,20 +255,23 @@ def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) ->
             continue
         if case.get("when", "every") == "gate" and not with_gate and not only:
             continue
-        cdir = resdir / "level2" / name
+        cdir = resdir / subdir / name
         out = cdir / "out"
         if cdir.exists():
             shutil.rmtree(cdir)
         out.mkdir(parents=True)
         steps = []
         ok = True
+        cwd = bases[case.get("base", next(iter(bases)))] / case.get("cwd", ".")
         for i, step in enumerate(case["steps"], 1):
             cmd = step.replace("{out}", str(out))
-            say(f"level 2: {name} step {i}: {cmd[:110]}")
-            rc, wall, rss = timed(cmd, tree.example / case["cwd"], env, cdir / f"step{i}.log")
+            for key, value in subs.items():
+                cmd = cmd.replace(key, str(value))
+            say(f"{title}: {name} step {i}: {cmd[:110]}")
+            rc, wall, rss = timed(cmd, cwd, env, cdir / f"step{i}.log")
             steps.append({"cmd": step, "rc": rc, "wall_s": round(wall, 2), "max_rss_kb": rss})
             if rc != 0:
-                say(f"level 2: {name} step {i} FAILED (exit {rc}), see {cdir / f'step{i}.log'}")
+                say(f"{title}: {name} step {i} FAILED (exit {rc}), see {cdir / f'step{i}.log'}")
                 ok = False
                 break
         info = {"ok": ok, "steps": steps, "files": inventory(out)}
@@ -271,9 +279,37 @@ def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) ->
         summary[name] = {"ok": ok, "wall_s": sum(s["wall_s"] for s in steps),
                          "max_rss_kb": max((s["max_rss_kb"] for s in steps), default=0),
                          "n_files": len(info["files"])}
-        say(f"level 2: {name}: {'ok' if ok else 'FAILED'}, {summary[name]['wall_s']:.0f} s, "
+        say(f"{title}: {name}: {'ok' if ok else 'FAILED'}, {summary[name]['wall_s']:.0f} s, "
             f"{summary[name]['n_files']} files")
     return summary
+
+
+def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) -> dict:
+    return run_cases(tree, resdir, CASES, "level2", "level 2", only, with_gate, {},
+                     {"example": tree.example})
+
+
+def analysis_root(tree: Tree) -> Path:
+    """The analyses: a js-analysis checkout's analysis/, else the tree's js-contrib's (up to
+    the split, the reference)."""
+    return tree.analysis / "analysis" if tree.analysis else tree.example / "analysis"
+
+
+def host_dir(label: str) -> Path:
+    return ROOT / "results" / label / socket.gethostname().split(".")[0]
+
+
+def level_analysis(tree: Tree, resdir: Path, only: list[str] | None, args) -> dict:
+    """The analyses on fixed inputs: tests/regression/analysis_cases.toml, with {ana} the
+    analyses, {in} the inputs of `gate.py inputs`, {l2} the level-2 outputs of a reference."""
+    ana = analysis_root(tree)
+    subs = {"{ana}": ana, "{in}": host_dir(args.inputs_label) / "inputs",
+            "{l2}": host_dir(args.l2_label) / "level2", "{reg}": CASES.parent}
+    for key in ("{in}", "{l2}"):
+        if not subs[key].is_dir():
+            raise SystemExit(f"gate: {subs[key]} is missing (gate.py inputs / the level-2 reference)")
+    return run_cases(tree, resdir, ANALYSIS_CASES, "analysis", "analysis", only, False, subs,
+                     {"analysis": ana, "example": tree.example})
 
 
 def cmd_run(args) -> int:
@@ -282,7 +318,7 @@ def cmd_run(args) -> int:
     host = socket.gethostname().split(".")[0]
     resdir = ROOT / "results" / args.label / host
     resdir.mkdir(parents=True, exist_ok=True)
-    levels = {int(x) for x in args.levels.split(",")}
+    levels = set(args.levels.split(","))
     # a run of some levels keeps the results of the others from an earlier run
     old = resdir / "meta.json"
     meta = json.loads(old.read_text()) if old.exists() else {}
@@ -293,17 +329,23 @@ def cmd_run(args) -> int:
                  "machine": pyplatform.machine(),
                  "started": dt.datetime.now().isoformat(timespec="seconds"),
                  "imports": check_imports(tree)})
-    if 0 in levels:
+    if "0" in levels:
         meta["level0"] = level0(tree)
         meta["data"] = data_hashes(tree)
         say(f"level 0: built={meta['level0']['built']}, drift={meta['level0']['drift'] or 'none'}, "
             f"{len(meta['data'])} data files")
     (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
-    if 1 in levels:
+    if "1" in levels:
         meta["level1"] = {k: len(v) for k, v in level1(tree, resdir, args.with_tutorials).items()}
-    if 2 in levels:
-        only = args.cases.split(",") if args.cases else None
-        meta["level2"] = level2(tree, resdir, only, args.with_gate_cases)
+    only = args.cases.split(",") if args.cases else None
+    # a run of some cases (--cases) adds to the summary of the others
+    if "2" in levels:
+        meta["level2"] = {**(meta.get("level2", {}) if only else {}),
+                          **level2(tree, resdir, only, args.with_gate_cases)}
+    if "A" in levels:
+        meta["analysis_root"] = str(analysis_root(tree))
+        meta["analysis"] = {**(meta.get("analysis", {}) if only else {}),
+                            **level_analysis(tree, resdir, only, args)}
     meta["finished"] = dt.datetime.now().isoformat(timespec="seconds")
     (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     say(f"done: {resdir}")
@@ -343,6 +385,8 @@ def root_equal(a: Path, b: Path) -> tuple[bool, str]:
             # histograms
             if not (np.array_equal(oa.values(), ob.values())):
                 return False, f"{k}: values differ"
+            if hasattr(oa, "variances") and not np.array_equal(oa.variances(), ob.variances()):
+                return False, f"{k}: errors differ"
     return True, ""
 
 
@@ -361,8 +405,11 @@ NEAR = {"source/flux": 1e-12}
 class Side:
     """One run's paths, replaced by placeholders before text is compared."""
 
-    def __init__(self, xscape: str, out: Path):
-        self.subs = [(str(out.resolve()), "{OUT}"), (str(Path(xscape).resolve()), "{XSCAPE}")]
+    def __init__(self, xscape: str, out: Path, ana: str | None = None):
+        self.subs = [(str(out.resolve()), "{OUT}")]
+        if ana:  # the analyses: in the reference tree's js-contrib, or a js-analysis checkout
+            self.subs.append((str(Path(ana).resolve()), "{ANA}"))
+        self.subs.append((str(Path(xscape).resolve()), "{XSCAPE}"))
 
     def norm(self, value):
         if isinstance(value, bytes):
@@ -405,6 +452,26 @@ def h5_same(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[boo
     return True, ""
 
 
+def npz_equal(a: Path, b: Path, sa: Side, sb: Side) -> tuple[bool, str]:
+    """numpy archives array by array (their zip entries carry the time of writing); strings
+    with paths replaced, NaN equal to NaN."""
+    import numpy as np
+    with np.load(a, allow_pickle=False) as fa, np.load(b, allow_pickle=False) as fb:
+        if set(fa.files) != set(fb.files):
+            return False, f"arrays {sorted(set(fa.files) ^ set(fb.files))[:5]} in one only"
+        for k in sorted(fa.files):
+            x, y = fa[k], fb[k]
+            if x.dtype.kind in "US" or y.dtype.kind in "US":
+                same = x.shape == y.shape and all(
+                    sa.norm(str(u)) == sb.norm(str(v)) for u, v in zip(x.ravel(), y.ravel()))
+            else:
+                same = x.dtype == y.dtype and np.array_equal(
+                    x, y, equal_nan=x.dtype.kind in "fc")
+            if not same:
+                return False, f"array {k} differs"
+    return True, ""
+
+
 def same_file(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[bool, str]:
     name = a.name
     if name.endswith(".h5"):
@@ -413,6 +480,8 @@ def same_file(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[b
         return root_equal(a, b)
     if ".hepmc" in name:
         return (hepmc_lines(a) == hepmc_lines(b)), "event lines differ"
+    if name.endswith(".npz"):
+        return npz_equal(a, b, sa, sb)
     if name.endswith(".json"):
         ok = sa.norm(json.loads(a.read_text())) == sb.norm(json.loads(b.read_text()))
         return ok, "fields differ beyond paths and run times"
@@ -471,40 +540,43 @@ def cmd_compare(args) -> int:
             if pa.get(t) != pb.get(t):
                 problems.append(f"level 1: {t}: {pa.get(t, '-')} vs {pb.get(t, '-')}")
         print(f"level 1: {len(pb)} tests compared ({', '.join(f'{k} {len(v)}' for k, v in sorted(lb.items()))})")
-    # level 2: identical outputs, time and memory
+    # level 2 and the analyses (level A): identical outputs, time and memory
     h5_compare = Path(mb["xscape"]) / "external_packages" / "js-contrib" / "utils" / "h5_compare.py"
-    for cdir in sorted((ra / "level2").glob("*")) if (ra / "level2").exists() else []:
+    stages = [(st, c) for st in ("level2", "analysis") if (ra / st).exists()
+              for c in sorted((ra / st).glob("*"))]
+    for stage, cdir in stages:
         name = cdir.name
+        tag = "level 2" if stage == "level2" else "analysis"
         ja = json.loads((cdir / "case.json").read_text())
-        fb = rb / "level2" / name / "case.json"
+        fb = rb / stage / name / "case.json"
         if not fb.exists():
-            problems.append(f"level 2: {name}: missing in the new run")
+            problems.append(f"{tag}: {name}: missing in the new run")
             continue
         jb = json.loads(fb.read_text())
         if not (ja["ok"] and jb["ok"]):
-            problems.append(f"level 2: {name}: a run failed (ref ok={ja['ok']}, new ok={jb['ok']})")
+            problems.append(f"{tag}: {name}: a run failed (ref ok={ja['ok']}, new ok={jb['ok']})")
             continue
         fa_, fb_ = set(ja["files"]), set(jb["files"])
         for f in sorted(fa_ ^ fb_):
-            problems.append(f"level 2: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
+            problems.append(f"{tag}: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
         ndiff = 0
-        side_a = Side(ma["xscape"], cdir / "out")
-        side_b = Side(mb["xscape"], rb / "level2" / name / "out")
+        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"))
+        side_b = Side(mb["xscape"], rb / stage / name / "out", mb.get("analysis_root"))
         for f in sorted(fa_ & fb_):
             if ja["files"][f]["sha256"] == jb["files"][f]["sha256"]:
                 continue
-            ok, why = same_file(cdir / "out" / f, rb / "level2" / name / "out" / f,
+            ok, why = same_file(cdir / "out" / f, rb / stage / name / "out" / f,
                                 side_a, side_b, h5_compare)
             if not ok:
                 ndiff += 1
-                problems.append(f"level 2: {name}: {f}: {why}")
+                problems.append(f"{tag}: {name}: {f}: {why}")
         wa = sum(s["wall_s"] for s in ja["steps"]); wb = sum(s["wall_s"] for s in jb["steps"])
         xa = max(s["max_rss_kb"] for s in ja["steps"]); xb = max(s["max_rss_kb"] for s in jb["steps"])
         if wa > 0 and wb > wa * (1 + args.perf_tol):
-            perf.append(f"level 2: {name}: wall {wb:.0f} s vs {wa:.0f} s")
+            perf.append(f"{tag}: {name}: wall {wb:.0f} s vs {wa:.0f} s")
         if xa > 0 and xb > xa * (1 + mem_tol):
-            perf.append(f"level 2: {name}: peak memory {xb // 1024} MB vs {xa // 1024} MB")
-        print(f"level 2: {name}: {len(fa_ & fb_)} files, {ndiff} differ; "
+            perf.append(f"{tag}: {name}: peak memory {xb // 1024} MB vs {xa // 1024} MB")
+        print(f"{tag}: {name}: {len(fa_ & fb_)} files, {ndiff} differ; "
               f"wall {wb:.0f}/{wa:.0f} s, peak {xb // 1024}/{xa // 1024} MB (new/ref)")
     for p in perf:
         print(f"SLOWER  {p}")
@@ -512,6 +584,26 @@ def cmd_compare(args) -> int:
         print(f"DIFF    {p}")
     print("IDENTICAL" if not problems else f"{len(problems)} differences")
     return 1 if problems or (perf and args.strict_perf) else 0
+
+
+def cmd_inputs(args) -> int:
+    """Make the analyses' fixed inputs (tests/regression/analysis_inputs.toml), once, with a
+    reference tree and its analyses' own data-making scripts."""
+    tree = Tree(Path(args.xscape), args.platform, Path(args.analysis) if args.analysis else None)
+    resdir = host_dir(args.label)
+    resdir.mkdir(parents=True, exist_ok=True)
+    only = args.cases.split(",") if args.cases else None
+    ana = analysis_root(tree)
+    summary = run_cases(tree, resdir, ANALYSIS_INPUTS, "inputs", "inputs", only, False,
+                        {"{ana}": ana, "{reg}": CASES.parent},
+                        {"analysis": ana, "example": tree.example})
+    old = json.loads((resdir / "meta.json").read_text()) if only and (resdir / "meta.json").exists() else {}
+    meta = {"xscape": str(tree.xscape), "analysis": str(ana),
+            "inputs": {**old.get("inputs", {}), **summary},
+            "commits": tree.commits(), "made": dt.datetime.now().isoformat(timespec="seconds")}
+    (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    say(f"done: {resdir}")
+    return 0 if all(v["ok"] for v in summary.values()) else 1
 
 
 def main(argv=None) -> int:
@@ -530,6 +622,16 @@ def main(argv=None) -> int:
     r.add_argument("--with-tutorials", action="store_true",
                    help="also run the tutorials (written for js-contrib 1.5): not in the "
                         "refactoring tests, only once they are refreshed (step 6)")
+    r.add_argument("--inputs-label", default="ainputs",
+                   help="level A: the inputs made by `gate.py inputs` (results/<label>/<host>)")
+    r.add_argument("--l2-label", default="ref1",
+                   help="level A: the reference whose level-2 outputs serve as inputs")
+    i = sub.add_parser("inputs", help="make the analyses' fixed inputs (once, with the reference)")
+    i.add_argument("--xscape", required=True)
+    i.add_argument("--platform", required=True, choices=sorted(BUILD_DIRS))
+    i.add_argument("--analysis", default="", help="a js-analysis checkout (default: the tree's)")
+    i.add_argument("--label", default="ainputs")
+    i.add_argument("--cases", default="")
     c = sub.add_parser("compare")
     c.add_argument("ref")
     c.add_argument("new")
@@ -541,7 +643,7 @@ def main(argv=None) -> int:
     c.add_argument("--expect-change", default="",
                    help="components whose commit is meant to differ, e.g. js-contrib,js-analysis")
     args = ap.parse_args(argv)
-    return cmd_run(args) if args.cmd == "run" else cmd_compare(args)
+    return {"run": cmd_run, "inputs": cmd_inputs, "compare": cmd_compare}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,57 @@
+# Inputs of the analysis regression (`tools/gate.py inputs`): small samples made ONCE, with the
+# reference tree (js-contrib at the manifest's glacier-transition pin) and its analyses' own
+# data-making scripts, into results/<label>/<host>/inputs/<case>/out. They stay fixed: the
+# analyses (analysis_cases.toml, `gate.py run --levels A`) read them, so a difference there is
+# the analyses' (or the readers'), never the production's. Not bit-reproducible themselves (the
+# jobs draw new UUIDs), and they need not be: they are made once per machine.
+#
+#   base    "analysis" (the analyses' root: the reference's example/analysis, default) or
+#           "example" (js-contrib's contribs/PyJetscape/example)
+#   cwd     folder under base where the steps run
+#   steps   bash commands; {out} the case's output folder, {ana} the analyses' root, {reg}
+#           tests/regression (its helpers/)
+#
+# The level-2 reference outputs (ref1) serve as the other inputs: auau_jet (pair files and
+# their hadrons), single_2d_pbpb, single_2d_bulk.
+
+[case.auau_quick]
+# run 1's quick test: Au+Au 20 events (one hydro, 10 windows), PP19 100 events, Pythia 1000
+cwd = "AuAu-RHIC"
+steps = [
+  "./run_validation.sh --out {out} -j 2 quick",
+]
+
+[case.oo_phys]
+# minimum bias and, in two pTHat windows, the jet in vacuum, in the medium and the p+p reference
+# (--no-xml-check: the reference's p+p XML lags the O+O XML in <Eloss><tStart>, see the helper)
+cwd = "OO-RHIC"
+steps = [
+  "python {reg}/helpers/oo_inputs.py {ana} {out} -j 4 --no-xml-check phys_mb:100 oo_vac_w14_18 oo_med_w14_18 pp_ref_w14_18 oo_vac_w23_30 oo_med_w23_30 pp_ref_w23_30",
+]
+
+[case.pp5020]
+# p+p 5.02 TeV, the reference of the Pb+Pb level-2 jets (single_2d_pbpb: windows 10-20, 20-30)
+base = "example"
+cwd = "prod_AuAu_0_10_jet"
+steps = [
+  "python run_prod_vacuum.py --events 400 --seed 995100 --user-xml ../config/pp19_5020.xml --pthat-bins 10-20,20-30 --eta-max 1.5 --seed-registry none --outdir {out} --workdir {out}/work",
+]
+
+[case.zjet_vac]
+# the Z+jet vacuum reference (utils/zjet/README.md; windows above CMS 2507.09307's p_T^Z > 40), and
+# CMS 2507.09307's HEPData record (mix.py compares with it)
+base = "example"
+cwd = "prod_AuAu_0_10_jet"
+steps = [
+  "python run_prod_vacuum.py --events 400 --seed 900001 --user-xml ../config/PbPb_0_30_ZJet.xml --pthat-bins 35-45,45-55 --lepton-ptmin 20 --lepton-etamax 2.5 --n-frag 4 --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --seed-registry none --outdir {out}/vacuum --workdir {out}/work",
+  "OUT={out}/hepdata ../analysis/zjet/get_hepdata.sh 2507",
+]
+
+[case.zjet_pbpb]
+# Pb+Pb Z+jet as the level-2 case pbpb_zjet, with four backgrounds: the event mixing's
+# jackknife leaves one background out and still needs partners from two others
+base = "example"
+cwd = "prod_AuAu_0_10_jet"
+steps = [
+  "TAG_PREFIX=PbPb_0_30_seed ./run_jobs.sh -j 2 4 4 11 {out} --user-xml ../config/PbPb_0_30_ZJet.xml --grid ../config/grid_PbPb.yaml --pthat-bins 35-45,45-55 --jets-per-bin 2 --lepton-ptmin 20 --lepton-etamax 2.5 --hadrons-only --oversample 2 --n-frag 2 --correlated --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0",
+]
