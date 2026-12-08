@@ -165,7 +165,7 @@ the same seeds (the backgrounds are the same) to see the dependence on p₀.
 
 ## O+O and Ne+Ne at 5.36 TeV
 
-`example/config/OO_5360_jet.xml` and `NeNe_5360_jet.xml` (in the image's `example/config/`)
+`production/config/OO_5360_jet.xml` and `NeNe_5360_jet.xml` (in the image's `/opt/glacier/production/config/`)
 are copies of `PbPb_0_10_jet.xml` for the LHC's light-ion run:
 
 - 3dMCGlauber's ¹⁶O and PGCM ²⁰Ne configurations (`Ne20` is 3dMCGlauber's name for neon),

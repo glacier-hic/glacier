@@ -155,7 +155,7 @@ XML may carry it. `PyFNOHydro` takes the model from its constructor, not from `<
 
 ## Try it: `python_fno_test.py`
 
-[`example/python_fno_test.py`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro/example/python_fno_test.py)
+[`example/python_fno_test.py`](https://github.com/jhputschke/js-contrib/blob/glacier/contribs/PyFNOHydro/example/python_fno_test.py) (glacier-contrib's PyFNOHydro)
 runs TrentoInitial → NullPreDynamics → `PyFNOHydro` with a traced model, prints the stored grid,
 the evolution as numpy and torch tensors and the number of surface cells, and saves
 `python_fno_test_bulk.png` (energy-density slices). Put the model file into
@@ -163,7 +163,7 @@ the evolution as numpy and torch tensors and the number of surface cells, and sa
 
 ```bash
 cd glacier/external/xscape/build_gpu
-python ../../../examples/python_fno_test.py \
+python ../external_packages/js-contrib/contribs/PyFNOHydro/example/python_fno_test.py \
   --model ../external_packages/js-contrib/contribs/FnoHydro/models/traced_JS3.7_10k_3feat_fno_model_cpu_40_60_59bins.pt \
   --events 1 --device cpu
 ```

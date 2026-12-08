@@ -216,7 +216,7 @@ needs a rerun on GPU nodes.
 
 The simplest production writes 0–10 % Au+Au hydro evolutions (no jet) straight to FNO4d
 training HDF5 on an output grid chosen in a YAML file (default
-`example/config/grid_fno.yaml`). It is the training-data production for the FNO surrogates
+`production/config/grid_fno.yaml`). It is the training-data production for the FNO surrogates
 and uses the same `run_jobs.sh` as the others:
 
 ```bash

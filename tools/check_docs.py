@@ -6,8 +6,11 @@ tools/check_docs.py -- every code snippet and link of the website against the co
         [--tree <X-SCAPE tree with a build>] [--json report.json] [--page analysis/jets.md]
         [--readmes [--extra-repo ~/FNO4d]]
 
-The site is js-contrib's mkdocs site: the pages under website/ and the notebooks mkdocs-jupyter
-renders (mkdocs.yml notebook_dirs).  Per page and notebook it checks
+The site is GLACIER's mkdocs site when --site is a glacier checkout (the pages under
+mkdocs.yml's docs_dir, docs/site; the repositories glacier, glacier-contrib as tools/glacier
+fetch put it in external/xscape/external_packages/js-contrib, and js-analysis), else js-contrib's
+(the pages under website/, up to v1.9); plus the notebooks mkdocs-jupyter renders (mkdocs.yml
+notebook_dirs).  Per page and notebook it checks
 
   paths    every file or folder a snippet names (scripts, configs, example folders, js-contrib
            and js-analysis paths) exists in js-contrib or js-analysis
@@ -44,7 +47,7 @@ from pathlib import Path
 FENCE = re.compile(r"^(?P<ind>[ \t]*)(?P<fence>```+|~~~+)\s*(?P<lang>[\w+-]*)[^\n]*\n(?P<body>.*?)^(?P=ind)(?P=fence)\s*$",
                    re.S | re.M)
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-GITHUB = re.compile(r"https://github\.com/jhputschke/(js-contrib|js-analysis)/(?:blob|tree)/([^/]+)/([^)#?\s]+)")
+GITHUB = re.compile(r"https://github\.com/jhputschke/(js-contrib|js-analysis|glacier)/(?:blob|tree)/([^/]+)/([^)#?\s]+)")
 PATHLIKE = re.compile(r"(?<![\w$./{-])((?:\.\./|\./)?(?:[\w.-]+/)+[\w.-]+\.(?:py|sh|xml|yaml|yml|ipynb|C|h|md|toml|json|txt)"
                       r"|(?:\.\./|\./)?(?:[\w.-]+/)*[\w-]+\.(?:py|sh))(?![\w/])")
 PY_LANGS = {"python", "py", "python3", "pycon"}
@@ -57,7 +60,8 @@ REPO_PATH = re.compile(r"(?<![\w$./{~-])((?:\.\./|\./)*(?:contribs|utils|example
 #: first path components that mean a file of one of the repositories (inline code in the prose)
 REPO_TOPS = {"contribs", "example", "utils", "analysis", "analysis_root", "rivet_ana", "env", "docs",
              "website", "tutorials", "prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr", "config",
-             "external_packages", "build_gpu", "tools", "packaging", "tests", "python"}
+             "external_packages", "build_gpu", "tools", "packaging", "tests", "python",
+             "production", "examples", "external"}
 #: the drivers the run_jobs.sh wrappers start (PROD_SCRIPT): options after the numbers are theirs
 RUN_JOBS_DRIVERS = ("prod_AuAu_0_10/run_prod.py", "prod_AuAu_0_10_jet/run_prod_jet.py",
                     "prod_AuAu_0_10_jet/run_prod_jet_single.py", "prod_OO_isr/run_prod_oo_isr.py")
@@ -143,11 +147,25 @@ def python_imports(src: str):
 
 class Checker:
     def __init__(self, site: Path, analysis: Path, tree: Path | None, extra_repos=None):
-        self.site, self.analysis_root, self.tree = site.resolve(), analysis.resolve(), tree
-        self.jsc, self.jsa = Repo(self.site, "js-contrib"), Repo(self.analysis_root, "js-analysis")
-        self.repos = [self.jsc, self.jsa]
+        self.site, self.analysis_root = site.resolve(), analysis.resolve()
+        self.glacier = (self.site / "glacier.lock.toml").is_file()
+        cfg = (self.site / "mkdocs.yml").read_text()
+        m = re.search(r"^docs_dir:\s*(\S+)", cfg, re.M)
+        self.web = self.site / (m.group(1) if m else "website")
+        self.jsa = Repo(self.analysis_root, "js-analysis")
+        if self.glacier:                        # GLACIER: glacier, glacier-contrib, js-analysis
+            self.gl = Repo(self.site, "glacier")
+            contrib = self.site / "external" / "xscape" / "external_packages" / "js-contrib"
+            self.jsc = Repo(contrib, "js-contrib") if (contrib / ".git").exists() else self.gl
+            self.repos = [self.gl] + ([self.jsc] if self.jsc is not self.gl else []) + [self.jsa]
+            tree = tree or (self.site / "external" / "xscape")
+        else:
+            self.jsc = self.gl = Repo(self.site, "js-contrib")
+            self.repos = [self.jsc, self.jsa]
+        self.tree = tree
         for extra, name in ((tree, "X-SCAPE"), (Path(__file__).resolve().parents[1], "glacier")):
-            if extra and (Path(extra) / ".git").exists():
+            if extra and (Path(extra) / ".git").exists() and \
+                    all(r.root != Path(extra).resolve() for r in self.repos):
                 self.repos.append(Repo(Path(extra), name))
         if tree:                                # MUSIC4GPU, iSS, ... (their own checkouts)
             for comp in sorted((Path(tree) / "external_packages").glob("*/.git")):
@@ -156,16 +174,21 @@ class Checker:
         for extra in extra_repos or ():
             self.repos.append(Repo(Path(extra), Path(extra).name))
         self.env = dict(os.environ)
-        py = [str(self.site / "contribs" / "PyJetscape" / "python"),
-              str(self.site / "contribs" / "FastHydro" / "python")]
+        if self.glacier:
+            contribs = self.jsc.root / "contribs"
+            py = [str(self.site / "python"), str(contribs / "FastHydro" / "python"),
+                  str(contribs / "PyFNOHydro" / "python")]
+        else:
+            py = [str(self.site / "contribs" / "PyJetscape" / "python"),
+                  str(self.site / "contribs" / "FastHydro" / "python")]
         self.env["PYTHONPATH"] = os.pathsep.join(py + [str(self.analysis_root / "analysis")]
                                                  + ([self.env["PYTHONPATH"]] if self.env.get("PYTHONPATH") else []))
-        self.env["JS_EXAMPLE"] = str(self.site / "contribs" / "PyJetscape" / "example")
+        self.env["JS_EXAMPLE"] = str(self.site / "production" if self.glacier else
+                                     self.site / "contribs" / "PyJetscape" / "example")
         if tree:
             self.env["XSCAPE"] = str(tree)
             self.env.setdefault("JETSCAPE_BUILD", str(tree / "build_gpu"))
         sys.path[:0] = py + [str(self.analysis_root / "analysis")]
-        cfg = (self.site / "mkdocs.yml").read_text()
         self.notebook_dirs = [(a.strip(), b.strip()) for blk in
                               re.findall(r"notebook_dirs:\s*\n((?:\s+[\w/.-]+:\s*[\w/.-]+\n)+)", cfg)
                               for a, b in (ln.split(":") for ln in blk.splitlines() if ":" in ln)]
@@ -185,9 +208,9 @@ class Checker:
             p = p.split("external_packages/js-contrib/", 1)[1]
         if re.match(r"^(\.\./)*external_packages/[\w.-]+/?$", p):
             return True                         # a component folder of the X-SCAPE tree
-        if re.match(r"^(\./)?examples/", p) and not any(r.has_suffix(p) for r in self.repos):
+        if not self.glacier and re.match(r"^(\./)?examples/", p) and not any(r.has_suffix(p) for r in self.repos):
             p = "contribs/PyJetscape/example/" + p.split("examples/", 1)[1]   # xscape-examples' copy
-        web = self.site / "website"
+        web = self.web
         if (web / p).exists() or (p.endswith("/index.md") and (web / (p[:-9] + ".md")).exists()):
             return True                         # a page of the site (or its built folder)
         for base in (getattr(self, "page_dir", None), self.site):
@@ -334,9 +357,9 @@ class Checker:
         for target in LINK.findall(text):
             g = GITHUB.match(target)
             if g:
-                repo = self.jsc if g.group(1) == "js-contrib" else self.jsa
+                repo = {"js-contrib": self.jsc, "glacier": self.gl}.get(g.group(1), self.jsa)
                 ref, rel = g.group(2), g.group(3).rstrip("/")
-                if re.fullmatch(r"[0-9a-f]{7,40}", ref):     # pinned to a commit: the file then
+                if re.fullmatch(r"[0-9a-f]{7,40}|v\d[\w.]*", ref):   # a commit or a tag: the file then
                     ok = subprocess.run(["git", "-C", str(repo.root), "cat-file", "-e", f"{ref}:{rel}"],
                                         capture_output=True).returncode == 0
                 else:
@@ -352,7 +375,7 @@ class Checker:
             p = (page.parent / t).resolve()
             for web, repo_dir in self.notebook_dirs:
                 try:
-                    p_rel = p.relative_to(self.site / "website" / web)
+                    p_rel = p.relative_to(self.web / web)
                 except ValueError:
                     continue
                 p = self.site / repo_dir / p_rel
@@ -455,12 +478,12 @@ class Checker:
 
 
 def readme_pages(site: Path):
-    """js-contrib's own Markdown outside the site (READMEs, docs/), which the site links to;
-    the historical plans (docs/Plans) left out."""
+    """The repository's own Markdown outside the site (READMEs, docs/ or GLACIER's docs/notes/),
+    which the site links to; the historical plans (Plans/) left out."""
     files = subprocess.run(["git", "-C", str(site), "ls-files", "*.md"], capture_output=True,
                            text=True, check=True).stdout.splitlines()
     for f in sorted(files):
-        if f.startswith(("website/", "docs/Plans/")) or "/node_modules/" in f:
+        if f.startswith(("website/", "docs/Plans/", "docs/site/", "docs/notes/Plans/")) or "/node_modules/" in f:
             continue
         yield site / f, f
 
@@ -476,7 +499,8 @@ def analysis_pages(analysis: Path):
 
 
 def pages(site: Path):
-    web = site / "website"
+    m = re.search(r"^docs_dir:\s*(\S+)", (site / "mkdocs.yml").read_text(), re.M)
+    web = site / (m.group(1) if m else "website")
     for p in sorted(web.rglob("*.md")):
         if "_tools" not in p.parts:
             yield p, p.relative_to(web).as_posix()
@@ -492,7 +516,8 @@ def pages(site: Path):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--site", required=True, type=Path, help="js-contrib checkout (mkdocs.yml)")
+    ap.add_argument("--site", required=True, type=Path,
+                    help="a glacier checkout (GLACIER's site), or a js-contrib checkout (up to v1.9)")
     ap.add_argument("--analysis", required=True, type=Path, help="js-analysis checkout")
     ap.add_argument("--tree", type=Path, default=None,
                     help="X-SCAPE tree with a build (XSCAPE, JETSCAPE_BUILD for the scripts' --help)")

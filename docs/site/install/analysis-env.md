@@ -27,8 +27,8 @@ environment, in one of two ways: [below](#an-x-scape-source-build).
 
 The scripts that also make their input files (`AuAu-RHIC/run_validation.sh`, the
 `make_data.sh` scripts, `OO-RHIC/oo_bias.py`, ...) run GLACIER's production drivers. They
-find them in `$JS_EXAMPLE` (a glacier checkout's `production/`; js-contrib's
-`contribs/PyJetscape/example` up to v1.9), else through the installed `pyglacier` package,
+find them in `$JS_EXAMPLE` (a glacier checkout's `production/`; js-contrib's example
+folder up to v1.9), else through the installed `pyglacier` package,
 which knows its own drivers: in the venv the glacier clone the setup made, in the wheel and the
 image their own copy.
 

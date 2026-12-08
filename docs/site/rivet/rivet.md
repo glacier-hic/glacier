@@ -67,10 +67,10 @@ Download with js-contrib's OSDF tool ([Data on the OSDF](../run/osdf.md);
 does not touch the `rivet` environment; in the Mac wheel the same command is `xscape-osdf`):
 
 ```bash
-git clone https://github.com/jhputschke/js-contrib.git && cd js-contrib
-./utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc --to ~/data        # everything
-./utils/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc/run1_c --to ~/data/AuAu200_eloss_validation_hepmc  # or one folder
-./utils/remote_transfer/js_osdf.py ls RHIC/AuAu200_eloss_validation_hepmc                           # what is there
+git clone https://github.com/jhputschke/glacier.git && cd glacier
+./tools/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc --to ~/data        # everything
+./tools/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc/run1_c --to ~/data/AuAu200_eloss_validation_hepmc  # or one folder
+./tools/remote_transfer/js_osdf.py ls RHIC/AuAu200_eloss_validation_hepmc                           # what is there
 ```
 
 The Au+Au R<sub>AA</sub> from them, in the `rivet` environment (all run-1 and PP19 files, about

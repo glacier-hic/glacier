@@ -19,7 +19,7 @@ in Python" of `python/README.md`.
 ## Running the examples
 
 X-SCAPE must be built with PyJetscape and `-DUSE_3DGlauber=ON` (see the PyJetscape README); the
-compiled `pyjetscape_core` lands in the package folder (glacier's `python/python/pyglacier/`), which
+compiled `pyjetscape_core` lands in the package folder (glacier's `python/pyglacier/`), which
 the scripts put on `sys.path` themselves.
 
 ```bash
@@ -169,7 +169,7 @@ Not in the toy file, with examples elsewhere:
 
 | stage | base class | override | example |
 |---|---|---|---|
-| initial state | `InitialState` | `ExecuteTask`, `GetNcoll`, `GetNpart`, `SampleABinaryCollisionPoint` (returns `(t, x, y, z)`) | `example/inspect_bulk_info.py` (`GaussianIC`), FastHydro's `initial_state.py` |
+| initial state | `InitialState` | `ExecuteTask`, `GetNcoll`, `GetNpart`, `SampleABinaryCollisionPoint` (returns `(t, x, y, z)`) | `examples/inspect_bulk_info.py` (`GaussianIC`), FastHydro's `initial_state.py` |
 | pre-equilibrium | `PreequilibriumDynamics` | `InitializePreequilibrium`, `EvolvePreequilibrium` (fill with `set_e_numpy`, `set_utau_numpy`, …) | `tests/test_bindings_stages.py` |
 | hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | glacier-contrib's `pyfnohydro` (`PyFNOHydro`), `surface_replay.py`, FastHydro's `hydro.py` |
 | liquefier | `LiquefierBase` | `smearing_kernel(tau, x, y, eta, droplet)` → `[j^tau, j^x, j^y, j^eta]` | `tests/test_bindings_stages.py` |
@@ -254,7 +254,7 @@ does.
 
 ## Checking a module against C++
 
-The way `tests/equivalence_driver.py` does it: run the C++ module and your Python version with
+The way `tests/pyglacier/equivalence_driver.py` does it: run the C++ module and your Python version with
 the same seed and compare the output files. For identical random numbers the Python version must
 make the same tasks in the same order; a module that holds a C++ module of its own gives it its
 own task number back with `js.next_task_number()` / `js.set_next_task_number()` (see `PyMatter`

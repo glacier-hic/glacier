@@ -198,9 +198,9 @@ Y ≈ η_max + 1 with `any`.
   - **Needs an X-SCAPE with the option.** The script refuses an older build; images from
     before 2026-11 have only the lab frame.
   - **The frames compared** on the same events (Au+Au, LHC Z+jet, single quarks at fixed
-    rapidity and energy): `example/liquefier_frame_test/`. Per jet, the lab error depends on
+    rapidity and energy): js-analysis's `validation/liquefier_frame_test/`. Per jet, the lab error depends on
     the jet's rapidity, not its energy. The fluid frame makes the wake about 1.5 % harder.
-- **The output grid** of the pair file is `example/config/grid_fno.yaml` (64 × 64 × 32 cells,
+- **The output grid** of the pair file is `production/config/grid_fno.yaml` (64 × 64 × 32 cells,
   x, y ±12.2 fm, η_s ±4.84); `--grid FILE` for another. Never mix grids in one training set.
 
 ### The event's other hard scatterings

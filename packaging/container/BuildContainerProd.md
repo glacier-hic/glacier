@@ -222,7 +222,7 @@ math libraries. Then:
    | `build_gpu/EOS/`, `iSS_tables/` | MUSIC's hotQCD EoS; iSS's HRG / δf tables | 6 MB, 250 MB |
    | `build_gpu/LBT-tables/` | LBT (and Matter's heavy-quark recoil) | 1.2 GB |
    | `build_gpu/{tables,eps09,LHAPDF_Lib,nucleusConfigs,data_table}` | Glauber, PDFs, nPDFs, nuclei | |
-   | `config/`, the production directories under `contribs/PyJetscape/example/` | main XML, user XMLs, grid YAMLs, scripts | small |
+   | `config/`, the production directories under `production/` | main XML, user XMLs, grid YAMLs, scripts | small |
 
 3. **Environment:**
 

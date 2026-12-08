@@ -12,7 +12,7 @@ bound classes and refuses any name a class already has, so every existing script
 and file keeps working and keeps its output. You can mix the two styles freely.
 
 Design and validation: [`docs/notes/Plans/PLAN_pyjetscape_pythonic.md`](../docs/notes/Plans/PLAN_pyjetscape_pythonic.md). A complete
-O+O workflow (run, write, read, FastJet): `example/pythonic/oo_workflow.ipynb`.
+O+O workflow (run, write, read, FastJet): `examples/pythonic/oo_workflow.ipynb`.
 
 ## Contents
 
@@ -576,12 +576,12 @@ additional hard scatterings (`<extraHard>`) and of parallel showers (`<Eloss><nT
 tags from their own ranges. `RuntimeError` outside an event (no hard process registered).
 
 Everything else about Python modules (ownership, `Clone()`, the lists, the stage table) is in
-the README, "Writing modules in Python". `example/python_modules/toy_modules_pythonic.py`
+the README, "Writing modules in Python". `examples/python_modules/toy_modules_pythonic.py`
 has one module per stage in this style.
 
 ## 15 Type stubs
 
-`python/jetscape/pyjetscape_core.pyi` with `py.typed` describes the bindings and the layer,
+`python/pyglacier/pyjetscape_core.pyi` with `py.typed` describes the bindings and the layer,
 so editors complete and type-check the code and show the docstrings, and mypy checks
 scripts:
 
@@ -666,10 +666,10 @@ GB10 (`docs/Plans/PLAN_pyjetscape_pythonic.md`, V4 and V6):
 
 | file | |
 |---|---|
-| `example/pythonic/oo_workflow.ipynb` | 3 O+O events through the full chain: run, hadron files, read back, awkward, FastJet |
-| `example/pythonic/oo_workflow.py` | its run as a script and a template for a production of one's own (`--xml`, `--events`, `--seed`, `--outdir`), with `js.JobDir` |
-| `example/pythonic/oo_workflow.xml` | its user XML (made once from the O+O production's template; change the run there) |
-| `example/pythonic/oo_analysis.ipynb` | the analysis half of `oo_workflow.ipynb` on its hadron files streamed from the OSDF (`osdf:///fno4hic/test/OO_test`); the analysis env only, no build |
-| `example/python_modules/toy_modules_pythonic.py` | one module per stage in the new style |
-| `example/python_modules/run_by_hand_pythonic.py` | a hand-built pipeline with the context manager (`--style old|new`) |
+| `examples/pythonic/oo_workflow.ipynb` | 3 O+O events through the full chain: run, hadron files, read back, awkward, FastJet |
+| `examples/pythonic/oo_workflow.py` | its run as a script and a template for a production of one's own (`--xml`, `--events`, `--seed`, `--outdir`), with `js.JobDir` |
+| `examples/pythonic/oo_workflow.xml` | its user XML (made once from the O+O production's template; change the run there) |
+| `examples/pythonic/oo_analysis.ipynb` | the analysis half of `oo_workflow.ipynb` on its hadron files streamed from the OSDF (`osdf:///fno4hic/test/OO_test`); the analysis env only, no build |
+| `examples/python_modules/toy_modules_pythonic.py` | one module per stage in the new style |
+| `examples/python_modules/run_by_hand_pythonic.py` | a hand-built pipeline with the context manager (`--style old|new`) |
 | `tests/test_pythonic.py`, `tests/test_pythonic_run.py` | every feature, against the functions it wraps |

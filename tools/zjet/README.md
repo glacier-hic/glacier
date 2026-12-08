@@ -145,7 +145,7 @@ decides.
 - Never mix frames in one analysis, and never resubmit into a campaign directory with another
   frame: finished jobs are skipped whatever frame made them.
 
-See `contribs/PyJetscape/example/liquefier_frame_test/` for what the frame changes (Z+jet:
+See js-analysis's `validation/liquefier_frame_test/` for what the frame changes (Z+jet:
 lab +19 % midrapidity wake).
 
 1. Submit / launch; resubmit the same command to resume (finished jobs are skipped).

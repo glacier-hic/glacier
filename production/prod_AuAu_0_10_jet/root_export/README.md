@@ -10,7 +10,7 @@ layouts on a production file.
 |---|---|
 | [`../run_h5toROOT.py`](../run_h5toROOT.py) | **a whole campaign**: every production file → one ROOT file with all its hadrons and event information, plus a campaign file with the cross sections (below) |
 | `hadrons_to_root.py` | one `<stem>_hadrons_<tag>.h5` → a TTree or RNTuple, one entry per oversample; optional `--eta-max`, `--charged`, `--no-x`, truncated floats. A thin script: the code is `pyglacier.root_out` in PyJetscape's package |
-| `jetscape/root_writers.h` (in PyJetscape's package) | its C++ writers (TTree, RNTuple), compiled by PyROOT at the first call |
+| `pyglacier/root_writers.h` (in PyJetscape's package) | its C++ writers (TTree, RNTuple), compiled by PyROOT at the first call |
 | `bench_formats.py` | converts one file with every writer and measures size, write and read time |
 | `read_bench.C` | the C++ side of the read timing (TTree loop, RNTupleReader, RDataFrame) |
 

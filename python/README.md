@@ -55,13 +55,13 @@ Original development repository:
 | `pyglacier/fno_hydro.py` | forwards to glacier-contrib's `pyfnohydro` (`PyFNOHydro`, a Python FluidDynamics backed by a PyTorch FNO model; `pip install glacier-contrib[fno]`), with a DeprecationWarning |
 | `pyglacier/utils.py` | NumPy/PyTorch ↔ JETSCAPE bulk-info conversion helpers |
 | `pyglacier/run_jetscape.py` | High-level simulation drivers: `run_automatic()` (Mode A), `run_manual()` (Mode B), `per_event_loop()` / `run_per_event()` (Mode C) |
-| `example/python_modules/` | One toy Python module per stage (templates) and the same all-Python pipeline from the XML and by hand |
+| `examples/python_modules/` | One toy Python module per stage (templates) and the same all-Python pipeline from the XML and by hand |
 | `pyglacier/pythonic.py` | The Pythonic layer: `install()` onto the bound classes, `make_parton` / `make_hadron`, `@module`, `per_event`, `ShowerNode` |
 | `pyglacier/records.py`, `hadron_array.py` | Record dtypes of the per-event tables; `HadronArray` (hadrons per field, sample offsets, no copy) |
 | `pyglacier/awkward_views.py`, `particles.py` | `to_awkward()` and `select()` (awkward, vector, particle); the particle property view |
 | `pyglacier/pyjetscape_core.pyi`, `py.typed` | Type stubs of the bindings and the layer (`tools/gen_pyjetscape_stubs.py`) |
 | [`PYTHONIC.md`](PYTHONIC.md) | The Pythonic interface: guide and reference |
-| [`example/pythonic/`](../examples/pythonic/oo_workflow.ipynb) | `oo_workflow.ipynb`: 3 O+O events with the Pythonic interface, hadron files, FastJet |
+| [`examples/pythonic/`](../examples/pythonic/oo_workflow.ipynb) | `oo_workflow.ipynb`: 3 O+O events with the Pythonic interface, hadron files, FastJet |
 | `pyglacier/bulk_root_writer.py` | Python ROOT bulk-evolution writer via uproot |
 | `pyglacier/fast_root_bulk.py` | Reader for `FastRootBulkWriter` ROOT files (uproot) |
 | `pyglacier/fast_h5_bulk.py` | `H5BulkWriter`: one hydro evolution per event → FNO4d HDF5 |
@@ -76,9 +76,9 @@ Original development repository:
 | `src/bind_hadronization.cc` | iSS / jet-hadronization output as numpy, per-event seeds, `hadronize_partons` on stored partons |
 | `pyglacier/showers.py`, `liquefier_io.py` | Parton-shower graph and liquefier droplet/parameter readers (numpy only) |
 | [`example/`](../examples/README.md) | Index of the examples: productions, analyses (Python and ROOT), single-feature scripts |
-| `example/prod_AuAu_0_10/`, `example/prod_AuAu_0_10_jet/` | Productions: 0–10% Au+Au hydro-only, and the same with a jet as background/jet pairs |
-| `example/prod_OO_isr/` | Production: O+O with initial-state radiation (iMATTER) and Matter + LBT (`--matter-only`: Matter alone) in one MUSIC medium, tuned O+O parameters; jet hadrons (iColored) and optionally the bulk (iSS) hadronized in the job |
-| `example/python_fast_bulk_root_writer.py` | Runs the C++ `FastRootBulkWriter` from Python, reads the file back |
+| `production/prod_AuAu_0_10/`, `production/prod_AuAu_0_10_jet/` | Productions: 0–10% Au+Au hydro-only, and the same with a jet as background/jet pairs |
+| `production/prod_OO_isr/` | Production: O+O with initial-state radiation (iMATTER) and Matter + LBT (`--matter-only`: Matter alone) in one MUSIC medium, tuned O+O parameters; jet hadrons (iColored) and optionally the bulk (iSS) hadronized in the job |
+| `examples/python_fast_bulk_root_writer.py` | Runs the C++ `FastRootBulkWriter` from Python, reads the file back |
 | `tests/` | pytest suites of the Python tooling; most run without an X-SCAPE build |
 | `CMakeLists.txt`, `pyproject.toml`, `setup.py` | The `pyjetscape_core` build; source-only Python package metadata (`name = "pyjetscape"`) |
 
@@ -209,8 +209,8 @@ are not in the module factory, so `create_module()` can't make them. Construct t
 classes directly: `Add()` a `create_module("Matter")` (or a Python module) to a
 `JetEnergyLoss` and that to a `JetEnergyLossManager`; `Add()` a
 `create_module("ColorlessHadronization")` to a `Hadronization` and that to a
-`HadronizationManager`. `example/python_fno_test.py` runs the initial state →
-pre-equilibrium → `PyFNOHydro` chain; `example/python_modules/run_by_hand.py` a pipeline with
+`HadronizationManager`. `examples/python_fno_test.py` runs the initial state →
+pre-equilibrium → `PyFNOHydro` chain; `examples/python_modules/run_by_hand.py` a pipeline with
 every stage.
 
 ### Mode C — Per-Event External Loop
@@ -279,7 +279,7 @@ js.Finish()
 
 Every JETSCAPE stage can be a Python class: subclass the C++ base class and override what
 JETSCAPE calls, with the C++ names and argument order, so a C++ module ports line by line.
-`example/python_modules/toy_modules.py` has one template per stage; the design and its
+`examples/python_modules/toy_modules.py` has one template per stage; the design and its
 validation are in [`docs/notes/Plans/PLAN_pyjetscape_complete.md`](../docs/notes/Plans/PLAN_pyjetscape_complete.md).
 
 | stage | base class | override | gets / gives |
@@ -366,7 +366,7 @@ js.register_module("CustomModuleHalve", Halve, section="Eloss")
 
 **The full guide and reference: [`PYTHONIC.md`](PYTHONIC.md).** A complete O+O workflow (3
 events through the whole chain, the hadron files written and read back, FastJet):
-[`example/pythonic/oo_workflow.ipynb`](../examples/pythonic/oo_workflow.ipynb). This section is
+[`examples/pythonic/oo_workflow.ipynb`](../examples/pythonic/oo_workflow.ipynb). This section is
 the summary.
 
 An additive layer over the bindings ([`docs/notes/Plans/PLAN_pyjetscape_pythonic.md`](../docs/notes/Plans/PLAN_pyjetscape_pythonic.md)):
@@ -488,7 +488,7 @@ class Halve(core.JetEnergyLoss):
   stream (a new task number), and it is reproducible with the run's seed. An attribute
   `self.rng = ...` of your own takes precedence; C++ modules don't have it.
 
-`example/python_modules/toy_modules_pythonic.py` has every toy in this style, and
+`examples/python_modules/toy_modules_pythonic.py` has every toy in this style, and
 `run_by_hand_pythonic.py` runs them (or the old ones, `--style old`) with the context
 manager; both print `run_by_hand.py`'s SUMMARY line (`tests/test_pythonic_run.py`).
 
@@ -596,7 +596,7 @@ jetscape.Init(); jetscape.Exec(); jetscape.Finish()
 data = PyBulkRootWriter.read_root("output_bulk.root")
 ```
 
-`example/python_bulk_root_writer.py` is a complete run.
+`examples/python_bulk_root_writer.py` is a complete run.
 
 ---
 
@@ -691,7 +691,7 @@ in the same pipeline, read the store before the writer runs (see
 
 ### Example
 
-`example/python_fast_bulk_root_writer.py` runs the writer from Python, reads the
+`examples/python_fast_bulk_root_writer.py` runs the writer from Python, reads the
 file back and saves a quick-look plot. With `--check-numpy` it also checks the
 numpy export against the ROOT file. Run it from the X-SCAPE build directory:
 
@@ -1001,7 +1001,7 @@ IS (e.g. 3dMCGlauber) -> Hard (PythiaGun | PGun) -> NullPreDynamics
   * with NullPreDynamics and strings, `<Preequilibrium><evolutionInMemory>0`.
   * optionally `<freeze_out_surface>0`, the fast setting for training data (next section).
 
-`example/config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` is a complete example.
+`production/config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` is a complete example.
 `run_prod_jet.py` checks the XML before it runs: the MUSIC_1/MUSIC_2 names and order,
 `output_evolution_to_memory`, `dump_hydro_only`, `evolutionInMemory`, `<Eloss><AddLiquefier>`
 and the liquefier's `dtau`. It sets MUSIC_2's `AddLiquefier`, both `freeze_out_surface`
@@ -1288,7 +1288,7 @@ pytest tests/pyglacier/test_pair_h5.py -q
 A two-stage run can store what hadronization needs instead of hadrons: each leg's MUSIC
 freeze-out surface and the final partons. Hadronizing them later gives exactly what iSS and
 `ColorlessHadronization` would have given inside the job (checked bit for bit). The production
-driver is `example/prod_AuAu_0_10_jet` (`run_prod_jet.py --write-particlize`, `hadronize.py`,
+driver is `production/prod_AuAu_0_10_jet` (`run_prod_jet.py --write-particlize`, `hadronize.py`,
 see its README); the design is in [`docs/Plans/PLAN_particlize_h5.md`](../docs/notes/Plans/PLAN_particlize_h5.md). Needs
 X-SCAPE `contrib`: the seed hooks in `SoftParticlization` and `ColorlessHadronization`,
 `<JetHadronization><reseed_per_event>`, and iSS's compact output (PRs #148, #150, #151).
@@ -1370,7 +1370,7 @@ the samples of the selected units with compound-Poisson errors.
 - Particlize files of format version 2 (since 2026-10-01) carry them in their own
   `initiators/` (`ParticlizeFile.initiators()`, `particlize_initiators()`), so they are
   self-contained. Older ones get them from their pair file once, with
-  `example/prod_AuAu_0_10_jet/add_initiators.py` (`add_initiators_from_pair()`).
+  `production/prod_AuAu_0_10_jet/add_initiators.py` (`add_initiators_from_pair()`).
 - `HadronH5Writer(..., initiators=True)` (bulk_jet, jet_frag) stores them per unit in the
   hadron files (`append_unit(..., initiators=...)`). `hadronize.py` takes them from the
   particlize file, else from the pair file's `shower/initiators`.
@@ -1382,7 +1382,7 @@ the samples of the selected units with compound-Poisson errors.
 --keep-bits-p 12 --keep-bits-x 8`) rounds momenta and positions to that many float32 mantissa
 bits: 58% of the bytes, relative errors ≤ 1.2e-4 / 2e-3. The default is full precision.
 `hadron_precision(path)` reads the setting back. Choose it once per campaign
-(`example/prod_AuAu_0_10_jet/README.md`, *Hadron precision*). A selection at writing time,
+(`production/prod_AuAu_0_10_jet/README.md`, *Hadron precision*). A selection at writing time,
 `eta_max`, `charged_only`, `positions` (`hadronize.py --eta-max`, `--charged`, `--no-x`),
 is recorded too (`hadron_eta_max()`, `hadron_selection()`).
 
@@ -1411,11 +1411,11 @@ one production file (campaigns over the same seeds) are reported
 `pthat_bin_events(k)`, `pthat_bin_sigma(k)` and `pthat_bin_acceptance(k)` give the windows
 and their cross sections. Correlated jet/background sampling (`hadronize.py
 --correlated`, `--common-seeds`) gives `jet_minus_background` its paired errors. Example:
-`example/prod_AuAu_0_10_jet/README.md`, *C. Analysing a campaign*. Tests:
+`production/prod_AuAu_0_10_jet/README.md`, *C. Analysing a campaign*. Tests:
 `tests/test_particlize_h5.py`.
 
-**ROOT:** `example/prod_AuAu_0_10_jet/run_h5toROOT.py` converts a hadronized campaign to
-ROOT files (layout in `example/prod_AuAu_0_10_jet/root_export/README.md`), and
+**ROOT:** `production/prod_AuAu_0_10_jet/run_h5toROOT.py` converts a hadronized campaign to
+ROOT files (layout in `production/prod_AuAu_0_10_jet/root_export/README.md`), and
 js-analysis's [`analysis_root/HadronFileReader.h`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/HadronFileReader.h) reads them in C++.
 
 ### Jet hadronization with colour (iColoredHadronization)
@@ -1464,12 +1464,12 @@ totals = core.jet_hadronization_colour_totals(mgr)   # events, failed, events_op
 jetscape.Finish()
 ```
 
-`example/prod_OO_isr/run_prod_oo_isr.py` writes the audit per event to the jet hadron file
+`production/prod_OO_isr/run_prod_oo_isr.py` writes the audit per event to the jet hadron file
 (`units/colour_*`) and the totals to the job summary (`jet_colour_totals`). Its default for
 iColored is Matter alone, where no colour line ends in the medium; with `--eloss matter+lbt`
 (experimental: LBT's colour tags and the closure) the closure acts, and a build without the
 closure refuses it. See
-`example/prod_OO_isr/README.md`, "Jet hadronization colour checks".
+`production/prod_OO_isr/README.md`, "Jet hadronization colour checks".
 
 **Offline, on stored partons** (`FINAL_PARTON_COLUMNS`, e.g. a particlize file's
 `partons/`; no beam remnants), with the closure chosen by hand, e.g. to compare the modes on
@@ -1514,7 +1514,7 @@ All examples are listed in [`example/README.md`](../examples/README.md). The sin
 scripts run from the X-SCAPE build directory; their XML defaults are X-SCAPE's `config/`
 and FnoHydro's `config/`.
 
-`example/per_event_loop.py` is a per-event (Mode C) example. It runs the event loop in
+`examples/per_event_loop.py` is a per-event (Mode C) example. It runs the event loop in
 Python and reads the live hydro module for each event, with the XML task list or a manual
 pipeline:
 
@@ -1543,7 +1543,7 @@ via `create_module()` and hands the list to `per_event_loop(..., modules=[...])`
 swap in a Python trampoline module (e.g. `PyFNOHydro`) for the hydro stage as
 needed.
 
-`example/python_fno_test.py` is the Mode B example with `PyFNOHydro` (initial state →
+`examples/python_fno_test.py` is the Mode B example with `PyFNOHydro` (initial state →
 pre-equilibrium → FNO). It needs PyTorch and a model: put the `.pt` into
 `contribs/FnoHydro/models/` first (see that folder's README) or pass `--model`:
 

@@ -256,7 +256,7 @@ the wrong place.
   integral of the wake spectra (no sampling noise) shows it about 1.5 % harder in
   \(\langle p_T \rangle\), the shift growing with the hadron's mass (the flow's blue shift).
 
-All three tests, their data scripts and notebooks are in `example/liquefier_frame_test/`.
+All three tests, their data scripts and notebooks are in js-analysis's `validation/liquefier_frame_test/`.
 Choose the frame with `run_prod_jet.py --liquefier-frame bjorken|lab|fluid` (also through
 `run_jobs.sh`). The pair files record the frame
 (`liquefier_frame`); files without it were made in the lab frame. Campaigns made in

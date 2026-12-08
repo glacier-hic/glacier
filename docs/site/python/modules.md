@@ -342,8 +342,8 @@ time step up to `<Eloss><maxT>`, in steps of `<Eloss><deltaT>` (fm/c).
   `core.create_module("JetScapeWriterAscii")` + `core.set_writer_output_file(w, name)`, and
   `core.JetScapeReaderAscii(name)` reads its file back.
 - **Initial state, pre-equilibrium, hydro, liquefier**: examples in
-  `example/inspect_bulk_info.py` (`GaussianIC`), `python/jetscape/fno_hydro.py`
-  ([PyFNOHydro](fno.md)), `python/jetscape/surface_replay.py`, FastHydro's `hydro.py` and
+  `examples/inspect_bulk_info.py` (`GaussianIC`), glacier-contrib's `pyfnohydro`
+  ([PyFNOHydro](fno.md)), `python/pyglacier/surface_replay.py`, FastHydro's `hydro.py` and
   `initial_state.py` ([FastHydro](fasthydro.md)).
 
 ## Particles and lists
