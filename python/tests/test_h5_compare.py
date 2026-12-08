@@ -2,6 +2,7 @@
 import importlib.util
 import os
 import shutil
+import sys
 
 import numpy as np
 import pytest
@@ -9,7 +10,11 @@ import pytest
 h5py = pytest.importorskip("h5py")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "utils", "h5_compare.py"))
+sys.path.insert(0, os.path.join(HERE, "..", "python"))
+from jetscape import paths  # noqa: E402
+
+# js-contrib's utils/ (in a glacier checkout: its X-SCAPE's js-contrib)
+SCRIPT = str(paths.utils_dir() / "h5_compare.py")
 
 
 @pytest.fixture(scope="module")
