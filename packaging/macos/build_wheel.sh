@@ -1,10 +1,13 @@
 #!/bin/bash
 # build_wheel.sh -- build the xscape wheel (macOS arm64, Metal) and the pyjetscape wheel.
 #
-#   XSCAPE_SRC=~/JetScape/X-SCAPE ./build_wheel.sh
+#   ./build_wheel.sh                                   # the tree tools/glacier fetch made
+#   XSCAPE_SRC=~/JetScape/X-SCAPE ./build_wheel.sh     # another X-SCAPE tree
 #
-# XSCAPE_SRC: an X-SCAPE checkout with its external_packages fetched (get_*.sh), js-contrib
-# and freestream-milne included.  LBT_TABLES_DIR: the LBT tables the checksums come from (default: the checkout's).  The checkout is built in build/cmake (its own build_* trees are not touched;
+# XSCAPE_SRC: an X-SCAPE tree with its external packages, js-contrib and freestream-milne
+# included; default: this repository's external/xscape, as `tools/glacier fetch` lays it out
+# from glacier.lock.toml (release.sh makes a fresh one).  The versions come from versions.env,
+# the LBT tables' commit from the manifest.  LBT_TABLES_DIR: the LBT tables the checksums come from (default: the checkout's).  The checkout is built in build/cmake (its own build_* trees are not touched;
 # PyJetscape's core goes to build/cmake/pyjetscape, not into the checkout).  Steps:
 #   1. CMake: USE_METAL, USE_ROOT=OFF, USE_FREESTREAM (2+1D: TRENTo + free streaming + MUSIC),
 #      macOS $MACOSX_DEPLOYMENT_TARGET, PyJetscape
@@ -20,10 +23,14 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HERE/pins.env"
-XSCAPE_SRC=${XSCAPE_SRC:?set XSCAPE_SRC to the X-SCAPE checkout}
+GLACIER_ROOT=$(cd "$HERE/../.." && pwd)
+. "$HERE/versions.env"
+XSCAPE_SRC=${XSCAPE_SRC:-$GLACIER_ROOT/external/xscape}
+[ -d "$XSCAPE_SRC/external_packages" ] \
+  || { echo "$XSCAPE_SRC is not an X-SCAPE tree: run tools/glacier fetch, or set XSCAPE_SRC" >&2; exit 1; }
 XSCAPE_SRC=$(cd "$XSCAPE_SRC" && pwd)
 PYTHON_BIN=${PYTHON_BIN:-python3}
+LBT_TABLES_COMMIT=${LBT_TABLES_COMMIT:-$("$PYTHON_BIN" "$GLACIER_ROOT/tools/glacier" pin lbt-tables)}
 TOOLS_BIN=${TOOLS_BIN:-}
 UV=${TOOLS_BIN:+$TOOLS_BIN/}uv
 DELOCATE=${TOOLS_BIN:+$TOOLS_BIN/}delocate-wheel
@@ -40,7 +47,7 @@ JOBS=${JOBS:-$(sysctl -n hw.ncpu)}
 say() { printf '\n== %s\n' "$*"; }
 
 [ -f "$XSCAPE_SRC/external_packages/freestream-milne/src/FreestreamMilne.cpp" ] \
-  || { echo "$XSCAPE_SRC/external_packages/freestream-milne is missing: run get_freestream-milne.sh" >&2; exit 1; }
+  || { echo "$XSCAPE_SRC/external_packages/freestream-milne is missing: run tools/glacier fetch" >&2; exit 1; }
 pyver=$("$PYTHON_BIN" -c 'import sys; print("%d.%d" % sys.version_info[:2])')
 [ "$pyver" = "$PYTHON_VERSION" ] || { echo "PYTHON_BIN is Python $pyver, need $PYTHON_VERSION" >&2; exit 1; }
 # pyjetscape's version.  js-contrib from 905aae0 on takes it from its release tag vX.Y

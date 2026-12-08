@@ -3,71 +3,53 @@
 #
 #   PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=<venv>/bin ./release.sh [--upload]
 #
-# 1. refuses a modified packaging repository (this one)
-# 2. X-SCAPE at XSCAPE_REF into build/src/X-SCAPE, its external packages with their own
-#    get_*.sh (which also download the EOS, iSS and LHAPDF data; a download whose archive is
-#    an error page stops it; iSS's NEoS4D delta-f tables are fetched here, checked against
-#    their checksums, as iSS's own script no longer gets them), then js-contrib and
-#    music4gpu moved to JS_CONTRIB_REF / MUSIC4GPU_REF; iSS, 3dMCGlauber and freestream-milne
-#    checked against ISS_REF / GLAUBER_REF / FREESTREAM_REF; the LBT tables at LBT_TABLES_COMMIT (for their checksums)
-#    and refuses js-contrib example XMLs with tags X-SCAPE's main XML lacks (runJetscape would
-#    stop on them: the two pins must move together, e.g. multi_hard's <extraHard>)
+# 1. refuses a modified glacier repository (this one)
+# 2. a fresh clone of this repository's committed state into build/src/glacier and
+#    `tools/glacier fetch` there: every component at its glacier.lock.toml commit, with the
+#    EOS, iSS, LHAPDF and LBT data its post steps download (iSS's NEoS4D delta-f tables are
+#    fetched again here when Dropbox served its preview page); then `tools/glacier status`
+#    and `verify-data` (the data against data/checksums.toml), and a refusal of js-contrib
+#    example XMLs with tags X-SCAPE's main XML lacks (runJetscape would stop on them: the two
+#    pins must move together, e.g. multi_hard's <extraHard>)
 # 3. build_wheel.sh on that tree -> dist/
-# 4. --upload: GitHub release v$XSCAPE_VERSION of this repository (a pre-release for dev/rc
+# 4. --upload: GitHub release v$XSCAPE_VERSION of $GITHUB_REPO (default: the frozen
+#    jhputschke/xscape-macos, which holds the js-contrib-era wheels; a pre-release for dev/rc
 #    versions) with the two wheels, its notes from release_notes/$XSCAPE_VERSION.md when that
 #    exists (what's new), then the install commands, the components and BUILD_INFO.txt,
 #    then a lock that names them by their release URLs (hash-checked), uploaded too
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HERE/pins.env"
+GLACIER_ROOT=$(cd "$HERE/../.." && pwd)
+. "$HERE/versions.env"
 UPLOAD=0; [ "${1:-}" = "--upload" ] && UPLOAD=1
 TOOLS_BIN=${TOOLS_BIN:-}
 UV=${TOOLS_BIN:+$TOOLS_BIN/}uv
 PYTHON_BIN=${PYTHON_BIN:-python3}
 SRC=$HERE/build/src
-X=$SRC/X-SCAPE
+G=$SRC/glacier
+X=$G/external/xscape
 EP=$X/external_packages
 REPO=${GITHUB_REPO:-jhputschke/xscape-macos}
 TAG=v$XSCAPE_VERSION
 PYTAG=cp${PYTHON_VERSION/./}
 
 say() { printf '\n== %s\n' "$*"; }
-at() {  # at DIR URL REF: DIR becomes a shallow checkout of REF
-  rm -rf "$1"; git init -q "$1"
-  git -C "$1" fetch -q --depth 1 "$2" "$3"; git -C "$1" checkout -q FETCH_HEAD
-}
-move_to() {  # move_to DIR REF: an existing clone to REF (fetched if needed)
-  git -C "$1" cat-file -e "$2^{commit}" 2>/dev/null || git -C "$1" fetch -q origin "$2"
-  git -C "$1" checkout -q "$2"
-}
+glacier() { "$PYTHON_BIN" "$G/tools/glacier" "$@"; }
 
-if [ -n "$(git -C "$HERE" status --porcelain)" ] && [ -z "${ALLOW_DIRTY:-}" ]; then
-  echo "the packaging repository has changes: commit them first (ALLOW_DIRTY=1 to test)" >&2
+if [ -n "$(git -C "$GLACIER_ROOT" status --porcelain)" ] && [ -z "${ALLOW_DIRTY:-}" ]; then
+  echo "the glacier repository has changes: commit them first (ALLOW_DIRTY=1 to test)" >&2
   exit 1
 fi
 
 if [ -n "${REUSE_SRC:-}" ] && [ -d "$X" ]; then
-  say "sources from an earlier run ($SRC; REUSE_SRC), checked against the pins"
+  say "sources from an earlier run ($G; REUSE_SRC), checked against the manifest"
 else
-  say "fresh sources at the pins ($SRC)"
-  mkdir -p "$SRC"
-  at "$X" "$XSCAPE_REPO" "$XSCAPE_REF"
-  (
-    cd "$EP"
-    bash get_iSS.sh > "$SRC/get_iSS.log" 2>&1
-    bash get_3dglauber.sh > "$SRC/get_3dglauber.log" 2>&1
-    bash get_freestream-milne.sh > "$SRC/get_freestream-milne.log" 2>&1
-    bash get_music4gpu.sh > "$SRC/get_music4gpu.log" 2>&1
-    bash get_js_contrib.sh > "$SRC/get_js_contrib.log" 2>&1
-  )
-  # a download that got an error page instead of its archive leaves its data out quietly:
-  # stop (get_iSS.log's only archive is the NEoS4D one, fetched again below)
-  TARFAIL='tar: Error|Unrecognized archive format|not in gzip format'
-  bad=$(cd "$SRC" && grep -lE "$TARFAIL" get_*.log | grep -vx get_iSS.log || true)
-  if [ -n "$bad" ]; then
-    echo "a download failed (its archive is not one): $bad" >&2; grep -hE "$TARFAIL" $bad >&2; exit 1
-  fi
+  say "fresh sources from the manifest ($G)"
+  rm -rf "$G"; mkdir -p "$SRC"
+  git clone -q "$GLACIER_ROOT" "$G"
+  glacier fetch > "$SRC/fetch.log" 2>&1 \
+    || { tail -20 "$SRC/fetch.log" >&2; echo "tools/glacier fetch failed: $SRC/fetch.log" >&2; exit 1; }
 fi
 # iSS's iSS_tables/deltaf_tables/urqmd/download_NEoS4D_deltafCoeffs.sh asks Dropbox with dl=0,
 # which now returns Dropbox's preview page (HTML), not the archive, and its two tables go
@@ -82,18 +64,13 @@ if ! (cd "$DELTAF" && echo "$DELTAF_SHA" | shasum -a 256 -c --status 2>/dev/null
   (cd "$DELTAF" && echo "$DELTAF_SHA" | shasum -a 256 -c) \
     || { echo "iSS's NEoS4D delta-f tables: checksums differ" >&2; exit 1; }
 fi
-move_to "$EP/js-contrib" "$JS_CONTRIB_REF"
-move_to "$EP/music4gpu" "$MUSIC4GPU_REF"
-for pair in ". $XSCAPE_REF" "external_packages/js-contrib $JS_CONTRIB_REF" \
-            "external_packages/music4gpu $MUSIC4GPU_REF" "external_packages/iSS $ISS_REF" \
-            "external_packages/3dMCGlauber $GLAUBER_REF" \
-            "external_packages/freestream-milne $FREESTREAM_REF"; do
-  set -- $pair
-  have=$(git -C "$X/$1" rev-parse HEAD)
-  [ "$have" = "$2" ] || { echo "$1 is at $have, pins.env says $2" >&2; exit 1; }
-  [ -z "$(git -C "$X/$1" status --porcelain --untracked-files=no)" ] \
-    || { echo "$1 has local changes" >&2; exit 1; }
-done
+say "checkouts and data against the manifest"
+glacier status
+glacier verify-data
+XSCAPE_REF=$(glacier pin xscape); JS_CONTRIB_REF=$(glacier pin js-contrib)
+MUSIC4GPU_REF=$(glacier pin music4gpu); ISS_REF=$(glacier pin iss)
+GLAUBER_REF=$(glacier pin mcglauber); FREESTREAM_REF=$(glacier pin freestream)
+LBT_TABLES_COMMIT=$(glacier pin lbt-tables)
 say "js-contrib's example XMLs against X-SCAPE's main XML"
 (cd "$EP/js-contrib" && git ls-files -z 'contribs/PyJetscape/example/*.xml') \
   | "$PYTHON_BIN" -c '
@@ -115,8 +92,7 @@ if bad:
     sys.exit("tags the main XML lacks (X-SCAPE older than js-contrib?):\n  " + "\n  ".join(sorted(set(bad))))
 print("all tags known")
 ' "$X/config/jetscape_main.xml" "$EP/js-contrib"
-LBT=$SRC/LBT-tables
-[ -d "$LBT" ] || "$PYTHON_BIN" "$HERE/src/xscape/lbt.py" "$LBT" "$LBT_TABLES_COMMIT"
+LBT=$EP/LBT-tables            # unsplit by tools/glacier fetch at LBT_TABLES_COMMIT
 for d in . external_packages/js-contrib external_packages/music4gpu external_packages/iSS \
          external_packages/3dMCGlauber external_packages/freestream-milne; do
   echo "$d $(git -C "$X/$d" rev-parse HEAD)"
@@ -124,7 +100,7 @@ done
 
 say "build (a clean build tree)"
 rm -rf "$HERE/build/cmake"
-XSCAPE_SRC=$X LBT_TABLES_DIR=$LBT "$HERE/build_wheel.sh"
+XSCAPE_SRC=$X LBT_TABLES_DIR=$LBT LBT_TABLES_COMMIT=$LBT_TABLES_COMMIT "$HERE/build_wheel.sh"
 
 [ "$UPLOAD" = 1 ] || exit 0
 

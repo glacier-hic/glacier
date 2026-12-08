@@ -5,13 +5,15 @@
     tools/glacier status
     tools/glacier verify-data [--record]
     tools/glacier build --preset cuda|metal|cpu [--xscape DIR] [--jobs N]
+    tools/glacier pin NAME
 
 `fetch` clones each component at its pinned commit into its `path` and runs its `post` steps
 (the data downloads and builds of X-SCAPE's get_*.sh scripts). `--override NAME=COMMIT` tests
 another commit of one component inside the otherwise pinned stack. `status` compares the
 checkouts with the manifest. `verify-data` checks the downloaded data against
 data/checksums.toml (`--record` writes that file from the current tree). `build` configures and
-builds X-SCAPE with a preset from tools/presets.toml, in the current environment.
+builds X-SCAPE with a preset from tools/presets.toml, in the current environment. `pin`
+prints a component's pinned commit (for scripts such as packaging/macos/release.sh).
 
 Python 3.11 or later, standard library only.
 """
@@ -313,6 +315,14 @@ def cmd_build(args) -> int:
     return 0
 
 
+def cmd_pin(args) -> int:
+    comps = load_manifest()["components"]
+    if args.name not in comps:
+        raise GlacierError(f"unknown component {args.name!r} (known: {', '.join(comps)})")
+    print(comps[args.name]["commit"])
+    return 0
+
+
 # ── main ─────────────────────────────────────────────────────────────────────────────────
 
 def main(argv: list[str] | None = None) -> int:
@@ -331,10 +341,12 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--xscape", help="X-SCAPE tree (default: external/xscape)")
     b.add_argument("--jobs", type=int, default=0)
     b.add_argument("--reconfigure", action="store_true")
+    pn = sub.add_parser("pin", help="print a component's pinned commit")
+    pn.add_argument("name")
     args = ap.parse_args(argv)
     try:
         return {"fetch": cmd_fetch, "status": cmd_status, "verify-data": cmd_verify_data,
-                "build": cmd_build}[args.cmd](args)
+                "build": cmd_build, "pin": cmd_pin}[args.cmd](args)
     except GlacierError as exc:
         print(f"glacier: error: {exc}", file=sys.stderr)
         return 2

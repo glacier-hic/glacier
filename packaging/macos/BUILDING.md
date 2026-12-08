@@ -2,13 +2,15 @@
 
 The recipe for the `xscape` wheel: X-SCAPE with MUSIC on the Metal GPU, for Apple Silicon
 Macs on macOS 26 or later, Python 3.13, installed with uv. Design and decisions: the
-"Packaging X-SCAPE for Metal Macs" doc (2026-10-28).
+"Packaging X-SCAPE for Metal Macs" doc (2026-10-28). Moved from jhputschke/xscape-macos into
+GLACIER's `packaging/macos` (2026-12-07): the sources come from `tools/glacier fetch`, the
+component commits from `glacier.lock.toml`; xscape-macos keeps the js-contrib-era wheels.
 
 | file | what |
 |---|---|
-| `pins.env` | the X-SCAPE, js-contrib, music4gpu, iSS, 3dMCGlauber, freestream-milne and LBT-tables commits, the version, Python and macOS |
+| `versions.env` | the wheel's and pyjetscape's version, Python and macOS (the component commits are the manifest's: `tools/glacier pin NAME`) |
 | `build_wheel.sh` | CMake build, `cmake --install --component xscape_runtime`, staging (Pythia data, the examples and js-contrib's `utils/`, git-tracked files only, `BUILD_INFO.txt`), `wheel pack`, `delocate-wheel`, the pyjetscape wheel, a hashed lock |
-| `release.sh` | step 3: fresh clones at the pins (their `get_*.sh` fetch the EOS, iSS and LHAPDF data), a check that js-contrib's example XMLs use only tags X-SCAPE's main XML has (the two pins move together), `build_wheel.sh`, and with `--upload` a GitHub release with the wheels and a lock that names them by URL |
+| `release.sh` | step 3: a fresh clone of the glacier repository and `tools/glacier fetch` there (every component at its manifest commit, with the EOS, iSS, LHAPDF and LBT data), `tools/glacier status` and `verify-data`, a check that js-contrib's example XMLs use only tags X-SCAPE's main XML has (the two pins move together), `build_wheel.sh`, and with `--upload` a GitHub release with the wheels and a lock that names them by URL |
 | `src/xscape/` | the `xscape` package: paths, and the commands `runJetscape`, `xscape-run`, `xscape-fetch-data`, `xscape-selftest` and the `xscape-*` tools that run js-contrib's `utils/` scripts (`cli.py`); the checks of `xscape-run` and `runJetscape` (`xmlcheck.py`); `lbt.py`: the LBT tables, also used by `release.sh` |
 | `test_wheel.sh` | install from the lock into a fresh uv environment, check no Homebrew library loads, run the Au+Au jet production and `hadronize.py`, compare bit for bit with a checkout's run, then `smoke_wheel.sh` |
 | `smoke_wheel.sh` | the smoke suite of an installed environment (~15 min): every command, `xscape-examples` / `xscape-utils`, the checks, one event of every X-SCAPE test XML (run or a clear stop) and of every example script, the multi_hard examples through `run_jobs.sh` and `xscape-jobmon`, the two `pythonic` notebooks |
@@ -20,8 +22,10 @@ Macs on macOS 26 or later, Python 3.13, installed with uv. Design and decisions:
 ## Build (local)
 
 ```bash
+../../tools/glacier fetch                     # the sources at the manifest's commits, once
 python -m venv tools && tools/bin/pip install uv delocate wheel
-XSCAPE_SRC=~/JetScape/X-SCAPE PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=$PWD/tools/bin ./build_wheel.sh
+PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=$PWD/tools/bin ./build_wheel.sh
+# (XSCAPE_SRC=<another X-SCAPE tree> builds from that tree instead)
 # -> dist/xscape-<ver>-cp313-cp313-macosx_26_0_arm64.whl, dist/pyjetscape-<ver>-py3-none-any.whl,
 #    dist/xscape-<ver>-cp313.lock.txt
 ```

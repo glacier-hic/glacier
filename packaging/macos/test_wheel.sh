@@ -13,7 +13,7 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HERE/pins.env"
+. "$HERE/versions.env"
 OUT=${1:?OUT_DIR}; REF=${2:-}
 TOOLS_BIN=${TOOLS_BIN:-}
 UV=${TOOLS_BIN:+$TOOLS_BIN/}uv
