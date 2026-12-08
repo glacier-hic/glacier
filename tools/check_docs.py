@@ -275,7 +275,9 @@ class Checker:
         repo = next(r for r in self.repos if r.name == repo_name)
         path = repo.root / rel
         text = path.read_text(errors="replace")
-        if path.suffix == ".py" and "__main__" in text:
+        # --help only where the script parses its arguments: a script without (e.g. a generator
+        # that ignores them) would run its work
+        if path.suffix == ".py" and "__main__" in text and re.search(r"argparse|ArgumentParser|\bclick\b|typer", text):
             try:
                 r = subprocess.run([sys.executable, str(path), "--help"], cwd=path.parent,
                                    env=self.env, capture_output=True, text=True, timeout=120)
