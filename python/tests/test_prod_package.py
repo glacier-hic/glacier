@@ -36,7 +36,7 @@ def test_no_production_script_loads_another_by_its_path():
                  if re.search(r"spec_from_file_location|SourceFileLoader|runpy\.run_path",
                               p.read_text())]
     assert not offenders, offenders
-    pkg = ROOT / "python" / "jetscape"
+    pkg = ROOT / "python" / "pyglacier"
     assert not [p.name for p in pkg.rglob("*.py") if "spec_from_file_location" in p.read_text()
                 and p.name not in ("copy_examples.py",)]
 

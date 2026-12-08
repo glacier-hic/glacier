@@ -38,9 +38,9 @@ import time
 
 # ── Add the python/ directory to the search path ─────────────────────────────
 # When running from the build directory, the pyjetscape_core.so is installed
-# into <repo>/python/jetscape/ by the CMake rule:
+# into <repo>/python/pyglacier/ by the CMake rule:
 #   set_target_properties(pyjetscape_core PROPERTIES
-#       LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/python/jetscape")
+#       LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/python/pyglacier")
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))  # contribs/PyJetscape
 sys.path.insert(0, _REPO_ROOT)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))

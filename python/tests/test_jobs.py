@@ -173,17 +173,17 @@ def test_run_commands_interrupt_stops_the_jobs(tmp_path):
 
 
 def test_runner_is_standard_library_only():
-    tree = ast.parse((ROOT / "python" / "jetscape" / "jobs.py").read_text())
+    tree = ast.parse((ROOT / "python" / "pyglacier" / "jobs.py").read_text())
     top = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)} | \
           {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level == 0}
-    assert top - {"__future__", "jetscape"} <= set(sys.stdlib_module_names)
-    # jetscape (paths) only when imported as the package, never when run as a file
-    assert "if __package__:\n        from jetscape import paths" in (ROOT / "python" / "jetscape" / "jobs.py").read_text()
+    assert top - {"__future__", "pyglacier"} <= set(sys.stdlib_module_names)
+    # pyglacier (paths) only when imported as the package, never when run as a file
+    assert "if __package__:\n        from pyglacier import paths" in (ROOT / "python" / "pyglacier" / "jobs.py").read_text()
 
 
 def test_wrappers_keep_what_launchers_check():
     base = NEW.read_text()
-    assert "jetscape/jobs.py" in base and "--stagger)" in base and "TAG_PREFIX:-" in base
+    assert "pyglacier/jobs.py" in base and "--stagger)" in base and "TAG_PREFIX:-" in base
     for d in ("prod_AuAu_0_10_jet", "prod_OO_isr"):
         w = (EXAMPLE / d / "run_jobs.sh").read_text()
         assert "TAG_PREFIX:-" in w and "../prod_AuAu_0_10/run_jobs.sh" in w

@@ -1,11 +1,10 @@
 """Minimal setup.py shim — compile the C++ extension with CMake first.
 
-  cmake -B build -DBUILD_PYJETSCAPE=ON -DJETSCAPE_DIR=/path/to/X-SCAPE/build
-  cmake --build build
+  tools/glacier build --preset cuda|metal|cpu    (in the glacier repository)
 
 Then install in development mode:
 
-  pip install -e contribs/PyJetscape
+  pip install -e python                         (in the glacier repository)
 """
 from setuptools import setup
 setup()

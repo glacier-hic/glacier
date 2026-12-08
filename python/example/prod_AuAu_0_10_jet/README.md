@@ -1376,7 +1376,7 @@ It grows `arr` and `arr_bg` together (with shared backgrounds, it grows `arr_bg_
 rebuilds the `arr_bg` view):
 
 ```bash
-python ../../python/jetscape/repad_h5.py out/AuAu_0_10_jet_seed*.h5
+python ../../python/pyglacier/repad_h5.py out/AuAu_0_10_jet_seed*.h5
 ```
 
 ### Shared backgrounds (`--bg-layout`)

@@ -11,4 +11,4 @@ grid:
 tau:
   min: 0.5
   dtau: 0.1
-  max_ntau: 0        # grow; reconcile files with python ../../python/jetscape/repad_h5.py before training
+  max_ntau: 0        # grow; reconcile files with python ../../python/pyglacier/repad_h5.py before training

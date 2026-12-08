@@ -19,8 +19,8 @@ in Python" of `contribs/PyJetscape/README.md`.
 ## Running the examples
 
 X-SCAPE must be built with PyJetscape and `-DUSE_3DGlauber=ON` (see the PyJetscape README); the
-compiled `pyjetscape_core` lands in `contribs/PyJetscape/python/jetscape/`, which the scripts put
-on `sys.path` themselves.
+compiled `pyjetscape_core` lands in the package folder (glacier's `python/python/pyglacier/`), which
+the scripts put on `sys.path` themselves.
 
 ```bash
 conda activate js_fno
@@ -171,7 +171,7 @@ Not in the toy file, with examples elsewhere:
 |---|---|---|---|
 | initial state | `InitialState` | `ExecuteTask`, `GetNcoll`, `GetNpart`, `SampleABinaryCollisionPoint` (returns `(t, x, y, z)`) | `example/inspect_bulk_info.py` (`GaussianIC`), FastHydro's `initial_state.py` |
 | pre-equilibrium | `PreequilibriumDynamics` | `InitializePreequilibrium`, `EvolvePreequilibrium` (fill with `set_e_numpy`, `set_utau_numpy`, …) | `tests/test_bindings_stages.py` |
-| hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | `python/jetscape/fno_hydro.py` (`PyFNOHydro`), `surface_replay.py`, FastHydro's `hydro.py` |
+| hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | `python/pyglacier/fno_hydro.py` (`PyFNOHydro`), `surface_replay.py`, FastHydro's `hydro.py` |
 | liquefier | `LiquefierBase` | `smearing_kernel(tau, x, y, eta, droplet)` → `[j^tau, j^x, j^y, j^eta]` | `tests/test_bindings_stages.py` |
 | shower growth | `PartonShowerGenerator` | `DoShower(jloss)` | `tests/test_bindings_pipeline.py` |
 

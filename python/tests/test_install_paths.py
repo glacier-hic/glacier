@@ -160,11 +160,11 @@ def test_hydro_label(monkeypatch):
     for backend, label in (("music4gpu-metal", "MUSIC (music4gpu)"),
                            ("music4gpu-cuda", "MUSIC (music4gpu)"), ("music", "MUSIC")):
         core = types.SimpleNamespace(MUSIC_BACKEND=backend)
-        monkeypatch.setitem(sys.modules, "jetscape.pyjetscape_core", core)
+        monkeypatch.setitem(sys.modules, "pyglacier.pyjetscape_core", core)
         assert workdir.hydro_label("/x/build_gpu") == label
         assert workdir.hydro_label("/x/share/xscape") == label
     # a core built before MUSIC_BACKEND: the folder name, as before
-    monkeypatch.setitem(sys.modules, "jetscape.pyjetscape_core", types.SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "pyglacier.pyjetscape_core", types.SimpleNamespace())
     assert workdir.hydro_label("/x/build_gpu") == "MUSIC (music4gpu)"
     assert workdir.hydro_label("/x/build") == "MUSIC"
 

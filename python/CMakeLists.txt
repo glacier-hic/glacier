@@ -101,10 +101,10 @@ if(USE_FREESTREAM)
 endif()
 
 # The compiled extension lives inside the contrib source tree so that the
-# jetscape Python package works directly via sys.path or PYTHONPATH without
+# pyglacier Python package (and its jetscape shim) works via sys.path or PYTHONPATH without
 # any installation step.  A second build tree (the xscape wheel's) sets
 # PYJETSCAPE_CORE_OUTPUT_DIR elsewhere, so it does not replace that module.
-set(PYJETSCAPE_CORE_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/python/jetscape"
+set(PYJETSCAPE_CORE_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/python/pyglacier"
     CACHE PATH "Where the build writes pyjetscape_core")
 set_target_properties(pyjetscape_core PROPERTIES
   LIBRARY_OUTPUT_DIRECTORY "${PYJETSCAPE_CORE_OUTPUT_DIR}"
@@ -131,15 +131,15 @@ endif()
 # `import jetscape` works without any PYTHONPATH / sys.path setup.
 # Enable with -DJS_PIP_INSTALL_PYJETSCAPE=ON at cmake configure time.
 option(JS_PIP_INSTALL_PYJETSCAPE
-  "Run 'pip install -e' on the PyJetscape package after every build (requires pip)" OFF)
+  "Run 'pip install -e' on the pyglacier package after every build (requires pip)" OFF)
 
 if(JS_PIP_INSTALL_PYJETSCAPE)
   add_custom_command(TARGET pyjetscape_core POST_BUILD
     COMMAND "${Python3_EXECUTABLE}" -m pip install -e
             "${CMAKE_CURRENT_SOURCE_DIR}" --quiet --no-build-isolation
-    COMMENT "JS_PIP_INSTALL_PYJETSCAPE=ON: installing jetscape package in editable mode"
+    COMMENT "JS_PIP_INSTALL_PYJETSCAPE=ON: installing the pyglacier package in editable mode"
   )
   message(STATUS "pyjetscape_core: pip install -e enabled (JS_PIP_INSTALL_PYJETSCAPE=ON)")
 else()
-  message(STATUS "pyjetscape_core: output -> python/jetscape/ (set JS_PIP_INSTALL_PYJETSCAPE=ON to auto pip-install)")
+  message(STATUS "pyjetscape_core: output -> ${PYJETSCAPE_CORE_OUTPUT_DIR} (set JS_PIP_INSTALL_PYJETSCAPE=ON to auto pip-install)")
 endif()

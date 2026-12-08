@@ -82,7 +82,7 @@ class Tree:
         # PyJetscape: glacier's python/ for glacier's own tree (step 5 on), else (a reference
         # tree, js-contrib's layout) its js-contrib's contribs/PyJetscape
         own = self.xscape == (ROOT / "external" / "xscape").resolve()
-        self.pyj = (ROOT / "python" if own and (ROOT / "python" / "python" / "jetscape").is_dir()
+        self.pyj = (ROOT / "python" if own and (ROOT / "python" / "python" / "pyglacier").is_dir()
                     else self.jsc / "contribs" / "PyJetscape")
         self.example = self.pyj / "example"
         self.build = self.xscape / BUILD_DIRS[platform]
@@ -122,6 +122,7 @@ def check_imports(tree: Tree) -> dict:
     code = ("import json, jetscape, fasthydro; "
             "print(json.dumps({'jetscape': jetscape.__file__, 'fasthydro': fasthydro.__file__,"
             " 'core': bool(getattr(jetscape, 'HAS_CORE', False))}))")
+    # (from step 5b jetscape is the shim of pyglacier: jetscape.__file__ is pyglacier's)
     res = subprocess.run([sys.executable, "-c", code], env=tree.env(), text=True,
                          capture_output=True, cwd="/")
     if res.returncode != 0:

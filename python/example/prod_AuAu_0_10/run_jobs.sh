@@ -66,6 +66,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="${PROD_SCRIPT:-$HERE/run_prod.py}"
 export TAG_PREFIX="${TAG_PREFIX:-AuAu_0_10_seed}"
 export PROD_OUTDIR="${PROD_OUTDIR:-$HERE/out}"
-JOBS="$HERE/../../python/jetscape/jobs.py"           # js-contrib's; in a copy of example/ the installed one
-[ -f "$JOBS" ] || JOBS="$(python -c 'import importlib.util as u; print(u.find_spec("jetscape").submodule_search_locations[0])')/jobs.py"
+JOBS="$HERE/../../python/pyglacier/jobs.py"          # the checkout's; in a copy of example/ the installed one
+[ -f "$JOBS" ] || JOBS="$(python -c 'import importlib.util as u; print(u.find_spec("pyglacier").submodule_search_locations[0])')/jobs.py"
 exec python "$JOBS" "$@"

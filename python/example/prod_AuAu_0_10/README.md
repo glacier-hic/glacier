@@ -201,9 +201,9 @@ two ways to get there, set by `tau.max_ntau`.
   all files to one length in place:
 
   ```bash
-  python ../../python/jetscape/repad_h5.py out/AuAu_0_10_seed*.h5                    # to the longest file
-  python ../../python/jetscape/repad_h5.py out/AuAu_0_10_seed*.h5 --choose-ntau 145  # e.g. = fast_data tune
-  python ../../python/jetscape/repad_h5.py out/AuAu_0_10_seed*.h5 --dry-run          # report only
+  python ../../python/pyglacier/repad_h5.py out/AuAu_0_10_seed*.h5                    # to the longest file
+  python ../../python/pyglacier/repad_h5.py out/AuAu_0_10_seed*.h5 --choose-ntau 145  # e.g. = fast_data tune
+  python ../../python/pyglacier/repad_h5.py out/AuAu_0_10_seed*.h5 --dry-run          # report only
   ```
 
   (`repad_h5.py` runs as a plain script, so it needs no install; the paths above are
