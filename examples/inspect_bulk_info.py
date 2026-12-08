@@ -17,7 +17,7 @@ empty").  The XML must also not set MUSIC's <dump_hydro_only> 1, which hands no 
 the evolution to the framework.  The default, FnoHydro's
 config/jetscape_user_root_bulk_test.xml, meets both; config/jetscape_user_MUSIC.xml and
 BulkFastTest/OO_one_event_fast.xml do not work here.  Without FnoHydro (a copy of the
-examples, the macOS wheel) the default is config/bulk_info_test.xml next to this script:
+examples, the macOS wheel) the default is the production's config/bulk_info_test.xml:
 the same XML without its FNO blocks, so MUSIC only.
 
 Usage (two modes):
@@ -71,12 +71,17 @@ sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))
 from jetscape import paths as _paths  # noqa: E402
 _XSCAPE = str(_paths.xscape_root())
 _FNOHYDRO = os.path.join(_XSCAPE, "external_packages", "js-contrib", "contribs", "FnoHydro")
-# FnoHydro's XML where it is (a checkout, the image), else the examples' copy without the FNO
-# blocks (a copy of the examples, the macOS wheel, which has no FnoHydro)
+# FnoHydro's XML where it is (a checkout, the image), else the production's copy without the
+# FNO blocks (a copy of the examples, the macOS wheel, which has no FnoHydro): production/config,
+# next to examples/ in the repository, a copy and the wheel's tree, else pyglacier's
 _DEFAULT_USER = os.path.join(_FNOHYDRO, "config", "jetscape_user_root_bulk_test.xml")
 if not os.path.isfile(_DEFAULT_USER):
-    _DEFAULT_USER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config",
-                                 "bulk_info_test.xml")
+    for _c in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "production",
+                            "config", "bulk_info_test.xml"),
+               os.path.join(str(_paths.production_dir()), "config", "bulk_info_test.xml")):
+        if os.path.isfile(_c):
+            _DEFAULT_USER = os.path.normpath(_c)
+            break
 
 
 def parse_args() -> argparse.Namespace:

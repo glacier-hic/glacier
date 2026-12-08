@@ -192,6 +192,32 @@ def test_copy_examples(monkeypatch, tmp_path):
     assert copy_examples.main([str(dest)]) == 1          # never overwrites
 
 
+def test_copy_examples_split_into_a_parent(monkeypatch, tmp_path):
+    # GLACIER: production/ and examples/ side by side in DEST, which may hold other things
+    src = tmp_path / "src"
+    (src / "production" / "config").mkdir(parents=True)
+    (src / "production" / "config" / "a.xml").write_text("")
+    (src / "examples" / "pythonic").mkdir(parents=True)
+    (src / "examples" / "pythonic" / "oo_workflow.py").write_text("")
+    (src / "examples" / "AGENTS.md").write_text("notes")
+    monkeypatch.setattr(paths, "production_dir", lambda: src / "production")
+    monkeypatch.setattr(paths, "examples_dir", lambda: src / "examples")
+    dest = tmp_path / "xscape"
+    (dest / "js-analysis").mkdir(parents=True)          # a clone next to the copies
+    (dest / "CLAUDE.md").write_text("mine")
+    assert copy_examples.main([str(dest)]) == 0
+    assert (dest / "production" / "config" / "a.xml").is_file()
+    assert (dest / "examples" / "pythonic" / "oo_workflow.py").is_file()
+    assert (dest / "AGENTS.md").read_text() == "notes"
+    assert (dest / "CLAUDE.md").read_text() == "mine"   # never overwritten
+    assert copy_examples.main([str(dest)]) == 1          # production/ is there: nothing copied
+    other = tmp_path / "other"
+    (other / "examples").mkdir(parents=True)
+    (other / "examples" / "x").write_text("")
+    assert copy_examples.main([str(other)]) == 1         # examples/ is there: production/ not made
+    assert not (other / "production").exists()
+
+
 def test_utils_dir_and_copy_utils(installed, monkeypatch, tmp_path):
     # the wheel's copy, when the package is not in a checkout
     (installed / "utils" / "remote_transfer").mkdir(parents=True)
