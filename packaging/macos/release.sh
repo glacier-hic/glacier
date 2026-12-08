@@ -51,19 +51,9 @@ else
   glacier fetch > "$SRC/fetch.log" 2>&1 \
     || { tail -20 "$SRC/fetch.log" >&2; echo "tools/glacier fetch failed: $SRC/fetch.log" >&2; exit 1; }
 fi
-# iSS's iSS_tables/deltaf_tables/urqmd/download_NEoS4D_deltafCoeffs.sh asks Dropbox with dl=0,
-# which now returns Dropbox's preview page (HTML), not the archive, and its two tables go
-# missing (2026-11-02). Fetched here with dl=1 instead, checked against the tables of 0.1.0.
-DELTAF=$EP/iSS/iSS_tables/deltaf_tables/urqmd
-DELTAF_URL='https://www.dropbox.com/scl/fi/3n8v1sgwuin72oh61uruz/NEoS4D_deltafCoeffs.tar.gz?rlkey=gvh94axcrszee2hb42woru82t&dl=1'
-DELTAF_SHA="cf08dc0da513762d0a74b150d60ff2d6bee720189f8bfe62af4b91252cb8294b  NEoS4D_22mom_deltafCoeff.bin
-33a562ac8f0cee2e027a37f2f0ca069499e870b2b6906e07e760644d2ebfd1e4  NEoS4D_CE_deltafCoeff.bin"
-if ! (cd "$DELTAF" && echo "$DELTAF_SHA" | shasum -a 256 -c --status 2>/dev/null); then
-  say "iSS's NEoS4D delta-f tables (Dropbox, dl=1)"
-  curl -fsSL "$DELTAF_URL" | tar -xzf - -C "$DELTAF"
-  (cd "$DELTAF" && echo "$DELTAF_SHA" | shasum -a 256 -c) \
-    || { echo "iSS's NEoS4D delta-f tables: checksums differ" >&2; exit 1; }
-fi
+# iSS's NEoS4D delta-f tables: its download script gets Dropbox's preview page now; fetched
+# again with dl=1 when their checksums do not match (packaging/fetch_iss_deltaf.sh)
+"$GLACIER_ROOT/packaging/fetch_iss_deltaf.sh" "$EP/iSS"
 say "checkouts and data against the manifest"
 glacier status
 glacier verify-data

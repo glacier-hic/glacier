@@ -1,15 +1,17 @@
 #!/usr/bin/env python
 """
-utils/container/image_check.py -- the production image's build-time check (Dockerfile.prod),
-also runnable in a running container or any environment with the X-SCAPE build:
+packaging/container/image_check.py -- the production image's build-time check
+(Dockerfile.prod), also runnable in a running container or any environment with the X-SCAPE
+build (js-contrib's utils/container/ up to v1.9; the Mac wheel ships it there still):
 
     python image_check.py                # the production part only (as a -slim image)
     python image_check.py --analysis     # + the analysis packages and a small analysis
     python image_check.py --analysis --viz
 
 Production part: pyjetscape_core imports (no GPU needed), the HDF5 filters, pyyaml,
-pelicanfs, jetscape.paths finds the build and the main XML.  --analysis: the packages of
-pyjetscape[analysis], then one synthetic event through HadronArray ->
+pelicanfs, jetscape.paths finds the build, the main XML, the production drivers and the
+tools.  --analysis: the packages of pyglacier[analysis], then one synthetic event through
+HadronArray ->
 to_awkward -> select -> FastJet -> hist -> an mplhep plot (Agg), and MUSIC's EoS table
 ($MUSIC_EOS_TABLE, else the build's EOS/hotQCD).  In the macOS wheel it is xscape-selftest.
 --viz: pyvista renders off screen.  Exits 1 on the first failure.
@@ -48,6 +50,10 @@ def production():
     imports("h5py", "hdf5plugin", "yaml", "pelicanfs")
     check((paths.build_dir() / "music_input").exists(), f"build {paths.build_dir()}")
     check(paths.main_xml().exists(), f"main XML {paths.main_xml()}")
+    if hasattr(paths, "production_dir"):                 # GLACIER (pyglacier)
+        drv = paths.production_dir() / "prod_AuAu_0_10_jet" / "run_prod_jet.py"
+        check(drv.is_file(), f"production drivers {drv.parent.parent}")
+        check((paths.utils_dir() / "jobmon.py").is_file(), f"tools {paths.utils_dir()}")
 
 
 def analysis():
