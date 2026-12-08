@@ -16,11 +16,18 @@
 #              ones in RUNS run, every other one stops with its reason
 #   examples   one event of each example script that runs X-SCAPE, from the xscape-examples copy,
 #              including the multi_hard ones (Au+Au with extras, Ne+Ne 5.36 TeV with a trigger,
-#              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by xscape-jobmon, then
-#              analysis/bulk/bulk_obs.py on it)
+#              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by xscape-jobmon);
+#              xscape-run-jobs --dry-run; the Au+Au event as HepMC3 (hadrons_to_hepmc3.py), its
+#              graphs checked
+#   js-analysis  the guide's step 6: a clone (JS_ANALYSIS=DIR: yours; else a fresh clone at the
+#              commit of glacier.lock.toml) in the environment: env/check_env.py,
+#              analysis/tutorials/first_event.py on oo_workflow's event (the first event),
+#              wake_hadrons.py --help, analysis/bulk/bulk_obs.py on the O+O campaign.  No
+#              tutorial notebooks (left out of every test until their refresh)
 #   notebooks  pythonic/oo_workflow.ipynb and (SMOKE_NET=1, the default) oo_analysis.ipynb,
 #              which streams from the OSDF
 set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
 ENV=$(cd "${1:?ENV (the environment)}" && pwd)
 OUT=${2:?OUT}
 rm -rf "$OUT"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
@@ -108,7 +115,6 @@ check bulk_root_writer 0 "$O" python "$EX/python_bulk_root_writer.py"
 check pymod_from_xml 0 "$EX/python_modules" python run_from_xml.py --outdir "$O/pymod_xml"
 check pymod_by_hand 0 "$EX/python_modules" python run_by_hand.py --outdir "$O/pymod_hand"
 check pymod_pythonic 0 "$EX/python_modules" python run_by_hand_pythonic.py --style new --outdir "$O/pymod_py"
-check wake_hadrons_help 0 "$EX/analysis" python wake_hadrons.py --help
 # multi_hard: the event's other hard scatterings
 J=$EX/prod_AuAu_0_10_jet
 check auau_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 --extra-hard --hadrons-only \
@@ -124,8 +130,31 @@ check oo_5360_mb_run_jobs 0 "$J" env TAG_PREFIX=OO_5360_seed ./run_jobs.sh --cam
   --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml --hard none --extra-hard --hadrons-only
 check jobmon 0 "$OUT" xscape-jobmon "$O/oo_mb" --njobs 1
 check h5_inspect 0 "$OUT" bash -c "xscape-h5-inspect \$(ls '$O'/oo_mb/*_hadrons_bulk_jet.h5 | head -1)"
-check bulk_obs 0 "$EX/analysis/bulk" python bulk_obs.py "$O/oo_mb"
 check check_deposition 0 "$OUT" xscape-check-deposition "$O/auau_extra"
+# the campaign runner as a command (its driver: $PROD_SCRIPT, default the pair driver): the
+# commands only, nothing written
+check run_jobs_dry 0 "$OUT" xscape-run-jobs --dry-run 2 1 1 "$O/dry"
+grep_log run_jobs_dry "seed 2 \\(to run\\): .*run_prod.py --events 1 --seed 2"
+[ ! -e "$O/dry" ] || { printf 'run_jobs_dry: wrote files\t-\t-\t-\tFAIL\n' | tee -a "$R"; FAILED=1; }
+# the event as HepMC3 for Rivet (pyhepmc), with the decay history and the beams
+mkdir -p "$O/hepmc"
+check hepmc3 0 "$O" python "$J/hadrons_to_hepmc3.py" "$O/auau_extra" --out "$O/hepmc/auau_extra.hepmc"
+check hepmc3_graphs 0 "$O" bash -c "python -m jetscape.hepmc3_check '$O'/hepmc/*.hepmc"
+grep_log hepmc3_graphs " 0 problem"
+
+echo "== js-analysis (the guide's step 6)"
+if [ -n "${JS_ANALYSIS:-}" ]; then
+  JSA=$(cd "$JS_ANALYSIS" && pwd)
+else
+  JSA=$OUT/js-analysis
+  JSA_PIN=$(python "$HERE/../../tools/glacier" pin js-analysis)
+  check jsa_clone 0 "$OUT" bash -c "git clone -q https://github.com/jhputschke/js-analysis.git '$JSA' && git -C '$JSA' checkout -q $JSA_PIN"
+fi
+check jsa_check_env 0 "$JSA" python env/check_env.py
+check first_event 0 "$JSA" python analysis/tutorials/first_event.py "$O/oo_workflow"
+grep_log first_event "dN_ch/deta at \\|eta\\| < 0.5"
+check wake_hadrons_help 0 "$JSA/analysis" python wake_hadrons.py --help
+check bulk_obs 0 "$JSA/analysis/bulk" python bulk_obs.py "$O/oo_mb"
 
 echo "== notebooks"
 check nb_oo_workflow 0 "$EX/pythonic" jupyter nbconvert --to notebook --execute oo_workflow.ipynb \
