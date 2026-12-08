@@ -49,8 +49,9 @@ steps = [
 ]
 
 [case.zjet_wake_iso]
-# check names a temporary file by the process id: masked. --block 200 for the vacuum: one group (a group without a Z whose recoil is at |eta| < 1 has
-# no J frame, and map stops with a KeyError)
+# check names a temporary file by the process id: masked. --block 200 for the vacuum: one group
+# (the reference's map stops with a KeyError on a group without a Z whose recoil is at
+# |eta| < 1; fixed in js-analysis after the split)
 cwd = "zjet"
 steps = [
   "python wake_iso.py map --src {in}/zjet_pbpb/out --out {out}/wake_iso_pbpb.npz --jobs 2",
