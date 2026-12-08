@@ -83,9 +83,9 @@ steps = [
 
 [case.root_reader]
 # the C++ reader HadronFileReader.h and read_hadrons.C on the converted ROOT files (ACLiC
-# builds into {out}/aclic, not next to the macro)
+# builds into {out}/aclic, not next to the macro); its run time masked
 cwd = "../analysis_root"
 steps = [
-  "root -l -b -q -e 'gSystem->SetBuildDir(\"{out}/aclic\", true)' 'read_hadrons.C+(\"{l2}/auau_jet/out\", -1, true, 1.0, \"{out}/read_hadrons.root\")' > {out}/read_hadrons.txt 2>&1",
+  "set -o pipefail; root -l -b -q -e 'gSystem->SetBuildDir(\"{out}/aclic\", true)' 'read_hadrons.C+(\"{l2}/auau_jet/out\", -1, true, 1.0, \"{out}/read_hadrons.root\")' 2>&1 | sed -E 's/ [(][0-9.]+ s[)]$/ (time)/' > {out}/read_hadrons.txt",
   "rm -rf {out}/aclic",
 ]
