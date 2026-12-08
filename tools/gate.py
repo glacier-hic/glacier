@@ -71,8 +71,10 @@ def git_head(d: Path) -> str:
 
 
 class Tree:
-    def __init__(self, xscape: Path, platform: str):
+    def __init__(self, xscape: Path, platform: str, analysis: Path | None = None):
         self.xscape = xscape.resolve()
+        # js-analysis (step 4 on): the analyses' own repository, tested against this tree
+        self.analysis = analysis.resolve() if analysis else None
         self.ext = self.xscape / "external_packages"
         self.jsc = self.ext / "js-contrib"
         self.example = self.jsc / "contribs" / "PyJetscape" / "example"
@@ -86,6 +88,7 @@ class Tree:
         env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
                                                      if env.get("PYTHONPATH") else []))
         env["JETSCAPE_BUILD"] = str(self.build)
+        env["JS_EXAMPLE"] = str(self.example)      # js-analysis finds js-contrib through it
         # Pythia needs its xmldoc; a login shell may set it (the Mac's ~/.zshrc), a
         # non-interactive one does not: take it from pythia8-config
         if not env.get("PYTHIA8DATA") and shutil.which("pythia8-config", path=env.get("PATH")):
@@ -100,6 +103,8 @@ class Tree:
         for name, d in COMPONENT_DIRS.items():
             out[name] = git_head(self.ext / d)
         out["lbt-tables"] = git_head(self.ext / "LBT-tables-repo")
+        if self.analysis:
+            out["js-analysis"] = git_head(self.analysis)
         return out
 
 
@@ -142,7 +147,7 @@ def level0(tree: Tree) -> dict:
     with open(MANIFEST, "rb") as fh:
         man = tomllib.load(fh)
     commits = tree.commits()
-    want = {n: c["commit"] for n, c in man["components"].items()}
+    want = {n: c["commit"] for n, c in man["components"].items() if n in commits}
     drift = {n: (commits.get(n), want[n]) for n in want if commits.get(n) != want[n]}
     built = (tree.build / "runJetscape").exists()
     return {"commits": commits, "drift": drift, "built": built}
@@ -176,6 +181,8 @@ def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
     suites = {"pyjetscape": tree.jsc / "contribs" / "PyJetscape" / "tests",
               "fasthydro": tree.jsc / "contribs" / "FastHydro" / "tests",
               "visualization": tree.jsc / "contribs" / "Visualization" / "tests"}
+    if tree.analysis:
+        suites["js-analysis"] = tree.analysis / "tests"
     summary = {}
     for name, path in suites.items():
         xml = d / f"{name}.xml"
@@ -270,7 +277,8 @@ def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) ->
 
 
 def cmd_run(args) -> int:
-    tree = Tree(Path(args.xscape), args.platform)
+    analysis = Path(args.analysis) if args.analysis else None
+    tree = Tree(Path(args.xscape), args.platform, analysis)
     host = socket.gethostname().split(".")[0]
     resdir = ROOT / "results" / args.label / host
     resdir.mkdir(parents=True, exist_ok=True)
@@ -415,6 +423,16 @@ def same_file(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[b
     return (sa.norm(ta) == sb.norm(tb)), "text differs beyond paths"
 
 
+def pooled(summary: dict) -> dict:
+    """{module::test: outcome} over all suites; pytest's classname may carry the package path."""
+    out = {}
+    for tests in summary.values():
+        for key, outcome in tests.items():
+            cls, _, name = key.partition("::")
+            out[f"{cls.rsplit('.', 1)[-1]}::{name}" if name else key] = outcome
+    return out
+
+
 def cmd_compare(args) -> int:
     ra, rb = Path(args.ref), Path(args.new)
     ma = json.loads((ra / "meta.json").read_text())
@@ -427,7 +445,11 @@ def cmd_compare(args) -> int:
     print(f"reference: {ra}  ({ma['xscape']})\nnew:       {rb}  ({mb['xscape']})")
     # level 0: same commits, same data
     ca, cb = ma.get("level0", {}).get("commits", {}), mb.get("level0", {}).get("commits", {})
+    expected = set(args.expect_change.split(",")) if args.expect_change else set()
     for k in sorted(set(ca) | set(cb)):
+        if k in expected:
+            print(f"level 0: {k}: {ca.get(k, '-')[:12]} -> {cb.get(k, '-')[:12]} (expected)")
+            continue
         if ca.get(k) != cb.get(k):
             problems.append(f"level 0: {k} commit {ca.get(k, '-')[:12]} vs {cb.get(k, '-')[:12]}")
     da, db = ma.get("data", {}), mb.get("data", {})
@@ -438,12 +460,15 @@ def cmd_compare(args) -> int:
     sa, sb = ra / "level1" / "summary.json", rb / "level1" / "summary.json"
     if sa.exists() and sb.exists():
         la, lb = json.loads(sa.read_text()), json.loads(sb.read_text())
-        for suite in sorted(set(la) | set(lb)):
-            ta, tb = la.get(suite, {}), lb.get(suite, {})
-            for t in sorted(set(ta) | set(tb)):
-                if ta.get(t) != tb.get(t):
-                    problems.append(f"level 1: {suite}: {t}: {ta.get(t, '-')} vs {tb.get(t, '-')}")
-            print(f"level 1: {suite}: {len(tb)} tests compared")
+        # pooled over the suites by module and test name: a test that moved (e.g. from
+        # PyJetscape to js-analysis) still meets its reference; tutorials only when both ran
+        if not (la.get("tutorials") and lb.get("tutorials")):
+            la.pop("tutorials", None); lb.pop("tutorials", None)
+        pa, pb = pooled(la), pooled(lb)
+        for t in sorted(set(pa) | set(pb)):
+            if pa.get(t) != pb.get(t):
+                problems.append(f"level 1: {t}: {pa.get(t, '-')} vs {pb.get(t, '-')}")
+        print(f"level 1: {len(pb)} tests compared ({', '.join(f'{k} {len(v)}' for k, v in sorted(lb.items()))})")
     # level 2: identical outputs, time and memory
     h5_compare = Path(mb["xscape"]) / "external_packages" / "js-contrib" / "utils" / "h5_compare.py"
     for cdir in sorted((ra / "level2").glob("*")) if (ra / "level2").exists() else []:
@@ -495,6 +520,8 @@ def main(argv=None) -> int:
     r.add_argument("--label", required=True, help="results/<label>/<host>/")
     r.add_argument("--platform", required=True, choices=sorted(BUILD_DIRS))
     r.add_argument("--levels", default="0,1,2")
+    r.add_argument("--analysis", default="",
+                   help="a js-analysis checkout to test against the tree (step 4 on)")
     r.add_argument("--cases", default="", help="comma-separated level-2 cases (default all)")
     r.add_argument("--with-gate-cases", action="store_true",
                    help="also the cases marked when = \"gate\" (the step-3 gate, releases)")
@@ -509,6 +536,8 @@ def main(argv=None) -> int:
     c.add_argument("--mem-tol", type=float, default=None,
                    help="peak memory threshold (default: 0.20 on Metal, else --perf-tol)")
     c.add_argument("--strict-perf", action="store_true", help="slower = failure")
+    c.add_argument("--expect-change", default="",
+                   help="components whose commit is meant to differ, e.g. js-contrib,js-analysis")
     args = ap.parse_args(argv)
     return cmd_run(args) if args.cmd == "run" else cmd_compare(args)
 

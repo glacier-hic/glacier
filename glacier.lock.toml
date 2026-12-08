@@ -68,3 +68,10 @@ path = "external/xscape/external_packages/LBT-tables-repo"
 # the same unsplitting as X-SCAPE's get_lbtTab.sh: the split archives -> ../LBT-tables
 post = ["builtin:lbt-unsplit"]
 data = ["../LBT-tables/*"]
+
+[components.js-analysis]
+# the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
+repo = "https://github.com/jhputschke/js-analysis.git"
+ref = "main"
+commit = "9739f659079bdd6d0deacf00440f034c87164dce"
+path = "external/js-analysis"
