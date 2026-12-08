@@ -578,9 +578,14 @@ def cmd_compare(args) -> int:
         if not (la.get("tutorials") and lb.get("tutorials")):
             la.pop("tutorials", None); lb.pop("tutorials", None)
         pa, pb = pooled(la), pooled(lb)
+        new_tests = []
         for t in sorted(set(pa) | set(pb)):
-            if pa.get(t) != pb.get(t):
+            if t not in pa and pb[t] in ("passed", "skipped"):
+                new_tests.append(t)                 # added with the change: not a regression
+            elif pa.get(t) != pb.get(t):
                 problems.append(f"level 1: {t}: {pa.get(t, '-')} vs {pb.get(t, '-')}")
+        for t in new_tests:
+            print(f"NEW     level 1: {t}: {pb[t]}")
         print(f"level 1: {len(pb)} tests compared ({', '.join(f'{k} {len(v)}' for k, v in sorted(lb.items()))})")
     # level 2 and the analyses (level A): identical outputs, time and memory
     h5_compare = Path(mb["xscape"]) / "external_packages" / "js-contrib" / "utils" / "h5_compare.py"
