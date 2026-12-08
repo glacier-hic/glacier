@@ -190,7 +190,7 @@ class Checker:
                 continue
             for n in names:
                 if not hasattr(m, n):
-                    sub, _ = self.module(f"{mod}.{n}") if top == "jetscape" else (None, None)
+                    sub, _ = self.module(f"{mod}.{n}")     # a submodule (jetscape.prod, common.decay)
                     if sub is None:
                         out.append(f"from {mod} import {n}: no such name")
         return out
