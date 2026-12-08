@@ -253,7 +253,7 @@ def cmd_run(args) -> int:
     levels = {int(x) for x in args.levels.split(",")}
     meta = {"label": args.label, "host": host, "platform": args.platform,
             "xscape": str(tree.xscape), "python": sys.version.split()[0],
-            "machine": pyplatform.machine(), "started": dt.datetime.now().isoformat(timespec="s"),
+            "machine": pyplatform.machine(), "started": dt.datetime.now().isoformat(timespec="seconds"),
             "imports": check_imports(tree)}
     if 0 in levels:
         meta["level0"] = level0(tree)
@@ -266,7 +266,7 @@ def cmd_run(args) -> int:
     if 2 in levels:
         only = args.cases.split(",") if args.cases else None
         meta["level2"] = level2(tree, resdir, only, args.with_gate_cases)
-    meta["finished"] = dt.datetime.now().isoformat(timespec="s")
+    meta["finished"] = dt.datetime.now().isoformat(timespec="seconds")
     (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     say(f"done: {resdir}")
     return 0

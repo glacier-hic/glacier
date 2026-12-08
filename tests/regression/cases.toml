@@ -35,10 +35,11 @@ steps = [
 ]
 
 [case.oo_hadrons]
+# no --reuse: run_prod_oo_isr.py refuses it with --bulk-hadrons (oo_full covers reuse)
 cwd = "prod_OO_isr"
 when = "every"
 steps = [
-  "./run_jobs.sh -j 2 2 4 1 {out} --pthat-bins 10-20,20-40 --reuse 2 --bulk-hadrons 2 --no-particlize --no-hydro-file",
+  "./run_jobs.sh -j 2 2 4 1 {out} --pthat-bins 10-20,20-40 --bulk-hadrons 2 --no-particlize --no-hydro-file",
 ]
 
 [case.oo_full]
