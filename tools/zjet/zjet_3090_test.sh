@@ -25,7 +25,7 @@ STEP=${1:?step: info | bench J | report | smoke}
 IMAGE=${IMAGE:?set IMAGE, e.g. jhputschke/xscape-prod:cu124-zjet}
 OUT=${OUT:-/data/zjet_test}
 LBT_CACHE=${LBT_CACHE:-/work/lbt_cache/lbt_tables_v1.bin}
-D=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config
+D=${XML_DIR:-/opt/glacier/production/config}   # js-contrib's images: /opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config
 export TAG_PREFIX=${TAG_PREFIX:-PbPb_0_30_seed}
 if [ -z "${LAUNCH:-}" ]; then
   LAUNCH=$HOME/prod_test/launch_2gpu.sh

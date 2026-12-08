@@ -45,7 +45,9 @@ INPUTS=${INPUTS:-}                          # instead of the task's directory
 HAD_ARGS=${HAD_ARGS:-}
 BINDS=${BINDS:-}                            # more binds, e.g. "$HOME/xml:/xml" (--hadronize-xml)
 
-EXAMPLE=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+# the image's drivers: GLACIER's production/; js-contrib's images (up to v1.9):
+# EXAMPLE=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+EXAMPLE=${EXAMPLE:-/opt/glacier/production}
 
 # ── Checks ───────────────────────────────────────────────────────────────────────────
 set -u
