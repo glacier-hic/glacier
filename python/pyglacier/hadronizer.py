@@ -300,7 +300,7 @@ def apply_decay_level(root, decay_level):
 DECAY_LEVEL_HELP = ("base (default): pi0, eta, Sigma0 and K0 stay undecayed in the jets "
                     "(four mayDecay lines added to <JetHadronization><LinesToRead>), as iSS "
                     "stores the bulk with the SMASH list (EOS 91): every file at one decay "
-                    "level, decayed further when read (jetscape.decays); recorded as "
+                    "level, decayed further when read (pyglacier.decays); recorded as "
                     "decay_level, needs every hadron stored (no --charged). legacy: as before "
                     "2026-12 (Pythia decays everything with c*tau0 < 10 mm in the jets), for "
                     "--charged, EOS 9 / the UrQMD list, or to continue a campaign")

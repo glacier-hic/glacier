@@ -116,7 +116,7 @@ if "windows" in c:                                # pT-hat-window campaigns only
 - `np.isin` does not take jagged arrays; flatten and unflatten for a species mask:
 
 ```python
-CHARGED = [211, 321, 2212, 3222, 3112, 3312, 3334, 11, 13]        # jetscape.hadrons_h5.CHARGED
+CHARGED = [211, 321, 2212, 3222, 3112, 3312, 3334, 11, 13]        # pyglacier.hadrons_h5.CHARGED
 b = f["bulk_jet"].arrays(["event", "pid", "px", "py", "pz"])
 eta = np.arcsinh(b.pz / np.hypot(b.px, b.py))
 charged = ak.unflatten(np.isin(np.abs(ak.flatten(b.pid)), CHARGED), ak.num(b.pid))

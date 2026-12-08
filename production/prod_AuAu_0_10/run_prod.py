@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10/run_prod.py
+production/prod_AuAu_0_10/run_prod.py
 
 Production of 0-10% Au+Au 200 GeV hydro evolutions -- 3D MC-Glauber (dynamical strings) ->
 MUSIC (GPU in build_gpu) -- written straight to FNO4d-schema HDF5 from MUSIC's native
@@ -54,21 +54,21 @@ sys.path.insert(0, os.path.join(PYJETSCAPE, "python"))
 # (just below; run_prod_jet.py loads this module first too).
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-from jetscape.bulk_sources import Grid, ntau_to_end         # noqa: E402  (pure Python)
+from pyglacier.bulk_sources import Grid, ntau_to_end         # noqa: E402  (pure Python)
 # The working directory and the seeds (shared by every production script) live in
-# jetscape.workdir since PLAN_container_user.md; re-exported under their old names, so
+# pyglacier.workdir since PLAN_container_user.md; re-exported under their old names, so
 # the drivers keep calling rp.enter_workdir(a, ...), rp.resolve_seed(a, ...), ...
-from jetscape.workdir import (  # noqa: E402,F401
+from pyglacier.workdir import (  # noqa: E402,F401
     SEED_MAX, WORKDIR_LINKS, _absolute_parent_paths, add_file_uuid_arg, add_seed_args,
     add_workdir_args, resolve_file_uuid,
     enter_workdir, hydro_label, job_workdir, leave_workdir, output_name, pythia_data_problem,
     resolve_seed, seed_args_problems, seed_provenance, seed_registry)
-from jetscape import paths as _paths  # noqa: E402
-# The drivers' shared options and medium helpers are jetscape.prod (GLACIER step 4(c)); their
+from pyglacier import paths as _paths  # noqa: E402
+# The drivers' shared options and medium helpers are pyglacier.prod (GLACIER step 4(c)); their
 # names stay here, for this script and whatever loads it.
-from jetscape.prod.bulk import (_TOL, check_inside, collision_system, describe,  # noqa: E402,F401
+from pyglacier.prod.bulk import (_TOL, check_inside, collision_system, describe,  # noqa: E402,F401
                                 load_grid_yaml, music_box, music_freezeout_temperature)
-from jetscape.prod.options import (HYDRO_FIXES, add_active_region_arg,  # noqa: E402,F401
+from pyglacier.prod.options import (HYDRO_FIXES, add_active_region_arg,  # noqa: E402,F401
                                    add_eloss_threads_arg, add_h5_args, add_hydro_fixes_arg,
                                    add_string_gpu_arg, apply_active_region, apply_eloss_threads,
                                    apply_hydro_fixes, apply_string_gpu, check_env,
@@ -185,8 +185,8 @@ def main() -> int:
 
     import numpy as np
     import h5py
-    import jetscape as js
-    from jetscape.fast_h5_bulk import H5BulkWriter
+    import pyglacier as js
+    from pyglacier.fast_h5_bulk import H5BulkWriter
 
     provenance = {
         "prod": "PyJetscape/example/prod_AuAu_0_10",

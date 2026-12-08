@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/run_prod_vacuum.py
+production/prod_AuAu_0_10_jet/run_prod_vacuum.py
 
 The vacuum (pp) reference of run_prod_jet.py: the same PythiaGun -- the <PythiaGun> block of
 the job's user XML with run_prod_jet.py's pTHat windows, parton rapidity cut and trigger
 options -- and Matter's shower in vacuum (<in_vac> 1, recoils off; the user XML's other
 <Eloss> and <Matter> settings), with no initial state, hydro, LBT or liquefier.  Colorless
 hadronizes the final partons --n-frag times per event with run_prod_jet.py --hadrons-only's
-code and seed scheme (jetscape.hadronizer) and the <JetHadronization> block of the shared
+code and seed scheme (pyglacier.hadronizer) and the <JetHadronization> block of the shared
 ../config/hadronize.xml, its eCMforHadronization set to the PythiaGun's eCM as in every
-production (jetscape.hadronizer.set_hadronization_ecm).  The hard vertex is the origin.
+production (pyglacier.hadronizer.set_hadronization_ecm).  The hard vertex is the origin.
 
 One call = one job = one seed:
 
     <stem>_hadrons_jet_frag.h5   the hadrons of every fragmentation; units/ the event record
                                  (pthat, window, weight, the leading partons, with trigger Z
-                                 the Z and its leptons: jetscape.hadrons_h5.Z_COLUMNS),
+                                 the Z and its leptons: pyglacier.hadrons_h5.Z_COLUMNS),
                                  initiators/, partons/; attributes: the windows' cross
                                  sections, the trigger, vacuum = True.  HadronFileReader and
                                  hadronize.py read it as a --hadrons-only jet file.
@@ -52,16 +52,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 
-# the names of the code that moved to jetscape.prod, for this script and whatever loads it
+# the names of the code that moved to pyglacier.prod, for this script and whatever loads it
 check_args = jshard.check_hard_job_args
 hadronize_blocks = jshad.hadronize_blocks
 
@@ -125,9 +125,9 @@ def parse_args() -> argparse.Namespace:
     h.add_argument("--eta-max", type=float, default=None, dest="eta_max",
                    help="store only particles with |eta| < ETA_MAX")
     h.add_argument("--charged", action="store_true",
-                   help="store only charged particles (jetscape.hadrons_h5.CHARGED)")
+                   help="store only charged particles (pyglacier.hadrons_h5.CHARGED)")
     h.add_argument("--no-x", action="store_true", dest="no_x", help="store no positions")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.add_decay_level_option(h)
     add_file_uuid_arg(h)
     p.add_argument("--dry-run", action="store_true", dest="dry_run",
@@ -137,7 +137,7 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-#: --file-uuid: shared by every production driver (jetscape.workdir, via run_prod.py)
+#: --file-uuid: shared by every production driver (pyglacier.workdir, via run_prod.py)
 add_file_uuid_arg = jswd.add_file_uuid_arg
 resolve_file_uuid = jswd.resolve_file_uuid
 
@@ -231,12 +231,12 @@ def main() -> int:
         return 0
 
     import numpy as np
-    import jetscape as js
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
-    from jetscape.hadrons_h5 import Z_COLUMNS
-    from jetscape.particlize_h5 import FINAL_PARTON_COLUMNS
-    from jetscape.showers import initiators_from_manager
+    import pyglacier as js
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
+    from pyglacier.hadrons_h5 import Z_COLUMNS
+    from pyglacier.particlize_h5 import FINAL_PARTON_COLUMNS
+    from pyglacier.showers import initiators_from_manager
 
     if a.trigger_kind == "Z" and not getattr(core, "PYTHIA_GUN_HAS_Z_TRIGGER", False):
         sys.exit("run_prod_vacuum.py: trigger Z needs X-SCAPE's PythiaGun with <trigger> "

@@ -437,7 +437,7 @@ production scripts.
 | `xscape-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `JobDir: not found: .../music_input` | `JETSCAPE_BUILD` or `XSCAPE` set to something else; in the image leave them as they are |
 | `ModuleNotFoundError: awkward` (fastjet, Jupyter, ...) | a `-slim` image, or an image built before 2026-10-28 |
-| `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` in a js-analysis script, or `analysis/common` stops on the `jetscape` it found | the image is older than v1.9, whose readers js-analysis needs: take `cu126-v1.9` (or later) |
+| `ModuleNotFoundError: No module named 'pyglacier'` in a js-analysis script, or `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` | the image is older than the readers js-analysis needs: js-analysis's main runs on GLACIER (`pyglacier`), so take a GLACIER image; for a js-contrib v1.9 image check out js-analysis's tag `v1.9` |
 | `can't open file '/work/js-analysis/...'` | js-analysis is not cloned into the directory mounted at `/work`: `git clone https://github.com/jhputschke/js-analysis.git work/js-analysis` |
 | Jupyter page does not load | Docker: `-p 8888:8888` missing; Apptainer: tunnel to the compute node, not the login node |
 | Matter warnings `Second instance ... el_vector` for ISR partons | harmless: an ISR parton before t = 0 outside the light cone, where there is no medium |

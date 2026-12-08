@@ -3,7 +3,7 @@ tests/test_freestream_2d.py
 
 The 2+1D chain, TRENTo + free streaming (freestream-milne) + MUSIC: the FreestreamMilneWrapper
 bindings (HAS_FREESTREAM), MpiMusic.get_history_info, and one small event run in a job
-directory (jetscape.workdir.JobDir), as the drivers run it:
+directory (pyglacier.workdir.JobDir), as the drivers run it:
 
 * the free-streaming + MUSIC history ends at MUSIC's last stored frame (MUSIC steps with the
   free-streaming frame spacing / output_evolution_every_N_timesteps, and the frame at the
@@ -14,7 +14,7 @@ directory (jetscape.workdir.JobDir), as the drivers run it:
   the same event.
 
 Needs the compiled extension; the runs need an X-SCAPE built with USE_FREESTREAM (the build is
-$JETSCAPE_BUILD, else jetscape.paths' default) and are skipped otherwise.
+$JETSCAPE_BUILD, else pyglacier.paths' default) and are skipped otherwise.
 """
 
 import json
@@ -29,9 +29,9 @@ import pytest
 PYTHON_DIR = Path(__file__).resolve().parents[2] / "python"
 sys.path.insert(0, str(PYTHON_DIR))
 # a pyjetscape_core that is there but does not load is an error, not a skip
-core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
+core = pytest.importorskip("pyglacier.pyjetscape_core", exc_type=ModuleNotFoundError)
 
-from jetscape import paths as _paths  # noqa: E402
+from pyglacier import paths as _paths  # noqa: E402
 XSCAPE = _paths.xscape_root()   # the tree this package sits in (js-contrib's or glacier's layout)
 MAIN_XML = XSCAPE / "config" / "jetscape_main.xml"
 
@@ -40,10 +40,10 @@ needs_fs = pytest.mark.skipif(not getattr(core, "HAS_FREESTREAM", False),
 
 
 def test_has_freestream_flag():
-    import jetscape
-    assert isinstance(jetscape.HAS_FREESTREAM, bool)
-    assert jetscape.HAS_FREESTREAM == bool(getattr(core, "HAS_FREESTREAM", False))
-    assert hasattr(jetscape, "FreestreamMilneWrapper") == jetscape.HAS_FREESTREAM
+    import pyglacier
+    assert isinstance(pyglacier.HAS_FREESTREAM, bool)
+    assert pyglacier.HAS_FREESTREAM == bool(getattr(core, "HAS_FREESTREAM", False))
+    assert hasattr(pyglacier, "FreestreamMilneWrapper") == pyglacier.HAS_FREESTREAM
 
 
 @needs_fs
@@ -123,8 +123,8 @@ RUN = """
 import json, os, sys
 import numpy as np
 sys.path.insert(0, {python_dir!r})
-from jetscape import pyjetscape_core as core
-from jetscape.workdir import JobDir
+from pyglacier import pyjetscape_core as core
+from pyglacier.workdir import JobDir
 
 # the arrays go next to run.py: the job directory is removed when the block ends
 with JobDir({out!r}, {user!r}, build={build!r}, main_xml={main!r}) as job:
@@ -149,7 +149,7 @@ print("RESULT" + json.dumps(out))
 
 
 def _build():
-    from jetscape import paths
+    from pyglacier import paths
     build = Path(os.environ.get("JETSCAPE_BUILD") or paths.build_dir())
     if not (build / "freestream_input").exists():
         pytest.skip(f"{build} has no freestream_input (not built with USE_FREESTREAM)")

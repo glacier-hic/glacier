@@ -42,7 +42,7 @@ fi
 python -V; python -c 'import sys; print(sys.executable)'
 
 echo "== libraries loaded from outside the wheel and macOS (should be none)"
-DYLD_PRINT_LIBRARIES=1 python -c 'import jetscape' 2>&1 | grep -E '/opt/homebrew|/usr/local|miniconda|anaconda' || echo "none"
+DYLD_PRINT_LIBRARIES=1 python -c 'import pyglacier' 2>&1 | grep -E '/opt/homebrew|/usr/local|miniconda|anaconda' || echo "none"
 DYLD_PRINT_LIBRARIES=1 runJetscape --help 2>&1 | grep -E '/opt/homebrew|/usr/local|miniconda' || echo "none (runJetscape)"
 
 if [ -n "${LBT_FROM:-}" ]; then xscape-fetch-data lbt --from "$LBT_FROM"; else xscape-fetch-data lbt; fi
@@ -50,7 +50,7 @@ if [ -n "${LBT_FROM:-}" ]; then xscape-fetch-data lbt --from "$LBT_FROM"; else x
 mkdir -p "$OUT/run" && cd "$OUT/run"
 xscape-examples "$OUT/run"
 cd "$OUT/run/production/prod_AuAu_0_10_jet"
-python -c 'import jetscape as js; print("core", js.pyjetscape_core.__file__, js.pyjetscape_core.MUSIC_BACKEND)'
+python -c 'import pyglacier as js; print("core", js.pyjetscape_core.__file__, js.pyjetscape_core.MUSIC_BACKEND)'
 /usr/bin/time -p python run_prod_jet.py --events 2 --seed 1 --reuse 2 --write-particlize both \
   --outdir "$OUT/out" --seed-registry none > "$OUT/run.log" 2>&1
 python hadronize.py "$OUT/out/AuAu_0_10_jet_seed0001_particlize.h5" --seed-uuid $U \

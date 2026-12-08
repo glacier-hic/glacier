@@ -1,9 +1,9 @@
 """
 tests/test_hepmc3_out.py
 
-The h5 -> HepMC3 converter (decay-history plan, step 4b): jetscape.hepmc3_out.event_to_hepmc
+The h5 -> HepMC3 converter (decay-history plan, step 4b): pyglacier.hepmc3_out.event_to_hepmc
 on events decayed by the readers, with holes and hole partons, checked by
-jetscape.hepmc3_check.  Needs pyhepmc and a decay backend; skipped without them.
+pyglacier.hepmc3_check.  Needs pyhepmc and a decay backend; skipped without them.
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ try:
 except ImportError:
     pytest.importorskip("pythia8mc")
 
-from jetscape.hadrons_h5 import JetEvents  # noqa: E402
-from jetscape.hepmc3_check import check_event  # noqa: E402
-from jetscape.hepmc3_out import beam_particles, event_to_hepmc  # noqa: E402
+from pyglacier.hadrons_h5 import JetEvents  # noqa: E402
+from pyglacier.hepmc3_check import check_event  # noqa: E402
+from pyglacier.hepmc3_out import beam_particles, event_to_hepmc  # noqa: E402
 
 from test_read_decays import _sample, _write  # noqa: E402
 
@@ -108,7 +108,7 @@ def test_checker_catches_a_broken_event(tmp_path):
 
 
 def test_campaign_without_a_jet_leg_bulk_takes_the_background(tmp_path):
-    from jetscape.hepmc3_out import _physical_event
+    from pyglacier.hepmc3_out import _physical_event
 
     stem = tmp_path / "s"
     bg = _write(f"{stem}_hadrons_bulk_bg.h5", "bulk_bg", [2], [7])
@@ -127,7 +127,7 @@ def test_campaign_without_a_jet_leg_bulk_takes_the_background(tmp_path):
 
 
 def test_split_ext_keeps_the_compression_suffix():
-    from jetscape.hepmc3_out import _split_ext
+    from pyglacier.hepmc3_out import _split_ext
 
     assert _split_ext("a/run.hepmc.gz") == ("a/run", ".hepmc.gz")
     assert _split_ext("run.hepmc") == ("run", ".hepmc")
@@ -135,7 +135,7 @@ def test_split_ext_keeps_the_compression_suffix():
 
 
 def test_pthat_tag_names_the_window():
-    from jetscape.hepmc3_out import pthat_tag
+    from pyglacier.hepmc3_out import pthat_tag
 
     assert pthat_tag((7.0, 9.0)) == "pthat7-9" and pthat_tag((5.5, 7)) == "pthat5.5-7"
 
@@ -143,8 +143,8 @@ def test_pthat_tag_names_the_window():
 
 def test_convert_refuses_mixed_decay_levels(tmp_path):
     """Per-type decay levels are a reader option; a HepMC3 file is one final state."""
-    from jetscape.hadrons_h5 import HadronH5Writer
-    from jetscape.hepmc3_out import convert
+    from pyglacier.hadrons_h5 import HadronH5Writer
+    from pyglacier.hepmc3_out import convert
 
     stem = tmp_path / "j_seed1"
     rng = np.random.default_rng(1)
@@ -167,8 +167,8 @@ def test_convert_records_the_decayer(tmp_path):
     """Every converted file names the decay level asked for, the decayer and its Pythia
     version (GenRunInfo attributes): decays of different Pythia versions differ hadron for
     hadron."""
-    from jetscape.hadrons_h5 import HadronH5Writer, _decayer
-    from jetscape.hepmc3_out import convert
+    from pyglacier.hadrons_h5 import HadronH5Writer, _decayer
+    from pyglacier.hepmc3_out import convert
 
     stem = tmp_path / "r_seed1"
     rng = np.random.default_rng(2)
@@ -195,8 +195,8 @@ def test_convert_at_the_weak_level_passes_the_graph_checks(tmp_path):
     """decay_to="weak" (not validated): Lambda, Xi, Omega, Sigma+-, K0S decayed with their
     vertices; the HepMC3 graph holds the chains (Xi -> Lambda pi -> p pi pi), conserves
     four-momentum at every decay vertex, and the decay vertices sit centimetres away."""
-    from jetscape.hadrons_h5 import HadronH5Writer
-    from jetscape.hepmc3_out import convert
+    from pyglacier.hadrons_h5 import HadronH5Writer
+    from pyglacier.hepmc3_out import convert
 
     rng = np.random.default_rng(4)
     mass = {3122: 1.115683, 3312: 1.32171, 3334: 1.67245, 3222: 1.18937, 310: 0.497611,
@@ -231,7 +231,7 @@ def test_convert_at_the_weak_level_passes_the_graph_checks(tmp_path):
 def _hadrons_only_job(stem, rng):
     """A hadrons-only job's two hadron files with no ``system`` attribute, as hadronize.py
     (stage 2) writes them."""
-    from jetscape.hadrons_h5 import HadronH5Writer
+    from pyglacier.hadrons_h5 import HadronH5Writer
 
     for tag, seed in (("bulk_bg", 5), ("jet_frag", 6)):
         w = HadronH5Writer(f"{stem}_hadrons_{tag}.h5", tag=tag, n_samples=1,
@@ -251,7 +251,7 @@ def test_collision_system_falls_back_to_the_particlize_and_pair_files(tmp_path):
     pair file of stage 1 do, and the particlize file comes first."""
     import h5py
 
-    from jetscape.hepmc3_out import _collision_system
+    from pyglacier.hepmc3_out import _collision_system
 
     stem = tmp_path / "j_seed1"
     _hadrons_only_job(stem, np.random.default_rng(4))
@@ -267,7 +267,7 @@ def test_collision_system_falls_back_to_the_particlize_and_pair_files(tmp_path):
 def test_convert_takes_the_beams_from_the_pair_file_or_warns(tmp_path):
     import h5py
 
-    from jetscape.hepmc3_out import convert
+    from pyglacier.hepmc3_out import convert
 
     stem = tmp_path / "j_seed1"
     _hadrons_only_job(stem, np.random.default_rng(5))

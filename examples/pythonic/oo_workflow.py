@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-example/pythonic/oo_workflow.py
+examples/pythonic/oo_workflow.py
 
 The simulation half of oo_workflow.ipynb as a script, and a template for a production of
 one's own: a user XML through the whole X-SCAPE chain with the Pythonic layer, the bulk and
 jet hadrons of every event into two hadron files (hadrons_h5 format).  It runs from any
 directory -- a copy in a container's /work as well as here -- and finds the tree and the
-build through jetscape.paths ($XSCAPE, $JETSCAPE_BUILD).
+build through pyglacier.paths ($XSCAPE, $JETSCAPE_BUILD).
 
     python oo_workflow.py                              # oo_workflow.xml: 3 O+O events, seed 7
     python oo_workflow.py --events 10 --seed 3 --outdir out_oo_s3
@@ -35,15 +35,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 try:
-    import jetscape as js
+    import pyglacier as js
 except ImportError:                                  # a source tree, without PYTHONPATH
     sys.path.insert(0, str(HERE.parents[1] / "python"))
-    import jetscape as js
+    import pyglacier as js
 import numpy as np  # noqa: E402
-from jetscape import paths  # noqa: E402
-from jetscape import pyjetscape_core as core  # noqa: E402
-from jetscape.hadrons_h5 import HadronH5Writer  # noqa: E402
-from jetscape.records import initiator_rows  # noqa: E402
+from pyglacier import paths  # noqa: E402
+from pyglacier import pyjetscape_core as core  # noqa: E402
+from pyglacier.hadrons_h5 import HadronH5Writer  # noqa: E402
+from pyglacier.records import initiator_rows  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:

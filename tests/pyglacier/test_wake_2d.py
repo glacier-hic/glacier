@@ -1,7 +1,7 @@
 """
 tests/test_wake_2d.py
 
-The 2+1D wake's moment legs (run_prod_wake_2d.py, jetscape.wake2d):
+The 2+1D wake's moment legs (run_prod_wake_2d.py, pyglacier.wake2d):
 
 * the Gram-Charlier weights give back the moments they are built from, and the legs'
   coefficients cancel the bulk (identical emission in every leg -> no wake);
@@ -24,7 +24,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from jetscape import wake2d  # noqa: E402
+from pyglacier import wake2d  # noqa: E402
 
 EXAMPLE = ROOT / "production"
 DRIVER = EXAMPLE / "prod_AuAu_0_10_jet" / "run_prod_wake_2d.py"
@@ -34,7 +34,7 @@ XML_3D = EXAMPLE / "config" / "AuAu_JS_tune_AA22_3d.xml"
 
 def _core():
     try:
-        from jetscape import pyjetscape_core as core
+        from pyglacier import pyjetscape_core as core
     except ImportError:
         pytest.skip("no compiled pyjetscape_core")
     return core

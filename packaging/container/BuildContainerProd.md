@@ -123,7 +123,7 @@ Base `nvidia/cuda:12.6.3-devel-ubuntu24.04` (`cu126`) or `nvidia/cuda:13.x-devel
 | Python | `python=3.12 "numpy>=2"` | the interpreter `pyjetscape_core` is built against (as `js_fno`) |
 | Python leaves (pip) | `h5py hdf5plugin pyyaml` | everything the production scripts import at run time |
 
-Not included: PyTorch (`jetscape` imports it only optionally), FNO4d, ROOT, HepMC3 (the
+Not included: PyTorch (`pyglacier` imports it only optionally), FNO4d, ROOT, HepMC3 (the
 current `build_gpu` has none), FastJet, JupyterLab.
 
 Three details the first builds turned up:
@@ -189,7 +189,7 @@ changes. A ROOT-free build of an older `XSCAPE_REF` stops right after fetching t
 with a message that names the two PRs.
 
 PyJetscape binds its ROOT writer only under `-DUSE_ROOT`, so without ROOT
-`jetscape.HAS_ROOT` is `False` and everything else works. For a ROOT-enabled image,
+`pyglacier.HAS_ROOT` is `False` and everything else works. For a ROOT-enabled image,
 `--build-arg WITH_ROOT=1` installs conda-forge's `root_base` (ROOT's core libraries, not the
 full `root` metapackage) in both stages.
 

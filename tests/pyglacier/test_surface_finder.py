@@ -20,7 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
-core = pytest.importorskip("jetscape.pyjetscape_core")
+core = pytest.importorskip("pyglacier.pyjetscape_core")
 
 # T_sw is chosen so the surface does not sit on a lattice time.  With T_sw = 0.15 it froze
 # out at exactly tau = 4.8, a stored frame and a node of the default (dtau 0.1) and coarse

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-example/python_bulk_h5_writer.py
+examples/python_bulk_h5_writer.py
 
 Write the bulk hydro evolution straight to HDF5 from Python, with no C++ writer involved.
 
-H5BulkWriter is a pure-Python JETSCAPE module (jetscape.fast_h5_bulk).  It reads the hydro
+H5BulkWriter is a pure-Python JETSCAPE module (pyglacier.fast_h5_bulk).  It reads the hydro
 evolution through the existing bindings and writes the FNO4d training schema directly, so
 the ROOT file and the root2hdf5 conversion step both disappear.  It also sidesteps ROOT's
 1 GB per-object limit, which large native-mode events exceed (README_BulkFast.md section 9).
@@ -25,8 +25,8 @@ current directory):
 
     # from the build tree as below, or from anywhere (a copy made by xscape-examples,
     # the container's /work, the macOS wheel): then the defaults come from
-    # jetscape.paths and the run gets its own working directory
-    # (jetscape.workdir.build_or_job_dir)
+    # pyglacier.paths and the run gets its own working directory
+    # (pyglacier.workdir.build_or_job_dir)
     cd X-SCAPE/build_gpu
     python ../external_packages/js-contrib/contribs/PyJetscape/example/python_bulk_h5_writer.py \
         --user ../config/BulkFastTest/OO_one_event_fast.xml --out hydro_evo.h5
@@ -49,15 +49,15 @@ sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))
 
 import numpy as np
 
-import jetscape as js
-from jetscape import paths as _paths
-from jetscape.workdir import build_or_job_dir
+import pyglacier as js
+from pyglacier import paths as _paths
+from pyglacier.workdir import build_or_job_dir
 
 #: the X-SCAPE tree ($XSCAPE, the checkout, or the macOS wheel's installed tree), for the
 #: default XMLs
 _XSCAPE = str(_paths.xscape_root())
-from jetscape.fast_h5_bulk import H5BulkWriter, read_fast_h5_bulk
-from jetscape.run_jetscape import run_manual
+from pyglacier.fast_h5_bulk import H5BulkWriter, read_fast_h5_bulk
+from pyglacier.run_jetscape import run_manual
 
 try:
     import matplotlib.pyplot as plt

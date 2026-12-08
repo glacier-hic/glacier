@@ -2,7 +2,7 @@
 tests/test_hadrons_only.py
 
 run_prod_jet.py --hadrons-only (docs/Plans/PLAN_AuAu_hadrons_only.md): the shared per-unit
-code (jetscape.hadronizer), the jet file's partons/, the readers without a particlize file,
+code (pyglacier.hadronizer), the jet file's partons/, the readers without a particlize file,
 the driver's option handling and hadronize.py on a hadrons-only jet file.  No compiled
 extension: a stub core stands in for iSS and Colorless.  The end-to-end equality with two
 stages (hadronize.py on a particlize run of the same seed) needs MUSIC and is in the plan's
@@ -23,8 +23,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from jetscape import hadronizer as hz  # noqa: E402
-from jetscape.hadrons_h5 import (PARTON_COLUMNS, HadronFile, HadronFileReader,  # noqa: E402
+from pyglacier import hadronizer as hz  # noqa: E402
+from pyglacier.hadrons_h5 import (PARTON_COLUMNS, HadronFile, HadronFileReader,  # noqa: E402
                                  HadronH5Writer, JetEvents)
 
 EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
@@ -77,7 +77,7 @@ class _Core:
         return _hadrons(len(partons), seed % 1000)
 
 
-# ── jetscape.hadronizer ─────────────────────────────────────────────────────────────
+# ── pyglacier.hadronizer ─────────────────────────────────────────────────────────────
 def test_helpers_are_hadronize_py_s():
     hd = _load("hadronize.py")
     assert hd.unit_seed is hz.unit_seed and hd.TAGS == hz.TAGS

@@ -3,7 +3,7 @@
 wake_2d_smooth.py -- the rebuilt eta-resolved wake of run_prod_wake_2d.py --write-surfaces
 without sampling noise: a smooth Cooper-Frye integral (js-analysis's validation/liquefier_frame_test/smooth_cf.py) of
 each leg's boost-invariant surface as a function of y - eta_s, folded with the leg's weights
-(jetscape.wake2d.fold_2d), summed over the legs and the background.
+(pyglacier.wake2d.fold_2d), summed over the legs and the background.
 
     python wake_2d_smooth.py OUT/wake_2d_seed0001_surfaces.h5 [-o wake.npz] [--sigma-r 0.4]
         [--y-range -2,4] [--events N]
@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
 # the smooth Cooper-Frye integral (until GLACIER step 4(c) loaded from the frame study's
 # js-analysis's validation/liquefier_frame_test/smooth_cf.py by its path)
-from jetscape import cooper_frye as scf  # noqa: E402
+from pyglacier import cooper_frye as scf  # noqa: E402
 
 
 def emission(cells, delta, backend):
@@ -41,7 +41,7 @@ def emission(cells, delta, backend):
 def main(argv=None):
     import h5py
 
-    from jetscape import wake2d
+    from pyglacier import wake2d
 
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("surfaces")

@@ -212,7 +212,7 @@ class _PythiaBackend:
         self._tau0_max = tau0_max_mm
         pythia8 = _pythia_module()
         if pythia8 is None:  # pragma: no cover - environment dependent
-            raise ImportError("jetscape.decays needs Pythia's Python module: pip install "
+            raise ImportError("pyglacier.decays needs Pythia's Python module: pip install "
                               "pythia8mc (the 'pythia' extra; imports as pythia8mc) or "
                               "conda's pythia8 (imports as pythia8); on Linux aarch64, "
                               "where there is no wheel, use the production container; or "

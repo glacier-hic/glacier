@@ -9,7 +9,7 @@ build (js-contrib's utils/container/ up to v1.9; the Mac wheel ships it there st
     python image_check.py --analysis --viz
 
 Production part: pyjetscape_core imports (no GPU needed), the HDF5 filters, pyyaml,
-pelicanfs, jetscape.paths finds the build, the main XML, the production drivers and the
+pelicanfs, pyglacier.paths finds the build, the main XML, the production drivers and the
 tools.  --analysis: the packages of pyglacier[analysis], then one synthetic event through
 HadronArray ->
 to_awkward -> select -> FastJet -> hist -> an mplhep plot (Agg), and MUSIC's EoS table
@@ -44,9 +44,9 @@ def imports(*names):
 
 
 def production():
-    import jetscape
-    from jetscape import paths
-    check(jetscape.HAS_CORE, f"pyjetscape_core imports (HAS_ROOT = {jetscape.HAS_ROOT})")
+    import pyglacier
+    from pyglacier import paths
+    check(pyglacier.HAS_CORE, f"pyjetscape_core imports (HAS_ROOT = {pyglacier.HAS_ROOT})")
     imports("h5py", "hdf5plugin", "yaml", "pelicanfs")
     check((paths.build_dir() / "music_input").exists(), f"build {paths.build_dir()}")
     check(paths.main_xml().exists(), f"main XML {paths.main_xml()}")
@@ -68,7 +68,7 @@ def analysis():
     import matplotlib.pyplot as plt
     import mplhep
 
-    import jetscape as js
+    import pyglacier as js
 
     matplotlib.use("Agg")
     rng = np.random.default_rng(1)
@@ -97,7 +97,7 @@ def analysis():
     if eos:
         check(os.path.isfile(eos), f"MUSIC_EOS_TABLE {eos}")
     else:
-        from jetscape import paths
+        from pyglacier import paths
         eos = str(paths.build_dir() / "EOS" / "hotQCD" / "hrg_hotqcd_eos_binary.dat")
         check(os.path.isfile(eos), f"MUSIC's EoS table {eos} (MUSIC_EOS_TABLE unset)")
 

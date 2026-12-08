@@ -23,7 +23,7 @@ h5py = pytest.importorskip("h5py")
 uproot = pytest.importorskip("uproot")
 ak = pytest.importorskip("awkward")
 
-from jetscape.hadrons_h5 import HadronH5Writer  # noqa: E402
+from pyglacier.hadrons_h5 import HadronH5Writer  # noqa: E402
 
 EXPORT = Path(__file__).resolve().parents[2] / "production" / "prod_AuAu_0_10_jet" / "root_export"
 
@@ -32,15 +32,15 @@ def test_the_old_script_is_the_package_converter():
     spec = importlib.util.spec_from_file_location("hadrons_to_root", EXPORT / "hadrons_to_root.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    from jetscape import root_out
+    from pyglacier import root_out
     for name in ("main", "load_columns", "write_uproot", "write_root", "have_pyroot", "export_level"):
         assert getattr(mod, name) is getattr(root_out, name)
     assert os.path.exists(os.path.join(root_out.HERE, "root_writers.h"))
 
 
 def _h2r():
-    """The converter: jetscape.root_out (root_export/hadrons_to_root.py is a thin script)."""
-    from jetscape import root_out
+    """The converter: pyglacier.root_out (root_export/hadrons_to_root.py is a thin script)."""
+    from pyglacier import root_out
     return root_out
 
 

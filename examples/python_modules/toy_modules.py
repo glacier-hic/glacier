@@ -1,5 +1,5 @@
 """
-example/python_modules/toy_modules.py
+examples/python_modules/toy_modules.py
 
 One small JETSCAPE module per stage, written in Python: templates for your own. Each
 subclasses the C++ base class and overrides the method JETSCAPE calls, with the C++ name
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
-from jetscape import pyjetscape_core as js
+from pyglacier import pyjetscape_core as js
 
 
 class ToyGun(js.HardProcess):

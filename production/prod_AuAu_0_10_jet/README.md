@@ -1898,7 +1898,7 @@ For a campaign with `--write-particlize`, also check the two test jobs of recipe
 python hadronize.py out_val/AuAu_0_10_jet_seed0900_particlize.h5 --use-stored-seeds \
        --tags bulk_jet,jet_frag --out-dir out_val/offline
 python - <<'EOF'
-import h5py, numpy as np, jetscape.h5_compression
+import h5py, numpy as np, pyglacier.h5_compression
 for tag in ("bulk_jet", "jet_frag"):
     a = h5py.File(f"out_val/AuAu_0_10_jet_seed0900_inline_{tag}.h5")["hadrons"]
     b = h5py.File(f"out_val/offline/AuAu_0_10_jet_seed0900_hadrons_{tag}.h5")["hadrons"]

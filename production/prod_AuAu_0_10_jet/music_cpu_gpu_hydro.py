@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py
+production/prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py
 
 MUSIC on the CPU (double precision) against MUSIC4GPU (single precision, vacuum cells put at
 rest): the same events, both written on MUSIC's grid.  See docs/MUSIC_CPU_vs_GPU.md.
@@ -54,8 +54,8 @@ def eos_table_of(attrs):
         eos = m.group(1) if m else "9"
     if eos not in EOS_TABLES:
         sys.exit(f"the pair file ran MUSIC EOS {eos}: no hotQCD table for it (pass --eos)")
-    try:      # jetscape.paths when importable ($JETSCAPE_BUILD, a copy, the xscape wheel)
-        from jetscape import paths
+    try:      # pyglacier.paths when importable ($JETSCAPE_BUILD, a copy, the xscape wheel)
+        from pyglacier import paths
         build = str(paths.build_dir())
     except (ImportError, FileNotFoundError):
         build = os.environ.get("JETSCAPE_BUILD") or os.path.join(XSCAPE, "build_gpu")

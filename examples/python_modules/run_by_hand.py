@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/python_modules/run_by_hand.py
+examples/python_modules/run_by_hand.py
 
 The pipeline of run_from_xml.py built in Python (Mode B): the toy modules of
 toy_modules.py placed in the managers by hand, a Python writer and the C++ ASCII writer

@@ -129,7 +129,7 @@ except ImportError:  # pragma: no cover
 
 if HAS_H5PY:
     # registers the hdf5plugin filters (Blosc, the default compression), so every reader
-    # that imports jetscape opens the files; README_h5_optim.md
+    # that imports pyglacier opens the files; README_h5_optim.md
     from . import h5_compression  # noqa: F401
     from .h5_compression import HAVE_HDF5PLUGIN, round_mantissa  # noqa: F401
     from .fno_h5_writer import FnoH5Writer, grid_attrs, repad_to  # noqa: F401

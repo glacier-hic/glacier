@@ -10,7 +10,7 @@ extension.
 import numpy as np
 import pytest
 
-core = pytest.importorskip("jetscape.pyjetscape_core")
+core = pytest.importorskip("pyglacier.pyjetscape_core")
 
 SLIM = ["energy_density", "entropy_density", "temperature", "vx", "vy", "vz"]
 NTAU, NX, NY, NETA = 3, 4, 5, 2

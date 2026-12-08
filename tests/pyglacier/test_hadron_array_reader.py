@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_particlize_h5 as tp  # noqa: E402  (the synthetic two-seed campaign)
-from jetscape.hadrons_h5 import (  # noqa: E402
+from pyglacier.hadrons_h5 import (  # noqa: E402
     CHARGED, HadronFile, HadronFileReader, HadronH5Writer, Hadrons, _read_rows)
 
 
@@ -54,7 +54,7 @@ def _file(tmp_path, n_units=6):
 
 @pytest.mark.parametrize("units", [None, [4, 1], [2, 2, 0], slice(1, 5, 2), 3, []])
 def test_from_h5_units_reads_the_same_hadrons(tmp_path, units):
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     path = _file(tmp_path)
     full = HadronArray.from_h5(path)
@@ -140,7 +140,7 @@ def test_hadron_array_empty_surfaces_and_bad_samples(tmp_path):
 
 def test_hadron_array_reads_only_what_it_needs(tmp_path, monkeypatch):
     """The reader reads the selected rows only, not whole datasets."""
-    import jetscape.hadrons_h5 as hh
+    import pyglacier.hadrons_h5 as hh
 
     tp._two_seeds(tmp_path)
     calls = []
@@ -155,7 +155,7 @@ def test_hadron_array_reads_only_what_it_needs(tmp_path, monkeypatch):
 
 # ── to_awkward: charged, massless, pion_mass ──────────────────────────────────────────
 def _mixed():
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     pid = np.array([211, -321, 22, 111, 2212, 11, 130], np.int32)
     p = np.zeros((7, 4), np.float32)
@@ -170,7 +170,7 @@ def test_to_awkward_charged_massless_and_pion_mass():
     pytest.importorskip("vector")
     import awkward as ak
 
-    from jetscape.awkward_views import M_PION
+    from pyglacier.awkward_views import M_PION
 
     h = _mixed()
     want_charged = np.isin(np.abs(h.pid), CHARGED)
@@ -194,7 +194,7 @@ def test_to_awkward_charged_massless_and_pion_mass():
 def test_to_awkward_by_unit_on_a_file(tmp_path):
     pytest.importorskip("awkward")
     pytest.importorskip("vector")
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     path = _file(tmp_path)
     with HadronFile(path) as hf:
@@ -208,7 +208,7 @@ def test_arrays_from_files_are_native_and_cluster_with_fastjet(tmp_path):
     """An HDF5 dataset's dtype is marked '<', and so is an array allocated with it; fastjet
     3.5's array interface fails on that (its correct_byteorder returns a dtype), so the
     reads hand out native ('=') arrays, as h5py's own reads are."""
-    from jetscape import HadronArray
+    from pyglacier import HadronArray
 
     tp._two_seeds(tmp_path)
     with HadronFileReader(str(tmp_path)) as r:

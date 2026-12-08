@@ -99,7 +99,7 @@ for f in iSS_tables/deltaf_tables/urqmd/NEoS4D_22mom_deltafCoeff.bin \
   [ -s "$TREE/$f" ] || { echo "$TREE/$f is missing: a download of get_*.sh failed" >&2; exit 1; }
 done
 # freestream-milne's input file: FreestreamMilne reads ./freestream_input and silently takes
-# built-in defaults without it; run_in_workdir.sh and jetscape.workdir link it from the data
+# built-in defaults without it; run_in_workdir.sh and pyglacier.workdir link it from the data
 # folder into each job's directory.  X-SCAPE's install rules don't ship it (only its build
 # tree gets a copy), so it is added here.
 if [ ! -s "$TREE/freestream_input" ]; then

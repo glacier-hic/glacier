@@ -16,7 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 # a pyjetscape_core that is there but does not load is an error, not a skip
-core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
+core = pytest.importorskip("pyglacier.pyjetscape_core", exc_type=ModuleNotFoundError)
 
 
 def test_a_new_hydro_module_starts_at_zero():

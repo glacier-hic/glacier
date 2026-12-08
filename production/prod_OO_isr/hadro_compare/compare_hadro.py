@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_OO_isr/hadro_compare/compare_hadro.py
+production/prod_OO_isr/hadro_compare/compare_hadro.py
 
 The jet hadrons of run_hadro_compare.sh's five campaigns (O+O 200 GeV, Matter only,
 iColoredHadronization), compared in pairs that share their partons event by event:
@@ -33,7 +33,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
-import jetscape.h5_compression  # noqa: E402,F401  (the HDF5 filter plugin)
+import pyglacier.h5_compression  # noqa: E402,F401  (the HDF5 filter plugin)
 import h5py  # noqa: E402
 
 CAMPAIGNS = ("before", "after", "reconnect", "thermal", "fake")

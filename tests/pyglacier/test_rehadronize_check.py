@@ -19,7 +19,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from jetscape.hadrons_h5 import (CHARGED, HadronFile, HadronH5Writer,  # noqa: E402
+from pyglacier.hadrons_h5 import (CHARGED, HadronFile, HadronH5Writer,  # noqa: E402
                                  hadron_precision, hadron_selection, pseudorapidity)
 
 OO = ROOT / "production" / "prod_OO_isr"

@@ -60,7 +60,7 @@ def campaign(tmp_path):
 def _writers():
     out = ["uproot"]
     try:
-        from jetscape import root_out as h2r     # root_export/hadrons_to_root.py's code
+        from pyglacier import root_out as h2r     # root_export/hadrons_to_root.py's code
         if h2r.have_pyroot():
             out.append("root")
     except ImportError:

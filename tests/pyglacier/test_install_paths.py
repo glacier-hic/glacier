@@ -2,7 +2,7 @@
 tests/test_install_paths.py
 
 An installed X-SCAPE (the xscape wheel, docs: "Packaging X-SCAPE for Metal Macs"):
-jetscape.paths falls back to the wheel's installed tree, '../' paths with no target to the
+pyglacier.paths falls back to the wheel's installed tree, '../' paths with no target to the
 build's asset of the same name, the hydro label from the core's MUSIC_BACKEND, the iSS
 commit from BUILD_INFO.txt, and xscape-examples.  A stand-in installed tree in a temporary
 directory; nothing here runs X-SCAPE.
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from jetscape import copy_examples, hadronizer, paths, workdir
+from pyglacier import copy_examples, hadronizer, paths, workdir
 
 
 @pytest.fixture

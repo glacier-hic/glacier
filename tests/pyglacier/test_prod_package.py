@@ -1,9 +1,9 @@
 """
 tests/test_prod_package.py
 
-What the production drivers share is the package jetscape.prod (GLACIER step 4(c)): no driver loads
+What the production drivers share is the package pyglacier.prod (GLACIER step 4(c)): no driver loads
 another by its file path, the drivers' old names are the package's, and the job-XML editing
-(jetscape.prod.xmledit) and the hard-process checks behave as they did in the drivers.  The
+(pyglacier.prod.xmledit) and the hard-process checks behave as they did in the drivers.  The
 drivers' job XMLs were compared before and after the move with their --dry-run (every driver,
 17 option sets: identical); the gate's level 2 runs them.
 """
@@ -42,8 +42,8 @@ def test_no_production_script_loads_another_by_its_path():
 
 
 def test_importing_the_package_needs_no_tree():
-    from jetscape import prod
-    from jetscape.prod import bulk, hadronization, hard, options, xmledit  # noqa: F401
+    from pyglacier import prod
+    from pyglacier.prod import bulk, hadronization, hard, options, xmledit  # noqa: F401
     assert set(prod._PATHS) == {"XSCAPE", "BUILD", "MAIN_XML"}
     assert hard.JET_USER_XML_NAME == "AuAu_MCGlauber_MUSIC_0_10_jet.xml"
     assert hadronization.HADRONIZE_XML_NAME == "hadronize.xml"
@@ -58,9 +58,9 @@ def test_the_drivers_names_are_the_package_code():
         rv = _load("prod_AuAu_0_10_jet/run_prod_vacuum.py", "_t_rv")
         rs = _load("prod_AuAu_0_10_jet/run_prod_jet_single.py", "_t_rs")
         rh = _load("prod_OO_isr/rehadronize_jets.py", "_t_rh")
-    except FileNotFoundError as exc:          # jetscape.paths: no X-SCAPE tree around
+    except FileNotFoundError as exc:          # pyglacier.paths: no X-SCAPE tree around
         pytest.skip(str(exc))
-    from jetscape.prod import bulk, hadronization, hard, options, xmledit
+    from pyglacier.prod import bulk, hadronization, hard, options, xmledit
     for name in ("add_h5_args", "check_env", "apply_hydro_fixes", "eloss_start_rule"):
         assert getattr(rp, name) is getattr(options, name), name
     for name in ("music_box", "load_grid_yaml", "collision_system", "_TOL"):
@@ -87,7 +87,7 @@ def _doc():
 
 
 def test_xmledit_values_and_paths():
-    from jetscape.prod import xmledit as X
+    from pyglacier.prod import xmledit as X
     root = _doc()
     assert X.text(root, "Eloss/tStart") == "0.5"
     eloss = root.find("Eloss")
@@ -102,7 +102,7 @@ def test_xmledit_values_and_paths():
 
 
 def test_apply_xml_set_checks_and_reports():
-    from jetscape.prod import xmledit as X
+    from pyglacier.prod import xmledit as X
     root = _doc()
     problems, applied = X.apply_xml_set(root, ["Eloss/tStart=0.6", "Hydro/MUSIC[1]/a=5",
                                                "Eloss/Matter=3", "Hydro/MUSIC/a=7", "nonsense"])
@@ -116,7 +116,7 @@ def test_apply_xml_set_checks_and_reports():
 
 
 def test_pthat_windows_parse_and_text():
-    from jetscape.prod import hard
+    from pyglacier.prod import hard
     bins = hard.parse_pthat_bins("10-20,20-30")
     assert [tuple(map(float, b)) for b in bins] == [(10.0, 20.0), (20.0, 30.0)]
     assert hard.pthat_bins_text(bins) == "10 20 20 30"     # PythiaGun's <pTHatBin> list
@@ -127,7 +127,7 @@ def test_one_xml_set_for_every_driver():
     unchecked variants are gone): a path names one element, not one with children; the O+O
     driver's exact text and existing parent as options; check_xml_set refuses what the
     driver overwrites or removes."""
-    from jetscape.prod import xmledit as X
+    from pyglacier.prod import xmledit as X
     root = _doc()
     problems, applied = X.apply_xml_set(root, ["Hydro/MUSIC/a=9"])          # ambiguous
     assert applied == [] and "give its index" in problems[0]

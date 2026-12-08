@@ -14,12 +14,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 # a pyjetscape_core that is there but does not load is an error, not a skip
-core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
+core = pytest.importorskip("pyglacier.pyjetscape_core", exc_type=ModuleNotFoundError)
 
-import jetscape  # noqa: E402
-from jetscape import pythonic  # noqa: E402
-from jetscape.hadron_array import HadronArray  # noqa: E402
-from jetscape.records import (EDGE_DTYPE, FINAL_PARTON_DTYPE, INITIATOR_DTYPE,  # noqa: E402
+import pyglacier  # noqa: E402
+from pyglacier import pythonic  # noqa: E402
+from pyglacier.hadron_array import HadronArray  # noqa: E402
+from pyglacier.records import (EDGE_DTYPE, FINAL_PARTON_DTYPE, INITIATOR_DTYPE,  # noqa: E402
                               NODE_DTYPE, edge_records, final_parton_records,
                               final_parton_rows, hard_parton_records, initiator_records,
                               node_records, QCD_STRING_DTYPE, qcd_string_records)
@@ -45,8 +45,8 @@ def test_the_installer_refuses_dunders_outside_its_list_and_existing_ones():
 
 def test_install_is_idempotent_and_the_layer_is_on_the_core_module():
     pythonic.install()
-    assert core.make_parton is jetscape.make_parton
-    assert core.to_awkward is jetscape.to_awkward
+    assert core.make_parton is pyglacier.make_parton
+    assert core.to_awkward is pyglacier.to_awkward
     names = pythonic.installed_names()
     assert "PartonShower.__iter__" in names and "PartonShower.__len__" not in names
     assert not any(n.startswith(("Parton.__eq__", "Hadron.__eq__")) for n in names)
@@ -91,7 +91,7 @@ def test_initiator_edge_node_and_hard_records():
     ini[:, :3] = rng.integers(0, 5, (4, 3))
     r = initiator_records(ini)
     assert r.dtype == INITIATOR_DTYPE
-    from jetscape.records import initiator_rows
+    from pyglacier.records import initiator_rows
     assert np.array_equal(initiator_rows(r), ini)                # and back
     assert np.array_equal(r["E"], ini[:, 6]) and np.array_equal(r["t"], ini[:, 10])
     assert np.array_equal(r["px"], ini[:, 3]) and np.array_equal(r["x"], ini[:, 7])
@@ -185,14 +185,14 @@ def test_to_awkward_of_final_partons_is_showers_by_partons():
     ak = pytest.importorskip("awkward")
     pytest.importorskip("vector")
     r = final_parton_records(_final_rows(10))
-    a = jetscape.to_awkward(r)
+    a = pyglacier.to_awkward(r)
     assert ak.num(a).tolist() == [4, 4, 2]
     assert np.array_equal(ak.to_numpy(ak.flatten(a.E)), r["E"])
     assert np.array_equal(ak.to_numpy(ak.flatten(a.position.t)), r["t"])
     assert np.allclose(ak.to_numpy(ak.flatten(a.pt)), np.hypot(r["px"], r["py"]))
     assert "mass" not in a.fields
     assert np.array_equal(ak.to_numpy(ak.flatten(a.rest_mass)), r["mass"])
-    flat = jetscape.to_awkward(np.zeros(3, EDGE_DTYPE))
+    flat = pyglacier.to_awkward(np.zeros(3, EDGE_DTYPE))
     assert len(flat) == 3 and flat.ndim == 1
 
 
@@ -213,27 +213,27 @@ def test_fastjet_on_the_awkward_view_equals_a_loop_over_samples():
 
 def test_select_by_name_class_and_the_charged_list():
     pytest.importorskip("particle")
-    from jetscape.hadrons_h5 import CHARGED
+    from pyglacier.hadrons_h5 import CHARGED
 
     pid = np.array([211, -211, 111, 2212, -2212, 3122, 22, 11, 321, 310, 113, 2224])
     h = HadronArray(pid, np.zeros(12), np.zeros((12, 4)), np.zeros((12, 4)), np.zeros(12))
-    assert list(pid[jetscape.select(h, "pi+")]) == [211]
-    assert list(pid[jetscape.select(h, ["K+", "p~"])]) == [-2212, 321]
-    assert set(pid[jetscape.select(h, "baryon")]) == {2212, -2212, 3122, 2224}
-    assert set(pid[jetscape.select(h, "strange")]) == {3122, 321, 310}
-    charged = jetscape.select(pid, "charged")
+    assert list(pid[pyglacier.select(h, "pi+")]) == [211]
+    assert list(pid[pyglacier.select(h, ["K+", "p~"])]) == [-2212, 321]
+    assert set(pid[pyglacier.select(h, "baryon")]) == {2212, -2212, 3122, 2224}
+    assert set(pid[pyglacier.select(h, "strange")]) == {3122, 321, 310}
+    charged = pyglacier.select(pid, "charged")
     stable = ~np.isin(pid, [113, 2224])            # resonances: in "charged", not CHARGED
     assert np.array_equal(charged[stable], np.isin(np.abs(pid), CHARGED)[stable])
     assert set(pid[charged & ~np.isin(np.abs(pid), CHARGED)]) == {2224}
     with pytest.raises(ValueError, match="neither a PDG name"):
-        jetscape.select(pid, "pion")
+        pyglacier.select(pid, "pion")
 
 
 def test_select_on_awkward_keeps_the_shape():
     ak = pytest.importorskip("awkward")
     pytest.importorskip("particle")
     a = HadronArray.from_dict(_hadron_dict()).to_awkward(charge=True)
-    m = jetscape.select(a, "charged")
+    m = pyglacier.select(a, "charged")
     assert ak.num(m).tolist() == ak.num(a).tolist()
     assert np.array_equal(ak.to_numpy(ak.flatten(m)),
                           ak.to_numpy(ak.flatten(a.charge)) != 0)
@@ -391,7 +391,7 @@ def test_hadronization_returns_hadrons_or_hadrons_and_partons():
 # ------------------------------------------------------------------------------ facade
 
 def test_the_particle_view():
-    from jetscape.particles import view
+    from pyglacier.particles import view
 
     p = core.make_parton(21, (10, 3, 4, 5), (0.5, 1, 2, 3), stat=2)
     v = view(p)
@@ -410,7 +410,7 @@ def test_the_particle_view():
 def test_hadron_array_through_a_hadron_file(tmp_path):
     ak = pytest.importorskip("awkward")
     pytest.importorskip("h5py")
-    from jetscape.hadrons_h5 import Hadrons, HadronH5Writer
+    from pyglacier.hadrons_h5 import Hadrons, HadronH5Writer
 
     units = [HadronArray.from_dict(_hadron_dict(c)) for c in ((3, 0, 4), (5, 2, 1))]
     path = tmp_path / "x_hadrons_bulk_bg.h5"

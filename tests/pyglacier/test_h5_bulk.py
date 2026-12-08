@@ -1,8 +1,8 @@
 """
 tests/test_h5_bulk.py
 
-Tests for the pure-Python HDF5 bulk writer (jetscape.fno_h5_writer,
-jetscape.bulk_sources, jetscape.fast_h5_bulk).
+Tests for the pure-Python HDF5 bulk writer (pyglacier.fno_h5_writer,
+pyglacier.bulk_sources, pyglacier.fast_h5_bulk).
 
 Nothing here runs MUSIC: the interpolation is checked against a literal transcription of
 the C++ EvolutionHistory::get(), and the schema is checked against FNO4d's loaders when
@@ -27,8 +27,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
-from jetscape.bulk_sources import Grid, attrs_from_grids, resample, resolve_out_grid
-from jetscape.fno_h5_writer import SCALAR_KEYS, FnoH5Writer
+from pyglacier.bulk_sources import Grid, attrs_from_grids, resample, resolve_out_grid
+from pyglacier.fno_h5_writer import SCALAR_KEYS, FnoH5Writer
 
 h5py = pytest.importorskip("h5py")
 pytest.importorskip("scipy")
@@ -334,7 +334,7 @@ def test_pinned_choose_ntau_does_not_grow(tmp_path):
 
 
 def test_reader_round_trip(tmp_path):
-    from jetscape.fast_h5_bulk import read_fast_h5_bulk
+    from pyglacier.fast_h5_bulk import read_fast_h5_bulk
 
     p = tmp_path / "evo.h5"
     _, payload = write_two_ragged_events(p)
@@ -403,7 +403,7 @@ class _StubHydro:
 
 def test_framework_mode_picks_e_vx_vy_vz_and_not_temperature():
     """to_numpy_full is [e, T, vx, vy, vz]; slicing [:4] would store T as vx."""
-    from jetscape.bulk_sources import event_array
+    from pyglacier.bulk_sources import event_array
 
     _, g = make_source(nx=4, ny=4, neta=3, ntau=3)
     rng = np.random.default_rng(3)
@@ -434,7 +434,7 @@ class _StubBulkInfoFrames(_StubBulkInfo):
 
 def test_framework_mode_reads_frame_by_frame_with_the_same_values():
     """frame_numpy (one tau frame at a time) gives what to_numpy_full gives, on any grid."""
-    from jetscape.bulk_sources import event_array
+    from pyglacier.bulk_sources import event_array
 
     _, g = make_source(nx=5, ny=4, neta=3, ntau=4)
     rng = np.random.default_rng(5)
@@ -508,7 +508,7 @@ def _job(tmp_path, name, ntaus):
 
 
 def test_repad_to_reconciles_files_and_keeps_them_loadable(tmp_path):
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     a, b = _job(tmp_path, "jobA", (10, 14)), _job(tmp_path, "jobB", (9, 21))
     with h5py.File(a, "r") as f:
@@ -523,12 +523,12 @@ def test_repad_to_reconciles_files_and_keeps_them_loadable(tmp_path):
         assert f["arr"].id.get_storage_size() == before, "re-pad must not move data"
         assert np.all(f["arr"][1, ..., 14:] == 0.0)
     # the whole point: the two now concatenate
-    from jetscape.fast_h5_bulk import read_fast_h5_bulk
+    from pyglacier.fast_h5_bulk import read_fast_h5_bulk
     assert [e.shape[0] for e in read_fast_h5_bulk(a)["events"]] == [10, 14]
 
 
 def test_repad_to_accepts_a_generous_target_and_is_idempotent(tmp_path):
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     a, b = _job(tmp_path, "jobA", (10, 14)), _job(tmp_path, "jobB", (9, 21))
     target, changed = repad_to([a, b], choose_ntau=200, verbose=False)
@@ -538,7 +538,7 @@ def test_repad_to_accepts_a_generous_target_and_is_idempotent(tmp_path):
 
 def test_repad_to_refuses_to_shrink(tmp_path):
     """Shrinking an HDF5 dataset discards data permanently -- never silently."""
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     a, b = _job(tmp_path, "jobA", (10, 14)), _job(tmp_path, "jobB", (9, 21))
     with pytest.raises(ValueError, match="discards data permanently"):
@@ -548,7 +548,7 @@ def test_repad_to_refuses_to_shrink(tmp_path):
 
 
 def test_repad_to_refuses_mismatched_spatial_dims(tmp_path):
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     a = _job(tmp_path, "jobA", (10, 14))
     b = tmp_path / "other.h5"
@@ -559,7 +559,7 @@ def test_repad_to_refuses_mismatched_spatial_dims(tmp_path):
 
 def test_repad_to_refuses_a_fixed_tau_axis(tmp_path):
     """An FNO4d-written file has no maxshape, so it needs a rewrite, not a resize."""
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     a = _job(tmp_path, "jobA", (10, 14))
     fixed = tmp_path / "fixed.h5"
@@ -575,7 +575,7 @@ def test_repad_to_refuses_a_fixed_tau_axis(tmp_path):
 def test_repad_to_grows_the_source_group_with_arr(tmp_path):
     """fast_data's /source datasets carry the same tau axis; leaving them behind would
     silently desync the file."""
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     p = tmp_path / "withsource.h5"
     with h5py.File(p, "w") as f:
@@ -596,7 +596,7 @@ def test_repad_to_grows_the_source_group_with_arr(tmp_path):
 
 
 def test_repad_to_rejects_an_already_inconsistent_file(tmp_path):
-    from jetscape.fno_h5_writer import repad_to
+    from pyglacier.fno_h5_writer import repad_to
 
     p = tmp_path / "skew.h5"
     with h5py.File(p, "w") as f:
@@ -622,11 +622,11 @@ def test_h5_tooling_imports_without_the_compiled_extension(tmp_path):
     import subprocess
 
     pkg = Path(__file__).resolve().parents[2] / "python" / "pyglacier"
-    dst = tmp_path / "jetscape"
+    dst = tmp_path / "pyglacier"
     shutil.copytree(pkg, dst, ignore=shutil.ignore_patterns("__pycache__", "*.so"))
 
     code = (
-        "import jetscape as js;"
+        "import pyglacier as js;"
         "assert js.HAS_CORE is False, js.HAS_CORE;"
         "assert js.HAS_H5PY is True;"
         "assert js.repad_to and js.FnoH5Writer and js.grid_attrs and js.read_fast_h5_bulk;"

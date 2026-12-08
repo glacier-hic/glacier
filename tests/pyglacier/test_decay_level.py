@@ -2,7 +2,7 @@
 tests/test_decay_level.py
 
 --decay-level (decay-history plan, Phase A step 3; branch decay_hist_hepmc3): the base
-level in production.  jetscape.hadronizer's set_base_level / decay_level_attrs / tag_attrs,
+level in production.  pyglacier.hadronizer's set_base_level / decay_level_attrs / tag_attrs,
 and the options of hadronize.py and run_prod_jet.py --hadrons-only.  No compiled extension
 needed beyond what the example scripts import.
 """
@@ -20,7 +20,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from jetscape import hadronizer as hz  # noqa: E402
+from pyglacier import hadronizer as hz  # noqa: E402
 
 EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
 HADRONIZE_XML = ROOT / "production" / "config" / "hadronize.xml"
@@ -182,7 +182,7 @@ def test_primary_files_carry_no_decay_level(tmp_path):
 def test_readers_decay_base_level_files_by_default(tmp_path):
     import numpy as np
 
-    from jetscape.hadrons_h5 import HadronFile, HadronH5Writer, Hadrons
+    from pyglacier.hadrons_h5 import HadronFile, HadronH5Writer, Hadrons
 
     for name, level in (("base.h5", "base"), ("legacy.h5", None)):
         attrs = {"source": "x", **({"decay_level": level} if level else {})}

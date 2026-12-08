@@ -10,7 +10,10 @@ shim keeps code written for it working, unchanged:
     python -m jetscape.repad_h5 ...    # runs pyglacier.repad_h5
 
 The same objects, not copies: classes, caches and monkeypatches are shared between the two
-names. New code imports pyglacier. GLACIER removes the shim in 3.0.
+names. New code imports pyglacier: since GLACIER step 6.9 the first ``import jetscape`` of a
+process gives a DeprecationWarning, attributed to the line that imported it (Python shows it
+by default for ``__main__``, i.e. scripts and notebooks; pytest lists it). GLACIER removes the
+shim in 3.0.
 """
 
 from __future__ import annotations
@@ -19,7 +22,9 @@ import importlib
 import importlib.abc
 import importlib.machinery
 import importlib.util
+import os
 import sys
+import warnings
 
 _OLD, _NEW = "jetscape", "pyglacier"
 
@@ -70,6 +75,29 @@ class _Alias(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 if not any(isinstance(f, _Alias) for f in sys.meta_path):
     sys.meta_path.insert(0, _Alias())
+
+_MESSAGE = ("the package name 'jetscape' (js-contrib's PyJetscape up to v1.9) is 'pyglacier' in "
+            "GLACIER: import pyglacier instead; the old name goes in GLACIER 3.0")
+_IMPORTLIB = os.path.dirname(importlib.__file__)
+
+
+def _stacklevel() -> int:
+    """warnings.warn's stacklevel for the line that imported jetscape. warnings already steps
+    over importlib's bootstrap frames; this also steps over the importlib package
+    (importlib.import_module), so the warning names the importer's file and line."""
+    f, n = sys._getframe(2), 2                      # 1: this module; 2: the first frame above
+    while f is not None:
+        name = f.f_code.co_filename
+        if "importlib" in name and "_bootstrap" in name:
+            f = f.f_back                            # not counted: warnings skips it too
+            continue
+        if not name.startswith(_IMPORTLIB):
+            break
+        f, n = f.f_back, n + 1
+    return n
+
+
+warnings.warn(_MESSAGE, DeprecationWarning, stacklevel=_stacklevel())
 
 # ``import jetscape`` gives pyglacier itself (importlib returns what sys.modules holds after
 # this module ran)

@@ -19,7 +19,7 @@ same files as v1.9's.
 | up to js-contrib v1.9 | GLACIER 2.0.0 |
 |---|---|
 | X-SCAPE `contrib` with `get_js_contrib.sh` | glacier's manifest `glacier.lock.toml`; `tools/glacier fetch`, `tools/glacier build --preset cuda\|metal\|cpu` |
-| `contribs/PyJetscape/python/jetscape` (`import jetscape`) | `python/pyglacier` (`import pyglacier`; `import jetscape` is the same package) |
+| `contribs/PyJetscape/python/jetscape` (`import jetscape`) | `python/pyglacier` (`import pyglacier`; `import jetscape` is the same package, with a DeprecationWarning; it goes in 3.0) |
 | `contribs/PyJetscape/example/prod_*`, `example/config` | `production/` |
 | the rest of `contribs/PyJetscape/example` | `examples/` |
 | `contribs/PyJetscape/tests` | `tests/pyglacier` |
@@ -39,5 +39,15 @@ same files as v1.9's.
 - `tools/gate.py`: the regression gate every change passes (the package's and the contribs'
   tests, short productions byte-identical to a reference, the analyses on fixed inputs).
 - js-analysis's `env/setup_analysis_env.sh` installs the readers from a glacier checkout
-  (`--glacier DIR`, or a clone); `--js-contrib DIR` for v1.9.
+  (`--glacier DIR`, or a clone). js-analysis's main imports `pyglacier`; with js-contrib v1.9
+  use its tag `v1.9`.
 - `pyglacier.paths.production_dir()`; `xscape-utils` copies the tools without glacier's own.
+
+### Deprecated
+
+- The package name `jetscape`: `import jetscape` still gives `pyglacier` (the same module
+  objects), but warns once per process (DeprecationWarning, at the importing line; shown by
+  default in scripts and notebooks). The production drivers, the examples, the tools,
+  glacier-contrib and js-analysis import `pyglacier`. The old name goes in GLACIER 3.0.
+- `pyglacier.fno_hydro` and the FNO's tensor helpers in `pyglacier.utils`: glacier-contrib's
+  `pyfnohydro`.

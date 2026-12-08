@@ -1,12 +1,12 @@
 """
-example/inspect_bulk_info.py
+examples/inspect_bulk_info.py
 
 Load the evolution history of a JETSCAPE run and inspect it as numpy arrays and
 PyTorch tensors.  Produces matplotlib plots of energy density, temperature, and
 velocity field slices at selected proper-time steps.
 
 Run it from the X-SCAPE build directory, with PyJetscape built (-DUSE_JS_PYJETSCAPE=ON)
-and PyTorch installed.  The XML defaults come from jetscape.paths ($XSCAPE, the checkout,
+and PyTorch installed.  The XML defaults come from pyglacier.paths ($XSCAPE, the checkout,
 or the installed tree).
 
 The user XML must switch X-SCAPE's automatic pipeline off
@@ -26,8 +26,8 @@ Usage (two modes):
        conda activate js_fno
        # from the build tree as below, or from anywhere (a copy made by xscape-examples,
        # the container's /work, the macOS wheel): then the defaults come from
-       # jetscape.paths and the run gets its own working directory
-       # (jetscape.workdir.build_or_job_dir)
+       # pyglacier.paths and the run gets its own working directory
+       # (pyglacier.workdir.build_or_job_dir)
        cd X-SCAPE/build_gpu
        python ../external_packages/js-contrib/contribs/PyJetscape/example/inspect_bulk_info.py
 
@@ -66,9 +66,9 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # contribs/PyJetscape
 sys.path.insert(0, _REPO_ROOT)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "python"))
-# the X-SCAPE tree ($XSCAPE, the checkout, or the macOS wheel's installed tree: jetscape.paths)
+# the X-SCAPE tree ($XSCAPE, the checkout, or the macOS wheel's installed tree: pyglacier.paths)
 # and its FnoHydro contrib, for the default XMLs
-from jetscape import paths as _paths  # noqa: E402
+from pyglacier import paths as _paths  # noqa: E402
 _XSCAPE = str(_paths.xscape_root())
 _FNOHYDRO = os.path.join(_XSCAPE, "external_packages", "js-contrib", "contribs", "FnoHydro")
 # FnoHydro's XML where it is (a checkout, the image), else the production's copy without the
@@ -104,7 +104,7 @@ def parse_args() -> argparse.Namespace:
                    help="Number of fluid features to extract (3 or 4).")
     p.add_argument("--outdir", default="inspect_bulk_info_out",
                    help="Directory to write plot images (and, when not started in a "
-                        "build tree, the run's JobDir: jetscape.workdir.build_or_job_dir).")
+                        "build tree, the run's JobDir: pyglacier.workdir.build_or_job_dir).")
     p.add_argument("--no-show", action="store_true",
                    help="Never open interactive plot windows.")
     p.add_argument("--events", type=int, default=1)
@@ -145,8 +145,8 @@ def run_simulation(args: argparse.Namespace):
         a GaussianIC instance.  Useful for accessing event geometry info.
     """
     #import numpy as np
-    from jetscape import create_module, InitialState
-    from jetscape.run_jetscape import run_manual
+    from pyglacier import create_module, InitialState
+    from pyglacier.run_jetscape import run_manual
 
     # ── Python InitialState subclass: Gaussian IC without external binary ──────
     # GaussianIC overrides Init() to set the grid metadata and Exec() to fill
@@ -227,7 +227,7 @@ def extract_bulk_numpy(hydro, n_features: int) -> "np.ndarray":
     -------
     np.ndarray, shape (ntau, nx, ny, n_features), dtype float32
     """
-    from jetscape.utils import bulk_info_to_numpy
+    from pyglacier.utils import bulk_info_to_numpy
     bulk = hydro.get_bulk_info()
     arr  = bulk_info_to_numpy(bulk, n_features)
     return arr
@@ -452,7 +452,7 @@ def print_summary(arr: "np.ndarray", n_features: int) -> None:
 
 def main() -> None:
     args = parse_args()
-    from jetscape.workdir import build_or_job_dir
+    from pyglacier.workdir import build_or_job_dir
 
     args.outdir = os.path.abspath(args.outdir)
     os.makedirs(args.outdir, exist_ok=True)

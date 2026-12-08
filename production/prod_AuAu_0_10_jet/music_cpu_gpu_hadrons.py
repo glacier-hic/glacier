@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_AuAu_0_10_jet/music_cpu_gpu_hadrons.py
+production/prod_AuAu_0_10_jet/music_cpu_gpu_hadrons.py
 
 Freeze-out surfaces and iSS hadrons of MUSIC on the CPU against MUSIC4GPU, for the same
 events (the two run_prod_jet.py --write-particlize jobs of music_cpu_gpu_hydro.py).  See
@@ -45,9 +45,9 @@ SPECIES = {211: "pi+", 321: "K+", 2212: "p"}
 
 
 def analyze_module():
-    """surface_observables' module: jetscape.surface_summary (until GLACIER step 4(c) the study
+    """surface_observables' module: pyglacier.surface_summary (until GLACIER step 4(c) the study
     hydro_hist_vs_surface/analyze.py, loaded by its path)."""
-    from jetscape import surface_summary
+    from pyglacier import surface_summary
     return surface_summary
 
 
@@ -73,14 +73,14 @@ def match_seeds(gd, cd, stem):
 
 
 def units(d, stem):
-    from jetscape.particlize_h5 import ParticlizeFile
+    from pyglacier.particlize_h5 import ParticlizeFile
     with ParticlizeFile(os.path.join(d, f"{stem}_particlize.h5")) as pf:
         return (list(range(pf.nevents)), sorted(set(int(x) for x in pf.events("bg_unit"))),
                 str(pf.attrs.get("file_uuid", "")))
 
 
 def surfaces(an, d, stem, leg, us):
-    from jetscape.particlize_h5 import ParticlizeFile
+    from pyglacier.particlize_h5 import ParticlizeFile
     with h5py.File(os.path.join(d, f"{stem}.h5"), "r") as pr:
         deta = float(pr.attrs["deta_MUSIC"])
     with ParticlizeFile(os.path.join(d, f"{stem}_particlize.h5")) as pf:
@@ -112,7 +112,7 @@ def flow(ev, half=None):
 
 
 def compare_hadrons(gd, cd, stem, tag, us):
-    from jetscape.hadrons_h5 import EventHadrons, Hadrons
+    from pyglacier.hadrons_h5 import EventHadrons, Hadrons
     hg = Hadrons.from_h5(os.path.join(gd, f"{stem}_hadrons_{tag}.h5"))
     hc = Hadrons.from_h5(os.path.join(cd, f"{stem}_hadrons_{tag}.h5"))
     rows = []

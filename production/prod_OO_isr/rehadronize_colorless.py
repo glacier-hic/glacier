@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-example/prod_OO_isr/rehadronize_colorless.py
+production/prod_OO_isr/rehadronize_colorless.py
 
 Hadronize the jets of a jet_frag file again with COLORLESS (JETSCAPE's string fragmentation without
 colour flow), from the final partons the file stored (partons/: Matter/LBT's output with the recoils,
@@ -20,13 +20,13 @@ hadrons with pstat -1
 (stored with E > 0): an analysis subtracts those (analysis/AuAu-RHIC/auau_raa.py does).  The beam
 remnants and the colour-balancing partons of iColored (hadronization_input/) are not used.
 
-Output: a jet_frag file (jetscape.hadrons_h5) with --n-frag samples (fragmentations) per event, at full
+Output: a jet_frag file (pyglacier.hadrons_h5) with --n-frag samples (fragmentations) per event, at full
 acceptance or, with --eta-max, only the hadrons at |eta| < ETA_MAX (as the jobs' --eta-max), the source's units/ event
 record (pthat, window, weights, the hard partons' rapidities, Glauber values), initiators/ and partons/,
 the source's cross sections and parton cut (attributes), and rehadronized_from / hadronization =
 colorless.  The job's source_uuid and the event -> bulk map (units/bg_unit) are carried over too: put
 the new file next to the job's <stem>_hadrons_bulk_bg.h5 (same stem) and HadronFileReader pairs every
-fragmentation of an event with that event's bulk sample(s).  Seeds: jetscape.hadronizer's per-unit scheme from --seed and the source's file name.
+fragmentation of an event with that event's bulk sample(s).  Seeds: pyglacier.hadronizer's per-unit scheme from --seed and the source's file name.
 """
 
 from __future__ import annotations
@@ -43,11 +43,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10")
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
 # PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package jetscape.prod.
+# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
-from jetscape import prod as jsprod, workdir as jswd  # noqa: E402,F401
-from jetscape.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
+from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
@@ -87,7 +87,7 @@ def parse_args(argv=None):
     p.add_argument("--eta-max", type=float, default=None, dest="eta_max",
                    help="store only hadrons with |eta| < ETA_MAX (default: all; the production jobs' "
                         "--eta-max, e.g. 1.5, keeps the files small)")
-    from jetscape import hadronizer as hz
+    from pyglacier import hadronizer as hz
     hz.add_decay_level_option(p)
     p.add_argument("--build", default=jsprod.BUILD)
     p.add_argument("--main-xml", default=jsprod.MAIN_XML, dest="main_xml")
@@ -100,8 +100,8 @@ def main(argv=None) -> int:
     a = parse_args(argv)
     import h5py
     import hdf5plugin  # noqa: F401
-    from jetscape import hadronizer as hz
-    from jetscape import pyjetscape_core as core
+    from pyglacier import hadronizer as hz
+    from pyglacier import pyjetscape_core as core
 
     src, out = os.path.abspath(a.jet_frag), os.path.abspath(a.out)
     if os.path.exists(out) and not a.force:
