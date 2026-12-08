@@ -63,7 +63,7 @@ js-contrib provides both sides of this:
   [FastHydro](../python/fasthydro.md), a fast 3+1D finite-volume solver running the same
   jet-deposition chain, produces such pairs cheaply.
 - **Using a trained model in the chain.** `FnoHydro` replaces MUSIC with an FNO in C++
-  (through LibTorch), and [`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro] runs a PyTorch model live from Python. See
+  (through LibTorch), and [`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) runs a PyTorch model live from Python. See
   [Python and machine learning](python-ml.md) and [Live PyTorch FNO hydro](../python/fno.md).
 
 ### 4. Python access to the whole framework

@@ -1,6 +1,6 @@
 # Choose your setup
 
-There are four ways to get js-contrib running. Two of them come ready-made, with X-SCAPE,
+There are four ways to get GLACIER running. Two of them come ready-made, with X-SCAPE,
 MUSIC4GPU, iSS, 3dMCGlauber and the Python bindings already compiled: the **production
 container** for Linux machines with an NVIDIA GPU, and the **xscape wheel** for Apple Silicon
 Macs. The third, the **analysis environment**, only reads and analyses the files a production
@@ -11,7 +11,7 @@ Pick by your hardware and by what you want to do; you can have more than one sid
 
 ```mermaid
 flowchart TD
-    A[What do you want to do?] -->|change C++ code, the bindings<br/>or the jetscape package,<br/>FnoHydro with LibTorch, ROOT output| S[Source build<br/>js_fno conda env]
+    A[What do you want to do?] -->|change C++ code, the bindings<br/>or the pyglacier package,<br/>FnoHydro with LibTorch, ROOT output| S[Source build<br/>js_fno conda env]
     A -->|run simulations,<br/>your own scripts and notebooks| B{Which machine?}
     A -->|only read and analyse<br/>production files| N[Analysis environment<br/>Python venv]
     B -->|Linux with an NVIDIA GPU,<br/>an HPC cluster| C[Production container<br/>Docker / Apptainer]
@@ -29,7 +29,7 @@ flowchart TD
 | **analysis** (HDF5, uproot, FastJet, Jupyter) | yes | yes | yes | yes |
 | **the analyses** ([js-analysis](https://github.com/jhputschke/js-analysis)) | clone on the host into the mounted folder, at `/work/js-analysis` | clone next to the examples, `~/xscape/js-analysis` | the clone the venv is made from | a clone, pointed at the tree with `env/use_tree.sh` |
 | **ROOT / PyROOT** | no (uproot reads ROOT files) | no (uproot reads ROOT files) | optional, next to it | yes |
-| **change C++, bindings, `jetscape`** | no | no | no | yes |
+| **change C++, bindings, `pyglacier`** | no | no | no | yes |
 | **FNO hydro with PyTorch** | no PyTorch in the image | no PyTorch in the environment | no | yes |
 | **page** | [Production container](container.md) | [Mac (xscape wheel)](mac.md) | [Analysis environment](analysis-env.md) | [Source build](source.md) |
 
@@ -38,12 +38,12 @@ flowchart TD
     your own physics modules in Python (a hard process, energy loss, hadronization, an
     afterburner, a writer) and run them inside X-SCAPE's event loop next to the C++ modules:
     see [Writing modules in Python](../python/modules.md). Only changes to the C++ code, the
-    bindings or the `jetscape` package itself need the source build.
+    bindings or the `pyglacier` package itself need the source build.
 
 ## The four setups in one paragraph each
 
 **[Production container](container.md)** (`ghcr.io/jhputschke/glacier-prod`). One image holds X-SCAPE
-with MUSIC on the GPU, iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, PyJetscape and its
+with MUSIC on the GPU, iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, pyglacier and its
 Pythonic layer, and the analysis packages with JupyterLab. It runs the productions, your own
 scripts and notebooks, and the analysis. The same image runs on CPU-only nodes for the second
 (hadronization) stage and for analysis. It can't use a Mac's GPU: Docker on macOS runs
@@ -51,7 +51,7 @@ containers in a Linux VM without Metal.
 
 **[xscape wheel](mac.md)** (Apple Silicon). The same software as the container, installed
 natively from a lock file with uv, with MUSIC on the Mac's GPU through Metal. There is no
-compiler, Xcode, Homebrew, conda or Docker to install. It has js-contrib's production tools
+compiler, Xcode, Homebrew, conda or Docker to install. It has GLACIER's production tools
 as commands (`xscape-prodwizard`, `xscape-jobmon`, `xscape-osdf`, ...) and pelicanfs. It does
 not include ROOT, PyTorch, SMASH and a few other modules
 ([what runs with it](mac.md#what-runs-with-the-wheel)), and it can't rebuild X-SCAPE. Intel
@@ -71,12 +71,12 @@ re-hadronization. ROOT can be added next to it from conda.
     and a source build points it at its tree
     ([Analysis environment](analysis-env.md#the-three-environments)).
 
-**[Source build](source.md)** (the `js_fno` conda environment). X-SCAPE (branch `contrib`) and
-its external packages built from source, with js-contrib in the tree. This is the setup for
-changing C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the PyJetscape bindings or the
-`jetscape` package, for the C++ FNO hydro (FnoHydro, through LibTorch), the live PyTorch FNO
-hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container
-`jhputschke/xscape-fno4d-dev` provides the same build environment.
+**[Source build](source.md)** (the `js_fno` conda environment). A glacier checkout: its
+manifest's components fetched (`tools/glacier fetch`) and built from source (`tools/glacier
+build`). This is the setup for changing C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the
+bindings or the `pyglacier` package, for the C++ FNO hydro (FnoHydro, through LibTorch), the
+live PyTorch FNO hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container
+`ghcr.io/jhputschke/glacier-dev` provides the same build environment.
 
 !!! note "Keep them apart"
     The wheel and a source build can share a Mac, and the container and a source build can
@@ -91,15 +91,15 @@ quick starts make both:
 
 | | the examples | the analyses |
 |---|---|---|
-| comes from | js-contrib: installed with the image and the wheel, copied out with `xscape-examples` | [js-analysis](https://github.com/jhputschke/js-analysis), its own repository: `git clone` |
-| where | container `work/examples` (`/work/examples` inside), Mac `~/xscape/examples`; source build: `external_packages/js-contrib/contribs/PyJetscape/example` of the tree | container `work/js-analysis` (`/work/js-analysis` inside), Mac `~/xscape/js-analysis`; analysis venv and source build: any clone |
+| comes from | GLACIER: installed with the image and the wheel, copied out with `xscape-examples DIR` (into `DIR/production` and `DIR/examples`) | [js-analysis](https://github.com/jhputschke/js-analysis), its own repository: `git clone` |
+| where | container `work/production`, `work/examples` (`/work/...` inside), Mac `~/xscape/production`, `~/xscape/examples`; source build: `production/`, `examples/` of the glacier checkout | container `work/js-analysis` (`/work/js-analysis` inside), Mac `~/xscape/js-analysis`; analysis venv and source build: any clone |
 | for | **running** X-SCAPE | **analysing** the files a run writes |
 | holds | the production drivers (`prod_AuAu_0_10_jet/run_prod_jet.py`, ...) and `run_jobs.sh`, the user XMLs (`config/`), the Pythonic examples (`pythonic/`), Python modules (`python_modules/`) | the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb) and their notebooks, the ROOT readers, the Rivet analyses, `env/` (the analysis venv), `analysis/tutorials/first_event.py` |
-| needs | X-SCAPE (container, wheel or source build), usually a GPU | only the `jetscape` readers: any setup, no GPU |
+| needs | X-SCAPE (container, wheel or source build), usually a GPU | only the `pyglacier` readers: any setup, no GPU |
 
-What links them is the `jetscape` package, which is part of the environment, not of either
+What links them is the `pyglacier` package, which is part of the environment, not of either
 folder: the examples run events with it, js-analysis reads their files with it. In the quick
-start, `examples/prod_AuAu_0_10_jet/run_prod_jet_single.py` writes one Au+Au event to `out_auau/`, and
+start, `production/prod_AuAu_0_10_jet/run_prod_jet_single.py` writes one Au+Au event to `out_auau/`, and
 js-analysis's `analysis/tutorials/first_event.py` reads it from there.
 
 - **Why a copy of the examples:** many of them write next to themselves (a production's

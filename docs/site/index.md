@@ -3,19 +3,23 @@ hide:
   - navigation
 ---
 
-# js-contrib
+# GLACIER
 
 **GPU-accelerated X-SCAPE heavy-ion simulations, driven from Python, with the data out in the open.**
 
-js-contrib is the contrib package of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
-[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) event generator, much like
-[fastjet-contrib](https://fastjet.hepforge.org/contrib/) is for FastJet. It takes the full
-multistage simulation (3+1D viscous hydrodynamics, MATTER + LBT jets with the medium
-response, Cooper–Frye particlization and hadronization) and makes it fast enough, scriptable
-enough and portable enough to produce large event samples. Those samples are used for physics
-analyses and as training data for machine-learned surrogates.
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
+distribution of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
+[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) event generator: not a fork of the framework,
+but a tested combination of its components with GPU builds, a Python layer (`pyglacier`),
+ready-made productions, containers and a Mac wheel. It takes the full multistage simulation
+(3+1D viscous hydrodynamics, MATTER + LBT jets with the medium response, Cooper–Frye
+particlization and hadronization) and makes it fast enough, scriptable enough and portable
+enough to produce large event samples. Those samples are used for physics analyses and as
+training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the
+contrib package of X-SCAPE; GLACIER 2.0 is the same stack under one name, one manifest and
+one Python API, with output identical to v1.9.
 
-js-contrib is the side that **produces the files**: the simulation, the productions and their
+GLACIER is the side that **produces the files**: the simulation, the productions and their
 campaigns, and the readers and converters for what they write. The **analyses of those files**
 live in their own repository, [js-analysis](https://github.com/jhputschke/js-analysis): the
 physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb), their
@@ -106,8 +110,8 @@ iSS for the medium's hadrons.
 === "Mac, Apple Silicon (wheel)"
 
     ```bash
-    curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
-    source ~/.venvs/xscape-1.9/bin/activate
+    curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+    source ~/.venvs/xscape-2.0.0/bin/activate
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
     xscape-examples ~/xscape
     cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
@@ -127,13 +131,13 @@ iSS for the medium's hadrons.
         ```
 
         Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on
-        [the Releases page](https://github.com/jhputschke/xscape-macos/releases), `xscape-fetch-data lbt`
+        [the Releases page](https://github.com/jhputschke/glacier/releases), `xscape-fetch-data lbt`
         fetches the LBT tables (240 MB) and `xscape-selftest` checks the environment:
 
         ```bash
-        VER=1.9
+        VER=2.0.0
         mkdir -p ~/xscape && cd ~/xscape
-        curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+        curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
         uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
         source ~/.venvs/xscape-$VER/bin/activate
         uv pip sync xscape-$VER-cp313.lock.txt
@@ -146,18 +150,19 @@ iSS for the medium's hadrons.
 === "Source build"
 
     ```bash
-    cd X-SCAPE
+    cd glacier
     conda activate js_fno
     git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
-    (cd external_packages/glacier/production/prod_AuAu_0_10_jet &&
+    (cd production/prod_AuAu_0_10_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
     source ~/js-analysis/env/use_tree.sh "$PWD"
     cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
     ```
 
-    In your built X-SCAPE tree, in its conda environment; the clone is needed once, and
-    `use_tree.sh` points js-analysis at this tree. Building the tree: [Source build](install/source.md).
+    In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda
+    environment; the clone is needed once, and `use_tree.sh` points js-analysis at this checkout.
+    Building it: [Source build](install/source.md).
 
 === "Any computer (analysis only)"
 
@@ -188,8 +193,9 @@ medium: <pT> of those = 0.578 GeV
 jet hadrons, sample 0: 3 anti-kT R=0.4 jets above 5 GeV, leading pT 20.5 GeV, 19.7 GeV after subtracting the holes' hadrons (76 in the event) at eta 1.10
 ```
 
-Another GPU gives slightly different numbers. The script is a short one on js-contrib's readers
-(`HadronArray`, `select`, `pyglacier.jets`): read it, copy it, change it. An analysis of your
+Another GPU gives slightly different numbers. The script is a short one on pyglacier's readers
+(`HadronArray`, `select`) and js-analysis's jet tools (`analysis/common/jets.py`): read it, copy
+it, change it. An analysis of your
 own builds on the same blocks, the analyses of js-analysis (R<sub>AA</sub>, the jet wake, Z+jet,
 bulk and flow, Pb+Pb, ROOT, Rivet) on productions: [Writing an analysis](analysis/writing.md),
 [Analyse](analysis/index.md). More on this event and its files:
@@ -229,10 +235,10 @@ flowchart TB
     XS --- GLB["3D MC-Glauber"]
     XS --- JET["MATTER + LBT<br/>+ liquefier"]
   end
-  subgraph py["Python (js-contrib)"]
+  subgraph py["Python (pyglacier)"]
     direction TB
-    CORE["pyjetscape_core<br/>bindings"] --> JS["jetscape package<br/>Pythonic layer"]
-    JS --> MOD["your Python modules<br/>PyFNOHydro (PyTorch)"]
+    CORE["pyjetscape_core<br/>bindings"] --> JS["pyglacier package<br/>Pythonic layer"]
+    JS --> MOD["your Python modules<br/>PyFNOHydro (PyTorch, glacier-contrib)"]
   end
   engine --> CORE
   JS --> PROD["productions<br/>Au+Au · Pb+Pb · Z+jet"]
@@ -250,15 +256,21 @@ simulations in a publication, cite the papers listed in
 [Publications and citing](about/references.md).
 
 !!! info "Status"
-    js-contrib follows the X-SCAPE `contrib` branch and MUSIC4GPU `XSCAPE`. The current release
-    is **v1.9**. From 1.5 on, the Mac wheel, the `pyjetscape` package and the production
-    container images all carry js-contrib's release number: the images are tagged by CUDA
-    version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.9` etc. See
-    [Contribs and repositories](reference/contribs.md) for the full list of components.
+    GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier`
+    branch, X-SCAPE `contrib` plus the build hook of the bindings), MUSIC4GPU, iSS, 3dMCGlauber,
+    freestream-milne, glacier-contrib and the LBT tables. The current release is **v2.0.0**; the
+    Mac wheel, the `pyglacier` package and the production images carry its number: the images
+    are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v2.0.0` etc.
+    See [Contribs and repositories](reference/contribs.md) for the full list of components.
 
-    - **v1.9** gives the same production outputs as v1.8 (checked file by file). The analyses
+    - **v2.0.0** (GLACIER) gives the same production outputs as js-contrib v1.9 (checked file by
+      file on CUDA and Metal): js-contrib's PyJetscape is the package `pyglacier` (`import
+      jetscape` still works), its production drivers are glacier's `production/`, its tools
+      `tools/`; the images and the wheel are built from the manifest; PyFNOHydro is
+      glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`).
+    - **v1.9** (js-contrib's last release) gives the same production outputs as v1.8 (checked file by file). The analyses
       moved to their own repository, [js-analysis](https://github.com/jhputschke/js-analysis);
-      their building blocks and the drivers' shared code are in the `jetscape` package
+      their building blocks and the drivers' shared code are in the package (now `pyglacier`)
       ([Writing an analysis](analysis/writing.md)); the campaign runner behind `run_jobs.sh` is
       `pyglacier.jobs` (also the command `xscape-run-jobs`), with a dry run; every driver checks
       `--xml-set` the same way.
@@ -269,5 +281,5 @@ simulations in a publication, cite the papers listed in
       strings' source optionally on the GPU), the energy loss starting at `<Eloss><tStart>`
       (0.6 fm/c in the A+A configs), the faster iSS.
 
-    All changes: [Changes](reference/changes.md) and the
+    All changes: [Changes](reference/changes.md) and js-contrib's
     [v1.9 release notes](https://github.com/jhputschke/glacier/blob/main/docs/notes/RELEASE_v1.9.md).

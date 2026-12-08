@@ -108,9 +108,9 @@ or a [source build](../install/source.md).
 
 ## The productions
 
-All productions live in
-[`contribs/PyJetscape/example/`](https://github.com/jhputschke/glacier/tree/main/examples),
-each in a folder with a driver script, a user XML in `example/config/`, and a `run_jobs.sh`
+All productions live in GLACIER's
+[`production/`](https://github.com/jhputschke/glacier/tree/main/production),
+each in a folder with a driver script, a user XML in `production/config/`, and a `run_jobs.sh`
 for campaigns. In the container they are under
 `/opt/glacier/production` (Docker starts in its
 `prod_AuAu_0_10_jet`; the productions run from there with their output under `/work`), and

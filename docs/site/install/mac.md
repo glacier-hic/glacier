@@ -5,9 +5,9 @@ It comes as a Python wheel, `xscape`, installed with [uv](https://docs.astral.sh
 lock file. There is no compiler and no container involved. Docker on a Mac can't reach the
 GPU, so on a Mac the wheel takes the place of the [production container](container.md); the
 scripts, notebooks and outputs are the same. The environment holds X-SCAPE with MUSIC
-(MUSIC4GPU, Metal), iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, PyJetscape and its
+(MUSIC4GPU, Metal), iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, pyglacier and its
 Pythonic layer, and the analysis packages (awkward, vector, fastjet, particle, hist, mplhep,
-matplotlib, scipy, pandas, uproot, JupyterLab), pelicanfs for `osdf://` paths, and js-contrib's
+matplotlib, scipy, pandas, uproot, JupyterLab), pelicanfs for `osdf://` paths, and GLACIER's
 production tools as commands (`xscape-prodwizard`, `xscape-jobmon`, `xscape-osdf`, ...).
 
 **What it can't do:** rebuild X-SCAPE or the bindings (that needs the
@@ -28,19 +28,20 @@ use macOS offers to install it with the Command Line Tools, and the analyses als
 download.
 
 !!! info "Releases"
-    The wheels are published on the
-    [Releases page of jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases).
-    The current release is **v1.9**; check that page for the latest. Each release is a set
-    of three files: the `xscape` wheel (X-SCAPE, 175 MB), the `pyjetscape` wheel (the Python
-    package), and a **lock file** `xscape-<version>-cp313.lock.txt`, which names every package
-    of the environment with its exact version and checksum. You install from the lock file,
-    so every Mac gets exactly the same software.
+    The wheels are attached to the
+    [glacier releases](https://github.com/jhputschke/glacier/releases).
+    The current release is **v2.0.0**; check that page for the latest. Each release carries
+    three files for the Mac: the `xscape` wheel (X-SCAPE, 175 MB), the `pyglacier` wheel (the
+    Python package), and a **lock file** `xscape-<version>-cp313.lock.txt`, which names every
+    package of the environment with its exact version and checksum. You install from the lock
+    file, so every Mac gets exactly the same software.
 
-    **Version numbers:** from 1.5 on, a release has the number of the js-contrib release it
-    is built from (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9), the same number as the
-    production containers of that release (`cu126-v1.9`, `cu130-v1.9`, `cu124-v1.9`), which
-    are built from the same commits. Earlier releases were numbered on their own (0.1.0,
-    0.2.0); 1.5 follows 0.2.0.
+    **Version numbers:** a release has GLACIER's number (xscape 2.0.0 = glacier `v2.0.0` =
+    pyglacier 2.0.0), the same number as the production containers of that release
+    (`cu126-v2.0.0`, `cu130-v2.0.0`, `cu124-v2.0.0`), which are built from the same manifest.
+    Up to 1.9 the wheels were js-contrib's, on
+    [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 =
+    js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
 
 ### Pasting commands into the Terminal (zsh)
 
@@ -60,10 +61,10 @@ first-event blocks below have no comments, so they work either way.
 ## Install with one command
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
 ```
 
-The script, [`install.sh`](https://github.com/jhputschke/xscape-macos/blob/main/install.sh),
+The script, [`install.sh`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/install.sh),
 does steps 1–4 below for the latest release:
 
 1. checks the Mac (Apple Silicon, macOS 26 or later, 3 GB free) before downloading anything;
@@ -76,7 +77,7 @@ the line that activates the environment. Then, line by line, the analyses, your 
 and its analysis (steps 5 and 6):
 
 ```bash
-source ~/.venvs/xscape-1.9/bin/activate
+source ~/.venvs/xscape-2.0.0/bin/activate
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
 xscape-examples ~/xscape
 cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
@@ -87,13 +88,13 @@ The `source` line is the one the script printed; it is needed in every new Termi
 clone of the analyses is needed once.
 
 Options go after `sh -s --`, for example
-`... | sh -s -- --version 1.9 --examples ~/xscape/examples`:
+`... | sh -s -- --version 2.0.0 --examples ~/xscape`:
 
 | option | does |
 |---|---|
 | `--version VER` | installs this release (default: the latest on the Releases page) |
 | `--venv DIR` | puts the environment in `DIR` (default: `~/.venvs/xscape-VER`) |
-| `--examples DIR` | also copies the examples to `DIR` (never overwrites) |
+| `--examples DIR` | also copies the production and the examples into `DIR/production` and `DIR/examples` (never overwrites) |
 | `--force` | deletes an existing environment first |
 | `--no-lbt`, `--no-selftest` | skips the LBT tables, the self-test |
 
@@ -117,12 +118,12 @@ Homebrew, `brew install uv` works too.
 
 ## Step 2: create the environment from the lock file
 
-`VER` is the latest release on the [Releases page](https://github.com/jhputschke/xscape-macos/releases).
+`VER` is the latest release on the [Releases page](https://github.com/jhputschke/glacier/releases).
 
 ```bash
-VER=1.9
+VER=2.0.0
 mkdir -p ~/xscape && cd ~/xscape
-curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
 source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
@@ -135,7 +136,7 @@ depending on the connection.
   that happens to be installed, so nothing outside the environment is used.
 - `uv pip sync` installs exactly what the lock lists, hash-checked, and removes anything else.
 - `source ~/.venvs/xscape-$VER/bin/activate` is needed in **every new Terminal window** where
-  you use X-SCAPE. Your prompt then starts with `(xscape-1.9)`.
+  you use X-SCAPE. Your prompt then starts with `(xscape-2.0.0)`.
 
 ## Step 3: fetch the LBT tables
 
@@ -219,7 +220,7 @@ Without git, download it instead:
 `curl -L https://github.com/jhputschke/js-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape && mv ~/xscape/js-analysis-main ~/xscape/js-analysis`.
 Run its scripts and notebooks from the clone, in this environment
 ([Analysis](#analysis)); `git -C ~/xscape/js-analysis pull` updates it. js-analysis needs the
-readers of v1.9 or later, so an environment from 1.9 on.
+readers of v1.9 or later: any GLACIER environment (2.0.0 on), or a js-contrib-era one of 1.9.
 
 ## The rules
 
@@ -241,7 +242,7 @@ readers of v1.9 or later, so an environment from 1.9 on.
 | the environment | `~/.venvs/xscape-VER` |
 | the installed X-SCAPE (data, `config/`, `BUILD_INFO.txt`) | `python -c "import xscape; print(xscape.TREE)"` |
 | X-SCAPE's default parameters | `config/jetscape_main.xml` in that tree |
-| the examples | your copy, e.g. `~/xscape/examples` (`xscape-examples`) |
+| the production drivers and the examples | your copies, e.g. `~/xscape/production` and `~/xscape/examples` (`xscape-examples ~/xscape`) |
 | the analyses | your clone of js-analysis, e.g. `~/xscape/js-analysis` (step 6) |
 | GLACIER's tools (`tools/`) | inside the installed tree (`utils/`); your copy with `xscape-utils` |
 | the LBT tables | `~/Library/Caches/xscape/LBT-tables-<commit>` |
@@ -331,7 +332,7 @@ xscape-upload-follow ~/xscape/prod/out_test AuAu_test --follow   # its finished 
 ```
 
 `mac_wheel` takes the environment from `$VIRTUAL_ENV` (default `~/.venvs/xscape`) and the
-examples from `$XSCAPE_EXAMPLES` (default `~/xscape/examples`); inside this environment the
+production from `$XSCAPE_EXAMPLES/production` (default `~/xscape`, the `xscape-examples` copy); inside this environment the
 wizard picks it by itself. The rates are the M3 Max's. The tools and their options:
 [Tools](../reference/tools.md); the OSDF: [Data on the OSDF](../run/osdf.md#on-a-mac-the-xscape-wheel).
 
@@ -387,7 +388,7 @@ python analysis/wake_hadrons.py ~/xscape/prod/out -o wake_hadrons.h5
 python env/check_env.py ~/xscape/prod/out           # the packages, and every file of a production
 ```
 
-The installed `jetscape` points them at the wheel's drivers, so the scripts that make their own
+The installed `pyglacier` points them at the wheel's drivers, so the scripts that make their own
 input files run the wheel's X-SCAPE on the Mac's GPU, with no `JS_EXAMPLE` to set. An analysis
 of your own builds on the same readers: [Writing an analysis](../analysis/writing.md).
 Notebooks to start from:
@@ -402,17 +403,18 @@ Notebooks to start from:
 
 `osdf://` paths work as they are (`fsspec`, `uproot`, `h5py` through pelicanfs), and
 `xscape-osdf download` fetches whole productions: [Data on the OSDF](../run/osdf.md).
-`xscape-h5-inspect FILE.h5` shows any HDF5 file, with js-contrib's formats decoded.
+`xscape-h5-inspect FILE.h5` shows any HDF5 file, with GLACIER's formats decoded.
 
 To analyse on another computer (Linux, an Intel Mac, a cluster) you need only the Python
-package, not X-SCAPE: see [the analysis environment](analysis-env.md#without-a-checkout-the-pyjetscape-wheel).
+package, not X-SCAPE: see [the analysis environment](analysis-env.md#without-a-checkout-the-pyglacier-wheel).
 
 !!! important "3D visualization is not in the wheel"
     The wheel has neither PyVista nor the [3D visualization](../python/visualization.md)
     scripts (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`). For movies of the medium,
-    the jet wake and the hadrons, clone js-contrib (the scripts) and create the
-    [analysis environment](analysis-env.md) next to this one, from your js-analysis clone:
-    `~/xscape/js-analysis/env/setup_analysis_env.sh --js-contrib ~/js-contrib --python /opt/homebrew/bin/python3`
+    the jet wake and the hadrons, create the [analysis environment](analysis-env.md) next to
+    this one, from your js-analysis clone (it clones glacier, and glacier-contrib for the
+    scripts):
+    `~/xscape/js-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3`
     (a Python 3.10 or later; Apple's `python3` is 3.9). Its visualization stack is installed by
     default. [How, step by step](../python/visualization.md#requirements).
 
@@ -446,7 +448,7 @@ In the activated environment:
 | `xscape-prodwizard` | plans a production (`tools/prodwizard.py`; `--machine mac_wheel`) |
 | `xscape-jobmon OUTDIR` | watches a `run_jobs.sh` production (`tools/jobmon.py`; `--watch`, `--tui`) |
 | `xscape-check-deposition DIR` | flags Au+Au jet jobs with far too little deposition (`tools/check_deposition.py`) |
-| `xscape-h5-inspect FILE.h5` | any HDF5 file, js-contrib's formats decoded (`tools/h5_inspect.py`) |
+| `xscape-h5-inspect FILE.h5` | any HDF5 file, GLACIER's formats decoded (`tools/h5_inspect.py`) |
 | `xscape-osdf` | `ls`, `du`, `download`, `upload`, `rm` on the OSDF, `osdf:///fno4hic` (`tools/remote_transfer/js_osdf.py`), in this environment |
 | `xscape-upload-follow OUTBASE REMOTE` | uploads a running production's finished jobs to the OSDF (`tools/upload_follow.py`) |
 | `xscape-gcs` | the same transfers for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`); makes its own environment in `~/.cache/js_gcs` on first use; needs a service-account key |
@@ -473,7 +475,7 @@ are not installed. `xscape-run` names what an XML needs of these and stops. For 
 its software. With the script (the latest release, or `sh -s -- --version VER`):
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
 source ~/.venvs/xscape-<new version>/bin/activate
 xscape-examples ~/xscape-<new version>   # the examples of this release
 ```
@@ -483,7 +485,7 @@ or by hand:
 ```bash
 VER=<new version>
 cd ~/xscape
-curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13 && source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
 xscape-fetch-data lbt                    # reuses the cached tables when they match
@@ -510,15 +512,15 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 | `install.sh: this shell runs under Rosetta (x86_64)` | Terminal is set to open using Rosetta: Finder → Applications → Utilities → Terminal → Get Info → untick "Open using Rosetta" |
 | `install.sh: ... exists but is no environment` | `--venv` names a directory that is not an environment: give another directory, or `--force` to replace it |
 | `... has no wheels with a matching platform tag` | macOS older than 26, or an Intel Mac: update macOS; Intel Macs are not supported |
-| `zsh: no matches found: pyjetscape[analysis]...` | quote the argument: `"pyjetscape[analysis] @ ..."` |
-| `ModuleNotFoundError: No module named 'jetscape'` | the environment is not active: `source ~/.venvs/xscape-VER/bin/activate` |
+| `zsh: no matches found: pyglacier[analysis]...` | quote the argument: `"pyglacier[analysis] @ ..."` |
+| `ModuleNotFoundError: No module named 'pyglacier'` (or `'jetscape'`) | the environment is not active: `source ~/.venvs/xscape-VER/bin/activate` |
 | `import pyglacier` picks up a source checkout, or `JobDir: not found: .../music_input` | `PYTHONPATH`, `XSCAPE` or `JETSCAPE_BUILD` set (e.g. in `~/.zshrc`): `unset PYTHONPATH XSCAPE JETSCAPE_BUILD` |
 | LBT: `cannot open ... LBT-tables` | step 3 not done for this environment: `xscape-fetch-data lbt` |
 | `xscape-fetch-data: ... file(s) missing or different` | an interrupted download: `rm -rf ~/Library/Caches/xscape/LBT-tables-*` and run it again |
 | `xscape-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `python: can't open file 'run_prod_jet.py'` | run it from your copy, `~/xscape/production/prod_AuAu_0_10_jet` |
 | MUSIC slow, no GPU | inside a virtual machine or a container there is no Metal GPU: run natively in Terminal |
-| `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` in a js-analysis script, or `analysis/common` stops on the `jetscape` it found | the environment is older than 1.9, whose readers js-analysis needs: install the current release |
+| `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` in a js-analysis script, or `analysis/common` stops on the `jetscape` it found | the environment is older than 1.9, whose readers js-analysis needs: install the current GLACIER release |
 | `ModuleNotFoundError: ROOT` | ROOT is not part of this environment; uproot reads ROOT files |
 | `sh: ./Metropolis.e: No such file or directory` (3dMCGlauber), from `runJetscape` | an environment before 0.2.0, run in a directory without `tables/`: use `xscape-run -w RUN_DIR -u USER_XML` |
 | `runJetscape: ... reads files relative to the current directory` | the same, caught: use `xscape-run` |
@@ -531,7 +533,7 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 
 The same guide, with every detail:
 [`packaging/macos/README.md`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/README.md)
-(also the README of [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos)).
+(js-contrib's wheels up to 1.9: [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos)).
 
 ## Next: run your first event
 

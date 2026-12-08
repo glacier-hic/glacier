@@ -41,7 +41,7 @@ kinematics, ready for `fastjet` and histogramming.
 |---|---|---|
 | run events from Python and read every result as numpy | [`pyjetscape_core`][pyglacier.pyjetscape_core] and the Pythonic layer | [The Pythonic interface](../python/pythonic.md) |
 | replace a stage (hard process, energy loss, hadronization, ...) with your own Python class | the module base classes, `@js.module` | [Writing modules in Python](../python/modules.md) |
-| run a PyTorch FNO as the hydro, live, while you train it | [`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro] | [Live PyTorch FNO hydro](../python/fno.md) |
+| run a PyTorch FNO as the hydro, live, while you train it | [`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) | [Live PyTorch FNO hydro](../python/fno.md) |
 | make large samples of jet-deposition pairs fast, on CPU, CUDA or Apple MPS | FastHydro | [FastHydro](../python/fasthydro.md) |
 | produce FNO training data with the real MUSIC + jet chain on GPUs | the Au+Au jet production | [Au+Au jets (two stages)](../run/auau-jet.md) |
 | analyse hadrons and jets from the production files | [`HadronArray`][pyglacier.hadron_array.HadronArray], awkward, FastJet | [Analyse](../analysis/index.md) |

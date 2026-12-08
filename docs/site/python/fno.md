@@ -1,6 +1,6 @@
 # Live PyTorch FNO hydro
 
-[`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro] is a hydro module written in Python and backed by a PyTorch Fourier neural operator
+[`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) is a hydro module written in Python and backed by a PyTorch Fourier neural operator
 (FNO). It takes the initial condition from the pre-equilibrium stage, predicts the whole
 space-time evolution of the medium in one forward pass, stores it in X-SCAPE's evolution history
 and builds the freeze-out surface, so Matter, LBT and iSS run on the prediction exactly as they
@@ -162,8 +162,8 @@ the evolution as numpy and torch tensors and the number of surface cells, and sa
 `contribs/FnoHydro/models/` or pass `--model`:
 
 ```bash
-cd X-SCAPE/build_gpu
-python ../external_packages/glacier/examples/python_fno_test.py \
+cd glacier/external/xscape/build_gpu
+python ../../../examples/python_fno_test.py \
   --model ../external_packages/js-contrib/contribs/FnoHydro/models/traced_JS3.7_10k_3feat_fno_model_cpu_40_60_59bins.pt \
   --events 1 --device cpu
 ```

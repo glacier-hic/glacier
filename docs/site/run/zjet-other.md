@@ -165,12 +165,12 @@ nuclei and energies.
 | the pT̂ windows | 10–40 GeV | your choice | `--pthat-bins` |
 
 `eCMforHadronization` follows the collision automatically, so the one `hadronize.xml` serves
-every system. From the folder that holds your copy of the examples (`work/` for the container,
-`~/xscape` on a Mac; in a source tree, `contribs/PyJetscape` with `T=example/config`):
+every system. From the folder that holds your copy of the production (`work/` for the
+container, `~/xscape` on a Mac; in a source build, the glacier checkout):
 
 ```bash
 mkdir -p xml
-T=examples/config
+T=production/config
 sed -e 's#<projectile>Au</projectile>#<projectile>Pb</projectile>#' \
     -e 's#<target>Au</target>#<target>Pb</target>#' \
     -e 's#<sqrts>200</sqrts>#<sqrts>5020</sqrts>#' \

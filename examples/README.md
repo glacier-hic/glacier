@@ -119,7 +119,7 @@ importable (`PYTHONPATH` or the editable install, [PyJetscape README,
 `config/` folder, e.g.:
 
 ```bash
-cd X-SCAPE/build_gpu
+cd glacier/external/xscape/build_gpu
 python ../../../examples/python_bulk_h5_writer.py \
   --user ../config/BulkFastTest/OO_one_event_fast.xml --out hydro_evo.h5
 ```
@@ -152,5 +152,5 @@ The tests are in [`../tests`](../tests/):
   `test_hist_surface.py`).
 
 ```bash
-pytest external_packages/glacier/tests/pyglacier -q
+pytest tests/pyglacier -q
 ```

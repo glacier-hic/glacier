@@ -59,7 +59,7 @@ or the wheel).
 === "Mac"
 
     ```bash
-    source ~/.venvs/xscape-1.9/bin/activate
+    source ~/.venvs/xscape-2.0.0/bin/activate
     git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
     xscape-examples ~/xscape
     cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
@@ -75,19 +75,19 @@ or the wheel).
 === "Source build"
 
     ```bash
-    cd X-SCAPE
+    cd glacier
     git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
-    (cd external_packages/glacier/production/prod_AuAu_0_10_jet &&
+    (cd production/prod_AuAu_0_10_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
     source ~/js-analysis/env/use_tree.sh "$PWD"
     cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
     ```
 
-    In your built X-SCAPE tree; the clone is needed once, and `use_tree.sh` points js-analysis at
-    this tree. In the environment PyJetscape was built in, with the `jetscape` package importable
-    ([Source build](../install/source.md)). The driver finds the X-SCAPE tree it sits in and
-    runs the build `X-SCAPE/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR`
+    In your built glacier checkout; the clone is needed once, and `use_tree.sh` points js-analysis
+    at this checkout. In the environment it was built in, with the `pyglacier` package importable
+    ([Source build](../install/source.md)). The driver finds the checkout it sits in and runs its
+    build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR`
     overrides both).
 
 The options used here (all of them: [Au+Au jets (one stage)](auau-one-stage.md#options)):

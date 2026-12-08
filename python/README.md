@@ -782,8 +782,8 @@ file back and saves a quick-look plot. With `--check-numpy` it also checks the
 numpy export against the ROOT file. Run it from the X-SCAPE build directory:
 
 ```bash
-cd X-SCAPE/build_gpu
-python ../external_packages/glacier/examples/python_fast_bulk_root_writer.py \
+cd glacier/external/xscape/build_gpu
+python ../../../examples/python_fast_bulk_root_writer.py \
   --user ../config/BulkFastTest/OO_one_event_fast.xml            # XML task list
 #  --manual --user <xml with enableAutomaticTaskListDetermination=false>
 #  --check-numpy                                                   # numpy == ROOT
@@ -1022,7 +1022,7 @@ This is the h5-to-h5 counterpart of `root2hdf5/root_to_hdf5.py --global-ntau`.
 ### Examples and tests
 
 ```bash
-cd X-SCAPE/build_gpu
+cd glacier/external/xscape/build_gpu
 
 # write HDF5 directly
 python ../../../examples/python_bulk_h5_writer.py \
@@ -1042,8 +1042,8 @@ then calls the C++ writer by hand.
 transcription of the C++ `EvolutionHistory::get()` and the output against FNO4d's loaders.
 
 ```bash
-cd X-SCAPE
-pytest external_packages/glacier/tests/pyglacier/test_h5_bulk.py -q
+cd glacier
+pytest tests/pyglacier/test_h5_bulk.py -q
 ```
 
 ---
@@ -1099,7 +1099,7 @@ The quickest way is the production driver, which mirrors `prod_AuAu_0_10`:
 
 ```bash
 conda activate js_fno
-cd external_packages/glacier/production/prod_AuAu_0_10_jet
+cd production/prod_AuAu_0_10_jet
 python run_prod_jet.py --events 1 --seed 1 --no-deposit   # null test: arr == arr_bg
 python run_prod_jet.py --events 10 --seed 1               # PythiaGun, pTHat 50-70 GeV
 python run_prod_jet.py --events 10 --seed 1 --hard pgun --pgun-pt 60
@@ -1364,7 +1364,7 @@ layout, per-leg freeze-out, ragged tables, diagnostics, repad, `bg_id`, and the 
 flag. FastHydro's `tests/test_music_pair_browser.py` opens such a file with `PairBrowser`.
 
 ```bash
-pytest external_packages/glacier/tests/pyglacier/test_pair_h5.py -q
+pytest tests/pyglacier/test_pair_h5.py -q
 ```
 
 ---
@@ -1606,7 +1606,7 @@ pipeline:
 
 ```bash
 conda activate js_fno
-cd X-SCAPE/build_gpu
+cd glacier/external/xscape/build_gpu
 EX=../external_packages/js-contrib/contribs/PyJetscape/example
 
 # XML-driven task list (user XML: enableAutomaticTaskListDetermination = true)

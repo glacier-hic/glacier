@@ -62,7 +62,7 @@ the automatic task list to it.
 
 ```bash
 conda activate js_fno        # sets PYTHIA8DATA: iMATTER reads Pythia's PDF tables next to it
-cd external_packages/glacier/production/prod_OO_isr
+cd production/prod_OO_isr
 
 python run_prod_oo_isr.py --events 1 --seed 1 --dry-run     # check the XML/grid, print the plan
 python run_prod_oo_isr.py --events 10 --seed 1              # pTHat 20-40 GeV, b < 3 fm

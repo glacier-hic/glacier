@@ -1,14 +1,14 @@
-site_name: js-contrib
+site_name: GLACIER
 site_description: >-
   GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch:
   install, run the productions, analyse the files, write your own modules.
-site_author: Joern Putschke and the js-contrib contributors
+site_author: Joern Putschke and the GLACIER contributors
 site_url: https://jhputschke.github.io/glacier/
 repo_url: https://github.com/jhputschke/glacier
 repo_name: jhputschke/glacier
 edit_uri: edit/main/docs/site/
 copyright: >-
-  js-contrib is distributed under the GNU General Public License v3.0
+  GLACIER is distributed under the GNU General Public License v3.0
   (GPLv3 or later), like X-SCAPE.
 
 # The site's sources. docs/ holds the design notes, plans and benchmarks of the
@@ -122,7 +122,7 @@ plugins:
       effect: zoom
       zoomable: true
       draggable: true
-  # The Python API pages (docs/site/python/api/): generated from the docstrings of the jetscape
+  # The Python API pages (docs/site/python/api/): generated from the docstrings of the pyglacier
   # package and, for the compiled bindings, from the stubs pyjetscape_core.pyi. Static only:
   # nothing is imported, so building the site needs neither X-SCAPE nor PyTorch.
   - mkdocstrings:
@@ -165,13 +165,16 @@ plugins:
       autoclean: false
       preprocess: docs/site/_tools/llms_preprocess.py
       markdown_description: |
-        js-contrib is the contrib package of the X-SCAPE (JETSCAPE) heavy-ion event generator:
-        MUSIC hydrodynamics on the GPU (CUDA, Apple Metal), Python bindings down to the module
-        level (PyJetscape), ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write
-        HDF5 files, readers and analyses for those
-        files, and PyTorch surrogates of the hydro. It runs from a production container
-        (`jhputschke/xscape-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel (`xscape`,
-        Apple Silicon), or a source build; the analyses need only a Python venv.
+        GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
+        distribution of the X-SCAPE (JETSCAPE) heavy-ion event generator (js-contrib up to its
+        v1.9): MUSIC hydrodynamics on the GPU (CUDA, Apple Metal), Python bindings down to the
+        module level (the package `pyglacier`; `import jetscape` is the same package),
+        ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write HDF5 files,
+        readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
+        manifest pins every component. It runs from a production container
+        (`ghcr.io/jhputschke/glacier-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel
+        (`xscape`, Apple Silicon), or a source build (a glacier checkout); the analyses
+        (js-analysis) need only a Python venv.
 
         Notes for assistants: the examples and production scripts are copied into a user
         directory with `xscape-examples DIR`; that copy carries an `AGENTS.md` (and a
@@ -180,15 +183,15 @@ plugins:
         examples, not vetted physics results.
       sections:
         Start here:
-          - index.md: what js-contrib is and where to go next
+          - index.md: what GLACIER is and where to go next
           - install/index.md: the four setups (container, Mac wheel, analysis venv, source build) and which to choose
           - run/first-event.md: one Au+Au event of the one-stage chain and two Au+Au jet events of the two-stage production through the whole chain, per setup
-          - reference/ai-assistants.md: using Claude Code, other coding agents and chat assistants with js-contrib
+          - reference/ai-assistants.md: using Claude Code, other coding agents and chat assistants with GLACIER
         Install:
           - install/container.md: the production image, its rules (/work, --user, GPU flags), running examples and productions in it
           - install/mac.md: the xscape wheel on Apple Silicon, its commands (xscape-run, xscape-examples, ...) and limits
           - install/analysis-env.md: the analyses' environments (js-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
-          - install/source.md: building X-SCAPE contrib with js-contrib in the js_fno conda environment
+          - install/source.md: a glacier checkout, its components fetched and built in the js_fno conda environment
         Run:
           - run/index.md: what a production is, the drivers and run_jobs.sh, seeds and campaigns
           - run/rapid-2d.md: the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); run_prod_jet_single.py --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
@@ -204,7 +207,7 @@ plugins:
           - analysis/files.md: every file a production writes, dataset by dataset, and what an event is
           - analysis/hadrons.md: HadronFileReader, histograms with per-event statistics, errors, pT-hat windows
           - analysis/jets.md: jets with FastJet from Python, areas and background subtraction
-          - analysis/writing.md: an analysis script of your own from the readers' building blocks (read_units, jetscape.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, js-analysis common); a charged-hadron R_AA in 60 lines
+          - analysis/writing.md: an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, js-analysis common); a charged-hadron R_AA in 60 lines
           - analysis/hydro-hadrons.md: the hydro pair and the hadron pair together, the jet wake
           - analysis/auau-rhic.md: the one-stage Au+Au 200 GeV validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's curve; run_validation.sh, the notebook, check_stored.py, run_bulk.sh
           - analysis/wake-2d.md: the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with jetscape.wake2d.Wake2D
@@ -212,7 +215,7 @@ plugins:
           - analysis/root.md: the ROOT export, uproot, RDataFrame and the C++ reader
           - analysis/notebooks.md: index of the analysis notebooks
         Python:
-          - python/index.md: overview of PyJetscape
+          - python/index.md: overview of pyglacier, the Python package
           - python/pythonic.md: the Pythonic interface, events in a Python loop as numpy arrays
           - python/modules.md: writing X-SCAPE modules (energy loss, hydro, writers, ...) in Python
           - python/fno.md: a PyTorch FNO as live hydro module
@@ -245,7 +248,7 @@ plugins:
           - tutorials/pyjetscape/11_python_module.ipynb: an energy-loss module in Python
           - tutorials/pyjetscape/12_python_writer.ipynb: an in-run writer in Python
         About:
-          - about/index.md: what js-contrib is, its parts and people
+          - about/index.md: what GLACIER is, its parts and people
           - about/why.md: why it exists, what it adds to X-SCAPE
           - about/physics.md: what the productions simulate, stage by stage
           - about/gpu.md: MUSIC4GPU, speed and agreement with the CPU code
@@ -255,7 +258,7 @@ plugins:
           - reference/index.md: index of the look-up pages
           - reference/contribs.md: the contribs, repositories, images and versions that belong together
           - reference/tools.md: prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
-          - reference/changes.md: bug fixes and new features of X-SCAPE contrib since 2.1
+          - reference/changes.md: GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
           - reference/site.md: building and publishing this site
 
 validation:
@@ -267,11 +270,11 @@ validation:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/jhputschke/js-contrib
+      link: https://github.com/jhputschke/glacier
     - icon: material/apple
-      link: https://github.com/jhputschke/xscape-macos
+      link: https://github.com/jhputschke/glacier/releases
     - icon: fontawesome/brands/docker
-      link: https://hub.docker.com/r/jhputschke/xscape-prod
+      link: https://github.com/jhputschke/glacier/pkgs/container/glacier-prod
     - icon: material/web
       link: https://jetscape.org
 
@@ -279,7 +282,7 @@ nav:
   - Home: index.md
   - About:
       - about/index.md
-      - Why js-contrib: about/why.md
+      - Why GLACIER: about/why.md
       - The physics: about/physics.md
       - GPU acceleration: about/gpu.md
       - Python and machine learning: about/python-ml.md
@@ -352,5 +355,5 @@ nav:
       - Contribs and repositories: reference/contribs.md
       - Tools: reference/tools.md
       - AI assistants: reference/ai-assistants.md
-      - X-SCAPE changes since 2.1: reference/changes.md
+      - Changes: reference/changes.md
       - Building this site: reference/site.md

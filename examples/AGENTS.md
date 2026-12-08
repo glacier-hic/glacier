@@ -18,7 +18,7 @@ Ask the user if it is not clear; the commands differ.
 |---|---|---|
 | **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/jhputschke/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
 | **Mac wheel** (Apple Silicon) | `~/.venvs/xscape-VER`, commands `xscape-selftest`, `xscape-run` | `source ~/.venvs/xscape-VER/bin/activate`, then `python script.py` or `xscape-*` |
-| **source build** | this directory is inside `X-SCAPE/external_packages/js-contrib` | in the environment X-SCAPE was built in (often conda `js_fno`), build in `X-SCAPE/build_gpu` |
+| **source build** | this directory is inside `X-SCAPE/external_packages/js-contrib` | in the environment X-SCAPE was built in (often conda `js_fno`), build in `glacier/external/xscape/build_gpu` |
 | **analysis only** | no X-SCAPE; the analysis venv of a js-analysis clone (`~/.venvs/js_analysis`) | reads files; cannot run events or `hadronize.py` |
 
 The **analyses** of the production files are not here: they are in

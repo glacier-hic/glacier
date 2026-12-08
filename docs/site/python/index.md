@@ -23,7 +23,7 @@ flowchart TB
   line by line. Every module base class has a *trampoline*: a Python subclass runs as a real
   JETSCAPE module.
 - **The `jetscape` package** is pure Python around it: event-loop drivers
-  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro],
+  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`),
   conversion helpers ([`pyglacier.utils`][pyglacier.utils]), and [`pyglacier.paths`][pyglacier.paths] / [`JobDir`][pyglacier.workdir.JobDir], which find the X-SCAPE
   tree and give each run a working directory. The HDF5 readers work without the compiled
   extension; `jetscape.HAS_CORE` says whether it is there.
@@ -86,7 +86,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
     ```bash
     conda activate js_fno                  # its install script installed PyJetscape (editable)
-    cd X-SCAPE
+    cd glacier
     cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release -DUSE_MUSIC=ON -DUSE_ISS=ON \
       -DUSE_3DGlauber=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON
     cmake --build build_gpu -j"$(nproc)"

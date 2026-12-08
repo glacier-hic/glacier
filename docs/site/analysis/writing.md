@@ -13,7 +13,7 @@ the analysis venv, the Mac wheel, the production container and a source build al
 | the hadrons of a file's events at a decay level | [`hadrons_h5.read_units`][pyglacier.hadrons_h5.read_units], [`unit_momenta`][pyglacier.hadrons_h5.unit_momenta], [`decay_level_for`][pyglacier.hadrons_h5.decay_level_for], [`CHARGED_ABS`][pyglacier.hadrons_h5.CHARGED_ABS] | arrays straight from an open file: momenta, species, status, the oversample layout; the same decays as every reader and the HepMC3 converter |
 | the fragmentations of an event | [`samples_of`][pyglacier.hadrons_h5.samples_of], [`rows_to_samples`][pyglacier.hadrons_h5.rows_to_samples], [`mean_over_samples`][pyglacier.hadrons_h5.mean_over_samples] | `--n-frag`: analyse each fragmentation as a sub-event, average them into the event |
 | kinematics | [`pyglacier.kinematics`][pyglacier.kinematics]: [`pt_eta_phi`][pyglacier.kinematics.pt_eta_phi], [`delta_phi`][pyglacier.kinematics.delta_phi], [`wrap_dphi`][pyglacier.kinematics.wrap_dphi], [`hist_per_event`][pyglacier.kinematics.hist_per_event] | pT, η, φ of momentum rows; per-event histograms |
-| jets | [`pyglacier.jets`][pyglacier.jets]: [`antikt`][pyglacier.jets.antikt], [`subtract_negatives`][pyglacier.jets.subtract_negatives], [`has_leading_track`][pyglacier.jets.has_leading_track], [`negative_partons`][pyglacier.jets.negative_partons], [`hard_partons`][pyglacier.jets.hard_partons], [`jet_flavour`][pyglacier.jets.jet_flavour] | anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets |
+| jets | [`pyglacier.jets`][pyglacier.jets]: [`antikt`][pyglacier.jets.antikt]; JETSCAPE's prescriptions in js-analysis's [`analysis/common/jets.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/common/jets.py) (`from common import jets`, which also has `antikt`): `subtract_negatives`, `has_leading_track`, `negative_partons`, `hard_partons`, `jet_flavour` | anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets |
 | pT&#770; windows and errors | [`pyglacier.stitching`][pyglacier.stitching]: [`pooled_window_sigma`][pyglacier.stitching.pooled_window_sigma], [`stitch_pieces`][pyglacier.stitching.stitch_pieces], [`error_groups`][pyglacier.stitching.error_groups], [`grouped_sum`][pyglacier.stitching.grouped_sum] | each window's cross section over many files, the event weights σ<sub>k</sub>/N<sub>k</sub> (also for overlapping windows), sums with errors per event and per reused medium |
 | events with their record | [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] ([Hadrons](hadrons.md)) | event by event, with the event record (N<sub>coll</sub>, the windows, the Z), histograms with per-event statistics |
 | the analyses' own conventions | js-analysis [`analysis/common`](https://github.com/jhputschke/js-analysis/tree/main/analysis/common): `decay` (the `--decay-to` option for a script and its worker processes), `stitch_rule` (the minimum-entries stitching rule, spectra), `hstat` (weighted statistics, R<sub>AA</sub> and R<sub>CP</sub> of classes) | scripts that behave like the ones in js-analysis |
@@ -201,7 +201,8 @@ holes' hadrons inside the cone are subtracted from the jet's transverse momentum
 does (arXiv:2204.01163, eq. 28):
 
 ```python
-from pyglacier import jets as J
+sys.path.insert(0, "/path/to/js-analysis/analysis")          # common/, as the scripts do
+from common import jets as J     # anti-kT (pyglacier's) and JETSCAPE's hole subtraction
 
 pt, eta, phi = K.pt_eta_phi(p)
 ch = np.isin(np.abs(pid), H.CHARGED_ABS) & (pt > 0.2) & (np.abs(eta) < 1.0)
@@ -215,9 +216,9 @@ lead = J.has_leading_track(je, jeta, jphi, sample[pos], pt[pos], eta[pos], phi[p
 `antikt` returns per jet its sample (here: the event's fragmentation), p<sub>T</sub>, η, φ and,
 with `full=True`, p<sub>x</sub> and p<sub>y</sub>. A file with the medium's holes as partons
 instead (the chain with initial-state radiation) gives them with
-[`negative_partons`][pyglacier.jets.negative_partons]; for charged jets scale them with
-`CHARGED_FRAC`. [`hard_partons`][pyglacier.jets.hard_partons]
-and [`jet_flavour`][pyglacier.jets.jet_flavour] tag quark and gluon jets by the nearest hard
+`negative_partons`; for charged jets scale them with
+`CHARGED_FRAC`. `hard_partons`
+and `jet_flavour` tag quark and gluon jets by the nearest hard
 parton. FastJet's areas and background subtraction: [Jets with FastJet](jets.md).
 
 ## A script like the ones in js-analysis

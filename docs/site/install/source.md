@@ -1,11 +1,14 @@
 # Source build (conda)
 
-The source build compiles X-SCAPE (branch `contrib`) with its external packages and js-contrib
-inside the tree, in the `js_fno` conda environment. You need it to change C++ (X-SCAPE modules,
-MUSIC4GPU, iSS, 3dMCGlauber), the PyJetscape bindings or the `jetscape` package, to use the C++
-FNO hydro (FnoHydro, through LibTorch) or the live PyTorch FNO hydro, and for ROOT output. If
-you only want to run productions, write scripts and Python modules, or analyse, the
-[container](container.md) or the [Mac wheel](mac.md) gets you there without compiling.
+The source build is a checkout of the [glacier repository](https://github.com/jhputschke/glacier):
+its manifest, `glacier.lock.toml`, pins every component (X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber,
+freestream-milne, glacier-contrib, the LBT tables), `tools/glacier fetch` puts each at its commit
+under `external/`, and `tools/glacier build` compiles X-SCAPE with pyglacier's bindings in the
+`js_fno` conda environment. You need it to change C++ (X-SCAPE modules, MUSIC4GPU, iSS,
+3dMCGlauber), the bindings or the `pyglacier` package, to use the C++ FNO hydro (FnoHydro,
+through LibTorch) or the live PyTorch FNO hydro, and for ROOT output. If you only want to run
+productions, write scripts and Python modules, or analyse, the [container](container.md) or the
+[Mac wheel](mac.md) gets you there without compiling.
 
 **Why conda.** One conda prefix holds every C++ dependency (Boost, Pythia8, HDF5, GSL, HepMC3,
 FastJet, ROOT) next to Python, PyTorch, pybind11 and the analysis packages, so CMake finds them
@@ -14,9 +17,9 @@ with MPS) and on Linux `aarch64` (AWS Graviton, ARM servers, GB10), where severa
 dependencies are missing from the usual package managers; conda-forge has native builds of all
 of them.
 
-The order of the steps: get the sources, make the environment, fetch the external packages,
-configure and build, make `jetscape` importable, run the tests, then get the analyses, which
-live in their own repository.
+The order of the steps: get glacier, make the environment, fetch the components, build, check
+that `pyglacier` imports, run the tests, then get the analyses, which live in their own
+repository.
 
 ## Requirements
 
@@ -27,7 +30,7 @@ live in their own repository.
       Without them, MUSIC builds and runs on the CPU.
     - git, and conda (the install script offers to install Miniconda if `conda` isn't found).
     - On a machine with an NVIDIA GPU, the [dev container](#the-dev-container-linux-nvidia)
-      is an alternative to steps 2 to 4's environment.
+      is an alternative to step 2's environment.
 
 === "macOS"
 
@@ -41,26 +44,23 @@ live in their own repository.
     environment and variables (`PYTHONPATH`, `XSCAPE`, ...) must not be active where the wheel's
     environment runs.
 
-## 1. Get X-SCAPE and js-contrib
-
-js-contrib is built inside X-SCAPE's tree, from `external_packages/js-contrib`. X-SCAPE must be
-on its `contrib` branch: `get_js_contrib.sh`, the `USE_JS_*` options and the hooks the bindings
-use exist only there, not on `main` or in the original JETSCAPE.
+## 1. Get glacier
 
 ```bash
-git clone -b contrib https://github.com/JETSCAPE/X-SCAPE.git
-cd X-SCAPE/external_packages
-./get_js_contrib.sh            # clones https://github.com/jhputschke/js-contrib into js-contrib/
+git clone https://github.com/jhputschke/glacier.git
+cd glacier
 ```
+
+A tagged release (`git checkout v2.0.0`) pins the stack of that release; `main` is the latest
+tested stack.
 
 ## 2. Create the `js_fno` environment
 
-Run the scripts from the js-contrib checkout inside the tree: they finish with an editable
-`pip install -e` of PyJetscape and FastHydro from that checkout, so the `jetscape` package you
-import is the one you build.
+Run the scripts from the glacier checkout: they finish with an editable `pip install -e` of
+pyglacier (`python/`) and, once step 3 has fetched it, glacier-contrib, so the package you import
+is the one you build.
 
 ```bash
-cd X-SCAPE/external_packages/js-contrib
 bash tools/conda_install/test_js_fno_build_env.sh          # dry run: is every package reachable?
 ```
 
@@ -90,7 +90,7 @@ argument (`none` on a Mac). The install script then creates the environment (Pyt
 | PyTorch | torch, torchvision: CUDA wheels from download.pytorch.org, or CPU/MPS wheels with `none` |
 | analysis and tests | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: neuraloperator, uproot, awkward, pyvista, imageio |
 | MLX | Apple Silicon only |
-| js-contrib | `pip install -e` of PyJetscape and FastHydro |
+| glacier | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro) |
 
 Arguments and settings, the same for all install scripts:
 
@@ -100,90 +100,69 @@ Arguments and settings, the same for all install scripts:
 | 2nd argument | where to install Miniconda if `conda` isn't found (default `~/miniconda3`) |
 | `JS_FNO_ENV_NAME=<name>` | another environment name, e.g. a new install next to a working `js_fno` |
 | `JS_FNO_FORCE=1` | replace an existing environment of that name (otherwise the script stops) |
-| `JS_FNO_NO_EDITABLE=1` | skip the final editable install of PyJetscape and FastHydro |
+| `JS_FNO_NO_EDITABLE=1` | skip the final editable install of pyglacier and glacier-contrib |
 | `JS_FNO_NO_MLX=1` | skip MLX on Apple Silicon |
 
 For exact reproducibility there are pinned variants in `tools/conda_install/pinned/`
 (`install_js_fno_build_pinned.sh`, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). Details:
 [`tools/conda_install/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/conda_install/README.md).
 
-## 3. Fetch the external packages
-
-Each external package has a download script in `X-SCAPE/external_packages/`, pinned to a
-tested commit.
+## 3. Fetch the components
 
 ```bash
-cd X-SCAPE/external_packages
-./get_music4gpu.sh      # MUSIC with GPU backends (CUDA, Metal), + its hotQCD EoS tables
-./get_iSS.sh            # iSS particlization, + its EoS and delta-f tables
-./get_3dglauber.sh      # 3dMCGlauber initial state, + LHAPDF
-./get_lbtTab.sh         # LBT's scattering tables (1.2 GB), needed at run time
+python tools/glacier fetch            # every component at its manifest commit, with its data
+python tools/glacier status           # the checkouts against the manifest: all "ok"
+python tools/glacier verify-data      # the downloaded data against data/checksums.toml
 ```
 
-| script | for | CMake flag |
+`fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS
+tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the
+environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`,
+the other components in its `external_packages/` (glacier-contrib as
+`external_packages/js-contrib`), js-analysis in `external/js-analysis`.
+
+| component | in | used for |
 |---|---|---|
-| `get_music4gpu.sh` | MUSIC on the GPU (MUSIC4GPU, branch `XSCAPE`) | `-DUSE_MUSIC=ON` with `-DUSE_CUDA=ON` or `-DUSE_METAL=ON` |
-| `get_music.sh` | MUSIC on the CPU only (the upstream package) | `-DUSE_MUSIC=ON` alone |
-| `get_iSS.sh` | iSS (hadronization of the stored surfaces) | `-DUSE_ISS=ON` |
-| `get_3dglauber.sh` | 3dMCGlauber (also needed for iColored and iMATTER) | `-DUSE_3DGlauber=ON` |
-| `get_lbtTab.sh` | LBT tables | none; run it **before** configuring, so CMake links them into the build directory |
-| `get_js_contrib.sh` | js-contrib (step 1) | `-DUSE_JS_CONTRIB=ON` |
+| X-SCAPE (`X-SCAPE-Contrib`, branch `glacier`) | `external/xscape` | the framework |
+| MUSIC4GPU | `.../external_packages/music4gpu` | MUSIC on the GPU (CUDA, Metal) or the CPU |
+| iSS | `.../external_packages/iSS` | particlization, the hadronization of stored surfaces |
+| 3dMCGlauber | `.../external_packages/3dMCGlauber` | the initial state (also needed for iColored and iMATTER) |
+| freestream-milne | `.../external_packages/freestream-milne` | the 2+1D chain's free streaming |
+| glacier-contrib | `.../external_packages/js-contrib` | FastHydro, FnoHydro, PyFNOHydro, Visualization |
+| the LBT tables | `.../external_packages/LBT-tables` | LBT's scattering tables, needed at run time |
+| js-analysis | `external/js-analysis` | the analyses at the commit this release was tested with |
 
-!!! tip "After `git pull` of X-SCAPE"
-    The `get_*.sh` scripts carry the pinned commit of each package. When a pull changes a pin
-    (`git diff` on `external_packages/get_*.sh`), bring that package to the new commit (or
-    fetch it again) and rebuild; a pull alone doesn't update the packages already in
-    `external_packages/`.
+!!! tip "After `git pull` of glacier"
+    A pull can move pins in `glacier.lock.toml`: `python tools/glacier status` shows `DRIFT` for
+    them. Run `python tools/glacier fetch` again (it only touches what moved) and rebuild.
+    To try another commit of one component inside the pinned stack:
+    `python tools/glacier fetch --only music4gpu --override music4gpu=<commit>`.
 
-## 4. Configure and build
+## 4. Build
 
-Build into a directory called **`build_gpu`** at the top of the X-SCAPE tree: the production
-scripts (`--build`) and [`pyglacier.paths`][pyglacier.paths] look there by default. With another name, pass
-`--build` to the scripts or set `JETSCAPE_BUILD`.
+```bash
+python tools/glacier build --preset cuda     # Linux, NVIDIA GPU (build_gpu)
+python tools/glacier build --preset metal    # macOS, Metal (build_gpu)
+python tools/glacier build --preset cpu      # CPU only (build_cpu)
+```
 
-=== "Linux, NVIDIA GPU"
+The presets (`tools/presets.toml`) hold the flags of the tested production builds: MUSIC (on
+the GPU with `cuda`/`metal`), iSS, 3dMCGlauber, free streaming, ROOT, and pyglacier's bindings
+from glacier's `python/` (`PYGLACIER_SOURCE_DIR`), compiled inside X-SCAPE's tree so they see its
+definitions. The build goes to `external/xscape/build_gpu`, where the production drivers
+(`--build`) and [`pyglacier.paths`][pyglacier.paths] look by default; another directory: pass
+`--build` to the scripts or set `JETSCAPE_BUILD`. `--reconfigure` reruns CMake; `--jobs N`
+limits the parallel compile.
 
-    ```bash
-    conda activate js_fno
-    cd X-SCAPE
-    cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release \
-      -DUSE_MUSIC=ON -DUSE_CUDA=ON -DUSE_ISS=ON -DUSE_3DGlauber=ON \
-      -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON
-    cmake --build build_gpu -j"$(nproc)"
-    ```
+MUSIC4GPU compiles for the GPU it finds at configure time (`CMAKE_CUDA_ARCHITECTURES`
+defaults to `native`). On a node without a GPU, or for other GPUs, configure the tree yourself
+with the preset's flags (they are printed) and the architectures, e.g.
+`-DCMAKE_CUDA_ARCHITECTURES=80` for an A100. If nvcc fails to find the CUDA headers with
+conda's compilers, use the system GCC as nvcc's host compiler,
+`export CUDAHOSTCXX=/usr/bin/g++`, as the container builds do. MUSIC on the CPU differs
+systematically from the GPU path, so don't mix CPU and GPU events in one campaign.
 
-    MUSIC4GPU compiles for the GPU it finds at configure time (`CMAKE_CUDA_ARCHITECTURES`
-    defaults to `native`). On a node without a GPU, give the architectures explicitly, e.g.
-    `-DCMAKE_CUDA_ARCHITECTURES=80` for an A100. If nvcc fails to find the CUDA headers with
-    conda's compilers, use the system GCC as nvcc's host compiler,
-    `export CUDAHOSTCXX=/usr/bin/g++`, as the container builds do.
-
-=== "macOS, Metal"
-
-    ```bash
-    conda activate js_fno
-    cd X-SCAPE
-    cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release \
-      -DUSE_MUSIC=ON -DUSE_METAL=ON -DUSE_ISS=ON -DUSE_3DGlauber=ON \
-      -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON
-    cmake --build build_gpu -j"$(sysctl -n hw.ncpu)"
-    ```
-
-=== "CPU only"
-
-    ```bash
-    conda activate js_fno
-    cd X-SCAPE
-    cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release \
-      -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_3DGlauber=ON \
-      -DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON
-    cmake --build build_gpu -j"$(nproc)"
-    ```
-
-    MUSIC without a GPU flag is the CPU MUSIC from `get_music.sh`. Its results differ
-    systematically from the GPU path, so don't mix CPU and GPU events in one campaign.
-
-The flags:
+The flags behind the presets:
 
 | flag | what it does |
 |---|---|
@@ -191,33 +170,32 @@ The flags:
 | `-DUSE_CUDA=ON` / `-DUSE_METAL=ON` | MUSIC from MUSIC4GPU on an NVIDIA GPU / on Apple Silicon (mutually exclusive; Metal only on macOS) |
 | `-DUSE_ISS=ON` | iSS; needed for hadronization (`hadronize.py`, `run_hadronize.py`) |
 | `-DUSE_3DGlauber=ON` | 3dMCGlauber; **required** for the bindings: without it iColoredHadronization and iMATTER are not compiled and [`pyjetscape_core`][pyglacier.pyjetscape_core] fails to load (`undefined symbol ... iColoredHadronization`) |
-| `-DUSE_JS_CONTRIB=ON` | builds js-contrib from `external_packages/js-contrib` |
-| `-DUSE_JS_PYJETSCAPE=ON` | the Python bindings `pyjetscape_core` |
-| `-DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module (LibTorch, about 2 GB, and ROOT); see below |
-| `-DJS_PIP_INSTALL_PYJETSCAPE=ON` | runs `pip install -e` of PyJetscape on every build |
-| ROOT | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`jetscape.HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False` |
+| `-DUSE_FREESTREAM=ON` | free streaming, for the 2+1D chain |
+| `-DPYGLACIER_SOURCE_DIR=<glacier>/python` | pyglacier's bindings `pyjetscape_core`, written into `python/pyglacier/` |
+| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); not in the presets, see below |
+| ROOT | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False` |
 
-CMake finds Boost, Pythia8, HDF5, ROOT and the rest in the active conda environment by
-itself. After a change to the bindings only, rebuild just them:
-`cmake --build build_gpu --target pyjetscape_core`.
+After a change to the bindings only, rebuild just them:
+`cmake --build external/xscape/build_gpu --target pyjetscape_core`.
 
-**FnoHydro (C++ FNO hydro).** Add `-DUSE_JS_FNO_HYDRO=ON` and PyTorch's CMake files to the
-prefix path:
+**FnoHydro (C++ FNO hydro).** Configure the build tree again with glacier-contrib's FnoHydro
+and PyTorch's CMake files on the prefix path:
 
 ```bash
-cmake -S . -B build_gpu ... -DUSE_JS_FNO_HYDRO=ON \
+cmake -S external/xscape -B external/xscape/build_gpu -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
   -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')"
+cmake --build external/xscape/build_gpu -j
 ```
 
-The live PyTorch FNO hydro ([`PyFNOHydro`][pyglacier.fno_hydro.PyFNOHydro]) needs no extra flag, only PyTorch in the Python
-environment, which `js_fno` has: [Live PyTorch FNO hydro](../python/fno.md).
+The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro),
+glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment,
+which `js_fno` has: [Live PyTorch FNO hydro](../python/fno.md).
 
-## 5. Make `jetscape` importable
+## 5. Check that `pyglacier` imports
 
-The build writes the compiled extension `pyjetscape_core*.so` into
-`external_packages/glacier/python/pyglacier/`. The install script of
-step 2 already installed that package in editable mode, so with `conda activate js_fno` it
-imports from anywhere:
+The build writes the compiled extension `pyjetscape_core*.so` into `python/pyglacier/`. The
+install script of step 2 installed that package in editable mode, so with `conda activate js_fno`
+it imports from anywhere:
 
 ```bash
 python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"
@@ -225,14 +203,15 @@ python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_B
 ```
 
 `HAS_CORE` is `True` once the compiled extension loads; `MUSIC_BACKEND` names the MUSIC it was
-built against (`music` for the CPU build). In another environment, make the package importable
-in one of two ways:
+built against. `import jetscape` gives the same package (the name up to js-contrib v1.9), so
+older scripts run unchanged. In another environment, make the package importable in one of two
+ways:
 
 ```bash
 # editable install (recommended, e.g. for Jupyter)
-pip install -e glacier/python
+pip install -e python
 # or, without installing
-export PYTHONPATH="glacier/python:$PYTHONPATH"
+export PYTHONPATH="$PWD/python:$PYTHONPATH"
 ```
 
 The compiled core must match that environment's Python version (the one it was built with).
@@ -241,45 +220,46 @@ The compiled core must match that environment's Python version (the one it was b
   it `import pyglacier` aborts with
   `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed`.
 - **Import order with PyTorch and ROOT:** both ship their own `libomp`. Import `torch`
-  before `jetscape` and ROOT (on macOS, `import pyglacier` does this for you); if you see a
+  before `pyglacier` and ROOT (on macOS, `import pyglacier` does this for you); if you see a
   segfault at import, check the order first.
 
 ## 6. Run the tests
 
 ```bash
-cd X-SCAPE
-pytest external_packages/glacier/tests/pyglacier -q
+pytest tests/pyglacier -q
 ```
 
 Most of the Python tooling is tested without a build; the tests that need the compiled core
-are skipped when it doesn't load. FastHydro and Visualization have their own suites in
-`contribs/FastHydro/tests` and `contribs/Visualization/tests`.
+are skipped when it doesn't load. glacier-contrib's FastHydro, PyFNOHydro and Visualization have
+their own suites in `external/xscape/external_packages/js-contrib/contribs/*/tests`, the tools'
+transfer scripts in `tools/remote_transfer/test`. `tools/gate.py` runs all of them, short
+productions and the analyses against a reference run: the check every change to GLACIER passes.
 
 ## 7. The analyses (js-analysis)
 
 The physics analyses are in [js-analysis](https://github.com/jhputschke/js-analysis), not in
-the tree. Clone it once, anywhere, and point a shell at the tree with its `env/use_tree.sh`:
+glacier. `tools/glacier fetch` puts the tested commit in `external/js-analysis`; for your own work,
+clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`:
 
 ```bash
 git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
 conda activate js_fno
-source ~/js-analysis/env/use_tree.sh /path/to/X-SCAPE      # [BUILD_DIR], default build_gpu
+source ~/js-analysis/env/use_tree.sh /path/to/glacier        # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # the first event
 python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5          # a jet production
 ```
 
-`use_tree.sh` sets `PYTHONPATH`, `JS_EXAMPLE` (the tree's drivers, for the scripts that make
+`use_tree.sh` sets `PYTHONPATH`, `JS_EXAMPLE` (the checkout's drivers, for the scripts that make
 their own input files) and `JETSCAPE_BUILD` for this shell, and installs nothing; source it
-again to switch trees. js-analysis needs js-contrib v1.9 or later in the tree. The other way,
-an editable install into the environment, and the details:
+again to switch trees. The other way, an editable install into the environment, and the details:
 [Analysis environment](analysis-env.md#an-x-scape-source-build).
 
 ## The dev container (Linux, NVIDIA)
 
-On Linux with an NVIDIA GPU, the dev image `jhputschke/xscape-fno4d-dev` holds the same build
+On Linux with an NVIDIA GPU, the dev image `ghcr.io/jhputschke/glacier-dev` holds the same build
 environment as `js_fno`, ready-made: CUDA, a conda environment (`xscape`, already on `PATH`),
-PyTorch and the C++ dependencies, but **no sources**. Mount your X-SCAPE checkout (with its
-external packages fetched, steps 1 and 3) and build inside it with the commands of step 4.
+PyTorch and the C++ dependencies, but **no sources**. Mount your glacier checkout (with its
+components fetched, step 3) and build inside it with step 4.
 
 | tag | GPUs |
 |---|---|
@@ -287,10 +267,10 @@ external packages fetched, steps 1 and 3) and build inside it with the commands 
 | `cu132` | the above plus Blackwell (GB200, GB10) |
 
 ```bash
-docker pull jhputschke/xscape-fno4d-dev:cu126
-docker run --rm -it --gpus all -v "$PWD/X-SCAPE:/workspace/X-SCAPE" \
-  jhputschke/xscape-fno4d-dev:cu126
-# inside: cd /workspace/X-SCAPE, then step 4
+docker pull ghcr.io/jhputschke/glacier-dev:cu126
+docker run --rm -it --gpus all -v "$PWD/glacier:/workspace/glacier" \
+  ghcr.io/jhputschke/glacier-dev:cu126
+# inside: cd /workspace/glacier, then step 4
 ```
 
 The image starts in `/workspace` and sets `CUDAHOSTCXX` for nvcc. It is published for amd64
@@ -304,14 +284,12 @@ conda-forge has native `aarch64` builds of every C++ dependency, and the CUDA 12
 wheels run on a CUDA 13 driver. To run productions without building, the
 [production container](container.md) has arm64 images (`cu126`, `cu130`).
 
-## Other ways to build js-contrib
+## Up to js-contrib v1.9
 
-js-contrib can also be built standalone against an X-SCAPE build tree or an installed X-SCAPE
-prefix (Paths B and C of the
-[js-contrib README](https://github.com/jhputschke/js-contrib/blob/main/README.md#installation));
-for the Python bindings that route does not work at present, so use the in-tree build above.
-For X-SCAPE checkouts older than the `contrib` integration there is a manual patch recipe
-(Path A′ of the same README), kept for legacy checkouts.
+Until GLACIER, js-contrib was built inside an X-SCAPE `contrib` checkout
+(`external_packages/get_js_contrib.sh`, `-DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON`); its last
+release, v1.9, still builds that way: see its
+[README](https://github.com/jhputschke/js-contrib/blob/v1.9/README.md#installation).
 
 ## Troubleshooting
 
@@ -319,17 +297,18 @@ For X-SCAPE checkouts older than the `contrib` integration there is a manual pat
 |---|---|
 | `conda: command not found` after the install | the installer doesn't edit your shell config: run the printed init command, e.g. `~/miniconda3/bin/conda init zsh`, and open a new terminal |
 | `Environment 'js_fno' exists already` | remove it (`conda env remove -n js_fno`), replace it with `JS_FNO_FORCE=1`, or install next to it with `JS_FNO_ENV_NAME=js_fno_new` |
-| CMake doesn't find ROOT on macOS | activate the environment before `cmake`; if it still fails, add `-DCMAKE_PREFIX_PATH="${CONDA_PREFIX}"` |
-| `pyjetscape_core` fails to load: `undefined symbol ... iColoredHadronization` | configure with `-DUSE_3DGlauber=ON` |
+| `tools/glacier: ... tomllib` | `tools/glacier` needs Python 3.11 or later: run it in the environment (`conda activate js_fno`) |
+| `glacier status` shows `DRIFT` | a pin moved (a pull) or a checkout was changed by hand: `python tools/glacier fetch` |
+| CMake doesn't find ROOT on macOS | activate the environment before building; if it still fails, add `-DCMAKE_PREFIX_PATH="${CONDA_PREFIX}"` |
+| `pyjetscape_core` fails to load: `undefined symbol ... iColoredHadronization` | configure with `-DUSE_3DGlauber=ON` (the presets do) |
 | `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed` on `import pyglacier` | `PYTHIA8DATA` not set: `conda activate js_fno` |
 | `MPS: False` for PyTorch on Apple Silicon | the environment was made without `none`, or Python runs under Rosetta: `python -c "import platform; print(platform.machine())"` must print `arm64` |
 | `JobDir: not found: .../music_input` | the build directory is not `build_gpu`: set `JETSCAPE_BUILD` or pass `--build` |
 
-Step-by-step reference for the environment and the workflows it covers:
-[`contribs/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md);
-the bindings: [`python/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md).
+The bindings and the package: [`python/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md);
+the environment: [`tools/conda_install/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/conda_install/README.md).
 
 ## Next: run your first event
 
-With `build_gpu` built and `jetscape` importing, [run your first event](../run/first-event.md),
+With `build_gpu` built and `pyglacier` importing, [run your first event](../run/first-event.md),
 then analyse it from your js-analysis clone ([step 7](#7-the-analyses-js-analysis)).

@@ -3,7 +3,8 @@
 The analyses run from a clone of [js-analysis](https://github.com/jhputschke/js-analysis), the
 repository of the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O,
 Pb+Pb, the ROOT readers and the Rivet analyses), split from js-contrib with their history. They
-read the production files through js-contrib's readers, the `jetscape` package, so they need no
+read the production files through GLACIER's readers, the `pyglacier` package (`import jetscape`
+is the same package, the name up to js-contrib v1.9), so they need no
 GPU, no X-SCAPE build, no compiled [`pyjetscape_core`][pyglacier.pyjetscape_core], no conda and
 no ROOT. This page sets up the **analysis venv**, a plain Python venv for any computer with
 Python 3.10 or later; the Mac wheel and the production container carry the same analysis
@@ -11,7 +12,7 @@ packages.
 
 ## The three environments
 
-Each of them has the analysis packages (PyJetscape's `analysis` extra: the HDF5 readers, uproot
+Each of them has the analysis packages (pyglacier's `analysis` extra: the HDF5 readers, uproot
 and awkward, FastJet, vector, particle, hist, mplhep, scipy, pandas, Jupyter, pyhepmc, and
 pelicanfs for `osdf://` files). In each, you work from a clone of js-analysis:
 
@@ -25,10 +26,11 @@ An **X-SCAPE source build** (for developers, the fourth setup) works too, from i
 environment, in one of two ways: [below](#an-x-scape-source-build).
 
 The scripts that also make their input files (`AuAu-RHIC/run_validation.sh`, the
-`make_data.sh` scripts, `OO-RHIC/oo_bias.py`, ...) run js-contrib's production drivers. They
-find them in `$JS_EXAMPLE` (js-contrib's `contribs/PyJetscape/example`), else through the
-installed `jetscape` package, which knows its own js-contrib: in the venv the clone the setup
-made, in the wheel and the image their own copy.
+`make_data.sh` scripts, `OO-RHIC/oo_bias.py`, ...) run GLACIER's production drivers. They
+find them in `$JS_EXAMPLE` (a glacier checkout's `production/`; js-contrib's
+`contribs/PyJetscape/example` up to v1.9), else through the installed `pyglacier` package,
+which knows its own drivers: in the venv the glacier clone the setup made, in the wheel and the
+image their own copy.
 
 ## What works in it, and what doesn't
 
@@ -39,7 +41,7 @@ made, in the wheel and the image their own copy.
 | the analysis scripts and notebooks of js-analysis, `jet_wake.ipynb`, the FastJet tutorials | the ROOT macros and the C++ reader, unless ROOT is added ([below](#root-next-to-it)) |
 | the visualization of stored files (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py --file`) | the visualization of a live event |
 
-`jetscape.HAS_CORE` is `False` in this venv. That is expected: every reader works without the
+`pyglacier.HAS_CORE` is `False` in this venv. That is expected: every reader works without the
 compiled core.
 
 !!! note "Decays when reading and HepMC3 files (after v1.7)"
@@ -54,7 +56,7 @@ compiled core.
     | environment | decays base-level files with | HepMC3 (`pyhepmc`) |
     |---|---|---|
     | production container | the compiled decayer (Pythia 8.312) | included |
-    | Mac wheel (xscape, macOS 26) | the compiled decayer (Pythia 8.310, bundled) | included in `pyjetscape[analysis]` |
+    | Mac wheel (xscape, macOS 26) | the compiled decayer (Pythia 8.310, bundled) | included in `pyglacier[analysis]` |
     | this venv, Linux x86-64 | `pythia8mc` 8.312.1, the container's Pythia: the same decays (Python 3.9&ndash;3.13) | included |
     | this venv, Apple-silicon macOS 15 or later | `pythia8mc` 8.318.3 (Python 3.9&ndash;3.14) | included |
     | this venv, **Linux aarch64** (e.g. a GB10) | none: no `pythia8mc` wheel. Use the [production container](container.md), or read as stored | included |
@@ -63,12 +65,12 @@ compiled core.
     files record which decayer and version ran (run attributes `js_decay_backend`,
     `js_decay_pythia_version`); in Python, `Hadrons.decay_info` and `Decayer.info()` say it.
     Readers and the [HepMC3 converter](../rivet/hepmc.md) in one environment always agree.
-    Check the decayer and its version, and run the decay tests of the js-contrib the venv uses:
+    Check the decayer and its version, and run the decay tests of the glacier the venv uses:
 
     ```bash
     python -c "from pyglacier.decays import Decayer; print(Decayer('standard').info())"
-    cd "$(python -c 'from pyglacier import paths; print(paths.pyjetscape_dir())')"
-    python -m pytest -q tests/test_decays.py tests/test_read_decays.py
+    cd "$(python -c 'from pyglacier import paths; print(paths.pyjetscape_dir().parent)')"
+    python -m pytest -q tests/pyglacier/test_decays.py tests/pyglacier/test_read_decays.py
     ```
 
 ## 1. Make the venv
@@ -83,10 +85,10 @@ The script
 
 1. creates the venv (default `~/.venvs/js_analysis`; give another directory as the first
    argument). Re-running it on an existing venv updates it;
-2. clones js-contrib into the venv (`VENV/src/js-contrib`, at `$JS_CONTRIB_REF`, default
-   `main`; `JS_CONTRIB_REF=v1.9` for a release), or takes yours with `--js-contrib DIR`, a
-   checkout or an X-SCAPE tree's `external_packages/js-contrib`;
-3. installs that js-contrib's PyJetscape in editable mode with its extras: `analysis`
+2. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default
+   `main`; `GLACIER_REF=v2.0.0` for a release), or takes your checkout with `--glacier DIR`
+   (a js-contrib up to v1.9: `--js-contrib DIR`);
+3. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis`
    (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia`
    (Pythia's Python module, where a wheel exists), plus js-analysis's own
    `env/requirements_extra.txt`, about 1.6 GB in total. The production image and the Mac
@@ -128,10 +130,11 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 |---|---|
 | `--uv` | create the venv and install with [uv](https://docs.astral.sh/uv/): much faster (uv must be on `PATH`) |
 | `--python PY` | the interpreter for the venv (default `python3`; 3.10 or later). On a Mac `python3` is often Apple's 3.9: `--python /opt/homebrew/bin/python3` |
-| `--js-contrib DIR` | the js-contrib whose readers are installed: a checkout, or an X-SCAPE tree's `external_packages/js-contrib` (default `$JS_CONTRIB`, else a clone at `$JS_CONTRIB_REF` in the venv) |
+| `--glacier DIR` | the glacier checkout whose readers (pyglacier, `python/`) are installed (default `$GLACIER`, else a clone at `$GLACIER_REF` in the venv) |
+| `--js-contrib DIR` | instead, a js-contrib up to v1.9 (a checkout, or an X-SCAPE tree's `external_packages/js-contrib`): its PyJetscape |
 | `--no-viz` | leave out pyvista/vtk/ffmpeg (about 0.6 GB of the 1.6 GB) |
 | `--no-pythia` | leave out Pythia's Python module (`pythia8mc`); the readers then cannot decay base-level files when reading (after v1.7) |
-| `--with-fasthydro` | also install [FastHydro](../python/fasthydro.md), for FastHydro's own files and readers; **not needed for the production files**. Its solver also needs `pip install torch` |
+| `--with-fasthydro` | also install [FastHydro](../python/fasthydro.md) (glacier-contrib, at the commit glacier's manifest pins), for FastHydro's own files and readers; **not needed for the production files**. Its solver also needs `pip install torch` |
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env ([ROOT](#root-next-to-it)); on an existing venv it switches this on |
 | `--with-gcs` | add Google Cloud Storage (`gcsfs`, `google-cloud-storage`, the `gcs` extra): `gs://` URLs for fsspec, h5py and uproot |
 | `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs) is part of the analysis list since 2026-11 |
@@ -146,8 +149,7 @@ of js-analysis and `env/setup_analysis_env.sh --help`.
 ## The Mac wheel
 
 The [xscape wheel](mac.md)'s venv has the analysis packages (`xscape` requires
-`pyjetscape[analysis]`) and its own js-contrib (the production drivers and configs inside the
-wheel). Clone js-analysis and run from the clone in that venv:
+`pyglacier[analysis]`) and its own production drivers and configs (inside the wheel). Clone js-analysis and run from the clone in that venv:
 
 ```bash
 source ~/.venvs/xscape-<version>/bin/activate
@@ -155,15 +157,16 @@ git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
 cd ~/xscape/js-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
-The installed `jetscape` points the analyses at the wheel's drivers, so no `JS_EXAMPLE` is
+The installed `pyglacier` points the analyses at the wheel's drivers, so no `JS_EXAMPLE` is
 needed; the scripts that make data run them with the wheel's X-SCAPE on the Mac's GPU. The
 wheel has no PyVista: for the [3D visualization](../python/visualization.md) on a Mac, make the
 analysis venv next to it.
 
 ## The production container
 
-The [image](container.md) has the analysis packages (PyJetscape's `analysis` extra; not the
-`-slim` tags, which hold the production only) and its own js-contrib, but not the analyses.
+The [image](container.md) has the analysis packages (pyglacier's `analysis` extra; not the
+`-slim` tags, which hold the production only) and its own glacier (`/opt/glacier`), but not the
+analyses.
 Clone js-analysis on the host into the directory you mount at `/work`, so that the results
 land in your clone, and mount the production files next to it:
 
@@ -174,33 +177,33 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:r
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
-Inside, the installed `jetscape` points the analyses at the image's js-contrib, so no
+Inside, the image's `pyglacier` points the analyses at the image's drivers, so no
 `JS_EXAMPLE` is needed; the scripts that make data run the image's drivers and write into
 `--out` / `$OUT` (your clone's `runs/`, or a mounted folder). With Apptainer, `--bind` instead
 of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md).
 
 ## An X-SCAPE source build
 
-A [source build](source.md)'s install script installs its tree's `jetscape` package into the
-conda environment (`js_fno`, `fno_env_mlx`) as an editable package (B below, already done), so
-the analyses run in it as they are. To use another tree in a shell (a second tree, a glacier
-tree, a worktree), A points that shell at it:
+A [source build](source.md)'s install script installs its checkout's `pyglacier` package into
+the conda environment (`js_fno`, `fno_env_mlx`) as an editable package (B below, already done),
+so the analyses run in it as they are. To use another checkout in a shell (a second one, a
+worktree, an X-SCAPE tree with js-contrib up to v1.9), A points that shell at it:
 
 **A. `use_tree.sh`, per shell.** It points the current shell at one tree, in front of the
 installed one, and installs nothing:
 
 ```bash
 conda activate js_fno
-source ~/js-analysis/env/use_tree.sh ~/JetScape/X-SCAPE       # [BUILD_DIR], default build_gpu
+source ~/js-analysis/env/use_tree.sh ~/glacier                # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/js-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
-It sets `PYTHONPATH` (the tree's PyJetscape and FastHydro `python/`), `JS_EXAMPLE` (its
-`contribs/PyJetscape/example`: the drivers and configs the data-making scripts run) and
-`JETSCAPE_BUILD`. Source it again with another tree to switch (a production tree, a glacier
-tree, a worktree); it works in bash and zsh. The analysis packages come from that environment:
-add missing ones with conda, not pip, which may replace the numpy the tree's `pyjetscape_core`
-is built against.
+It sets `PYTHONPATH` (the checkout's `python/` and glacier-contrib's FastHydro), `JS_EXAMPLE`
+(its `production/`: the drivers and configs the data-making scripts run) and `JETSCAPE_BUILD`.
+Source it again with another checkout to switch (a production checkout, a worktree, an X-SCAPE
+tree of js-contrib v1.9); it works in bash and zsh. The analysis packages come from that
+environment: add missing ones with conda, not pip, which may replace the numpy the checkout's
+`pyjetscape_core` is built against.
 
 **B. Installed once, editable** (what the install script did for its tree; for another tree, or
 after `JS_FNO_NO_EDITABLE=1`). Only its Python files; the compiled core stays in the tree:
@@ -213,15 +216,14 @@ pip install --no-deps -e glacier/python
 Then `import pyglacier` works in every shell of that env, and `pyglacier.paths` gives the
 analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
 
-- `--no-deps`: without it pip installs PyJetscape's dependencies and may replace the numpy
+- `--no-deps`: without it pip installs pyglacier's dependencies and may replace the numpy
   (and h5py) the tree's `pyjetscape_core` is built against.
-- It ties the env to that one tree: a second tree (glacier, a worktree) would still import the
+- It ties the env to that one checkout: a second one (a worktree) would still import the
   installed one's readers. `use_tree.sh` (or `PYTHONPATH`) comes first and overrides it for a
-  shell; `pip uninstall pyjetscape` takes it out again.
+  shell; `pip uninstall pyglacier` takes it out again.
 
-js-analysis needs a js-contrib from v1.9 on (the readers' `read_units`, `pyglacier.kinematics`,
-`jets` and `stitching`): with an older tree, `analysis/common` stops with a message that says
-so.
+js-analysis needs GLACIER or js-contrib v1.9 (the readers' `read_units`, `kinematics`, `jets`
+and `stitching`): with an older tree, `analysis/common` stops with a message that says so.
 
 ## ROOT next to it
 
@@ -254,7 +256,7 @@ for**, with `--system-site-packages`.
 
     ```bash
     source ~/.venvs/js_analysis_root/bin/activate
-    EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's example/
+    EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production/
     python "$EX/prod_AuAu_0_10_jet/run_h5toROOT.py" /path/to/out -j 4
 
     conda activate root
@@ -271,11 +273,11 @@ for**, with `--system-site-packages`.
     cd js-analysis
     conda env create -f env/environment.yml    # env "js_analysis"
     conda activate js_analysis
-    pip install --no-deps -e /path/to/glacier/python   # the readers (a js-contrib checkout)
+    pip install --no-deps -e /path/to/glacier/python   # the readers (a glacier checkout)
     python env/check_env.py /path/to/out
     ```
 
-    Everything comes from conda-forge except the scikit-hep `fastjet` and PyJetscape (editable).
+    Everything comes from conda-forge except the scikit-hep `fastjet` and pyglacier (editable).
     The EoS tables are not part of it; add them with
 
     ```bash
@@ -314,8 +316,8 @@ and read the published productions: [Data on the OSDF](../run/osdf.md).
 ```bash
 source ~/.venvs/js_analysis/bin/activate
 cd ~/js-analysis && jupyter lab analysis/wake_hadrons.ipynb             # js-analysis's notebooks
-cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
-jupyter notebook jet_wake.ipynb                                         # js-contrib's
+cd "$(python -c 'from pyglacier import paths; print(paths.production_dir())')/prod_AuAu_0_10_jet"
+jupyter notebook jet_wake.ipynb                                         # GLACIER's
 ```
 
 The notebooks name the kernel they were saved with. If Jupyter asks, choose
@@ -332,23 +334,24 @@ missing.
 works. If it fails on a machine without a display, run under `xvfb-run` (Linux,
 `apt install xvfb`).
 
-## Without a checkout: the pyjetscape wheel
+## Without a checkout: the pyglacier wheel
 
-The `jetscape` package with the same analysis packages also comes as a pure-Python wheel, part
-of every [xscape-macos release](https://github.com/jhputschke/xscape-macos/releases). It
-installs on any platform, in any Python 3.10+ environment, instead of the setup script's
-js-contrib clone:
+The `pyglacier` package (with the `jetscape` shim) and the same analysis packages also come as a
+pure-Python wheel, part of every [glacier release](https://github.com/jhputschke/glacier/releases)
+(js-contrib's releases up to 1.9: the `pyjetscape` wheel on
+[xscape-macos](https://github.com/jhputschke/xscape-macos/releases)). It installs on any platform,
+in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash
-VER=1.9
-uv pip install "pyjetscape[analysis] @ https://github.com/jhputschke/xscape-macos/releases/download/v$VER/pyjetscape-$VER-py3-none-any.whl"
+VER=2.0.0
+uv pip install "pyglacier[analysis] @ https://github.com/jhputschke/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 
 Quote the argument: zsh treats `[...]` as a pattern. The readers, [`HadronArray`][pyglacier.hadron_array.HadronArray], the awkward
 views, the analyses' functions and the notebooks work with it; running X-SCAPE does not. Unlike
 the setup script, it does not install pyvista, and it does not fetch the EoS tables: download
 both as in the conda tab above and point `MUSIC_EOS_TABLE` at one of them (the tools take the
-other from the same directory). js-analysis needs a wheel of 1.9 or later.
+other from the same directory). js-analysis needs pyglacier, or a pyjetscape wheel of 1.9.
 
 ## Threads and memory
 

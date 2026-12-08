@@ -217,7 +217,7 @@ math libraries. Then:
    | path | what | size |
    |---|---|---|
    | `build_gpu/` libraries | X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber | (to be measured) |
-   | `external_packages/glacier/python/pyglacier/` | `pyjetscape_core` + the HDF5 writers | |
+   | `python/pyglacier/` | `pyjetscape_core` + the HDF5 writers | |
    | `build_gpu/music_input`, `mcglauber.input`, `iSS_parameters.dat` | inputs the scripts copy into each job's directory | small |
    | `build_gpu/EOS/`, `iSS_tables/` | MUSIC's hotQCD EoS; iSS's HRG / δf tables | 6 MB, 250 MB |
    | `build_gpu/LBT-tables/` | LBT (and Matter's heavy-quark recoil) | 1.2 GB |

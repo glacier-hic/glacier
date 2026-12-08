@@ -1,4 +1,17 @@
-# X-SCAPE changes since 2.1
+# Changes
+
+## GLACIER
+
+GLACIER's own changes, release by release, are in its
+[`CHANGELOG.md`](https://github.com/jhputschke/glacier/blob/main/CHANGELOG.md). **2.0.0** is
+js-contrib v1.9's stack under one name, one manifest and one Python API, with identical
+production files; the changelog has a table of where everything went (the package `pyglacier`,
+`production/`, `examples/`, `tools/`, the images, the Mac wheel). Its X-SCAPE is
+[X-SCAPE-Contrib](https://github.com/jhputschke/X-SCAPE-Contrib) `glacier`: the `contrib` commit
+below plus the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no
+output.
+
+## X-SCAPE changes since 2.1
 
 The same table is in the X-SCAPE repository as [`RELEASE_NOTES.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md).
 

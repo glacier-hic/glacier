@@ -49,7 +49,7 @@ too late). The installation and first-event lines below have no comments.
 ### One command
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
 ```
 
 [`install.sh`](https://github.com/jhputschke/xscape-macos/blob/main/install.sh) does steps
@@ -62,7 +62,7 @@ and the line that activates the environment. Then, line by line, the analyses
 analysis:
 
 ```bash
-source ~/.venvs/xscape-1.9/bin/activate
+source ~/.venvs/xscape-2.0.0/bin/activate
 git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
 xscape-examples ~/xscape
 cd ~/xscape/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
@@ -73,7 +73,7 @@ The `source` line is the one the script printed; it is needed in every new Termi
 clone of the analyses is needed once.
 
 Options go after `sh -s --`, e.g.
-`curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh -s -- --version 1.9 --examples ~/xscape/examples`:
+`curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.9 --examples ~/xscape/examples`:
 
 | option | |
 |---|---|
@@ -92,7 +92,7 @@ shell's `PATH`), uv's cache and Python, and the LBT tables in `~/Library/Caches/
 
 The same by hand, what the script does:
 
-**Releases** are on [this repository's Releases page](https://github.com/jhputschke/xscape-macos/releases).
+**Releases** are on [this repository's Releases page](https://github.com/jhputschke/glacier/releases).
 Each one is a set of three files: the `xscape` wheel (X-SCAPE, 175 MB), the `pyjetscape`
 wheel (the Python package) and a **lock file**, `xscape-<version>-cp313.lock.txt`, which
 names every package of the environment with its exact version and checksum. You install
@@ -120,9 +120,9 @@ With Homebrew, `brew install uv` works too.
 **Step 2: the environment** (uv downloads Python 3.13 and about 200 MB of packages; seconds to a few minutes, depending on the connection):
 
 ```bash
-VER=1.9
+VER=2.0.0
 mkdir -p ~/xscape && cd ~/xscape
-curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
 source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
@@ -437,7 +437,7 @@ Notebooks to start from:
 package, not X-SCAPE: in any Python 3.10+ environment,
 
 ```bash
-uv pip install "pyjetscape[analysis] @ https://github.com/jhputschke/xscape-macos/releases/download/v$VER/pyjetscape-$VER-py3-none-any.whl"
+uv pip install "pyjetscape[analysis] @ https://github.com/jhputschke/glacier/releases/download/v$VER/pyjetscape-$VER-py3-none-any.whl"
 ```
 
 (quote it: zsh treats `[...]` as a pattern). The readers, `HadronArray`, the awkward views and
@@ -555,7 +555,7 @@ The analysis notebooks and scripts need production output: yours, or files from 
 software. With the script (the latest release, or `sh -s -- --version VER`):
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/xscape-macos/main/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
 source ~/.venvs/xscape-<new version>/bin/activate
 xscape-examples ~/xscape-<new version>   # the examples of this release
 ```
@@ -565,7 +565,7 @@ or by hand:
 ```bash
 VER=<new version>
 cd ~/xscape
-curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13 && source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
 xscape-fetch-data lbt                    # reuses the tables in the cache when they match

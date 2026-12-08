@@ -3,7 +3,7 @@
 The production image `ghcr.io/jhputschke/glacier-prod` is the ready-made setup for Linux machines with
 an NVIDIA GPU: workstations, cloud VMs (Docker) and HPC clusters (Apptainer). It holds X-SCAPE
 with MUSIC on the GPU (MUSIC4GPU, CUDA), iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia,
-all compiled, together with PyJetscape and its Pythonic layer and the analysis packages
+all compiled, together with pyglacier and its Pythonic layer and the analysis packages
 (awkward, vector, fastjet, particle, hist, mplhep, matplotlib, scipy, pandas, uproot,
 JupyterLab). Nothing is compiled on your machine. One image serves three uses:
 
@@ -48,11 +48,13 @@ to expect between `cu124` and `cu126`.
 
 !!! tip "For a campaign, pin the image"
     `cu126` is a **moving** tag: it always points at the latest build. For a production
-    campaign take a fixed tag: a release's, `cu126-v1.9` (`cu130-v1.9`, `cu124-v1.9`; the
-    number is js-contrib's release, the same as the Mac wheel's), a dated one,
-    `cu126-<YYYYMMDD>-<xscape commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images
+    campaign take a fixed tag: a release's, `cu126-v2.0.0` (`cu130-v2.0.0`, `cu124-v2.0.0`; the
+    number is GLACIER's release, the same as the Mac wheel's), a dated one,
+    `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images
     of different builds in one campaign, and record which image you used: the output files
-    don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the commits it was built from.
+    don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the
+    components' commits it was built from. js-contrib's images up to v1.9 are
+    `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
 
 ## 2. Pull the image and check it
 
@@ -106,10 +108,11 @@ Where things are inside the container:
 
 | | path |
 |---|---|
-| X-SCAPE tree, build | `/opt/X-SCAPE`, `/opt/X-SCAPE/build_gpu` |
-| js-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
-| examples and production scripts | `/opt/glacier/production` |
-| start directory | Docker: `.../example/prod_AuAu_0_10_jet`; Apptainer: the directory you start it from |
+| GLACIER | `/opt/glacier` (its `production/`, `examples/`, `tools/`, `python/`) |
+| X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
+| glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
+| production scripts, examples | `/opt/glacier/production`, `/opt/glacier/examples` |
+| start directory | Docker: `/opt/glacier/production/prod_AuAu_0_10_jet`; Apptainer: the directory you start it from |
 | your files | `/work` (you mount it) |
 | the analyses | your clone of js-analysis, `/work/js-analysis` (cloned on the host into the directory you mount) |
 | X-SCAPE's default parameters | `/opt/X-SCAPE/config/jetscape_main.xml` |
@@ -232,7 +235,7 @@ Install them once into `/work` and put that directory in front of the image's ow
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
 P=/opt/X-SCAPE/external_packages/js-contrib/contribs
-docker run ... -e PYTHONPATH=/work/pylib:$P/PyJetscape/python:$P/FastHydro/python ...
+docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
 ```
 
 `--no-deps` installs the package alone: the image has its dependencies (numpy, pandas,
@@ -243,24 +246,25 @@ front of the image's. Don't upgrade numpy or h5py this way:
 For a group, a small Dockerfile of your own is cleaner:
 `FROM ghcr.io/jhputschke/glacier-prod:cu126-<date>-<commit>` plus `RUN pip install --no-cache-dir seaborn`.
 
-### Changing js-contrib's Python code
+### Changing GLACIER's Python code
 
-The image uses its own `jetscape` package unless yours comes first on the path. For changes to
-pure Python, mount your js-contrib checkout and put its package in front:
+The image uses its own `pyglacier` package unless yours comes first on the path. For changes to
+pure Python, mount your glacier checkout and put its package in front:
 
 ```bash
-docker run ... -v "$HOME/js-contrib:/src/js-contrib:ro" \
+docker run ... -v "$HOME/glacier:/src/glacier:ro" \
   -e PYTHONPATH=/src/glacier/python ...
 ```
 
-This works only if your checkout is close to the image's js-contrib commit (`BUILD_INFO.txt`),
+This works only if your checkout is close to the image's glacier commit (`BUILD_INFO.txt`),
 and the compiled `pyjetscape_core*.so` must come from the image (copy it from the image's
-`python/jetscape/` into your checkout's). Changes to C++ need the [source build](source.md).
+`/opt/glacier/python/pyglacier/` into your checkout's). Changes to C++ need the
+[source build](source.md).
 
 ## 7. The analyses (js-analysis), and analysis without a GPU
 
 Without `--gpus` (Docker) or `--nv` (Apptainer) the image is an analysis environment: it has
-the analysis packages (not the `-slim` tags) and the readers, the `jetscape` package. It also
+the analysis packages (not the `-slim` tags) and the readers, the `pyglacier` package. It also
 runs stage 2 (hadronization) on CPU-only nodes, unchanged.
 
 **The analyses** (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT
@@ -292,10 +296,10 @@ docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/pro
   -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126 bash
 ```
 
-The installed `jetscape` points the analyses at the image's js-contrib, so the scripts that
+The image's `pyglacier` points the analyses at the image's drivers, so the scripts that
 make their own input files (`AuAu-RHIC/run_validation.sh`, the `make_data.sh` scripts,
 `OO-RHIC/oo_bias.py`, ...) run the image's drivers: give those `--gpus all`. js-analysis
-needs the readers of js-contrib v1.9 or later, so an image from v1.9 on (`cu126-v1.9`).
+needs the readers of js-contrib v1.9 or later: any GLACIER image, or js-contrib's `cu126-v1.9`.
 
 **A script of yours** runs the same way, from `/work`:
 
