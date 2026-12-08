@@ -37,8 +37,8 @@ tau:
   #   0 (default): the tau axis grows to the longest event in this file and stays growable.
   #     Nothing is clipped.  Files of one campaign then differ in length; before training,
   #     bring them to one length in place (metadata only, no data moves, no disk cost):
-  #       python ../../python/pyglacier/repad_h5.py out/AuAu_0_10_seed*.h5                  # to the longest
-  #       python ../../python/pyglacier/repad_h5.py out/AuAu_0_10_seed*.h5 --choose-ntau 145 # = fast_data tune
+  #       python ../../python/jetscape/repad_h5.py out/AuAu_0_10_seed*.h5                  # to the longest
+  #       python ../../python/jetscape/repad_h5.py out/AuAu_0_10_seed*.h5 --choose-ntau 145 # = fast_data tune
   #   N > 0: keep only the first N frames of every event (tau up to min + (N-1)*dtau),
   #     e.g. 20 = early times 0.5 .. 2.4 fm/c only.  Only those frames are computed and
   #     stored; the log says "kept the first N of M frames".  The file's tau axis is then

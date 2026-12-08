@@ -256,7 +256,7 @@ class ParticlizeH5Writer:
         """The root attributes (the file's, or :attr:`attrs` with a sink)."""
         a = {}
         a["format"], a["format_version"] = FORMAT, FORMAT_VERSION
-        a["producer"] = "js-contrib/contribs/PyJetscape (pyglacier.particlize_h5)"
+        a["producer"] = "js-contrib/contribs/PyJetscape (jetscape.particlize_h5)"
         a["file_uuid"] = str(uuid.uuid4())
         a["legs"] = list(self._legs)
         a["jet_id"], a["bg_id"] = self._jet_id, self._bg_id
@@ -314,7 +314,7 @@ class ParticlizeH5Writer:
                                            chunk_rows=1024)
             g.attrs["data_columns"] = list(INITIATOR_COLUMNS)
             g.attrs["source"] = ("JetEnergyLossManager shower-initiating partons "
-                                 "(pyglacier.showers.initiators_from_manager), the rows of "
+                                 "(jetscape.showers.initiators_from_manager), the rows of "
                                  "the pair file's shower/initiators")
         if self._extra_hard:
             g = self.f.require_group("scatterings")

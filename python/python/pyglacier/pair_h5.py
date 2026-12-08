@@ -128,13 +128,13 @@ def shower_group_attrs():
         "units": "p in GeV; x, y, z in fm; t in fm/c",
         "coordinates": (
             "CARTESIAN LAB (x, y, z) and lab time t -- NOT the Milne (tau, x, y, eta) the "
-            "hydro frames and source/droplets use. Convert with pyglacier.showers.to_milne "
+            "hydro frames and source/droplets use. Convert with jetscape.showers.to_milne "
             "(also fasthydro.showers.to_milne): tau = sqrt(t^2 - z^2), eta = atanh(z/t)."),
         "vertex_positions": (
             "ZERO BY CONSTRUCTION. X-SCAPE builds every vertex as Vertex(0,0,0,currentTime) "
             "(JetEnergyLoss.cc:414-419), so only the `t` column is real. The geometry is on "
             "the partons, which carry their own production point; use "
-            "pyglacier.showers.segments, which propagates each parton along p/E rather than "
+            "jetscape.showers.segments, which propagates each parton along p/E rather than "
             "reading vertex positions."),
         "endpoint_convention": (
             "i_src and i_tgt are ROW INDICES into this event's slice of `vertices` "
@@ -719,7 +719,7 @@ class PairH5Writer:
         attrs["choose_ntau"] = max(1, out.ntau) if growable else self._choose_ntau
         extra = music_extra_attrs(src)
         extra.update(xscape_grid_mode=self._grid_mode, xscape_tau_stride=self._tau_stride,
-                     xscape_writer="pyglacier.pair_h5.PairH5Writer")
+                     xscape_writer="jetscape.pair_h5.PairH5Writer")
         extra.update(self._provenance_attrs())
         if self._edge_e_threshold is not None:
             extra["edge_e_threshold"] = self._edge_e_threshold
@@ -799,7 +799,7 @@ class PairH5Writer:
     def _provenance_attrs(self):
         p = {
             "generator": "xscape/MUSIC",
-            "producer": "js-contrib/contribs/PyJetscape (pyglacier.pair_h5.PairH5Writer)",
+            "producer": "js-contrib/contribs/PyJetscape (jetscape.pair_h5.PairH5Writer)",
             "pairing": "bg_jet",
             "arr_is": (f"jet leg ({self._jet_id}): MUSIC with the CausalLiquefier source on "
                        "the background's initial condition"),

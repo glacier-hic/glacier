@@ -270,7 +270,7 @@ USAGE = """\
   run_jobs.sh 20 25 1                         # seeds 1..20 -> ./out/<prefix>00NN.h5
   run_jobs.sh -j 4 --mps 20 25 0              # four at a time, sharing the GPU via CUDA MPS
   run_jobs.sh 20 25 0 out_eta2p5 --grid ../config/grid_x10_eta2p5.yaml
-  (xscape-run-jobs, python -m pyglacier.jobs: the same; the driver is $PROD_SCRIPT)"""
+  (xscape-run-jobs, python -m jetscape.jobs: the same; the driver is $PROD_SCRIPT)"""
 
 
 def usage():

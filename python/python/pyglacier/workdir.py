@@ -455,7 +455,7 @@ def pythia_data_problem():
         return None
     import subprocess
     probe = (f"import sys; sys.path.insert(0, {str(paths.pyjetscape_dir() / 'python')!r}); "
-             "import pyglacier")
+             "import jetscape")
     try:
         r = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,
                            timeout=300)
@@ -522,7 +522,7 @@ class JobDir:
         if missing:
             raise FileNotFoundError(
                 "JobDir: not found: " + ", ".join(missing) + " (the build is $JETSCAPE_BUILD, "
-                "else $XSCAPE/build_gpu; see pyglacier.paths)")
+                "else $XSCAPE/build_gpu; see jetscape.paths)")
         os.makedirs(self.out_dir, exist_ok=True)
         if self.source_xml != self.user_xml:
             shutil.copyfile(self.source_xml, self.user_xml)

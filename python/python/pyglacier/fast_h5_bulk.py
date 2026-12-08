@@ -324,7 +324,7 @@ class H5BulkWriter(JetScapeModuleBase):
         extra = music_extra_attrs(src)
         extra.update(xscape_grid_mode=self._grid_mode,
                      xscape_tau_stride=self._tau_stride,
-                     xscape_writer="pyglacier.fast_h5_bulk.H5BulkWriter")
+                     xscape_writer="jetscape.fast_h5_bulk.H5BulkWriter")
         extra.update(self._extra_attrs)
 
         self._w = FnoH5Writer(

@@ -797,7 +797,7 @@ class HadronH5Writer:
         self.f = h5py.File(self.path, "w")
         a = self.f.attrs
         a["format"], a["format_version"] = FORMAT, FORMAT_VERSION
-        a["producer"] = "js-contrib/contribs/PyJetscape (pyglacier.hadrons_h5)"
+        a["producer"] = "js-contrib/contribs/PyJetscape (jetscape.hadrons_h5)"
         a["tag"] = tag
         a["n_samples"] = int(n_samples)
         a["p_columns"] = ["E", "px", "py", "pz"]
@@ -1364,7 +1364,7 @@ def _initiator_group(f, scatter=False):
     g = f.require_group("initiators")
     g.attrs["columns"] = list(INITIATOR_COLUMNS)
     g.attrs["units"] = "p, E in GeV; x, y, z in fm; t in fm/c (Cartesian lab)"
-    g.attrs["source"] = "pair file shower/initiators (pyglacier.showers)"
+    g.attrs["source"] = "pair file shower/initiators (jetscape.showers)"
     fields = {"data": (np.float64, (len(INITIATOR_COLUMNS),))}
     if scatter:
         fields["scatter"] = (np.int32, ())
