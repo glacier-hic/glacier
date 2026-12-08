@@ -209,7 +209,7 @@ are not in the module factory, so `create_module()` can't make them. Construct t
 classes directly: `Add()` a `create_module("Matter")` (or a Python module) to a
 `JetEnergyLoss` and that to a `JetEnergyLossManager`; `Add()` a
 `create_module("ColorlessHadronization")` to a `Hadronization` and that to a
-`HadronizationManager`. `examples/python_fno_test.py` runs the initial state →
+`HadronizationManager`. glacier-contrib's `contribs/PyFNOHydro/example/python_fno_test.py` runs the initial state →
 pre-equilibrium → `PyFNOHydro` chain; `examples/python_modules/run_by_hand.py` a pipeline with
 every stage.
 
@@ -1543,12 +1543,12 @@ via `create_module()` and hands the list to `per_event_loop(..., modules=[...])`
 swap in a Python trampoline module (e.g. `PyFNOHydro`) for the hydro stage as
 needed.
 
-`examples/python_fno_test.py` is the Mode B example with `PyFNOHydro` (initial state →
+glacier-contrib's `contribs/PyFNOHydro/example/python_fno_test.py` is the Mode B example with `PyFNOHydro` (initial state →
 pre-equilibrium → FNO). It needs PyTorch and a model: put the `.pt` into
 `contribs/FnoHydro/models/` first (see that folder's README) or pass `--model`:
 
 ```bash
-python $EX/python_fno_test.py \
+python ../external_packages/js-contrib/contribs/PyFNOHydro/example/python_fno_test.py \
   --model ../external_packages/js-contrib/contribs/FnoHydro/models/traced_JS3.7_10k_3feat_fno_model_cpu_40_60_59bins.pt \
   --events 5 --device cpu
 ```
