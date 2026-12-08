@@ -9,14 +9,13 @@ component commits from `glacier.lock.toml`; xscape-macos keeps the js-contrib-er
 | file | what |
 |---|---|
 | `versions.env` | the wheel's and pyjetscape's version, Python and macOS (the component commits are the manifest's: `tools/glacier pin NAME`) |
-| `build_wheel.sh` | CMake build, `cmake --install --component xscape_runtime`, staging (Pythia data, the examples and js-contrib's `utils/`, git-tracked files only, `BUILD_INFO.txt`), `wheel pack`, `delocate-wheel`, the pyjetscape wheel, a hashed lock |
+| `build_wheel.sh` | CMake build, `cmake --install --component xscape_runtime`, staging (Pythia data, the examples and GLACIER's `tools/`, git-tracked files only, `BUILD_INFO.txt`), `wheel pack`, `delocate-wheel`, the pyjetscape wheel, a hashed lock |
 | `release.sh` | step 3: a fresh clone of the glacier repository and `tools/glacier fetch` there (every component at its manifest commit, with the EOS, iSS, LHAPDF and LBT data), `tools/glacier status` and `verify-data`, a check that js-contrib's example XMLs use only tags X-SCAPE's main XML has (the two pins move together), `build_wheel.sh`, and with `--upload` a GitHub release with the wheels and a lock that names them by URL |
-| `src/xscape/` | the `xscape` package: paths, and the commands `runJetscape`, `xscape-run`, `xscape-fetch-data`, `xscape-selftest` and the `xscape-*` tools that run js-contrib's `utils/` scripts (`cli.py`); the checks of `xscape-run` and `runJetscape` (`xmlcheck.py`); `lbt.py`: the LBT tables, also used by `release.sh` |
+| `src/xscape/` | the `xscape` package: paths, and the commands `runJetscape`, `xscape-run`, `xscape-fetch-data`, `xscape-selftest` and the `xscape-*` tools that run GLACIER's `tools/` scripts (`cli.py`); the checks of `xscape-run` and `runJetscape` (`xmlcheck.py`); `lbt.py`: the LBT tables, also used by `release.sh` |
 | `test_wheel.sh` | install from the lock into a fresh uv environment, check no Homebrew library loads, run the Au+Au jet production and `hadronize.py`, compare bit for bit with a checkout's run, then `smoke_wheel.sh` |
 | `smoke_wheel.sh` | the smoke suite of an installed environment (~15 min): every command, `xscape-examples` / `xscape-utils`, the checks, one event of every X-SCAPE test XML (run or a clear stop) and of every example script, the multi_hard examples through `run_jobs.sh` and `xscape-jobmon`, the two `pythonic` notebooks |
 | `release_notes/<version>.md` | what's new, put at the top of the GitHub release's notes by `release.sh` |
 | `install.sh` | the one-command install for users, served from `main` (raw.githubusercontent.com): checks the Mac, uv, the environment from a release's lock, the LBT tables, `xscape-selftest`. It takes the latest regular release from GitHub's `releases/latest` redirect, so it needs no change for a release; a pre-release is installed with `--version` |
-| `sync_guide.py` | writes js-contrib's `utils/README_Mac_Usage.md` from `README.md` (the same guide, links rewritten) |
 | `cmp_h5.py` | every HDF5 dataset bit for bit |
 
 ## Build (local)
@@ -32,7 +31,7 @@ PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=$PWD/tools/bin ./build_whe
 
 `XSCAPE_SRC` needs X-SCAPE, js-contrib and music4gpu at their `mac_wheel` branches (or
 later commits that contain them) and the external packages fetched. New files in the
-examples or `utils/` must be added to git (`git add`) before a build: only tracked files are
+examples or `tools/` must be added to git (`git add`) before a build: only tracked files are
 shipped. The build tree is
 `build/cmake`; the checkout's own build trees and its in-tree PyJetscape core are not touched.
 

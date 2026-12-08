@@ -9,14 +9,14 @@ One image, three uses:
 | [3](#3-analysis-only) | **analysis only**: hadron and pair files, FastJet, plots, notebooks | no | the files (or OSDF paths) |
 
 The image holds X-SCAPE with MUSIC (GPU), iSS, 3dMCGlauber, Matter, LBT, iColored, Pythia,
-compiled, with PyJetscape and its Pythonic layer
+compiled, with pyglacier and its Pythonic layer
 ([`PYTHONIC.md`](../../python/PYTHONIC.md)), and the analysis packages (awkward,
 vector, fastjet, particle, hist, mplhep, matplotlib, scipy, pandas, uproot, Jupyter). How it is
 built: [`BuildContainerProd.md`](BuildContainerProd.md). This page: how to use it.
 
 **On a Mac** containers can't reach the GPU (Metal); there the same scripts, notebooks and
 outputs come as a Python wheel instead, installed with uv:
-[`README_Mac_Usage.md`](../macos/README.md) (the wheels: [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases)).
+[`README_Mac_Usage.md`](../macos/README.md) (the wheels: [jhputschke/xscape-macos](https://github.com/jhputschke/glacier/releases)).
 
 Contents: [Get started](#get-started) · [The rules of the container](#the-rules-of-the-container)
 · [1 Productions](#1-the-production-scripts) · [2 Own scripts and notebooks](#2-your-own-scripts-and-notebooks)
@@ -31,7 +31,7 @@ Contents: [Get started](#get-started) · [The rules of the container](#the-rules
 Apptainer/Singularity (HPC); an NVIDIA GPU and driver for uses 1 and 2. Use 3 runs on any
 machine, CPU only.
 
-**Pick the image.** `jhputschke/xscape-prod:<tag>` on Docker Hub; each tag holds amd64 and
+**Pick the image.** `ghcr.io/jhputschke/glacier-prod:<tag>` on Docker Hub; each tag holds amd64 and
 arm64 (cu124: amd64 only), `docker pull` / `apptainer pull` take the right one.
 
 | tag | CUDA | GPUs | host driver |
@@ -44,7 +44,7 @@ arm64 (cu124: amd64 only), `docker pull` / `apptainer pull` take the right one.
 Each tag comes as:
 
 - `cu126` — moving: the latest build. For a campaign take a fixed one,
-  `cu126-<YYYYMMDD>-<xscape commit>` (e.g. `cu126-20261112-2e6e334`; a release: `cu126-v1.9`), so every job runs the
+  `cu126-<YYYYMMDD>-<xscape commit>` (e.g. `cu126-20261112-2e6e334`; a release: `cu126-v2.0.0`), so every job runs the
   same code. Don't mix images of different builds in one campaign: physics fixes change the
   results (the image's `/opt/X-SCAPE/BUILD_INFO.txt` lists its commits).
 - `cu126-slim` — production only, without the analysis packages and Jupyter (0.6 GB
@@ -59,13 +59,13 @@ the production scripts.
 **Pull it and check it:**
 
 ```bash
-docker pull jhputschke/xscape-prod:cu126
-docker run --rm --gpus all jhputschke/xscape-prod:cu126 nvidia-smi        # the GPU is seen
-docker run --rm jhputschke/xscape-prod:cu126 \
-  python /opt/X-SCAPE/external_packages/js-contrib/utils/container/image_check.py --analysis
+docker pull ghcr.io/jhputschke/glacier-prod:cu126
+docker run --rm --gpus all ghcr.io/jhputschke/glacier-prod:cu126 nvidia-smi        # the GPU is seen
+docker run --rm ghcr.io/jhputschke/glacier-prod:cu126 \
+  python /opt/glacier/packaging/container/image_check.py --analysis
 
 # Apptainer
-apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu126
+apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126
 apptainer exec --nv xscape_prod.sif nvidia-smi
 ```
 
@@ -80,11 +80,11 @@ apptainer exec --nv xscape_prod.sif nvidia-smi
 mkdir -p work
 git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses (once)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  jhputschke/xscape-prod:cu126 bash -c \
-  'test -d /work/examples || xscape-examples /work/examples; cd /work/examples/pythonic &&
+  ghcr.io/jhputschke/glacier-prod:cu126 bash -c \
+  'test -d /work/examples || xscape-examples /work; cd /work/examples/pythonic &&
    python oo_workflow.py --events 1 --outdir /work/out_oo'
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-  jhputschke/xscape-prod:cu126 python analysis/tutorials/first_event.py /work/out_oo
+  ghcr.io/jhputschke/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_oo
 ```
 
 ---
@@ -101,24 +101,25 @@ Everything below follows from four rules.
    Apptainer runs as you anyway.
 3. **GPU access is explicit.** Docker `--gpus all` (or `--gpus device=1`), Apptainer `--nv`.
    Without it MUSIC falls back to its CPU path: ~10× slower, and its numbers are not the GPU's.
-4. **Everything finds the tree by itself.** `import jetscape` works everywhere (`PYTHONPATH`);
+4. **Everything finds the tree by itself.** `import pyglacier` works everywhere (`PYTHONPATH`);
    scripts and notebooks find the build through `$XSCAPE=/opt/X-SCAPE`
-   (`jetscape.paths`); each job runs in a private working directory under its output
-   directory (`jetscape.workdir.JobDir`, the production scripts' `OUTDIR/work/`), so jobs never
+   (`pyglacier.paths`); each job runs in a private working directory under its output
+   directory (`pyglacier.workdir.JobDir`, the production scripts' `OUTDIR/work/`), so jobs never
    share files and nothing writes into the image.
 
 Where things are:
 
 | | path in the container |
 |---|---|
-| X-SCAPE tree, build | `/opt/X-SCAPE`, `/opt/X-SCAPE/build_gpu` |
-| js-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
-| the examples and production scripts | `.../js-contrib/contribs/PyJetscape/example` (`$EX` below) |
+| GLACIER | `/opt/glacier` (its `production/`, `examples/`, `tools/`, `python/`) |
+| X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
+| glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
+| the examples and production scripts | `/opt/glacier/production` and `/opt/glacier/examples` (`$EX` below: the production) |
 | Docker's start directory | `$EX/prod_AuAu_0_10_jet` (Apptainer: the directory you start it from) |
 | your files | `/work` (you mount it) |
 
 ```bash
-EX=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+EX=/opt/glacier/production
 ```
 
 ---
@@ -128,11 +129,11 @@ EX=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
 The productions run from the image's scripts, with their outputs in `/work`. Their full
 documentation: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md)
 (Au+Au with jets), [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md)
-(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) (the two stages);
+(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) (the two stages);
 for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildContainerProd.md#running-the-image).
 
 ```bash
-IMG=jhputschke/xscape-prod:cu126
+IMG=ghcr.io/jhputschke/glacier-prod:cu126
 mkdir -p prod
 
 # Au+Au 0-10 % with a jet: 2 events (Docker starts in prod_AuAu_0_10_jet)
@@ -145,7 +146,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG 
 
 # O+O with initial-state radiation (another directory: -w)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
-  -w /opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr $IMG \
+  -w /opt/glacier/production/prod_OO_isr $IMG \
   python run_prod_oo_isr.py --events 2 --seed 5 --outdir /work/out_oo
 
 # stage 2 (hadronization) needs no GPU
@@ -175,13 +176,13 @@ into `/work` once and work on the copy:
 
 ```bash
 mkdir -p work
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" jhputschke/xscape-prod:cu126 \
-  xscape-examples /work/examples
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+  xscape-examples /work
 ```
 
-`work/examples/` now holds every example of `contribs/PyJetscape/example`: the production
-scripts, the Pythonic examples (`pythonic/`), the toy modules (`python_modules/`), the
-production notebooks and the user XMLs, editable on the host with your own editor. The analyses
+`work/production/` now holds the production scripts, their notebooks and the user XMLs
+(`config/`), `work/examples/` the Pythonic examples (`pythonic/`) and the toy modules
+(`python_modules/`), editable on the host with your own editor. The analyses
 are in js-analysis, cloned into `work/js-analysis` ([§3](#3-analysis-only)). `xscape-examples`
 never overwrites: for a fresh copy give a new directory.
 
@@ -190,7 +191,7 @@ Run one, here the O+O workflow as a script ([`oo_workflow.py`](../../examples/py
 
 ```bash
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
-  -w /work/examples/pythonic jhputschke/xscape-prod:cu126 \
+  -w /work/examples/pythonic ghcr.io/jhputschke/glacier-prod:cu126 \
   python oo_workflow.py --events 3 --seed 7 --outdir /work/out_oo
 ```
 
@@ -198,7 +199,7 @@ The notebook version, [`oo_workflow.ipynb`](../../examples/pythonic/oo_workflow.
 (the same run, then the hadron files read back, awkward arrays, spectra with errors, FastJet),
 runs in Jupyter: [Jupyter](#jupyter). Every copied example works too (production scripts,
 `per_event_loop.py`, the bulk writers, `python_modules/`, ...): they find the build through
-`$XSCAPE` (`jetscape.paths`), exactly as the image's own, and run in a working directory
+`$XSCAPE` (`pyglacier.paths`), exactly as the image's own, and run in a working directory
 of their own.
 
 ### 2.2 A script of your own
@@ -208,8 +209,8 @@ Put your script and its user XML in `work/` (e.g. start from a copy of
 
 ```python
 # work/my_job.py
-import jetscape as js                  # on PYTHONPATH in the image
-from jetscape.hadrons_h5 import HadronH5Writer
+import pyglacier as js                  # on PYTHONPATH in the image
+from pyglacier.hadrons_h5 import HadronH5Writer
 
 with js.JobDir("/work/out_mine", "/work/my_job.xml") as job:   # private working directory
     with js.per_event(job.main_xml, job.user_xml) as driver, \
@@ -222,7 +223,7 @@ with js.JobDir("/work/out_mine", "/work/my_job.xml") as job:   # private working
 
 ```bash
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  jhputschke/xscape-prod:cu126 python my_job.py
+  ghcr.io/jhputschke/glacier-prod:cu126 python my_job.py
 ```
 
 - `js.JobDir(out_dir, user_xml)` copies your XML to `out_dir/`, makes its `../` paths
@@ -240,10 +241,10 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /w
 Install them into `/work`, once, and put that directory on the path:
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" jhputschke/xscape-prod:cu126 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
 P=/opt/X-SCAPE/external_packages/js-contrib/contribs
-docker run ... -e PYTHONPATH=/work/pylib:$P/PyJetscape/python:$P/FastHydro/python ...
+docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
 ```
 
 `--no-deps` installs the package alone: the image has its dependencies (numpy, pandas,
@@ -251,21 +252,22 @@ matplotlib), and without it pip copies its own numpy and the rest into `/work/py
 of the image's. The `PYTHONPATH` is the image's own with `/work/pylib` in front. Don't upgrade
 numpy or h5py this way: `pyjetscape_core` is compiled against the image's numpy.
 For a group, a small Dockerfile of your own is cleaner:
-`FROM jhputschke/xscape-prod:cu126-<date>-<commit>` + `RUN pip install --no-cache-dir seaborn`.
+`FROM ghcr.io/jhputschke/glacier-prod:cu126-<date>-<commit>` + `RUN pip install --no-cache-dir seaborn`.
 
-### 2.4 Changing js-contrib's Python code
+### 2.4 Changing GLACIER's Python code
 
-The image's `jetscape` package is used unless yours comes first on the path. Mount your
-js-contrib checkout and put its `python/` in front:
+The image's `pyglacier` package is used unless yours comes first on the path. Mount your
+glacier checkout and put its `python/` in front:
 
 ```bash
-docker run ... -v "$HOME/js-contrib:/src/js-contrib:ro" \
-  -e PYTHONPATH=/src/js-contrib/contribs/PyJetscape/python ...
+docker run ... -v "$HOME/glacier:/src/glacier:ro" \
+  -e PYTHONPATH=/src/glacier/python ...
 ```
 
 This works for pure-Python changes only, and only if your checkout is close to the image's
-js-contrib commit (`BUILD_INFO.txt`): the compiled `pyjetscape_core` comes from the image
-(copy `pyjetscape_core*.so` from the image's `python/jetscape/` into your checkout's).
+glacier commit (`BUILD_INFO.txt`): the compiled `pyjetscape_core` comes from the image
+(copy `pyjetscape_core*.so` from the image's `/opt/glacier/python/pyglacier/` into your
+checkout's).
 Changes to C++ (X-SCAPE, the bindings) need a build of your own: the development image
 ([`BuildContainerDev.md`](BuildContainerDev.md)) or a native build.
 
@@ -286,29 +288,29 @@ git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # upd
 
 # the jet and wake observables of a production directory -> work/js-analysis/wake_hadrons.h5
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/prod:/data:ro" \
-  -w /work/js-analysis jhputschke/xscape-prod:cu126 \
+  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 
 # check the environment and open every file of a production directory
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/prod:/data:ro" \
-  -w /work/js-analysis jhputschke/xscape-prod:cu126 \
+  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126 \
   python env/check_env.py /data/out --no-render
 
 # a script of yours on your files
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  jhputschke/xscape-prod:cu126 python my_analysis.py /work/data
+  ghcr.io/jhputschke/glacier-prod:cu126 python my_analysis.py /work/data
 ```
 
 Apptainer: `git clone ... $W/js-analysis`, then
 `apptainer exec --pwd /work/js-analysis --bind $W:/work xscape_prod.sif python analysis/wake_hadrons.py /work/out -o wake_hadrons.h5`.
-The installed `jetscape` points the analyses at the image's js-contrib, so the scripts that make
-their own input files run the image's drivers (give them `--gpus all`). js-analysis needs the
-readers of v1.9 or later: an image from v1.9 on.
+The image's `pyglacier` points the analyses at the image's drivers, so the scripts that make
+their own input files run them (give them `--gpus all`). js-analysis needs the readers of v1.9
+or later: any GLACIER image.
 
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
 `js.select(...)`, FastJet on the jagged arrays ([`PYTHONIC.md`](../../python/PYTHONIC.md));
 the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
-[`README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). Notebooks to start from:
+[`README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md). Notebooks to start from:
 
 | notebook | where | reads |
 |---|---|---|
@@ -334,7 +336,7 @@ root, and prints the URL with its access token.
 
 ```bash
 docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -p 8888:8888 \
-  -v "$PWD/work:/work" jhputschke/xscape-prod:cu126 xscape-jupyter
+  -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 xscape-jupyter
 ```
 
 Open the `http://127.0.0.1:8888/lab?token=...` line it prints. The notebooks in
@@ -359,9 +361,9 @@ Three differences to Docker: `--nv` for the GPU, `--bind` for `/work`, and it st
 current directory (not the image's start directory), so give `--pwd` or full paths.
 
 ```bash
-apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu126-<date>-<commit>
+apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126-<date>-<commit>
 W=$SCRATCH/xscape; mkdir -p $W
-EX=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
+EX=/opt/glacier/production
 
 # 1 productions (more in BuildContainerProd.md: SLURM arrays, several GPUs): stage 1 on the GPU,
 #   stage 2 (the hadrons) on the CPU
@@ -371,7 +373,7 @@ apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 
 # 2 the examples, a script of your own
-apptainer exec --bind $W:/work xscape_prod.sif xscape-examples /work/examples
+apptainer exec --bind $W:/work xscape_prod.sif xscape-examples /work
 apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work xscape_prod.sif \
   python oo_workflow.py --events 3 --outdir /work/out_oo
 
@@ -433,22 +435,23 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 
 | command | does |
 |---|---|
-| `xscape-examples [DEST]` | copies the examples to `DEST` (default `/work/examples`); never overwrites |
+| `xscape-examples [DEST]` | copies the production and the examples to `DEST/production` and `DEST/examples` (default `DEST` `/work`); never overwrites |
+| `xscape-utils [DEST]` | copies GLACIER's tools to `DEST` (default `/work/utils`) |
 | `xscape-jupyter [DIR] [options]` | JupyterLab in `DIR` (default `/work`), port `$JUPYTER_PORT` (8888); 0.0.0.0 in Docker, 127.0.0.1 in Apptainer (`$JUPYTER_IP`) |
 | `xscape-entry` | the entrypoint: a writable `HOME` for `docker --user`, then your command |
-| `python .../utils/container/image_check.py [--analysis] [--viz]` | checks the image |
+| `python /opt/glacier/packaging/container/image_check.py [--analysis] [--viz]` | checks the image |
 
 **Environment** (set in the image):
 
 | variable | value | used by |
 |---|---|---|
-| `XSCAPE` | `/opt/X-SCAPE` | `jetscape.paths`, the production scripts: the tree |
-| `JETSCAPE_BUILD` | unset (→ `$XSCAPE/build_gpu`) | `jetscape.paths`: another build |
-| `PYTHONPATH` | PyJetscape's and FastHydro's `python/` | `import jetscape`, `import fasthydro` |
+| `XSCAPE` | `/opt/X-SCAPE` | `pyglacier.paths`, the production scripts: the tree |
+| `JETSCAPE_BUILD` | unset (→ `$XSCAPE/build_gpu`) | `pyglacier.paths`: another build |
+| `PYTHONPATH` | `/opt/glacier/python`, glacier-contrib's FastHydro and PyFNOHydro | `import pyglacier`, `import fasthydro`, `import pyfnohydro` |
 | `PYTHIA8DATA` | Pythia's xmldoc | Pythia |
 | `MUSIC_EOS_TABLE` | MUSIC's EoS 9 table | e → T for pair files (analysis) |
 | `MPLBACKEND` | `Agg` | matplotlib without a display (Jupyter shows plots inline anyway) |
 
-**In Python:** `jetscape.paths.xscape_root()`, `build_dir()`, `main_xml()`, `examples_dir()`;
+**In Python:** `pyglacier.paths.xscape_root()`, `build_dir()`, `main_xml()`, `examples_dir()`;
 `js.JobDir(out_dir, user_xml, *, name=None, main_xml=None, build=None, keep=False)`
 (`job.main_xml`, `job.user_xml`, `job.path`).

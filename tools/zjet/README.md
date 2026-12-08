@@ -80,16 +80,16 @@ that does not pass `TAG_PREFIX` on (copies from before 2026-10-16, e.g. an old
 `TAG_PREFIX`). This needs an image of js-contrib 2026-10-16 or later; the launchers check it
 before any job starts.
 
-**Cost (GB10, 2026-10-15; [docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_PbPb_vs_AuAu.md)):**
+**Cost (GB10, 2026-10-15; [docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md)):**
 a Pb+Pb Z+jet job takes 2.1× the time of an Au+Au jet job (323 against 693 events/h, 2 jobs
 at once), peaks at **14–16 GB** (2.1×) and writes 1.7× the disk. The memory is mostly MUSIC's
 larger box (x, y ±20 fm, η_s ±8: 2.4× the cells): the background's evolution is kept in
 memory on the whole grid. The launchers' defaults (3 jobs per 3090, `P=3` per A40) and the
 times above follow from these GB10 numbers and the box's Au+Au rates: ~500–720 events/h on
-the box, all ten campaigns in 6–8 days ([PLAN_ZJET_CMS10x.md](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_ZJET_CMS10x.md)
+the box, all ten campaigns in 6–8 days ([PLAN_ZJET_CMS10x.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_ZJET_CMS10x.md)
 §6); **to be confirmed on the RTX box** (step 4 below).
 
-The inputs are the image's own `contribs/PyJetscape/example/config/` files, so they always match
+The inputs are the image's own `production/config/` files, so they always match
 its code: `PbPb_0_30_ZJet.xml` (0–30 %, the centrality class of the CMS measurements; the Z+jet
 `<PythiaGun>`: Z + parton processes, Z → ee/μμ, `<trigger>Z`, `<minPartons>1`) and `grid_PbPb.yaml` (the Pb+Pb output grid, for the edge flags).
 The hadronization is the shared `config/hadronize.xml` (iSS decaying the SMASH list for EOS 91),
@@ -101,24 +101,24 @@ with `eCMforHadronization` the collision's 5020 from the XML's PythiaGun: no sec
 1. **The image is mandatory:** the Z trigger, `--hadrons-only` and the `TAG_PREFIX` naming exist
    only in an image with the `zjet` changes (plan 5a step 9); they cannot be bind-mounted in
    (C++ and compiled bindings). Before the PRs: the test image
-   `jhputschke/xscape-prod:cu124-zjet`, built by `docker-prod.yml` from the `zjet` branches with
+   `ghcr.io/jhputschke/glacier-prod:cu124-zjet`, built by `docker-prod.yml` from the `zjet` branches with
    `moving_tag=false` (the moving `cu124` stays on the production image;
    `packaging/container/BuildContainerProd.md`). After the PRs: a build from X-SCAPE `contrib` and js-contrib
    `main`. Pin it by digest:
-   `apptainer pull xscape_prod_zjet.sif docker://jhputschke/xscape-prod@sha256:…` (Delta), `IMAGE=…`
+   `apptainer pull xscape_prod_zjet.sif docker://ghcr.io/jhputschke/glacier-prod@sha256:…` (Delta), `IMAGE=…`
    (box). Check: `BUILD_INFO.txt` lists the commits, `run_prod_jet.py --help` shows `--trigger`
    (`zjet_3090_test.sh info` does both, the dry run of step 2 and the `TAG_PREFIX` checks).
 2. `--dry-run` inside the image (no GPU work):
    `python run_prod_jet.py --events 96 --seed 1 --user-xml $D/PbPb_0_30_ZJet.xml
    --grid $D/grid_PbPb.yaml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 --jets-per-bin 4
    --lepton-ptmin 20 --lepton-etamax 2.5 --hadrons-only --dry-run` with
-   `D=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config`: the plan
+   `D=/opt/glacier/production/config`: the plan
    must say `trigger Z (lepton pT > 20 GeV, lepton |eta| < 2.5)`, `EOS 91` and
    `eCMforHadronization 5020`, and the job XML it writes (`<stem>.xml`) `<b_max>8.57`.
 3. LBT cache: one 1-event job writes `lbt_tables_v1_amd64.bin` (Delta `/work/hdd`) /
    `lbt_tables_v1.bin` (box).
 4. Benchmark (plan 5a step 10), first on the RTX box (`zjet_3090_test.sh bench 3`, `bench 4`,
-   `report`; the test image is `jhputschke/xscape-prod:cu124-zjet`): 24 events/job (one background: 6
+   `report`; the test image is `ghcr.io/jhputschke/glacier-prod:cu124-zjet`): 24 events/job (one background: 6
    windows × 4 jets) at 3 and 4 jobs per GPU; set `JOBS_PER_GPU` / `P` from the memory peak
    (`mem.log` / `sacct -o MaxRSS`, with ~10 % headroom for jobs peaking together), note
    events/h, and replace the estimates here and in the scripts. The defaults (3) are from the
@@ -145,7 +145,7 @@ decides.
 - Never mix frames in one analysis, and never resubmit into a campaign directory with another
   frame: finished jobs are skipped whatever frame made them.
 
-See `contribs/PyJetscape/example/liquefier_frame_test/` for what the frame changes (Z+jet:
+See js-analysis's `validation/liquefier_frame_test/` for what the frame changes (Z+jet:
 lab +19 % midrapidity wake).
 
 1. Submit / launch; resubmit the same command to resume (finished jobs are skipped).
@@ -161,7 +161,7 @@ lab +19 % midrapidity wake).
 detector sees): the "Read first" note at the top of PLAN_ZJET_CMS10x.md.
 
 - The Z per event: `units/` of `bulk_jet` and `jet_frag` (`z_pt, z_y, z_phi, z_m,
-  lep{1,2}_{pid,pt,eta,phi}`, `jetscape.hadrons_h5.Z_COLUMNS`); `HadronFileReader`'s
+  lep{1,2}_{pid,pt,eta,phi}`, `pyglacier.hadrons_h5.Z_COLUMNS`); `HadronFileReader`'s
   `EventInfo.z`. File attributes `trigger = "Z"`, `lepton_ptmin`, `lepton_etamax`,
   `min_partons`.
 - **Weight every event by its `n_coll`** (`units/n_coll`, `EventInfo.n_coll`, the 3dMCGlauber
@@ -205,11 +205,11 @@ detector sees): the "Read first" note at the top of PLAN_ZJET_CMS10x.md.
 
 ## pp reference
 
-`contribs/PyJetscape/example/prod_AuAu_0_10_jet/run_prod_vacuum.py` (plan 5a step 8): the same
+`production/prod_AuAu_0_10_jet/run_prod_vacuum.py` (plan 5a step 8): the same
 XML's PythiaGun and Matter in vacuum (`<in_vac> 1`, recoils off), no initial state, hydro, LBT or
 liquefier, Colorless with eCMforHadronization = the PythiaGun's eCM; ~0.02 s per event with
 4 fragmentations on the GB10, so 12,000 events take minutes on any machine (CPU only). With
-`D=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config` inside the image:
+`D=/opt/glacier/production/config` inside the image:
 
     python run_prod_vacuum.py --events 12000 --seed 900001 --campaign zjet_pp \
       --user-xml $D/PbPb_0_30_ZJet.xml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \

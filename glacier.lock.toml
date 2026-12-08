@@ -58,7 +58,7 @@ path = "external/xscape/external_packages/freestream-milne"
 [components.js-contrib]
 repo = "https://github.com/jhputschke/js-contrib.git"
 ref = "glacier"
-commit = "b08f031b576ce4d42cbf31cb556b4e43584b84fd"
+commit = "8bc9b3d62353e409540849bb10ab419ecd95abf1"
 path = "external/xscape/external_packages/js-contrib"
 
 [components.lbt-tables]
@@ -74,5 +74,5 @@ data = ["../LBT-tables/*"]
 # the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
 repo = "https://github.com/jhputschke/js-analysis.git"
 ref = "main"
-commit = "292a59516501449ebb50addae9f7cd9728b623e3"
+commit = "ede53f252ce9ef4298351bb199aee54b790c2c1c"
 path = "external/js-analysis"

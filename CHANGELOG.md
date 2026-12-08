@@ -1,0 +1,43 @@
+# Changelog
+
+GLACIER's releases. The physics changes of the components are listed where they are made:
+X-SCAPE's in its [`RELEASE_NOTES.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md)
+(also the site's [Changes](https://jhputschke.github.io/glacier/reference/changes/) page),
+MUSIC4GPU's in [jhputschke/MUSIC4GPU](https://github.com/jhputschke/MUSIC4GPU). Up to v1.9 the
+stack was js-contrib's: its release notes are in
+[`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
+
+## 2.0.0 (unreleased)
+
+The first GLACIER release: js-contrib v1.9's stack under one name, one manifest and one Python
+API. **No physics change:** every production file of v1.9 is reproduced byte for byte (CUDA on a
+GB10, Metal on an M3 Max), the analyses give identical results, the Mac wheel and the image the
+same files as v1.9's.
+
+### Where things went
+
+| up to js-contrib v1.9 | GLACIER 2.0.0 |
+|---|---|
+| X-SCAPE `contrib` with `get_js_contrib.sh` | glacier's manifest `glacier.lock.toml`; `tools/glacier fetch`, `tools/glacier build --preset cuda\|metal\|cpu` |
+| `contribs/PyJetscape/python/jetscape` (`import jetscape`) | `python/pyglacier` (`import pyglacier`; `import jetscape` is the same package) |
+| `contribs/PyJetscape/example/prod_*`, `example/config` | `production/` |
+| the rest of `contribs/PyJetscape/example` | `examples/` |
+| `contribs/PyJetscape/tests` | `tests/pyglacier` |
+| `utils/` | `tools/`; the container files in `packaging/container/` |
+| `website/` (the site) and `docs/` | `docs/site/` and `docs/notes/` |
+| `tutorials/` | `tutorials/` |
+| `jetscape.fno_hydro`, the FNO's tensor helpers in `jetscape.utils` | glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`); the old names forward with a DeprecationWarning |
+| `jetscape.jets`' prescriptions (`subtract_negatives`, `has_leading_track`, ...) | js-analysis's `analysis/common/jets.py`; `pyglacier.jets` keeps `antikt` |
+| the validation studies `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` | js-analysis's `validation/` |
+| js-contrib (FastHydro, FnoHydro, Visualization) | glacier-contrib (js-contrib's repository, branch `glacier`), one distribution `glacier-contrib` |
+| the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/jhputschke/glacier-prod:cuNNN-v2.0.0`, built from the manifest |
+| the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`) | the glacier releases (`xscape`, `pyglacier`); `install.sh` in `packaging/macos/` |
+| `xscape-examples ~/xscape/examples` (one folder) | `xscape-examples ~/xscape`: `~/xscape/production` and `~/xscape/examples` |
+
+### New
+
+- `tools/gate.py`: the regression gate every change passes (the package's and the contribs'
+  tests, short productions byte-identical to a reference, the analyses on fixed inputs).
+- js-analysis's `env/setup_analysis_env.sh` installs the readers from a glacier checkout
+  (`--glacier DIR`, or a clone); `--js-contrib DIR` for v1.9.
+- `pyglacier.paths.production_dir()`; `xscape-utils` copies the tools without glacier's own.

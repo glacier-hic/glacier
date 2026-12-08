@@ -1,29 +1,31 @@
-# PyJetscape examples — productions, analyses, single-feature scripts
+# GLACIER's examples — and an overview of the productions
 
-Everything here uses PyJetscape, the Python bindings of X-SCAPE
-([`../README.md`](../README.md)). The folders are complete workflows: productions of hydro
-data for FNO4d training, hadronization, and the analyses of their outputs. The scripts at
-the top each show one feature of the bindings.
+Everything here uses pyglacier, the Python bindings of X-SCAPE
+([`../python/README.md`](../python/README.md); `import jetscape` is the same package). This
+folder holds the Pythonic examples (`pythonic/`), Python modules (`python_modules/`), the ROOT
+pointer (`analysis_root/`) and scripts that each show one feature of the bindings; the
+productions (hydro data for FNO4d training, the jet productions, hadronization) are in
+[`../production/`](../production/), the analyses of their outputs in js-analysis.
 
 **What a part needs.**
 - **X-SCAPE build:** the productions and the scripts run X-SCAPE. They need its build with
-  PyJetscape (`pyjetscape_core`), usually in the `js_fno` conda env, or the production
+  pyglacier's bindings (`pyjetscape_core`), usually in the `js_fno` conda env, or the production
   container.
 - **Python venv:** the analyses only read files, in the venv of
   [js-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md). No X-SCAPE build is needed.
 - **ROOT:** `analysis_root` needs ROOT itself.
 - **macOS xscape wheel** ([`packaging/macos/README.md`](../packaging/macos/README.md)):
   X-SCAPE precompiled, without ROOT, PyTorch, SMASH and a few other modules. The examples run
-  from a copy, `xscape-examples ~/xscape/examples` (and js-contrib's `utils/` with
+  from a copy, `xscape-examples ~/xscape` (and GLACIER's `tools/` with
   `xscape-utils ~/xscape/utils`); the "Mac wheel" columns below say what runs there.
 
 **With an AI assistant** (Claude Code, OpenAI Codex, Cursor, ...): start it in this directory.
 [`AGENTS.md`](AGENTS.md) tells it how commands run per installation, what the folders and
 files are, and the rules for productions; [`CLAUDE.md`](CLAUDE.md) imports it for Claude Code.
-More: <https://jhputschke.github.io/js-contrib/reference/ai-assistants/>.
+More: <https://jhputschke.github.io/glacier/reference/ai-assistants/>.
 
 The guide to all of the analysis side (environments, readers, FastJet in Python and C++, the
-ROOT export, the notebooks) is [`docs/README_analysis.md`](../../../docs/README_analysis.md).
+ROOT export, the notebooks) is [`docs/README_analysis.md`](../docs/notes/README_analysis.md).
 
 ```
  prod_AuAu_0_10            hydro only        → FNO4d HDF5 (MUSIC evolutions)
@@ -34,7 +36,7 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../../../docs/README_
    │    ├─ js-analysis validation/           → hadrons from the saved history vs MUSIC's surface, ...
    │    └─ run_h5toROOT.py                   → ROOT files
    │         └─ js-analysis analysis_root/   → HadronFileReader.h, distributions (C++/ROOT)
-   └─ moved between machines with utils/remote_transfer (GCS, OSDF)
+   └─ moved between machines with tools/remote_transfer (GCS, OSDF)
  prod_OO_isr               O+O, ISR + jet    → hydro file, jet hadrons (in the job)
    │  --bulk-hadrons N                       → bulk hadrons in the job too
    │  (default: particlize file)             → hadronize.py --tags bulk_bg → bulk hadrons
@@ -45,7 +47,7 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../../../docs/README_
 | folder | what | docs | Mac wheel |
 |---|---|---|---|
 | [`prod_AuAu_0_10/`](../production/prod_AuAu_0_10/README.md) | 0–10% Au+Au 200 GeV hydro evolutions (3D MC-Glauber, MUSIC on the GPU), written straight to FNO4d training HDF5 on an output grid chosen in a YAML file; `run_prod.py`, `run_jobs.sh` | [README](../production/prod_AuAu_0_10/README.md) | runs |
-| [`prod_AuAu_0_10_jet/`](../production/prod_AuAu_0_10_jet/README.md) | the same medium with a jet: the two-stage hydro writes background/jet **pairs** (`run_prod_jet.py`, `run_jobs.sh`, optional pT̂ windows). With `--write-particlize` it also stores both freeze-out surfaces and the partons, which `hadronize.py` / `run_hadronize.py` turn into hadrons later, on CPUs. `run_h5toROOT.py` converts a hadronized campaign to ROOT ([`root_export/`](../production/prod_AuAu_0_10_jet/root_export/README.md)). `run_prod_jet_single.py` runs **one hydro leg** (no liquefier, no jet leg, hydro reused for `--reuse` jets) for jet suppression with recoils and holes but without the medium's response. `--extra-hard` adds the event's other hard scatterings, `--hard none` gives minimum bias; [`config/OO_5360_jet.xml`](../production/config/OO_5360_jet.xml) and [`NeNe_5360_jet.xml`](../production/config/NeNe_5360_jet.xml) run O+O and Ne+Ne at 5.36 TeV ([`docs/README_extra_hard.md`](../../../docs/README_extra_hard.md)) | [README](../production/prod_AuAu_0_10_jet/README.md); in the containers: [`docs/README_2stage.md`](../../../docs/README_2stage.md) | runs, with `--extra-hard` and the 5.36 TeV XMLs from 0.2.0 (0.1.0 stops: `User XML tag <extraHard> is unrecognized`); not `run_h5toROOT.py` with ROOT |
+| [`prod_AuAu_0_10_jet/`](../production/prod_AuAu_0_10_jet/README.md) | the same medium with a jet: the two-stage hydro writes background/jet **pairs** (`run_prod_jet.py`, `run_jobs.sh`, optional pT̂ windows). With `--write-particlize` it also stores both freeze-out surfaces and the partons, which `hadronize.py` / `run_hadronize.py` turn into hadrons later, on CPUs. `run_h5toROOT.py` converts a hadronized campaign to ROOT ([`root_export/`](../production/prod_AuAu_0_10_jet/root_export/README.md)). `run_prod_jet_single.py` runs **one hydro leg** (no liquefier, no jet leg, hydro reused for `--reuse` jets) for jet suppression with recoils and holes but without the medium's response. `--extra-hard` adds the event's other hard scatterings, `--hard none` gives minimum bias; [`config/OO_5360_jet.xml`](../production/config/OO_5360_jet.xml) and [`NeNe_5360_jet.xml`](../production/config/NeNe_5360_jet.xml) run O+O and Ne+Ne at 5.36 TeV ([`docs/README_extra_hard.md`](../docs/notes/README_extra_hard.md)) | [README](../production/prod_AuAu_0_10_jet/README.md); in the containers: [`docs/README_2stage.md`](../docs/notes/README_2stage.md) | runs, with `--extra-hard` and the 5.36 TeV XMLs from 0.2.0 (0.1.0 stops: `User XML tag <extraHard> is unrecognized`); not `run_h5toROOT.py` with ROOT |
 | [`prod_OO_isr/`](../production/prod_OO_isr/README.md) | O+O 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER, strings from what the hard scattering left) and Matter in one MUSIC medium per event, tuned O+O 3D MC-Glauber/MUSIC parameters: the hydro evolution, the jet hadrons of iColoredHadronization (always in the job), and the bulk hadrons either in the job (`--bulk-hadrons N`, with `--no-particlize` nothing is left to hadronize) or later from the stored surfaces (`hadronize.py --tags bulk_bg`); `run_prod_oo_isr.py`, `run_jobs.sh`. Needs X-SCAPE's `<Hard><ISR>` (branch `oo_isr_test`) | [README](../production/prod_OO_isr/README.md) | runs |
 
 ## Analyses
@@ -56,7 +58,7 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../../../docs/README_
 | [`analysis_root/`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md) | ROOT analyses of the files of `run_h5toROOT.py`: `HadronFileReader.h` (an event's background, background + deposition and whole jet event as `std::vector<Hadron>`), `read_hadrons.C`, `hadron_distributions.C` | ROOT ≥ 6.34 | no: ROOT |
 | [`validation/hydro_hist_vs_surface/`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md) (js-analysis) | a study: hadrons from a freeze-out surface found in the saved hydro history (what an FNO prediction can be hadronized with), against iSS on MUSIC's own surface with viscous corrections | X-SCAPE build with iSS | not checked |
 
-**Multi-GPU output (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …; `utils/launch_2gpu.sh`).** The readers
+**Multi-GPU output (`OUTBASE/gpu0/`, `OUTBASE/gpu1/`, …; `tools/launch_2gpu.sh`).** The readers
 look only in the directory they are given, not below it (2026-10-16). Pass the subdirectories:
 the Python `HadronFileReader` a glob, `'OUTBASE/gpu*/*_hadrons_jet_frag.h5'` (or
 `*_particlize.h5`); `run_h5toROOT.py` the directories themselves, `OUTBASE/gpu0 OUTBASE/gpu1`,
@@ -96,7 +98,7 @@ says whether the notebook is committed with its outputs.
 | [`analysis/tutorials/jet_fastjet_awkward.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/jet_fastjet_awkward.ipynb) | the same with the array interface (awkward), every event clustered in one call; §6 substructure | `HADRON_DIR` | `fastjet`, awkward, vector | yes |
 
 FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in
-[`../../FastHydro/notebooks/`](../../FastHydro/notebooks/).
+[glacier-contrib's `FastHydro/notebooks/`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/FastHydro/notebooks).
 
 ## Single-feature scripts
 
@@ -113,27 +115,27 @@ FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in
 | [`prod_OO_isr/hadro_compare/run_hadro_compare.sh`](../production/prod_OO_isr/hadro_compare/) | hadronization of two builds compared | the script | no: two builds |
 | [`prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py`](../production/prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py) | MUSIC on the CPU and the GPU on the same event | the script | no: a CPU MUSIC |
 
-**Running them.** The scripts run from the X-SCAPE build directory, with PyJetscape
-importable (`PYTHONPATH` or the editable install, [PyJetscape README,
-*Installation*](../README.md#installation)). The XML paths are those of the X-SCAPE
+**Running them.** The scripts run from the X-SCAPE build directory, with pyglacier
+importable (`PYTHONPATH` or the editable install, [pyglacier README,
+*Building it*](../python/README.md#building-it)). The XML paths are those of the X-SCAPE
 `config/` folder, e.g.:
 
 ```bash
-cd X-SCAPE/build_gpu
-python ../external_packages/js-contrib/contribs/PyJetscape/example/python_bulk_h5_writer.py \
+cd glacier/external/xscape/build_gpu
+python ../../../examples/python_bulk_h5_writer.py \
   --user ../config/BulkFastTest/OO_one_event_fast.xml --out hydro_evo.h5
 ```
 
 Their XML defaults are X-SCAPE's `config/` and FnoHydro's `config/`, found from where
-js-contrib sits (`X-SCAPE/external_packages/js-contrib`). Without FnoHydro (a copy of the
+glacier-contrib sits (`external/xscape/external_packages/js-contrib`). Without FnoHydro (a copy of the
 examples, the Mac wheel), `inspect_bulk_info.py` and `python_bulk_root_writer.py` default to
 [`config/bulk_info_test.xml`](../production/config/bulk_info_test.xml): FnoHydro's
 `jetscape_user_root_bulk_test.xml` without its FNO blocks, so MUSIC only.
 
 **From a copy** (`xscape-examples DEST`, in the container and the Mac wheel) the scripts find
-the X-SCAPE tree through `jetscape.paths` and run in a private working directory
-(`jetscape.workdir.JobDir`). Before X-SCAPE starts, it checks the XMLs. A tag the main XML
-lacks, or a `../` input with no file behind it, raises `jetscape.workdir.XMLProblem`, which
+the X-SCAPE tree through `pyglacier.paths` and run in a private working directory
+(`pyglacier.workdir.JobDir`). Before X-SCAPE starts, it checks the XMLs. A tag the main XML
+lacks, or a `../` input with no file behind it, raises `pyglacier.workdir.XMLProblem`, which
 names them. A missing `../` path is first looked up in the installed tree by its last parts
 (`iSS_tables`, `config/...`). `python_fno_test.py` also needs
 an FNO model in `contribs/FnoHydro/models/`; the `.pt` files aren't in git, see that
@@ -152,5 +154,5 @@ The tests are in [`../tests`](../tests/):
   `test_hist_surface.py`).
 
 ```bash
-pytest external_packages/js-contrib/contribs/PyJetscape/tests -q
+pytest tests/pyglacier -q
 ```
