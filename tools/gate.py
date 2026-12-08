@@ -318,19 +318,21 @@ def root_equal(a: Path, b: Path) -> tuple[bool, str]:
     ka, kb = sorted(fa.keys(cycle=False)), sorted(fb.keys(cycle=False))
     if ka != kb:
         return False, f"keys differ: {sorted(set(ka) ^ set(kb))[:5]}"
+    import awkward as ak
     for k in ka:
         oa, ob = fa[k], fb[k]
         if hasattr(oa, "arrays") and hasattr(ob, "arrays"):
-            aa, ab = oa.arrays(library="np"), ob.arrays(library="np")
-            if sorted(aa) != sorted(ab):
-                return False, f"{k}: branches differ"
-            for br in aa:
-                x, y = aa[br], ab[br]
-                same = (x.dtype == object and len(x) == len(y)
-                        and all(np.array_equal(p, q) for p, q in zip(x, y))) or \
-                       (x.dtype != object and np.array_equal(x, y))
-                if not same:
+            # TTree and RNTuple, jagged fields included
+            aa, ab = oa.arrays(library="ak"), ob.arrays(library="ak")
+            if sorted(aa.fields) != sorted(ab.fields):
+                return False, f"{k}: fields differ"
+            for br in aa.fields:
+                if not ak.array_equal(aa[br], ab[br], equal_nan=True):
                     return False, f"{k}/{br} differs"
+        elif hasattr(oa, "values") and hasattr(ob, "values"):
+            # histograms
+            if not (np.array_equal(oa.values(), ob.values())):
+                return False, f"{k}: values differ"
     return True, ""
 
 
