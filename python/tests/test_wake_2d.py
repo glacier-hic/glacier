@@ -301,43 +301,6 @@ def test_driver_both_routes(tmp_path):
     assert "bulk_jet_m2s" in r.stdout
 
 
-def test_liquefier_in_2d_scripts_import():
-    import importlib.util
-    d = EXAMPLE / "liquefier_in_2d"
-    for name in ("smooth_phi", "smooth2d", "compare", "ref3d"):
-        spec = importlib.util.spec_from_file_location(f"_l2d_{name}", d / f"{name}.py")
-        mod = importlib.util.module_from_spec(spec)
-        sys.path.insert(0, str(d))
-        spec.loader.exec_module(mod)
-    assert len(mod.DPHI) == 24 if hasattr(mod, "DPHI") else True
-
-
-def test_smooth_phi_integrates_to_smooth_cf():
-    import importlib.util
-    d = EXAMPLE / "liquefier_in_2d"
-    sys.path.insert(0, str(d))
-    spec = importlib.util.spec_from_file_location("_l2d_sp", d / "smooth_phi.py")
-    sp = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sp)
-    rng = np.random.default_rng(1)
-    n = 200
-    cells = np.zeros((n, 32))
-    cells[:, 0] = rng.uniform(5, 9, n)
-    cells[:, 1:3] = rng.normal(0, 4, (n, 2))
-    cells[:, 3] = rng.normal(0, 0.5, n)
-    cells[:, 4] = rng.uniform(0.1, 1, n)
-    cells[:, 5:7] = rng.normal(0, 0.3, (n, 2))
-    ux, uy = rng.normal(0, 0.6, (2, n))
-    cells[:, 9], cells[:, 10] = ux, uy
-    cells[:, 8] = np.sqrt(1 + ux ** 2 + uy ** 2)
-    cells[:, 13] = 0.136
-    phis = np.linspace(0, 2 * np.pi, 181)[:-1]
-    s = sp.spectra_phi(cells, 0.3, phis, backend="numpy")
-    sp.scf.Y_HALF, sp.scf.NY, sp.scf.PT_GRID = 1e-6, 1, sp.PT_GRID
-    ref = sp.scf.spectra(cells, 0.3, backend="numpy")
-    assert np.allclose(s.sum(-1) * (2 * np.pi / 180), ref, rtol=1e-10)
-
-
 def test_driver_refuses_a_3d_medium(tmp_path):
     r = _dry(tmp_path, user_xml=XML_3D)
     assert r.returncode != 0 and "grid_max_z" in (r.stderr + r.stdout)
