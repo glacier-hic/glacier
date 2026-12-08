@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # zjet_3090_test.sh -- the Z+jet image on the 2 x RTX 3090 box before the PRs and campaign 0
-# (PLAN_ZJET_CMS10x.md 5a step 10, utils/zjet/README.md "Before campaign 0").  Run it in
+# (PLAN_ZJET_CMS10x.md 5a step 10, tools/zjet/README.md "Before campaign 0").  Run it in
 # ~/prod_test (next to launch_2gpu.sh), one step at a time:
 #
 #   export IMAGE=jhputschke/xscape-prod:cu124-zjet
@@ -14,7 +14,7 @@
 #                                 # against the GB10's (the same Pythia and Glauber draws?)
 #   ./zjet_3090_test.sh smoke     # zjet_3090_campaign.sh 0 10: ~1,000 events (~2 h)
 #
-# Run it from the repo (utils/zjet/: it uses ../launch_2gpu.sh of the same checkout) or set
+# Run it from the repo (tools/zjet/: it uses ../launch_2gpu.sh of the same checkout) or set
 # LAUNCH.  Files are named like the campaign's, TAG_PREFIX=PbPb_0_30_seed: PbPb_0_30_seed0101.*.
 # OUT (default /data/zjet_test) holds everything; LBT_CACHE (default
 # /work/lbt_cache/lbt_tables_v1.bin) is the campaigns' table cache.  The image must be pinned:
@@ -57,7 +57,7 @@ info)
     echo "  MISSING: run_jobs.sh in $IMAGE ignores TAG_PREFIX (an image before 2026-10-16)"; ok=0
   fi
   if grep -q 'TAG_PREFIX' "$LAUNCH" 2>/dev/null; then echo "  ok: $LAUNCH passes it on"
-  else echo "  MISSING: $LAUNCH does not pass TAG_PREFIX (use the repo's utils/launch_2gpu.sh)"; ok=0; fi
+  else echo "  MISSING: $LAUNCH does not pass TAG_PREFIX (use the repo's tools/launch_2gpu.sh)"; ok=0; fi
   echo "--- dry run of a campaign job (no GPU):"
   run_img python run_prod_jet.py --events 96 --seed 1 "${ARGS[@]}" --seed-registry none \
     --dry-run --outdir "$OUT/dry" > "$OUT/dry.log" 2>&1

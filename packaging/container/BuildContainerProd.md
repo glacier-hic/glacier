@@ -15,8 +15,8 @@
 >   campaigns begun with them; the physics changed between them (the changes page).
 > - **No `-gcs` tags are published yet:** the workflow has not run with `with_gcs=true`.
 > - **Tested (older images):** `cu124-final_optim` (amd64) ran the Au+Au and O+O campaigns on the 2 × RTX 3090
->   box ([`docs/README_2stage.md`](../docs/README_2stage.md) §1,
->   [`docs/REPORT_FINAL_OPTIM.md`](../docs/REPORT_FINAL_OPTIM.md)); a local arm64 `cu130` build
+>   box ([`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) §1,
+>   [`docs/REPORT_FINAL_OPTIM.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/REPORT_FINAL_OPTIM.md)); a local arm64 `cu130` build
 >   on the GB10 (see [Tested](#tested)) agrees with the native build. The 2026-10-14 images
 >   have not been run on a machine yet; their hydro code is that of `cu124-final_optim`.
 >
@@ -27,11 +27,11 @@
 notebooks of one's own, analysis only; Docker, Apptainer, Jupyter):
 [`README_Container_Usage.md`](README_Container_Usage.md). Running productions in detail
 (SLURM, hadronization on CPUs, ROOT export): the user guide
-[`docs/README_2stage.md`](../docs/README_2stage.md).
+[`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md).
 This file is about the images themselves.
 
 The production images run the two-stage hydro productions of
-[`prod_AuAu_0_10_jet`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md)
+[`prod_AuAu_0_10_jet`](../../production/prod_AuAu_0_10_jet/README.md)
 (`run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`) on machines other than the GB10: HPC
 clusters through Apptainer/Singularity, cloud VMs through Docker. Unlike the dev images,
 they hold a **complete, precompiled** X-SCAPE with MUSIC4GPU, so nothing is compiled on the
@@ -266,7 +266,7 @@ e.g. in the campaign's `run_jobs.campaign` or the job `.json`. (Planned change t
 
 ## Option A — GitHub Actions (recommended)
 
-The workflow [`.github/workflows/docker-prod.yml`](../.github/workflows/docker-prod.yml)
+The workflow [`.github/workflows/docker-prod.yml`](https://github.com/jhputschke/js-contrib/blob/main/.github/workflows/docker-prod.yml)
 builds the images on GitHub's native runners (amd64 and arm64, no QEMU) and pushes them to
 Docker Hub. It runs **only when started by hand**.
 
@@ -348,7 +348,7 @@ With `with_gcs`, the same tags with `-gcs` after the variant: `cu126-gcs`,
 
 **Flavors** (workflow input `flavor`, the build arguments `WITH_ANALYSIS` / `WITH_VIZ`):
 `full` (the default: + the analysis environment's packages, PyJetscape's `analysis` extra,
-JupyterLab, the helpers of [`container/`](container/)),
+JupyterLab, the helpers of [`container/`](./)),
 `slim` (production only, tags `cu126-slim`, ...), `viz` (full + pyvista/vtk with off-screen
 rendering, tags `cu126-viz`, ...). The suffixes combine: `cu126-slim-gcs`. What the full image
 adds for its users: [`README_Container_Usage.md`](README_Container_Usage.md).
@@ -448,7 +448,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   architecture of the machine it runs on. Where the login nodes are x86 but the GPU nodes are
   GH200/GB200 (arm64), pull with `--arch arm64`, or pull on a compute node.
 - **Threads:** set `OMP_NUM_THREADS` to the job's cores (see the machine settings in
-  [`BENCHMARK_GB10.md`](../docs/BENCHMARK_GB10.md)).
+  [`BENCHMARK_GB10.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_GB10.md)).
 - **Campaigns:** `run_jobs.sh -j P` inside one allocation, and a SLURM job array for many
   GPUs, one GPU per array task ([SLURM](#slurm-one-gpu-per-array-task)). `run_jobs.sh --mps`
   starts CUDA MPS. Inside a container that is not assured: on the GB10 under Docker the MPS
@@ -459,9 +459,9 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
 
 ### SLURM: one GPU per array task
 
-[`slurm_prod_array.sh`](slurm_prod_array.sh) runs a stage-1 campaign as a SLURM job array:
+[`slurm_prod_array.sh`](../../tools/slurm_prod_array.sh) runs a stage-1 campaign as a SLURM job array:
 each array task gets one GPU and fills it with `P` production jobs at once
-(`run_jobs.sh -j P`). [`slurm_hadronize.sh`](slurm_hadronize.sh) runs stage 2 on a CPU
+(`run_jobs.sh -j P`). [`slurm_hadronize.sh`](../../tools/slurm_hadronize.sh) runs stage 2 on a CPU
 partition, one task per stage-1 task directory. Both run `prod_AuAu_0_10_jet` by default and
 `prod_OO_isr` with `PROD=oo`.
 
@@ -473,19 +473,19 @@ SLURM jobs are an option too.
 
 ```bash
 apptainer pull xscape_prod.sif docker://jhputschke/xscape-prod:cu124-v1.9
-SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch utils/slurm_prod_array.sh        # 10 tasks = 10 GPUs
+SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
-  utils/slurm_prod_array.sh                                                  # 20 V100s
+  tools/slurm_prod_array.sh                                                  # 20 V100s
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 \
   EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-  sbatch --array=0-19 utils/slurm_prod_array.sh                              # the campaign setting
+  sbatch --array=0-19 tools/slurm_prod_array.sh                              # the campaign setting
 SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb BINDS="$HOME/xml:/xml" \
-  EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --write-particlize both" sbatch utils/slurm_prod_array.sh
+  EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --write-particlize both" sbatch tools/slurm_prod_array.sh
 SIF=$PWD/xscape_prod.sif PROD=oo CAMPAIGN=OO_c1 \
-  EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G utils/slurm_prod_array.sh
+  EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G tools/slurm_prod_array.sh
 
 # stage 2 on a CPU partition: task t hadronizes WORK/CAMPAIGN/t<ttt>
-SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch --array=0-19 utils/slurm_hadronize.sh
+SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch --array=0-19 tools/slurm_hadronize.sh
 ```
 
 Settings of `slurm_prod_array.sh`, as environment variables at `sbatch` (defaults in the
@@ -515,7 +515,7 @@ script.
   in the script, for `P=10` (an A100 or A40 share of a node). A job takes ~2–3 cores and
   ~7 GB of host memory (Au+Au; 5 GB with `--particlize-only`, ~1.5 GB for O+O), plus ~8 GB
   per node and 10–15 % for the page cache SLURM counts. Per GPU type
-  ([`docs/README_2stage.md`](../docs/README_2stage.md) §1; extrapolated, none of these GPUs
+  ([`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) §1; extrapolated, none of these GPUs
   measured):
 
   | GPU | `P` | `--cpus-per-task` | `--mem` Au+Au | `--mem` O+O |
@@ -557,8 +557,8 @@ script.
 `#SBATCH --cpus-per-task=16 --mem=32G --time=12:00:00`: ~1.6 GB per process (1.7 GB with
 2000-sample backgrounds), ~340 Au+Au events per hour and process at 500 oversamples.
 
-**After a campaign:** [`check_deposition.py`](check_deposition.py) runs the deposition check
-over the whole campaign (`utils/check_deposition.py $WORK/c2`; standard library only).
+**After a campaign:** [`check_deposition.py`](../../tools/check_deposition.py) runs the deposition check
+over the whole campaign (`tools/check_deposition.py $WORK/c2`; standard library only).
 
 Tested 2026-10-13 on the GB10 without SLURM: both scripts ran with the SLURM variables set by
 hand and a stand-in for `apptainer` that ran the commands natively in the X-SCAPE build,
@@ -585,7 +585,7 @@ music4gpu always runs on the first CUDA device it sees (`cudaSetDevice(0)`), and
 `run_jobs.sh` doesn't assign GPUs. So one campaign on a machine with several GPUs puts every
 job on GPU 0; the other GPUs sit idle. Nothing fails; you only lose throughput. Run one
 campaign per GPU instead, as in
-[`prod_AuAu_0_10/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10/README.md). This
+[`prod_AuAu_0_10/README.md`](../../production/prod_AuAu_0_10/README.md). This
 needs only environment variables, so the current images support it. **One container is
 enough:**
 
@@ -706,7 +706,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xsc
 - **A grid of your own** (`--grid /xml/grid_PbPb.yaml`) is mounted the same way.
 
 **What to change for Pb+Pb**, with a tested recipe, the choices left (tune, Pythia's MPI, the
-output grid) and one measured 5.02 TeV event: [`docs/README_2stage.md`](../docs/README_2stage.md)
+output grid) and one measured 5.02 TeV event: [`docs/README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md)
 §9. In short: `Pb` nuclei, `<sqrts>5020`, `<b_max>4.95` for 0–10 %, MUSIC's `<IS>` grid
 ±20 fm × ±8, Pythia's `<eCM>5020`, and `<eCMforHadronization>5020` in a copy of `hadronize.xml`
 for stage 2 (`--hadronize-xml`). `<cenMin>`/`<cenMax>` are ignored inside X-SCAPE; the impact

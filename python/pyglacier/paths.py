@@ -94,17 +94,14 @@ def examples_dir() -> Path:
 
 
 def utils_dir() -> Path:
-    """js-contrib's utils/ (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...):
-    the checkout's (in a glacier checkout: its X-SCAPE's js-contrib), else the one in
-    $XSCAPE's js-contrib (the production image), else the copy in the xscape wheel's installed
-    tree (share/xscape/utils)."""
+    """The tools (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...; js-contrib's
+    utils/ up to v1.9): in a glacier checkout its tools/, else the one in $XSCAPE's js-contrib
+    (the v1.9 production image), else the copy in the xscape wheel's installed tree
+    (share/xscape/utils)."""
     glacier = _glacier_root()
-    local = (glacier or pyjetscape_dir().parent) / "external" / "xscape" / "external_packages" \
-        / "js-contrib" / "utils"
-    if glacier is not None:
-        cand = glacier / "external" / "xscape" / "external_packages" / "js-contrib" / "utils"
-        if cand.is_dir():
-            return cand
+    local = (glacier or pyjetscape_dir().parent) / "tools"
+    if glacier is not None and (glacier / "tools" / "jobmon.py").is_file():
+        return glacier / "tools"
     env = os.environ.get("XSCAPE")
     if env:
         cand = Path(os.path.abspath(env)) / "external_packages" / "js-contrib" / "utils"

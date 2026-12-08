@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-utils/gen_pyjetscape_stubs.py
+tools/gen_pyjetscape_stubs.py
 
 Type stubs for PyJetscape (docs/Plans/PLAN_pyjetscape_pythonic.md, step 6): run
 pybind11-stubgen on the built pyjetscape_core, which also sees the Pythonic layer
 (importing the module installs it), then make the layer's properties typed @property
-stubs, and write contribs/PyJetscape/python/jetscape/pyjetscape_core.pyi next to the
+stubs, and write python/pyglacier/pyjetscape_core.pyi next to the
 extension, with py.typed.  Run it after a build that changes the bindings:
 
     conda activate js_fno
     pip install pybind11-stubgen       # once
-    python utils/gen_pyjetscape_stubs.py
+    python tools/gen_pyjetscape_stubs.py
 
 The stubs follow the build they are made from: names behind a build flag (ROOT, the
 iColored colour functions, iSS primaries) are in them only if that build has them.
@@ -24,9 +24,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-PYTHON_DIR = ROOT / "contribs" / "PyJetscape" / "python"
-OUT = PYTHON_DIR / "jetscape" / "pyjetscape_core.pyi"
+ROOT = Path(__file__).resolve().parents[1]           # the glacier checkout
+PYTHON_DIR = ROOT / "python"
+PKG = "pyglacier"
+OUT = PYTHON_DIR / PKG / "pyjetscape_core.pyi"
 
 EXTRA_IMPORTS = ("import numpy as np\n"
                  "from typing import Callable, Iterator\n")
@@ -43,7 +44,8 @@ def _annotation(fget) -> str:
 def _properties():
     """{class name: {property name: return annotation}} of the installed layer."""
     sys.path.insert(0, str(PYTHON_DIR))
-    from jetscape import pythonic
+    import importlib
+    pythonic = importlib.import_module(f"{PKG}.pythonic")
 
     props = {}
     for (target, name), value in pythonic._INSTALLED.items():
@@ -72,10 +74,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, PYTHONPATH=str(PYTHON_DIR))
         res = subprocess.run([sys.executable, "-m", "pybind11_stubgen",
-                              "jetscape.pyjetscape_core", "-o", tmp,
+                              f"{PKG}.pyjetscape_core", "-o", tmp,
                               "--ignore-all-errors"], env=env, capture_output=True,
                              text=True, check=False)
-        stub = Path(tmp) / "jetscape" / "pyjetscape_core.pyi"
+        stub = Path(tmp) / PKG / "pyjetscape_core.pyi"
         if res.returncode != 0 or not stub.exists():
             sys.stderr.write(res.stdout + res.stderr)
             return 1

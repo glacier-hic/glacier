@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-utils/check_deposition.py -- flag Au+Au jet jobs whose jets deposited far less than the rest.
+tools/check_deposition.py -- flag Au+Au jet jobs whose jets deposited far less than the rest.
 
 Once, in ~250 campaign jobs on the 2 x RTX 3090 box (2026-10-12), all 15 events of one job lost
 almost no jet energy: 1-5 droplets per event instead of 13-34, with a correct background, the
@@ -9,9 +9,9 @@ correct initial partons and no warning in the log; the same seed run alone was n
 given directories and flags a job whose droplets per event (droplets_total / events_written)
 fall below a fraction (default 0.5) of the campaign's median.
 
-    utils/check_deposition.py /work/AuAu_c1                 # every *.json below it
-    utils/check_deposition.py /data/c1/gpu0 /data/c1/gpu1   # one campaign over two directories
-    utils/check_deposition.py /work/AuAu_c1 --fraction 0.6
+    tools/check_deposition.py /work/AuAu_c1                 # every *.json below it
+    tools/check_deposition.py /data/c1/gpu0 /data/c1/gpu1   # one campaign over two directories
+    tools/check_deposition.py /work/AuAu_c1 --fraction 0.6
 
 Reports only, and exits 1 if a job is flagged.  To redo one: move its files (<stem>.*) out of
 its OUTDIR and run the campaign's command again; run_jobs.sh reruns the job (with a new seed in

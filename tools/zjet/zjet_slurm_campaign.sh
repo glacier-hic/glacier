@@ -1,6 +1,6 @@
 #!/bin/bash
 # zjet_slurm_campaign.sh -- one Z+jet campaign (9,600 Pb+Pb 5.02 TeV 0-30 % events) on NCSA Delta
-# A40s, through js-contrib's utils/slurm_prod_array.sh.  Ten campaigns C=0..9 give the 96k events of
+# A40s, through glacier's tools/slurm_prod_array.sh.  Ten campaigns C=0..9 give the 96k events of
 # docs/Plans/PLAN_ZJET_CMS10x.md (section 5b); one campaign has 2.7x CMS 2507.09307's Z count and
 # 10x CMS Z+jet's p_T^Z > 60 count (effective, after the window and N_coll weights; plan section 2).
 #
@@ -59,12 +59,12 @@ export EXTRA_ARGS=${EXTRA_ARGS:-"--user-xml $XML_DIR/PbPb_0_30_ZJet.xml \
   --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0"}
 
 # slurm_prod_array.sh of the same checkout: sbatch copies this script away, so look where it
-# was submitted from (utils/zjet, utils or the repo top), then ~/js-contrib
+# was submitted from (tools/zjet, tools or the repo top), then ~/glacier
 if [ -z "${SCRIPT:-}" ]; then
   for SCRIPT in "${SLURM_SUBMIT_DIR:-$PWD}/../slurm_prod_array.sh" \
                 "${SLURM_SUBMIT_DIR:-$PWD}/slurm_prod_array.sh" \
-                "${SLURM_SUBMIT_DIR:-$PWD}/utils/slurm_prod_array.sh" \
-                "$HOME/js-contrib/utils/slurm_prod_array.sh"; do
+                "${SLURM_SUBMIT_DIR:-$PWD}/tools/slurm_prod_array.sh" \
+                "$HOME/glacier/tools/slurm_prod_array.sh"; do
     [ -f "$SCRIPT" ] && break
   done
 fi

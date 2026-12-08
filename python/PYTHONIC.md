@@ -594,7 +594,7 @@ colour functions, iSS primaries). After a build that changes the bindings, regen
 (js-contrib, needs `pip install pybind11-stubgen`):
 
 ```bash
-python utils/gen_pyjetscape_stubs.py
+python tools/gen_pyjetscape_stubs.py
 ```
 
 ## 16 What the layer guarantees

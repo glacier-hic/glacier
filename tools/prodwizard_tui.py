@@ -1,5 +1,5 @@
 """
-utils/prodwizard_tui.py -- the wizard screen of prodwizard.py (run prodwizard.py without
+tools/prodwizard_tui.py -- the wizard screen of prodwizard.py (run prodwizard.py without
 arguments).  Needs textual (pyjetscape[analysis]).
 
 The form on the left; on the right the plan, rebuilt on every change: the commands, the
@@ -7,7 +7,7 @@ estimates (measured or estimated, with their sources), the checks and notes.  Sa
 the launch script (prodwizard.py --save does the same); Copy puts the commands on the
 clipboard (OSC 52: most terminals, also over ssh).  Nothing is started from here.
 
-In a browser, e.g. for a workshop: textual serve "utils/prodwizard.py" (textual-dev).
+In a browser, e.g. for a workshop: textual serve "tools/prodwizard.py" (textual-dev).
 """
 
 from __future__ import annotations

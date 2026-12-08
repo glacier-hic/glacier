@@ -1,5 +1,5 @@
 """
-utils/remote_transfer/transfer_core.py
+tools/remote_transfer/transfer_core.py
 
 What js_gcs.py (Google Cloud Storage) and js_osdf.py (Pelican/OSDF) share: the kinds of
 production files (--what), the upload / download / ls / du / rm commands with their skip

@@ -3,8 +3,8 @@
 reading in a browser or sending around: tables, figures embedded as data URIs, heading
 anchors, simple inline math.
 
-    python utils/md2html.py runs/zjet_c00-01/figures/ANALYSIS_c00_01.md     # -> .html next to it
-    python utils/md2html.py NOTE.md -o out.html --title "My note"
+    python tools/md2html.py runs/zjet_c00-01/figures/ANALYSIS_c00_01.md     # -> .html next to it
+    python tools/md2html.py NOTE.md -o out.html --title "My note"
 
 When the .html exists already (e.g. made by pandoc), its <head> is kept, so the page keeps
 its title and style; otherwise a built-in style is used, the title from ``--title`` or the

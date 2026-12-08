@@ -168,7 +168,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" \
   ./run_jobs.sh -j 8 --mps 32 60 0 /work/OO_a --bulk-hadrons 100 --no-particlize
 ```
 
-On a two-GPU machine, [`utils/launch_2gpu_oo.sh`](../../../../utils/launch_2gpu_oo.sh) starts
+On a two-GPU machine, [`tools/launch_2gpu_oo.sh`](../../tools/launch_2gpu_oo.sh) starts
 one container per GPU with these settings (8 jobs per GPU, 3 threads,
 `MUSIC_CUDA_SYNC=block`, MPS).
 
@@ -192,7 +192,7 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
   PDF tables next to it.
 - **The notebook** `oo_isr_overview.ipynb` needs Jupyter. Images built since 2026-10-28 have
   it (`xscape-jupyter`, not in the `-slim` variants:
-  [`utils/README_Container_Usage.md`](../../../../utils/README_Container_Usage.md#jupyter));
+  [`packaging/container/README_Container_Usage.md`](../../packaging/container/README_Container_Usage.md#jupyter));
   with an older image, run it on the host or in the analysis venv
   ([js-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)) on the files in `/work`.
 

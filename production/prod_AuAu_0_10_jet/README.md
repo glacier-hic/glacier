@@ -1928,7 +1928,7 @@ in-job hadrons it compares against are full precision.
 6. After the campaign, the per-job deposition check: a job whose `droplets_total /
    events_written` (in its `.json`) is below half the campaign median lost its jets' energy
    for an unknown reason (seen once in ~250 jobs, not reproducible). Redo it.
-   [`utils/check_deposition.py`](../../../../utils/check_deposition.py) `OUTDIR` finds such
+   [`tools/check_deposition.py`](../../tools/check_deposition.py) `OUTDIR` finds such
    jobs ([`docs/README_2stage.md`](../../../../docs/README_2stage.md#checking-a-run)).
 
 ## Potential next steps

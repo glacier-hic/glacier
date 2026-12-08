@@ -1,5 +1,5 @@
 #!/bin/bash
-# utils/slurm_hadronize.sh -- stage 2 (CPU) on a SLURM cluster: run_hadronize.py on the
+# tools/slurm_hadronize.sh -- stage 2 (CPU) on a SLURM cluster: run_hadronize.py on the
 # particlize files of a stage-1 campaign, in the same container, without a GPU.  See
 # docs/README_2stage.md, section 3.
 #
@@ -9,11 +9,11 @@
 # INPUTS="..." (directories, particlize files or quoted globs, as paths inside the container,
 # /work/...) hadronizes those instead.
 #
-#   CAMPAIGN=c2 sbatch --array=0-19 utils/slurm_hadronize.sh
+#   CAMPAIGN=c2 sbatch --array=0-19 tools/slurm_hadronize.sh
 #   CAMPAIGN=c2 HAD_ARGS="--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 \
-#     --keep-bits-p 12 --keep-bits-x 8" sbatch --array=0-19 utils/slurm_hadronize.sh
-#   PROD=oo CAMPAIGN=OO_c1 sbatch --array=0-9 utils/slurm_hadronize.sh      # O+O: the bulk
-#   CAMPAIGN=c2 INPUTS="/work/c2/t*/*_particlize.h5" sbatch --array=0 utils/slurm_hadronize.sh
+#     --keep-bits-p 12 --keep-bits-x 8" sbatch --array=0-19 tools/slurm_hadronize.sh
+#   PROD=oo CAMPAIGN=OO_c1 sbatch --array=0-9 tools/slurm_hadronize.sh      # O+O: the bulk
+#   CAMPAIGN=c2 INPUTS="/work/c2/t*/*_particlize.h5" sbatch --array=0 tools/slurm_hadronize.sh
 #
 # hadronize.py uses one core per process: P = cpus-per-task processes, OMP_NUM_THREADS=1.
 # Memory ~1.6 GB per process (~1.7 GB with 2000-sample backgrounds): --mem ~2 GB x P.

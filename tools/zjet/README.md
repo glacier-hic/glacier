@@ -68,10 +68,10 @@ With this selection (both leptons p_T > 20 GeV, |η| < 2.5, no parton cut; the v
 | `zjet_3090_campaign.sh` | 3090 box: `IMAGE=… ./zjet_3090_campaign.sh <n>` (3 jobs per GPU, ~14–19 h, estimate) |
 | `zjet_3090_test.sh` | 3090 box, before campaign 0: `IMAGE=… ./zjet_3090_test.sh info \| bench 3 \| bench 4 \| report \| smoke` (steps 1, 2, 4, 5 below) |
 
-**Run them from a checkout of this repo** (e.g. `git clone -b zjet https://github.com/jhputschke/js-contrib`
-on the box, then `utils/zjet/…`): the 3090 scripts use `../launch_2gpu.sh` of the same checkout
+**Run them from a glacier checkout** (e.g. `git clone https://github.com/jhputschke/glacier`
+on the box, then `tools/zjet/…`): the 3090 scripts use `../launch_2gpu.sh` of the same checkout
 (`LAUNCH=…` for another), the Slurm one the `slurm_prod_array.sh` next to where it was submitted
-from (`utils/zjet`, `utils` or the repo top; `SCRIPT=…` for another). Both refuse a launcher
+from (`tools/zjet`, `tools` or the repo top; `SCRIPT=…` for another). Both refuse a launcher
 that does not pass `TAG_PREFIX` on (copies from before 2026-10-16, e.g. an old
 `~/prod_test/launch_2gpu.sh`).
 
@@ -80,13 +80,13 @@ that does not pass `TAG_PREFIX` on (copies from before 2026-10-16, e.g. an old
 `TAG_PREFIX`). This needs an image of js-contrib 2026-10-16 or later; the launchers check it
 before any job starts.
 
-**Cost (GB10, 2026-10-15; [docs/BENCHMARK_PbPb_vs_AuAu.md](../../docs/BENCHMARK_PbPb_vs_AuAu.md)):**
+**Cost (GB10, 2026-10-15; [docs/BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_PbPb_vs_AuAu.md)):**
 a Pb+Pb Z+jet job takes 2.1× the time of an Au+Au jet job (323 against 693 events/h, 2 jobs
 at once), peaks at **14–16 GB** (2.1×) and writes 1.7× the disk. The memory is mostly MUSIC's
 larger box (x, y ±20 fm, η_s ±8: 2.4× the cells): the background's evolution is kept in
 memory on the whole grid. The launchers' defaults (3 jobs per 3090, `P=3` per A40) and the
 times above follow from these GB10 numbers and the box's Au+Au rates: ~500–720 events/h on
-the box, all ten campaigns in 6–8 days ([PLAN_ZJET_CMS10x.md](../../docs/Plans/PLAN_ZJET_CMS10x.md)
+the box, all ten campaigns in 6–8 days ([PLAN_ZJET_CMS10x.md](https://github.com/jhputschke/js-contrib/blob/main/docs/Plans/PLAN_ZJET_CMS10x.md)
 §6); **to be confirmed on the RTX box** (step 4 below).
 
 The inputs are the image's own `contribs/PyJetscape/example/config/` files, so they always match
@@ -103,7 +103,7 @@ with `eCMforHadronization` the collision's 5020 from the XML's PythiaGun: no sec
    (C++ and compiled bindings). Before the PRs: the test image
    `jhputschke/xscape-prod:cu124-zjet`, built by `docker-prod.yml` from the `zjet` branches with
    `moving_tag=false` (the moving `cu124` stays on the production image;
-   `utils/BuildContainerProd.md`). After the PRs: a build from X-SCAPE `contrib` and js-contrib
+   `packaging/container/BuildContainerProd.md`). After the PRs: a build from X-SCAPE `contrib` and js-contrib
    `main`. Pin it by digest:
    `apptainer pull xscape_prod_zjet.sif docker://jhputschke/xscape-prod@sha256:…` (Delta), `IMAGE=…`
    (box). Check: `BUILD_INFO.txt` lists the commits, `run_prod_jet.py --help` shows `--trigger`
@@ -149,7 +149,7 @@ See `contribs/PyJetscape/example/liquefier_frame_test/` for what the frame chang
 lab +19 % midrapidity wake).
 
 1. Submit / launch; resubmit the same command to resume (finished jobs are skipped).
-2. After the jobs: `utils/check_deposition.py <OUTDIR>` → move flagged jobs away, resubmit.
+2. After the jobs: `tools/check_deposition.py <OUTDIR>` → move flagged jobs away, resubmit.
 3. Upload: `js_osdf.py upload <OUTDIR> osdf:///fno4hic/zjet/zjet_cNN` (or `--upload` in
    `launch_2gpu.sh`); ~35 GB per campaign at 40 samples (all particles, `--no-x`, 12/8 bits:
    2.7 MB per event measured for a low-N_coll background, ~3.5 MB over 0–30 %).

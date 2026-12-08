@@ -1,5 +1,5 @@
 """
-utils/remote_transfer/test/test_transfer.py
+tools/remote_transfer/test/test_transfer.py
 
 js_gcs.py and js_osdf.py without the network.  The commands of transfer_core run against
 two stores: an in-memory stand-in for a GCS bucket (CRC32C from the store), and
@@ -7,7 +7,7 @@ js_osdf.OsdfStore on fsspec's in-memory file system in place of pelicanfs (sizes
 the CRC32C manifest).  Also: file kinds, --what, the key and token lookup, names, the
 environment's removal, rm, and the browser login against a fake Pelican issuer.
 
-    pytest utils/remote_transfer/test -q
+    pytest tools/remote_transfer/test -q
 """
 
 from __future__ import annotations

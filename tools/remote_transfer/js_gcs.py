@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-utils/remote_transfer/js_gcs.py
+tools/remote_transfer/js_gcs.py
 
 Upload and download production directories and files to / from Google Cloud Storage, with a
 service-account key.  Standalone: on its first run the script makes its own virtual

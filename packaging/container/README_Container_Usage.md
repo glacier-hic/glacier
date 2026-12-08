@@ -10,13 +10,13 @@ One image, three uses:
 
 The image holds X-SCAPE with MUSIC (GPU), iSS, 3dMCGlauber, Matter, LBT, iColored, Pythia,
 compiled, with PyJetscape and its Pythonic layer
-([`PYTHONIC.md`](../contribs/PyJetscape/PYTHONIC.md)), and the analysis packages (awkward,
+([`PYTHONIC.md`](../../python/PYTHONIC.md)), and the analysis packages (awkward,
 vector, fastjet, particle, hist, mplhep, matplotlib, scipy, pandas, uproot, Jupyter). How it is
 built: [`BuildContainerProd.md`](BuildContainerProd.md). This page: how to use it.
 
 **On a Mac** containers can't reach the GPU (Metal); there the same scripts, notebooks and
 outputs come as a Python wheel instead, installed with uv:
-[`README_Mac_Usage.md`](README_Mac_Usage.md) (the wheels: [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases)).
+[`README_Mac_Usage.md`](../macos/README.md) (the wheels: [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases)).
 
 Contents: [Get started](#get-started) · [The rules of the container](#the-rules-of-the-container)
 · [1 Productions](#1-the-production-scripts) · [2 Own scripts and notebooks](#2-your-own-scripts-and-notebooks)
@@ -126,9 +126,9 @@ EX=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
 ## 1 The production scripts
 
 The productions run from the image's scripts, with their outputs in `/work`. Their full
-documentation: [`prod_AuAu_0_10_jet/README.md`](../contribs/PyJetscape/example/prod_AuAu_0_10_jet/README.md)
-(Au+Au with jets), [`prod_OO_isr/README.md`](../contribs/PyJetscape/example/prod_OO_isr/README.md)
-(O+O with ISR), [`README_2stage.md`](../docs/README_2stage.md) (the two stages);
+documentation: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md)
+(Au+Au with jets), [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md)
+(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md) (the two stages);
 for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildContainerProd.md#running-the-image).
 
 ```bash
@@ -159,8 +159,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
   `-v "$PWD/xml:/xml:ro"` and `--user-xml /xml/PbPb_0_10.xml`
   ([details](BuildContainerProd.md#a-different-collision-system-your-own-user-xml)).
 - **Long campaigns:** `docker run -d ...` (detached; `docker logs -f <id>` to follow), or the
-  launchers [`launch_2gpu.sh`](launch_2gpu.sh) / [`launch_2gpu_oo.sh`](launch_2gpu_oo.sh)
-  for one campaign per GPU ([`README_launch.md`](README_launch.md)).
+  launchers [`launch_2gpu.sh`](../../tools/launch_2gpu.sh) / [`launch_2gpu_oo.sh`](../../tools/launch_2gpu_oo.sh)
+  for one campaign per GPU ([`README_launch.md`](../../tools/README_launch.md)).
 - **Getting the outputs home** (OSDF, Google Cloud Storage):
   [`BuildContainerProd.md`](BuildContainerProd.md#getting-the-outputs-home).
 
@@ -185,7 +185,7 @@ production notebooks and the user XMLs, editable on the host with your own edito
 are in js-analysis, cloned into `work/js-analysis` ([§3](#3-analysis-only)). `xscape-examples`
 never overwrites: for a fresh copy give a new directory.
 
-Run one, here the O+O workflow as a script ([`oo_workflow.py`](../contribs/PyJetscape/example/pythonic/oo_workflow.py):
+Run one, here the O+O workflow as a script ([`oo_workflow.py`](../../examples/pythonic/oo_workflow.py):
 3dMCGlauber → Pythia + ISR → MUSIC → Matter (the O+O default; LBT experimental) → iColored + iSS → two hadron files):
 
 ```bash
@@ -194,7 +194,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
   python oo_workflow.py --events 3 --seed 7 --outdir /work/out_oo
 ```
 
-The notebook version, [`oo_workflow.ipynb`](../contribs/PyJetscape/example/pythonic/oo_workflow.ipynb)
+The notebook version, [`oo_workflow.ipynb`](../../examples/pythonic/oo_workflow.ipynb)
 (the same run, then the hadron files read back, awkward arrays, spectra with errors, FastJet),
 runs in Jupyter: [Jupyter](#jupyter). Every copied example works too (production scripts,
 `per_event_loop.py`, the bulk writers, `python_modules/`, ...): they find the build through
@@ -231,7 +231,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /w
   successful run. Use absolute output paths: inside the `with` the current directory is that
   working directory.
 - `driver.events()`, `final_parton_array()`, `hadron_array()`, the hadron files, writing a
-  module of your own in Python: [`PYTHONIC.md`](../contribs/PyJetscape/PYTHONIC.md).
+  module of your own in Python: [`PYTHONIC.md`](../../python/PYTHONIC.md).
 - The physics is in the user XML; X-SCAPE's defaults are in
   `/opt/X-SCAPE/config/jetscape_main.xml`.
 
@@ -306,9 +306,9 @@ their own input files run the image's drivers (give them `--gpus all`). js-analy
 readers of v1.9 or later: an image from v1.9 on.
 
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
-`js.select(...)`, FastJet on the jagged arrays ([`PYTHONIC.md`](../contribs/PyJetscape/PYTHONIC.md));
+`js.select(...)`, FastJet on the jagged arrays ([`PYTHONIC.md`](../../python/PYTHONIC.md));
 the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
-[`README_analysis.md`](../docs/README_analysis.md). Notebooks to start from:
+[`README_analysis.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_analysis.md). Notebooks to start from:
 
 | notebook | where | reads |
 |---|---|---|
@@ -429,7 +429,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 
 ## Reference
 
-**Helpers** (on `PATH`; sources in [`utils/container/`](container/)):
+**Helpers** (on `PATH`; sources in [`packaging/container/`](./)):
 
 | command | does |
 |---|---|

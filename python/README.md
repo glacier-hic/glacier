@@ -114,7 +114,7 @@ Original development repository:
 ## Conda Environment Setup
 
 The `js_fno` conda environment contains all Python and build-time dependencies.
-Setup scripts are in [`utils/conda_install/`](../../utils/conda_install/) (details in
+Setup scripts are in [`tools/conda_install/`](../tools/conda_install/) (details in
 [contribs/README.md](../README.md)):
 
 | Script | Description |

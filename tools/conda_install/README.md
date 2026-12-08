@@ -3,7 +3,7 @@
 Scripts that create and check the `js_fno` conda env: the Python/ML stack of the contribs
 (PyTorch, ROOT, neuraloperator, uproot, …) and, in the `*_build_*` variants, the C++ tools
 and libraries to build X-SCAPE and js-contrib. The step-by-step guide (activate, verify,
-build X-SCAPE, which workflow needs what) is [`contribs/README.md`](../../contribs/README.md);
+build X-SCAPE, which workflow needs what) is [`contribs/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md);
 this page is the reference for the scripts themselves.
 
 ## Why a conda install
@@ -14,8 +14,8 @@ published for amd64 and arm64 (aarch64):
 
 | Images | aarch64 status |
 |---|---|
-| production `xscape-prod` ([`utils/BuildContainerProd.md`](../BuildContainerProd.md)): X-SCAPE and PyJetscape built in | working: `cu130` arm64 tested on the GB10 |
-| dev `xscape-fno4d-dev` ([`utils/BuildContainerDev.md`](../BuildContainerDev.md)): the build environment, without sources | built and published, not tested yet on aarch64 |
+| production `xscape-prod` ([`packaging/container/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md)): X-SCAPE and PyJetscape built in | working: `cu130` arm64 tested on the GB10 |
+| dev `xscape-fno4d-dev` ([`packaging/container/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)): the build environment, without sources | built and published, not tested yet on aarch64 |
 
 On a Mac neither helps: Docker runs the containers in a Linux VM, which has no access to the
 Apple GPU. Metal, and with it PyTorch's MPS backend and MLX, isn't available inside a
@@ -44,12 +44,12 @@ ROOT 6.36.14, …) for reproducibility.
 
 ## Quick start
 
-From the js-contrib root:
+From the glacier root:
 
 ```bash
-bash utils/conda_install/test_js_fno_build_env.sh          # dry run
-bash utils/conda_install/install_js_fno_build_minimal.sh   # Linux, CUDA auto-detected
-bash utils/conda_install/install_js_fno_build_minimal.sh none   # macOS Apple Silicon (CPU/MPS)
+bash tools/conda_install/test_js_fno_build_env.sh          # dry run
+bash tools/conda_install/install_js_fno_build_minimal.sh   # Linux, CUDA auto-detected
+bash tools/conda_install/install_js_fno_build_minimal.sh none   # macOS Apple Silicon (CPU/MPS)
 conda activate js_fno
 ```
 
@@ -88,7 +88,7 @@ In this order (conda packages from conda-forge; `mamba` is used when available):
 | Analysis (conda) | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, seaborn, tqdm, pyyaml, jupyterlab, notebook, ipykernel, metakernel (for ROOT's C++ kernel), ipywidgets, networkx, vector, pybind11, pytest; fastjet in the minimal Python-only script | all |
 | pip | neuraloperator ≥ 2.0, uproot ≥ 5, awkward ≥ 2, pyvista, imageio, imageio-ffmpeg | all |
 | MLX (pip) | `mlx>=0.30` (pinned: 0.32.3), Apple Silicon only | all |
-| js-contrib | `pip install -e` of PyJetscape and FastHydro, when run from a checkout | all |
+| glacier | `pip install -e` of pyglacier (`python/`) and, once fetched, js-contrib's FastHydro, when run from a glacier checkout | all |
 
 pip always runs with the new env's own Python, so an active venv elsewhere on `PATH` is
 left alone.
@@ -103,8 +103,8 @@ left alone.
   production image is the alternative; to build X-SCAPE yourself, use this env (the dev
   image is untested on aarch64, see [above](#why-a-conda-install)).
 - **Linux x86_64.** Works the same; the production and dev containers
-  ([`utils/BuildContainerProd.md`](../BuildContainerProd.md),
-  [`utils/BuildContainerDev.md`](../BuildContainerDev.md)) are the alternative.
+  ([`packaging/container/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md),
+  [`packaging/container/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)) are the alternative.
 
 ## FNO4d
 
@@ -112,10 +112,10 @@ The env doesn't include FNO4d. To train or evaluate with FNO4d in it, run FNO4d'
 installer in the active env (`conda activate js_fno; cd ~/FNO4d; bash install.sh --conda`).
 It replaces PyPI `neuraloperator` with FNO4d's 4D fork (needed for `H1Loss(d=4)`) and adds
 `loc_libs`, `neuralop_mlx` on Mac, scikit-image and zarr. Details:
-[FNO4d in the js_fno environment](../../contribs/README.md#fno4d-in-the-js_fno-environment).
+[FNO4d in the js_fno environment](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md#fno4d-in-the-js_fno-environment).
 
 ## Related
 
 - js-analysis's [`env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md): a plain venv to analyse production
   files without X-SCAPE, conda or ROOT.
-- [Troubleshooting](../../contribs/README.md#troubleshooting) in `contribs/README.md`.
+- [Troubleshooting](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md#troubleshooting) in `contribs/README.md`.

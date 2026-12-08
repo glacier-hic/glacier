@@ -1,5 +1,5 @@
 """
-utils/jobmon_tui.py -- the terminal UI of jobmon.py: `utils/jobmon.py OUTBASE --tui`.
+tools/jobmon_tui.py -- the terminal UI of jobmon.py: `tools/jobmon.py OUTBASE --tui`.
 
 Needs textual (pyjetscape[analysis]).  The data are jobmon.py's: this module
 only draws them.  The files are read in a worker thread, so the screen stays responsive
@@ -15,7 +15,7 @@ while a large campaign is scanned.
     keys: f filter (all / running / problems / done)   r refresh now   j/k or arrows: move
           1 2 3 tabs   q quit
 
-In a browser, e.g. for a workshop: textual serve "utils/jobmon.py OUTBASE --tui"
+In a browser, e.g. for a workshop: textual serve "tools/jobmon.py OUTBASE --tui"
 (textual-dev).
 """
 

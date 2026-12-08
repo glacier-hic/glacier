@@ -6,7 +6,7 @@ finished jobs to the OSDF while it runs ([`upload_follow.py`](#uploading-to-the-
 [`launch_2gpu_oo.sh`](#oo-launch_2gpu_oosh) does the same for `prod_OO_isr` (O+O with ISR).
 It was written for, and all numbers below were measured on, a workstation with **2 × RTX 3090
 (24 GB), 24 cores, 125 GB RAM** and a second disk at `/data` (2026-10-05; the measurements are in
-[docs/BENCHMARK_2x3090.md](../docs/BENCHMARK_2x3090.md)). On other machines adjust `JOBS_PER_GPU`, `OMP_THREADS`,
+[docs/BENCHMARK_2x3090.md](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_2x3090.md)). On other machines adjust `JOBS_PER_GPU`, `OMP_THREADS`,
 `WORKDIR` and OUTBASE. The best measured setup there is the launcher's default for Au+Au:
 
 - **one container per GPU** (two MPS daemons in one container hang the second GPU's jobs);
@@ -30,11 +30,11 @@ setup before that: `JOBS_PER_GPU=8 OMP_THREADS=4 ./launch_2gpu.sh --lbt-cache no
 
 ## Campaign default (2 × RTX 3090)
 
-Run it from `utils/` of a js-contrib checkout: it finds `upload_follow.py` and
+Run it from `tools/` of a glacier checkout: it finds `upload_follow.py` and
 `remote_transfer/` next to itself.
 
 ```bash
-cd js-contrib/utils
+cd glacier/tools
 nohup ./launch_2gpu.sh 60 45 0 /data/camp_pth3 --campaign pth3 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 \
     --write-particlize both > /data/camp_pth3.log 2>&1 &
@@ -43,7 +43,7 @@ nohup ./launch_2gpu.sh 60 45 0 /data/camp_pth3 --campaign pth3 \
 | | |
 |---|---|
 | What it does | 3 pT̂ windows (10-20, 20-30, 30-40 GeV) × 5 jets each = **one background per 15 jet events**; only events whose leading parton has \|y\| < 0.6; writes the pair file and the `_particlize.h5` for `hadronize.py` |
-| Throughput | **~2,160 events/h** with the current image, measured in 15-event jobs; ~2,400–2,500 expected in 45-event jobs ([REPORT_FINAL_OPTIM.md](../docs/REPORT_FINAL_OPTIM.md)) |
+| Throughput | **~2,160 events/h** with the current image, measured in 15-event jobs; ~2,400–2,500 expected in 45-event jobs ([REPORT_FINAL_OPTIM.md](https://github.com/jhputschke/js-contrib/blob/main/docs/REPORT_FINAL_OPTIM.md)) |
 | Host memory | **~105 GB** peak of 125 GB |
 | Disk | **~0.25 GB per event** (pair + particlize) |
 | This example | 60 jobs × 45 events = 2,700 events, 3 rounds of 20 jobs: **~1.2 h, ~0.65 TB** |
@@ -73,7 +73,7 @@ is faster in both):
 | GPU busy / memory | 63 % / 6.5 GB | 68 % / 8.1 GB |
 | This example | | 60 jobs × 45 events = 2,700 events, 3 rounds of 20 jobs: **~3 h, ~0.6 TB** |
 
-Measured with 15-event jobs, 2026-10-10 ([docs/BENCHMARK_2x3090.md](../docs/BENCHMARK_2x3090.md#memory-10-per-gpu)). All four
+Measured with 15-event jobs, 2026-10-10 ([docs/BENCHMARK_2x3090.md](https://github.com/jhputschke/js-contrib/blob/main/docs/BENCHMARK_2x3090.md#memory-10-per-gpu)). All four
 settings matter:
 - **`--lbt-cache FILE`** shares LBT's 0.66 GB of tables between all jobs (see
   [Memory options](#memory-options---lbt-cache---stagger)); the first use makes the file (~1 min).
@@ -87,7 +87,7 @@ settings matter:
   by default, ~25 core-s less per jet event with the same output, which matters most on this
   host-limited machine. `--no-music2-restart` at the end of the launcher's `run_prod_jet.py`
   options turns it off. Off by itself with `--write-particlize jet`
-  ([README_2stage.md §2](../docs/README_2stage.md#music_2-from-music_1s-state-on-by-default)).
+  ([README_2stage.md §2](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md#music_2-from-music_1s-state-on-by-default)).
 - Before these changes (image `cu124-cuda-sync-test`), 8 jobs/GPU with particlize peaked at
   ~111 GB (the jobs' first-event peaks coincide); with them, 92 GB. In a first long campaign
   at 10/GPU watch `free -g`; if the peak goes above ~112 GB, use `JOBS_PER_GPU=9`.
@@ -95,14 +95,14 @@ settings matter:
 ## O+O (`launch_2gpu_oo.sh`)
 
 `launch_2gpu_oo.sh` runs `prod_OO_isr` (O+O 200 GeV with ISR and Matter, see its
-[README](../contribs/PyJetscape/example/prod_OO_isr/README.md)) the same way.
+[README](../production/prod_OO_isr/README.md)) the same way.
 - It is `launch_2gpu.sh` with `PROD=oo`: the same launcher options, OUTBASE, seeds, resume, upload and disk guard. The options after OUTBASE go to `run_prod_oo_isr.py`.
 - Defaults: **8 jobs per GPU, `OMP_THREADS=3`, `MUSIC_CUDA_SYNC=block`**. The jobs run in the image's `prod_OO_isr` folder.
 - It needs an image with `prod_OO_isr`: `cu124` from 2026-10-11 on. An older image is refused.
 - `--lbt-cache` is refused: there is no LBT in this chain.
 
 ```bash
-cd js-contrib/utils
+cd glacier/tools
 ./launch_2gpu_oo.sh 16 15 1 /work/oo_test --bulk-hadrons 10 --no-particlize --no-hydro-file
                                      # test: 16 jobs x 15 events, hadrons only, ~5 min
 nohup ./launch_2gpu_oo.sh 64 100 0 /data/OO_had --campaign had1 \
@@ -192,8 +192,8 @@ makespan, 951 per event ([10 jobs per GPU](#10-jobs-per-gpu)).
 
 ## Running a campaign
 
-- **Watch:** `utils/jobmon.py OUTBASE --watch` (progress, events/h, ETA, failed jobs, checks;
-  [`README_2stage.md`](../docs/README_2stage.md#checking-a-run)), or by hand
+- **Watch:** `tools/jobmon.py OUTBASE --watch` (progress, events/h, ETA, failed jobs, checks;
+  [`README_2stage.md`](https://github.com/jhputschke/js-contrib/blob/main/docs/README_2stage.md#checking-a-run)), or by hand
   `docker logs -f xscape_gpu0_<pid>` (the names are printed at the start), `tail` the per-job
   `OUTBASE/gpuN/<stem>.log`, `nvidia-smi`, `free -g`.
 - **The `event … done in` lines appear late, in batches**: the Python driver's output is

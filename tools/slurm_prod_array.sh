@@ -1,5 +1,5 @@
 #!/bin/bash
-# utils/slurm_prod_array.sh -- stage 1 (GPU) campaigns on a SLURM cluster, in the production
+# tools/slurm_prod_array.sh -- stage 1 (GPU) campaigns on a SLURM cluster, in the production
 # container (Apptainer/Singularity): prod_AuAu_0_10_jet (default) or prod_OO_isr (PROD=oo).
 # See docs/README_2stage.md (section 1, per-GPU sizing; section 2, SLURM) and
 # BuildContainerProd.md, "SLURM".
@@ -9,14 +9,14 @@
 # a little, so a GPU needs ~10 jobs, and the cores per GPU set the rate.  Separate SLURM jobs
 # can't share a GPU unless the site offers --gres=shard/mps.
 #
-#   sbatch utils/slurm_prod_array.sh                    # the settings below: 10 GPUs
-#   sbatch --array=0-19 utils/slurm_prod_array.sh       # 20 GPUs
+#   sbatch tools/slurm_prod_array.sh                    # the settings below: 10 GPUs
+#   sbatch --array=0-19 tools/slurm_prod_array.sh       # 20 GPUs
 #   CAMPAIGN=c2 EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 \
-#     --write-particlize both" sbatch --array=0-19 utils/slurm_prod_array.sh
+#     --write-particlize both" sbatch --array=0-19 tools/slurm_prod_array.sh
 #   PROD=oo CAMPAIGN=OO_c1 EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" \
-#     sbatch --mem=40G utils/slurm_prod_array.sh        # O+O, hadron files only
+#     sbatch --mem=40G tools/slurm_prod_array.sh        # O+O, hadron files only
 #   CAMPAIGN=c3 EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 \
-#     --hadrons-only" sbatch --array=0-19 utils/slurm_prod_array.sh   # Au+Au, hadron files only
+#     --hadrons-only" sbatch --array=0-19 tools/slurm_prod_array.sh   # Au+Au, hadron files only
 #
 # Per GPU (docs/README_2stage.md section 1; extrapolated from 2 x RTX 3090 and the GB10, none
 # of these GPUs measured).  Give sbatch the resources and P the jobs; the script sets
@@ -33,7 +33,7 @@
 #
 # Resubmit the same command to resume: each task skips its finished jobs.
 #
-# Dry run (on the login node, no sbatch): DRY_RUN=1 bash utils/slurm_prod_array.sh, or with
+# Dry run (on the login node, no sbatch): DRY_RUN=1 bash tools/slurm_prod_array.sh, or with
 # --dry-run as the argument, prints task SLURM_ARRAY_TASK_ID's (default 0) settings and its
 # container command, and stops: nothing is created, locked or started, and neither the image
 # nor apptainer is needed.
@@ -209,7 +209,7 @@ echo "[$(date +%F\ %T)] task $TASK: run_jobs.sh exited with $rc"
 
 # Per-job deposition check (Au+Au): once in ~250 jobs a whole job's jets lost almost no
 # energy, with no warning in its log (docs/REPORT_FINAL_OPTIM.md section 4).  Report only;
-# utils/check_deposition.py does the same over a whole campaign.
+# tools/check_deposition.py does the same over a whole campaign.
 if [ "$CHECK_DEPOSITION" = 1 ]; then
   "$CT" exec --bind "$binds" "$SIF" python3 - "$OUTDIR" <<'PY'
 import glob, json, statistics, sys

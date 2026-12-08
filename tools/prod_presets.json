@@ -1,5 +1,5 @@
 {
-  "_about": "Presets of utils/prodwizard.py: the productions and the machines, with the launch settings and rates measured on them. mem_peak_gb: the machine-wide peak measured at that setting (idle included); without it the plan uses vmhwm_gb (a job's measured peak resident memory, max over jobs) per job + 6 GB on a workstation and mem_gb_per_job, the conservative figure for SLURM requests (VmHWM + page cache); a SLURM --mem is computed from it unless the machine's setting gives mem_gb (a fixed node share). Rates are events/h for the whole machine (per GPU for slurm machines), [low, high]. 'measured' says whether the rate was measured with the current image at this setting; every number names its source. Update these when a new benchmark is made.",
+  "_about": "Presets of tools/prodwizard.py: the productions and the machines, with the launch settings and rates measured on them. mem_peak_gb: the machine-wide peak measured at that setting (idle included); without it the plan uses vmhwm_gb (a job's measured peak resident memory, max over jobs) per job + 6 GB on a workstation and mem_gb_per_job, the conservative figure for SLURM requests (VmHWM + page cache); a SLURM --mem is computed from it unless the machine's setting gives mem_gb (a fixed node share). Rates are events/h for the whole machine (per GPU for slurm machines), [low, high]. 'measured' says whether the rate was measured with the current image at this setting; every number names its source. Update these when a new benchmark is made.",
   "images": {
     "auau": "jhputschke/xscape-prod:cu124-v1.9",
     "auau_tag": "cu124-v1.9 (js-contrib v1.9; amd64; cu126-v1.9 for arm64 and R560+ drivers)",
@@ -66,13 +66,13 @@
                "--keep-primaries", "0"],
       "events_multiple": 24, "events_per_job": 96,
       "vmhwm_gb": 13.2, "mem_gb_per_job": 13.5, "disk_mb_per_event": 5.0, "lbt": true, "stagger": 12,
-      "note": "a job peaks at 9.5-13.2 GB on the 3090 box (15.7 GB alone on the GB10), set by the background's N_coll; seeds 1+1000*C.. per campaign C keep campaigns apart (utils/zjet/README.md)",
-      "source": "utils/zjet/README.md, ~/prod_test/REPORT_ZJET_BENCH_3090.md, zjet_c00/c01 (5.0 MB/event)"
+      "note": "a job peaks at 9.5-13.2 GB on the 3090 box (15.7 GB alone on the GB10), set by the background's N_coll; seeds 1+1000*C.. per campaign C keep campaigns apart (tools/zjet/README.md)",
+      "source": "tools/zjet/README.md, ~/prod_test/REPORT_ZJET_BENCH_3090.md, zjet_c00/c01 (5.0 MB/event)"
     }
   },
   "machines": {
     "2x3090": {
-      "title": "2 x RTX 3090 workstation (Docker, utils/launch_2gpu.sh)",
+      "title": "2 x RTX 3090 workstation (Docker, tools/launch_2gpu.sh)",
       "kind": "docker2gpu", "gpus": 2, "cores": 24, "mem_gb": 125,
       "settings": {
         "auau_jet": {"jobs_per_gpu": 10, "omp": 3, "rate": [2160, 2500], "measured": true, "mem_peak_gb": 105,
@@ -166,7 +166,7 @@
         "oo_full": {"jobs_per_gpu": 8, "rate": [3900, 5300]}
       },
       "note": "extrapolated, not measured on this GPU (REPORT_SUMMARY_CLUSTER.md part 2); not in the cu130 image",
-      "source": "docs/REPORT_SUMMARY_CLUSTER.md, utils/slurm_prod_array.sh"
+      "source": "docs/REPORT_SUMMARY_CLUSTER.md, tools/slurm_prod_array.sh"
     },
     "slurm_a40": {
       "title": "SLURM cluster, A40 per array task", "kind": "slurm",
@@ -179,10 +179,10 @@
         "oo_full": {"jobs_per_gpu": 12, "cpus": 16, "rate": [6500, 7900]},
         "pbpb_zjet": {"jobs_per_gpu": 3, "cpus": 16, "mem_gb": 58, "rate": [210, 320],
                       "note": "Delta gpuA40x4 share (zjet_slurm_campaign.sh): 10 jobs x 96 events per task in ~3-4.5 h, estimate",
-                      "source": "utils/zjet/zjet_slurm_campaign.sh"}
+                      "source": "tools/zjet/zjet_slurm_campaign.sh"}
       },
       "note": "extrapolated, not measured on this GPU (REPORT_SUMMARY_CLUSTER.md part 2)",
-      "source": "docs/REPORT_SUMMARY_CLUSTER.md, utils/slurm_prod_array.sh"
+      "source": "docs/REPORT_SUMMARY_CLUSTER.md, tools/slurm_prod_array.sh"
     },
     "slurm_a100": {
       "title": "SLURM cluster, A100 per array task", "kind": "slurm",
@@ -195,7 +195,7 @@
         "oo_full": {"jobs_per_gpu": 12, "cpus": 16, "rate": [5600, 8200]}
       },
       "note": "extrapolated, not measured on this GPU (REPORT_SUMMARY_CLUSTER.md part 2)",
-      "source": "docs/REPORT_SUMMARY_CLUSTER.md, utils/slurm_prod_array.sh"
+      "source": "docs/REPORT_SUMMARY_CLUSTER.md, tools/slurm_prod_array.sh"
     },
     "slurm_l40s": {
       "title": "SLURM cluster, L40S per array task", "kind": "slurm",
@@ -208,7 +208,7 @@
         "oo_full": {"jobs_per_gpu": 18, "cpus": 32, "rate": [11000, 16000]}
       },
       "note": "extrapolated, not measured on this GPU; the cores per GPU set the rate (REPORT_SUMMARY_CLUSTER.md part 2)",
-      "source": "docs/REPORT_SUMMARY_CLUSTER.md, utils/slurm_prod_array.sh"
+      "source": "docs/REPORT_SUMMARY_CLUSTER.md, tools/slurm_prod_array.sh"
     }
   }
 }

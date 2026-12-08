@@ -12,7 +12,7 @@ the top each show one feature of the bindings.
 - **Python venv:** the analyses only read files, in the venv of
   [js-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md). No X-SCAPE build is needed.
 - **ROOT:** `analysis_root` needs ROOT itself.
-- **macOS xscape wheel** ([`utils/README_Mac_Usage.md`](../../../utils/README_Mac_Usage.md)):
+- **macOS xscape wheel** ([`packaging/macos/README.md`](../packaging/macos/README.md)):
   X-SCAPE precompiled, without ROOT, PyTorch, SMASH and a few other modules. The examples run
   from a copy, `xscape-examples ~/xscape/examples` (and js-contrib's `utils/` with
   `xscape-utils ~/xscape/utils`); the "Mac wheel" columns below say what runs there.

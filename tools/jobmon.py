@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-utils/jobmon.py -- watch a production of run_jobs.sh jobs: progress, rate, ETA, failures, checks.
+tools/jobmon.py -- watch a production of run_jobs.sh jobs: progress, rate, ETA, failures, checks.
 
 It only reads what the jobs already write into their OUTDIR: <stem>.log (the driver's
 "event i/N done in ... s" lines, warnings, tracebacks), <stem>.json (the job summary, written
 at the end) and run_jobs.{prefix,campaign,finished}.  The production scripts and the images
 are not involved, so it works on Docker, SLURM and macOS output alike, during a run or after.
 
-    utils/jobmon.py /data/zjet_c02                  # OUTBASE: its gpu0/, gpu1/, ... are taken
-    utils/jobmon.py '/data/zjet_c0*' --njobs 100    # several directories; jobs not started yet
-    utils/jobmon.py /data/zjet_c02 --watch          # live view (rich), refreshed every 10 s
-    utils/jobmon.py /data/zjet_c02 --all            # every job, not only running and problems
+    tools/jobmon.py /data/zjet_c02                  # OUTBASE: its gpu0/, gpu1/, ... are taken
+    tools/jobmon.py '/data/zjet_c0*' --njobs 100    # several directories; jobs not started yet
+    tools/jobmon.py /data/zjet_c02 --watch          # live view (rich), refreshed every 10 s
+    tools/jobmon.py /data/zjet_c02 --all            # every job, not only running and problems
 
 Per job: done / running / FAILED / short (a summary with fewer events than asked: run_jobs.sh
 reruns it) / waiting (only with --njobs).  A job counts as running while its driver process is

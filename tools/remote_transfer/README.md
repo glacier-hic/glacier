@@ -24,7 +24,7 @@ options are the same: `xscape-osdf login`, `xscape-osdf ls`, `xscape-osdf downlo
 --what h5 --to ~/data`, ...
 
 ```bash
-cd utils/remote_transfer
+cd tools/remote_transfer
 ./js_gcs.py ls                                                   # the bucket (gs://test_fno)
 ./js_gcs.py upload /data/AuAu_0_10_pth10-40_eta06_c1 --what root --dry-run
 ./js_gcs.py upload /data/AuAu_0_10_pth10-40_eta06_c1 --what root     # -> gs://test_fno/AuAu_0_10_pth10-40_eta06_c1/
@@ -206,8 +206,8 @@ and every Nth file (`--verify-every`) downloaded and compared byte by byte. Its 
 restarts (`OUTBASE/upload_state.json`).
 
 ```bash
-utils/upload_follow.py /data/c1 AuAu_c1                          # one pass, upload only
-utils/upload_follow.py /data/c1 AuAu_c1 --follow --delete pair   # while the campaign runs,
+tools/upload_follow.py /data/c1 AuAu_c1                          # one pass, upload only
+tools/upload_follow.py /data/c1 AuAu_c1 --follow --delete pair   # while the campaign runs,
 touch /data/c1/.upload_final                                     # until this: a last pass, exit
 xscape-upload-follow ~/xscape/prod AuAu_c1 --follow              # the macOS xscape wheel
 ```
@@ -328,7 +328,7 @@ upload needs one that lasts.
   the Python it was made from is gone.
 - `JS_GCS_NO_ENV=1` / `JS_OSDF_NO_ENV=1` run the script in the current environment
   instead, if that one has the packages. One example is the `-gcs` production images
-  ([`BuildContainerProd.md`](../BuildContainerProd.md)): they have pelicanfs,
+  ([`BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md)): they have pelicanfs,
   `google-cloud-storage`, `google-crc32c` and h5py, so both scripts run there as they are.
   The other images lack `google-crc32c`, so there the scripts make their environments.
   The macOS xscape wheel's `xscape-osdf` and `xscape-upload-follow` set `JS_OSDF_NO_ENV=1`:
@@ -336,7 +336,7 @@ upload needs one that lasts.
 
 ## Tested
 
-- **Offline:** `pytest utils/remote_transfer/test` (35 tests, in
+- **Offline:** `pytest tools/remote_transfer/test` (35 tests, in
   [`test/test_transfer.py`](test/test_transfer.py)). Every command runs against two
   stores: an in-memory GCS bucket, and `OsdfStore` on fsspec's in-memory file system in
   place of pelicanfs. The tests cover:

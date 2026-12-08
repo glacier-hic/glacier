@@ -7,8 +7,8 @@ tau frame per write for tau-sliced chunks, one event otherwise), reads them back
 checks the round trip.  The numbers in docs/README_h5_optim.md come from
 this script.
 
-    python utils/h5_compression_bench.py FILE.h5 [--events 2] [--key arr_bg]
-    BLOSC_NTHREADS=8 python utils/h5_compression_bench.py FILE.h5
+    python tools/h5_compression_bench.py FILE.h5 [--events 2] [--key arr_bg]
+    BLOSC_NTHREADS=8 python tools/h5_compression_bench.py FILE.h5
 
 Reads come from the page cache (the test file was just written), so they measure
 decompression plus HDF5's copy into the output array, not the disk.  Needs h5py,

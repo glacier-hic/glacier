@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-utils/remote_transfer/js_osdf.py
+tools/remote_transfer/js_osdf.py
 
 Upload and download production directories and files to / from a Pelican namespace on the
 OSDF (default osdf:///fno4hic), with pelicanfs.  The same tool as js_gcs.py, for Pelican:

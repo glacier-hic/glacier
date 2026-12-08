@@ -38,7 +38,7 @@ steps = [
 ]
 
 [case.zjet_vac]
-# the Z+jet vacuum reference (utils/zjet/README.md; windows above CMS 2507.09307's p_T^Z > 40), and
+# the Z+jet vacuum reference (tools/zjet/README.md; windows above CMS 2507.09307's p_T^Z > 40), and
 # CMS 2507.09307's HEPData record (mix.py compares with it)
 base = "example"
 cwd = "prod_AuAu_0_10_jet"

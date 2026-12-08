@@ -197,6 +197,8 @@ def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
               "visualization": tree.jsc / "contribs" / "Visualization" / "tests"}
     if tree.analysis:
         suites["js-analysis"] = tree.analysis / "tests"
+    if (ROOT / "tools" / "remote_transfer" / "test").is_dir():    # GLACIER's tools (step 6.4)
+        suites["tools"] = ROOT / "tools" / "remote_transfer" / "test"
     summary = {}
     for name, path in suites.items():
         xml = d / f"{name}.xml"
@@ -609,7 +611,9 @@ def cmd_compare(args) -> int:
             print(f"NEW     level 1: {t}: {pb[t]}")
         print(f"level 1: {len(pb)} tests compared ({', '.join(f'{k} {len(v)}' for k, v in sorted(lb.items()))})")
     # level 2 and the analyses (level A): identical outputs, time and memory
-    h5_compare = Path(mb["xscape"]) / "external_packages" / "js-contrib" / "utils" / "h5_compare.py"
+    h5_compare = ROOT / "tools" / "h5_compare.py"           # GLACIER; js-contrib's up to v1.9
+    if not h5_compare.is_file():
+        h5_compare = Path(mb["xscape"]) / "external_packages" / "js-contrib" / "utils" / "h5_compare.py"
     stages = [(st, c) for st in ("level2", "analysis") if (ra / st).exists()
               for c in sorted((ra / st).glob("*"))]
     for stage, cdir in stages:

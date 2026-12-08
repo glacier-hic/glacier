@@ -17,7 +17,7 @@
 # Environment variables:
 #   JS_FNO_ENV_NAME=<name>   the environment's name (default js_fno)
 #   JS_FNO_FORCE=1           replace an existing environment of that name (else: stop)
-#   JS_FNO_NO_EDITABLE=1     skip the final `pip install -e` of PyJetscape and FastHydro
+#   JS_FNO_NO_EDITABLE=1     skip the final `pip install -e` of pyglacier and FastHydro
 #   JS_FNO_NO_MLX=1          skip MLX (installed on Apple Silicon, Darwin-arm64, only)
 set -euo pipefail
 
@@ -214,15 +214,19 @@ if [[ "$(uname -s)-$(uname -m)" == "Darwin-arm64" && "${JS_FNO_NO_MLX:-0}" != "1
 fi
 
 # ---------------------------------------------------------------------------
-# The js-contrib Python packages, editable, when the script runs from a checkout
-# (pyjetscape_core is built later, with X-SCAPE; `import jetscape` works before,
-# with jetscape.HAS_CORE False)
+# The Python packages, editable, when the script runs from a glacier checkout: pyglacier
+# (python/; pyjetscape_core is built later, with X-SCAPE; `import pyglacier` works before,
+# with HAS_CORE False) and, once `tools/glacier fetch` has run, js-contrib's FastHydro
 # ---------------------------------------------------------------------------
-_JS_CONTRIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-if [[ -f "${_JS_CONTRIB}/contribs/PyJetscape/pyproject.toml" && "${JS_FNO_NO_EDITABLE:-0}" != "1" ]]; then
-    echo "==> pip install -e PyJetscape and FastHydro from ${_JS_CONTRIB}"
-    "${ENV_PY}" -m pip install -e "${_JS_CONTRIB}/contribs/PyJetscape" \
-        -e "${_JS_CONTRIB}/contribs/FastHydro"
+_GLACIER="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+_FASTHYDRO="${_GLACIER}/external/xscape/external_packages/js-contrib/contribs/FastHydro"
+if [[ -f "${_GLACIER}/python/pyproject.toml" && "${JS_FNO_NO_EDITABLE:-0}" != "1" ]]; then
+    echo "==> pip install -e pyglacier from ${_GLACIER}/python"
+    "${ENV_PY}" -m pip install -e "${_GLACIER}/python"
+    if [[ -f "${_FASTHYDRO}/pyproject.toml" ]]; then
+        echo "==> pip install -e FastHydro from ${_FASTHYDRO}"
+        "${ENV_PY}" -m pip install -e "${_FASTHYDRO}"
+    fi
 fi
 
 echo ""

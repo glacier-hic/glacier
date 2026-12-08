@@ -16,7 +16,7 @@
 # events/h.
 #
 # Files: PbPb_0_30_zjet_cNN_seedNNNN.* (TAG_PREFIX=PbPb_0_30_seed; needs an image of js-contrib
-# 2026-10-16 or later, which launch_2gpu.sh checks).  Run it from the repo (utils/zjet/: it uses
+# 2026-10-16 or later, which launch_2gpu.sh checks).  Run it from the repo (tools/zjet/: it uses
 # ../launch_2gpu.sh of the same checkout) or next to an up-to-date ~/prod_test/launch_2gpu.sh;
 # LAUNCH=... picks another.
 #
@@ -44,7 +44,7 @@ if [ -z "${LAUNCH:-}" ]; then
   [ -x "$HERE/../launch_2gpu.sh" ] && LAUNCH=$HERE/../launch_2gpu.sh
 fi
 grep -q 'TAG_PREFIX' "$LAUNCH" 2>/dev/null ||
-  { echo "$LAUNCH does not pass TAG_PREFIX to the jobs: use the repo's utils/launch_2gpu.sh" \
+  { echo "$LAUNCH does not pass TAG_PREFIX to the jobs: use the repo's tools/launch_2gpu.sh" \
          "(js-contrib 2026-10-16 or later), or set LAUNCH" >&2; exit 1; }
 
 dry=(); log=$OUT.log

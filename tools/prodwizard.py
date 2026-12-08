@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 """
-utils/prodwizard.py -- plan a production: the launch command, its sizing and the checks.
+tools/prodwizard.py -- plan a production: the launch command, its sizing and the checks.
 
 Pick a production preset and a machine; it writes the command that launches the campaign
-there (utils/launch_2gpu.sh on the 2 x RTX 3090 box, run_jobs.sh on the GB10 and the Mac,
-utils/slurm_prod_array.sh on a cluster; mac_wheel: run_jobs.sh in the macOS xscape wheel's
+there (tools/launch_2gpu.sh on the 2 x RTX 3090 box, run_jobs.sh on the GB10 and the Mac,
+tools/slurm_prod_array.sh on a cluster; mac_wheel: run_jobs.sh in the macOS xscape wheel's
 environment, from a copy of the examples, watched with xscape-jobmon) with the settings measured for that machine, and
 estimates events/h, duration, disk and memory, each marked measured or estimated, with its
 source.  It checks the plan before anything runs: events per job a multiple of the pT-hat
 windows x jets, memory, disk and upload rate, the image, the campaign name.  It never starts
 jobs: print the plan, or save it as a launch script to read and run.
 
-    utils/prodwizard.py                                   # the wizard (needs textual)
-    utils/prodwizard.py --list                            # presets and machines
-    utils/prodwizard.py --preset auau_jet --machine 2x3090 --events 2700 --campaign c5 \\
+    tools/prodwizard.py                                   # the wizard (needs textual)
+    tools/prodwizard.py --list                            # presets and machines
+    tools/prodwizard.py --preset auau_jet --machine 2x3090 --events 2700 --campaign c5 \\
         --out /data/AuAu_c5                               # print the plan
-    utils/prodwizard.py --preset oo_hadrons --machine slurm_a40 --events 200000 --gpus 20 \\
+    tools/prodwizard.py --preset oo_hadrons --machine slurm_a40 --events 200000 --gpus 20 \\
         --campaign OO_c3 --save launch_OO_c3.sh           # a script to submit
     xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300   # the macOS wheel
 
 mac_wheel takes the environment from $VIRTUAL_ENV (default ~/.venvs/xscape) and the copy of
 the examples from $XSCAPE_EXAMPLES (default ~/xscape/examples, as xscape-examples makes it).
 
-The presets are utils/prod_presets.json: productions (driver arguments, events per job,
+The presets are tools/prod_presets.json: productions (driver arguments, events per job,
 memory per job, disk per event) and machines (launch settings and rates per production, with
 their sources).  Update them there after a new benchmark.  Standard library only.
 """
@@ -45,7 +45,8 @@ from dataclasses import dataclass, field
 WHEEL = "In the macOS xscape wheel this is the command xscape-prodwizard, in the wheel's environment: xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = os.path.dirname(HERE)                   # the glacier checkout (tools/ is in it)
+PRODUCTION = "production"                     # its drivers: production/<prod_dir>
 PRESETS = os.path.join(HERE, "prod_presets.json")
 CONTAINER_EXAMPLE = "/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example"
 PROD_DIRS = {"auau": "prod_AuAu_0_10_jet", "oo": "prod_OO_isr"}
@@ -225,7 +226,7 @@ def build(o: Options, presets=None) -> Plan:
     q = shlex.quote
     if kind == "docker2gpu":
         out = o.out or f"/data/{camp}"
-        launcher = "utils/launch_2gpu_oo.sh" if prod["prod"] == "oo" else "utils/launch_2gpu.sh"
+        launcher = "tools/launch_2gpu_oo.sh" if prod["prod"] == "oo" else "tools/launch_2gpu.sh"
         env = [f"IMAGE={image}", f"JOBS_PER_GPU={jpg}", f"OMP_THREADS={omp}",
                "MUSIC_CUDA_SYNC=block"] + ([f"TAG_PREFIX={tag}"] if tag else [])
         lopts = []
@@ -237,7 +238,7 @@ def build(o: Options, presets=None) -> Plan:
         if o.upload:
             lopts += ["--upload", o.upload, "--delete", o.delete]
         plan.commands = [
-            f"cd ${{JS_CONTRIB:-{REPO}}}",
+            f"cd ${{GLACIER_ROOT:-{REPO}}}",
             " ".join(env) + " \\\n  " + launcher + " " + " ".join(map(q, lopts)) + " \\\n  "
             + f"{njobs} {epj} {o.first_seed} {q(out)} --campaign {q(camp)}"
             + cont(args)]
@@ -278,16 +279,16 @@ def build(o: Options, presets=None) -> Plan:
         else:
             plan.commands = [
                 f"conda activate {mach['env']}",
-                f"cd ${{JS_CONTRIB:-{REPO}}}/contribs/PyJetscape/example/{pdir}",
+                f"cd ${{GLACIER_ROOT:-{REPO}}}/{PRODUCTION}/{pdir}",
                 "export " + " ".join(exports),
                 " ".join(map(q, rj)) + cont(args)]
             where = out if os.path.isabs(out) else f"{pdir}/{out}"
             watch = out if os.path.isabs(out) else os.path.join(
-                "contribs/PyJetscape/example", pdir, out)
+                PRODUCTION, pdir, out)
         plan.notes.append("run it in tmux; the same command resumes (finished jobs are "
                           "skipped)")
         if o.upload:
-            follow = "xscape-upload-follow" if mach.get("wheel") else "utils/upload_follow.py"
+            follow = "xscape-upload-follow" if mach.get("wheel") else "tools/upload_follow.py"
             chk(("warn", "upload while running is wired into launch_2gpu.sh only; here run "
                          f"{follow} {where} {o.upload} --follow next to it"))
         if mach.get("mac") and prod["prod"] == "auau":
@@ -312,15 +313,15 @@ def build(o: Options, presets=None) -> Plan:
         plan.commands = [
             " ".join(env) + " \\\n  " + f"EXTRA_ARGS={q(' '.join(args))} \\\n  "
             + f"sbatch --array=0-{gpus - 1} --cpus-per-task={cpus} --mem={mem}G "
-              f"--time={tlim}:00:00 utils/slurm_prod_array.sh"]
+              f"--time={tlim}:00:00 tools/slurm_prod_array.sh"]
         where = f"{o.out or '$WORK'}/{camp}/t000 ... t{gpus - 1:03d}"
         watch = f"{o.out or '$WORK'}/{camp}"
         plan.notes.append(f"OMP_NUM_THREADS = cpus-per-task / P = {cpus // jpg} (set by the "
                           f"script); --time {tlim} h = the task's events at the low rate x 1.3")
-        plan.notes.append("run from the js-contrib checkout on the cluster; resubmit the same "
+        plan.notes.append("run from the glacier checkout on the cluster; resubmit the same "
                           "command to resume")
         if o.upload:
-            chk(("warn", "slurm_prod_array.sh does not upload; run utils/upload_follow.py on a "
+            chk(("warn", "slurm_prod_array.sh does not upload; run tools/upload_follow.py on a "
                          "login or transfer node"))
         if hours > 48:
             chk(("warn", f"a task needs ~{fmt_h(hours)}: more GPUs (--gpus) or fewer events, or "
@@ -329,8 +330,8 @@ def build(o: Options, presets=None) -> Plan:
         plan.commands.append(f"xscape-jobmon {watch} --tui --njobs {njobs}"
                              "    # watch it (in the same environment)")
     else:
-        plan.commands.append(f"utils/jobmon.py {watch} --tui --njobs {njobs}"
-                             "    # watch it (from the js-contrib checkout)")
+        plan.commands.append(f"tools/jobmon.py {watch} --tui --njobs {njobs}"
+                             "    # watch it (from the glacier checkout)")
     plan.estimates.append(("output", where, ""))
 
     # -- estimates -------------------------------------------------------------------------
@@ -396,7 +397,7 @@ def build(o: Options, presets=None) -> Plan:
                           f"({here or 'unknown machine'})")
     if kind != "slurm" and here == o.machine:
         d = out if os.path.isabs(out) else os.path.join(
-            REPO, "contribs/PyJetscape/example", PROD_DIRS[prod["prod"]], out)
+            REPO, PRODUCTION, PROD_DIRS[prod["prod"]], out)
         while d and not os.path.exists(d):
             d = os.path.dirname(d)
         if d and d != "/":
@@ -432,8 +433,8 @@ def script(plan: Plan, o: Options) -> str:
     """A launch script with the plan in its header, to read and run (or sbatch from)."""
     lines = ["#!/usr/bin/env bash",
              f"# {plan.summary}",
-             f"# Written by utils/prodwizard.py on {time.strftime('%Y-%m-%d %H:%M')} from "
-             "utils/prod_presets.json.",
+             f"# Written by tools/prodwizard.py on {time.strftime('%Y-%m-%d %H:%M')} from "
+             "tools/prod_presets.json.",
              "#"]
     lines += [f"#   {lab:<10} {val}" + (f"   [{b}]" if b else "") for lab, val, b in plan.estimates]
     if plan.checks:
@@ -448,7 +449,7 @@ def script(plan: Plan, o: Options) -> str:
         lines += ["#", "# Once, before the campaign:"] + [f"#   {p}" for p in plan.prereq]
     lines += ["", "set -e"]
     body = [c for c in plan.commands
-            if not c.startswith(("utils/jobmon.py", "xscape-jobmon"))]
+            if not c.startswith(("tools/jobmon.py", "xscape-jobmon"))]
     if body and body[0].startswith("conda activate"):
         lines += ['eval "$(conda shell.bash hook)"']
     lines += body
