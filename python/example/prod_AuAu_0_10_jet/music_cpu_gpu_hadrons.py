@@ -16,7 +16,7 @@ docs/MUSIC_CPU_vs_GPU.md.
     # 3. compare
     python music_cpu_gpu_hadrons.py OUT/gpu OUT/cpu
 
-Surfaces: the summaries of hydro_hist_vs_surface/analyze.py (cells, volume V = sum dsigma.u,
+Surfaces: the summaries of pyglacier.surface_summary (cells, volume V = sum dsigma.u,
 its negative part, the V-weighted transverse flow and viscous stresses at |eta_s| < 1).
 
 Hadrons: per oversample (sample k of one path and sample k of the other are paired), the

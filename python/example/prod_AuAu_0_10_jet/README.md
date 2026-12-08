@@ -1799,7 +1799,7 @@ Or set `<CausalLiquefier><frame>fluid</frame>` in your user XML (`<fluid_e_min>`
 - FastHydro (`fast_data`) has `bjorken` and `lab` only and refuses `fluid`.
 - The three frames run equally fast.
 
-[`../liquefier_frame_test/`](../liquefier_frame_test/README.md) compares the three on the same events:
+js-analysis's [`validation/liquefier_frame_test/`](https://github.com/jhputschke/js-analysis/blob/main/validation/liquefier_frame_test/README.md) compares the three on the same events:
 - tutorial 06's Au+Au, extended to 25 jets;
 - LHC Z+jet events with the Z+jet campaign's settings;
 - single quarks at fixed (pT, y), with a smooth Cooper-Frye integral of the wake spectra.

@@ -74,5 +74,5 @@ data = ["../LBT-tables/*"]
 # the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
 repo = "https://github.com/jhputschke/js-analysis.git"
 ref = "main"
-commit = "35d1e1084d68264dea91ac3ee906bf8f23e1620f"
+commit = "00c15ee539a6c221345c87316947c23f7ab34c76"
 path = "external/js-analysis"
