@@ -352,7 +352,7 @@ PATH_ATTRS = ("prod_build", "prod_template_xml", "hadronize_xml")
 # run times beyond what h5_compare's --ignore-stamps skips
 TIMING_ATTRS = ("prod_hadronize_s_total",)
 # run times and file UUIDs (stamps, as h5_compare --ignore-stamps treats them)
-TIMING_KEY = re.compile(r"(^|_)wall_s$|_s_total$|(^|_)uuid$")
+TIMING_KEY = re.compile(r"wall_s|_s_total$|(^|_)uuid$")
 # datasets whose last bits vary between two runs of the same build (a sum in parallel, in
 # varying order): equal within this relative tolerance; everything else bit for bit
 NEAR = {"source/flux": 1e-12}
@@ -429,6 +429,8 @@ def pooled(summary: dict) -> dict:
     for tests in summary.values():
         for key, outcome in tests.items():
             cls, _, name = key.partition("::")
+            if not cls:              # a module skipped as a whole: its dotted path is the name
+                cls, name = name.rsplit(".", 1)[-1], "<module>"
             out[f"{cls.rsplit('.', 1)[-1]}::{name}" if name else key] = outcome
     return out
 
