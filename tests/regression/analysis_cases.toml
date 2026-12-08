@@ -49,13 +49,13 @@ steps = [
 ]
 
 [case.zjet_wake_iso]
-# --block 200 for the vacuum: one group (a group without a Z whose recoil is at |eta| < 1 has
+# check names a temporary file by the process id: masked. --block 200 for the vacuum: one group (a group without a Z whose recoil is at |eta| < 1 has
 # no J frame, and map stops with a KeyError)
 cwd = "zjet"
 steps = [
   "python wake_iso.py map --src {in}/zjet_pbpb/out --out {out}/wake_iso_pbpb.npz --jobs 2",
   "python wake_iso.py map --src {in}/zjet_vac/out/vacuum --out {out}/wake_iso_vacuum.npz --jobs 2 --block 200",
-  "python wake_iso.py check --src {in}/zjet_pbpb/out > {out}/wake_iso_check.txt",
+  "set -o pipefail; python wake_iso.py check --src {in}/zjet_pbpb/out | sed -E 's/_check_[0-9]+[.]npz/_check_PID.npz/' > {out}/wake_iso_check.txt",
 ]
 
 [case.wake_hadrons]

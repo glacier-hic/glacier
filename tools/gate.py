@@ -360,18 +360,58 @@ def hepmc_lines(path: Path) -> list[str]:
         return [ln for ln in fh if not ln.startswith("HepMC::")]
 
 
-def root_equal(a: Path, b: Path) -> tuple[bool, str]:
+def _members_equal(x, y, sa: "Side", sb: "Side") -> bool:
+    """Two ROOT objects as uproot reads them, member by member (histograms, graphs, strings,
+    collections); arrays with NaN equal to NaN, strings with paths replaced."""
+    import numpy as np
+    if hasattr(x, "all_members") and hasattr(y, "all_members"):
+        if getattr(x, "classname", None) != getattr(y, "classname", None):
+            return False
+        if hasattr(x, "__iter__") and hasattr(y, "__iter__") and not isinstance(x, str):
+            # collections (TList, TObjArray): their items, then their own members
+            if not _members_equal(list(x), list(y), sa, sb):
+                return False
+        x, y = x.all_members, y.all_members
+    if isinstance(x, str) or isinstance(y, str):
+        return isinstance(x, str) and isinstance(y, str) and sa.norm(str(x)) == sb.norm(str(y))
+    if isinstance(x, dict) and isinstance(y, dict):
+        keys = set(x) | set(y)
+        return all(k in x and k in y and _members_equal(x[k], y[k], sa, sb)
+                   for k in keys if k not in ("@fUniqueID", "@fBits"))
+    if isinstance(x, (list, tuple)) and isinstance(y, (list, tuple)):
+        return len(x) == len(y) and all(_members_equal(u, v, sa, sb) for u, v in zip(x, y))
     try:
-        import numpy as np
+        ax, ay = np.asarray(x), np.asarray(y)
+    except Exception:
+        return x == y
+    if ax.dtype == object or ay.dtype == object:
+        if ax.ndim == 0 or ay.ndim == 0:            # one opaque value (None, ...)
+            try:
+                return bool(x == y)
+            except Exception:
+                return repr(x) == repr(y)
+        return ax.shape == ay.shape and all(
+            _members_equal(u, v, sa, sb) for u, v in zip(ax.ravel(), ay.ravel()))
+    if ax.shape != ay.shape:
+        return False
+    return bool(np.array_equal(ax, ay, equal_nan=ax.dtype.kind in "fc" and ay.dtype.kind in "fc"))
+
+
+def root_equal(a: Path, b: Path, sa: "Side", sb: "Side") -> tuple[bool, str]:
+    try:
         import uproot
     except ImportError as exc:
         return False, f"cannot compare ROOT files ({exc})"
     fa, fb = uproot.open(a), uproot.open(b)
-    ka, kb = sorted(fa.keys(cycle=False)), sorted(fb.keys(cycle=False))
-    if ka != kb:
-        return False, f"keys differ: {sorted(set(ka) ^ set(kb))[:5]}"
+    ca, cb = fa.classnames(cycle=False), fb.classnames(cycle=False)   # every key, folders too
+    if sorted(ca) != sorted(cb):
+        return False, f"keys differ: {sorted(set(ca) ^ set(cb))[:5]}"
     import awkward as ak
-    for k in ka:
+    for k in sorted(ca):
+        if ca[k] != cb[k]:
+            return False, f"{k}: {ca[k]} vs {cb[k]}"
+        if ca[k].startswith("TDirectory"):
+            continue                                # its contents are keys of their own
         oa, ob = fa[k], fb[k]
         if hasattr(oa, "arrays") and hasattr(ob, "arrays"):
             # TTree and RNTuple, jagged fields included
@@ -381,12 +421,8 @@ def root_equal(a: Path, b: Path) -> tuple[bool, str]:
             for br in aa.fields:
                 if not ak.array_equal(aa[br], ab[br], equal_nan=True):
                     return False, f"{k}/{br} differs"
-        elif hasattr(oa, "values") and hasattr(ob, "values"):
-            # histograms
-            if not (np.array_equal(oa.values(), ob.values())):
-                return False, f"{k}: values differ"
-            if hasattr(oa, "variances") and not np.array_equal(oa.variances(), ob.variances()):
-                return False, f"{k}: errors differ"
+        elif not _members_equal(oa, ob, sa, sb):
+            return False, f"{k} ({ca[k]}) differs"
     return True, ""
 
 
@@ -477,7 +513,7 @@ def same_file(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[b
     if name.endswith(".h5"):
         return h5_same(a, b, sa, sb, h5_compare)
     if name.endswith(".root"):
-        return root_equal(a, b)
+        return root_equal(a, b, sa, sb)
     if ".hepmc" in name:
         return (hepmc_lines(a) == hepmc_lines(b)), "event lines differ"
     if name.endswith(".npz"):
