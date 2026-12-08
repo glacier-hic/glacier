@@ -50,7 +50,7 @@ Original development repository:
 | `src/bind_root_bulk_writer.cc` | Binding for the C++ `FastRootBulkWriter` (ROOT builds only, see `HAS_ROOT`) |
 | `src/bind_signal_manager.cc` | Bindings for `JetScapeSignalManager` |
 | `python/jetscape/__init__.py` | Package entry point; re-exports key symbols from `pyjetscape_core` and the HDF5 tooling; `HAS_CORE`, `HAS_H5PY`, `HAS_ROOT` |
-| `python/jetscape/fno_hydro.py` | `PyFNOHydro` — Python FluidDynamics backed by a PyTorch FNO model |
+| `pyglacier/fno_hydro.py` | forwards to glacier-contrib's `pyfnohydro` (`PyFNOHydro`, a Python FluidDynamics backed by a PyTorch FNO model; `pip install glacier-contrib[fno]`), with a DeprecationWarning |
 | `python/jetscape/utils.py` | NumPy/PyTorch ↔ JETSCAPE bulk-info conversion helpers |
 | `python/jetscape/run_jetscape.py` | High-level simulation drivers: `run_automatic()` (Mode A), `run_manual()` (Mode B), `per_event_loop()` / `run_per_event()` (Mode C) |
 | `example/python_modules/` | One toy Python module per stage (templates) and the same all-Python pipeline from the XML and by hand |

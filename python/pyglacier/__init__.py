@@ -34,9 +34,9 @@ if _WHEEL_CORE:
 # NOTE: do not reorder these imports.  On macOS the scientific stack (numpy, torch) and
 # ROOT (loaded by the extension) each ship a libomp, and the process aborts with "OMP:
 # Error #15: Initializing libomp.dylib, but found libomp.dylib already initialized" when
-# one of them comes after the core.  Verified: moving `.utils` or `.fno_hydro` after the
-# core import fails deterministically.  So they come first, and on macOS torch too.
-# Elsewhere torch is not imported until PyFNOHydro needs it (fno_hydro.py): it loads
+# one of them comes after the core.  Verified: moving `.utils` (numpy) after the core import
+# fails deterministically.  So it comes first, and on macOS torch too (when installed:
+# glacier-contrib's PyFNOHydro uses it).  Elsewhere torch is not imported here: it loads
 # libtorch, ~1 s of every process, which hadronize.py and every reader would pay.
 try:
     if _sys.platform == "darwin":
@@ -45,13 +45,12 @@ try:
         except ImportError:
             pass
     if _WHEEL_CORE:
-        # the wheel's core as pyglacier.pyjetscape_core, after numpy as fno_hydro has it
+        # the wheel's core as pyglacier.pyjetscape_core, after numpy
         import importlib as _importlib
 
         import numpy  # noqa: F401
         pyjetscape_core = _sys.modules[__name__ + ".pyjetscape_core"] = (
             _importlib.import_module("xscape.pyjetscape_core"))
-    from .fno_hydro import fno_config_from_xml  # noqa: F401
     from .utils import shower_to_networkx  # noqa: F401
 
     from .pyjetscape_core import (  # noqa: F401
@@ -147,14 +146,22 @@ _CORE_NAMES = frozenset({
     "JetScapeTask", "JetScapeModuleBase", "JetScape", "JetScapePerEvent", "create_module",
     "JetScapeSignalManager", "FluidCellInfo", "SurfaceCellInfo", "EvolutionHistory",
     "InitialState", "PreequilibriumDynamics", "FluidDynamics", "MpiMusic", "TrentoInitial",
-    "HydroStatus", "Parameter", "FastRootBulkWriter", "FreestreamMilneWrapper", "fno_config_from_xml",
+    "HydroStatus", "Parameter", "FastRootBulkWriter", "FreestreamMilneWrapper",
     "shower_to_networkx", "make_parton", "make_hadron", "make_photon", "module",
     "per_event", "ShowerNode",
 })
 
 
+#: moved to glacier-contrib's pyfnohydro (GLACIER step 6.7): forwarded, with a warning
+_MOVED_TO_PYFNOHYDRO = frozenset({"PyFNOHydro", "fno_config_from_xml"})
+
+
 def __getattr__(name):
-    """Turn a missing extension into a clear message, not a bare AttributeError."""
+    """Turn a missing extension into a clear message, not a bare AttributeError; forward the
+    names that moved to glacier-contrib."""
+    if name in _MOVED_TO_PYFNOHYDRO:
+        from ._moved import forward
+        return forward(__name__, name)
     if name in _CORE_NAMES:
         raise ImportError(
             f"jetscape.{name} needs the compiled pyjetscape_core extension, which is not "
