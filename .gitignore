@@ -16,3 +16,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# MkDocs build output and the notebook plugin cache
+/site/
+.cache/
