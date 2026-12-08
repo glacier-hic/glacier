@@ -336,23 +336,81 @@ def root_equal(a: Path, b: Path) -> tuple[bool, str]:
     return True, ""
 
 
-def same_file(a: Path, b: Path, h5_compare: Path) -> tuple[bool, str]:
+# HDF5 attributes that hold the tree's or the run's path (the build, the template XML, the
+# hadronization XML): compared after the paths are replaced by placeholders
+PATH_ATTRS = ("prod_build", "prod_template_xml", "hadronize_xml")
+# run times beyond what h5_compare's --ignore-stamps skips
+TIMING_ATTRS = ("prod_hadronize_s_total",)
+# run times and file UUIDs (stamps, as h5_compare --ignore-stamps treats them)
+TIMING_KEY = re.compile(r"(^|_)wall_s$|_s_total$|(^|_)uuid$")
+# datasets whose last bits vary between two runs of the same build (a sum in parallel, in
+# varying order): equal within this relative tolerance; everything else bit for bit
+NEAR = {"source/flux": 1e-12}
+
+
+class Side:
+    """One run's paths, replaced by placeholders before text is compared."""
+
+    def __init__(self, xscape: str, out: Path):
+        self.subs = [(str(out.resolve()), "{OUT}"), (str(Path(xscape).resolve()), "{XSCAPE}")]
+
+    def norm(self, value):
+        if isinstance(value, bytes):
+            value = value.decode(errors="replace")
+        if isinstance(value, str):
+            for old, new in self.subs:
+                value = value.replace(old, new)
+            return value
+        if isinstance(value, dict):
+            return {k: self.norm(v) for k, v in value.items() if not TIMING_KEY.search(k)}
+        if isinstance(value, list):
+            return [self.norm(v) for v in value]
+        return value
+
+
+def h5_same(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[bool, str]:
+    ignore = [f"--ignore=*@{n}" for n in PATH_ATTRS + TIMING_ATTRS] + \
+             [f"--ignore={d}" for d in NEAR]
+    cmd = [sys.executable, str(h5_compare), str(a), str(b), "--ignore-stamps", *ignore]
+    if subprocess.run(cmd + ["-q"], capture_output=True).returncode != 0:
+        return False, subprocess.run(cmd, capture_output=True, text=True).stdout.strip()[-600:]
+    import h5py
+    import numpy as np
+    with h5py.File(a, "r") as fa, h5py.File(b, "r") as fb:
+        for d, rtol in NEAR.items():
+            if (d in fa) != (d in fb):
+                return False, f"{d} only in one file"
+            if d in fa and not np.allclose(fa[d][()], fb[d][()], rtol=rtol, atol=0, equal_nan=True):
+                return False, f"{d} differs beyond rtol {rtol}"
+        objs_a, objs_b = {"/": fa}, {"/": fb}
+        fa.visititems(lambda n, o: objs_a.__setitem__(n, o))
+        fb.visititems(lambda n, o: objs_b.__setitem__(n, o))
+        for n, oa in objs_a.items():
+            ob = objs_b.get(n)
+            for attr in PATH_ATTRS:
+                if ob is None or (attr in oa.attrs) != (attr in ob.attrs):
+                    continue
+                if attr in oa.attrs and sa.norm(oa.attrs[attr]) != sb.norm(ob.attrs[attr]):
+                    return False, f"{n}@{attr} differs beyond its paths"
+    return True, ""
+
+
+def same_file(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[bool, str]:
     name = a.name
     if name.endswith(".h5"):
-        res = subprocess.run([sys.executable, str(h5_compare), str(a), str(b),
-                              "--ignore-stamps", "-q"], capture_output=True, text=True)
-        if res.returncode == 0:
-            return True, ""
-        detail = subprocess.run([sys.executable, str(h5_compare), str(a), str(b),
-                                 "--ignore-stamps"], capture_output=True, text=True).stdout
-        return False, detail.strip()[-600:]
+        return h5_same(a, b, sa, sb, h5_compare)
     if name.endswith(".root"):
         return root_equal(a, b)
     if ".hepmc" in name:
         return (hepmc_lines(a) == hepmc_lines(b)), "event lines differ"
     if name.endswith(".json"):
-        return (json.loads(a.read_text()) == json.loads(b.read_text())), "fields differ"
-    return (sha256(a) == sha256(b)), "bytes differ"
+        ok = sa.norm(json.loads(a.read_text())) == sb.norm(json.loads(b.read_text()))
+        return ok, "fields differ beyond paths and run times"
+    try:
+        ta, tb = a.read_text(), b.read_text()
+    except UnicodeDecodeError:
+        return (sha256(a) == sha256(b)), "bytes differ"
+    return (sa.norm(ta) == sb.norm(tb)), "text differs beyond paths"
 
 
 def cmd_compare(args) -> int:
@@ -397,10 +455,13 @@ def cmd_compare(args) -> int:
         for f in sorted(fa_ ^ fb_):
             problems.append(f"level 2: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
         ndiff = 0
+        side_a = Side(ma["xscape"], cdir / "out")
+        side_b = Side(mb["xscape"], rb / "level2" / name / "out")
         for f in sorted(fa_ & fb_):
             if ja["files"][f]["sha256"] == jb["files"][f]["sha256"]:
                 continue
-            ok, why = same_file(cdir / "out" / f, rb / "level2" / name / "out" / f, h5_compare)
+            ok, why = same_file(cdir / "out" / f, rb / "level2" / name / "out" / f,
+                                side_a, side_b, h5_compare)
             if not ok:
                 ndiff += 1
                 problems.append(f"level 2: {name}: {f}: {why}")
