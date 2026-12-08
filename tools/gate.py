@@ -540,6 +540,12 @@ def pooled(summary: dict) -> dict:
     return out
 
 
+def gate_only(name: str) -> bool:
+    """A level-2 case that runs only with --with-gate-cases (cases.toml: when = "gate")."""
+    with open(CASES, "rb") as fh:
+        return tomllib.load(fh)["case"].get(name, {}).get("when", "every") == "gate"
+
+
 def cmd_compare(args) -> int:
     ra, rb = Path(args.ref), Path(args.new)
     ma = json.loads((ra / "meta.json").read_text())
@@ -586,7 +592,10 @@ def cmd_compare(args) -> int:
         ja = json.loads((cdir / "case.json").read_text())
         fb = rb / stage / name / "case.json"
         if not fb.exists():
-            problems.append(f"{tag}: {name}: missing in the new run")
+            if stage == "level2" and gate_only(name):
+                print(f"{tag}: {name}: not run (a gate case: --with-gate-cases)")
+            else:
+                problems.append(f"{tag}: {name}: missing in the new run")
             continue
         jb = json.loads(fb.read_text())
         if not (ja["ok"] and jb["ok"]):
