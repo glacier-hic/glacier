@@ -31,7 +31,8 @@ sys.path.insert(0, str(PYTHON_DIR))
 # a pyjetscape_core that is there but does not load is an error, not a skip
 core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
 
-XSCAPE = Path(__file__).resolve().parents[5]
+from jetscape import paths as _paths  # noqa: E402
+XSCAPE = _paths.xscape_root()   # the tree this package sits in (js-contrib's or glacier's layout)
 MAIN_XML = XSCAPE / "config" / "jetscape_main.xml"
 
 needs_fs = pytest.mark.skipif(not getattr(core, "HAS_FREESTREAM", False),
@@ -175,7 +176,7 @@ def _run(tmp_path, gpu):
 
 
 @needs_fs
-@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config next to js-contrib")
+@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config (jetscape.paths.xscape_root())")
 def test_cpu_run_reports_and_history_lines_up(tmp_path):
     out, fields = _run(tmp_path, gpu=0)
     assert out["backend"] == "CPU" and out["gpu_requested"] is False
@@ -192,7 +193,7 @@ def test_cpu_run_reports_and_history_lines_up(tmp_path):
 
 
 @needs_fs
-@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config next to js-contrib")
+@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config (jetscape.paths.xscape_root())")
 @pytest.mark.skipif(not (getattr(core, "HAS_FREESTREAM", False)
                          and core.FreestreamMilneWrapper.gpu_available()),
                     reason="no GPU free streaming in this build")

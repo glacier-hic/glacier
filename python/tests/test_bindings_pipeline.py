@@ -100,7 +100,7 @@ def _run_example(script, tmp_path):
     return json.loads(line[len("SUMMARY "):])
 
 
-@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config next to js-contrib")
+@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config (jetscape.paths.xscape_root())")
 @pytest.mark.parametrize("script, gun_e", [("run_from_xml.py", 50.0), ("run_by_hand.py", 40.0)])
 def test_the_example_pipelines(script, gun_e, tmp_path):
     """The XML sets <E>50 for the toy gun; by hand it takes the default register_module()

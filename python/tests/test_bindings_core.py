@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 # a pyjetscape_core that is there but does not load is an error, not a skip
 core = pytest.importorskip("jetscape.pyjetscape_core", exc_type=ModuleNotFoundError)
 
-XSCAPE = Path(__file__).resolve().parents[5]
+from jetscape import paths as _paths  # noqa: E402
+XSCAPE = _paths.xscape_root()   # the tree this package sits in (js-contrib's or glacier's layout)
 MAIN_XML = XSCAPE / "config" / "jetscape_main.xml"
 
 
@@ -160,7 +161,7 @@ print("OK")
 """
 
 
-@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config next to js-contrib")
+@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config (jetscape.paths.xscape_root())")
 def test_task_generators_are_reproducible(tmp_path):
     if not core.HAS_NEXT_TASK_NUMBER:
         pytest.skip("this X-SCAPE has no JetScapeTaskSupport::GetNextTaskNumber")

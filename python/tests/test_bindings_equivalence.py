@@ -30,7 +30,7 @@ DRIVER = HERE / "equivalence_driver.py"
 EVENTS = 20
 
 pytestmark = pytest.mark.skipif(not MAIN_XML.exists(),
-                                reason="no X-SCAPE config next to js-contrib")
+                                reason="no X-SCAPE config (jetscape.paths.xscape_root())")
 
 
 @pytest.fixture(scope="module")

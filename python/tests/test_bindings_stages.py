@@ -219,7 +219,7 @@ RUN = textwrap.dedent('''
 ''')
 
 
-@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config next to js-contrib")
+@pytest.mark.skipif(not MAIN_XML.exists(), reason="no X-SCAPE config (jetscape.paths.xscape_root())")
 def test_every_stage_in_python(tmp_path):
     user = tmp_path / "user.xml"
     user.write_text(textwrap.dedent("""\

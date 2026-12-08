@@ -331,8 +331,8 @@ def cmd_run(args) -> int:
     if meta and meta.get("xscape") != str(tree.xscape):
         raise SystemExit(f"gate: {resdir} holds results of {meta.get('xscape')}: use another label")
     meta.update({"label": args.label, "host": host, "platform": args.platform,
-                 "xscape": str(tree.xscape), "python": sys.version.split()[0],
-                 "machine": pyplatform.machine(),
+                 "xscape": str(tree.xscape), "pyjetscape": str(tree.pyj),
+                 "python": sys.version.split()[0], "machine": pyplatform.machine(),
                  "started": dt.datetime.now().isoformat(timespec="seconds"),
                  "imports": check_imports(tree)})
     if "0" in levels:
@@ -447,10 +447,14 @@ NEAR = {"source/flux": 1e-12}
 class Side:
     """One run's paths, replaced by placeholders before text is compared."""
 
-    def __init__(self, xscape: str, out: Path, ana: str | None = None):
+    def __init__(self, xscape: str, out: Path, ana: str | None = None, pyj: str | None = None):
         self.subs = [(str(out.resolve()), "{OUT}")]
         if ana:  # the analyses: in the reference tree's js-contrib, or a js-analysis checkout
             self.subs.append((str(Path(ana).resolve()), "{ANA}"))
+        # PyJetscape (its examples): js-contrib's contribs/PyJetscape inside the tree, or (step 5
+        # on) glacier's python/ -- before {XSCAPE}, which holds js-contrib's
+        pyj = pyj or str(Path(xscape) / "external_packages" / "js-contrib" / "contribs" / "PyJetscape")
+        self.subs.append((str(Path(pyj).resolve()), "{PYJ}"))
         self.subs.append((str(Path(xscape).resolve()), "{XSCAPE}"))
 
     def norm(self, value):
@@ -616,8 +620,9 @@ def cmd_compare(args) -> int:
         for f in sorted(fa_ ^ fb_):
             problems.append(f"{tag}: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
         ndiff = 0
-        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"))
-        side_b = Side(mb["xscape"], rb / stage / name / "out", mb.get("analysis_root"))
+        side_a = Side(ma["xscape"], cdir / "out", ma.get("analysis_root"), ma.get("pyjetscape"))
+        side_b = Side(mb["xscape"], rb / stage / name / "out", mb.get("analysis_root"),
+                      mb.get("pyjetscape"))
         for f in sorted(fa_ & fb_):
             if ja["files"][f]["sha256"] == jb["files"][f]["sha256"]:
                 continue
