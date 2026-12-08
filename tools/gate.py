@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""gate.py: run the regression levels on one X-SCAPE tree, and compare two runs.
+
+    tools/gate.py run --xscape DIR --label NAME --platform cuda|metal|cpu
+                      [--levels 0,1,2] [--cases a,b] [--with-gate-cases]
+    tools/gate.py compare RESULTS_REF RESULTS_NEW [--perf-tol 0.10]
+
+`run` writes results/<label>/<host>/:
+  meta.json          host, platform, the tree's component commits, the data files' sha256
+  level1/*.xml       pytest results per suite; level1/summary.json the outcome of every test
+  level2/<case>/     out/ (the outputs), step<N>.log, case.json (commands, exit codes, wall
+                     time, peak memory, every output file with its sha256)
+
+Level 0 checks the tree (commits against glacier.lock.toml, the build, the data); level 1 runs
+the test suites and the tutorials; level 2 the short production cases of
+tests/regression/cases.toml. `compare` asks for identity: the same test outcomes, the same
+output files, each one identical (HDF5 by h5_compare.py --ignore-stamps, ROOT by content,
+HepMC3 without its header lines, JSON field by field, anything else byte for byte); wall time
+and peak memory may be at most --perf-tol above the reference.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import gzip
+import hashlib
+import json
+import os
+import platform as pyplatform
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import tomllib
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CASES = ROOT / "tests" / "regression" / "cases.toml"
+MANIFEST = ROOT / "glacier.lock.toml"
+BUILD_DIRS = {"cuda": "build_gpu", "metal": "build_gpu", "cpu": "build_cpu"}
+# component folders under external_packages, as the manifest names them
+COMPONENT_DIRS = {"music4gpu": "music4gpu", "iss": "iSS", "mcglauber": "3dMCGlauber",
+                  "freestream": "freestream-milne", "js-contrib": "js-contrib"}
+SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|\.pid)$")
+
+
+def say(msg: str) -> None:
+    print(f"gate: {msg}", flush=True)
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 24), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def git_head(d: Path) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], text=True,
+                              capture_output=True, check=True).stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return ""
+
+
+class Tree:
+    def __init__(self, xscape: Path, platform: str):
+        self.xscape = xscape.resolve()
+        self.ext = self.xscape / "external_packages"
+        self.jsc = self.ext / "js-contrib"
+        self.example = self.jsc / "contribs" / "PyJetscape" / "example"
+        self.build = self.xscape / BUILD_DIRS[platform]
+        self.platform = platform
+
+    def env(self) -> dict:
+        env = dict(os.environ)
+        paths = [str(self.jsc / "contribs" / "PyJetscape" / "python"),
+                 str(self.jsc / "contribs" / "FastHydro" / "python")]
+        env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
+                                                     if env.get("PYTHONPATH") else []))
+        env["JETSCAPE_BUILD"] = str(self.build)
+        return env
+
+    def commits(self) -> dict:
+        out = {"xscape": git_head(self.xscape)}
+        for name, d in COMPONENT_DIRS.items():
+            out[name] = git_head(self.ext / d)
+        out["lbt-tables"] = git_head(self.ext / "LBT-tables-repo")
+        return out
+
+
+# ── run ──────────────────────────────────────────────────────────────────────────────────
+
+def check_imports(tree: Tree) -> dict:
+    """Where jetscape and fasthydro are imported from: they must come from this tree."""
+    code = ("import json, jetscape, fasthydro; "
+            "print(json.dumps({'jetscape': jetscape.__file__, 'fasthydro': fasthydro.__file__,"
+            " 'core': bool(getattr(jetscape, 'HAS_CORE', False))}))")
+    res = subprocess.run([sys.executable, "-c", code], env=tree.env(), text=True,
+                         capture_output=True, cwd="/")
+    if res.returncode != 0:
+        raise SystemExit(f"gate: importing jetscape/fasthydro failed:\n{res.stderr}")
+    info = json.loads(res.stdout.strip().splitlines()[-1])
+    for mod in ("jetscape", "fasthydro"):
+        if not Path(info[mod]).resolve().is_relative_to(tree.jsc):
+            raise SystemExit(f"gate: {mod} comes from {info[mod]}, not from {tree.jsc}")
+    if not info["core"]:
+        raise SystemExit(f"gate: jetscape has no compiled core in {tree.jsc}: build first")
+    return info
+
+
+def data_hashes(tree: Tree) -> dict:
+    with open(MANIFEST, "rb") as fh:
+        man = tomllib.load(fh)
+    out = {}
+    for name, comp in man["components"].items():
+        rel = comp["path"].removeprefix("external/xscape/")
+        base = tree.xscape / rel
+        for pattern in comp.get("data", []):
+            for f in sorted(base.glob(pattern)) if ".." not in pattern else \
+                    sorted((base.parent).glob(pattern.removeprefix("../"))):
+                if f.is_file():
+                    out[str(f.resolve().relative_to(tree.xscape))] = sha256(f)
+    return out
+
+
+def level0(tree: Tree) -> dict:
+    with open(MANIFEST, "rb") as fh:
+        man = tomllib.load(fh)
+    commits = tree.commits()
+    want = {n: c["commit"] for n, c in man["components"].items()}
+    drift = {n: (commits.get(n), want[n]) for n in want if commits.get(n) != want[n]}
+    built = (tree.build / "runJetscape").exists()
+    return {"commits": commits, "drift": drift, "built": built}
+
+
+def junit_outcomes(xml_path: Path) -> dict:
+    out = {}
+    if not xml_path.exists():
+        return out
+    for tc in ET.parse(xml_path).getroot().iter("testcase"):
+        key = f"{tc.get('classname')}::{tc.get('name')}"
+        tags = {child.tag for child in tc}
+        out[key] = ("failed" if "failure" in tags else "error" if "error" in tags
+                    else "skipped" if "skipped" in tags else "passed")
+    return out
+
+
+def level1(tree: Tree, resdir: Path) -> dict:
+    d = resdir / "level1"
+    d.mkdir(parents=True, exist_ok=True)
+    suites = {"pyjetscape": tree.jsc / "contribs" / "PyJetscape" / "tests",
+              "fasthydro": tree.jsc / "contribs" / "FastHydro" / "tests",
+              "visualization": tree.jsc / "contribs" / "Visualization" / "tests"}
+    summary = {}
+    for name, path in suites.items():
+        xml = d / f"{name}.xml"
+        say(f"level 1: {name}")
+        with open(d / f"{name}.log", "w") as log:
+            subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                            f"--junitxml={xml}", str(path)], env=tree.env(), cwd=path,
+                           stdout=log, stderr=subprocess.STDOUT)
+        summary[name] = junit_outcomes(xml)
+        counts = {k: sum(1 for v in summary[name].values() if v == k)
+                  for k in ("passed", "failed", "error", "skipped")}
+        say(f"level 1: {name}: {counts}")
+    say("level 1: tutorials")
+    with open(d / "tutorials.log", "w") as log:
+        rc = subprocess.run([sys.executable, str(tree.jsc / "tutorials" / "run_notebooks.py"),
+                             "pyjetscape"], env=tree.env(), cwd=tree.jsc,
+                            stdout=log, stderr=subprocess.STDOUT).returncode
+    summary["tutorials"] = {"run_notebooks.py pyjetscape": "passed" if rc == 0 else "failed"}
+    (d / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    return summary
+
+
+def timed(cmd: str, cwd: Path, env: dict, log: Path) -> tuple[int, float, int]:
+    """Run a bash command; return exit code, wall seconds, peak memory of the largest
+    process in kB (from /usr/bin/time)."""
+    tfile = log.with_suffix(".time")
+    if sys.platform == "darwin":
+        wrap = ["/usr/bin/time", "-l", "-o", str(tfile), "bash", "-c", cmd]
+    else:
+        wrap = ["/usr/bin/time", "-v", "-o", str(tfile), "bash", "-c", cmd]
+    t0 = time.monotonic()
+    with open(log, "w") as fh:
+        rc = subprocess.run(wrap, cwd=cwd, env=env, stdout=fh, stderr=subprocess.STDOUT).returncode
+    wall = time.monotonic() - t0
+    text = tfile.read_text() if tfile.exists() else ""
+    if sys.platform == "darwin":
+        m = re.search(r"(\d+)\s+maximum resident set size", text)
+        rss = int(m.group(1)) // 1024 if m else 0          # bytes on macOS
+    else:
+        m = re.search(r"Maximum resident set size \(kbytes\): (\d+)", text)
+        rss = int(m.group(1)) if m else 0
+    return rc, wall, rss
+
+
+def inventory(out: Path) -> dict:
+    files = {}
+    for f in sorted(out.rglob("*")):
+        if f.is_file() and not SKIP_OUTPUT.search(f.name):
+            files[str(f.relative_to(out))] = {"sha256": sha256(f), "size": f.stat().st_size}
+    return files
+
+
+def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) -> dict:
+    with open(CASES, "rb") as fh:
+        cases = tomllib.load(fh)["case"]
+    env = tree.env()
+    summary = {}
+    for name, case in cases.items():
+        if only and name not in only:
+            continue
+        if case.get("when", "every") == "gate" and not with_gate and not only:
+            continue
+        cdir = resdir / "level2" / name
+        out = cdir / "out"
+        if cdir.exists():
+            shutil.rmtree(cdir)
+        out.mkdir(parents=True)
+        steps = []
+        ok = True
+        for i, step in enumerate(case["steps"], 1):
+            cmd = step.replace("{out}", str(out))
+            say(f"level 2: {name} step {i}: {cmd[:110]}")
+            rc, wall, rss = timed(cmd, tree.example / case["cwd"], env, cdir / f"step{i}.log")
+            steps.append({"cmd": step, "rc": rc, "wall_s": round(wall, 2), "max_rss_kb": rss})
+            if rc != 0:
+                say(f"level 2: {name} step {i} FAILED (exit {rc}), see {cdir / f'step{i}.log'}")
+                ok = False
+                break
+        info = {"ok": ok, "steps": steps, "files": inventory(out)}
+        (cdir / "case.json").write_text(json.dumps(info, indent=1) + "\n")
+        summary[name] = {"ok": ok, "wall_s": sum(s["wall_s"] for s in steps),
+                         "max_rss_kb": max((s["max_rss_kb"] for s in steps), default=0),
+                         "n_files": len(info["files"])}
+        say(f"level 2: {name}: {'ok' if ok else 'FAILED'}, {summary[name]['wall_s']:.0f} s, "
+            f"{summary[name]['n_files']} files")
+    return summary
+
+
+def cmd_run(args) -> int:
+    tree = Tree(Path(args.xscape), args.platform)
+    host = socket.gethostname().split(".")[0]
+    resdir = ROOT / "results" / args.label / host
+    resdir.mkdir(parents=True, exist_ok=True)
+    levels = {int(x) for x in args.levels.split(",")}
+    meta = {"label": args.label, "host": host, "platform": args.platform,
+            "xscape": str(tree.xscape), "python": sys.version.split()[0],
+            "machine": pyplatform.machine(), "started": dt.datetime.now().isoformat(timespec="s"),
+            "imports": check_imports(tree)}
+    if 0 in levels:
+        meta["level0"] = level0(tree)
+        meta["data"] = data_hashes(tree)
+        say(f"level 0: built={meta['level0']['built']}, drift={meta['level0']['drift'] or 'none'}, "
+            f"{len(meta['data'])} data files")
+    (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    if 1 in levels:
+        meta["level1"] = {k: len(v) for k, v in level1(tree, resdir).items()}
+    if 2 in levels:
+        only = args.cases.split(",") if args.cases else None
+        meta["level2"] = level2(tree, resdir, only, args.with_gate_cases)
+    meta["finished"] = dt.datetime.now().isoformat(timespec="s")
+    (resdir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    say(f"done: {resdir}")
+    return 0
+
+
+# ── compare ──────────────────────────────────────────────────────────────────────────────
+
+def hepmc_lines(path: Path) -> list[str]:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as fh:
+        return [ln for ln in fh if not ln.startswith("HepMC::")]
+
+
+def root_equal(a: Path, b: Path) -> tuple[bool, str]:
+    try:
+        import numpy as np
+        import uproot
+    except ImportError as exc:
+        return False, f"cannot compare ROOT files ({exc})"
+    fa, fb = uproot.open(a), uproot.open(b)
+    ka, kb = sorted(fa.keys(cycle=False)), sorted(fb.keys(cycle=False))
+    if ka != kb:
+        return False, f"keys differ: {sorted(set(ka) ^ set(kb))[:5]}"
+    for k in ka:
+        oa, ob = fa[k], fb[k]
+        if hasattr(oa, "arrays") and hasattr(ob, "arrays"):
+            aa, ab = oa.arrays(library="np"), ob.arrays(library="np")
+            if sorted(aa) != sorted(ab):
+                return False, f"{k}: branches differ"
+            for br in aa:
+                x, y = aa[br], ab[br]
+                same = (x.dtype == object and len(x) == len(y)
+                        and all(np.array_equal(p, q) for p, q in zip(x, y))) or \
+                       (x.dtype != object and np.array_equal(x, y))
+                if not same:
+                    return False, f"{k}/{br} differs"
+    return True, ""
+
+
+def same_file(a: Path, b: Path, h5_compare: Path) -> tuple[bool, str]:
+    name = a.name
+    if name.endswith(".h5"):
+        res = subprocess.run([sys.executable, str(h5_compare), str(a), str(b),
+                              "--ignore-stamps", "-q"], capture_output=True, text=True)
+        if res.returncode == 0:
+            return True, ""
+        detail = subprocess.run([sys.executable, str(h5_compare), str(a), str(b),
+                                 "--ignore-stamps"], capture_output=True, text=True).stdout
+        return False, detail.strip()[-600:]
+    if name.endswith(".root"):
+        return root_equal(a, b)
+    if ".hepmc" in name:
+        return (hepmc_lines(a) == hepmc_lines(b)), "event lines differ"
+    if name.endswith(".json"):
+        return (json.loads(a.read_text()) == json.loads(b.read_text())), "fields differ"
+    return (sha256(a) == sha256(b)), "bytes differ"
+
+
+def cmd_compare(args) -> int:
+    ra, rb = Path(args.ref), Path(args.new)
+    ma = json.loads((ra / "meta.json").read_text())
+    mb = json.loads((rb / "meta.json").read_text())
+    problems, perf = [], []
+    print(f"reference: {ra}  ({ma['xscape']})\nnew:       {rb}  ({mb['xscape']})")
+    # level 0: same commits, same data
+    ca, cb = ma.get("level0", {}).get("commits", {}), mb.get("level0", {}).get("commits", {})
+    for k in sorted(set(ca) | set(cb)):
+        if ca.get(k) != cb.get(k):
+            problems.append(f"level 0: {k} commit {ca.get(k, '-')[:12]} vs {cb.get(k, '-')[:12]}")
+    da, db = ma.get("data", {}), mb.get("data", {})
+    for k in sorted(set(da) | set(db)):
+        if da.get(k) != db.get(k):
+            problems.append(f"level 0: data {k} differs or is missing")
+    # level 1: the same outcome for every test
+    sa, sb = ra / "level1" / "summary.json", rb / "level1" / "summary.json"
+    if sa.exists() and sb.exists():
+        la, lb = json.loads(sa.read_text()), json.loads(sb.read_text())
+        for suite in sorted(set(la) | set(lb)):
+            ta, tb = la.get(suite, {}), lb.get(suite, {})
+            for t in sorted(set(ta) | set(tb)):
+                if ta.get(t) != tb.get(t):
+                    problems.append(f"level 1: {suite}: {t}: {ta.get(t, '-')} vs {tb.get(t, '-')}")
+            print(f"level 1: {suite}: {len(tb)} tests compared")
+    # level 2: identical outputs, time and memory
+    h5_compare = Path(mb["xscape"]) / "external_packages" / "js-contrib" / "utils" / "h5_compare.py"
+    for cdir in sorted((ra / "level2").glob("*")) if (ra / "level2").exists() else []:
+        name = cdir.name
+        ja = json.loads((cdir / "case.json").read_text())
+        fb = rb / "level2" / name / "case.json"
+        if not fb.exists():
+            problems.append(f"level 2: {name}: missing in the new run")
+            continue
+        jb = json.loads(fb.read_text())
+        if not (ja["ok"] and jb["ok"]):
+            problems.append(f"level 2: {name}: a run failed (ref ok={ja['ok']}, new ok={jb['ok']})")
+            continue
+        fa_, fb_ = set(ja["files"]), set(jb["files"])
+        for f in sorted(fa_ ^ fb_):
+            problems.append(f"level 2: {name}: {f} only in {'reference' if f in fa_ else 'new'}")
+        ndiff = 0
+        for f in sorted(fa_ & fb_):
+            if ja["files"][f]["sha256"] == jb["files"][f]["sha256"]:
+                continue
+            ok, why = same_file(cdir / "out" / f, rb / "level2" / name / "out" / f, h5_compare)
+            if not ok:
+                ndiff += 1
+                problems.append(f"level 2: {name}: {f}: {why}")
+        wa = sum(s["wall_s"] for s in ja["steps"]); wb = sum(s["wall_s"] for s in jb["steps"])
+        xa = max(s["max_rss_kb"] for s in ja["steps"]); xb = max(s["max_rss_kb"] for s in jb["steps"])
+        if wa > 0 and wb > wa * (1 + args.perf_tol):
+            perf.append(f"level 2: {name}: wall {wb:.0f} s vs {wa:.0f} s")
+        if xa > 0 and xb > xa * (1 + args.perf_tol):
+            perf.append(f"level 2: {name}: peak memory {xb // 1024} MB vs {xa // 1024} MB")
+        print(f"level 2: {name}: {len(fa_ & fb_)} files, {ndiff} differ; "
+              f"wall {wb:.0f}/{wa:.0f} s, peak {xb // 1024}/{xa // 1024} MB (new/ref)")
+    for p in perf:
+        print(f"SLOWER  {p}")
+    for p in problems:
+        print(f"DIFF    {p}")
+    print("IDENTICAL" if not problems else f"{len(problems)} differences")
+    return 1 if problems or (perf and args.strict_perf) else 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="gate.py", description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--xscape", required=True, help="the X-SCAPE tree to test (built)")
+    r.add_argument("--label", required=True, help="results/<label>/<host>/")
+    r.add_argument("--platform", required=True, choices=sorted(BUILD_DIRS))
+    r.add_argument("--levels", default="0,1,2")
+    r.add_argument("--cases", default="", help="comma-separated level-2 cases (default all)")
+    r.add_argument("--with-gate-cases", action="store_true",
+                   help="also the cases marked when = \"gate\"")
+    c = sub.add_parser("compare")
+    c.add_argument("ref")
+    c.add_argument("new")
+    c.add_argument("--perf-tol", type=float, default=0.10)
+    c.add_argument("--strict-perf", action="store_true", help="slower = failure")
+    args = ap.parse_args(argv)
+    return cmd_run(args) if args.cmd == "run" else cmd_compare(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

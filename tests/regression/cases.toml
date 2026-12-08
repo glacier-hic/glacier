@@ -1,0 +1,98 @@
+# Level-2 cases of `tools/gate.py run`: short runs of every production, complete in structure
+# (at least 2 pTHat bins, hydro reuse, two parallel jobs where the driver has a job runner,
+# stage 2 and the converters), compared file by file with the reference by `tools/gate.py
+# compare`. A few events each: the check is identity with the reference, not statistics.
+#
+#   cwd     folder under js-contrib's contribs/PyJetscape/example where the steps run
+#   steps   bash commands, run in order; {out} is the case's output folder
+#   when    "every" (every gate run) or "gate" (only with --with-gate-cases: the step-3 gate
+#           and releases)
+#
+# The six production presets of utils/prod_presets.json come first, scaled down.
+
+[case.auau_jet]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "./run_jobs.sh -j 2 2 4 1 {out} --pthat-bins 10-20,20-30 --jets-per-bin 1 --parton-ymax 0.6 --write-particlize both",
+  "python run_hadronize.py {out} -j 2 --oversample 2 --n-frag 2",
+  "python run_h5toROOT.py {out} -j 2",
+  "python hadrons_to_hepmc3.py {out} --out {out}/auau_jet.hepmc",
+]
+
+[case.auau_particlize_only]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "./run_jobs.sh -j 2 2 2 1 {out} --pthat-bins 10-20,20-30 --jets-per-bin 1 --parton-ymax 0.6 --write-particlize both --particlize-only",
+]
+
+[case.auau_hadrons_only]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "./run_jobs.sh -j 2 2 2 1 {out} --pthat-bins 10-20,20-30 --jets-per-bin 1 --parton-ymax 0.6 --hadrons-only",
+]
+
+[case.oo_hadrons]
+cwd = "prod_OO_isr"
+when = "every"
+steps = [
+  "./run_jobs.sh -j 2 2 4 1 {out} --pthat-bins 10-20,20-40 --reuse 2 --bulk-hadrons 2 --no-particlize --no-hydro-file",
+]
+
+[case.oo_full]
+cwd = "prod_OO_isr"
+when = "every"
+steps = [
+  "./run_jobs.sh -j 2 2 4 1 {out} --pthat-bins 10-20,20-40 --reuse 2",
+  "python ../prod_AuAu_0_10_jet/run_hadronize.py {out} -j 2 --tags bulk_bg --oversample 2",
+]
+
+[case.pbpb_zjet]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "TAG_PREFIX=PbPb_0_30_seed ./run_jobs.sh -j 2 2 2 1 {out} --user-xml ../config/PbPb_0_30_ZJet.xml --grid ../config/grid_PbPb.yaml --pthat-bins 20-30,30-35 --jets-per-bin 1 --lepton-ptmin 20 --lepton-etamax 2.5 --hadrons-only --oversample 2 --n-frag 2 --correlated --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0",
+]
+
+# Plain 2+1D (boost-invariant, TRENTo + free streaming), the one-stage driver
+
+[case.single_2d_jets]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --events 4 --reuse 2 --pthat-bins 10-20,20-30 --seed 1 --outdir {out}",
+]
+
+[case.single_2d_bulk]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --bulk-only --bulk-oversample 2 --events 2 --seed 2 --outdir {out}",
+]
+
+[case.single_2d_pbpb]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "python run_prod_jet_single.py --user-xml ../config/PbPb_SIMS_2d_AA22.xml --fs-gpu --events 4 --reuse 2 --pthat-bins 10-20,20-30 --seed 3 --outdir {out}",
+]
+
+# One-stage 3+1D Au+Au (the validation chain behind the HepMC3/Rivet output)
+
+[case.single_3d_auau]
+cwd = "prod_AuAu_0_10_jet"
+when = "every"
+steps = [
+  "python run_prod_jet_single.py --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --events 4 --reuse 2 --pthat-bins 10-20,20-30 --seed 4 --outdir {out}",
+]
+
+# The 2+1D wake: at the step-3 gate and before releases only
+
+[case.wake_2d]
+cwd = "prod_AuAu_0_10_jet"
+when = "gate"
+steps = [
+  "python run_prod_wake_2d.py --events 2 --seed 5 --outdir {out}",
+]

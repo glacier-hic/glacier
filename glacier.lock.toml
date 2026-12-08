@@ -38,7 +38,7 @@ post = [
   "cd iSS_tables/EOS_tables && bash download_HRG4D.sh",
   "cd iSS_tables/deltaf_tables/urqmd && bash download_NEoS4D_deltafCoeffs.sh",
 ]
-data = ["iSS_tables/EOS_tables/HRG4D/*", "iSS_tables/deltaf_tables/urqmd/NEoS4D*/**"]
+data = ["iSS_tables/EOS_tables/HRG4D/*", "iSS_tables/deltaf_tables/urqmd/NEoS4D_*.bin"]
 
 [components.mcglauber]
 repo = "https://github.com/jhputschke/3dMCGlauber.git"

@@ -26,6 +26,26 @@ cmake = [
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
 
+[metal]
+# the M3's production build (~/JetScape/X-SCAPE/build_gpu: Metal, ROOT, Xcode's clang, conda env
+# fno_env_mlx), plus 3dMCGlauber as in the Mac wheel, so O+O runs on the Mac too
+build_dir = "build_gpu"
+requires_env = ["CONDA_PREFIX"]
+cmake = [
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DUSE_METAL=ON",
+  "-DUSE_MUSIC=ON",
+  "-DUSE_ISS=ON",
+  "-DUSE_3DGlauber=ON",
+  "-DUSE_FREESTREAM=ON",
+  "-DUSE_ROOT=ON",
+  "-DUSE_JS_CONTRIB=ON",
+  "-DUSE_JS_PYJETSCAPE=ON",
+  "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+  "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+]
+
 [cpu]
 # the same without CUDA: MUSIC4GPU's CPU path
 build_dir = "build_cpu"

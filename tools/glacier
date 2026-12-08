@@ -102,7 +102,8 @@ def parse_overrides(items: list[str], comps: dict) -> dict[str, str]:
 def checkout(name: str, comp: dict, want: str) -> str:
     """Bring the component's checkout to commit `want`; return the full commit hash."""
     dest = ROOT / comp["path"]
-    if not (dest / ".git").exists():
+    fresh = not (dest / ".git").exists()
+    if fresh:
         if dest.exists() and any(dest.iterdir()):
             raise GlacierError(f"{name}: {dest} exists and is not a git checkout")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -124,15 +125,17 @@ def checkout(name: str, comp: dict, want: str) -> str:
         except GlacierError:
             git(dest, "fetch", "--quiet", "origin", want)
     full = git(dest, "rev-parse", f"{want}^{{commit}}")
-    try:
-        head = git(dest, "rev-parse", "HEAD")
-    except GlacierError:
-        head = ""
-    if head != full:
+    if fresh:
+        # a --no-checkout clone has an empty index: check the files out even when the
+        # default branch already points at the pinned commit
+        git(dest, "checkout", "--quiet", "--force", "--detach", full)
+    elif git(dest, "rev-parse", "HEAD") != full:
         git(dest, "checkout", "--quiet", "--detach", full)
     head = git(dest, "rev-parse", "HEAD")
     if head != full:
         raise GlacierError(f"{name}: HEAD is {head}, expected {full}")
+    if not git(dest, "ls-files"):
+        raise GlacierError(f"{name}: no files checked out in {dest}")
     return full
 
 
