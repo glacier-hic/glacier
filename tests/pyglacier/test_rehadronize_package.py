@@ -127,3 +127,62 @@ def test_entry_point_is_declared():
     import tomllib
     proj = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text())
     assert proj["project"]["scripts"]["glacier-rehadronize"] == "pyglacier.rehadronize:main"
+
+
+#: rehadronize_icolored.py's block up to 1.0.0 (ICOLORED_XML), with its defaults of the command
+#: line (--colour-closure fake, --colour-duplicates fail) and eCM 200
+OLD_ICOLORED = {"name": "iColored", "take_recoil": "1", "eCMforHadronization": "200",
+                "reco_Mlevelmax": "1", "reco_Blevelmax": "1", "reco_goldstone": "0",
+                "thermreco_distmax": "5.0", "shower_recofactor": "1.0", "thermal_recofactor": "1.0",
+                "recobias_t": "0", "hydro_Tc": "0.16", "eta_max_boost_inv": "2.0",
+                "had_postprop": "0.0", "part_prop": "0.0", "pythia_decays": "on", "tau0Max": "10.0",
+                "weak_decays": "deprecated", "colour_duplicates": "fail",
+                "LinesToRead": "Init:showProcesses = off", "reco_hadrons_in_pythia": "1",
+                "additional_pythia_particles": "0", "colour_closure": "fake", "reseed_per_event": "1"}
+
+
+def _effective(block):
+    """The job's view: the block's element, else the main XML's (X-SCAPE's user-over-main)."""
+    import xml.etree.ElementTree as ET
+    main = ET.parse(ROOT / "external" / "xscape" / "config" / "jetscape_main.xml").getroot()
+    mjh = main.find(".//JetHadronization")
+    out = {}
+    for k in OLD_ICOLORED:
+        n = block.find(k) if block.find(k) is not None else mjh.find(k)
+        out[k] = " ".join((n.text or "").split()) if n is not None else None
+    return out
+
+
+def test_icolored_settings_without_a_stored_block_are_the_old_ones(tmp_path):
+    pytest.importorskip("h5py")
+    if not (ROOT / "external" / "xscape" / "config" / "jetscape_main.xml").exists():
+        pytest.skip("no X-SCAPE tree")
+    from pyglacier.prod import xmledit
+    from pyglacier.rehadronize import icolored
+    jh, origin = icolored.icolored_block("")
+    assert origin.endswith("OO_MCGlauber_MUSIC_isr.xml")
+    for k, v in (("colour_closure", "fake"), ("colour_duplicates", "fail"),
+                 ("eCMforHadronization", "200")):            # what main() sets from the options
+        xmledit.set_text(jh, k, v)
+    assert _effective(jh) == OLD_ICOLORED
+
+
+def test_icolored_block_sources(tmp_path):
+    pytest.importorskip("h5py")
+    from pyglacier.rehadronize import icolored
+    stored = ("<JetHadronization><name>iColored</name><hydro_Tc>0.15</hydro_Tc>"
+              "<store_input>1</store_input></JetHadronization>")
+    jh, origin = icolored.icolored_block(stored)
+    assert "jet_hadronization_xml" in origin and jh.findtext("hydro_Tc") == "0.15"
+    assert jh.findtext("store_input") == "0" and jh.findtext("reseed_per_event") == "1"
+    # a Colorless file's block is not iColored's: the O+O user XML
+    jh, origin = icolored.icolored_block("<JetHadronization><name>colorless</name></JetHadronization>")
+    assert origin.endswith(icolored.ICOLORED_USER_XML)
+    x = tmp_path / "mine.xml"
+    x.write_text("<jetscape><JetHadronization><name>iColored</name><tau0Max>1</tau0Max>"
+                 "</JetHadronization></jetscape>")
+    jh, origin = icolored.icolored_block(stored, override=str(x))
+    assert origin == str(x) and jh.findtext("tau0Max") == "1"
+    x.write_text("<jetscape><JetHadronization><name>colorless</name></JetHadronization></jetscape>")
+    with pytest.raises(SystemExit, match="iColored"):
+        icolored.icolored_block("", override=str(x))

@@ -12,7 +12,10 @@ that holds what they need).
              source job's XML or --ecm-hadronization.  Any campaign whose jet_frag file has
              partons/ (run_prod_jet_single.py, run_prod_vacuum.py, run_prod_oo_isr.py
              --store-partons, hadronize.py from a particlize file).
-  icolored   iColored on partons/ with beam ends (the O+O production's iColored block).
+  icolored   iColored on partons/ (optionally with beam ends); its settings from the file's
+             jet_hadronization_xml when it is iColored's, else the O+O ISR user XML
+             (config/OO_MCGlauber_MUSIC_isr.xml), or --hadronization-xml; the rest is the main
+             XML's, as in the job.
   replay     the job's own hadronization again: iColored from hadronization_input/
              (run_prod_oo_isr.py --store-hadronization-input), with the stored seeds, other
              seeds (--new-seeds), other Pythia lines (--line) or decays off; a Colorless file

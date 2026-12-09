@@ -13,8 +13,11 @@ partons, here for files without hadronization_input/ (e.g. run_prod_jet_single.p
 
     python rehadronize_icolored.py IN_hadrons_jet_frag.h5 --out OUT_hadrons_jet_frag.h5 --colour-closure fake
 
-iColored's <JetHadronization> is the O+O production's (run_prod_oo_isr.py's job XML: decays on with
-tau0 < 10 mm, colour_duplicates fail, reseed per event), with --colour-closure and --colour-duplicates.
+iColored's <JetHadronization> is the job's own when the file records an iColored block (jet_hadronization_xml,
+run_prod_oo_isr.py), else the O+O ISR production's user XML (config/OO_MCGlauber_MUSIC_isr.xml), or
+--hadronization-xml's; what the block leaves out is X-SCAPE's main XML (decays on with tau0 < 10 mm,
+colour_duplicates fail), as in the job.  Always reseed per event; --colour-closure and --colour-duplicates
+as given; eCMforHadronization the source job's collision energy.
 Holes (pstat -1) are not hadronized (iColored drops them; their tags only steer the closure); the output keeps
 partons/ for a parton-level hole subtraction.  The closure's partner copies (reconnect, thermal) are
 partons on the holes' momenta with flipped colour, made inside iColored: not stored, but reconstructable
@@ -50,35 +53,44 @@ UNIT_KEYS = ("pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_
              "parton_y_sub", "glauber_b", "glauber_ncoll", "glauber_npart", "has_medium", "tau0_music",
              "sigma_gen", "sigma_err", "hydro_event", "hydro_ran", "reuse_index")
 #: file attributes carried over
-#: the O+O production's iColored block (run_prod_oo_isr.py job XMLs, e.g. B1 auau_med: jet_hadronization_xml),
-#: without store_input; <colour_closure> and <colour_duplicates> from the command line
-ICOLORED_XML = """<JetHadronization>
-  <name>iColored</name>
-  <take_recoil>1</take_recoil>
-  <eCMforHadronization>200</eCMforHadronization>
-  <reco_Mlevelmax>1</reco_Mlevelmax>
-  <reco_Blevelmax>1</reco_Blevelmax>
-  <reco_goldstone>0</reco_goldstone>
-  <thermreco_distmax>5.0</thermreco_distmax>
-  <shower_recofactor>1.0</shower_recofactor>
-  <thermal_recofactor>1.0</thermal_recofactor>
-  <recobias_t>0</recobias_t>
-  <hydro_Tc>0.16</hydro_Tc>
-  <eta_max_boost_inv>2.0</eta_max_boost_inv>
-  <had_postprop>0.0</had_postprop>
-  <part_prop>0.0</part_prop>
-  <pythia_decays>on</pythia_decays>
-  <tau0Max>10.0</tau0Max>
-  <weak_decays>deprecated</weak_decays>
-  <colour_duplicates>fail</colour_duplicates>
-  <LinesToRead>
-    Init:showProcesses = off
-  </LinesToRead>
-  <reco_hadrons_in_pythia>1</reco_hadrons_in_pythia>
-  <additional_pythia_particles>0</additional_pythia_particles>
-  <colour_closure>fake</colour_closure>
-  <reseed_per_event>1</reseed_per_event>
-</JetHadronization>"""
+#: where iColored's settings come from when the file records none: the O+O ISR production's user
+#: XML (its <JetHadronization>: iColored, its colour closure); the rest is X-SCAPE's main XML, as in
+#: the job (until 1.1.0 a copy of an O+O job's whole block, ICOLORED_XML, the same settings)
+ICOLORED_USER_XML = "OO_MCGlauber_MUSIC_isr.xml"
+
+
+def icolored_block(jh_stored, config=None, override=None):
+    """-> (the <JetHadronization> element iColored runs with, where it came from): ``override``
+    (an XML file: its <JetHadronization>), else the source file's jet_hadronization_xml when it
+    is iColored's (the job's own settings), else config/ICOLORED_USER_XML's.  Every element it
+    leaves out is the main XML's, as in the job; reseed_per_event is 1 (one seed per event, the
+    per-unit scheme), store_input 0."""
+    if override:
+        root = ET.parse(override).getroot()
+        jh = root if root.tag == "JetHadronization" else root.find(".//JetHadronization")
+        origin = os.path.abspath(override)
+    else:
+        jh, origin = None, None
+        if jh_stored:
+            try:
+                cand = ET.fromstring(jh_stored)
+            except ET.ParseError:
+                cand = None
+            if cand is not None and (jsxml.text(cand, "name") or "").lower() == "icolored":
+                jh, origin = cand, "the source file's jet_hadronization_xml"
+        if jh is None:
+            path = os.path.join(config or CONFIG, ICOLORED_USER_XML)
+            jh = ET.parse(path).getroot().find(".//JetHadronization")
+            origin = path
+    if jh is None or (jsxml.text(jh, "name") or "").lower() != "icolored":
+        sys.exit(f"rehadronize_icolored.py: {origin}: no <JetHadronization> with <name>iColored")
+    jsxml.set_text(jh, "reseed_per_event", 1)
+    jsxml.set_text(jh, "store_input", 0)
+    if jh.find("LinesToRead") is None:          # the main XML's, which a block of its own replaces
+        jsxml.set_text(jh, "LinesToRead", "\n    Init:showProcesses = off\n  ")
+    return jh, origin
+
+
 #: the per-event colour audit (jet_hadronization_colour_audit), stored as units/colour_<key>
 AUDIT_KEYS = ("partons", "holes", "hole_energy", "unpaired_col", "unpaired_acol", "duplicate_tags",
               "relabelled_tags", "reconnected", "reconnected_cross", "partners", "partner_energy", "fakes",
@@ -110,6 +122,10 @@ def parse_args(argv=None, config=None):
                         "partons/ stores the original partons (without the beam ends).  stored: the job's real beam "
                         "remnants instead (files with hadronization_input/, run_prod_oo_isr.py), so iColored sees the "
                         "job's input before its closure and --colour-closure can be varied; see stored_remnants")
+    p.add_argument("--hadronization-xml", default=None, dest="hadronization_xml", metavar="XML",
+                   help="iColored's settings: the <JetHadronization> block of this XML (default: the source "
+                        "file's jet_hadronization_xml if it is iColored's, else config/" + ICOLORED_USER_XML
+                        + "'s); what it leaves out is X-SCAPE's main XML, as in the job")
     p.add_argument("--seed", type=int, default=1, help="base seed of the fragmentation (default 1)")
     p.add_argument("--n-frag", type=int, default=1, dest="n_frag",
                    help="fragmentations per event (oversamples of the same partons; default 1). Sample 0 has the "
@@ -218,11 +234,12 @@ def main(argv=None, config=None) -> int:
         except (ET.ParseError, AttributeError, ValueError):
             pass
 
-    had = ET.fromstring(ICOLORED_XML)
-    had.find("colour_closure").text = a.closure
-    had.find("colour_duplicates").text = a.duplicates
+    had, origin = icolored_block(jh_stored, config, a.hadronization_xml)
+    print(f"rehadronize_icolored.py: iColored's settings from {origin}")
+    jsxml.set_text(had, "colour_closure", a.closure)
+    jsxml.set_text(had, "colour_duplicates", a.duplicates)
     if ecm:
-        had.find("eCMforHadronization").text = f"{ecm:g}"
+        jsxml.set_text(had, "eCMforHadronization", f"{ecm:g}")
     try:
         hz.apply_decay_level(had, a.decay_level)
     except ValueError as err:
@@ -252,7 +269,7 @@ def main(argv=None, config=None) -> int:
         key = hz.uuid_key(str(uuid.uuid5(uuid.NAMESPACE_URL, os.path.basename(src))))   # reproducible per source
         h = hz.Hadronizer(core, colorless=icolored, base_seed=a.seed, prod=key)   # hadronize_partons dispatches
         meta = {**attrs, "source": os.path.basename(src), "rehadronized_from": src, "hadronization": "icolored", "colour_closure": a.closure, "beam_ends": a.beam_ends,
-                "hadronize_xml": had_text, "base_seed": a.seed, "seed_scheme": "production_file",
+                "hadronize_xml": had_text, "icolored_settings_from": str(origin), "base_seed": a.seed, "seed_scheme": "production_file",
                 "hadrons_only": True, "legs": ["jet"], "music_input": "", "x_had": "none", "n_frag": a.n_frag,
                 **hz.tag_attrs("jet_frag", core, {}, decay_level=a.decay_level)}
         h.open("jet_frag", out, n_samples=a.n_frag, attrs=meta, keep_bits={"p": None, "x": None},
