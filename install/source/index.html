@@ -1009,10 +1009,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-check-that-pyglacier-imports" class="md-nav__link">
+  <a href="#5-install-and-check-pyglacier" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Check that pyglacier imports
+        5. Install and check pyglacier
       
     </span>
   </a>
@@ -3249,10 +3249,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-check-that-pyglacier-imports" class="md-nav__link">
+  <a href="#5-install-and-check-pyglacier" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Check that pyglacier imports
+        5. Install and check pyglacier
       
     </span>
   </a>
@@ -3418,7 +3418,8 @@ tested stack.</p>
 <h2 id="2-create-the-js_fno-environment">2. Create the <code>js_fno</code> environment<a class="headerlink" href="#2-create-the-js_fno-environment" title="Permanent link">¶</a></h2>
 <p>Run the scripts from the glacier checkout: they finish with an editable <code>pip install -e</code> of
 pyglacier (<code>python/</code>) and, once step 3 has fetched it, glacier-contrib, so the package you import
-is the one you build.</p>
+is the one you build. With a conda environment of your own instead (it needs the packages below),
+skip this step: step 5 installs pyglacier into it.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bash<span class="w"> </span>tools/conda_install/test_js_fno_build_env.sh<span class="w">          </span><span class="c1"># dry run: is every package reachable?</span>
 </code></pre></div>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Linux</label><label for="__tabbed_2_2">macOS</label></div>
@@ -3657,23 +3658,26 @@ PyTorch's CMake files from <code>TORCH_CMAKE</code>:</p>
 <p>The live PyTorch FNO hydro (<a href="https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro"><code>PyFNOHydro</code></a>,
 glacier-contrib's <code>pyfnohydro</code>) needs no extra flag, only PyTorch in the Python environment,
 which <code>js_fno</code> has: <a href="../../python/fno/">Live PyTorch FNO hydro</a>.</p>
-<h2 id="5-check-that-pyglacier-imports">5. Check that <code>pyglacier</code> imports<a class="headerlink" href="#5-check-that-pyglacier-imports" title="Permanent link">¶</a></h2>
-<p>The build writes the compiled extension <code>pyjetscape_core*.so</code> into <code>python/pyglacier/</code>. The
-install script of step 2 installed that package in editable mode, so with <code>conda activate js_fno</code>
-it imports from anywhere:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># -&gt; True music4gpu-cuda      (Linux)    or    True music4gpu-metal   (macOS)</span>
+<h2 id="5-install-and-check-pyglacier">5. Install and check <code>pyglacier</code><a class="headerlink" href="#5-install-and-check-pyglacier" title="Permanent link">¶</a></h2>
+<p>The build writes the compiled extension <code>pyjetscape_core*.so</code> into <code>python/pyglacier/</code>, for the
+Python of the environment that was active during the build. The <code>js_fno</code> environment of step 2
+has the package already (its script installed it in editable mode). <strong>In an environment of your
+own</strong>, e.g. one that existed before this checkout, install it once, from the glacier checkout and
+in the environment you built with:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span>python<span class="w">    </span><span class="c1"># --no-deps: the environment's other packages stay as they are</span>
 </code></pre></div>
+<p>Then it imports from anywhere in that environment:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># -&gt; True music4gpu-cuda      (Linux)    or    True music4gpu-metal   (macOS)</span>
+</code></pre></div>
+<p><code>ModuleNotFoundError: No module named 'pyglacier'</code> means the package is not installed in the
+active Python (<code>which python</code>): install it as above. If an import then reports a missing
+package, <code>python -m pip install -e python</code> (without <code>--no-deps</code>) adds pyglacier's requirements.</p>
 <p><code>HAS_CORE</code> is <code>True</code> once the compiled extension loads; <code>MUSIC_BACKEND</code> names the MUSIC it was
 built against. <code>import jetscape</code> gives the same package (the name up to js-contrib v1.9), so
-older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. In another environment, make the package importable in one of two
-ways:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># editable install (recommended, e.g. for Jupyter)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>python
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># or, without installing</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/python:</span><span class="nv">$PYTHONPATH</span><span class="s2">"</span>
-</code></pre></div>
-<p>The compiled core must match that environment's Python version (the one it was built with).</p>
+older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. Without installing, <code>export PYTHONPATH="$PWD/python:$PYTHONPATH"</code> works too (the editable
+install is the better choice, e.g. for Jupyter). Either way, the compiled core must match the
+environment's Python version (the one it was built with).</p>
 <ul>
 <li><strong><code>PYTHIA8DATA</code>:</strong> the compiled core needs it, and <code>conda activate js_fno</code> sets it. Without
   it <code>import pyglacier</code> aborts with

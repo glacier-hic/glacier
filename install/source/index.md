@@ -36,7 +36,7 @@ A tagged release (`git checkout v1.0.0`) pins the stack of that release; `main` 
 
 ## 2. Create the `js_fno` environment
 
-Run the scripts from the glacier checkout: they finish with an editable `pip install -e` of pyglacier (`python/`) and, once step 3 has fetched it, glacier-contrib, so the package you import is the one you build.
+Run the scripts from the glacier checkout: they finish with an editable `pip install -e` of pyglacier (`python/`) and, once step 3 has fetched it, glacier-contrib, so the package you import is the one you build. With a conda environment of your own instead (it needs the packages below), skip this step: step 5 installs pyglacier into it.
 
 ```bash
 bash tools/conda_install/test_js_fno_build_env.sh          # dry run: is every package reachable?
@@ -148,25 +148,24 @@ python tools/glacier build --preset cuda-fno
 
 The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment, which `js_fno` has: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
 
-## 5. Check that `pyglacier` imports
+## 5. Install and check `pyglacier`
 
-The build writes the compiled extension `pyjetscape_core*.so` into `python/pyglacier/`. The install script of step 2 installed that package in editable mode, so with `conda activate js_fno` it imports from anywhere:
+The build writes the compiled extension `pyjetscape_core*.so` into `python/pyglacier/`, for the Python of the environment that was active during the build. The `js_fno` environment of step 2 has the package already (its script installed it in editable mode). **In an environment of your own**, e.g. one that existed before this checkout, install it once, from the glacier checkout and in the environment you built with:
+
+```bash
+python -m pip install --no-deps -e python    # --no-deps: the environment's other packages stay as they are
+```
+
+Then it imports from anywhere in that environment:
 
 ```bash
 python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"
 # -> True music4gpu-cuda      (Linux)    or    True music4gpu-metal   (macOS)
 ```
 
-`HAS_CORE` is `True` once the compiled extension loads; `MUSIC_BACKEND` names the MUSIC it was built against. `import jetscape` gives the same package (the name up to js-contrib v1.9), so older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. In another environment, make the package importable in one of two ways:
+`ModuleNotFoundError: No module named 'pyglacier'` means the package is not installed in the active Python (`which python`): install it as above. If an import then reports a missing package, `python -m pip install -e python` (without `--no-deps`) adds pyglacier's requirements.
 
-```bash
-# editable install (recommended, e.g. for Jupyter)
-pip install -e python
-# or, without installing
-export PYTHONPATH="$PWD/python:$PYTHONPATH"
-```
-
-The compiled core must match that environment's Python version (the one it was built with).
+`HAS_CORE` is `True` once the compiled extension loads; `MUSIC_BACKEND` names the MUSIC it was built against. `import jetscape` gives the same package (the name up to js-contrib v1.9), so older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. Without installing, `export PYTHONPATH="$PWD/python:$PYTHONPATH"` works too (the editable install is the better choice, e.g. for Jupyter). Either way, the compiled core must match the environment's Python version (the one it was built with).
 
 - **`PYTHIA8DATA`:** the compiled core needs it, and `conda activate js_fno` sets it. Without it `import pyglacier` aborts with `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed`.
 - **Import order with PyTorch and ROOT:** both ship their own `libomp`. Import `torch` before `pyglacier` and ROOT (on macOS, `import pyglacier` does this for you); if you see a segfault at import, check the order first.
