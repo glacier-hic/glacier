@@ -1,6 +1,6 @@
 # Live PyTorch FNO hydro
 
-[`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) is a hydro module written in Python and backed by a PyTorch Fourier neural operator
+[`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) is a hydro module written in Python and backed by a PyTorch Fourier neural operator
 (FNO). It takes the initial condition from the pre-equilibrium stage, predicts the whole
 space-time evolution of the medium in one forward pass, stores it in X-SCAPE's evolution history
 and builds the freeze-out surface, so Matter, LBT and iSS run on the prediction exactly as they
@@ -83,7 +83,7 @@ Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](pythonic.md#r
 TrentoInitial and the other C++ modules read their tables from there. [`run_manual`][pyglacier.run_jetscape.run_manual] takes a
 pipeline built in Python; the user XML must set
 `<enableAutomaticTaskListDetermination>false</enableAutomaticTaskListDetermination>`. FnoHydro's
-[`config/jetscape_user_root_bulk_test.xml`](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml)
+[`config/jetscape_user_root_bulk_test.xml`](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml)
 is such a file, with a Trento initial state and a `<Hydro><FNO>` block. For jet
 energy loss and hadronization on the predicted medium, add the managers by hand as on
 [Writing modules in Python](modules.md#a-worked-example-an-energy-loss-module), with
@@ -155,7 +155,7 @@ XML may carry it. `PyFNOHydro` takes the model from its constructor, not from `<
 
 ## Try it: `python_fno_test.py`
 
-[`example/python_fno_test.py`](https://github.com/jhputschke/js-contrib/blob/glacier/contribs/PyFNOHydro/example/python_fno_test.py) (glacier-contrib's PyFNOHydro)
+[`example/python_fno_test.py`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/PyFNOHydro/example/python_fno_test.py) (glacier-contrib's PyFNOHydro)
 runs TrentoInitial → NullPreDynamics → `PyFNOHydro` with a traced model, prints the stored grid,
 the evolution as numpy and torch tensors and the number of surface cells, and saves
 `python_fno_test_bulk.png` (energy-density slices). Put the model file into
@@ -203,7 +203,7 @@ the FNO training reads ([below](#training-data-from-the-productions)).
 ## The C++ FnoHydro (LibTorch)
 
 For runs without Python in the loop, the
-[FnoHydro contrib](https://github.com/jhputschke/js-contrib/tree/main/contribs/FnoHydro) is the
+[FnoHydro contrib](https://github.com/glacier-hic/glacier-contrib/tree/main/contribs/FnoHydro) is the
 same idea in C++: a `FluidDynamics` module registered as `FnoHydro` that loads a traced
 TorchScript model with LibTorch and runs it on the pre-equilibrium output. It reads the model file
 and the grid from the same `<Hydro><FNO>` block (`<model_file>`, `nx`, `ny`, `ntau`, ...), so a
@@ -219,7 +219,7 @@ make -j FnoModule
 
 It is not built in the container or the Mac wheel. The contrib also holds `FnoRooIn` (replays a
 stored evolution from ROOT) and the ROOT bulk writers of the original training pipeline; see its
-[README](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md).
+[README](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md).
 
 ## Where the models come from
 

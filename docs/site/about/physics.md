@@ -6,7 +6,7 @@ to know which models, which parameters and which approximations are behind the f
 analysing them. Every module is an X-SCAPE module or an X-SCAPE external package; GLACIER
 chooses the settings, chains the modules, runs them on the GPU and writes the results. The
 values below are taken from the production inputs in
-[`production/config/`](https://github.com/jhputschke/glacier/tree/main/production/config).
+[`production/config/`](https://github.com/glacier-hic/glacier/tree/main/production/config).
 Every job also stores the XML it ran (`prod_user_xml`), so a file always records its own
 settings. Publications are linked where each model appears and collected in
 [Publications and citing](references.md).
@@ -523,7 +523,7 @@ The pair files keep only \(e\) and \(\vec v\) on the output grid, without viscou
 is what an FNO learns and predicts. Hadrons can then only come from a surface found in that
 history, sampled without \(\delta f\). A dedicated study compares such hadrons with iSS on
 MUSIC's own surface for 100 Au+Au events
-([hydro_hist_vs_surface](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md)):
+([hydro_hist_vs_surface](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md)):
 
 - The surfaces agree to 2 % in volume.
 - \(dN_{\rm ch}/d\eta\) agrees (+0.2 %), but identified yields, \(\langle p_T\rangle\) and
@@ -545,7 +545,7 @@ above 15 GeV in 0–10 % Pb+Pb at 5.02 TeV, 1.5–2 above 10 GeV in 0–10 % O+O
 5.36 TeV, and about 0.1 above 10 GeV in 0–10 % Au+Au at 200 GeV, where they barely matter.
 Their fragments are the jet background of a real event (fake jets, the B of Z+jet), and their
 wakes are part of the bulk. The option adds them (stage 1 of the design in
-[`PLAN_multi_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md)):
+[`PLAN_multi_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md)):
 
 - **How many:** \(N \sim\) Poisson\((\mu)\), \(\mu = N_{\rm coll}\,\sigma/\sigma_{NN}\), with
   \(N_{\rm coll}\) of the event's 3D MC-Glauber collision, \(\sigma(\hat p_T > p_0)\) from
@@ -601,9 +601,9 @@ trigger windows (10–30 GeV) it is an approximation.
 ## Next steps
 
 - Full details: the production READMEs for
-  [Au+Au with a jet](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
-  and [O+O with ISR](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md),
-  and the [Z+jet campaigns](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md).
+  [Au+Au with a jet](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
+  and [O+O with ISR](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md),
+  and the [Z+jet campaigns](https://github.com/glacier-hic/glacier/blob/main/tools/zjet/README.md).
 - Run them: [Au+Au jets](../run/auau-jet.md), [Au+Au jets in one stage](../run/auau-one-stage.md),
   [Z+jet and other systems](../run/zjet-other.md),
   [Extra hard scatterings](../run/extra-hard.md).

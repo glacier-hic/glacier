@@ -59,7 +59,7 @@ ARG WITH_ROOT=0
 # Sources: the glacier repository at GLACIER_REF (a commit, a branch or a tag; the CI,
 # docker-prod.yml, resolves it to a commit and passes that); its manifest pins every component
 # (X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib, the LBT tables).
-ARG GLACIER_REPO=https://github.com/jhputschke/glacier.git
+ARG GLACIER_REPO=https://github.com/glacier-hic/glacier.git
 ARG GLACIER_REF=main
 # Parallel compile jobs (empty: all cores).  nvcc compiles every .cu once per architecture.
 ARG JOBS=""
@@ -320,7 +320,7 @@ LABEL org.opencontainers.image.title="glacier-prod" \
       org.opencontainers.image.version="${GLACIER_VERSION:-untagged}" \
       xscape.glacier_version="${GLACIER_VERSION}" \
       org.opencontainers.image.description="GLACIER: X-SCAPE + MUSIC4GPU + iSS + 3dMCGlauber + pyglacier + glacier-contrib: productions, own scripts and notebooks, analysis" \
-      org.opencontainers.image.source="https://github.com/jhputschke/glacier" \
+      org.opencontainers.image.source="https://github.com/glacier-hic/glacier" \
       xscape.glacier_ref="${GLACIER_REF}" \
       xscape.cuda="${CUDA_VERSION}" \
       xscape.cuda_architectures="${CUDA_ARCHITECTURES}" \

@@ -23,7 +23,7 @@ approximation. The hadrons are compared **without sampling noise**: a smooth Coo
 leg minus the background (direct π, K, p, Boltzmann, ideal part), resolved in y, p<sub>T</sub> and
 the azimuth, for 3D and for the 2D rebuild. The remaining error bars are event-to-event fluctuations.
 Everything is in js-analysis's
-[`validation/liquefier_in_2d`](https://github.com/jhputschke/js-analysis/tree/main/validation/liquefier_in_2d)
+[`validation/liquefier_in_2d`](https://github.com/glacier-hic/glacier-analysis/tree/main/validation/liquefier_in_2d)
 (README, `make_data.sh`, the comparison scripts and the notebook `liquefier_in_2d_results.ipynb`).
 
 ## The runs

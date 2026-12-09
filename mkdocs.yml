@@ -3,9 +3,9 @@ site_description: >-
   GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch:
   install, run the productions, analyse the files, write your own modules.
 site_author: Joern Putschke and the GLACIER contributors
-site_url: https://jhputschke.github.io/glacier/
-repo_url: https://github.com/jhputschke/glacier
-repo_name: jhputschke/glacier
+site_url: https://glacier-hic.github.io/glacier/
+repo_url: https://github.com/glacier-hic/glacier
+repo_name: glacier-hic/glacier
 edit_uri: edit/main/docs/site/
 copyright: >-
   GLACIER is distributed under the GNU General Public License v3.0
@@ -172,7 +172,7 @@ plugins:
         ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write HDF5 files,
         readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
         manifest pins every component. It runs from a production container
-        (`ghcr.io/jhputschke/glacier-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel
+        (`ghcr.io/glacier-hic/glacier-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel
         (`xscape`, Apple Silicon), or a source build (a glacier checkout); the analyses
         (js-analysis) need only a Python venv.
 
@@ -270,11 +270,11 @@ validation:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/jhputschke/glacier
+      link: https://github.com/glacier-hic/glacier
     - icon: material/apple
-      link: https://github.com/jhputschke/glacier/releases
+      link: https://github.com/glacier-hic/glacier/releases
     - icon: fontawesome/brands/docker
-      link: https://github.com/jhputschke/glacier/pkgs/container/glacier-prod
+      link: https://github.com/glacier-hic/glacier/pkgs/container/glacier-prod
     - icon: material/web
       link: https://jetscape.org
 

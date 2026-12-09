@@ -24,7 +24,7 @@ with curl:
 === "A release"
 
     ```bash
-    curl -L https://github.com/jhputschke/js-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz | tar xz
+    curl -L https://github.com/glacier-hic/glacier-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz | tar xz
     ```
 
     A release (`tutorials-vN`) is fixed, and goes with a fixed version of the data:
@@ -33,7 +33,7 @@ with curl:
 === "The main branch"
 
     ```bash
-    mkdir pyjetscape-tutorials && curl -L https://codeload.github.com/jhputschke/js-contrib/tar.gz/refs/heads/main \
+    mkdir pyjetscape-tutorials && curl -L https://codeload.github.com/glacier-hic/glacier-contrib/tar.gz/refs/heads/main \
       | tar xz -C pyjetscape-tutorials --strip-components=3 js-contrib-main/tutorials/pyjetscape
     ```
 
@@ -51,9 +51,9 @@ the wheel will also carry the tutorials.
     but not `curl`). Then start JupyterLab in the image with `xscape-jupyter`:
 
     ```bash
-    mkdir -p work && (cd work && curl -L https://github.com/jhputschke/js-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz | tar xz)
+    mkdir -p work && (cd work && curl -L https://github.com/glacier-hic/glacier-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz | tar xz)
     docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -p 8888:8888 \
-      -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 xscape-jupyter /work/pyjetscape-tutorials
+      -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 xscape-jupyter /work/pyjetscape-tutorials
     ```
 
     Open the `http://127.0.0.1:8888/lab?token=...` line it prints.

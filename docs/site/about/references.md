@@ -11,7 +11,7 @@ on [INSPIRE-HEP](https://inspirehep.net). Which module does what is explained in
 
 GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Until then, cite:
 
-1. **the repository:** <https://github.com/jhputschke/glacier>;
+1. **the repository:** <https://github.com/glacier-hic/glacier>;
 2. **the JETSCAPE framework paper** ([arXiv:1903.07706](https://arxiv.org/abs/1903.07706)),
    always;
 3. **the papers of the modules you used**, from the table below and the lists on this page.
@@ -20,17 +20,17 @@ GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Unt
 @misc{glacier,
   author       = {Putschke, Joern and others},
   title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, a distribution of the {JETSCAPE}/{X-SCAPE} framework},
-  howpublished = {\url{https://github.com/jhputschke/glacier}},
+  howpublished = {\url{https://github.com/glacier-hic/glacier}},
   year         = {2026}
 }
 ```
 
-Results made with js-contrib (up to v1.9) cite <https://github.com/jhputschke/js-contrib> with
+Results made with js-contrib (up to v1.9) cite <https://github.com/glacier-hic/glacier-contrib> with
 its version; GLACIER 1.0.0 reproduces v1.9's production files.
 
 Add the version you used (a release tag or commit, and the container tag or the Mac wheel
 version) in the text or a footnote. If your results come from an analysis of
-[js-analysis](https://github.com/jhputschke/js-analysis), name that repository and its commit
+[js-analysis](https://github.com/glacier-hic/glacier-analysis), name that repository and its commit
 too. Every production file records the XML it was made with,
 which is the precise record of the physics settings.
 
@@ -68,7 +68,7 @@ Code: [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE),
   nuclear collisions*, Phys. Rev. C 105, 064905 (2022),
   [arXiv:2203.04685](https://arxiv.org/abs/2203.04685).
 
-Code: [3dMCGlauber](https://github.com/jhputschke/3dMCGlauber) (the version X-SCAPE fetches).
+Code: [3dMCGlauber](https://github.com/glacier-hic/3dMCGlauber) (the version X-SCAPE fetches).
 
 ## Hard process
 
@@ -137,7 +137,7 @@ of the jet hadronization.
 **The GPU port.** MUSIC4GPU, the CUDA and Metal port of MUSIC that the productions run, has no
 publication of its own; it ports MUSIC's CPU algorithms without changing the physics. Cite the
 MUSIC papers above and the repository. Code: [MUSIC](https://github.com/MUSIC-fluid/MUSIC),
-[MUSIC4GPU](https://github.com/jhputschke/MUSIC4GPU) (branch `XSCAPE`).
+[MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU) (branch `XSCAPE`).
 
 ## Freeze-out and particlization
 
@@ -150,7 +150,7 @@ MUSIC papers above and the repository. Code: [MUSIC](https://github.com/MUSIC-fl
   for relativistic heavy-ion collisions*, Comput. Phys. Commun. 199, 61 (2016),
   [arXiv:1409.8164](https://arxiv.org/abs/1409.8164) (iSS).
 
-Code: [iSS](https://github.com/jhputschke/iSS) (branch `wake_in_2d`, the commit X-SCAPE's
+Code: [iSS](https://github.com/glacier-hic/iSS) (branch `wake_in_2d`, the commit X-SCAPE's
 `get_iSS.sh` pins).
 
 ## Hadronic transport

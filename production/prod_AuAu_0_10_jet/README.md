@@ -147,7 +147,7 @@ python run_prod_jet_single.py --events 1 --seed 1 --dry-run      # check, print 
 ```
 
 The whole validation (run 1's three parts, the PP19 p+p reference, the comparison with STAR, PHENIX and
-JETSCAPE's published curves) is in [`../analysis/AuAu-RHIC/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/AuAu-RHIC/README.md)
+JETSCAPE's published curves) is in [`../analysis/AuAu-RHIC/`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/AuAu-RHIC/README.md)
 (`run_validation.sh`). Colorless writes the medium's holes as negative hadrons (pstat −1); the analysis there
 subtracts them at hadron level.
 
@@ -163,7 +163,7 @@ the same YAML have the same spatial grid.
 
 ## Run
 
-> **Only analysing the files?** No X-SCAPE is needed: js-analysis's [`env/setup_analysis_env.sh`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)
+> **Only analysing the files?** No X-SCAPE is needed: js-analysis's [`env/setup_analysis_env.sh`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)
 > makes a Python venv for the HDF5 and ROOT files, `run_h5toROOT.py`, the notebooks and the
 > Visualization scripts.
 
@@ -1799,7 +1799,7 @@ Or set `<CausalLiquefier><frame>fluid</frame>` in your user XML (`<fluid_e_min>`
 - FastHydro (`fast_data`) has `bjorken` and `lab` only and refuses `fluid`.
 - The three frames run equally fast.
 
-js-analysis's [`validation/liquefier_frame_test/`](https://github.com/jhputschke/js-analysis/blob/main/validation/liquefier_frame_test/README.md) compares the three on the same events:
+js-analysis's [`validation/liquefier_frame_test/`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/liquefier_frame_test/README.md) compares the three on the same events:
 - tutorial 06's Au+Au, extended to 25 jets;
 - LHC Z+jet events with the Z+jet campaign's settings;
 - single quarks at fixed (pT, y), with a smooth Cooper-Frye integral of the wake spectra.

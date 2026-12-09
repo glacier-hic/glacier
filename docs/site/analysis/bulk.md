@@ -6,7 +6,7 @@
     [note on the analysis section](index.md).
 
 The bulk tools in
-[`analysis/bulk/`](https://github.com/jhputschke/js-analysis/tree/main/analysis/bulk) of js-analysis
+[`analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/bulk) of js-analysis
 compute, per event, the charged multiplicity Nch, the mean transverse momentum [pT] and the
 two-particle flow vₙ{2} with an η gap. They do it for the full event, for its parts, and as
 the paired difference to the jet-free background, with class averages and jackknife errors.
@@ -248,9 +248,9 @@ python extra_hard_hists.py --prod /path/to/campaign --out hists.npz --workers 12
 | `--prod` | the campaign directory (its `*_hadrons_bulk_jet.h5`) |
 | `--out` | the `.npz` (default `../runs/pbpb_extra_hard/data/extra_hard_hists.npz`) |
 | `--workers` | processes (default 12); they take contiguous event ranges, about `--chunks-per-worker` (default 4) each, so the cores stay busy to the end. The output is the same as with one range per file (`--chunks-per-worker 0`). 1,000 Pb+Pb events × 40 oversamples: 302 s with 20 workers on the GB10 (10 fast and 10 efficiency cores) |
-| [`v2pt.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/v2pt.py) | v₂(p_T) from the sums, the event-plane resolution, the HEPData tables |
-| [`extra_hard_bulk_jets.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/extra_hard_bulk_jets.ipynb) | the figures and ratios (numpy + matplotlib), and v₂(p_T) against ALICE and CMS |
-| [`extra_hard_bulk_jets_hist.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/extra_hard_bulk_jets_hist.ipynb) | the same with `hist` + mplhep: a jackknife `block` axis, rebinning, a `Mean` profile |
+| [`v2pt.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/bulk/v2pt.py) | v₂(p_T) from the sums, the event-plane resolution, the HEPData tables |
+| [`extra_hard_bulk_jets.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/bulk/extra_hard_bulk_jets.ipynb) | the figures and ratios (numpy + matplotlib), and v₂(p_T) against ALICE and CMS |
+| [`extra_hard_bulk_jets_hist.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/bulk/extra_hard_bulk_jets_hist.ipynb) | the same with `hist` + mplhep: a jackknife `block` axis, rebinning, a `Mean` profile |
 
 </div>
 
@@ -266,5 +266,5 @@ fluid's vₙ without decay non-flow), event weights, and a C++ twin for the ROOT
 - The extras in [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]:
   [Hadrons](hadrons.md#the-events-other-hard-scatterings).
 - Full reference:
-  [`bulk/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md)
-  and [`docs/README_extra_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_extra_hard.md).
+  [`bulk/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/bulk/README.md)
+  and [`docs/README_extra_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_extra_hard.md).

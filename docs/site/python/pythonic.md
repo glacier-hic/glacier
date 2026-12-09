@@ -30,7 +30,7 @@ Run it in `pythonic/` of your copy of the examples (`xscape-examples`), where
 `oo_workflow.xml` is, as on [Python](index.md#a-first-event-from-python); with v1.9 it prints
 `0 8 partons; [[11.9..., 15.2...]]` and two more events (the jets' pT per sample).
 The complete worked example is
-[`example/pythonic/oo_workflow.ipynb`](https://github.com/jhputschke/glacier/blob/main/examples/pythonic/oo_workflow.ipynb):
+[`example/pythonic/oo_workflow.ipynb`](https://github.com/glacier-hic/glacier/blob/main/examples/pythonic/oo_workflow.ipynb):
 three O+O events through the whole chain, the hadrons written to files and read back, spectra
 with errors, FastJet. Its simulation half is the script `oo_workflow.py`
 (`--xml`, `--events`, `--seed`, `--outdir`), a template for a production of your own.
@@ -410,7 +410,7 @@ Measured on a GB10:
 
 The full guide, with every member, the guarantees of the layer and a side-by-side table of the
 old and new calls:
-[`python/PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
+[`python/PYTHONIC.md`](https://github.com/glacier-hic/glacier/blob/main/python/PYTHONIC.md).
 
 ## Next steps
 

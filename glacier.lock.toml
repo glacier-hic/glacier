@@ -14,13 +14,13 @@ version = "0.0.0-dev"
 reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE contrib a5992989"
 
 [components.xscape]
-repo = "https://github.com/jhputschke/X-SCAPE-Contrib.git"
+repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
 commit = "8e31d90da239427db245e10475d9d3e105f47f7a"
 path = "external/xscape"
 
 [components.music4gpu]
-repo = "https://github.com/jhputschke/MUSIC4GPU.git"
+repo = "https://github.com/glacier-hic/MUSIC4GPU.git"
 ref = "glacier"
 commit = "a4fd188fa3aba1afe11d237c454b9e14f47ecef0"
 path = "external/xscape/external_packages/music4gpu"
@@ -31,7 +31,7 @@ post = [
 data = ["EOS/hotQCD/*.dat"]
 
 [components.iss]
-repo = "https://github.com/jhputschke/iSS.git"
+repo = "https://github.com/glacier-hic/iSS.git"
 ref = "glacier"
 commit = "fdf50d39eb4d00dbc320d0f1b99e4c0aabfac2ed"
 path = "external/xscape/external_packages/iSS"
@@ -42,7 +42,7 @@ post = [
 data = ["iSS_tables/EOS_tables/HRG4D/*", "iSS_tables/deltaf_tables/urqmd/NEoS4D_*.bin"]
 
 [components.mcglauber]
-repo = "https://github.com/jhputschke/3dMCGlauber.git"
+repo = "https://github.com/glacier-hic/3dMCGlauber.git"
 ref = "glacier"
 commit = "1e7402a24fc1d3c23ec0b734607f7ec40d52ed07"
 path = "external/xscape/external_packages/3dMCGlauber"
@@ -50,15 +50,15 @@ post = ["./get_LHAPDF.sh"]
 data = ["LHAPDF_Lib/share/LHAPDF/CT10nnlo/*"]
 
 [components.freestream]
-repo = "https://github.com/jhputschke/freestream-milne.git"
+repo = "https://github.com/glacier-hic/freestream-milne.git"
 ref = "glacier"
 commit = "2e56ac0a2ff01d7d50d9f6b5e3816958e1a69ea2"
 path = "external/xscape/external_packages/freestream-milne"
 
 [components.js-contrib]
-repo = "https://github.com/jhputschke/js-contrib.git"
+repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
-commit = "fd95d86d60847626b4c8e9ec75fe346995a64186"
+commit = "b3fe81d8970307720c9f7e93323e4c9151280867"
 path = "external/xscape/external_packages/js-contrib"
 
 [components.lbt-tables]
@@ -72,7 +72,7 @@ data = ["../LBT-tables/*"]
 
 [components.js-analysis]
 # the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
-repo = "https://github.com/jhputschke/js-analysis.git"
+repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
-commit = "cd4b712c83002ae8c101f9a04e7d0fb6fe9e5277"
+commit = "6692c36fe1fa677dc28a023e238cf48e01e5a674"
 path = "external/js-analysis"

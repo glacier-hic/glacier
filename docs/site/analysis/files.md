@@ -38,7 +38,7 @@ Other productions write a subset or a variant:
 |---|---|
 | Au+Au hydro only (`prod_AuAu_0_10`) | `AuAu_0_10_*.h5` with `arr` only (~140 MB per event) |
 | Au+Au **hadrons only** (`run_prod_jet.py --hadrons-only`) | the three hadron files and the undecayed `_primary` bulk files, written in the job; no pair and no particlize file; the event record sits in the jet files' `units/` |
-| O+O with ISR (`prod_OO_isr`) | one hydro per event (`OO_isr_*.h5`, ~17 MB), a particlize file (~10 MB), the jet hadrons and optionally the bulk hadrons made in the job; in development, not ready for physics, see the [folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md) |
+| O+O with ISR (`prod_OO_isr`) | one hydro per event (`OO_isr_*.h5`, ~17 MB), a particlize file (~10 MB), the jet hadrons and optionally the bulk hadrons made in the job; in development, not ready for physics, see the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md) |
 | Z+jet (Pb+Pb) | hadrons-only jobs, as above, with the Z and its leptons in the event record; see [Z+jet and other systems](../run/zjet-other.md) |
 | any jet production with `--extra-hard` | the same files plus `<stem>_hadrons_extra_frag.h5` and the extras' records; minimum bias (`--hard none`) has no `jet_frag`; see [below](#the-events-other-hard-scatterings) and [Extra hard scatterings](../run/extra-hard.md) |
 
@@ -163,7 +163,7 @@ the full files from the particlize file. The attributes `eta_max`, `charged_only
 level (after v1.7: `"base"`, the default, or absent for `legacy` and older files; the readers
 decay `"base"` files when reading, [Analyse](index.md), the box at the top);
 `HadronFileReader.precision(i)`, `.eta_max()` and `.selection()` read them back. Full option
-list: [`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md).
+list: [`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md).
 
 ### What an event is
 
@@ -264,13 +264,13 @@ for path in sorted(glob.glob("/path/to/campaign/**/*_particlize.h5", recursive=T
 ```
 
 The details behind the late time step:
-[`docs/REPORT_FINAL_OPTIM.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/REPORT_FINAL_OPTIM.md);
+[`docs/REPORT_FINAL_OPTIM.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/REPORT_FINAL_OPTIM.md);
 the liquefier normalisation:
-[`docs/SOURCE_NORMALIZATION.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/SOURCE_NORMALIZATION.md).
+[`docs/SOURCE_NORMALIZATION.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/SOURCE_NORMALIZATION.md).
 
 ## 7. Looking inside any file: `h5_inspect.py`
 
-[`tools/h5_inspect.py`](https://github.com/jhputschke/glacier/blob/main/tools/h5_inspect.py)
+[`tools/h5_inspect.py`](https://github.com/glacier-hic/glacier/blob/main/tools/h5_inspect.py)
 prints every group and dataset with its shape, dtype, storage and attributes. For the hydro
 files it adds a summary that decodes the conventions: the output and MUSIC grids, the axes,
 the per-event freeze-out, the ragged `*offsets` groups with their columns, the `diag/` vectors,

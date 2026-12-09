@@ -10,7 +10,7 @@ only the HepMC3 files.
 
 !!! warning "Requires js-contrib later than 1.7"
     The converter `hadrons_to_hepmc3.py` and the decay history are in js-contrib from v1.8 on;
-    the Rivet analyses are in [js-analysis](https://github.com/jhputschke/js-analysis)'s
+    the Rivet analyses are in [js-analysis](https://github.com/glacier-hic/glacier-analysis)'s
     `rivet_ana`. Files made by earlier releases convert too, without the decay history of their jets
     ([Run](../run/index.md#running-the-productions), the decay-level box).
 
@@ -48,7 +48,7 @@ conda create -n rivet -c conda-forge --override-channels rivet yoda python=3.12
 conda activate rivet
 
 # 3. An analysis per pT-hat file, then the windows merged (rivet_ana is in js-analysis)
-git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis   # once, if not there yet
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # once, if not there yet
 cd ~/js-analysis/rivet_ana && rivet-build RivetXSCAPE.so XSCAPE_HEPMC_TEST.cc && export RIVET_ANALYSIS_PATH=$PWD
 mkdir -p yoda
 for f in ~/hepmc/*.hepmc.gz; do
@@ -84,4 +84,4 @@ decay history.
 | [Rivet analysis examples](rivet.md) | Rivet in a conda environment, the examples in `rivet_ana`, merging windows, centrality, the Au+Au R<sub>AA</sub> with hole subtraction, the π⁰ and photon checks, limits |
 
 The examples, with a README covering everything here, are in
-[`rivet_ana`](https://github.com/jhputschke/js-analysis/tree/main/rivet_ana) of js-analysis.
+[`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of js-analysis.

@@ -29,7 +29,7 @@ download.
 
 !!! info "Releases"
     The wheels are attached to the
-    [glacier releases](https://github.com/jhputschke/glacier/releases).
+    [glacier releases](https://github.com/glacier-hic/glacier/releases).
     The current release is **v1.0.0**; check that page for the latest. Each release carries
     three files for the Mac: the `xscape` wheel (X-SCAPE, 175 MB), the `pyglacier` wheel (the
     Python package), and a **lock file** `xscape-<version>-cp313.lock.txt`, which names every
@@ -63,10 +63,10 @@ first-event blocks below have no comments, so they work either way.
 ## Install with one command
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
 ```
 
-The script, [`install.sh`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/install.sh),
+The script, [`install.sh`](https://github.com/glacier-hic/glacier/blob/main/packaging/macos/install.sh),
 does steps 1–4 below for the latest release:
 
 1. checks the Mac (Apple Silicon, macOS 26 or later, 3 GB free) before downloading anything;
@@ -80,7 +80,7 @@ and its analysis (steps 5 and 6):
 
 ```bash
 source ~/.venvs/xscape-1.0.0/bin/activate
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
 xscape-examples ~/xscape
 cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
@@ -120,12 +120,12 @@ Homebrew, `brew install uv` works too.
 
 ## Step 2: create the environment from the lock file
 
-`VER` is the latest release on the [Releases page](https://github.com/jhputschke/glacier/releases).
+`VER` is the latest release on the [Releases page](https://github.com/glacier-hic/glacier/releases).
 
 ```bash
 VER=1.0.0
 mkdir -p ~/xscape && cd ~/xscape
-curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
 source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
@@ -204,12 +204,12 @@ writes two hadron files to `~/xscape/out_auau/` and records its seed in
 
 The physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb, the
 Rivet analyses) live in their own repository,
-[js-analysis](https://github.com/jhputschke/js-analysis). They only read production files, and
+[js-analysis](https://github.com/glacier-hic/glacier-analysis). They only read production files, and
 this environment has everything they need, so a clone next to the examples is all it takes.
 Its `analysis/tutorials/first_event.py` analyses the event of step 5:
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
 ```
 
@@ -219,7 +219,7 @@ It prints the event's record, the medium's dN<sub>ch</sub>/dη and ⟨p<sub>T</s
 of the jet's hadrons, with the holes subtracted ([the output of one event](../index.md#from-zero-to-an-analysed-event)).
 
 Without git, download it instead:
-`curl -L https://github.com/jhputschke/js-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape && mv ~/xscape/js-analysis-main ~/xscape/js-analysis`.
+`curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape && mv ~/xscape/js-analysis-main ~/xscape/js-analysis`.
 Run its scripts and notebooks from the clone, in this environment
 ([Analysis](#analysis)); `git -C ~/xscape/js-analysis pull` updates it. js-analysis needs the
 readers of v1.9 or later: any GLACIER environment (1.0.0 on), or a js-contrib-era one of 1.9.
@@ -477,7 +477,7 @@ are not installed. `xscape-run` names what an XML needs of these and stops. For 
 its software. With the script (the latest release, or `sh -s -- --version VER`):
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
 source ~/.venvs/xscape-<new version>/bin/activate
 xscape-examples ~/xscape-<new version>   # the examples of this release
 ```
@@ -487,7 +487,7 @@ or by hand:
 ```bash
 VER=<new version>
 cd ~/xscape
-curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13 && source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
 xscape-fetch-data lbt                    # reuses the cached tables when they match
@@ -534,7 +534,7 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 | `AttributeError: 'Client' object has no attribute 'info'` on an `osdf://` path | installed after 2026-11-02, the environment has aiowebdav2 1.x, which pelicanfs (up to 1.5.0) cannot use: `uv pip install "aiowebdav2<1"` in the wheel's environment |
 
 The same guide, with every detail:
-[`packaging/macos/README.md`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/README.md)
+[`packaging/macos/README.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/macos/README.md)
 (js-contrib's wheels up to 1.9: [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos)).
 
 ## Next: run your first event

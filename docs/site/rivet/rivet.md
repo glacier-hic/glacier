@@ -1,6 +1,6 @@
 # Rivet analysis examples
 
-[`rivet_ana`](https://github.com/jhputschke/js-analysis/tree/main/rivet_ana) of js-analysis
+[`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of js-analysis
 holds Rivet analyses for the converted files, the helpers to combine pT-hat windows and to form
 R<sub>AA</sub>, and a README with every detail. Requires js-contrib later than 1.7.
 
@@ -31,7 +31,7 @@ user with only the HepMC3 files has. conda-forge has ready-built Rivet packages 
 -c conda-forge rivet` for your platform); Rivet's Docker images work too.
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis   # rivet_ana is in js-analysis; Rivet needs nothing else of it
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # rivet_ana is in js-analysis; Rivet needs nothing else of it
 cd ~/js-analysis/rivet_ana
 rivet-build RivetXSCAPE.so XSCAPE_HEPMC_TEST.cc && export RIVET_ANALYSIS_PATH=$PWD
 F=~/data/AuAu200_eloss_validation_hepmc/run1_a/auau_pthat7-9.hepmc.gz    # one HepMC3 file (below)
@@ -67,7 +67,7 @@ Download with js-contrib's OSDF tool ([Data on the OSDF](../run/osdf.md);
 does not touch the `rivet` environment; in the Mac wheel the same command is `xscape-osdf`):
 
 ```bash
-git clone https://github.com/jhputschke/glacier.git && cd glacier
+git clone https://github.com/glacier-hic/glacier.git && cd glacier
 ./tools/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc --to ~/data        # everything
 ./tools/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation_hepmc/run1_c --to ~/data/AuAu200_eloss_validation_hepmc  # or one folder
 ./tools/remote_transfer/js_osdf.py ls RHIC/AuAu200_eloss_validation_hepmc                           # what is there

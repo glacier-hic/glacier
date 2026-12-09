@@ -100,7 +100,7 @@ flowchart TB
 | **the production container** | re-hadronizing stored surfaces (`hadronize.py`: more oversamples, other iSS settings), which needs X-SCAPE | [Production container](../install/container.md) |
 | **an X-SCAPE source build** | developers: the analyses with the tree's own readers and build | [Analysis environment](../install/analysis-env.md#an-x-scape-source-build) |
 
-**The analyses are in [js-analysis](https://github.com/jhputschke/js-analysis).** The analysis
+**The analyses are in [js-analysis](https://github.com/glacier-hic/glacier-analysis).** The analysis
 scripts and notebooks (everything under `analysis/`, `analysis_root/` and `rivet_ana/` on these
 pages) are in that repository: run them from a clone of it. Where the clone goes: for the
 analysis venv, it is the clone the venv was made from; for the container, cloned on the host

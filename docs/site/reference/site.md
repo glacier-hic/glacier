@@ -2,9 +2,9 @@
 
 The site is built with [MkDocs](https://www.mkdocs.org/) and the
 [Material](https://squidfunk.github.io/mkdocs-material/) theme. Its pages are the Markdown files
-in [`website/`](https://github.com/jhputschke/glacier/tree/main/docs/site), and its
+in [`website/`](https://github.com/glacier-hic/glacier/tree/main/docs/site), and its
 configuration, including the navigation, is in
-[`mkdocs.yml`](https://github.com/jhputschke/glacier/blob/main/mkdocs.yml) at the
+[`mkdocs.yml`](https://github.com/glacier-hic/glacier/blob/main/mkdocs.yml) at the
 repository root. The `docs/` folder (design notes, plans, benchmarks) is not part of the site.
 
 ## Preview locally
@@ -28,7 +28,7 @@ static site into `_site/` and stop on any broken link or anchor:
   on GitHub.
 - A new page also needs an entry under `nav:` in `mkdocs.yml`.
 - Link to other pages with relative `.md` paths (`../run/osdf.md`). Link to files in the
-  repository with full GitHub URLs (`https://github.com/jhputschke/glacier/blob/main/...`),
+  repository with full GitHub URLs (`https://github.com/glacier-hic/glacier/blob/main/...`),
   because those files are not part of the site.
 - Available features include admonitions (`!!! note`), content tabs (`=== "Docker"`), Mermaid
   diagrams, and math (`\( … \)`). See the
@@ -37,7 +37,7 @@ static site into `_site/` and stop on any broken link or anchor:
 ## The tutorials' notebooks
 
 The [tutorials](../tutorials/index.md) are notebooks in
-[`tutorials/<contrib>/`](https://github.com/jhputschke/glacier/tree/main/tutorials), outside
+[`tutorials/<contrib>/`](https://github.com/glacier-hic/glacier/tree/main/tutorials), outside
 `website/`. The plugin `mkdocs-jupyter` adds them to the site:
 
 - **How they get in.** Its `notebook_dirs` option mounts each contrib's folder at the same
@@ -94,14 +94,14 @@ next to its HTML (`run/auau-jet/index.md`), and `/llms-full.txt` (all pages in o
   prompts and copy buttons, and keeps math as TeX.
 - **The description at the top** of `llms.txt` is `markdown_description` in `mkdocs.yml`.
 - **The instruction file for coding agents** is not part of the site: it is
-  [`examples/AGENTS.md`](https://github.com/jhputschke/glacier/blob/main/examples/AGENTS.md),
+  [`examples/AGENTS.md`](https://github.com/glacier-hic/glacier/blob/main/examples/AGENTS.md),
   copied to users by `xscape-examples`. Keep it short (it is read at the start of every
   session) and in step with the pages it summarizes.
 
 ## Publish
 
 Building the site does not publish anything. One way to put it on GitHub Pages at
-`https://jhputschke.github.io/glacier/` is:
+`https://glacier-hic.github.io/glacier/` is:
 
 ```bash
 ~/.venvs/js_docs/bin/mkdocs gh-deploy      # builds and pushes to the gh-pages branch

@@ -1,7 +1,7 @@
 # Moved to js-analysis
 
 The C++ ROOT reader HadronFileReader.h and the ROOT macros moved to
-[js-analysis](https://github.com/jhputschke/js-analysis/tree/main/analysis_root) with their
+[js-analysis](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis_root) with their
 history (2026-12, js-contrib 1.9).
 
 `HadronFileReader.h`, `read_hadrons.C` and `hadron_distributions.C` stay here as **frozen copies**

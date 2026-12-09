@@ -111,7 +111,7 @@ number. **Older campaigns** used the old rules: continue them with `--no-hydro-f
 production drivers), and don't mix the two in one data set. Every job's `.json` records the
 setting (`"hydro"`). **Metal** (M3 Max) has the fixes too and gives the same picture: with both
 0 the output is byte-identical to the old code, and the backgrounds keep 0.33–0.43 % more energy
-by τ = 8 fm/c. The GB10 and M3 Max results side by side: [MUSIC4GPU `README_CUDA.md`, Phase 9](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/README_CUDA.md#phase-9--two-conservation-fixes-on-by-default-2026-11-17).
+by τ = 8 fm/c. The GB10 and M3 Max results side by side: [MUSIC4GPU `README_CUDA.md`, Phase 9](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/README_CUDA.md#phase-9--two-conservation-fixes-on-by-default-2026-11-17).
 
 ### The active region (opt-in)
 
@@ -169,7 +169,7 @@ shell. The hot part of the wake agrees. **Hadron-level checks are still to be
 done**, so the active region is not used in the production presets. If you use it, keep **one
 setting per campaign**: the job XML records it. Every MUSIC run logs the share of active blocks
 ([Checking a run](../run/clusters.md#checking-a-run)). Details:
-[`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md#the-gpu-active-region-opt-in-off-by-default).
+[`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md#the-gpu-active-region-opt-in-off-by-default).
 
 ### Two more opt-in kernels: the strings' source and free streaming
 
@@ -253,7 +253,7 @@ remaining difference is systematic, and the same with CUDA and Metal:
 - **Limits:** 6 events, one centrality, one p̂<sub>T</sub> window. A large campaign compared with
   the CPU build has not been done.
 
-Full details: [MUSIC_CPU_vs_GPU.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/MUSIC_CPU_vs_GPU.md).
+Full details: [MUSIC_CPU_vs_GPU.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/MUSIC_CPU_vs_GPU.md).
 The physics of the productions themselves is on [The physics](physics.md).
 
 ## Headline numbers
@@ -456,7 +456,7 @@ side, with bit-identical output:
   all jobs on a machine.
 
 The complete list, with what is and is not bit-identical:
-[OPTIMIZATION_CHANGES.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/OPTIMIZATION_CHANGES.md).
+[OPTIMIZATION_CHANGES.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/OPTIMIZATION_CHANGES.md).
 
 ## Recommended launch settings
 
@@ -537,7 +537,7 @@ cores, GPU and memory. These are the measured best values:
     apply. Keep the Mac awake for long campaigns (`caffeinate -i ./run_jobs.sh ...`).
 
 !!! tip "Let the wizard write the command"
-    [`tools/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
+    [`tools/prodwizard.py`](https://github.com/glacier-hic/glacier/blob/main/tools/prodwizard.py)
     takes a production preset and a machine (`2x3090`, `gb10`, `m3max`, or a SLURM cluster with
     V100, A40, A100 or L40S) and writes the launch command with these settings, with estimates
     of events/h, duration, disk and memory. It never starts jobs.
@@ -571,7 +571,7 @@ least ~24 cores per GPU; with 16 it runs at an A100's rate. About **50,000–55,
 GPU time make a million Au+Au events. Storage (100–240 TB for those files) is the larger
 request. The first choice is NCSA DeltaAI (GH200, 72 Grace cores per H100, about 19–22 events
 per credit), the second NCSA Delta A40. Details, including Slurm settings per resource:
-[REPORT_CLUSTER_ACCESS.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/REPORT_CLUSTER_ACCESS.md).
+[REPORT_CLUSTER_ACCESS.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/REPORT_CLUSTER_ACCESS.md).
 
 ### Speed-up per GPU against the CPU path
 
@@ -610,21 +610,21 @@ share gives lower rates than the table above.
 
 ## Full details
 
-- [MUSIC_CPU_vs_GPU.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/MUSIC_CPU_vs_GPU.md):
+- [MUSIC_CPU_vs_GPU.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/MUSIC_CPU_vs_GPU.md):
   GPU vs CPU MUSIC, method and every number; FP32 vs FP64.
-- [REPORT_SUMMARY_CLUSTER.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/REPORT_SUMMARY_CLUSTER.md):
+- [REPORT_SUMMARY_CLUSTER.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/REPORT_SUMMARY_CLUSTER.md):
   throughput summary of all machines and the cluster sizing model.
-- [BENCHMARK_2x3090.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_2x3090.md),
-  [BENCHMARK_GB10.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_GB10.md),
-  [BENCHMARK_M3MAX.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_M3MAX.md),
-  [BENCHMARK_PbPb_vs_AuAu.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md):
+- [BENCHMARK_2x3090.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_2x3090.md),
+  [BENCHMARK_GB10.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_GB10.md),
+  [BENCHMARK_M3MAX.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_M3MAX.md),
+  [BENCHMARK_PbPb_vs_AuAu.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_PbPb_vs_AuAu.md):
   the measurements per machine.
-- [REPORT_FINAL_OPTIM.md](https://github.com/jhputschke/glacier/blob/main/docs/notes/REPORT_FINAL_OPTIM.md):
+- [REPORT_FINAL_OPTIM.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/REPORT_FINAL_OPTIM.md):
   the throughput of the current image and the physics check of the late time step.
-- MUSIC4GPU: [README](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/README.md),
-  [CUDA](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/README_CUDA.md) and
-  [Metal](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/README_Metal.md) back ends,
-  [the vacuum-cell fix](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/VacReset_BUG.md).
+- MUSIC4GPU: [README](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/README.md),
+  [CUDA](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/README_CUDA.md) and
+  [Metal](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/README_Metal.md) back ends,
+  [the vacuum-cell fix](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/docs/VacReset_BUG.md).
 
 ## Next steps
 

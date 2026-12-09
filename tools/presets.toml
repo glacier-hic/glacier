@@ -5,7 +5,7 @@
 # type and options. Run it inside the build environment (on the GB10: conda activate js_fno),
 # which supplies the compilers and their flags. ${VAR} is taken from the environment;
 # ${GLACIER_ROOT} is this repository. PyGlacier's bindings come from its python/
-# (PYGLACIER_SOURCE_DIR, X-SCAPE-Contrib's glacier branch), not from js-contrib.
+# (PYGLACIER_SOURCE_DIR, glacier-hic/X-SCAPE's glacier branch), not from glacier-contrib.
 #
 # build_dir is the tree the production drivers use by default (--build, $JETSCAPE_BUILD).
 

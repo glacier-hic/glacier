@@ -21,7 +21,7 @@ one Python API, with output identical to v1.9.
 
 GLACIER is the side that **produces the files**: the simulation, the productions and their
 campaigns, and the readers and converters for what they write. The **analyses of those files**
-live in their own repository, [js-analysis](https://github.com/jhputschke/js-analysis): the
+live in their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis): the
 physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb), their
 notebooks, the ROOT readers and the Rivet analyses, as worked examples of how to use the output.
 Both work in every setup; see [the two folders](install/index.md#two-folders-of-yours-the-examples-and-the-analyses)
@@ -78,7 +78,7 @@ recoils against the parton shower. Drawn by `wake_pyvista.py` from the
 ## From zero to an analysed event
 
 Each block below goes line by line from nothing to an analysed event: the software, a clone of
-[js-analysis](https://github.com/jhputschke/js-analysis) (where the analyses live), one central
+[js-analysis](https://github.com/glacier-hic/glacier-analysis) (where the analyses live), one central
 (0–10 %) Au+Au event at 200 GeV with a jet through the whole chain, and its analysis with
 js-analysis's `analysis/tutorials/first_event.py`. The chain is the
 [one-stage Au+Au production](run/auau-one-stage.md) with JETSCAPE's AA22 settings, the one
@@ -89,18 +89,18 @@ iSS for the medium's hadrons.
 === "Linux + NVIDIA GPU (container)"
 
     ```bash
-    docker pull ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0
+    docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0
     mkdir -p work
-    git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses (once)
+    git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses (once)
     # one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-      ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0 bash -c \
+      ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 bash -c \
       'test -d /work/examples || xscape-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     # its analysis, from the js-analysis clone (no GPU needed)
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-      ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
+      ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
     ```
 
     Everything lands in `./work/`, which the container sees as `/work`: the examples, the
@@ -110,9 +110,9 @@ iSS for the medium's hadrons.
 === "Mac, Apple Silicon (wheel)"
 
     ```bash
-    curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+    curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
     source ~/.venvs/xscape-1.0.0/bin/activate
-    git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
     xscape-examples ~/xscape
     cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
     cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
@@ -131,13 +131,13 @@ iSS for the medium's hadrons.
         ```
 
         Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on
-        [the Releases page](https://github.com/jhputschke/glacier/releases), `xscape-fetch-data lbt`
+        [the Releases page](https://github.com/glacier-hic/glacier/releases), `xscape-fetch-data lbt`
         fetches the LBT tables (240 MB) and `xscape-selftest` checks the environment:
 
         ```bash
         VER=1.0.0
         mkdir -p ~/xscape && cd ~/xscape
-        curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+        curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
         uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
         source ~/.venvs/xscape-$VER/bin/activate
         uv pip sync xscape-$VER-cp313.lock.txt
@@ -152,7 +152,7 @@ iSS for the medium's hadrons.
     ```bash
     cd glacier
     conda activate js_fno
-    git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis
     (cd production/prod_AuAu_0_10_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
@@ -167,7 +167,7 @@ iSS for the medium's hadrons.
 === "Any computer (analysis only)"
 
     ```bash
-    git clone https://github.com/jhputschke/js-analysis.git && cd js-analysis
+    git clone https://github.com/glacier-hic/glacier-analysis.git && cd js-analysis
     env/setup_analysis_env.sh
     source ~/.venvs/js_analysis/bin/activate
     python env/check_env.py
@@ -210,7 +210,7 @@ From there, the site follows the order you work in:
    [two-stage production with the jet's wake](run/auau-jet.md),
    [Z+jet in Pb+Pb](run/zjet-other.md), and [at scale on clusters](run/clusters.md).
 3. **[Analyse](analysis/index.md)** with the analyses of
-   [js-analysis](https://github.com/jhputschke/js-analysis) or [your own](analysis/writing.md):
+   [js-analysis](https://github.com/glacier-hic/glacier-analysis) or [your own](analysis/writing.md):
    [hadrons](analysis/hadrons.md),
    [jets with FastJet](analysis/jets.md), [hydro and hadrons together](analysis/hydro-hadrons.md)
    (the jet wake), the [Au+Au R<sub>AA</sub> validation](analysis/auau-rhic.md), and
@@ -269,7 +269,7 @@ simulations in a publication, cite the papers listed in
       `tools/`; the images and the wheel are built from the manifest; PyFNOHydro is
       glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`).
     - **v1.9** (js-contrib's last release) gives the same production outputs as v1.8 (checked file by file). The analyses
-      moved to their own repository, [js-analysis](https://github.com/jhputschke/js-analysis);
+      moved to their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis);
       their building blocks and the drivers' shared code are in the package (now `pyglacier`)
       ([Writing an analysis](analysis/writing.md)); the campaign runner behind `run_jobs.sh` is
       `pyglacier.jobs` (also the command `xscape-run-jobs`), with a dry run; every driver checks
@@ -282,4 +282,4 @@ simulations in a publication, cite the papers listed in
       (0.6 fm/c in the A+A configs), the faster iSS.
 
     All changes: [Changes](reference/changes.md) and js-contrib's
-    [v1.9 release notes](https://github.com/jhputschke/glacier/blob/main/docs/notes/RELEASE_v1.9.md).
+    [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md).

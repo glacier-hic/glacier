@@ -2,8 +2,8 @@
 
 GLACIER's releases. The physics changes of the components are listed where they are made:
 X-SCAPE's in its [`RELEASE_NOTES.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md)
-(also the site's [Changes](https://jhputschke.github.io/glacier/reference/changes/) page),
-MUSIC4GPU's in [jhputschke/MUSIC4GPU](https://github.com/jhputschke/MUSIC4GPU). Up to v1.9 the
+(also the site's [Changes](https://glacier-hic.github.io/glacier/reference/changes/) page),
+MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU). Up to v1.9 the
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
@@ -31,7 +31,7 @@ same files as v1.9's.
 | `jetscape.jets`' prescriptions (`subtract_negatives`, `has_leading_track`, ...) | js-analysis's `analysis/common/jets.py`; `pyglacier.jets` keeps `antikt` |
 | the validation studies `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` | js-analysis's `validation/` |
 | js-contrib (FastHydro, FnoHydro, Visualization) | glacier-contrib (js-contrib's repository, branch `glacier`), one distribution `glacier-contrib` |
-| the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/jhputschke/glacier-prod:cuNNN-v1.0.0`, built from the manifest |
+| the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/glacier-hic/glacier-prod:cuNNN-v1.0.0`, built from the manifest |
 | the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`) | the glacier releases (`xscape`, `pyglacier`); `install.sh` in `packaging/macos/` |
 | `xscape-examples ~/xscape/examples` (one folder) | `xscape-examples ~/xscape`: `~/xscape/production` and `~/xscape/examples` |
 

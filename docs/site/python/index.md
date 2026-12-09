@@ -23,7 +23,7 @@ flowchart TB
   line by line. Every module base class has a *trampoline*: a Python subclass runs as a real
   JETSCAPE module.
 - **The `jetscape` package** is pure Python around it: event-loop drivers
-  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`),
+  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`),
   conversion helpers ([`pyglacier.utils`][pyglacier.utils]), and [`pyglacier.paths`][pyglacier.paths] / [`JobDir`][pyglacier.workdir.JobDir], which find the X-SCAPE
   tree and give each run a working directory. The HDF5 readers work without the compiled
   extension; `jetscape.HAS_CORE` says whether it is there.
@@ -49,16 +49,16 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
 === "Container"
 
-    The production image `ghcr.io/jhputschke/glacier-prod` has `pyjetscape_core` and the `jetscape`
+    The production image `ghcr.io/glacier-hic/glacier-prod` has `pyjetscape_core` and the `jetscape`
     package on `PYTHONPATH`, plus the analysis packages (awkward, vector, FastJet, Jupyter).
     PyTorch is not included. Copy the examples out of the read-only image once, and clone the
     analyses next to them:
 
     ```bash
     mkdir -p work
-    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
       xscape-examples /work
-    git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses
+    git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses
     ```
 
     Details: [Production container](../install/container.md).
@@ -72,7 +72,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
     ```bash
     xscape-examples ~/xscape
-    git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # the analyses
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # the analyses
     ```
 
     Details: [Mac (xscape wheel)](../install/mac.md).
@@ -90,7 +90,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
     python tools/glacier fetch
     python tools/glacier build --preset cuda                         # metal on a Mac
     python -c "import pyglacier; print(pyglacier.HAS_CORE)"               # True
-    git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis   # the analyses
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # the analyses
     ```
 
     The extension must be built for the Python you run it with. Details:
@@ -98,7 +98,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
 With only the [analysis environment](../install/analysis-env.md) (no X-SCAPE build) you can read
 and analyse every production file, but not run events. The physics analyses themselves are not
-part of the package: they are in [js-analysis](https://github.com/jhputschke/js-analysis), which
+part of the package: they are in [js-analysis](https://github.com/glacier-hic/glacier-analysis), which
 you clone in any of these setups ([Choose your setup](../install/index.md)); the building blocks
 they share are in the `jetscape` package ([Writing an analysis](../analysis/writing.md)).
 
@@ -129,7 +129,7 @@ Run it there:
 
     ```bash
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
-      -w /work/examples/pythonic ghcr.io/jhputschke/glacier-prod:cu126 python my_first.py
+      -w /work/examples/pythonic ghcr.io/glacier-hic/glacier-prod:cu126 python my_first.py
     ```
 
 === "Mac (xscape wheel)"
@@ -182,6 +182,6 @@ event's data still in memory when your code runs.
   generated from the source.
 
 The full reference of the bindings and the package is
-[`python/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md);
+[`python/README.md`](https://github.com/glacier-hic/glacier/blob/main/python/README.md);
 all examples are listed in
-[`examples/README.md`](https://github.com/jhputschke/glacier/blob/main/examples/README.md).
+[`examples/README.md`](https://github.com/glacier-hic/glacier/blob/main/examples/README.md).

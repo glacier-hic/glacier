@@ -115,7 +115,7 @@ case $STAGGER in ''|[0-9]|[0-9][0-9]|[0-9][0-9][0-9]) ;;
 NJOBS=$1; EVENTS=$2; SEED0=${3:-0}; OUTBASE=${4:-/work/out}
 shift $(( $# < 4 ? $# : 4 ))
 J=${JOBS_PER_GPU:-$DEF_J}; OMP=${OMP_THREADS:-$DEF_OMP}
-IMAGE=${IMAGE:-ghcr.io/jhputschke/glacier-prod:cu124}
+IMAGE=${IMAGE:-ghcr.io/glacier-hic/glacier-prod:cu124}
 WORKDIR=${WORKDIR:-$HOME/prod_test}
 TAG_PREFIX=${TAG_PREFIX:-}
 case $TAG_PREFIX in

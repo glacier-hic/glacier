@@ -34,7 +34,7 @@ compiled macros, `conda activate root` first: without it ACLiC does not find the
 
 ## 2. Convert a campaign: `run_h5toROOT.py`
 
-[`run_h5toROOT.py`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py)
+[`run_h5toROOT.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py)
 turns every hadronized production file into one ROOT file, plus one campaign file:
 
 ```bash
@@ -95,7 +95,7 @@ events ([What a production writes](files.md#what-an-event-is)).
 converts a single hadron file (the same `--format`, `--writer`, `--no-x`, `--eta-max`,
 `--charged` options); hadron files made in the job (O+O with ISR) are converted that way. The format
 study behind the defaults:
-[`root_export/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md).
+[`root_export/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md).
 
 ## 3. Reading without ROOT: uproot
 
@@ -148,7 +148,7 @@ TTree and RNTuple read the same way. `ROOT::EnableImplicitMT(n)` runs it on n th
 
 ### `HadronFileReader.h`
 
-[`analysis_root/HadronFileReader.h`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/HadronFileReader.h)
+[`analysis_root/HadronFileReader.h`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/HadronFileReader.h)
 is the header-only C++ counterpart of the Python reader. It finds an event's entries in the three
 ntuples and returns their hadrons as `std::vector<Hadron>`:
 
@@ -220,7 +220,7 @@ root -l -b -q 'hadron_distributions.C+("/path/to/campaign", -1, false, true, 1.0
 files bin for bin: a 285-event campaign takes 21 s with 8 threads, against ~6 min in Python. Its
 errors are those of independent sampling; for the paired error of correlated files use the
 Python `jet_minus_background`. Full reference:
-[`analysis_root/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md).
+[`analysis_root/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/README.md).
 
 ## 5. FastJet in C++
 
@@ -285,7 +285,7 @@ void jets_fastjet(const char *dir = "out_root", double eta_max = 1.5, double R =
 ```
 
 The file is in
-[`docs/analysis_snippets/`](https://github.com/jhputschke/glacier/tree/main/docs/notes/analysis_snippets),
+[`docs/analysis_snippets/`](https://github.com/glacier-hic/glacier/tree/main/docs/notes/analysis_snippets),
 with `jets_main.cxx`, a `main` that calls it.
 
 === "ACLiC"
@@ -322,7 +322,7 @@ with `jets_main.cxx`, a `main` that calls it.
 
 ## 6. The Z+jet analyses in C++
 
-[`analysis_root/zjet/`](https://github.com/jhputschke/js-analysis/tree/main/analysis_root/zjet)
+[`analysis_root/zjet/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis_root/zjet)
 holds the C++ map steps of the Z+jet analyses ([Jets with FastJet](jets.md#7-worked-examples-the-zjet-campaign-analyses)).
 Each has a Python twin and agrees with it value for value; the final stage is the same Python
 for both:
@@ -356,7 +356,7 @@ event's extras), `zhadron_pools` the extras' density (`R_extra`), `zqa` their hi
 `zjets` took 0.12 s per Pb+Pb oversample on the test set, at ~0.35 GB per process. `make FASTJET_PY=<the
 fastjet wheel's package directory>` builds against the pip `fastjet` wheel instead of a system
 FastJet, so both routes use the same FastJet. Options and details:
-[`analysis_root/zjet/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/zjet/README.md).
+[`analysis_root/zjet/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/zjet/README.md).
 
 ## 7. Troubleshooting
 

@@ -2,8 +2,8 @@
 # install.sh -- X-SCAPE on a Mac in one command: uv, the environment from a release's lock file,
 # the LBT tables and the self-test (steps 1-4 of the README, "Get started").
 #
-#   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
-#   curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0
+#   curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
+#   curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0
 #
 # The wheels come from the glacier releases (GLACIER 1.0 on); the js-contrib-era wheels, up to
 # 1.9, from jhputschke/xscape-macos and its own install.sh.
@@ -25,7 +25,7 @@
 
 set -eu
 
-REPO=jhputschke/glacier
+REPO=glacier-hic/glacier
 PYVER=3.13
 PYTAG=cp313
 

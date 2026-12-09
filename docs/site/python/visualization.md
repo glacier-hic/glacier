@@ -27,7 +27,7 @@ The output is a GIF or MP4 movie, a ParaView time series, or an interactive wind
     `--no-viz` leaves it out:
 
     ```bash
-    git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # if not there yet
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # if not there yet
     ~/xscape/js-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/js_analysis
     source ~/.venvs/js_analysis/bin/activate
     cd ~/.venvs/js_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization   # the scripts
@@ -346,7 +346,7 @@ python full_event_pyvista.py --file <out>/AuAu_0_10_jet_seed0003.h5 --color-by p
   Δe = e(MUSIC_2) − e(MUSIC_1) and the partons during the hydro phase.
 
 The full documentation, with the reasoning behind every visual choice:
-[`contribs/Visualization/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md).
+[`contribs/Visualization/README.md`](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/Visualization/README.md).
 
 ## Next steps
 

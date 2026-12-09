@@ -149,7 +149,7 @@ if [ -n "${JS_ANALYSIS:-}" ]; then
 else
   JSA=$OUT/js-analysis
   JSA_PIN=$(python "$HERE/../../tools/glacier" pin js-analysis)
-  check jsa_clone 0 "$OUT" bash -c "git clone -q https://github.com/jhputschke/js-analysis.git '$JSA' && git -C '$JSA' checkout -q $JSA_PIN"
+  check jsa_clone 0 "$OUT" bash -c "git clone -q https://github.com/glacier-hic/glacier-analysis.git '$JSA' && git -C '$JSA' checkout -q $JSA_PIN"
 fi
 check jsa_check_env 0 "$JSA" python env/check_env.py
 check first_event 0 "$JSA" python analysis/tutorials/first_event.py "$O/oo_workflow"

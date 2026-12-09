@@ -7,7 +7,7 @@
     be done. Model results, not vetted.
 
     **Requires js-contrib 1.9 or later** for the analysis: it is in
-    [js-analysis](https://github.com/jhputschke/js-analysis), which needs the v1.9 readers
+    [js-analysis](https://github.com/glacier-hic/glacier-analysis), which needs the v1.9 readers
     (release `v1.9`, its `cu*-v1.9` containers, the xscape 1.9 Mac wheel). The one-stage driver
     options and the configuration file exist from v1.6 on, with X-SCAPE `contrib` and the
     hadronization fixes; v1.5 and its images do not have them.
@@ -26,7 +26,7 @@
 settings and nothing tuned, give the measured R<sub>AA</sub> in central Au+Au collisions at 200 GeV on
 our 3D medium? This page shows the chain, how to run it, and its comparison with STAR, PHENIX and
 JETSCAPE's published calculation. Everything is in js-analysis's
-[`analysis/AuAu-RHIC`](https://github.com/jhputschke/js-analysis/tree/main/analysis/AuAu-RHIC)
+[`analysis/AuAu-RHIC`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC)
 (README, scripts, the notebook with its figures and the result files); the driver and its XML
 are GLACIER's.
 
@@ -38,7 +38,7 @@ are GLACIER's.
 | hard process | PythiaGun, 200 GeV, Pythia's ISR and MPI on, FSR off, p̂<sub>T</sub> windows from 5 GeV, a hard parton at \|y\| < 1 | the same |
 | energy loss | JETSCAPE's **AA22** setting ([arXiv:2204.01163](https://arxiv.org/abs/2204.01163), Table II, Type 3): MATTER above Q<sub>sw</sub> = 2 GeV with q̂ = q̂<sub>HTL</sub><sup>run</sup> f(Q²) (`QhatParametrizationType` 5, `qhatA` 10, `qhatB` 100), α<sub>s</sub><sup>fix</sup> 0.3, `vir_factor` 0.25, recoils; LBT below, α<sub>s</sub> 0.3; T<sub>c</sub> 160 MeV | MATTER in vacuum to Q<sub>0</sub> = 1 GeV: JETSCAPE's **PP19** ([arXiv:1910.05481](https://arxiv.org/abs/1910.05481)) |
 | hadronization | Colorless as released (close-pair shift on), π⁰, η and resonances decayed, weakly decaying strange hadrons not; the medium's holes hadronized in a negative pass and subtracted at hadron level (2204.01163 eq. 28) | the same |
-| driver | `prod_AuAu_0_10_jet/run_prod_jet_single.py` (one hydro leg, no liquefier) with [`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/jhputschke/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml) | `run_prod_vacuum.py` with `config/pp19_200.xml` |
+| driver | `prod_AuAu_0_10_jet/run_prod_jet_single.py` (one hydro leg, no liquefier) with [`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/glacier-hic/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml) | `run_prod_vacuum.py` with `config/pp19_200.xml` |
 
 `config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly:
 
@@ -79,7 +79,7 @@ jupyter nbconvert --to notebook --execute auau_validation.ipynb --output-dir res
   `osdf:///fno4hic/RHIC/AuAu-RHIC_0_10_1M_2d/` (140.9 GB: per Au+Au job a jet file with one fragmentation and a bulk
   file; the 10-fragmentation jet files in `rehad_nfrag10/`). `auau_raa.py --medium 2d --tag 1m_2d` and
   `--tag 1m_2d_nf10` with `--auau-glob` and `--pp-glob` read it (the commands are in the analysis
-  [README](https://github.com/jhputschke/js-analysis/tree/main/analysis/AuAu-RHIC)).
+  [README](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC)).
 - **Several fragmentations per event** (`--n-frag 10`): the hadron spectra of bins that a few high-weight
   events carry scatter far more than their quoted errors with one fragmentation; the tracked results use ten,
   averaged per event before any sum.

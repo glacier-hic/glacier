@@ -1,6 +1,6 @@
 # Source build (conda)
 
-The source build is a checkout of the [glacier repository](https://github.com/jhputschke/glacier):
+The source build is a checkout of the [glacier repository](https://github.com/glacier-hic/glacier):
 its manifest, `glacier.lock.toml`, pins every component (X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber,
 freestream-milne, glacier-contrib, the LBT tables), `tools/glacier fetch` puts each at its commit
 under `external/`, and `tools/glacier build` compiles X-SCAPE with pyglacier's bindings in the
@@ -47,7 +47,7 @@ repository.
 ## 1. Get glacier
 
 ```bash
-git clone https://github.com/jhputschke/glacier.git
+git clone https://github.com/glacier-hic/glacier.git
 cd glacier
 ```
 
@@ -105,7 +105,7 @@ Arguments and settings, the same for all install scripts:
 
 For exact reproducibility there are pinned variants in `tools/conda_install/pinned/`
 (`install_js_fno_build_pinned.sh`, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). Details:
-[`tools/conda_install/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/conda_install/README.md).
+[`tools/conda_install/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md).
 
 ## 3. Fetch the components
 
@@ -123,7 +123,7 @@ the other components in its `external_packages/` (glacier-contrib as
 
 | component | in | used for |
 |---|---|---|
-| X-SCAPE (`X-SCAPE-Contrib`, branch `glacier`) | `external/xscape` | the framework |
+| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape` | the framework |
 | MUSIC4GPU | `.../external_packages/music4gpu` | MUSIC on the GPU (CUDA, Metal) or the CPU |
 | iSS | `.../external_packages/iSS` | particlization, the hadronization of stored surfaces |
 | 3dMCGlauber | `.../external_packages/3dMCGlauber` | the initial state (also needed for iColored and iMATTER) |
@@ -187,7 +187,7 @@ cmake -S external/xscape -B external/xscape/build_gpu -DUSE_JS_CONTRIB=ON -DUSE_
 cmake --build external/xscape/build_gpu -j
 ```
 
-The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro),
+The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro),
 glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment,
 which `js_fno` has: [Live PyTorch FNO hydro](../python/fno.md).
 
@@ -237,12 +237,12 @@ productions and the analyses against a reference run: the check every change to 
 
 ## 7. The analyses (js-analysis)
 
-The physics analyses are in [js-analysis](https://github.com/jhputschke/js-analysis), not in
+The physics analyses are in [js-analysis](https://github.com/glacier-hic/glacier-analysis), not in
 glacier. `tools/glacier fetch` puts the tested commit in `external/js-analysis`; for your own work,
 clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`:
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis
 conda activate js_fno
 source ~/js-analysis/env/use_tree.sh /path/to/glacier        # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # the first event
@@ -256,7 +256,7 @@ again to switch trees. The other way, an editable install into the environment, 
 
 ## The dev container (Linux, NVIDIA)
 
-On Linux with an NVIDIA GPU, the dev image `ghcr.io/jhputschke/glacier-dev` holds the same build
+On Linux with an NVIDIA GPU, the dev image `ghcr.io/glacier-hic/glacier-dev` holds the same build
 environment as `js_fno`, ready-made: CUDA, a conda environment (`xscape`, already on `PATH`),
 PyTorch and the C++ dependencies, but **no sources**. Mount your glacier checkout (with its
 components fetched, step 3) and build inside it with step 4.
@@ -267,15 +267,15 @@ components fetched, step 3) and build inside it with step 4.
 | `cu132` | the above plus Blackwell (GB200, GB10) |
 
 ```bash
-docker pull ghcr.io/jhputschke/glacier-dev:cu126
+docker pull ghcr.io/glacier-hic/glacier-dev:cu126
 docker run --rm -it --gpus all -v "$PWD/glacier:/workspace/glacier" \
-  ghcr.io/jhputschke/glacier-dev:cu126
+  ghcr.io/glacier-hic/glacier-dev:cu126
 # inside: cd /workspace/glacier, then step 4
 ```
 
 The image starts in `/workspace` and sets `CUDAHOSTCXX` for nvcc. It is published for amd64
 and arm64, but has not been tested on aarch64 yet; there, use the conda environment. Image
-details: [`packaging/container/BuildContainerDev.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/BuildContainerDev.md).
+details: [`packaging/container/BuildContainerDev.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/BuildContainerDev.md).
 
 ## Linux aarch64
 
@@ -289,7 +289,7 @@ wheels run on a CUDA 13 driver. To run productions without building, the
 Until GLACIER, js-contrib was built inside an X-SCAPE `contrib` checkout
 (`external_packages/get_js_contrib.sh`, `-DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON`); its last
 release, v1.9, still builds that way: see its
-[README](https://github.com/jhputschke/js-contrib/blob/v1.9/README.md#installation).
+[README](https://github.com/glacier-hic/glacier-contrib/blob/v1.9/README.md#installation).
 
 ## Troubleshooting
 
@@ -305,8 +305,8 @@ release, v1.9, still builds that way: see its
 | `MPS: False` for PyTorch on Apple Silicon | the environment was made without `none`, or Python runs under Rosetta: `python -c "import platform; print(platform.machine())"` must print `arm64` |
 | `JobDir: not found: .../music_input` | the build directory is not `build_gpu`: set `JETSCAPE_BUILD` or pass `--build` |
 
-The bindings and the package: [`python/README.md`](https://github.com/jhputschke/glacier/blob/main/python/README.md);
-the environment: [`tools/conda_install/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/conda_install/README.md).
+The bindings and the package: [`python/README.md`](https://github.com/glacier-hic/glacier/blob/main/python/README.md);
+the environment: [`tools/conda_install/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md).
 
 ## Next: run your first event
 

@@ -50,7 +50,7 @@ PACKAGE = ("pyglacier", "jetscape")
 FENCE = re.compile(r"^(?P<ind>[ \t]*)(?P<fence>```+|~~~+)\s*(?P<lang>[\w+-]*)[^\n]*\n(?P<body>.*?)^(?P=ind)(?P=fence)\s*$",
                    re.S | re.M)
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-GITHUB = re.compile(r"https://github\.com/jhputschke/(js-contrib|js-analysis|glacier)/(?:blob|tree)/([^/]+)/([^)#?\s]+)")
+GITHUB = re.compile(r"https://github\.com/(?:jhputschke|glacier-hic)/(js-contrib|js-analysis|glacier|glacier-contrib|glacier-analysis)/(?:blob|tree)/([^/]+)/([^)#?\s]+)")
 PATHLIKE = re.compile(r"(?<![\w$./{-])((?:\.\./|\./)?(?:[\w.-]+/)+[\w.-]+\.(?:py|sh|xml|yaml|yml|ipynb|C|h|md|toml|json|txt)"
                       r"|(?:\.\./|\./)?(?:[\w.-]+/)*[\w-]+\.(?:py|sh))(?![\w/])")
 PY_LANGS = {"python", "py", "python3", "pycon"}
@@ -362,7 +362,7 @@ class Checker:
         for target in LINK.findall(text):
             g = GITHUB.match(target)
             if g:
-                repo = {"js-contrib": self.jsc, "glacier": self.gl}.get(g.group(1), self.jsa)
+                repo = {"js-contrib": self.jsc, "glacier-contrib": self.jsc, "glacier": self.gl}.get(g.group(1), self.jsa)
                 ref, rel = g.group(2), g.group(3).rstrip("/")
                 if re.fullmatch(r"[0-9a-f]{7,40}|v\d[\w.]*", ref):   # a commit or a tag: the file then
                     ok = subprocess.run(["git", "-C", str(repo.root), "cat-file", "-e", f"{ref}:{rel}"],
