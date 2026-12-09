@@ -65,8 +65,8 @@ docker run --rm ghcr.io/glacier-hic/glacier-prod:cu126 \
   python /opt/glacier/packaging/container/image_check.py --analysis
 
 # Apptainer
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
-apptainer exec --nv xscape_prod.sif nvidia-smi
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
+apptainer exec --nv glacier_prod.sif nvidia-smi
 ```
 
 `image_check.py` ends with `image_check: all ok` (it also runs when the image is built).
@@ -302,7 +302,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
 ```
 
 Apptainer: `git clone ... $W/glacier-analysis`, then
-`apptainer exec --pwd /work/glacier-analysis --bind $W:/work xscape_prod.sif python analysis/wake_hadrons.py /work/out -o wake_hadrons.h5`.
+`apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif python analysis/wake_hadrons.py /work/out -o wake_hadrons.h5`.
 The image's `pyglacier` points the analyses at the image's drivers, so the scripts that make
 their own input files run them (give them `--gpus all`). js-analysis needs the readers of v1.9
 or later: any GLACIER image.
@@ -361,27 +361,27 @@ Three differences to Docker: `--nv` for the GPU, `--bind` for `/work`, and it st
 current directory (not the image's start directory), so give `--pwd` or full paths.
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
-W=$SCRATCH/xscape; mkdir -p $W
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
+W=$SCRATCH/glacier-work; mkdir -p $W
 EX=/opt/glacier/production
 
 # 1 productions (more in BuildContainerProd.md: SLURM arrays, several GPUs): stage 1 on the GPU,
 #   stage 2 (the hadrons) on the CPU
-apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
-apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 
 # 2 the examples, a script of your own
-apptainer exec --bind $W:/work xscape_prod.sif glacier-examples /work
-apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work xscape_prod.sif \
+apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
+apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work glacier_prod.sif \
   python oo_workflow.py --events 3 --outdir /work/out_oo
 
 # 3 analysis, no GPU: js-analysis cloned into $W, then your own scripts
 git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # once
-apptainer exec --pwd /work/glacier-analysis --bind $W:/work xscape_prod.sif \
+apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_oo
-apptainer exec --pwd /work --bind $W:/work xscape_prod.sif python my_analysis.py
+apptainer exec --pwd /work --bind $W:/work glacier_prod.sif python my_analysis.py
 ```
 
 In a SLURM batch script these lines run as they are (after `#SBATCH --gpus=1` etc.).
@@ -390,7 +390,7 @@ In a SLURM batch script these lines run as they are (after `#SBATCH --gpus=1` et
 
 ```bash
 salloc --gpus=1 --time=2:00:00                  # your site's options; you land on a node
-apptainer exec --nv --bind $SCRATCH/xscape:/work xscape_prod.sif glacier-jupyter
+apptainer exec --nv --bind $SCRATCH/glacier-work:/work glacier_prod.sif glacier-jupyter
 #   -> prints http://127.0.0.1:8888/lab?token=... and the node's name is `hostname`
 ```
 

@@ -56,7 +56,7 @@ curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/
 1–4 below for the latest release: it installs uv (unless a recent one is already there),
 creates the environment `~/.venvs/glacier-VER` from the release's lock file, fetches the LBT
 tables and runs `glacier-selftest`. It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded), checks the Mac
-first (Apple Silicon, macOS 26, 3 GB free) and ends with `xscape VER is installed in ...`
+first (Apple Silicon, macOS 26, 3 GB free) and ends with `GLACIER VER is installed in ...`
 and the line that activates the environment. Then, line by line, the analyses
 ([js-analysis](https://github.com/glacier-hic/glacier-analysis)), your first event (step 5) and its
 analysis:
@@ -93,20 +93,19 @@ shell's `PATH`), uv's cache and Python, and the LBT tables in `~/Library/Caches/
 The same by hand, what the script does:
 
 **Releases** are on [glacier's Releases page](https://github.com/glacier-hic/glacier/releases).
-Each one carries three files for the Mac: the `xscape` wheel (X-SCAPE, 175 MB), the `pyglacier`
+Each one carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 175 MB), the `pyglacier`
 wheel (the Python package) and a **lock file**, `glacier-<version>-cp313.lock.txt`, which
 names every package of the environment with its exact version and checksum. You install
 from the lock file, so every Mac gets the same software. Below, `VER` is the release's
 version (e.g. `1.0.0`).
 
-**Version numbers.** A release has GLACIER's number: xscape 1.0.0 is glacier's tag `v1.0.0`,
+**Version numbers.** A release has GLACIER's number: glacier-macos 1.0.0 is glacier's tag `v1.0.0`,
 its `pyglacier` wheel is pyglacier 1.0.0, and the production containers of that release are
 tagged the same way (`ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0`, `cu130-v1.0.0`,
 `cu124-v1.0.0`). A Mac environment and a container with the same version are built from the
 same manifest (Metal here, CUDA there). GLACIER starts its own numbering at 1.0.0: up to 1.9 the
-numbers were js-contrib's (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9, on
-jhputschke/xscape-macos; 0.1.0 and 0.2.0 before), so xscape 1.0.0 (GLACIER) comes after xscape
-1.9, not before; `install.sh` gives each version its own environment. A fix
+Mac wheels were js-contrib's `xscape` and `pyjetscape` (xscape 1.9 = js-contrib `v1.9` =
+pyjetscape 1.9, on jhputschke/xscape-macos; 0.1.0 and 0.2.0 before). A fix
 of the packaging alone gets `.postN` (e.g. `1.0.0.post1`).
 
 **Step 1: install uv** (Astral's Python package manager; one program, in `~/.local/bin`):
@@ -123,7 +122,7 @@ With Homebrew, `brew install uv` works too.
 ```bash
 VER=1.0.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
-curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
 source ~/.venvs/glacier-$VER/bin/activate
 uv pip sync glacier-$VER-cp313.lock.txt
@@ -132,7 +131,7 @@ uv pip sync glacier-$VER-cp313.lock.txt
 `--managed-python` makes uv use its own Python, never one from Homebrew, conda or
 python.org that happens to be installed, so nothing outside the environment is used.
 `source .../activate` is needed in every new Terminal window in which you use X-SCAPE (your
-prompt then starts with `(xscape-VER)`).
+prompt then starts with `(glacier-VER)`).
 
 **Step 3: the LBT tables** (the jet energy-loss tables: a 240 MB download, 1.1 GB on disk,
 kept in `~/Library/Caches/xscape` and shared by all your environments):
@@ -176,7 +175,7 @@ cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~
 ```
 
 The clone is needed once. The same event from its XML alone, without Python: `glacier-run -w ~/glacier-work/runs/oo -u
-~/glacier-work/examples/pythonic/oo_workflow.xml` (section [2.2](#22-one-xml-xscape-run)).
+~/glacier-work/examples/pythonic/oo_workflow.xml` (section [2.2](#22-one-xml-glacier-run)).
 
 `glacier-utils ~/glacier-work/utils` copies GLACIER's tools (`jobmon.py`, `prodwizard.py`,
 `h5_inspect.py`, `remote_transfer/`, ...), to read or adapt. You don't need the copy to run
@@ -312,7 +311,7 @@ Before anything runs, `glacier-run` checks the XML and stops (exit status 3, not
 
 | it reports | because |
 |---|---|
-| `needs modules this xscape wheel does not have` | the XML asks for ROOT writers, HepMC, SMASH, CLVisc or IPGlasma, which the wheel is built without; X-SCAPE would only warn and run without them |
+| `needs modules this Mac wheel does not have` | the XML asks for ROOT writers, HepMC, SMASH, CLVisc or IPGlasma, which the wheel is built without; X-SCAPE would only warn and run without them |
 | `turns automatic module setup off` | the XML is written for a C++ test program that builds its own pipeline; `runJetscape` would run nothing |
 | `asks Pythia for LHAPDF6 sets` | the wheel's Pythia has no LHAPDF6 plugin and would crash |
 | `tags of ... that the main XML ... lacks` | a misspelled tag, or an XML newer than this X-SCAPE (e.g. `<extraHard>` in an environment older than 0.2.0) |
@@ -463,7 +462,7 @@ glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300 --campaign
 ```
 
 `--machine mac_wheel` (the default inside this environment) writes commands for it. It
-activates `$VIRTUAL_ENV` (default `~/.venvs/xscape`), `cd`s into your copy of the examples
+activates `$VIRTUAL_ENV` (default the newest `~/.venvs/glacier-<version>`), `cd`s into your copy of the examples
 (`$XSCAPE_EXAMPLES`, default `~/glacier-work/examples`), runs `run_jobs.sh` and watches with
 `glacier-jobmon`.
 
@@ -559,7 +558,7 @@ software. With the script (the latest release, or `sh -s -- --version VER`):
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
 source ~/.venvs/glacier-<new version>/bin/activate
-glacier-examples ~/xscape-<new version>   # the examples of this release
+glacier-examples ~/glacier-work-<new version>   # the examples of this release
 ```
 
 or by hand:
@@ -567,12 +566,12 @@ or by hand:
 ```bash
 VER=<new version>
 cd ~/glacier-work
-curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13 && source ~/.venvs/glacier-$VER/bin/activate
 uv pip sync glacier-$VER-cp313.lock.txt
 glacier-fetch-data lbt                    # reuses the tables in the cache when they match
 glacier-selftest
-glacier-examples ~/xscape-$VER   # the examples of this release
+glacier-examples ~/glacier-work-$VER   # the examples of this release
 glacier-utils ~/glacier-work/utils-$VER         # its tools, to read (optional)
 ```
 
@@ -599,8 +598,8 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `python: can't open file 'run_prod_jet.py'` | run it from `~/glacier-work/production/prod_AuAu_0_10_jet` (the copy), not from elsewhere |
 | `sh: ./Metropolis.e: No such file or directory`, then `Can not generate ...` | `runJetscape` (0.1.0) in a directory without 3dMCGlauber's `tables/`: use `glacier-run -w RUN_DIR -u USER_XML`. From 0.2.0 `runJetscape` stops first and says so |
-| `runJetscape: ... reads files relative to the current directory` | the same: `glacier-run` (section [2.2](#22-one-xml-xscape-run)); `XSCAPE_RUN_HERE=1` runs there anyway |
-| `glacier-run: ... needs modules this xscape wheel does not have`, `... automatic module setup off`, `... LHAPDF6` | the XML can't run with the wheel ([What runs with the wheel](#what-runs-with-the-wheel)); `-f` runs anyway |
+| `runJetscape: ... reads files relative to the current directory` | the same: `glacier-run` (section [2.2](#22-one-xml-glacier-run)); `XSCAPE_RUN_HERE=1` runs there anyway |
+| `glacier-run: ... needs modules this Mac wheel does not have`, `... automatic module setup off`, `... LHAPDF6` | the XML can't run with the wheel ([What runs with the wheel](#what-runs-with-the-wheel)); `-f` runs anyway |
 | `tags of ... that the main XML ... lacks: <extraHard>` | an XML newer than the environment's X-SCAPE: install the current release |
 | `ValueError: Protocol not known: osdf` | an environment older than 0.2.0, which has no pelicanfs: install the current release, or `uv pip install pelicanfs` |
 | `js_osdf: No module named 'google_crc32c' ... ~/.cache/js_osdf/venv` | the same, with `tools/remote_transfer/js_osdf.py` from a copy: use `glacier-osdf` of a 0.2.0 environment |
@@ -619,7 +618,7 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | `glacier-selftest` | checks the environment ([Step 4](#get-started)) |
 | `glacier-examples [DEST]` | copies the examples to `DEST` (default `./examples`); never overwrites |
 | `glacier-utils [DEST]` | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites |
-| `glacier-run -w RUN_DIR -u USER_XML [-m MAIN_XML] [-f]` | X-SCAPE's `runJetscape` on a user XML in its own directory (`run_in_workdir.sh`), the XML's `../` paths made absolute in copies, checked first ([2.2](#22-one-xml-xscape-run)); e.g. 2 pp events: `glacier-run -w ~/glacier-work/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"` |
+| `glacier-run -w RUN_DIR -u USER_XML [-m MAIN_XML] [-f]` | X-SCAPE's `runJetscape` on a user XML in its own directory (`run_in_workdir.sh`), the XML's `../` paths made absolute in copies, checked first ([2.2](#22-one-xml-glacier-run)); e.g. 2 pp events: `glacier-run -w ~/glacier-work/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"` |
 | `runJetscape USER_XML [MAIN_XML]` | X-SCAPE's executable with this environment's data, in the current directory (stops if the XML needs files the directory lacks) |
 | `glacier-prodwizard [--preset P --machine mac_wheel --events N ...]` | plans a production: commands, rates, disk, memory, checks (`tools/prodwizard.py`; no options: the terminal UI) |
 | `glacier-jobmon OUTDIR [--tui] [--watch]` | a `run_jobs.sh` production's progress, rate, ETA and failures (`tools/jobmon.py`) |

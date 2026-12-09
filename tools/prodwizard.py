@@ -4,7 +4,7 @@ tools/prodwizard.py -- plan a production: the launch command, its sizing and the
 
 Pick a production preset and a machine; it writes the command that launches the campaign
 there (tools/launch_2gpu.sh on the 2 x RTX 3090 box, run_jobs.sh on the GB10 and the Mac,
-tools/slurm_prod_array.sh on a cluster; mac_wheel: run_jobs.sh in the macOS xscape wheel's
+tools/slurm_prod_array.sh on a cluster; mac_wheel: run_jobs.sh in the Mac wheel (glacier-macos)'s
 environment, from a copy of the examples, watched with glacier-jobmon) with the settings measured for that machine, and
 estimates events/h, duration, disk and memory, each marked measured or estimated, with its
 source.  It checks the plan before anything runs: events per job a multiple of the pT-hat
@@ -19,7 +19,7 @@ jobs: print the plan, or save it as a launch script to read and run.
         --campaign OO_c3 --save launch_OO_c3.sh           # a script to submit
     glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300   # the macOS wheel
 
-mac_wheel takes the environment from $VIRTUAL_ENV (default ~/.venvs/xscape) and the copies
+mac_wheel takes the environment from $VIRTUAL_ENV (default the newest ~/.venvs/glacier-*) and the copies
 of the production and the examples from $XSCAPE_EXAMPLES/production (default ~/glacier-work, the
 DEST of glacier-examples).
 
@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import glob
 import os
 import re
 import shlex
@@ -42,8 +43,8 @@ import time
 from dataclasses import dataclass, field
 
 
-#: --help: the command of the macOS xscape wheel (xscape-macos cli.py runs this script)
-WHEEL = "In the macOS xscape wheel this is the command glacier-prodwizard, in the wheel's environment: glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300"
+#: --help: the command of the Mac wheel (glacier-macos) (xscape-macos cli.py runs this script)
+WHEEL = "In the Mac wheel (glacier-macos) this is the command glacier-prodwizard, in the wheel's environment: glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)                   # the glacier checkout (tools/ is in it)
@@ -58,7 +59,7 @@ NAME_OK = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 
 
 def in_xscape_wheel() -> bool:
-    """This Python has the macOS xscape wheel (found without importing it)."""
+    """This Python has the Mac wheel (glacier-macos) (found without importing it)."""
     import importlib.util
     try:
         return importlib.util.find_spec("xscape") is not None
@@ -69,7 +70,9 @@ def in_xscape_wheel() -> bool:
 def wheel_paths():
     """(the environment, the copies' parent) for mac_wheel: $VIRTUAL_ENV, $XSCAPE_EXAMPLES
     (glacier-examples' DEST: its production/ and examples/)."""
-    venv = os.environ.get("VIRTUAL_ENV") or "~/.venvs/xscape"
+    venv = os.environ.get("VIRTUAL_ENV") or next(
+        iter(sorted(glob.glob(os.path.expanduser("~/.venvs/glacier-*")), reverse=True)),
+        "~/.venvs/glacier-<version>")                    # else the newest GLACIER environment
     examples = os.environ.get("XSCAPE_EXAMPLES") or "~/glacier-work"
     home = os.path.expanduser("~")
     tilde = lambda p: "~" + p[len(home):] if p == home or p.startswith(home + "/") else p

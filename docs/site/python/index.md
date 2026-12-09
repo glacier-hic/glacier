@@ -57,25 +57,25 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
     ```bash
     mkdir -p work
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
-      xscape-examples /work
-    git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses
+      glacier-examples /work
+    git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses
     ```
 
     Details: [Production container](../install/container.md).
 
-=== "Mac (xscape wheel)"
+=== "Mac (wheel)"
 
-    The `xscape` wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled `pyjetscape_core`)
+    The `glacier-macos` wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled `pyjetscape_core`)
     and the `pyjetscape` wheel (the `jetscape` package) install into one Python environment;
     `import pyglacier` finds the compiled core there. PyTorch is not included. Copy the examples,
     and clone the analyses next to them:
 
     ```bash
-    xscape-examples ~/xscape
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # the analyses
+    glacier-examples ~/glacier-work
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # the analyses
     ```
 
-    Details: [Mac (xscape wheel)](../install/mac.md).
+    Details: [Mac (wheel)](../install/mac.md).
 
 === "Source build"
 
@@ -90,7 +90,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
     python tools/glacier fetch
     python tools/glacier build --preset cuda                         # metal on a Mac
     python -c "import pyglacier; print(pyglacier.HAS_CORE)"               # True
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # the analyses
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis   # the analyses
     ```
 
     The extension must be built for the Python you run it with. Details:
@@ -98,7 +98,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
 With only the [analysis environment](../install/analysis-env.md) (no X-SCAPE build) you can read
 and analyse every production file, but not run events. The physics analyses themselves are not
-part of the package: they are in [js-analysis](https://github.com/glacier-hic/glacier-analysis), which
+part of the package: they are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), which
 you clone in any of these setups ([Choose your setup](../install/index.md)); the building blocks
 they share are in the `jetscape` package ([Writing an analysis](../analysis/writing.md)).
 
@@ -132,10 +132,10 @@ Run it there:
       -w /work/examples/pythonic ghcr.io/glacier-hic/glacier-prod:cu126 python my_first.py
     ```
 
-=== "Mac (xscape wheel)"
+=== "Mac (wheel)"
 
     ```bash
-    cd ~/xscape/examples/pythonic && python my_first.py
+    cd ~/glacier-work/examples/pythonic && python my_first.py
     ```
 
 === "Source build"

@@ -3,7 +3,7 @@
 runs, and optionally delete the uploaded HDF5 files locally.
 
     ./upload_follow.py OUTBASE REMOTE [options]
-    glacier-upload-follow OUTBASE REMOTE [options]     # the macOS xscape wheel's command, in
+    glacier-upload-follow OUTBASE REMOTE [options]     # the Mac wheel (glacier-macos)'s command, in
                                                       # the wheel's environment
 
 OUTBASE is the production's output root on the host (launch_2gpu.sh: OUTBASE/gpu0, OUTBASE/gpu1;

@@ -530,7 +530,7 @@ cores, GPU and memory. These are the measured best values:
     ```bash
     export LBT_TABLE_CACHE=/path/on/local/disk/lbt_tables_v1.bin
     OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
-      ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/xscape/prod/out
+      ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
     ```
 
     `-j 4` with 4 threads was not better than `-j 3`. `--mps` and `MUSIC_CUDA_SYNC` don't

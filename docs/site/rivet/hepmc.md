@@ -5,7 +5,7 @@ production's hadron files as HepMC3: one event per physical event, the hadrons d
 chosen level with their decay vertices and mother links, the holes, the beams, the weights,
 the cross sections and the heavy-ion record. It runs where the readers run: the production
 container, the Mac wheel or the analysis venv (pyhepmc is part of their analysis packages;
-wheels for Linux x86-64 and aarch64 and for macOS arm64). Requires js-contrib later than 1.7.
+wheels for Linux x86-64 and aarch64 and for macOS arm64). Requires GLACIER (or js-contrib after 1.7).
 
 ```bash
 python hadrons_to_hepmc3.py OUT/campaign --out hepmc/auau.hepmc.gz -j 8 --centrality 5 --beams Au,Au,200   # Au+Au 0-10 %

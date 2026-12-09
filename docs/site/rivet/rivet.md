@@ -1,8 +1,8 @@
 # Rivet analysis examples
 
-[`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of js-analysis
+[`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of glacier-analysis
 holds Rivet analyses for the converted files, the helpers to combine pT-hat windows and to form
-R<sub>AA</sub>, and a README with every detail. Requires js-contrib later than 1.7.
+R<sub>AA</sub>, and a README with every detail. Requires GLACIER (or js-contrib after 1.7).
 
 !!! warning "Examples, not vetted analyses"
     `XSCAPE_HEPMC_TEST` and `XSCAPE_PI0_TRACE` check the files; `XSCAPE_AUAU_RAA` is the Au+Au
@@ -31,8 +31,8 @@ user with only the HepMC3 files has. conda-forge has ready-built Rivet packages 
 -c conda-forge rivet` for your platform); Rivet's Docker images work too.
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # rivet_ana is in js-analysis; Rivet needs nothing else of it
-cd ~/js-analysis/rivet_ana
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis   # rivet_ana is in glacier-analysis; Rivet needs nothing else of it
+cd ~/glacier-analysis/rivet_ana
 rivet-build RivetXSCAPE.so XSCAPE_HEPMC_TEST.cc && export RIVET_ANALYSIS_PATH=$PWD
 F=~/data/AuAu200_eloss_validation_hepmc/run1_a/auau_pthat7-9.hepmc.gz    # one HepMC3 file (below)
 rivet -a XSCAPE_HEPMC_TEST $F -o auau_pthat7-9.yoda
@@ -62,9 +62,9 @@ the `rivet` environment alone, without a production or X-SCAPE.
 | `pp_base_standard/`, `pp_base_stored/` | a base-level p+p sample decayed to `standard` (π⁰ with their photons) and as stored (π⁰ final), for `XSCAPE_PI0_TRACE` | 209, 99 MB |
 | `yoda/`, `yoda_pi0/` | the Rivet outputs of the R<sub>AA</sub> and π⁰ examples, for comparison | 1.3 MB |
 
-Download with js-contrib's OSDF tool ([Data on the OSDF](../run/osdf.md);
+Download with GLACIER's OSDF tool ([Data on the OSDF](../run/osdf.md);
 `tools/remote_transfer/js_osdf.py` makes its own Python environment on its first run, so it
-does not touch the `rivet` environment; in the Mac wheel the same command is `xscape-osdf`):
+does not touch the `rivet` environment; in the Mac wheel the same command is `glacier-osdf`):
 
 ```bash
 git clone https://github.com/glacier-hic/glacier.git && cd glacier
@@ -78,7 +78,7 @@ The Au+Au R<sub>AA</sub> from them, in the `rivet` environment (all run-1 and PP
 
 ```bash
 conda activate rivet
-cd ~/js-analysis/rivet_ana
+cd ~/glacier-analysis/rivet_ana
 H=~/data/AuAu200_eloss_validation_hepmc
 rivet-build RivetXSCAPEAuAu.so XSCAPE_AUAU_RAA.cc && export RIVET_ANALYSIS_PATH=$PWD
 mkdir -p yoda
@@ -139,8 +139,8 @@ within ΔR < R subtracted from the jet's transverse momentum; every jet spectrum
 (`_raw`).
 
 ```bash
-# in the environment with jetscape (container, Mac wheel or analysis venv), in ~/js-analysis/rivet_ana:
-EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's examples, in any setup
+# in the environment with jetscape (container, Mac wheel or analysis venv), in ~/glacier-analysis/rivet_ana:
+EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers, in any setup
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
 # then in the rivet environment (conda activate rivet), in the same folder:

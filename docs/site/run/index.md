@@ -29,7 +29,7 @@ surrogates. This section shows how to run them, from the fastest to the most com
 
 You need one of the
 two ready-made setups, the [production container](../install/container.md) (Linux with an
-NVIDIA GPU, or an HPC cluster) or the [xscape wheel](../install/mac.md) (Apple Silicon Mac),
+NVIDIA GPU, or an HPC cluster) or the [Mac wheel](../install/mac.md) (Apple Silicon Mac),
 or a [source build](../install/source.md).
 
 !!! abstract "Decay levels: what the productions store (defaults, releases after v1.7)"
@@ -114,9 +114,9 @@ each in a folder with a driver script, a user XML in `production/config/`, and a
 for campaigns. In the container they are under
 `/opt/glacier/production` (Docker starts in its
 `prod_AuAu_0_10_jet`; the productions run from there with their output under `/work`), and
-`xscape-examples /work` copies them into your mounted directory. On a Mac,
-`xscape-examples ~/xscape` does the same. The analyses of the outputs are in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) ([Analyse](../analysis/index.md)).
+`glacier-examples /work` copies them into your mounted directory. On a Mac,
+`glacier-examples ~/glacier-work` does the same. The analyses of the outputs are in
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) ([Analyse](../analysis/index.md)).
 
 | production | physics | writes | page |
 |---|---|---|---|
@@ -157,7 +157,7 @@ Every production works the same way.
   ```
 
   From v1.9 the runner is the package's [`pyglacier.jobs`][pyglacier.jobs] (also the command
-  `xscape-run-jobs`, with the driver in `$PROD_SCRIPT`); the three `run_jobs.sh` set their
+  `glacier-run-jobs`, with the driver in `$PROD_SCRIPT`); the three `run_jobs.sh` set their
   production's driver and file names and run it. `--dry-run` prints every job's command and
   writes nothing.
 

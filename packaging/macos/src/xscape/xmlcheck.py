@@ -147,7 +147,7 @@ def check_run(user_xml: str, main_xml: str | None) -> list[str]:
                 "(PDF:pSet = <number>), or a source build with LHAPDF"]
     gone = missing_modules(user_xml, main_xml)
     if gone:
-        return [f"{user_xml} needs modules this xscape wheel does not have, and X-SCAPE "
+        return [f"{user_xml} needs modules this Mac wheel does not have, and X-SCAPE "
                 "would only warn and run without them:\n    " + "\n    ".join(gone) +
                 "\nThe wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and the "
                 "FNO hydro. Remove these from the XML, or use a source "

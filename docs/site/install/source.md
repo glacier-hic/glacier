@@ -119,7 +119,7 @@ python tools/glacier verify-data      # the downloaded data against data/checksu
 tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the
 environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`,
 the other components in its `external_packages/` (glacier-contrib as
-`external_packages/js-contrib`), js-analysis in `external/js-analysis`.
+`external_packages/js-contrib`), glacier-analysis in `external/js-analysis`.
 
 | component | in | used for |
 |---|---|---|
@@ -130,7 +130,7 @@ the other components in its `external_packages/` (glacier-contrib as
 | freestream-milne | `.../external_packages/freestream-milne` | the 2+1D chain's free streaming |
 | glacier-contrib | `.../external_packages/js-contrib` | FastHydro, FnoHydro, PyFNOHydro, Visualization |
 | the LBT tables | `.../external_packages/LBT-tables` | LBT's scattering tables, needed at run time |
-| js-analysis | `external/js-analysis` | the analyses at the commit this release was tested with |
+| glacier-analysis | `external/js-analysis` | the analyses at the commit this release was tested with |
 
 !!! tip "After `git pull` of glacier"
     A pull can move pins in `glacier.lock.toml`: `python tools/glacier status` shows `DRIFT` for
@@ -235,24 +235,24 @@ their own suites in `external/xscape/external_packages/js-contrib/contribs/*/tes
 transfer scripts in `tools/remote_transfer/test`. `tools/gate.py` runs all of them, short
 productions and the analyses against a reference run: the check every change to GLACIER passes.
 
-## 7. The analyses (js-analysis)
+## 7. The analyses (glacier-analysis)
 
-The physics analyses are in [js-analysis](https://github.com/glacier-hic/glacier-analysis), not in
+The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in
 glacier. `tools/glacier fetch` puts the tested commit in `external/js-analysis`; for your own work,
 clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`:
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 conda activate js_fno
-source ~/js-analysis/env/use_tree.sh /path/to/glacier        # [BUILD_DIR], default external/xscape/build_gpu
-cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau   # the first event
+source ~/glacier-analysis/env/use_tree.sh /path/to/glacier        # [BUILD_DIR], default external/xscape/build_gpu
+cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau   # the first event
 python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5          # a jet production
 ```
 
 `use_tree.sh` sets `PYTHONPATH`, `JS_EXAMPLE` (the checkout's drivers, for the scripts that make
 their own input files) and `JETSCAPE_BUILD` for this shell, and installs nothing; source it
 again to switch trees. The other way, an editable install into the environment, and the details:
-[Analysis environment](analysis-env.md#an-x-scape-source-build).
+[Analysis environment](analysis-env.md#a-glacier-source-build).
 
 ## The dev container (Linux, NVIDIA)
 
@@ -311,4 +311,4 @@ the environment: [`tools/conda_install/README.md`](https://github.com/glacier-hi
 ## Next: run your first event
 
 With `build_gpu` built and `pyglacier` importing, [run your first event](../run/first-event.md),
-then analyse it from your js-analysis clone ([step 7](#7-the-analyses-js-analysis)).
+then analyse it from your glacier-analysis clone ([step 7](#7-the-analyses-glacier-analysis)).

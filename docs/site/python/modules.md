@@ -10,7 +10,7 @@ working Python module ports to C++ line by line, and a C++ module ports to Pytho
 
 Python modules need no compiler: they run with the [production container](../install/container.md)
 and the [Mac wheel](../install/mac.md) as they are, against the compiled X-SCAPE inside. The
-examples on this page are in `python_modules/` of the copied examples (`xscape-examples DEST`),
+examples on this page are in `python_modules/` of the copied examples (`glacier-examples DEST`),
 or in the repository under
 [`examples/python_modules/`](https://github.com/glacier-hic/glacier/tree/main/examples/python_modules).
 

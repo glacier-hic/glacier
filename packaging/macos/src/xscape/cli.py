@@ -1,5 +1,5 @@
 """
-The xscape wheel's commands:
+The Mac wheel's commands:
 
     runJetscape USER_XML [MAIN_XML]   X-SCAPE's runJetscape with this install's data, in the
                                        current directory (stops if the XML needs files it
@@ -105,7 +105,7 @@ def _tool(script: str, env: dict | None = None, args: list[str] | None = None) -
     path = UTILS / script
     prog = os.path.basename(sys.argv[0])
     if not path.is_file():
-        sys.exit(f"{prog}: {path} is not in this install (the xscape wheel ships js-contrib's "
+        sys.exit(f"{prog}: {path} is not in this install (the Mac wheel ships js-contrib's "
                  "utils/ from 0.2.0)")
     os.environ.update(environment())
     os.environ.update(env or {})

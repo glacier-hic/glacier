@@ -37,7 +37,7 @@ the host directory that is `/work` inside: if this copy was made with
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/examples/pythonic \
   ghcr.io/glacier-hic/glacier-prod:cu126 python oo_workflow.py --events 1 --outdir /work/out_oo
 # Apptainer: --nv for the GPU, --pwd for the working directory
-apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_prod.sif \
+apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" glacier_prod.sif \
   python oo_workflow.py --events 1 --outdir /work/out_oo
 ```
 

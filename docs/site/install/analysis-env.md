@@ -1,6 +1,6 @@
 # Analysis environment
 
-The analyses run from a clone of [js-analysis](https://github.com/glacier-hic/glacier-analysis), the
+The analyses run from a clone of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), the
 repository of the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O,
 Pb+Pb, the ROOT readers and the Rivet analyses), split from js-contrib with their history. They
 read the production files through GLACIER's readers, the `pyglacier` package (`import jetscape`
@@ -14,16 +14,16 @@ packages.
 
 Each of them has the analysis packages (pyglacier's `analysis` extra: the HDF5 readers, uproot
 and awkward, FastJet, vector, particle, hist, mplhep, scipy, pandas, Jupyter, pyhepmc, and
-pelicanfs for `osdf://` files). In each, you work from a clone of js-analysis:
+pelicanfs for `osdf://` files). In each, you work from a clone of glacier-analysis:
 
 | environment | for | how |
 |---|---|---|
 | **the analysis venv** | any computer: you get the files (from a disk or the [OSDF](../run/osdf.md)), or analyse on a laptop and simulate elsewhere | `env/setup_analysis_env.sh` of the clone, [below](#1-make-the-venv) |
-| **the Mac wheel** (xscape) | a Mac that also runs the productions | its venv already has the packages: [clone and run](#the-mac-wheel) |
+| **the Mac wheel** (glacier-macos) | a Mac that also runs the productions | its venv already has the packages: [clone and run](#the-mac-wheel) |
 | **the production container** | a Linux machine or cluster with the image | the image has the packages (not its `-slim` tags): [mount your clone](#the-production-container) |
 
-An **X-SCAPE source build** (for developers, the fourth setup) works too, from its conda
-environment, in one of two ways: [below](#an-x-scape-source-build).
+A **GLACIER source build** (for developers, the fourth setup) works too, from its conda
+environment, in one of two ways: [below](#a-glacier-source-build).
 
 The scripts that also make their input files (`AuAu-RHIC/run_validation.sh`, the
 `make_data.sh` scripts, `OO-RHIC/oo_bias.py`, ...) run GLACIER's production drivers. They
@@ -38,7 +38,7 @@ image their own copy.
 |---|---|
 | every HDF5 file of a production: pair, particlize and hadron files ([`pyglacier.hadrons_h5`][pyglacier.hadrons_h5], [`pyglacier.particlize_h5`][pyglacier.particlize_h5], [`pyglacier.showers`][pyglacier.showers]) | anything that runs X-SCAPE: `run_prod_jet.py`, `run_jobs.sh` |
 | `run_h5toROOT.py` (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot | re-hadronization (`hadronize.py`, `run_hadronize.py`): iSS and Pythia live in the compiled core |
-| the analysis scripts and notebooks of js-analysis, `jet_wake.ipynb`, the FastJet tutorials | the ROOT macros and the C++ reader, unless ROOT is added ([below](#root-next-to-it)) |
+| the analysis scripts and notebooks of glacier-analysis, `jet_wake.ipynb`, the FastJet tutorials | the ROOT macros and the C++ reader, unless ROOT is added ([below](#root-next-to-it)) |
 | the visualization of stored files (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py --file`) | the visualization of a live event |
 
 `pyglacier.HAS_CORE` is `False` in this venv. That is expected: every reader works without the
@@ -56,7 +56,7 @@ compiled core.
     | environment | decays base-level files with | HepMC3 (`pyhepmc`) |
     |---|---|---|
     | production container | the compiled decayer (Pythia 8.312) | included |
-    | Mac wheel (xscape, macOS 26) | the compiled decayer (Pythia 8.310, bundled) | included in `pyglacier[analysis]` |
+    | Mac wheel (glacier-macos, macOS 26) | the compiled decayer (Pythia 8.310, bundled) | included in `pyglacier[analysis]` |
     | this venv, Linux x86-64 | `pythia8mc` 8.312.1, the container's Pythia: the same decays (Python 3.9&ndash;3.13) | included |
     | this venv, Apple-silicon macOS 15 or later | `pythia8mc` 8.318.3 (Python 3.9&ndash;3.14) | included |
     | this venv, **Linux aarch64** (e.g. a GB10) | none: no `pythia8mc` wheel. Use the [production container](container.md), or read as stored | included |
@@ -76,8 +76,8 @@ compiled core.
 ## 1. Make the venv
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis
-cd js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git
+cd glacier-analysis
 env/setup_analysis_env.sh
 ```
 
@@ -87,10 +87,10 @@ The script
    argument). Re-running it on an existing venv updates it;
 2. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default
    `main`; `GLACIER_REF=v1.0.0` for a release), or takes your checkout with `--glacier DIR`
-   (a js-contrib up to v1.9: `--js-contrib DIR`);
+   (for js-contrib v1.9: glacier-analysis's tag `v1.9`, whose script takes `--js-contrib DIR`);
 3. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis`
    (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia`
-   (Pythia's Python module, where a wheel exists), plus js-analysis's own
+   (Pythia's Python module, where a wheel exists), plus glacier-analysis's own
    `env/requirements_extra.txt`, about 1.6 GB in total. The production image and the Mac
    wheel install the same lists;
 4. downloads MUSIC's two hotQCD EoS tables (3.2 MB each, md5-checked) into the venv: EOS 91
@@ -131,7 +131,7 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--uv` | create the venv and install with [uv](https://docs.astral.sh/uv/): much faster (uv must be on `PATH`) |
 | `--python PY` | the interpreter for the venv (default `python3`; 3.10 or later). On a Mac `python3` is often Apple's 3.9: `--python /opt/homebrew/bin/python3` |
 | `--glacier DIR` | the glacier checkout whose readers (pyglacier, `python/`) are installed (default `$GLACIER`, else a clone at `$GLACIER_REF` in the venv) |
-| `--js-contrib DIR` | instead, a js-contrib up to v1.9 (a checkout, or an X-SCAPE tree's `external_packages/js-contrib`): its PyJetscape |
+| `--js-contrib DIR` | stops with a pointer: js-contrib up to v1.9 takes glacier-analysis's tag `v1.9` (`git checkout v1.9`), whose script installs that js-contrib's PyJetscape |
 | `--no-viz` | leave out pyvista/vtk/ffmpeg (about 0.6 GB of the 1.6 GB) |
 | `--no-pythia` | leave out Pythia's Python module (`pythia8mc`); the readers then cannot decay base-level files when reading (after v1.7) |
 | `--with-fasthydro` | also install [FastHydro](../python/fasthydro.md) (glacier-contrib, at the commit glacier's manifest pins), for FastHydro's own files and readers; **not needed for the production files**. Its solver also needs `pip install torch` |
@@ -144,17 +144,17 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--check DIR` | at the end, open the production files in `DIR` |
 
 Full description: [`env/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)
-of js-analysis and `env/setup_analysis_env.sh --help`.
+of glacier-analysis and `env/setup_analysis_env.sh --help`.
 
 ## The Mac wheel
 
-The [xscape wheel](mac.md)'s venv has the analysis packages (`xscape` requires
-`pyglacier[analysis]`) and its own production drivers and configs (inside the wheel). Clone js-analysis and run from the clone in that venv:
+The [Mac wheel](mac.md)'s venv has the analysis packages (`glacier-macos` requires
+`pyglacier[analysis]`) and its own production drivers and configs (inside the wheel). Clone glacier-analysis and run from the clone in that venv:
 
 ```bash
-source ~/.venvs/xscape-<version>/bin/activate
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
-cd ~/xscape/js-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
+source ~/.venvs/glacier-<version>/bin/activate
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
+cd ~/glacier-work/glacier-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
 The installed `pyglacier` points the analyses at the wheel's drivers, so no `JS_EXAMPLE` is
@@ -167,41 +167,41 @@ analysis venv next to it.
 The [image](container.md) has the analysis packages (pyglacier's `analysis` extra; not the
 `-slim` tags, which hold the production only) and its own glacier (`/opt/glacier`), but not the
 analyses.
-Clone js-analysis on the host into the directory you mount at `/work`, so that the results
+Clone glacier-analysis on the host into the directory you mount at `/work`, so that the results
 land in your clone, and mount the production files next to it:
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/js-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 \
+  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
 Inside, the image's `pyglacier` points the analyses at the image's drivers, so no
 `JS_EXAMPLE` is needed; the scripts that make data run the image's drivers and write into
 `--out` / `$OUT` (your clone's `runs/`, or a mounted folder). With Apptainer, `--bind` instead
-of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md).
+of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-glacier-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md).
 
-## An X-SCAPE source build
+## A GLACIER source build
 
 A [source build](source.md)'s install script installs its checkout's `pyglacier` package into
 the conda environment (`js_fno`, `fno_env_mlx`) as an editable package (B below, already done),
 so the analyses run in it as they are. To use another checkout in a shell (a second one, a
-worktree, an X-SCAPE tree with js-contrib up to v1.9), A points that shell at it:
+worktree), A points that shell at it:
 
 **A. `use_tree.sh`, per shell.** It points the current shell at one tree, in front of the
 installed one, and installs nothing:
 
 ```bash
 conda activate js_fno
-source ~/js-analysis/env/use_tree.sh ~/glacier                # [BUILD_DIR], default external/xscape/build_gpu
-cd ~/js-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
+source ~/glacier-analysis/env/use_tree.sh ~/glacier                # [BUILD_DIR], default external/xscape/build_gpu
+cd ~/glacier-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
 It sets `PYTHONPATH` (the checkout's `python/` and glacier-contrib's FastHydro), `JS_EXAMPLE`
 (its `production/`: the drivers and configs the data-making scripts run) and `JETSCAPE_BUILD`.
-Source it again with another checkout to switch (a production checkout, a worktree, an X-SCAPE
-tree of js-contrib v1.9); it works in bash and zsh. The analysis packages come from that
+Source it again with another checkout to switch (a production checkout, a worktree); it works
+in bash and zsh. The analysis packages come from that
 environment: add missing ones with conda, not pip, which may replace the numpy the checkout's
 `pyjetscape_core` is built against.
 
@@ -222,14 +222,15 @@ analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
   installed one's readers. `use_tree.sh` (or `PYTHONPATH`) comes first and overrides it for a
   shell; `pip uninstall pyglacier` takes it out again.
 
-js-analysis needs GLACIER or js-contrib v1.9 (the readers' `read_units`, `kinematics`, `jets`
-and `stitching`): with an older tree, `analysis/common` stops with a message that says so.
+glacier-analysis needs GLACIER (the readers' `read_units`, `kinematics`, `jets` and `stitching`):
+with an older tree, `analysis/common` stops with a message that says so; for js-contrib v1.9 use
+its tag `v1.9`.
 
 ## ROOT next to it
 
 ROOT isn't needed: `run_h5toROOT.py` falls back to uproot, and the ntuples hold the same
 hadrons. You want ROOT for PyROOT and RDataFrame, the `root` prompt and browser, the ROOT macros
-and the C++ reader of js-analysis's `analysis_root/`, or the `--bits-p`/`--bits-x` options of
+and the C++ reader of glacier-analysis's `analysis_root/`, or the `--bits-p`/`--bits-x` options of
 `run_h5toROOT.py`. A venv sees ROOT only when it is made **from the Python that ROOT was built
 for**, with `--system-site-packages`.
 
@@ -246,7 +247,7 @@ for**, with `--system-site-packages`.
     conda activate root
 
     # 3. the venv, from this env's Python
-    cd js-analysis
+    cd glacier-analysis
     env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
     ```
 
@@ -260,7 +261,7 @@ for**, with `--system-site-packages`.
     python "$EX/prod_AuAu_0_10_jet/run_h5toROOT.py" /path/to/out -j 4
 
     conda activate root
-    root -l -b -q 'analysis_root/hadron_distributions.C+("/path/to/out")'      # in js-analysis
+    root -l -b -q 'analysis_root/hadron_distributions.C+("/path/to/out")'      # in glacier-analysis
     ```
 
     The same works with any other ROOT that has PyROOT (LCG/CVMFS, Homebrew, a source build):
@@ -270,7 +271,7 @@ for**, with `--system-site-packages`.
 === "one conda env with everything (untested)"
 
     ```bash
-    cd js-analysis
+    cd glacier-analysis
     conda env create -f env/environment.yml    # env "js_analysis"
     conda activate js_analysis
     pip install --no-deps -e /path/to/glacier/python   # the readers (a glacier checkout)
@@ -315,7 +316,7 @@ and read the published productions: [Data on the OSDF](../run/osdf.md).
 
 ```bash
 source ~/.venvs/js_analysis/bin/activate
-cd ~/js-analysis && jupyter lab analysis/wake_hadrons.ipynb             # js-analysis's notebooks
+cd ~/glacier-analysis && jupyter lab analysis/wake_hadrons.ipynb             # glacier-analysis's notebooks
 cd "$(python -c 'from pyglacier import paths; print(paths.production_dir())')/prod_AuAu_0_10_jet"
 jupyter notebook jet_wake.ipynb                                         # GLACIER's
 ```
@@ -325,7 +326,7 @@ The notebooks name the kernel they were saved with. If Jupyter asks, choose
 elsewhere (VS Code, a JupyterLab of another env), register the venv with `--kernel js_analysis`
 and choose that kernel. The notebooks take their inputs from environment variables:
 `jet_wake.ipynb` reads `out/AuAu_0_10_jet_seed0001.h5` next to it unless `WAKE_H5` names
-another pair file; js-analysis's need theirs set: `HADRON_DIR=/path/to/out` (the
+another pair file; glacier-analysis's need theirs set: `HADRON_DIR=/path/to/out` (the
 `analysis/tutorials` notebooks), `WAKE_HAD=.../wake_hadrons.h5` and `WAKE_OBS=.../wake_observables.h5`
 (`wake_hadrons.ipynb`, `wake_observables.ipynb`); each stops with the variable's name when it is
 missing.
@@ -351,7 +352,7 @@ Quote the argument: zsh treats `[...]` as a pattern. The readers, [`HadronArray`
 views, the analyses' functions and the notebooks work with it; running X-SCAPE does not. Unlike
 the setup script, it does not install pyvista, and it does not fetch the EoS tables: download
 both as in the conda tab above and point `MUSIC_EOS_TABLE` at one of them (the tools take the
-other from the same directory). js-analysis needs pyglacier, or a pyjetscape wheel of 1.9.
+other from the same directory). glacier-analysis needs pyglacier, or a pyjetscape wheel of 1.9.
 
 ## Threads and memory
 
@@ -361,7 +362,7 @@ and keep processes × threads at or below the number of cores.
 | tool | parallel with | memory |
 |---|---|---|
 | [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader] | one process; split a campaign by `events=` over processes | the units it reads: a background of 2000 oversamples is ~14 M hadrons, ~1.5 GB with the derived kinematics (estimate) |
-| `wake_observables.py -j N`, `wake_hadrons.py -j N` (js-analysis) | N processes over files | about +0.5 GB per process for the read-ahead (`wake_observables.py`) |
+| `wake_observables.py -j N`, `wake_hadrons.py -j N` (glacier-analysis) | N processes over files | about +0.5 GB per process for the read-ahead (`wake_observables.py`) |
 | `run_h5toROOT.py -j N` | N processes | ~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples |
 | `hadron_distributions.C` (RDataFrame) | its `threads` argument | |
 | numpy (OpenBLAS) | `OPENBLAS_NUM_THREADS` | set it to 1 when running with `-j`, or the processes oversubscribe the cores |

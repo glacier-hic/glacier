@@ -6,9 +6,9 @@
     [note on the analysis section](index.md).
 
 Every notebook sits next to the code or the production it belongs to; this page is the index.
-Those under `analysis/` and `analysis_root/` are in [js-analysis](https://github.com/glacier-hic/glacier-analysis)
+Those under `analysis/` and `analysis_root/` are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)
 (run them from your clone); those under `prod_*/`, `pythonic/` and the validation studies are
-js-contrib's examples (in the container and the Mac wheel, your `xscape-examples` copy).
+GLACIER's production drivers and examples (in the container and the Mac wheel, your `glacier-examples` copy).
 Each one reads its inputs from environment variables, listed in its first code cell; set them
 (most have no usable default, and the notebook stops with the variable's name), so the same
 notebook runs on your own run or on a downloaded campaign. Most are committed with their outputs, so they can be read on GitHub before running
@@ -20,7 +20,7 @@ Set the notebook's variables, then open it in Jupyter or run it headless:
 
 ```bash
 source ~/.venvs/js_analysis/bin/activate                  # the analysis venv
-cd ~/js-analysis                                          # your clone of js-analysis
+cd ~/glacier-analysis                                          # your clone of glacier-analysis
 HADRON_DIR=/path/to/campaign jupyter lab analysis/tutorials/hadron_distributions.ipynb
 HADRON_DIR=/path/to/campaign jupyter nbconvert --to notebook --execute --inplace \
     analysis/tutorials/hadron_distributions.ipynb
@@ -33,7 +33,7 @@ files decayed to `standard`; `stored`, `pi0_stable`, pids or per file type, as `
 
 The notebooks name the kernel they were saved with; in the venv choose `Python 3 (ipykernel)`, or
 the kernel registered with `setup_analysis_env.sh --kernel NAME` (for VS Code or another
-JupyterLab). On the Mac, the xscape environment runs them too, from your clone of js-analysis
+JupyterLab). On the Mac, the Mac wheel's environment runs them too, from your clone of glacier-analysis
 ([Analysis environment](../install/analysis-env.md#the-mac-wheel)); from 0.2.0 it has pelicanfs, so the notebooks that
 read from the OSDF need nothing extra.
 

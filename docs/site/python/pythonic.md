@@ -26,7 +26,7 @@ with js.JobDir("out_quick", "oo_workflow.xml") as job, \
         print(i, len(partons), "partons;", jets.pt.tolist())
 ```
 
-Run it in `pythonic/` of your copy of the examples (`xscape-examples`), where
+Run it in `pythonic/` of your copy of the examples (`glacier-examples`), where
 `oo_workflow.xml` is, as on [Python](index.md#a-first-event-from-python); with v1.9 it prints
 `0 8 partons; [[11.9..., 15.2...]]` and two more events (the jets' pT per sample).
 The complete worked example is

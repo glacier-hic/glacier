@@ -1,6 +1,6 @@
 # Rapid: 2+1D hydro
 
-!!! warning "Requires js-contrib later than 1.6"
+!!! warning "Requires GLACIER (or js-contrib after 1.6)"
     The 2+1D chain is in the releases after v1.6: the [production container](../install/container.md)
     and the [xscape Mac wheel](../install/mac.md) of a later version run it as they are; v1.6 and its
     containers and Mac wheel do not have it. Its tune
@@ -40,7 +40,7 @@ for dN/dη from it).
 
 From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on
 [the container page](../install/container.md); on a Mac: in the wheel's environment, in the copy
-`xscape-examples` makes). Every job runs in its own working directory, so several can run at once:
+`glacier-examples` makes). Every job runs in its own working directory, so several can run at once:
 
 ```bash
 # one job: 10 jet events, a new medium every event, free streaming on the GPU
@@ -121,7 +121,7 @@ run gets:
 
 The Au+Au R<sub>AA</sub> validation on the 2+1D medium (the 3D run's parts, seeds and statistics,
 78,042 events; [results](../analysis/auau-rhic.md)), from `analysis/AuAu-RHIC` of your
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
 
 ```bash
 ./run_validation.sh --out OUT --medium 2d --n-frag 10 -j 10 a b c

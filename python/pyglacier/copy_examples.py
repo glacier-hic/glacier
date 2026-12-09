@@ -2,7 +2,7 @@
 python/pyglacier/copy_examples.py
 
 ``glacier-examples [DEST]`` -- copy PyJetscape's examples into a writable directory: the
-console script of the installed package (the xscape wheel), the Python twin of the
+console script of the installed package (the Mac wheel, glacier-macos), the Python twin of the
 production image's utils/container/glacier-examples.
 
 ``glacier-utils [DEST]`` -- the same for the tools (glacier's tools/, js-contrib's utils/ up

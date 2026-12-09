@@ -273,7 +273,7 @@ def resolve_parent_path(text: str, build: str) -> tuple:
 
     The path relative to ``build`` (the working directory of an in-build run); if that's
     missing, ``build`` joined with each tail of its parts, longest first. An installed
-    tree (the xscape wheel's share/xscape) has no ../external_packages or ../config, and
+    tree (the Mac wheel's share/xscape) has no ../external_packages or ../config, and
     keeps iSS_tables, iSS_parameters.dat and config/ directly in it. So
     ../external_packages/iSS/iSS_tables resolves to <build>/iSS_tables and
     ../config/HH_LightExcitedMesons.xml to <build>/config/HH_LightExcitedMesons.xml.

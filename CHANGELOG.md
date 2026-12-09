@@ -33,7 +33,7 @@ same files as v1.9's.
 | js-contrib (FastHydro, FnoHydro, Visualization) | glacier-contrib (js-contrib's repository, branch `glacier`), one distribution `glacier-contrib` |
 | the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/glacier-hic/glacier-prod:cuNNN-v1.0.0`, built from the manifest |
 | the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`) | the glacier releases (`xscape`, `pyglacier`); `install.sh` in `packaging/macos/` |
-| `xscape-examples ~/xscape/examples` (one folder) | `xscape-examples ~/xscape`: `~/xscape/production` and `~/xscape/examples` |
+| `glacier-examples ~/glacier-work/examples` (one folder) | `glacier-examples ~/glacier-work`: `~/glacier-work/production` and `~/glacier-work/examples` |
 
 ### New
 
@@ -42,7 +42,7 @@ same files as v1.9's.
 - js-analysis's `env/setup_analysis_env.sh` installs the readers from a glacier checkout
   (`--glacier DIR`, or a clone). js-analysis's main imports `pyglacier`; with js-contrib v1.9
   use its tag `v1.9`.
-- `pyglacier.paths.production_dir()`; `xscape-utils` copies the tools without glacier's own.
+- `pyglacier.paths.production_dir()`; `glacier-utils` copies the tools without glacier's own.
 
 ### Deprecated
 

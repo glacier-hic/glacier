@@ -95,7 +95,7 @@ next to its HTML (`run/auau-jet/index.md`), and `/llms-full.txt` (all pages in o
 - **The description at the top** of `llms.txt` is `markdown_description` in `mkdocs.yml`.
 - **The instruction file for coding agents** is not part of the site: it is
   [`examples/AGENTS.md`](https://github.com/glacier-hic/glacier/blob/main/examples/AGENTS.md),
-  copied to users by `xscape-examples`. Keep it short (it is read at the start of every
+  copied to users by `glacier-examples`. Keep it short (it is read at the start of every
   session) and in step with the pages it summarizes.
 
 ## Publish

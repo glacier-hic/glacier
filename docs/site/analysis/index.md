@@ -96,20 +96,21 @@ flowchart TB
 |---|---|---|
 | **the analysis venv** (recommended) | every HDF5 file, the ROOT files through uproot, FastJet in Python, the notebooks, `run_h5toROOT.py` | [Analysis environment](../install/analysis-env.md) |
 | **the analysis venv + ROOT** (conda) | the above plus PyROOT, RDataFrame, the C++ macros and FastJet in C++ | [Analysis environment](../install/analysis-env.md), and [ROOT and C++](root.md) |
-| **the Mac wheel** (Apple Silicon) | the same environment that runs X-SCAPE also analyses; on any other computer `pyjetscape[analysis]` installs the readers alone | [Mac (xscape wheel)](../install/mac.md) |
+| **the Mac wheel** (Apple Silicon) | the same environment that runs X-SCAPE also analyses; on any other computer `pyglacier[analysis]` installs the readers alone | [Mac (wheel)](../install/mac.md) |
 | **the production container** | re-hadronizing stored surfaces (`hadronize.py`: more oversamples, other iSS settings), which needs X-SCAPE | [Production container](../install/container.md) |
-| **an X-SCAPE source build** | developers: the analyses with the tree's own readers and build | [Analysis environment](../install/analysis-env.md#an-x-scape-source-build) |
+| **a GLACIER source build** | developers: the analyses with the tree's own readers and build | [Analysis environment](../install/analysis-env.md#a-glacier-source-build) |
 
-**The analyses are in [js-analysis](https://github.com/glacier-hic/glacier-analysis).** The analysis
+**The analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).** The analysis
 scripts and notebooks (everything under `analysis/`, `analysis_root/` and `rivet_ana/` on these
 pages) are in that repository: run them from a clone of it. Where the clone goes: for the
 analysis venv, it is the clone the venv was made from; for the container, cloned on the host
-into the folder mounted at `/work` (`/work/js-analysis`); for the Mac wheel,
-`~/xscape/js-analysis`; for a source build, any clone plus `source env/use_tree.sh <X-SCAPE tree>`.
-`~/js-analysis` on these pages stands for it. js-analysis needs js-contrib v1.9 or later. The
-production notebooks (`jet_wake.ipynb`, `pythonic/`) and the
-converters stay in js-contrib's examples: your `xscape-examples` copy, or
-`$(python -c 'from pyglacier import paths; print(paths.examples_dir())')` in any setup.
+into the folder mounted at `/work` (`/work/glacier-analysis`); for the Mac wheel,
+`~/glacier-work/glacier-analysis`; for a source build, any clone plus `source env/use_tree.sh <glacier checkout>`.
+`~/glacier-analysis` on these pages stands for it. glacier-analysis needs GLACIER (for js-contrib
+v1.9: its tag `v1.9`). The production notebooks (`jet_wake.ipynb`) and the converters are
+GLACIER's production drivers, the `pythonic/` notebooks its examples: your `glacier-examples`
+copy (`production/`, `examples/`), or `$(python -c 'from pyglacier import paths;
+print(paths.production_dir())')` (and `paths.examples_dir()`) in any setup.
 
 The venv installs PyJetscape's pure-Python readers ([`pyglacier.hadrons_h5`][pyglacier.hadrons_h5],
 [`pyglacier.particlize_h5`][pyglacier.particlize_h5], ...), h5py with `hdf5plugin` (the files are Blosc-compressed),

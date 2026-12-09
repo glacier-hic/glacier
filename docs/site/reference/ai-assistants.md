@@ -7,7 +7,7 @@ is set up. Two things give it that knowledge:
 - **instruction files in your two folders**, `AGENTS.md` (with a `CLAUDE.md` that imports it),
   for assistants that work in your terminal and on your files (Claude Code, OpenAI Codex,
   Cursor, GitHub Copilot and others): one in your copy of the examples, for **running** X-SCAPE,
-  and one at the top of your [js-analysis](https://github.com/glacier-hic/glacier-analysis) clone,
+  and one at the top of your [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) clone,
   for **analysing** the files;
 - **this website as plain Markdown**, [`llms.txt`](https://glacier-hic.github.io/glacier/llms.txt)
   and [`llms-full.txt`](https://glacier-hic.github.io/glacier/llms-full.txt), for any
@@ -20,18 +20,18 @@ each hold an instruction file. Start the assistant in the one that fits what you
 
 | to | start in | its file tells the assistant |
 |---|---|---|
-| run events and productions | your copy of the examples (`xscape-examples`) | the commands per installation, a first test, the drivers, campaigns and stage 2, the output files, the rules |
-| analyse the files, write an analysis | your js-analysis clone | the environment per setup, a first check, the map of the analyses, the readers and their building blocks, decay levels and errors, Rivet, the rules |
+| run events and productions | your copy of the examples (`glacier-examples`) | the commands per installation, a first test, the drivers, campaigns and stage 2, the output files, the rules |
+| analyse the files, write an analysis | your glacier-analysis clone | the environment per setup, a first check, the map of the analyses, the readers and their building blocks, decay levels and errors, Rivet, the rules |
 
 ```bash
-xscape-examples ~/xscape      # once; in the container: xscape-examples /work
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # once
-cd ~/xscape/examples                   # to run; or: cd ~/xscape/js-analysis to analyse
+glacier-examples ~/glacier-work      # once; in the container: glacier-examples /work
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # once
+cd ~/glacier-work/examples                   # to run; or: cd ~/glacier-work/glacier-analysis to analyse
 claude                                 # Claude Code; or codex, cursor-agent, ...
 ```
 
 Each file points to the other, so an assistant started for one task can look the other up: the
-examples' file names js-analysis and where its clone is, and js-analysis's file finds the
+examples' file names glacier-analysis and where its clone is, and glacier-analysis's file finds the
 examples' through `pyglacier.paths` in every setup
 (`$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/AGENTS.md`). The rules
 are the same in both: test with one or two events first, start no campaign without your go,
@@ -42,7 +42,7 @@ Then ask in plain words, for example:
 
 - In the examples: "Run one one-stage Au+Au event, then two Au+Au jet events with seed 1, hadronize them
   with 200 oversamples, and check the logs."
-- In js-analysis: "Analyse the Au+Au event in `~/xscape/out_auau`", "What is in
+- In glacier-analysis: "Analyse the Au+Au event in `~/glacier-work/out_auau`", "What is in
   `out/AuAu_0_10_jet_seed0001_particlize.h5`?", "Write a script that reads this campaign and
   makes the wake in Δφ, with errors."
 
@@ -57,7 +57,7 @@ Then ask in plain words, for example:
 `CLAUDE.md` is Claude Code's own file name; other assistants do not look for it. `AGENTS.md`
 is the name most tools share, which is why the text lives there and `CLAUDE.md` only points
 to it. Change `AGENTS.md` if you want to add rules of your own (your cluster's batch system,
-where your data are); in the js-analysis clone, keep such changes out of what you commit, or
+where your data are); in the glacier-analysis clone, keep such changes out of what you commit, or
 in a branch of your own.
 
 !!! note "If your copy has no `AGENTS.md`"
@@ -65,7 +65,7 @@ in a branch of your own.
     older installation, download them into your copy:
 
     ```bash
-    cd ~/xscape
+    cd ~/glacier-work
     B=https://raw.githubusercontent.com/glacier-hic/glacier/main/examples
     curl -LO $B/AGENTS.md -LO $B/CLAUDE.md
     ```
@@ -97,7 +97,7 @@ page, each linking to that page as Markdown.
   a custom GPT, NotebookLM), or with a model that has a context of a million tokens.
 - **For commands,** also paste the instruction file of the task:
   [GLACIER's `AGENTS.md`](https://github.com/glacier-hic/glacier/blob/main/examples/AGENTS.md)
-  to run X-SCAPE, [js-analysis's `AGENTS.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/AGENTS.md)
+  to run X-SCAPE, [glacier-analysis's `AGENTS.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/AGENTS.md)
   to analyse. Each is short and holds the rules and the per-setup command forms.
 
 ## What to check yourself

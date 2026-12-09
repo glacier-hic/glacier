@@ -1,4 +1,4 @@
-# Building the xscape wheel
+# Building the Mac wheel
 
 The recipe for the `xscape` wheel: X-SCAPE with MUSIC on the Metal GPU, for Apple Silicon
 Macs on macOS 26 or later, Python 3.13, installed with uv. Design and decisions: the
@@ -26,7 +26,7 @@ python -m venv tools && tools/bin/pip install uv delocate wheel
 PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=$PWD/tools/bin ./build_wheel.sh
 # (XSCAPE_SRC=<another X-SCAPE tree> builds from that tree instead)
 # -> dist/xscape-<ver>-cp313-cp313-macosx_26_0_arm64.whl, dist/pyjetscape-<ver>-py3-none-any.whl,
-#    dist/xscape-<ver>-cp313.lock.txt
+#    dist/glacier-<ver>-cp313.lock.txt
 ```
 
 `XSCAPE_SRC` needs X-SCAPE, js-contrib and music4gpu at their `mac_wheel` branches (or
@@ -45,8 +45,8 @@ PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=$PWD/tools/bin ./release.s
 
 ```bash
 uv venv ~/.venvs/xscape --python 3.13 && source ~/.venvs/xscape/bin/activate
-curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v<ver>/xscape-<ver>-cp313.lock.txt
-uv pip sync xscape-<ver>-cp313.lock.txt     # the lock names the wheels by URL, hash-checked
+curl -LO https://github.com/jhputschke/xscape-macos/releases/download/v<ver>/glacier-<ver>-cp313.lock.txt
+uv pip sync glacier-<ver>-cp313.lock.txt     # the lock names the wheels by URL, hash-checked
 glacier-fetch-data lbt                 # LBT tables into ~/Library/Caches/xscape, linked in
 glacier-selftest                       # the environment
 glacier-examples ~/glacier-work              # ~/glacier-work/production and ~/glacier-work/examples, editable

@@ -42,8 +42,8 @@ import sys
 
 import numpy as np
 
-#: --help: the command of the macOS xscape wheel (xscape-macos cli.py runs this script)
-WHEEL = "In the macOS xscape wheel this is the command glacier-h5-inspect, in the wheel's environment: glacier-h5-inspect FILE.h5 --stats"
+#: --help: the command of the Mac wheel (glacier-macos) (xscape-macos cli.py runs this script)
+WHEEL = "In the Mac wheel (glacier-macos) this is the command glacier-h5-inspect, in the wheel's environment: glacier-h5-inspect FILE.h5 --stats"
 
 try:
     import h5py

@@ -81,8 +81,8 @@ behind `run_jobs.sh`) are part of the package. See [Python](../python/index.md).
 | setup | for | runs on |
 |---|---|---|
 | Production container `ghcr.io/glacier-hic/glacier-prod` | productions, your own scripts and Python modules, analysis | Linux with an NVIDIA GPU (Docker), HPC clusters (Apptainer) |
-| xscape wheel ([jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos)) | the same, natively with the Mac's GPU | Apple Silicon Macs, macOS 26 or later |
-| Analysis environment (a Python venv, made from a clone of [js-analysis](https://github.com/glacier-hic/glacier-analysis)) | reading and analysing production files; the analyses of js-analysis | any computer with Python 3.10 or later; no GPU, no X-SCAPE build |
+| Mac wheel (`glacier-macos`, on the [glacier releases](https://github.com/glacier-hic/glacier/releases)) | the same, natively with the Mac's GPU | Apple Silicon Macs, macOS 26 or later |
+| Analysis environment (a Python venv, made from a clone of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)) | reading and analysing production files; the analyses of glacier-analysis | any computer with Python 3.10 or later; no GPU, no X-SCAPE build |
 | Source build (conda) | changing the C++ code, the bindings or the Python package | Mac (Metal), Linux |
 
 The container and the wheel come precompiled. Which one to choose:
@@ -112,7 +112,7 @@ GLACIER builds on X-SCAPE and follows its releases: its manifest pins a tested c
 X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS),
 the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch`
 puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs
-(FastHydro, FnoHydro, PyFNOHydro, Visualization) live in glacier-contrib, to X-SCAPE what
+(FastHydro, FnoHydro, PyFNOHydro, Visualization) live in [glacier-contrib](https://github.com/glacier-hic/glacier-contrib), to X-SCAPE what
 fastjet-contrib is to FastJet: contributions in their own repository that plug into the
 framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in
 [Contribs and repositories](../reference/contribs.md).
@@ -140,7 +140,7 @@ flowchart TB
   H5 -->|"CPU stage"| HADR[("hadron files")]
   H5 --> OSDF[("OSDF<br/>osdf:///fno4hic")]
   HADR --> OSDF
-  OSDF --> ANA["js-analysis<br/>numpy · FastJet · ROOT"]
+  OSDF --> ANA["glacier-analysis<br/>numpy · FastJet · ROOT"]
   H5 --> TRAIN["FNO training"]
   OSDF --> TRAIN
 ```

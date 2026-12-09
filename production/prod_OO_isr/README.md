@@ -177,7 +177,7 @@ one container per GPU with these settings (8 jobs per GPU, 3 threads,
 ```bash
 OO=/opt/glacier/production/prod_OO_isr
 apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
-  --pwd "$OO" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
+  --pwd "$OO" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   ./run_jobs.sh -j 8 --mps 32 60 0 /work/OO_a --bulk-hadrons 100 --no-particlize
 ```
 

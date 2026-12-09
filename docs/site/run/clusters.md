@@ -73,7 +73,7 @@ idle.
 login nodes with arm64 GPU nodes such as GH200, add `--arch arm64`):
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
 ```
 
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting
@@ -84,7 +84,7 @@ PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
 srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
   apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-  --pwd "$PROD" --bind "$WORK:/work" xscape_prod.sif \
+  --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
   python run_prod_jet.py --events 1 --seed 1 --outdir /work/lbt_cache/init \
     --seed-registry none 2>&1 | grep "LBT:"
 rm -r $WORK/lbt_cache/init                 # the test event, not needed
@@ -94,16 +94,16 @@ The `grep` shows `LBT: wrote the table cache /work/lbt_cache/lbt_tables_v1.bin`.
 and amd64 nodes share a file system, keep one file per architecture
 (`LBT_CACHE=/work/lbt_cache/lbt_tables_v1_arm64.bin`).
 
-**3. A trial, then the campaign** (from a js-contrib checkout):
+**3. A trial, then the campaign** (from a glacier checkout):
 
 ```bash
 # trial: 2 tasks, 2 jobs of 15 events each
-SIF=$PWD/xscape_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=2 EVENTS=15 P=2 \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=2 EVENTS=15 P=2 \
   EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
   sbatch --array=0-1 --time=2:00:00 tools/slurm_prod_array.sh
 
 # the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds
-SIF=$PWD/xscape_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=40 EVENTS=15 \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=40 EVENTS=15 \
   EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
   sbatch --array=0-19 tools/slurm_prod_array.sh
 ```
@@ -116,7 +116,7 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 
 | variable | default | |
 |---|---|---|
-| `SIF` | `$HOME/xscape_prod.sif` | the image |
+| `SIF` | `$HOME/glacier_prod.sif` | the image |
 | `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks |
 | `PROD` | `auau` | `oo` runs `prod_OO_isr` |
 | `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | | campaign name, jobs per task, events per job, jobs at once per GPU |
@@ -149,7 +149,7 @@ hadronizes the campaign with the same image, without a GPU: task *t* runs `run_h
 on `WORK/CAMPAIGN/t<ttt>/`, the directory of stage-1 task *t*, one process per core.
 
 ```bash
-SIF=$PWD/xscape_prod.sif CAMPAIGN=pth10-40_eta06_c2 \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 \
   HAD_ARGS="--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
   sbatch --array=0-19 tools/slurm_hadronize.sh
 ```
@@ -173,7 +173,7 @@ its own container), OUTDIR and campaign name. OUTDIRs side by side share the see
 starts one container per GPU, each running `run_jobs.sh` with MPS, guards the disk and can
 upload every finished job to the OSDF while the campaign runs.
 [`tools/launch_2gpu_oo.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh)
-does the same for O+O. Run them from `tools/` of a js-contrib checkout:
+does the same for O+O. Run them from `tools/` of a glacier checkout:
 
 ```bash
 cd glacier/tools
@@ -218,7 +218,7 @@ files only. Details: [`tools/README_launch.md`](https://github.com/glacier-hic/g
 ```bash
 apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
   --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-  --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif bash -c '
+  --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
   trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
   CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &
   CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &
@@ -243,7 +243,7 @@ tools/jobmon.py /data/c1 --tui            # terminal UI: sort, filter, a job's d
 tools/jobmon.py /data/c1 --all            # every job; exit code 1 if one failed or is flagged
 ```
 
-With the Mac wheel the command is `xscape-jobmon`. It needs only the standard library; `--watch` uses `rich` if installed and `--tui` needs
+With the Mac wheel the command is `glacier-jobmon`. It needs only the standard library; `--watch` uses `rich` if installed and `--tui` needs
 `textual` (both in the [analysis environment](../install/analysis-env.md)). For a workshop,
 the TUI runs in a browser: `textual serve "tools/jobmon.py /data/c1 --tui"` (package
 `textual-dev`).
