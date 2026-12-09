@@ -64,6 +64,7 @@ from pyglacier.workdir import (  # noqa: E402,F401
     enter_workdir, hydro_label, job_workdir, leave_workdir, output_name, pythia_data_problem,
     resolve_seed, seed_args_problems, seed_provenance, seed_registry)
 from pyglacier import paths as _paths  # noqa: E402
+from pyglacier.jobs import system_base  # noqa: E402  (the files' names)
 # The drivers' shared options and medium helpers are pyglacier.prod (GLACIER step 4(c)); their
 # names stay here, for this script and whatever loads it.
 from pyglacier.prod.bulk import (_TOL, check_inside, collision_system, describe,  # noqa: E402,F401
@@ -95,8 +96,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--outdir", default=os.path.join(HERE, "out"),
                    help="output directory (default: ./out next to this script)")
     p.add_argument("--out", default=None,
-                   help="output file name (default: AuAu_0_10[_<campaign>]_seed<NNNN>.h5, "
-                        "or AuAu_0_10_<campaign>_<NNNN>.h5 with --seed 0)")
+                   help="output file name (default: <system>[_<campaign>]_seed<NNNN>.h5, or "
+                        "<system>_<campaign>_<NNNN>.h5 with --seed 0; <system> from the user "
+                        "XML's <IS><MCGlauber>: AuAu_0_10, PbPb_0_10, ...)")
     p.add_argument("--build", default=BUILD,
                    help="X-SCAPE build tree the PyJetscape extension is linked against "
                         "(default: $JETSCAPE_BUILD, else build_gpu)")
@@ -158,7 +160,7 @@ def main() -> int:
 
     grid, max_ntau, grid_text = load_grid_yaml(a.grid)
     os.makedirs(a.outdir, exist_ok=True)
-    out_h5 = os.path.join(a.outdir, output_name(a, "AuAu_0_10"))
+    out_h5 = os.path.join(a.outdir, output_name(a, system_base(a.user_xml) or "AuAu_0_10"))
     resolve_seed(a, out_h5, record=not a.dry_run)
     xml, root = job_xml(a, out_h5)
     box = music_box(root, a.main_xml)

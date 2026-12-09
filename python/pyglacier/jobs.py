@@ -27,8 +27,9 @@ is written at the end (not on Ctrl-C).
 
 The driver and the file names come from the environment, as the wrappers set them:
 PROD_SCRIPT (the per-job driver; default prod_hydro/run_prod.py), TAG_PREFIX (files
-<prefix><seed>.*, ending in _seed; default by the driver's name) and PROD_OUTDIR (the default
-OUTDIR: the driver's folder's out/).
+<prefix><seed>.*, ending in _seed; default: the one OUTDIR holds, else from the system of the
+--user-xml (system_base: PbPb_0_30_jet_seed, OO_isr_seed, pp_isr_seed, ...), else by the
+driver's name) and PROD_OUTDIR (the default OUTDIR: the driver's folder's out/).
 
 run_commands() and MpsDaemon are the part that runs any list of commands P at a time; other
 launchers use them too (glacier-analysis's oo_bias.py).
@@ -51,9 +52,75 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# the drivers' default file prefixes (TAG_PREFIX) when it is not set
+# the drivers' default file prefixes (TAG_PREFIX) when it is not set and the job XML does not
+# name the system (system_base)
 DEFAULT_PREFIX = {"run_prod.py": "AuAu_0_10_seed", "run_prod_jet.py": "AuAu_0_10_jet_seed",
                   "run_prod_oo_isr.py": "OO_isr_seed"}
+#: the drivers whose file names follow the system of their job XML, and the name's kind
+SYSTEM_NAMED = {"run_prod.py": "", "run_prod_jet.py": "jet", "run_prod_oo_isr.py": "isr"}
+
+
+def _check_prefix(prefix):
+    if prefix.startswith((".", "-")) or not _SAFE.fullmatch(prefix):
+        _fail(f"TAG_PREFIX '{prefix}': use letters, digits, '.', '_', '-'")
+    if not (prefix.endswith("_seed") and len(prefix) > len("_seed")):
+        _fail(f"TAG_PREFIX '{prefix}': must end in _seed (files <prefix><NNNN>, and "
+              "<prefix without _seed>_<campaign>_... for a campaign), e.g. PbPb_0_30_seed")
+
+
+def system_base(user_xml, kind=""):
+    """The file names' base from a job XML's <IS><MCGlauber> (GLACIER 1.1.0): the nuclei
+    (mass numbers dropped) and, but for ``kind`` "isr", the centrality label cenMin_cenMax,
+    then ``_<kind>``: AuAu_0_10_jet, PbPb_0_30_jet, NeNe_0_10_jet, AuAu_0_10 (hydro), OO_isr,
+    pp_isr.  None if the XML names no nuclei (a Trento or p+p setup)."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(str(user_xml)).getroot()
+    except (OSError, ET.ParseError):
+        return None
+    m = root.find("IS/MCGlauber")
+    if m is None:
+        return None
+
+    def text(tag):
+        return (m.findtext(tag) or "").strip()
+
+    proj, targ = (re.sub(r"\d+$", "", text(t)) for t in ("projectile", "target"))
+    if not proj or not targ or not _SAFE.fullmatch(proj + targ):
+        return None
+    name = proj + targ
+    if kind != "isr":
+        try:
+            name += f"_{float(text('cenMin')):g}_{float(text('cenMax')):g}"
+        except ValueError:
+            pass
+    return f"{name}_{kind}" if kind else name
+
+
+def _user_xml_arg(args):
+    """The --user-xml among the driver's arguments, or None."""
+    for i, a in enumerate(args):
+        if a == "--user-xml" and i + 1 < len(args):
+            return args[i + 1]
+        if a.startswith("--user-xml="):
+            return a.split("=", 1)[1]
+    return None
+
+
+def default_prefix(script, args, outdir):
+    """TAG_PREFIX when it is not set: the one OUTDIR already holds (a re-run resumes it), else
+    from the system of the job XML given with --user-xml (system_base), else the driver's
+    default (DEFAULT_PREFIX)."""
+    pfile = os.path.join(outdir, "run_jobs.prefix")
+    if os.path.isfile(pfile):
+        return _read(pfile)
+    name = Path(script).name
+    xml = _user_xml_arg(args)
+    if name in SYSTEM_NAMED and xml:
+        base = system_base(xml, SYSTEM_NAMED[name])
+        if base:
+            return base + "_seed"
+    return DEFAULT_PREFIX.get(name, "AuAu_0_10_seed")
 _SAFE = re.compile(r"[A-Za-z0-9._-]+")
 
 
@@ -417,12 +484,9 @@ def main(argv=None) -> int:
 
     ex = production_dir()
     script = os.environ.get("PROD_SCRIPT") or str(ex / "prod_hydro" / "run_prod.py")
-    prefix = os.environ.get("TAG_PREFIX") or DEFAULT_PREFIX.get(Path(script).name, "AuAu_0_10_seed")
-    if prefix.startswith((".", "-")) or not _SAFE.fullmatch(prefix):
-        _fail(f"TAG_PREFIX '{prefix}': use letters, digits, '.', '_', '-'")
-    if not (prefix.endswith("_seed") and len(prefix) > len("_seed")):
-        _fail(f"TAG_PREFIX '{prefix}': must end in _seed (files <prefix><NNNN>, and "
-              "<prefix without _seed>_<campaign>_... for a campaign), e.g. PbPb_0_30_seed")
+    prefix = os.environ.get("TAG_PREFIX") or None      # else default_prefix, once OUTDIR is known
+    if prefix is not None:
+        _check_prefix(prefix)
 
     # the arguments after the numbers go to every job, except --campaign (this runner's,
     # wherever it stands) and the options it sets per job itself
@@ -455,6 +519,9 @@ def main(argv=None) -> int:
     if passed and not passed[0].startswith("-"):       # an optional OUTDIR before the options
         outdir = passed.pop(0)
     outdir = _logical_abspath(outdir)
+    if prefix is None:
+        prefix = default_prefix(script, passed, outdir)
+        _check_prefix(prefix)
     if not dry:
         try:
             os.makedirs(outdir, exist_ok=True)

@@ -134,6 +134,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
 from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.jobs import system_base  # noqa: E402  (the files' names)
 from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
@@ -176,8 +177,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--outdir", default=os.path.join(HERE, "out"),
                    help="output directory (default: ./out next to this script)")
     p.add_argument("--out", default=None,
-                   help="hydro file name (default: OO_isr[_<campaign>]_seed<NNNN>.h5, or "
-                        "OO_isr_<campaign>_<NNNN>.h5 with --seed 0)")
+                   help="hydro file name (default: <system>_isr[_<campaign>]_seed<NNNN>.h5, or "
+                        "<system>_isr_<campaign>_<NNNN>.h5 with --seed 0; <system> OO, pp, ... "
+                        "from the user XML)")
     p.add_argument("--build", default=jsprod.BUILD,
                    help="X-SCAPE build tree (default: $JETSCAPE_BUILD, else build_gpu)")
     p.add_argument("--main-xml", default=jsprod.MAIN_XML,
@@ -1122,7 +1124,7 @@ def main() -> int:
         grid = max_ntau = None
         grid_text = ""
     else:
-        name_base = NAME_BASE
+        name_base = system_base(a.user_xml, "isr") or NAME_BASE   # OO_isr, pp_isr (1.1.0)
         grid, max_ntau, grid_text = jsbulk.load_grid_yaml(a.grid)
     os.makedirs(a.outdir, exist_ok=True)
     out_h5 = os.path.join(a.outdir, jswd.output_name(a, name_base))

@@ -228,3 +228,54 @@ def test_slurm_dry_run(tmp_path):
     cmd = [ln for ln in r.stdout.splitlines() if " exec --nv " in ln]
     assert len(cmd) == 1 and "./run_jobs.sh -j 10 --stagger 12 --campaign AuAu_0_10_jet_t002 40 45 81" in cmd[0]
     assert not (tmp_path / "w").exists()
+
+
+# ── 1.1.0: the default file names follow the job XML's system ─────────────────────────────
+
+CONFIG = EXAMPLE / "config"
+
+
+@pytest.mark.parametrize("xml,kind,want", [
+    ("AuAu_MCGlauber_MUSIC_0_10_jet.xml", "jet", "AuAu_0_10_jet"),      # today's default name
+    ("AuAu_MCGlauber_MUSIC_0_10_fast.xml", "", "AuAu_0_10"),
+    ("PbPb_0_30_ZJet.xml", "jet", "PbPb_0_30_jet"),
+    ("PbPb_0_10_jet.xml", "jet", "PbPb_0_10_jet"),
+    ("NeNe_5360_jet.xml", "jet", "NeNe_0_10_jet"),                      # Ne20: no mass number
+    ("OO_5360_jet.xml", "jet", "OO_0_10_jet"),
+    ("OO_MCGlauber_MUSIC_isr.xml", "isr", "OO_isr"),                    # today's default name
+    ("pp200_isr_rhictune.xml", "isr", "pp_isr"),
+    ("AuAu_SIMS_2d_AA22.xml", "jet", None),                             # Trento: no nuclei
+])
+def test_system_base(xml, kind, want):
+    from pyglacier.jobs import system_base
+    assert system_base(CONFIG / xml, kind) == want
+    assert system_base(CONFIG / "missing.xml", kind) is None
+
+
+def test_default_prefix(tmp_path):
+    from pyglacier.jobs import default_prefix
+    jet = str(EXAMPLE / "prod_jet" / "run_prod_jet.py")
+    assert default_prefix(jet, [], str(tmp_path)) == "AuAu_0_10_jet_seed"
+    xml = str(CONFIG / "PbPb_0_30_ZJet.xml")
+    assert default_prefix(jet, ["--user-xml", xml], str(tmp_path)) == "PbPb_0_30_jet_seed"
+    assert default_prefix(jet, [f"--user-xml={xml}"], str(tmp_path)) == "PbPb_0_30_jet_seed"
+    isr = str(EXAMPLE / "prod_isr" / "run_prod_oo_isr.py")
+    assert default_prefix(isr, ["--user-xml", str(CONFIG / "pp200_isr_rhictune.xml")],
+                          str(tmp_path)) == "pp_isr_seed"
+    single = str(EXAMPLE / "prod_jet" / "run_prod_jet_single.py")       # not system-named
+    assert default_prefix(single, ["--user-xml", xml], str(tmp_path)) == "AuAu_0_10_seed"
+    # a campaign already in OUTDIR keeps its prefix (made before 1.1.0 with the Au+Au name)
+    (tmp_path / "run_jobs.prefix").write_text("AuAu_0_10_jet_seed\n")
+    assert default_prefix(jet, ["--user-xml", xml], str(tmp_path)) == "AuAu_0_10_jet_seed"
+
+
+@needs_bash
+def test_jet_runner_names_files_by_the_system(tmp_path):
+    """prod_jet/run_jobs.sh with a Pb+Pb XML and no TAG_PREFIX: PbPb_0_30_jet_seed files."""
+    stub = tmp_path / "run_prod_jet.py"            # the runner names the prefix by the driver
+    stub.write_text(STUB)
+    env = {"PROD_SCRIPT": str(stub), "TAG_PREFIX": ""}
+    r = _runner(EXAMPLE / "prod_jet" / "run_jobs.sh", tmp_path, env,
+                ["--dry-run", "1", "2", "3", "OUT", "--user-xml", str(CONFIG / "PbPb_0_30_ZJet.xml")])
+    assert r.returncode == 0, r.stderr
+    assert "PbPb_0_30_jet_seed0003" in r.stdout, r.stdout

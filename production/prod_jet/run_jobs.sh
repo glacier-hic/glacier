@@ -22,6 +22,6 @@
 #                                                    # showers in parallel, 5 threads per job
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="$HERE/run_prod_jet.py"
-export TAG_PREFIX="${TAG_PREFIX:-AuAu_0_10_jet_seed}"   # the caller's, e.g. TAG_PREFIX=PbPb_0_30_seed
+export TAG_PREFIX="${TAG_PREFIX:-}"   # the caller's; empty: from the --user-xml's system (PbPb_0_30_jet_seed, ...)
 export PROD_OUTDIR="$HERE/out"
 exec "$HERE/../common/run_jobs.sh" "$@"

@@ -17,6 +17,6 @@
 # folder's are the defaults.
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="${PROD_SCRIPT:-$HERE/run_prod.py}"
-export TAG_PREFIX="${TAG_PREFIX:-AuAu_0_10_seed}"
+export TAG_PREFIX="${TAG_PREFIX:-}"   # the caller's; empty: from the --user-xml's system (AuAu_0_10_seed, ...)
 export PROD_OUTDIR="${PROD_OUTDIR:-$HERE/out}"
 exec "$HERE/../common/run_jobs.sh" "$@"

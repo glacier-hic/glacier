@@ -16,6 +16,6 @@
 #   ./run_jobs.sh 20 25 1 out_serial --eloss-threads 0   # serial showers (other events)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="$HERE/run_prod_oo_isr.py"
-export TAG_PREFIX="${TAG_PREFIX:-OO_isr_seed}"   # or the caller's (TAG_PREFIX=..._seed)
+export TAG_PREFIX="${TAG_PREFIX:-}"   # the caller's; empty: from the --user-xml's system (OO_isr_seed, pp_isr_seed)
 export PROD_OUTDIR="$HERE/out"
 exec "$HERE/../common/run_jobs.sh" "$@"

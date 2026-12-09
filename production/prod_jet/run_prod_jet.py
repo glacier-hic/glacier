@@ -75,6 +75,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
 from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
+from pyglacier.jobs import system_base  # noqa: E402  (the files' names)
 from pyglacier.prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: E402,F401
                            options as jsopt, xmledit as jsxml)
 #: the examples' config/ (user XMLs, hadronize.xml, grid YAMLs)
@@ -114,8 +115,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--outdir", default=os.path.join(HERE, "out"),
                    help="output directory (default: ./out next to this script)")
     p.add_argument("--out", default=None,
-                   help="output file name (default: AuAu_0_10_jet[_<campaign>]_seed<NNNN>.h5, "
-                        "or AuAu_0_10_jet_<campaign>_<NNNN>.h5 with --seed 0)")
+                   help="output file name (default: <system>_jet[_<campaign>]_seed<NNNN>.h5, "
+                        "or <system>_jet_<campaign>_<NNNN>.h5 with --seed 0; <system> from the "
+                        "user XML's <IS><MCGlauber>: AuAu_0_10, PbPb_0_30, ...)")
     p.add_argument("--build", default=jsprod.BUILD,
                    help="X-SCAPE build tree (default: $JETSCAPE_BUILD, else build_gpu)")
     p.add_argument("--main-xml", default=jsprod.MAIN_XML,
@@ -1188,7 +1190,9 @@ def main() -> int:
 
     grid, max_ntau, grid_text = jsbulk.load_grid_yaml(a.grid)
     os.makedirs(a.outdir, exist_ok=True)
-    out_h5 = os.path.join(a.outdir, jswd.output_name(a, "AuAu_0_10_jet"))
+    # the files are named by the system of the job XML (1.1.0: PbPb_0_30_jet_seed0001.h5, ...)
+    out_h5 = os.path.join(a.outdir, jswd.output_name(
+        a, system_base(a.user_xml, "jet") or "AuAu_0_10_jet"))
     jswd.resolve_seed(a, out_h5, record=not a.dry_run)
     xml, root = job_xml(a, out_h5)
     from pyglacier import hadronizer as hz

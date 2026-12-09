@@ -67,7 +67,7 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="${PROD_SCRIPT:-$HERE/../prod_hydro/run_prod.py}"
-export TAG_PREFIX="${TAG_PREFIX:-AuAu_0_10_seed}"
+export TAG_PREFIX="${TAG_PREFIX:-}"      # empty: pyglacier.jobs picks it (OUTDIR's, the system's)
 export PROD_OUTDIR="${PROD_OUTDIR:-$(dirname "$PROD_SCRIPT")/out}"
 JOBS="$HERE/../../python/pyglacier/jobs.py"          # the checkout's; in a copy of production/ the installed one
 [ -f "$JOBS" ] || JOBS="$(python -c 'import importlib.util as u; print(u.find_spec("pyglacier").submodule_search_locations[0])')/jobs.py"
