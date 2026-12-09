@@ -13,7 +13,7 @@
 #    them: glacier and the X-SCAPE pin must move together, e.g. multi_hard's <extraHard>)
 # 3. build_wheel.sh on that tree -> dist/
 # 4. --upload: GitHub release v$XSCAPE_VERSION of $GITHUB_REPO (default: this repository,
-#    jhputschke/glacier; the js-contrib-era wheels, up to 1.9, stay on jhputschke/xscape-macos;
+#    glacier-hic/glacier; the js-contrib-era wheels, up to 1.9, stay on jhputschke/xscape-macos;
 #    a pre-release for dev/rc versions) with the two wheels, its notes from release_notes/$XSCAPE_VERSION.md when that
 #    exists (what's new), then the install commands, the components and BUILD_INFO.txt,
 #    then a lock that names them by their release URLs (hash-checked), uploaded too
@@ -30,7 +30,7 @@ SRC=$HERE/build/src
 G=$SRC/glacier
 X=$G/external/xscape
 EP=$X/external_packages
-REPO=${GITHUB_REPO:-jhputschke/glacier}
+REPO=${GITHUB_REPO:-glacier-hic/glacier}
 TAG=v$XSCAPE_VERSION
 PYTAG=cp${PYTHON_VERSION/./}
 

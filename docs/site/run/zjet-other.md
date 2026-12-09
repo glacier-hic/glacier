@@ -15,7 +15,7 @@ The Z+jet production runs Pb+Pb collisions at √s_NN = 5.02 TeV, 0–30 %, with
 process that makes a Z boson decaying to e⁺e⁻ or μ⁺μ⁻ and a recoiling parton. The Z's
 leptons pass through the medium untouched, so the Z tags the initial jet momentum; the recoil
 jet loses energy and leaves a wake. The inputs are in
-[`example/config/`](https://github.com/jhputschke/glacier/tree/main/production/config)
+[`example/config/`](https://github.com/glacier-hic/glacier/tree/main/production/config)
 (in the image: `/opt/glacier/production/config`):
 
 - `PbPb_0_30_ZJet.xml`: the Pb+Pb jet XML at 0–30 % (`b_max` 8.57 fm) with a Z+jet
@@ -60,7 +60,7 @@ do, and the Z, its recoil and the background stay bit-identical for the same see
 Check with `--dry-run` inside the image (no GPU work), then run. In Docker:
 
 ```bash
-IMG=ghcr.io/jhputschke/glacier-prod:cu126                      # pinned by digest for a campaign
+IMG=ghcr.io/glacier-hic/glacier-prod:cu126                      # pinned by digest for a campaign
 D=/opt/glacier/production/config
 mkdir -p ~/prod/lbt_cache
 docker run -d --name zjet --gpus all --user "$(id -u):$(id -g)" \
@@ -91,7 +91,7 @@ Ten jobs of 96 events (4 backgrounds each), three at a time: a Pb+Pb Z+jet job p
 box. It takes 2.1× the time of an Au+Au jet job and writes 1.7× the disk.
 
 **The scripts of the published campaigns** are in
-[`tools/zjet/`](https://github.com/jhputschke/glacier/tree/main/tools/zjet): ten campaigns
+[`tools/zjet/`](https://github.com/glacier-hic/glacier/tree/main/tools/zjet): ten campaigns
 `zjet_c00` … `zjet_c09` of 9,600 events each (100 jobs × 96 events), with disjoint seed ranges
 (campaign C uses seeds from 1 + 1000 C), so campaigns from different machines combine. Run
 them from a glacier checkout:
@@ -141,9 +141,9 @@ PP19's Matter, so for the PP19 reference pass `--user-xml $D/pp19_5020_ZJet.xml`
   background rotated by a random angle, which the Z-analysis scripts do by default.
 
 The Z–hadron and Z+jet analyses, step by step:
-[`analysis/zjet/`](https://github.com/jhputschke/js-analysis/tree/main/analysis/zjet)
+[`analysis/zjet/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/zjet)
 and [Hadrons](../analysis/hadrons.md). The campaign design (windows, cuts, expected
-statistics): [`tools/zjet/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/zjet/README.md).
+statistics): [`tools/zjet/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/zjet/README.md).
 
 ## Another collision system: Pb+Pb at the LHC
 
@@ -291,11 +291,11 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
 
 Here the grid is bound from `xml/`: copy `grid_PbPb.yaml` there, or pass the image's own
 path. Full details:
-[`docs/README_2stage.md`, §9](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md#9-another-collision-system-pbpb-at-the-lhc).
+[`docs/README_2stage.md`, §9](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md#9-another-collision-system-pbpb-at-the-lhc).
 
 ## Planning a production: the wizard
 
-[`tools/prodwizard.py`](https://github.com/jhputschke/glacier/blob/main/tools/prodwizard.py)
+[`tools/prodwizard.py`](https://github.com/glacier-hic/glacier/blob/main/tools/prodwizard.py)
 plans a campaign before anything runs. Pick a production preset and a machine; it writes the
 launch command with the settings measured for that machine (`launch_2gpu.sh` on a two-GPU
 workstation, `run_jobs.sh` on a single machine or Mac, `slurm_prod_array.sh` on a cluster)

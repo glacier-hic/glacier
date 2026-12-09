@@ -1,6 +1,6 @@
 # Analysis environment
 
-The analyses run from a clone of [js-analysis](https://github.com/jhputschke/js-analysis), the
+The analyses run from a clone of [js-analysis](https://github.com/glacier-hic/glacier-analysis), the
 repository of the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O,
 Pb+Pb, the ROOT readers and the Rivet analyses), split from js-contrib with their history. They
 read the production files through GLACIER's readers, the `pyglacier` package (`import jetscape`
@@ -76,7 +76,7 @@ compiled core.
 ## 1. Make the venv
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git
+git clone https://github.com/glacier-hic/glacier-analysis.git
 cd js-analysis
 env/setup_analysis_env.sh
 ```
@@ -143,7 +143,7 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--kernel NAME` | register a Jupyter kernel `NAME` for the venv (for VS Code or a JupyterLab elsewhere) |
 | `--check DIR` | at the end, open the production files in `DIR` |
 
-Full description: [`env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)
+Full description: [`env/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)
 of js-analysis and `env/setup_analysis_env.sh --help`.
 
 ## The Mac wheel
@@ -153,7 +153,7 @@ The [xscape wheel](mac.md)'s venv has the analysis packages (`xscape` requires
 
 ```bash
 source ~/.venvs/xscape-<version>/bin/activate
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
 cd ~/xscape/js-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
@@ -171,16 +171,16 @@ Clone js-analysis on the host into the directory you mount at `/work`, so that t
 land in your clone, and mount the production files next to it:
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git work/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0 \
+  -w /work/js-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
 Inside, the image's `pyglacier` points the analyses at the image's drivers, so no
 `JS_EXAMPLE` is needed; the scripts that make data run the image's drivers and write into
 `--out` / `$OUT` (your clone's `runs/`, or a mounted folder). With Apptainer, `--bind` instead
-of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md).
+of `-v`. More, with Jupyter and Apptainer: [Production container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu) and [`README_Container_Usage.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md).
 
 ## An X-SCAPE source build
 
@@ -337,14 +337,14 @@ works. If it fails on a machine without a display, run under `xvfb-run` (Linux,
 ## Without a checkout: the pyglacier wheel
 
 The `pyglacier` package (with the `jetscape` shim) and the same analysis packages also come as a
-pure-Python wheel, part of every [glacier release](https://github.com/jhputschke/glacier/releases)
+pure-Python wheel, part of every [glacier release](https://github.com/glacier-hic/glacier/releases)
 (js-contrib's releases up to 1.9: the `pyjetscape` wheel on
 [xscape-macos](https://github.com/jhputschke/xscape-macos/releases)). It installs on any platform,
 in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash
 VER=1.0.0
-uv pip install "pyglacier[analysis] @ https://github.com/jhputschke/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
+uv pip install "pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 
 Quote the argument: zsh treats `[...]` as a pattern. The readers, [`HadronArray`][pyglacier.hadron_array.HadronArray], the awkward
@@ -367,7 +367,7 @@ and keep processes × threads at or below the number of cores.
 | numpy (OpenBLAS) | `OPENBLAS_NUM_THREADS` | set it to 1 when running with `-j`, or the processes oversubscribe the cores |
 | Blosc decompression (h5py) | `BLOSC_NTHREADS` | helps little; leave it unset with `-j` |
 
-Measured times and more: [`docs/README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md#threads-and-memory).
+Measured times and more: [`docs/README_analysis.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_analysis.md#threads-and-memory).
 
 ## Next: start analysing
 

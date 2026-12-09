@@ -14,7 +14,7 @@ bindings for the JETSCAPE C++ framework, enabling:
   [Writing modules in Python](#writing-modules-in-python)).
 - `PyFNOHydro` — a ready-to-use Python hydro module backed by a PyTorch FNO
   model, now glacier-contrib's `pyfnohydro` (see
-  [FnoHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md) for
+  [FnoHydro](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md) for
   the C++ counterpart and the trained model files).
 - Helper utilities for converting JETSCAPE bulk-info objects to NumPy/PyTorch
   tensors and writing ROOT output from Python with
@@ -119,10 +119,10 @@ pyglacier is built inside X-SCAPE's tree from a glacier checkout: the manifest p
 component, `tools/glacier fetch` puts them in `external/`, and `tools/glacier build` configures
 X-SCAPE with `PYGLACIER_SOURCE_DIR` pointing here, so the bindings are compiled with X-SCAPE's
 own definitions. The step-by-step guide, with the conda environment, is the site's
-[Source build](https://jhputschke.github.io/glacier/install/source/); in short:
+[Source build](https://glacier-hic.github.io/glacier/install/source/); in short:
 
 ```bash
-git clone https://github.com/jhputschke/glacier.git && cd glacier
+git clone https://github.com/glacier-hic/glacier.git && cd glacier
 bash tools/conda_install/install_js_fno_build_minimal.sh     # the js_fno env (none: macOS)
 conda activate js_fno
 python tools/glacier fetch
@@ -550,7 +550,7 @@ config = fno_config_from_xml("jetscape_user_fno.xml", device="cpu")
 ```
 
 > For pre-trained model files see the
-> [FnoHydro README](https://github.com/jhputschke/js-contrib/blob/main/contribs/FnoHydro/README.md#obtaining-pre-trained-model-files)
+> [FnoHydro README](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md#obtaining-pre-trained-model-files)
 > and https://zenodo.org/records/16647726.
 
 ---
@@ -1416,7 +1416,7 @@ and their cross sections. Correlated jet/background sampling (`hadronize.py
 
 **ROOT:** `production/prod_AuAu_0_10_jet/run_h5toROOT.py` converts a hadronized campaign to
 ROOT files (layout in `production/prod_AuAu_0_10_jet/root_export/README.md`), and
-js-analysis's [`analysis_root/HadronFileReader.h`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/HadronFileReader.h) reads them in C++.
+js-analysis's [`analysis_root/HadronFileReader.h`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/HadronFileReader.h) reads them in C++.
 
 ### Jet hadronization with colour (iColoredHadronization)
 

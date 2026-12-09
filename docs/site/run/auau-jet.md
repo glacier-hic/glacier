@@ -63,7 +63,7 @@ python run_prod_jet.py --events 2 --seed 900 --write-particlize both --validate-
 - **Validation.** `hadronize.py --use-stored-seeds` on the validation file must reproduce the
   in-job hadrons bit for bit (run it without `--keep-bits-*` or `--eta-max`). The script is in
   *Checks before a campaign* of the
-  [folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#checks-before-a-campaign).
+  [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#checks-before-a-campaign).
   `--validate-inline` changes the jet sample of a seed (it adds tasks, which shifts the energy
   loss's random streams): use it for validation jobs only.
 - **One event with a jet:** `diag/n_droplets > 0`, and the legs differ only after the first
@@ -107,7 +107,7 @@ With pT̂ windows, also run the null test with the windows
   off by default here). It changes the showers of a seed, and gains nothing measurable here:
   the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_OO_isr`),
   where it is the default; details in the
-  [folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#parallel-showers).
+  [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#parallel-showers).
 - `--active-region 1e-5` lets the GPU evolve only the region with matter and keep the vacuum
   frozen (MUSIC4GPU `<active_region_eps>`; **off by default**; CUDA and Metal). GPU kernel time ×0.69
   with the late step, ×0.74 with `--late-dtau 0`. The medium changes at float rounding, the
@@ -214,7 +214,7 @@ above 15 GeV). Without the option nothing changes, and with it the trigger, `jet
 [Extra hard scatterings](extra-hard.md).
 
 Every option of `run_prod_jet.py`: the *Options* table of the
-[folder's README](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#options).
+[folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#options).
 
 ## 3. Stage 2: hadronization on CPUs
 
@@ -226,7 +226,7 @@ hadrons are complete:
 === "Docker"
 
     ```bash
-    IMG=ghcr.io/jhputschke/glacier-prod:cu126          # the image of stage 1
+    IMG=ghcr.io/glacier-hic/glacier-prod:cu126          # the image of stage 1
     docker run --rm --user "$(id -u):$(id -g)" -e OMP_NUM_THREADS=2 \
       -v "$HOME/prod:/work" $IMG \
       ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
@@ -308,7 +308,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 === "Docker"
 
     ```bash
-    IMG=ghcr.io/jhputschke/glacier-prod:cu126          # for a campaign: a dated tag or the digest
+    IMG=ghcr.io/glacier-hic/glacier-prod:cu126          # for a campaign: a dated tag or the digest
     mkdir -p ~/prod/lbt_cache
     docker run -d --name c1 --gpus all --user "$(id -u):$(id -g)" \
       -e OMP_NUM_THREADS=3 -e OMP_WAIT_POLICY=passive -e MUSIC_CUDA_SYNC=block \
@@ -424,5 +424,5 @@ settings (`config/AuAu_JS_tune_AA22_3d.xml`), options, outputs and costs.
   (Nch, [pT], vₙ{2}).
 
 Full details, every option and the measurements:
-[`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
-and [`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md).
+[`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
+and [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md).

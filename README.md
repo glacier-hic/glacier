@@ -1,7 +1,7 @@
 # GLACIER
 
 **Pre-release, under construction.** Nothing here is released or supported yet; use
-[js-contrib](https://github.com/jhputschke/js-contrib) for productions.
+[js-contrib](https://github.com/glacier-hic/glacier-contrib) for productions.
 
 GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
 distribution layer on top of [X-SCAPE](https://github.com/JETSCAPE/X-SCAPE): it pins a tested

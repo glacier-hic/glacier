@@ -12,7 +12,7 @@ Python modules need no compiler: they run with the [production container](../ins
 and the [Mac wheel](../install/mac.md) as they are, against the compiled X-SCAPE inside. The
 examples on this page are in `python_modules/` of the copied examples (`xscape-examples DEST`),
 or in the repository under
-[`examples/python_modules/`](https://github.com/jhputschke/glacier/tree/main/examples/python_modules).
+[`examples/python_modules/`](https://github.com/glacier-hic/glacier/tree/main/examples/python_modules).
 
 ## How JETSCAPE calls a module
 
@@ -46,10 +46,10 @@ All are in [`pyglacier.pyjetscape_core`][pyglacier.pyjetscape_core] (below `core
 | liquefier | `LiquefierBase` | `smearing_kernel(tau, x, y, eta, droplet)` | `[j^tau, j^x, j^y, j^eta]` |
 | shower growth | `PartonShowerGenerator` | `DoShower(jloss)` | |
 
-[`toy_modules.py`](https://github.com/jhputschke/glacier/blob/main/examples/python_modules/toy_modules.py)
+[`toy_modules.py`](https://github.com/glacier-hic/glacier/blob/main/examples/python_modules/toy_modules.py)
 has one template per stage in the plain binding style (`ToyGun`, `ToySplit`, `ToyHadronizer`,
 `ToySampler`, `ToyAfterburner`, `ToyWriter`);
-[`toy_modules_pythonic.py`](https://github.com/jhputschke/glacier/blob/main/examples/python_modules/toy_modules_pythonic.py)
+[`toy_modules_pythonic.py`](https://github.com/glacier-hic/glacier/blob/main/examples/python_modules/toy_modules_pythonic.py)
 has the same in the Pythonic style used below. The toys are not physics; they show the
 interface.
 
@@ -237,7 +237,7 @@ module that does not contain `CustomModule` in its name is never created from th
 of the user XML with `config/jetscape_main.xml` and **stops the process** (`exit`) on a tag the
 main XML lacks: your module's name and each of its parameters. For a C++ module that means adding
 default blocks to `jetscape_main.xml` (js-contrib's
-[README](https://github.com/jhputschke/js-contrib/blob/v1.9/README.md#xml-configuration-requirements-for-new-modules)
+[README](https://github.com/glacier-hic/glacier-contrib/blob/v1.9/README.md#xml-configuration-requirements-for-new-modules)
 explains it). A Python module needs no edit: registering it gives the defaults, and `Init()` adds
 `<section><name>defaults</name>` to the main XML **in memory** (the file is not changed).
 
@@ -375,7 +375,7 @@ C++ module does.
 ## Checking a module against C++
 
 Run the C++ module and your Python version with the same seed and compare the output files, as
-[`tests/equivalence_driver.py`](https://github.com/jhputschke/glacier/blob/main/tests/pyglacier/equivalence_driver.py)
+[`tests/equivalence_driver.py`](https://github.com/glacier-hic/glacier/blob/main/tests/pyglacier/equivalence_driver.py)
 does. For identical random numbers the Python version must create the same tasks in the same
 order; a Python module that holds a C++ module of its own gives it its task number back with
 `core.next_task_number()` / `core.set_next_task_number()` (see `PyMatter` there). Run each
@@ -411,5 +411,5 @@ one thread (each call takes the GIL).
 - [Python API → C++ bindings](api/core.md): every base class and its methods, and
   [Run events](api/run.md) for `@js.module`.
 - The full reference: pyglacier's
-  [README, *Writing modules in Python*](https://github.com/jhputschke/glacier/blob/main/python/README.md#writing-modules-in-python)
-  and [`example/python_modules/README.md`](https://github.com/jhputschke/glacier/blob/main/examples/python_modules/README.md).
+  [README, *Writing modules in Python*](https://github.com/glacier-hic/glacier/blob/main/python/README.md#writing-modules-in-python)
+  and [`example/python_modules/README.md`](https://github.com/glacier-hic/glacier/blob/main/examples/python_modules/README.md).

@@ -233,6 +233,6 @@ Files without extras have none of these; their layout is unchanged. Full layout:
 - [Jets with FastJet](../analysis/jets.md): the Z+jet and dijet analyses with the extras' B.
 - [Bulk and flow](../analysis/bulk.md): Nch, [pT] and vₙ{2}, and what the extras do to them.
 - Full details and the validation:
-  [`docs/README_extra_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_extra_hard.md)
+  [`docs/README_extra_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_extra_hard.md)
   and the design notes
-  [`docs/Plans/PLAN_multi_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md).
+  [`docs/Plans/PLAN_multi_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/Plans/PLAN_multi_hard.md).

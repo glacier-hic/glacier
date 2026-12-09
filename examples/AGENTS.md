@@ -1,6 +1,6 @@
 # GLACIER's productions and examples: notes for AI coding assistants
 
-This file sits next to [GLACIER](https://github.com/jhputschke/glacier)'s production drivers
+This file sits next to [GLACIER](https://github.com/glacier-hic/glacier)'s production drivers
 (`production/`) and examples (`examples/`): GPU-accelerated X-SCAPE heavy-ion simulations driven
 from Python (`import pyglacier`; `import jetscape` is the same package, the name up to
 js-contrib v1.9). It is either a user's copy made with `xscape-examples DIR` (production
@@ -8,8 +8,8 @@ container, Mac wheel: `DIR/production`, `DIR/examples` and this file in `DIR`) o
 checkout (`examples/AGENTS.md`). The user is usually a physicist who wants to run events, a
 production, or an analysis of production files, not to develop X-SCAPE.
 
-The full documentation is the website, <https://jhputschke.github.io/glacier/>. Its index
-for language models is <https://jhputschke.github.io/glacier/llms.txt> (every page as
+The full documentation is the website, <https://glacier-hic.github.io/glacier/>. Its index
+for language models is <https://glacier-hic.github.io/glacier/llms.txt> (every page as
 Markdown, one line each); read the page for a topic before you guess an option or a file layout.
 
 ## 1. Find out which installation this is
@@ -18,13 +18,13 @@ Ask the user if it is not clear; the commands differ.
 
 | installation | how to recognise it | how a command runs |
 |---|---|---|
-| **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/jhputschke/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
+| **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/glacier-hic/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
 | **Mac wheel** (Apple Silicon) | `~/.venvs/xscape-VER`, commands `xscape-selftest`, `xscape-run` | `source ~/.venvs/xscape-VER/bin/activate`, then `python script.py` or `xscape-*` |
 | **source build** | a glacier checkout: `glacier.lock.toml` at its top, X-SCAPE in `external/xscape` | in the environment it was built in (often conda `js_fno`), build in `external/xscape/build_gpu` |
 | **analysis only** | no X-SCAPE; the analysis venv of a js-analysis clone (`~/.venvs/js_analysis`) | reads files; cannot run events or `hadronize.py` |
 
 The **analyses** of the production files are not here: they are in
-[js-analysis](https://github.com/jhputschke/js-analysis), a separate repository the user clones
+[js-analysis](https://github.com/glacier-hic/glacier-analysis), a separate repository the user clones
 (section 6). This file is about running X-SCAPE; js-analysis has its own `AGENTS.md` for the
 analyses.
 
@@ -35,7 +35,7 @@ the host directory that is `/work` inside: if this copy was made with
 ```bash
 # Docker: --gpus all for the GPU, --user so that the outputs belong to the user
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/examples/pythonic \
-  ghcr.io/jhputschke/glacier-prod:cu126 python oo_workflow.py --events 1 --outdir /work/out_oo
+  ghcr.io/glacier-hic/glacier-prod:cu126 python oo_workflow.py --events 1 --outdir /work/out_oo
 # Apptainer: --nv for the GPU, --pwd for the working directory
 apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_prod.sif \
   python oo_workflow.py --events 1 --outdir /work/out_oo
@@ -86,7 +86,7 @@ On the Mac wheel, `xscape-selftest` checks the installation itself.
 | `production/prod_AuAu_0_10/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
 | `production/prod_AuAu_0_10_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
 | `production/prod_OO_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
-| `examples/analysis_root/` | a pointer: the analyses of the production files (Python, ROOT/C++, Rivet) are in [js-analysis](https://github.com/jhputschke/js-analysis); clone it and run them from the clone |
+| `examples/analysis_root/` | a pointer: the analyses of the production files (Python, ROOT/C++, Rivet) are in [js-analysis](https://github.com/glacier-hic/glacier-analysis); clone it and run them from the clone |
 | (Rivet) | the Rivet analyses (on HepMC3 files made with `production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`) are in js-analysis's `rivet_ana/` |
 | `examples/python_modules/`, the scripts in `examples/` | X-SCAPE modules written in Python; single features of the bindings |
 | `production/config/` | user XMLs |
@@ -175,7 +175,7 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
 
 The physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT
 readers, the Rivet analyses) and their notebooks are in
-[js-analysis](https://github.com/jhputschke/js-analysis). The user clones it; it runs in the
+[js-analysis](https://github.com/glacier-hic/glacier-analysis). The user clones it; it runs in the
 same environment as this directory:
 
 | installation | where the clone usually is | how its scripts run |
@@ -185,7 +185,7 @@ same environment as this directory:
 | source build | anywhere, e.g. `~/js-analysis` | in the build's environment, after `source <clone>/env/use_tree.sh <X-SCAPE tree>` |
 
 If there is no clone, ask before cloning it:
-`git clone https://github.com/jhputschke/js-analysis.git` into the place above. For analysis
+`git clone https://github.com/glacier-hic/glacier-analysis.git` into the place above. For analysis
 work, read its `AGENTS.md` (at the clone's top) before anything else. It needs GLACIER (or
 js-contrib v1.9); an older installation fails there with `AttributeError: ... parse_decay_to` or a
 message from `analysis/common`.
@@ -220,11 +220,11 @@ message from `analysis/common`.
 
 | topic | page |
 |---|---|
-| install: container, Mac wheel, analysis venv, source build | <https://jhputschke.github.io/glacier/install/> |
-| first event, the productions, clusters, the OSDF data | <https://jhputschke.github.io/glacier/run/> |
-| file layouts, hadrons, jets, the wake, ROOT | <https://jhputschke.github.io/glacier/analysis/> |
-| an analysis of your own on the readers' building blocks | <https://jhputschke.github.io/glacier/analysis/writing/> |
-| HepMC3 and Rivet | <https://jhputschke.github.io/glacier/rivet/> |
-| the Pythonic interface, modules in Python | <https://jhputschke.github.io/glacier/python/> |
-| tools (`prodwizard`, `jobmon`, `h5_inspect`, `h5_compare`, `js_osdf`) | <https://jhputschke.github.io/glacier/reference/tools/> |
-| the whole site in one file | <https://jhputschke.github.io/glacier/llms-full.txt> |
+| install: container, Mac wheel, analysis venv, source build | <https://glacier-hic.github.io/glacier/install/> |
+| first event, the productions, clusters, the OSDF data | <https://glacier-hic.github.io/glacier/run/> |
+| file layouts, hadrons, jets, the wake, ROOT | <https://glacier-hic.github.io/glacier/analysis/> |
+| an analysis of your own on the readers' building blocks | <https://glacier-hic.github.io/glacier/analysis/writing/> |
+| HepMC3 and Rivet | <https://glacier-hic.github.io/glacier/rivet/> |
+| the Pythonic interface, modules in Python | <https://glacier-hic.github.io/glacier/python/> |
+| tools (`prodwizard`, `jobmon`, `h5_inspect`, `h5_compare`, `js_osdf`) | <https://glacier-hic.github.io/glacier/reference/tools/> |
+| the whole site in one file | <https://glacier-hic.github.io/glacier/llms-full.txt> |

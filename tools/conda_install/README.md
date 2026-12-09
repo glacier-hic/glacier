@@ -3,7 +3,7 @@
 Scripts that create and check the `js_fno` conda env: the Python/ML stack of the contribs
 (PyTorch, ROOT, neuraloperator, uproot, …) and, in the `*_build_*` variants, the C++ tools
 and libraries to build GLACIER (X-SCAPE with pyglacier's bindings). The step-by-step guide
-(activate, fetch, build) is the site's [Source build](https://jhputschke.github.io/glacier/install/source/);
+(activate, fetch, build) is the site's [Source build](https://glacier-hic.github.io/glacier/install/source/);
 this page is the reference for the scripts themselves.
 
 ## Why a conda install
@@ -112,10 +112,10 @@ The env doesn't include FNO4d. To train or evaluate with FNO4d in it, run FNO4d'
 installer in the active env (`conda activate js_fno; cd ~/FNO4d; bash install.sh --conda`).
 It replaces PyPI `neuraloperator` with FNO4d's 4D fork (needed for `H1Loss(d=4)`) and adds
 `loc_libs`, `neuralop_mlx` on Mac, scikit-image and zarr. Details:
-[FNO4d in the js_fno environment](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md#fno4d-in-the-js_fno-environment).
+[FNO4d in the js_fno environment](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/README.md#fno4d-in-the-js_fno-environment).
 
 ## Related
 
-- js-analysis's [`env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md): a plain venv to analyse production
+- js-analysis's [`env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md): a plain venv to analyse production
   files without X-SCAPE, conda or ROOT.
-- [Troubleshooting](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md#troubleshooting) in `contribs/README.md`.
+- [Troubleshooting](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/README.md#troubleshooting) in `contribs/README.md`.

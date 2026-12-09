@@ -14,4 +14,4 @@ Look-up pages. They are not meant to be read in order:
 
 The design notes, benchmark reports and production-readiness summaries that the pages refer to
 live in the repository's
-[`docs/`](https://github.com/jhputschke/glacier/tree/main/docs/notes) folder.
+[`docs/`](https://github.com/glacier-hic/glacier/tree/main/docs/notes) folder.

@@ -112,6 +112,10 @@ def checkout(name: str, comp: dict, want: str) -> str:
         say(f"{name}: cloning {comp['repo']}")
         run(["git", "clone", "--quiet", "--no-checkout", comp["repo"], str(dest)])
     else:
+        # a checkout made before the repository moved (GLACIER step 7): follow the manifest
+        if git(dest, "remote", "get-url", "origin") != comp["repo"]:
+            say(f"{name}: origin -> {comp['repo']}")
+            git(dest, "remote", "set-url", "origin", comp["repo"])
         dirty = git(dest, "status", "--porcelain", "--untracked-files=no")
         if dirty:
             raise GlacierError(f"{name}: tracked files are modified in {dest}; "

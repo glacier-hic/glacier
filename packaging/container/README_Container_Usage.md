@@ -16,7 +16,7 @@ built: [`BuildContainerProd.md`](BuildContainerProd.md). This page: how to use i
 
 **On a Mac** containers can't reach the GPU (Metal); there the same scripts, notebooks and
 outputs come as a Python wheel instead, installed with uv:
-[`README_Mac_Usage.md`](../macos/README.md) (the wheels: [jhputschke/xscape-macos](https://github.com/jhputschke/glacier/releases)).
+[`README_Mac_Usage.md`](../macos/README.md) (the wheels: [jhputschke/xscape-macos](https://github.com/glacier-hic/glacier/releases)).
 
 Contents: [Get started](#get-started) · [The rules of the container](#the-rules-of-the-container)
 · [1 Productions](#1-the-production-scripts) · [2 Own scripts and notebooks](#2-your-own-scripts-and-notebooks)
@@ -31,7 +31,7 @@ Contents: [Get started](#get-started) · [The rules of the container](#the-rules
 Apptainer/Singularity (HPC); an NVIDIA GPU and driver for uses 1 and 2. Use 3 runs on any
 machine, CPU only.
 
-**Pick the image.** `ghcr.io/jhputschke/glacier-prod:<tag>` on Docker Hub; each tag holds amd64 and
+**Pick the image.** `ghcr.io/glacier-hic/glacier-prod:<tag>` on Docker Hub; each tag holds amd64 and
 arm64 (cu124: amd64 only), `docker pull` / `apptainer pull` take the right one.
 
 | tag | CUDA | GPUs | host driver |
@@ -59,32 +59,32 @@ the production scripts.
 **Pull it and check it:**
 
 ```bash
-docker pull ghcr.io/jhputschke/glacier-prod:cu126
-docker run --rm --gpus all ghcr.io/jhputschke/glacier-prod:cu126 nvidia-smi        # the GPU is seen
-docker run --rm ghcr.io/jhputschke/glacier-prod:cu126 \
+docker pull ghcr.io/glacier-hic/glacier-prod:cu126
+docker run --rm --gpus all ghcr.io/glacier-hic/glacier-prod:cu126 nvidia-smi        # the GPU is seen
+docker run --rm ghcr.io/glacier-hic/glacier-prod:cu126 \
   python /opt/glacier/packaging/container/image_check.py --analysis
 
 # Apptainer
-apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126
+apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
 apptainer exec --nv xscape_prod.sif nvidia-smi
 ```
 
 `image_check.py` ends with `image_check: all ok` (it also runs when the image is built).
 
 **Your first event, analysed**, line by line: a clone of
-[js-analysis](https://github.com/jhputschke/js-analysis) (the analyses, not in the image) in
+[js-analysis](https://github.com/glacier-hic/glacier-analysis) (the analyses, not in the image) in
 `./work/`, one O+O event through the whole chain (under a minute on a GPU, the hadron files in
 `./work/out_oo/`), and its analysis with js-analysis's `analysis/tutorials/first_event.py`:
 
 ```bash
 mkdir -p work
-git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # the analyses (once)
+git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses (once)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  ghcr.io/jhputschke/glacier-prod:cu126 bash -c \
+  ghcr.io/glacier-hic/glacier-prod:cu126 bash -c \
   'test -d /work/examples || xscape-examples /work; cd /work/examples/pythonic &&
    python oo_workflow.py --events 1 --outdir /work/out_oo'
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
-  ghcr.io/jhputschke/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_oo
+  ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_oo
 ```
 
 ---
@@ -129,11 +129,11 @@ EX=/opt/glacier/production
 The productions run from the image's scripts, with their outputs in `/work`. Their full
 documentation: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md)
 (Au+Au with jets), [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md)
-(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) (the two stages);
+(O+O with ISR), [`README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md) (the two stages);
 for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildContainerProd.md#running-the-image).
 
 ```bash
-IMG=ghcr.io/jhputschke/glacier-prod:cu126
+IMG=ghcr.io/glacier-hic/glacier-prod:cu126
 mkdir -p prod
 
 # Au+Au 0-10 % with a jet: 2 events (Docker starts in prod_AuAu_0_10_jet)
@@ -176,7 +176,7 @@ into `/work` once and work on the copy:
 
 ```bash
 mkdir -p work
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   xscape-examples /work
 ```
 
@@ -191,7 +191,7 @@ Run one, here the O+O workflow as a script ([`oo_workflow.py`](../../examples/py
 
 ```bash
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
-  -w /work/examples/pythonic ghcr.io/jhputschke/glacier-prod:cu126 \
+  -w /work/examples/pythonic ghcr.io/glacier-hic/glacier-prod:cu126 \
   python oo_workflow.py --events 3 --seed 7 --outdir /work/out_oo
 ```
 
@@ -223,7 +223,7 @@ with js.JobDir("/work/out_mine", "/work/my_job.xml") as job:   # private working
 
 ```bash
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  ghcr.io/jhputschke/glacier-prod:cu126 python my_job.py
+  ghcr.io/glacier-hic/glacier-prod:cu126 python my_job.py
 ```
 
 - `js.JobDir(out_dir, user_xml)` copies your XML to `out_dir/`, makes its `../` paths
@@ -241,7 +241,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /w
 Install them into `/work`, once, and put that directory on the path:
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
 P=/opt/X-SCAPE/external_packages/js-contrib/contribs
 docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
@@ -252,7 +252,7 @@ matplotlib), and without it pip copies its own numpy and the rest into `/work/py
 of the image's. The `PYTHONPATH` is the image's own with `/work/pylib` in front. Don't upgrade
 numpy or h5py this way: `pyjetscape_core` is compiled against the image's numpy.
 For a group, a small Dockerfile of your own is cleaner:
-`FROM ghcr.io/jhputschke/glacier-prod:cu126-<date>-<commit>` + `RUN pip install --no-cache-dir seaborn`.
+`FROM ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>` + `RUN pip install --no-cache-dir seaborn`.
 
 ### 2.4 Changing GLACIER's Python code
 
@@ -279,26 +279,26 @@ No GPU and no simulation: the image is the analysis environment. Leave out `--gp
 
 The physics analyses (R_AA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT readers,
 the Rivet analyses) are not in the image: they live in
-[js-analysis](https://github.com/jhputschke/js-analysis). Clone it once on the host into the
+[js-analysis](https://github.com/glacier-hic/glacier-analysis). Clone it once on the host into the
 directory you mount at `/work`, so that it is at `/work/js-analysis`, editable on the host, and
 the results land in your clone; mount the production files next to it:
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git work/js-analysis   # update: git -C work/js-analysis pull
+git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # update: git -C work/js-analysis pull
 
 # the jet and wake observables of a production directory -> work/js-analysis/wake_hadrons.h5
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/prod:/data:ro" \
-  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126 \
+  -w /work/js-analysis ghcr.io/glacier-hic/glacier-prod:cu126 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 
 # check the environment and open every file of a production directory
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/prod:/data:ro" \
-  -w /work/js-analysis ghcr.io/jhputschke/glacier-prod:cu126 \
+  -w /work/js-analysis ghcr.io/glacier-hic/glacier-prod:cu126 \
   python env/check_env.py /data/out --no-render
 
 # a script of yours on your files
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  ghcr.io/jhputschke/glacier-prod:cu126 python my_analysis.py /work/data
+  ghcr.io/glacier-hic/glacier-prod:cu126 python my_analysis.py /work/data
 ```
 
 Apptainer: `git clone ... $W/js-analysis`, then
@@ -310,7 +310,7 @@ or later: any GLACIER image.
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
 `js.select(...)`, FastJet on the jagged arrays ([`PYTHONIC.md`](../../python/PYTHONIC.md));
 the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
-[`README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md). Notebooks to start from:
+[`README_analysis.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_analysis.md). Notebooks to start from:
 
 | notebook | where | reads |
 |---|---|---|
@@ -323,7 +323,7 @@ the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
 
 Remote files: pelicanfs reads `osdf://` paths in place (public namespaces need no token; a
 protected one: `-e BEARER_TOKEN_FILE=/work/token`); the `-gcs` images read `gs://`.
-Without a container, the same packages come as a venv: [js-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md).
+Without a container, the same packages come as a venv: [js-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md).
 
 ---
 
@@ -336,7 +336,7 @@ root, and prints the URL with its access token.
 
 ```bash
 docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -p 8888:8888 \
-  -v "$PWD/work:/work" ghcr.io/jhputschke/glacier-prod:cu126 xscape-jupyter
+  -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 xscape-jupyter
 ```
 
 Open the `http://127.0.0.1:8888/lab?token=...` line it prints. The notebooks in
@@ -361,7 +361,7 @@ Three differences to Docker: `--nv` for the GPU, `--bind` for `/work`, and it st
 current directory (not the image's start directory), so give `--pwd` or full paths.
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126-<date>-<commit>
+apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
 W=$SCRATCH/xscape; mkdir -p $W
 EX=/opt/glacier/production
 
@@ -378,7 +378,7 @@ apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work xscape_prod.si
   python oo_workflow.py --events 3 --outdir /work/out_oo
 
 # 3 analysis, no GPU: js-analysis cloned into $W, then your own scripts
-git clone https://github.com/jhputschke/js-analysis.git $W/js-analysis     # once
+git clone https://github.com/glacier-hic/glacier-analysis.git $W/js-analysis     # once
 apptainer exec --pwd /work/js-analysis --bind $W:/work xscape_prod.sif \
   python analysis/tutorials/first_event.py /work/out_oo
 apptainer exec --pwd /work --bind $W:/work xscape_prod.sif python my_analysis.py

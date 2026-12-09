@@ -12,7 +12,7 @@ from [`pyglacier.hadrons_h5`][pyglacier.hadrons_h5]; lower-level readers and the
 for when you need one file, one sample or awkward arrays. It applies to the Au+Au jet
 productions (two stages or hadrons-only jobs), the Z+jet productions and the productions with
 extra hard scatterings or minimum bias; O+O hadron files made in the job by the O+O with ISR
-production (in development) are read differently ([its README](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md)).
+production (in development) are read differently ([its README](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md)).
 
 The file layout and what an event is: [What a production writes](files.md#4-hadron-files).
 
@@ -312,8 +312,8 @@ More in [The Pythonic interface](../python/pythonic.md).
 
 | | what |
 |---|---|
-| [`analysis/tutorials/hadron_distributions.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/hadron_distributions.ipynb) | η, φ, pT of background, background + wake, fragments and the wake, in the lab and relative to the jet; checks the correlated-sampling flags (`HADRON_DIR`, `MAX_EVENTS`, `PAIRED`) |
-| [`analysis/wake_hadrons.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_hadrons.py) + `wake_hadrons.ipynb` | one pass over a campaign: the wake per event in the jet frame, ΔR profiles, identified spectra, totals → `wake_hadrons.h5`; then the figures. See [Hydro and hadrons together](hydro-hadrons.md#4-the-wake-at-hadron-level) |
+| [`analysis/tutorials/hadron_distributions.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/tutorials/hadron_distributions.ipynb) | η, φ, pT of background, background + wake, fragments and the wake, in the lab and relative to the jet; checks the correlated-sampling flags (`HADRON_DIR`, `MAX_EVENTS`, `PAIRED`) |
+| [`analysis/wake_hadrons.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_hadrons.py) + `wake_hadrons.ipynb` | one pass over a campaign: the wake per event in the jet frame, ΔR profiles, identified spectra, totals → `wake_hadrons.h5`; then the figures. See [Hydro and hadrons together](hydro-hadrons.md#4-the-wake-at-hadron-level) |
 
 **Threads and memory.** `HadronFileReader` is one Python process, reading one production file
 at a time and only the units it needs: the four events of two seed files with 500 and 100

@@ -12,7 +12,7 @@ the Open Science Data Federation (OSDF). Machine-learning hydro modules and the 
 live in glacier-contrib, which plays the role for it that
 [fastjet-contrib](https://fastjet.hepforge.org/contrib/) does for FastJet. Up to its release
 v1.9 all of this was js-contrib, the contrib package of X-SCAPE. The physics analyses built on these readers, and the analysis environment,
-are in their own repository, [js-analysis](https://github.com/jhputschke/js-analysis).
+are in their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis).
 
 The physics is the standard X-SCAPE multistage chain: a 3D Monte Carlo Glauber initial state
 with dynamical strings, PYTHIA 8 hard scatterings, MATTER + LBT jet energy loss with recoils,

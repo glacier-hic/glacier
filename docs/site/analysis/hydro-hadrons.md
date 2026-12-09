@@ -101,7 +101,7 @@ of a pair file (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`):
 
 ## 3. The wake in the fluid, for a whole campaign
 
-[`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_observables.py)
+[`analysis/wake_observables.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_observables.py)
 reads each pair file once and writes a small `wake_observables.h5`; the notebook makes the
 figures from it alone, so a new figure never needs another pass over the data:
 
@@ -129,7 +129,7 @@ MUSIC's grid and on the output grids found: the wake's net energy within ~1 % of
 shape at scales of 0.5 fm and up within ~10 %; peaks at 0.76 of MUSIC's height; and a ~30 %
 point-by-point loss that every resampling has, even one at MUSIC's own spacing shifted by half a
 cell. The background is unaffected (0.2 %). Details:
-[`docs/Wake_grid_comparison.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/Wake_grid_comparison.md).
+[`docs/Wake_grid_comparison.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/Wake_grid_comparison.md).
 
 ## 4. The wake at hadron level
 
@@ -173,7 +173,7 @@ sampling ([Hadrons](hadrons.md#2-histograms-totals-and-the-wake)). The jet event
 the fragments (`fragments=True`). Jet-relative observables use the event's shower initiators
 (`info.initiators()`) as the jet axis.
 
-For a campaign, [`analysis/wake_hadrons.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_hadrons.py)
+For a campaign, [`analysis/wake_hadrons.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_hadrons.py)
 does the same in one pass and writes `wake_hadrons.h5`, which `wake_hadrons.ipynb` turns into
 figures together with `wake_observables.h5`:
 
@@ -204,7 +204,7 @@ wake give 1.006 of the initial partons' energy. The wake has thermal chemistry a
 spectrum than the background (⟨pT⟩ 0.85 against 0.54 GeV), peaks along both jets with no
 significant depletion behind them, and brings back 20 % of the leading leg's deposit inside
 R = 0.4 and 70 % inside 1.5. Details:
-[`analysis/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md).
+[`analysis/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md).
 
 !!! note "Beam remnants in the fragments"
     Colorless hadronization closes colour-unpaired strings with remnant quarks of
@@ -214,7 +214,7 @@ R = 0.4 and 70 % inside 1.5. Details:
 
 ## 5. One event, end to end: `jet_wake.ipynb`
 
-[`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb)
+[`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb)
 follows one pair from the energy density to the hadrons. It needs only numpy, h5py, matplotlib
 and scipy (and `pyglacier` for the hadron section):
 
@@ -245,7 +245,7 @@ medium lifetime extended by 1.1 fm/c. One event shows the shape and the mechanis
 The pair files keep only e, vx, vy, vz on the output grid, with no viscous fields. That is all a
 neural operator (FNO) trained on them would predict. Such a history can only be hadronized
 through a freeze-out surface **found in it**, sampled **without viscous corrections**. The study
-in [`hydro_hist_vs_surface/`](https://github.com/jhputschke/js-analysis/tree/main/validation/hydro_hist_vs_surface)
+in [`hydro_hist_vs_surface/`](https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface)
 measures how far those hadrons are from the correct ones: iSS on MUSIC's own surface, with
 π^{μν} and Π. Same events, same `hadronize.py` settings, same seeds; only the surface changes:
 
@@ -305,7 +305,7 @@ correlated, variant − reference is far less noisy than either.
 
 The study also lists its limits (the output grid ends at \(|\eta_s|\) = 5, where the medium is
 still above T_sw, so forward hadrons are missing) and next steps. Full write-up:
-[`hydro_hist_vs_surface/README.md`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
+[`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
 
 ## Next steps
 

@@ -315,7 +315,7 @@ its graph checks: [Analyse](../../analysis/index.md) (the box at the top) and
 
 ## The analyses' building blocks
 
-What the analyses of [js-analysis](https://github.com/jhputschke/js-analysis) are made of (from
+What the analyses of [js-analysis](https://github.com/glacier-hic/glacier-analysis) are made of (from
 js-contrib v1.9): the hadrons of a file's events as arrays at a decay level, their kinematics,
 jets with the medium's holes subtracted, and the weights and errors of pT&#770; windows. A worked
 example: [Writing an analysis](../../analysis/writing.md).

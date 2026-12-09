@@ -10,7 +10,7 @@
     xscape 1.6 Mac wheel, or `main`) and X-SCAPE `contrib` with the hadronization fixes. Version 1.5
     and its container image and Mac wheel do not have the one-stage driver options or the
     configuration file. The validation (`analysis/AuAu-RHIC` of
-    [js-analysis](https://github.com/jhputschke/js-analysis)) needs js-contrib 1.9 or later.
+    [js-analysis](https://github.com/glacier-hic/glacier-analysis)) needs js-contrib 1.9 or later.
 
 `prod_AuAu_0_10_jet/run_prod_jet_single.py` runs central Au+Au collisions at 200 GeV with a jet in
 **one** MUSIC run per medium: the medium is made once, the jet's energy loss runs in it with recoils
@@ -44,7 +44,7 @@ the bulk hadrons. One hard scattering per event (`<extraHard>` is removed).
 
 ## The settings: `config/AuAu_JS_tune_AA22_3d.xml`
 
-[`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/jhputschke/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml)
+[`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/glacier-hic/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml)
 holds every physics setting, so `--user-xml` with it is enough (the driver options below only
 choose windows, cuts, output and hadronization). It is the user XML of the Au+Au validation's run 1.
 
@@ -228,4 +228,4 @@ charged-jet R<sub>AA</sub> by 2–13 % (model results, not vetted).
 - Reading the files: [Hadrons](../analysis/hadrons.md), [Jets with FastJet](../analysis/jets.md).
 - The medium's response to the jet: [Au+Au jets in two stages](auau-jet.md).
 - The driver's README:
-  [`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#one-hydro-leg-run_prod_jet_singlepy).
+  [`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#one-hydro-leg-run_prod_jet_singlepy).

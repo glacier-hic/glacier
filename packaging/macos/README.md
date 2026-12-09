@@ -1,10 +1,10 @@
 # X-SCAPE on a Mac
 
-> GLACIER's Mac guide; the site's [Mac page](https://jhputschke.github.io/glacier/install/mac/) is its short form. Up to 1.9 the wheels were js-contrib's, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos).
+> GLACIER's Mac guide; the site's [Mac page](https://glacier-hic.github.io/glacier/install/mac/) is its short form. Up to 1.9 the wheels were js-contrib's, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos).
 
 X-SCAPE with MUSIC on the Mac's own GPU (Metal), installed with one command, no compiler
 and no containers. Docker and other containers on a Mac can't reach the GPU, so on a Mac
-this replaces the [production image](https://github.com/jhputschke/glacier/blob/main/packaging/container/README_Container_Usage.md);
+this replaces the [production image](https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md);
 the scripts, notebooks and outputs are the same.
 
 One environment, three uses:
@@ -17,7 +17,7 @@ One environment, three uses:
 
 The environment holds X-SCAPE with MUSIC (music4gpu, Metal), iSS, 3dMCGlauber, Matter, LBT,
 iColored and Pythia, compiled, with pyglacier and its Pythonic layer
-([`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md)),
+([`PYTHONIC.md`](https://github.com/glacier-hic/glacier/blob/main/python/PYTHONIC.md)),
 and the analysis packages (awkward, vector, fastjet, particle, hist, mplhep, matplotlib,
 scipy, pandas, uproot, Jupyter), precompiled: for developing X-SCAPE itself see
 [2.5](#25-developing-x-scape-or-pyglacier-not-with-this-environment). How it is built: [`BUILDING.md`](BUILDING.md).
@@ -49,21 +49,21 @@ too late). The installation and first-event lines below have no comments.
 ### One command
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
 ```
 
-[`install.sh`](https://github.com/jhputschke/glacier/blob/main/packaging/macos/install.sh) does steps
+[`install.sh`](https://github.com/glacier-hic/glacier/blob/main/packaging/macos/install.sh) does steps
 1–4 below for the latest release: it installs uv (unless a recent one is already there),
 creates the environment `~/.venvs/xscape-VER` from the release's lock file, fetches the LBT
 tables and runs `xscape-selftest`. It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded), checks the Mac
 first (Apple Silicon, macOS 26, 3 GB free) and ends with `xscape VER is installed in ...`
 and the line that activates the environment. Then, line by line, the analyses
-([js-analysis](https://github.com/jhputschke/js-analysis)), your first event (step 5) and its
+([js-analysis](https://github.com/glacier-hic/glacier-analysis)), your first event (step 5) and its
 analysis:
 
 ```bash
 source ~/.venvs/xscape-1.0.0/bin/activate
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
 xscape-examples ~/xscape
 cd ~/xscape/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
@@ -73,7 +73,7 @@ The `source` line is the one the script printed; it is needed in every new Termi
 clone of the analyses is needed once.
 
 Options go after `sh -s --`, e.g.
-`curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0 --examples ~/xscape`:
+`curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0 --examples ~/xscape`:
 
 | option | |
 |---|---|
@@ -92,7 +92,7 @@ shell's `PATH`), uv's cache and Python, and the LBT tables in `~/Library/Caches/
 
 The same by hand, what the script does:
 
-**Releases** are on [glacier's Releases page](https://github.com/jhputschke/glacier/releases).
+**Releases** are on [glacier's Releases page](https://github.com/glacier-hic/glacier/releases).
 Each one carries three files for the Mac: the `xscape` wheel (X-SCAPE, 175 MB), the `pyglacier`
 wheel (the Python package) and a **lock file**, `xscape-<version>-cp313.lock.txt`, which
 names every package of the environment with its exact version and checksum. You install
@@ -101,7 +101,7 @@ version (e.g. `1.0.0`).
 
 **Version numbers.** A release has GLACIER's number: xscape 1.0.0 is glacier's tag `v1.0.0`,
 its `pyglacier` wheel is pyglacier 1.0.0, and the production containers of that release are
-tagged the same way (`ghcr.io/jhputschke/glacier-prod:cu126-v1.0.0`, `cu130-v1.0.0`,
+tagged the same way (`ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0`, `cu130-v1.0.0`,
 `cu124-v1.0.0`). A Mac environment and a container with the same version are built from the
 same manifest (Metal here, CUDA there). GLACIER starts its own numbering at 1.0.0: up to 1.9 the
 numbers were js-contrib's (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9, on
@@ -123,7 +123,7 @@ With Homebrew, `brew install uv` works too.
 ```bash
 VER=1.0.0
 mkdir -p ~/xscape && cd ~/xscape
-curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
 source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
@@ -168,10 +168,10 @@ python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
 ```
 
 **Step 6: the analyses and the event's analysis.** The physics analyses are in
-[js-analysis](https://github.com/jhputschke/js-analysis) (§3); clone it next to the examples:
+[js-analysis](https://github.com/glacier-hic/glacier-analysis) (§3); clone it next to the examples:
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
 cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
 ```
 
@@ -216,9 +216,9 @@ Where things are:
 
 The productions run from your copy of the examples, with the same options as on a GPU
 server or in the container. Their full documentation:
-[`prod_AuAu_0_10_jet/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
-(Au+Au with jets), [`prod_OO_isr/README.md`](https://github.com/jhputschke/glacier/blob/main/production/prod_OO_isr/README.md)
-(O+O with ISR), [`README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md)
+[`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
+(Au+Au with jets), [`prod_OO_isr/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md)
+(O+O with ISR), [`README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md)
 (the two stages).
 
 ```bash
@@ -249,7 +249,7 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
 - **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...`.
 - **ROOT output** (`run_h5toROOT.py`) needs PyROOT, which this environment does not have;
   uproot (included) reads ROOT files.
-- **The event's other hard scatterings** (from 0.2.0; [`README_extra_hard.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_extra_hard.md)):
+- **The event's other hard scatterings** (from 0.2.0; [`README_extra_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_extra_hard.md)):
   `--extra-hard` adds them to the triggering one, `--hard none --extra-hard` makes minimum-bias
   events. The O+O and Ne+Ne XMLs at 5.36 TeV are in `config/`:
 
@@ -286,7 +286,7 @@ cd ~/xscape/examples/pythonic
 python oo_workflow.py --events 3 --seed 7 --outdir ~/xscape/out_oo
 ```
 
-[`oo_workflow.py`](https://github.com/jhputschke/glacier/blob/main/examples/pythonic/oo_workflow.py)
+[`oo_workflow.py`](https://github.com/glacier-hic/glacier/blob/main/examples/pythonic/oo_workflow.py)
 takes any user XML with `--xml`. Its notebook version, `oo_workflow.ipynb` (the same run, then
 the hadron files read back, awkward arrays, spectra with errors, FastJet), runs in
 [Jupyter](#jupyter).
@@ -353,7 +353,7 @@ cd ~/xscape/mine && python my_job.py
   is that working directory. It checks the XMLs as `xscape-run` does: a tag the main XML lacks
   or an input with no file behind it raises `pyglacier.workdir.XMLProblem` before X-SCAPE starts.
 - `driver.events()`, `final_parton_array()`, `hadron_array()`, the hadron files, writing a
-  module of your own in Python: [`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md).
+  module of your own in Python: [`PYTHONIC.md`](https://github.com/glacier-hic/glacier/blob/main/python/PYTHONIC.md).
 - **Modules of your own in Python** (a hard process, energy loss, hadronization, an afterburner,
   a writer) run in X-SCAPE's event loop with this environment as they are, next to the C++
   modules: start from `examples/python_modules/` (`python run_by_hand_pythonic.py --style new`;
@@ -379,8 +379,8 @@ you can build on top of them in Python, but it can't rebuild them.
 
 | you want to | use |
 |---|---|
-| run productions; write your own scripts, notebooks and Python modules ([`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md)); analyse | this environment |
-| change X-SCAPE's C++ (modules, framework), MUSIC4GPU (Metal), iSS, 3dMCGlauber, pyglacier's bindings or the `pyglacier` package | a **source build** of a glacier checkout in the **native conda environment**: Xcode with its Metal toolchain, a conda environment with Python and pybind11 (step by step: the site's [Source build](https://jhputschke.github.io/glacier/install/source/), `tools/glacier build --preset metal`) |
+| run productions; write your own scripts, notebooks and Python modules ([`PYTHONIC.md`](https://github.com/glacier-hic/glacier/blob/main/python/PYTHONIC.md)); analyse | this environment |
+| change X-SCAPE's C++ (modules, framework), MUSIC4GPU (Metal), iSS, 3dMCGlauber, pyglacier's bindings or the `pyglacier` package | a **source build** of a glacier checkout in the **native conda environment**: Xcode with its Metal toolchain, a conda environment with Python and pybind11 (step by step: the site's [Source build](https://glacier-hic.github.io/glacier/install/source/), `tools/glacier build --preset metal`) |
 
 Both can live on one Mac. Use them in separate Terminal windows: the source build's conda
 environment and variables (`PYTHONPATH`, `XSCAPE`, ...) must not be active where this
@@ -392,12 +392,12 @@ environment runs ([rule 4](#the-rules)).
 
 The same environment is the analysis environment; no GPU is needed. The physics analyses
 (R_AA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the Rivet analyses) live in their own
-repository, [js-analysis](https://github.com/jhputschke/js-analysis). They only read
+repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis). They only read
 production files and this environment has everything they need: clone it next to the examples
 and run them from the clone.
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git ~/xscape/js-analysis   # once
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # once
 cd ~/xscape/js-analysis
 python analysis/wake_hadrons.py ~/xscape/prod/out -o wake_hadrons.h5    # jet and wake observables
 python env/check_env.py ~/xscape/prod/out                               # the packages, every file
@@ -405,7 +405,7 @@ git pull                                                                # later:
 ```
 
 Without git (macOS offers it with the Command Line Tools on first use):
-`curl -L https://github.com/jhputschke/js-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape && mv ~/xscape/js-analysis-main ~/xscape/js-analysis`.
+`curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape && mv ~/xscape/js-analysis-main ~/xscape/js-analysis`.
 The installed `pyglacier` points the analyses at this environment's drivers, so the scripts that
 make their own input files run the wheel's X-SCAPE on the GPU, with no `JS_EXAMPLE` to set.
 js-analysis needs the readers of 1.9 or later: any GLACIER release.
@@ -419,11 +419,11 @@ python my_analysis.py ~/xscape/prod/out
 
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
 `js.select(...)`, FastJet on the jagged arrays
-([`PYTHONIC.md`](https://github.com/jhputschke/glacier/blob/main/python/PYTHONIC.md));
+([`PYTHONIC.md`](https://github.com/glacier-hic/glacier/blob/main/python/PYTHONIC.md));
 readers for whole campaigns and the analysis notebooks:
-[`README_analysis.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_analysis.md).
+[`README_analysis.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_analysis.md).
 The building blocks for your own analyses:
-[Writing an analysis](https://jhputschke.github.io/glacier/analysis/writing/).
+[Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/).
 Notebooks to start from:
 
 | notebook | where | reads |
@@ -439,7 +439,7 @@ Notebooks to start from:
 package, not X-SCAPE: in any Python 3.10+ environment,
 
 ```bash
-uv pip install "pyglacier[analysis] @ https://github.com/jhputschke/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
+uv pip install "pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 
 (quote it: zsh treats `[...]` as a pattern). The readers, `HadronArray`, the awkward views and
@@ -496,9 +496,9 @@ These run in this environment, which has pelicanfs: they make no environment of 
 Storage with a service-account key; on its first use it makes its own environment in
 `~/.cache/js_gcs` (google-cloud-storage is not in this one).
 
-The tools' documentation: [`tools/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/README.md),
-[`remote_transfer/README.md`](https://github.com/jhputschke/glacier/blob/main/tools/remote_transfer/README.md),
-[`README_launch.md`](https://github.com/jhputschke/glacier/blob/main/tools/README_launch.md).
+The tools' documentation: [`tools/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/README.md),
+[`remote_transfer/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/remote_transfer/README.md),
+[`README_launch.md`](https://github.com/glacier-hic/glacier/blob/main/tools/README_launch.md).
 
 ---
 
@@ -557,7 +557,7 @@ The analysis notebooks and scripts need production output: yours, or files from 
 software. With the script (the latest release, or `sh -s -- --version VER`):
 
 ```bash
-curl -LsSf https://raw.githubusercontent.com/jhputschke/glacier/main/packaging/macos/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
 source ~/.venvs/xscape-<new version>/bin/activate
 xscape-examples ~/xscape-<new version>   # the examples of this release
 ```
@@ -567,7 +567,7 @@ or by hand:
 ```bash
 VER=<new version>
 cd ~/xscape
-curl -LO https://github.com/jhputschke/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13 && source ~/.venvs/xscape-$VER/bin/activate
 uv pip sync xscape-$VER-cp313.lock.txt
 xscape-fetch-data lbt                    # reuses the tables in the cache when they match

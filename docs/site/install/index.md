@@ -27,7 +27,7 @@ flowchart TD
 | **productions** | yes | yes | no | yes |
 | **your own scripts, notebooks, Python modules** | yes | yes | reading files only | yes |
 | **analysis** (HDF5, uproot, FastJet, Jupyter) | yes | yes | yes | yes |
-| **the analyses** ([js-analysis](https://github.com/jhputschke/js-analysis)) | clone on the host into the mounted folder, at `/work/js-analysis` | clone next to the examples, `~/xscape/js-analysis` | the clone the venv is made from | a clone, pointed at the tree with `env/use_tree.sh` |
+| **the analyses** ([js-analysis](https://github.com/glacier-hic/glacier-analysis)) | clone on the host into the mounted folder, at `/work/js-analysis` | clone next to the examples, `~/xscape/js-analysis` | the clone the venv is made from | a clone, pointed at the tree with `env/use_tree.sh` |
 | **ROOT / PyROOT** | no (uproot reads ROOT files) | no (uproot reads ROOT files) | optional, next to it | yes |
 | **change C++, bindings, `pyglacier`** | no | no | no | yes |
 | **FNO hydro with PyTorch** | no PyTorch in the image | no PyTorch in the environment | no | yes |
@@ -42,7 +42,7 @@ flowchart TD
 
 ## The four setups in one paragraph each
 
-**[Production container](container.md)** (`ghcr.io/jhputschke/glacier-prod`). One image holds X-SCAPE
+**[Production container](container.md)** (`ghcr.io/glacier-hic/glacier-prod`). One image holds X-SCAPE
 with MUSIC on the GPU, iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, pyglacier and its
 Pythonic layer, and the analysis packages with JupyterLab. It runs the productions, your own
 scripts and notebooks, and the analysis. The same image runs on CPU-only nodes for the second
@@ -65,7 +65,7 @@ re-hadronization. ROOT can be added next to it from conda.
 !!! info "The analyses are in their own repository"
     The physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the
     ROOT readers and the Rivet analyses) live in
-    [js-analysis](https://github.com/jhputschke/js-analysis), split from js-contrib with their
+    [js-analysis](https://github.com/glacier-hic/glacier-analysis), split from js-contrib with their
     history. Whichever setup you use, clone it and run the analyses from the clone: the
     analysis venv, the Mac wheel and the production container all carry the analysis packages,
     and a source build points it at its tree
@@ -76,7 +76,7 @@ manifest's components fetched (`tools/glacier fetch`) and built from source (`to
 build`). This is the setup for changing C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the
 bindings or the `pyglacier` package, for the C++ FNO hydro (FnoHydro, through LibTorch), the
 live PyTorch FNO hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container
-`ghcr.io/jhputschke/glacier-dev` provides the same build environment.
+`ghcr.io/glacier-hic/glacier-dev` provides the same build environment.
 
 !!! note "Keep them apart"
     The wheel and a source build can share a Mac, and the container and a source build can
@@ -91,7 +91,7 @@ quick starts make both:
 
 | | the examples | the analyses |
 |---|---|---|
-| comes from | GLACIER: installed with the image and the wheel, copied out with `xscape-examples DIR` (into `DIR/production` and `DIR/examples`) | [js-analysis](https://github.com/jhputschke/js-analysis), its own repository: `git clone` |
+| comes from | GLACIER: installed with the image and the wheel, copied out with `xscape-examples DIR` (into `DIR/production` and `DIR/examples`) | [js-analysis](https://github.com/glacier-hic/glacier-analysis), its own repository: `git clone` |
 | where | container `work/production`, `work/examples` (`/work/...` inside), Mac `~/xscape/production`, `~/xscape/examples`; source build: `production/`, `examples/` of the glacier checkout | container `work/js-analysis` (`/work/js-analysis` inside), Mac `~/xscape/js-analysis`; analysis venv and source build: any clone |
 | for | **running** X-SCAPE | **analysing** the files a run writes |
 | holds | the production drivers (`prod_AuAu_0_10_jet/run_prod_jet.py`, ...) and `run_jobs.sh`, the user XMLs (`config/`), the Pythonic examples (`pythonic/`), Python modules (`python_modules/`) | the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb) and their notebooks, the ROOT readers, the Rivet analyses, `env/` (the analysis venv), `analysis/tutorials/first_event.py` |
@@ -114,7 +114,7 @@ js-analysis's `analysis/tutorials/first_event.py` reads it from there.
 
 - Install one of the four setups: [container](container.md), [Mac](mac.md),
   [analysis environment](analysis-env.md), [source build](source.md).
-- Clone [js-analysis](https://github.com/jhputschke/js-analysis) for the analyses: each page
+- Clone [js-analysis](https://github.com/glacier-hic/glacier-analysis) for the analyses: each page
   says where it goes in that setup ([container](container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu),
   [Mac](mac.md#step-6-get-the-analyses-js-analysis-and-analyse-the-event), [analysis environment](analysis-env.md#1-make-the-venv),
   [source build](source.md#7-the-analyses-js-analysis)).

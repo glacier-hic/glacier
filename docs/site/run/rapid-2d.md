@@ -22,7 +22,7 @@ wake on the same medium see [Wake approx. in 2+1D](wake-2d.md) (an exploration t
 physics results).
 It has no longitudinal structure: the medium is the same at every η<sub>s</sub>, and iSS samples one
 unit of η<sub>s</sub> around mid-rapidity (the bulk hadrons are a slice, see
-[`bulk_2d_vs_3d`](https://github.com/jhputschke/js-analysis/tree/main/analysis/AuAu-RHIC/bulk_2d_vs_3d)
+[`bulk_2d_vs_3d`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC/bulk_2d_vs_3d)
 for dN/dη from it).
 
 ## The chain
@@ -34,7 +34,7 @@ for dN/dη from it).
 | hydro | 2+1D MUSIC on the GPU, η/s(T) and ζ/s(T) of the SIMS tune, T<sub>sw</sub> 136 MeV, grid ±15 fm in 0.2 fm |
 | energy loss | the 3D chain's `<Eloss>` block: AA22 (MATTER + LBT), starting at `<Eloss><tStart>` = 0.6 fm/c, i.e. inside free streaming (the free-streaming medium's T from its conformal EoS) |
 | hadronization | Colorless for the jets; iSS for the bulk (one unit of η<sub>s</sub>) |
-| user XML | [`config/AuAu_SIMS_2d_AA22.xml`](https://github.com/jhputschke/glacier/blob/main/production/config/AuAu_SIMS_2d_AA22.xml) |
+| user XML | [`config/AuAu_SIMS_2d_AA22.xml`](https://github.com/glacier-hic/glacier/blob/main/production/config/AuAu_SIMS_2d_AA22.xml) |
 
 ## Running
 
@@ -98,7 +98,7 @@ python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gp
   \|η\| < 1.) `--bulk-2d-ymax 0` gives the earlier files: the yield of one unit of
   η<sub>s</sub>, emitted at η<sub>s</sub> = 0, whose dN/dη at η = 0 is Σ p<sub>T</sub>/m<sub>T</sub> over a
   sample's hadrons (as in
-  [`bulk_2d_vs_3d`](https://github.com/jhputschke/js-analysis/tree/main/analysis/AuAu-RHIC/bulk_2d_vs_3d)).
+  [`bulk_2d_vs_3d`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC/bulk_2d_vs_3d)).
 
 #### Which rapidities iSS samples
 
@@ -121,7 +121,7 @@ run gets:
 
 The Au+Au R<sub>AA</sub> validation on the 2+1D medium (the 3D run's parts, seeds and statistics,
 78,042 events; [results](../analysis/auau-rhic.md)), from `analysis/AuAu-RHIC` of your
-[js-analysis](https://github.com/jhputschke/js-analysis) clone:
+[js-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
 
 ```bash
 ./run_validation.sh --out OUT --medium 2d --n-frag 10 -j 10 a b c
@@ -144,7 +144,7 @@ Each job's log prints the energy loss's start time per event, and the job's JSON
 ## Speed
 
 Jet events per hour on an **Apple M3 Max** (16 cores, 64 GB, Metal), jobs of 200 events with one medium
-for 20 jets, 3 threads per job ([the full benchmark](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_2d_vs_3d_M3MAX.md)):
+for 20 jets, 3 threads per job ([the full benchmark](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_2d_vs_3d_M3MAX.md)):
 
 | jobs at once | 3D | 2+1D, free streaming on the CPU | 2+1D, free streaming on the GPU | 2+1D / 3D |
 |---|---|---|---|---|

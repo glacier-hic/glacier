@@ -29,7 +29,7 @@
 notebooks of one's own, analysis only; Docker, Apptainer, Jupyter):
 [`README_Container_Usage.md`](README_Container_Usage.md). Running productions in detail
 (SLURM, hadronization on CPUs, ROOT export): the user guide
-[`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md).
+[`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md).
 This file is about the images themselves.
 
 The production images run the two-stage hydro productions of
@@ -266,7 +266,7 @@ e.g. in the campaign's `run_jobs.campaign` or the job `.json`. (Planned change t
 
 ## Option A — GitHub Actions (recommended)
 
-The workflow [`.github/workflows/docker-prod.yml`](https://github.com/jhputschke/glacier/blob/main/.github/workflows/docker-prod.yml)
+The workflow [`.github/workflows/docker-prod.yml`](https://github.com/glacier-hic/glacier/blob/main/.github/workflows/docker-prod.yml)
 builds the images on GitHub's native runners (amd64 and arm64, no QEMU) and pushes them to the
 GitHub Container Registry with the workflow's own token. It runs **only when started by hand**.
 
@@ -418,7 +418,7 @@ precompiled image is for, so treat it as a fallback.
 ### HPC: Apptainer / Singularity
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu126
+apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
 
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
@@ -443,7 +443,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   architecture of the machine it runs on. Where the login nodes are x86 but the GPU nodes are
   GH200/GB200 (arm64), pull with `--arch arm64`, or pull on a compute node.
 - **Threads:** set `OMP_NUM_THREADS` to the job's cores (see the machine settings in
-  [`BENCHMARK_GB10.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/BENCHMARK_GB10.md)).
+  [`BENCHMARK_GB10.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_GB10.md)).
 - **Campaigns:** `run_jobs.sh -j P` inside one allocation, and a SLURM job array for many
   GPUs, one GPU per array task ([SLURM](#slurm-one-gpu-per-array-task)). `run_jobs.sh --mps`
   starts CUDA MPS. Inside a container that is not assured: on the GB10 under Docker the MPS
@@ -467,7 +467,7 @@ share its GPU. If the site offers GPU sharing (`--gres=shard` or `--gres=mps`), 
 SLURM jobs are an option too.
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0
+apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
 SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
   tools/slurm_prod_array.sh                                                  # 20 V100s
@@ -510,7 +510,7 @@ script.
   in the script, for `P=10` (an A100 or A40 share of a node). A job takes ~2–3 cores and
   ~7 GB of host memory (Au+Au; 5 GB with `--particlize-only`, ~1.5 GB for O+O), plus ~8 GB
   per node and 10–15 % for the page cache SLURM counts. Per GPU type
-  ([`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md) §1; extrapolated, none of these GPUs
+  ([`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md) §1; extrapolated, none of these GPUs
   measured):
 
   | GPU | `P` | `--cpus-per-task` | `--mem` Au+Au | `--mem` O+O |
@@ -568,7 +568,7 @@ seed ranges and the lock checks were tested earlier with stand-ins for `findmnt`
 ### Cloud VMs: Docker
 
 ```bash
-docker run --rm --gpus all -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+docker run --rm --gpus all -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   python run_prod_jet.py --events 25 --seed 0 --outdir /work/out
 ```
 
@@ -587,7 +587,7 @@ enough:**
 ```bash
 # Docker: one container with all GPUs, one campaign per GPU inside it
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
-  ghcr.io/jhputschke/glacier-prod:cu126 bash -c '
+  ghcr.io/glacier-hic/glacier-prod:cu126 bash -c '
   trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
   CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0 &
   CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 /work/out_gpu1 &
@@ -629,9 +629,9 @@ the container's first process here and handles `docker stop` itself. Mount the s
 in both so they share the seed registry:
 
 ```bash
-docker run -d --gpus device=0 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+docker run -d --gpus device=0 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0
-docker run -d --gpus device=1 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+docker run -d --gpus device=1 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 /work/out_gpu1
 ```
 
@@ -678,7 +678,7 @@ one inside the container. Example for a `PbPb_0_10.xml` in `./xml`:
 ```bash
 # Docker
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
-  -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0 \
+  -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0 \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10.xml \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
@@ -689,7 +689,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xsc
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
 # a campaign: run_jobs.sh passes the arguments after OUTDIR on to run_prod_jet.py
-... ghcr.io/jhputschke/glacier-prod:cu124-v1.0.0 \
+... ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0 \
   ./run_jobs.sh -j 4 --campaign PbPb 20 25 0 /work/out --user-xml /xml/PbPb_0_10.xml
 ```
 
@@ -701,7 +701,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xsc
 - **A grid of your own** (`--grid /xml/grid_PbPb.yaml`) is mounted the same way.
 
 **What to change for Pb+Pb**, with a tested recipe, the choices left (tune, Pythia's MPI, the
-output grid) and one measured 5.02 TeV event: [`docs/README_2stage.md`](https://github.com/jhputschke/glacier/blob/main/docs/notes/README_2stage.md)
+output grid) and one measured 5.02 TeV event: [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md)
 §9. In short: `Pb` nuclei, `<sqrts>5020`, `<b_max>4.95` for 0–10 %, MUSIC's `<IS>` grid
 ±20 fm × ±8, Pythia's `<eCM>5020`, and `<eCMforHadronization>5020` in a copy of `hadronize.xml`
 for stage 2 (`--hadronize-xml`). `<cenMin>`/`<cenMax>` are ignored inside X-SCAPE; the impact
@@ -727,7 +727,7 @@ later on CPU nodes, from the stored `*_particlize.h5` files.
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/jhputschke/glacier-prod:cu126 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   python hadronize.py /work/out/AuAu_0_10_jet_seed0001_particlize.h5 --oversample 500 --n-frag 50
 ```
 
@@ -758,7 +758,7 @@ Copy `OUTDIR` to Google Cloud Storage or a Pelican/OSDF namespace.
 - **From the host,** where `OUTDIR` is bind-mounted: with the command-line tools
   (`gcloud storage cp -r`, `pelican object put`) or the Python interfaces of the analysis
   environment
-  ([js-analysis `env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md#remote-files-google-cloud-storage-and-pelicanosdf)).
+  ([js-analysis `env/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md#remote-files-google-cloud-storage-and-pelicanosdf)).
 - **From inside the container,** where the host has no tools, e.g. an OSPool job. On the
   OSPool, HTCondor can also do the transfer itself, with `osdf://` URLs in the submit file.
 

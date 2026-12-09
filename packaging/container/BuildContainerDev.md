@@ -88,6 +88,6 @@ docker buildx build \
 Once pushed, `docker pull` automatically selects the correct arch:
 
 ```bash
-docker pull ghcr.io/jhputschke/glacier-dev:cu126   # GH200 / standard CUDA
-docker pull ghcr.io/jhputschke/glacier-dev:cu132   # Blackwell
+docker pull ghcr.io/glacier-hic/glacier-dev:cu126   # GH200 / standard CUDA
+docker pull ghcr.io/glacier-hic/glacier-dev:cu132   # Blackwell
 ```

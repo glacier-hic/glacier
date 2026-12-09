@@ -63,7 +63,7 @@ GLACIER provides both sides of this:
   [FastHydro](../python/fasthydro.md), a fast 3+1D finite-volume solver running the same
   jet-deposition chain, produces such pairs cheaply.
 - **Using a trained model in the chain.** `FnoHydro` replaces MUSIC with an FNO in C++
-  (through LibTorch), and [`PyFNOHydro`](https://github.com/jhputschke/js-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) runs a PyTorch model live from Python. See
+  (through LibTorch), and [`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) runs a PyTorch model live from Python. See
   [Python and machine learning](python-ml.md) and [Live PyTorch FNO hydro](../python/fno.md).
 
 ### 4. Python access to the whole framework
@@ -80,9 +80,9 @@ behind `run_jobs.sh`) are part of the package. See [Python](../python/index.md).
 
 | setup | for | runs on |
 |---|---|---|
-| Production container `ghcr.io/jhputschke/glacier-prod` | productions, your own scripts and Python modules, analysis | Linux with an NVIDIA GPU (Docker), HPC clusters (Apptainer) |
+| Production container `ghcr.io/glacier-hic/glacier-prod` | productions, your own scripts and Python modules, analysis | Linux with an NVIDIA GPU (Docker), HPC clusters (Apptainer) |
 | xscape wheel ([jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos)) | the same, natively with the Mac's GPU | Apple Silicon Macs, macOS 26 or later |
-| Analysis environment (a Python venv, made from a clone of [js-analysis](https://github.com/jhputschke/js-analysis)) | reading and analysing production files; the analyses of js-analysis | any computer with Python 3.10 or later; no GPU, no X-SCAPE build |
+| Analysis environment (a Python venv, made from a clone of [js-analysis](https://github.com/glacier-hic/glacier-analysis)) | reading and analysing production files; the analyses of js-analysis | any computer with Python 3.10 or later; no GPU, no X-SCAPE build |
 | Source build (conda) | changing the C++ code, the bindings or the Python package | Mac (Metal), Linux |
 
 The container and the wheel come precompiled. Which one to choose:

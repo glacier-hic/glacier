@@ -289,7 +289,7 @@ jet leg equal to the background bit for bit, four-momentum is conserved to 1e-10
 deposit kernel matches the real C++ one.
 
 The full documentation, with every measurement and design decision:
-[`contribs/FastHydro/README.md`](https://github.com/jhputschke/js-contrib/blob/glacier/contribs/FastHydro/README.md).
+[`contribs/FastHydro/README.md`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FastHydro/README.md).
 
 ## Next steps
 
