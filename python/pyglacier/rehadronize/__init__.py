@@ -9,7 +9,7 @@ that holds what they need).
     glacier-rehadronize negative   F_hadrons_jet_frag.h5               # holes -> negative hadrons
 
   colorless  Colorless (take_recoil) on the stored final partons (partons/); eCM from the
-             source job's XML or --ecm-hadronization.  Any campaign whose jet_frag file has
+             source job's XML or --ecm-hadronization; --job: the job's own settings and seeds.  Any campaign whose jet_frag file has
              partons/ (run_prod_jet_single.py, run_prod_vacuum.py, run_prod_oo_isr.py
              --store-partons, hadronize.py from a particlize file).
   icolored   iColored on partons/ (optionally with beam ends); its settings from the file's
@@ -20,7 +20,8 @@ that holds what they need).
              (run_prod_oo_isr.py --store-hadronization-input), with the stored seeds, other
              seeds (--new-seeds), other Pythia lines (--line) or decays off; a Colorless file
              (no hadronization_input/: Colorless keeps no record of its Pythia input) from its
-             partons/, through pyglacier.hadronize --check or the colorless mode.
+             partons/: --check with the job's recorded settings and seeds (colorless --job),
+             --out through the colorless mode.
   negative   iColored jobs only: the holes plus the colour partners as negative hadrons
              (needs partons/ and hadronization_input/).  Colorless already writes the holes'
              hadrons, with pstat -1, into the jet_frag file.

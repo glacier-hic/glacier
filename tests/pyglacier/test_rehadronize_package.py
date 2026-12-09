@@ -186,3 +186,57 @@ def test_icolored_block_sources(tmp_path):
     x.write_text("<jetscape><JetHadronization><name>colorless</name></JetHadronization></jetscape>")
     with pytest.raises(SystemExit, match="iColored"):
         icolored.icolored_block("", override=str(x))
+
+
+def _run_env():
+    """The environment to run a driver in, or None (no compiled core, build or Pythia data)."""
+    import os
+    import shutil
+    try:
+        import pyglacier
+        from pyglacier import paths
+        build = paths.build_dir()
+    except Exception:                                    # noqa: BLE001
+        return None
+    if not getattr(pyglacier, "HAS_CORE", False) or not (build / "runJetscape").exists():
+        return None
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "python"), OPENBLAS_NUM_THREADS="1")
+    if not env.get("PYTHIA8DATA"):
+        cfg = shutil.which("pythia8-config")
+        if cfg is None:
+            return None
+        env["PYTHIA8DATA"] = subprocess.run([cfg, "--xmldoc"], capture_output=True,
+                                            text=True).stdout.strip()
+    return env
+
+
+def test_replay_check_reproduces_a_colorless_job(tmp_path):
+    """Option B of 1.1.0: a Colorless job's jet_frag file (run_prod_vacuum.py, 2 fragmentations,
+    an eta cut) is replayed from partons/ with the job's settings and seeds: identical; a changed
+    stored momentum is caught."""
+    env = _run_env()
+    if env is None:
+        pytest.skip("needs pyglacier's compiled core, an X-SCAPE build and Pythia's data")
+    import shutil
+    r = subprocess.run([sys.executable, str(PROD / "prod_AuAu_0_10_jet" / "run_prod_vacuum.py"),
+                        "--events", "4", "--seed", "21", "--user-xml",
+                        str(PROD / "config" / "PbPb_0_30_ZJet.xml"), "--pthat-bins", "35-45",
+                        "--lepton-ptmin", "20", "--lepton-etamax", "2.5", "--n-frag", "2",
+                        "--eta-max", "2.6", "--no-x", "--outdir", str(tmp_path),
+                        "--workdir", str(tmp_path / "work"), "--seed-registry", "none"],
+                       capture_output=True, text=True, env=env, cwd=tmp_path)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    f = tmp_path / "vacuum_jet_seed0021_hadrons_jet_frag.h5"
+    replay = [sys.executable, "-m", "pyglacier.rehadronize", "replay"]
+    r = subprocess.run(replay + [str(f), "--check"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0 and "4 of 4 events identical" in r.stdout, r.stdout[-2000:] + r.stderr[-2000:]
+    import h5py
+    import hdf5plugin  # noqa: F401
+    bad = tmp_path / "changed_hadrons_jet_frag.h5"
+    shutil.copy(f, bad)
+    with h5py.File(bad, "r+") as h:
+        p = h["hadrons/p"][3]
+        p[1] += 0.5
+        h["hadrons/p"][3] = p
+    r = subprocess.run(replay + [str(bad), "--check"], capture_output=True, text=True, env=env)
+    assert r.returncode == 1 and "MISMATCH" in r.stdout, r.stdout[-2000:]

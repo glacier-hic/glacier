@@ -200,9 +200,10 @@ def resolve_decay_level(a, file_level):
 def replay_colorless(a, config=None):
     """A jet_frag file that Colorless made (no hadronization_input/: Colorless keeps no record
     of its Pythia input, which is the stored partons/ plus beam remnants drawn from the seed).
-    --check replays it from partons/ with the job's seeds and settings (pyglacier.hadronize
-    --check); --out hadronizes partons/ again with Colorless (pyglacier.rehadronize.colorless),
-    from the file's base seed or --new-seeds."""
+    --check hadronizes partons/ again with the job's recorded settings and seeds
+    (pyglacier.rehadronize.colorless --job) and compares with the stored hadrons; --out
+    hadronizes partons/ again with Colorless (the colorless mode), from the file's base seed
+    or --new-seeds."""
     from .. import hadronize
     from . import colorless
 
@@ -215,13 +216,26 @@ def replay_colorless(a, config=None):
         sys.exit(f"rehadronize_jets.py: {name} was made by Colorless: --check and --out in two "
                  "calls")
     extra = ["--build", a.build, "--main-xml", a.main_xml]
-    if a.workdir:
-        extra += ["--workdir", os.path.abspath(a.workdir)]
     if a.check:
+        import tempfile
+
+        import h5py
         print(f"rehadronize_jets.py: {name} was made by Colorless: replaying it from partons/ "
-              "(pyglacier.hadronize --check)")
-        return hadronize.main([a.jet_frag, "--tags", "jet_frag", "--check", a.jet_frag]
-                              + extra, config)
+              "with the job's settings and seeds")
+        with h5py.File(a.jet_frag, "r") as f:
+            units = (f["units/unit"][:] if "units/unit" in f
+                     else np.arange(int(f.attrs["nunits_written"])))
+        with tempfile.TemporaryDirectory(prefix="replay_colorless_",
+                                         dir=a.workdir or os.path.dirname(a.jet_frag)) as tmp:
+            new = os.path.join(tmp, name)
+            rc = colorless.main([a.jet_frag, "--job", "--out", new, "--workdir",
+                                 os.path.join(tmp, "work")] + extra, config)
+            if rc:
+                return rc
+            n_bad = hadronize.compare_jet_frag(a.jet_frag, new, [int(u) for u in units])
+        print(f"rehadronize_jets.py: --check: {len(units) - n_bad} of {len(units)} events "
+              f"identical to {name}" + (" -- MISMATCH" if n_bad else ""))
+        return 1 if n_bad else 0
     import h5py
 
     with h5py.File(a.jet_frag, "r") as f:
@@ -229,6 +243,8 @@ def replay_colorless(a, config=None):
     seed = a.new_seeds if a.new_seeds is not None else base
     argv = [a.jet_frag, "--out", os.path.abspath(a.out), "--n-frag", str(a.n_frag),
             "--seed", str(seed)] + extra
+    if a.workdir:
+        argv += ["--workdir", os.path.abspath(a.workdir)]
     if a.decay_level:
         argv += ["--decay-level", a.decay_level]
     if a.force:
@@ -236,7 +252,6 @@ def replay_colorless(a, config=None):
     print(f"rehadronize_jets.py: {name} was made by Colorless: Colorless on its partons/ "
           f"(pyglacier.rehadronize.colorless, base seed {seed})")
     return colorless.main(argv, config)
-
 
 def main(argv=None, config=None):
     a = parse_args(argv, config)

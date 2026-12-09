@@ -86,9 +86,43 @@ def parse_args(argv=None, config=None):
     hz.add_decay_level_option(p)
     p.add_argument("--build", default=jsprod.BUILD)
     p.add_argument("--main-xml", default=jsprod.MAIN_XML, dest="main_xml")
+    p.add_argument("--job", action="store_true",
+                   help="the job's own Colorless, for a file Colorless made in the job (run_prod_vacuum.py, "
+                        "run_prod_jet_single.py, run_prod_jet.py --hadrons-only, hadronize.py): its recorded "
+                        "<JetHadronization> (hadronize_xml) as it is, its seeds (base_seed and the source_uuid "
+                        "key), fragmentations, selection and precision -- the job's hadrons again (what "
+                        "glacier-rehadronize replay --check compares); not with the settings options above")
     p.add_argument("--workdir", default=None, help="scratch directory (default: next to --out)")
     p.add_argument("--force", action="store_true", help="overwrite --out")
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    if a.job and (any(x in (argv if argv is not None else sys.argv[1:]) for x in
+                      ("--hadronize-xml", "--ecm-hadronization", "--seed", "--n-frag", "--eta-max",
+                       "--decay-level"))):
+        p.error("--job replays the job's settings: not with --hadronize-xml, --ecm-hadronization, "
+                "--seed, --n-frag, --eta-max or --decay-level")
+    return a
+
+
+def job_settings(h):
+    """--job: what the open jet_frag file ``h`` was made with -> dict(had (the <JetHadronization>
+    element), seed, key, n_frag, eta_max, keep_bits, charged_only, positions, decay_level)."""
+    from pyglacier import hadronizer as hz
+    from pyglacier.hadrons_h5 import hadron_precision, hadron_selection
+
+    text = str(h.attrs.get("hadronize_xml", ""))
+    if not text:
+        sys.exit(f"rehadronize_colorless.py: --job: {h.filename} records no hadronize_xml")
+    root = ET.fromstring(text)
+    had = root if root.tag == "JetHadronization" else root.find("JetHadronization")
+    if had is None or (had.findtext("name") or "").strip().lower() != "colorless":
+        sys.exit(f"rehadronize_colorless.py: --job: {h.filename} was not made by Colorless")
+    uuid = str(h.attrs.get("source_uuid", "") or h.attrs.get("file_uuid", ""))
+    sel, prec = hadron_selection(h.filename), hadron_precision(h.filename)
+    return {"had": had, "seed": int(h.attrs.get("base_seed", 1)),
+            "key": hz.uuid_key(uuid) if uuid else None, "n_frag": int(h.attrs["n_samples"]),
+            "eta_max": sel["eta_max"], "charged_only": sel["charged_only"],
+            "positions": sel["positions"], "keep_bits": prec,
+            "decay_level": str(h.attrs.get("decay_level", "legacy"))}
 
 
 def main(argv=None, config=None) -> int:
@@ -112,20 +146,30 @@ def main(argv=None, config=None) -> int:
         units = {k: h[f"units/{k}"][:n] for k in UNIT_KEYS if f"units/{k}" in h}
         attrs = {k: h.attrs[k] for k in ATTR_KEYS if k in h.attrs}
         ecm = hz.collision_ecm(str(h.attrs.get("prod_user_xml", "")))
+        job = job_settings(h) if a.job else None
+        unit_ids = h["units/unit"][:n] if "units/unit" in h else np.arange(n)
     if a.ecm_hadronization is not None:
         ecm = a.ecm_hadronization
 
-    root = ET.parse(a.hadronize_xml).getroot()
-    had = root.find("JetHadronization")
-    if had is None or (had.findtext("name") or "").strip().lower() != "colorless":
-        sys.exit(f"rehadronize_colorless.py: {a.hadronize_xml}: need <JetHadronization><name>colorless")
-    if ecm:
-        hz.set_hadronization_ecm(root, ecm)
-    hz.check_decay_level_args("rehadronize_colorless.py", a.decay_level, eta_max=a.eta_max)
-    try:
-        hz.apply_decay_level(had, a.decay_level)
-    except ValueError as err:
-        sys.exit(f"rehadronize_colorless.py: {err}")
+    if job:                                    # the recorded block as it is: eCM and decays included
+        had = job["had"]
+        a.seed, a.n_frag, a.eta_max, a.decay_level = (job["seed"], job["n_frag"], job["eta_max"],
+                                                      job["decay_level"])
+        writer_kw = {"keep_bits": job["keep_bits"], "charged_only": job["charged_only"],
+                     "positions": job["positions"]}
+    else:
+        root = ET.parse(a.hadronize_xml).getroot()
+        had = root.find("JetHadronization")
+        if had is None or (had.findtext("name") or "").strip().lower() != "colorless":
+            sys.exit(f"rehadronize_colorless.py: {a.hadronize_xml}: need <JetHadronization><name>colorless")
+        if ecm:
+            hz.set_hadronization_ecm(root, ecm)
+        hz.check_decay_level_args("rehadronize_colorless.py", a.decay_level, eta_max=a.eta_max)
+        try:
+            hz.apply_decay_level(had, a.decay_level)
+        except ValueError as err:
+            sys.exit(f"rehadronize_colorless.py: {err}")
+        writer_kw = {"keep_bits": {"p": None, "x": None}, "charged_only": False, "positions": False}
     had_text = ET.tostring(had, encoding="unicode")
 
     workdir = os.path.abspath(a.workdir or (os.path.splitext(out)[0] + "_work"))
@@ -146,14 +190,17 @@ def main(argv=None, config=None) -> int:
         colorless = core.create_module("ColorlessHadronization")
         colorless.Init()
         import uuid
-        key = hz.uuid_key(str(uuid.uuid5(uuid.NAMESPACE_URL, os.path.basename(src))))   # reproducible per source
+        key = (job["key"] if job else                                # the job's seeds, or new ones
+               hz.uuid_key(str(uuid.uuid5(uuid.NAMESPACE_URL, os.path.basename(src)))))   # reproducible per source
         h = hz.Hadronizer(core, colorless=colorless, base_seed=a.seed, prod=key)
         meta = {**attrs, "source": os.path.basename(src), "rehadronized_from": src, "hadronization": "colorless",
                 "hadronize_xml": had_text, "base_seed": a.seed, "seed_scheme": "production_file",
                 "hadrons_only": True, "legs": ["jet"], "music_input": "", "x_had": "none", "n_frag": a.n_frag,
                 **hz.tag_attrs("jet_frag", core, {}, decay_level=a.decay_level)}
-        h.open("jet_frag", out, n_samples=a.n_frag, attrs=meta, keep_bits={"p": None, "x": None},
-               eta_max=a.eta_max, charged_only=False, positions=False, initiators=ini is not None, partons=True)
+        if job:
+            meta["replays_job"] = True
+        h.open("jet_frag", out, n_samples=a.n_frag, attrs=meta, eta_max=a.eta_max,
+               initiators=ini is not None, partons=True, **writer_kw)
         n_neg = n_pos = 0
         try:
             for i in range(n):
@@ -161,10 +208,12 @@ def main(argv=None, config=None) -> int:
                 # PythiaIsrGun marks the hard partons 1000 and Matter's daughters keep it; Colorless takes
                 # only 0, 1, 22, -1 and would drop them (README "Not working yet: Matter + LBT with
                 # ColorlessHadronization", problem 1): hadronize them as shower partons
-                p_i[p_i[:, 2] == 1000, 2] = 0
+                if not job:                            # --job: the partons as the job's Colorless got them
+                    p_i[p_i[:, 2] == 1000, 2] = 0
                 ini_i = ini[io[i]: io[i + 1]] if ini is not None else None
                 sc = {k: (v[i].item() if hasattr(v[i], "item") else v[i]) for k, v in units.items()}
-                frags = h.fragments(i, p_i, [h.seed("jet_frag", i, k) for k in range(a.n_frag)],
+                u = int(unit_ids[i])
+                frags = h.fragments(u, p_i, [h.seed("jet_frag", u, k) for k in range(a.n_frag)],
                                     initiators=ini_i, **sc)
                 for fr in frags:
                     ps = np.asarray(fr["pstat"]) if len(fr["pid"]) else np.zeros(0)
