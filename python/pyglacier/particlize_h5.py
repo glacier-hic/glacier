@@ -89,6 +89,7 @@ import numpy as np
 from .fno_h5_writer import RaggedGroup
 from .h5_compression import DEFAULT as DEFAULT_COMPRESSION
 from .showers import INITIATOR_COLUMNS, initiators_from_manager
+from .version import version as _glacier_version
 
 __all__ = ["FORMAT", "FORMAT_VERSION", "SURFACE_COLUMNS", "FINAL_PARTON_COLUMNS",
            "INITIATOR_COLUMNS", "SCATTER_COLUMNS", "ParticlizeH5Writer", "ParticlizeFile",
@@ -256,7 +257,8 @@ class ParticlizeH5Writer:
         """The root attributes (the file's, or :attr:`attrs` with a sink)."""
         a = {}
         a["format"], a["format_version"] = FORMAT, FORMAT_VERSION
-        a["producer"] = "js-contrib/contribs/PyJetscape (jetscape.particlize_h5)"
+        a["producer"] = "GLACIER (pyglacier.particlize_h5)"
+        a["glacier_version"] = _glacier_version()
         a["file_uuid"] = str(uuid.uuid4())
         a["legs"] = list(self._legs)
         a["jet_id"], a["bg_id"] = self._jet_id, self._bg_id

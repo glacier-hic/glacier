@@ -108,6 +108,7 @@ from .liquefier_io import (DROPLET_COLUMNS, FLUID_COLUMNS, droplet_fluid, drople
                            normalize_on_hydro_grid)
 from .showers import (FATES, INITIATOR_COLUMNS, PARTON_COLUMNS, VERTEX_COLUMNS,
                       showers_from_manager)
+from .version import version as _glacier_version
 
 __all__ = ["PairH5Writer", "shower_group_attrs"]
 
@@ -719,7 +720,8 @@ class PairH5Writer:
         attrs["choose_ntau"] = max(1, out.ntau) if growable else self._choose_ntau
         extra = music_extra_attrs(src)
         extra.update(xscape_grid_mode=self._grid_mode, xscape_tau_stride=self._tau_stride,
-                     xscape_writer="jetscape.pair_h5.PairH5Writer")
+                     xscape_writer="pyglacier.pair_h5.PairH5Writer",
+                     glacier_version=_glacier_version())
         extra.update(self._provenance_attrs())
         if self._edge_e_threshold is not None:
             extra["edge_e_threshold"] = self._edge_e_threshold
@@ -799,7 +801,7 @@ class PairH5Writer:
     def _provenance_attrs(self):
         p = {
             "generator": "xscape/MUSIC",
-            "producer": "js-contrib/contribs/PyJetscape (jetscape.pair_h5.PairH5Writer)",
+            "producer": "GLACIER (pyglacier.pair_h5.PairH5Writer)",
             "pairing": "bg_jet",
             "arr_is": (f"jet leg ({self._jet_id}): MUSIC with the CausalLiquefier source on "
                        "the background's initial condition"),
