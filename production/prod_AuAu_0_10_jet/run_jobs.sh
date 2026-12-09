@@ -2,7 +2,7 @@
 # production/prod_AuAu_0_10_jet/run_jobs.sh
 #
 # Run N two-stage (jet) production jobs, one seed and one .h5 file per job, P at a time.
-# This is ../prod_AuAu_0_10/run_jobs.sh driving run_prod_jet.py; the options (FIRST_SEED 0 =
+# This is ../common/run_jobs.sh driving run_prod_jet.py; the options (FIRST_SEED 0 =
 # a campaign of unique seeds, --campaign), the skip-completed-jobs restart and Ctrl-C
 # handling are the same.
 #
@@ -24,4 +24,4 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="$HERE/run_prod_jet.py"
 export TAG_PREFIX="${TAG_PREFIX:-AuAu_0_10_jet_seed}"   # the caller's, e.g. TAG_PREFIX=PbPb_0_30_seed
 export PROD_OUTDIR="$HERE/out"
-exec "$HERE/../prod_AuAu_0_10/run_jobs.sh" "$@"
+exec "$HERE/../common/run_jobs.sh" "$@"

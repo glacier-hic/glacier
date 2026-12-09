@@ -33,6 +33,7 @@ EXAMPLE = ROOT / "production"
 UTILS = paths.utils_dir()      # js-contrib's utils/ (in a glacier checkout: its X-SCAPE's js-contrib)
 OLD = Path(__file__).parent / "fixtures" / "run_jobs_v1_8.sh"
 NEW = EXAMPLE / "prod_AuAu_0_10" / "run_jobs.sh"
+COMMON = EXAMPLE / "common" / "run_jobs.sh"
 needs_bash = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 
 STUB = r'''#!/usr/bin/env python3
@@ -182,11 +183,21 @@ def test_runner_is_standard_library_only():
 
 
 def test_wrappers_keep_what_launchers_check():
-    base = NEW.read_text()
+    # the runner is production/common/run_jobs.sh (1.1.0); every folder's run_jobs.sh runs it
+    base = COMMON.read_text()
     assert "pyglacier/jobs.py" in base and "--stagger)" in base and "TAG_PREFIX:-" in base
-    for d in ("prod_AuAu_0_10_jet", "prod_OO_isr"):
+    for d in ("prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr"):
         w = (EXAMPLE / d / "run_jobs.sh").read_text()
-        assert "TAG_PREFIX:-" in w and "../prod_AuAu_0_10/run_jobs.sh" in w
+        assert "TAG_PREFIX:-" in w and '"$HERE/../common/run_jobs.sh"' in w
+
+
+@needs_bash
+def test_hydro_runner_keeps_the_callers_driver(tmp_path):
+    """prod_AuAu_0_10/run_jobs.sh with PROD_SCRIPT and TAG_PREFIX of another folder (as
+    glacier-analysis's run_bulk.sh calls it): the caller's driver and prefix."""
+    r = _runner(NEW, tmp_path, {"TAG_PREFIX": "bulk_seed"}, ["--dry-run", "1", "2", "5", "OUT"])
+    assert r.returncode == 0, r.stderr
+    assert str(tmp_path / "stub.py") in r.stdout and "bulk_seed0005" in r.stdout, r.stdout
 
 
 @pytest.mark.skipif(sys.platform != "linux" or shutil.which("bash") is None,

@@ -85,6 +85,8 @@ glacier-examples = "pyglacier.copy_examples:main"
 glacier-utils = "pyglacier.copy_examples:utils_main"
 # the campaign runner (what the productions' run_jobs.sh run)
 glacier-run-jobs = "pyglacier.jobs:main"
+# hadronize a jet_frag file's jets again (colorless, icolored, replay, negative)
+glacier-rehadronize = "pyglacier.rehadronize:main"
 # the names up to js-contrib v1.9: the same commands after a note, until GLACIER 2.0
 xscape-examples = "pyglacier._old_commands:main"
 xscape-utils = "pyglacier._old_commands:main"

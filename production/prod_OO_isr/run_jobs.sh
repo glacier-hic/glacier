@@ -2,7 +2,7 @@
 # production/prod_OO_isr/run_jobs.sh
 #
 # Run N O+O ISR production jobs, one seed per job, P at a time.  This is
-# ../prod_AuAu_0_10/run_jobs.sh driving run_prod_oo_isr.py; the options (FIRST_SEED 0 = a
+# ../common/run_jobs.sh driving run_prod_oo_isr.py; the options (FIRST_SEED 0 = a
 # campaign of unique seeds, --campaign), the skip-completed-jobs restart and Ctrl-C
 # handling are the same.
 #
@@ -18,4 +18,4 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="$HERE/run_prod_oo_isr.py"
 export TAG_PREFIX="${TAG_PREFIX:-OO_isr_seed}"   # or the caller's (TAG_PREFIX=..._seed)
 export PROD_OUTDIR="$HERE/out"
-exec "$HERE/../prod_AuAu_0_10/run_jobs.sh" "$@"
+exec "$HERE/../common/run_jobs.sh" "$@"

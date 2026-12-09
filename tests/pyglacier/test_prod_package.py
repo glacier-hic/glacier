@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 EX = ROOT / "production"
-DRIVER_DIRS = ("prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr")
+DRIVER_DIRS = ("common", "prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr")
 
 
 def _load(rel, name):
