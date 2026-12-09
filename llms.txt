@@ -1,0 +1,120 @@
+# GLACIER
+
+> GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch: install, run the productions, analyse the files, write your own modules.
+
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
+distribution of the X-SCAPE (JETSCAPE) heavy-ion event generator (js-contrib up to its
+v1.9): MUSIC hydrodynamics on the GPU (CUDA, Apple Metal), Python bindings down to the
+module level (the package `pyglacier`; `import jetscape` is the same package),
+ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write HDF5 files,
+readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
+manifest pins every component. It runs from a production container
+(`ghcr.io/glacier-hic/glacier-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel
+(`xscape`, Apple Silicon), or a source build (a glacier checkout); the analyses
+(js-analysis) need only a Python venv.
+
+Notes for assistants: the examples and production scripts are copied into a user
+directory with `xscape-examples DIR`; that copy carries an `AGENTS.md` (and a
+`CLAUDE.md` importing it) with the commands per installation and the rules for running
+productions. Every driver prints its options with `--help`. The analysis scripts are
+examples, not vetted physics results.
+
+
+## Start here
+
+- [Home](https://glacier-hic.github.io/glacier/index.md): what GLACIER is and where to go next
+- [Choose your setup](https://glacier-hic.github.io/glacier/install/index.md): the four setups (container, Mac wheel, analysis venv, source build) and which to choose
+- [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md): one Au+Au event of the one-stage chain and two Au+Au jet events of the two-stage production through the whole chain, per setup
+- [AI assistants](https://glacier-hic.github.io/glacier/reference/ai-assistants/index.md): using Claude Code, other coding agents and chat assistants with GLACIER
+
+## Install
+
+- [Production container](https://glacier-hic.github.io/glacier/install/container/index.md): the production image, its rules (/work, --user, GPU flags), running examples and productions in it
+- [Mac (xscape wheel)](https://glacier-hic.github.io/glacier/install/mac/index.md): the xscape wheel on Apple Silicon, its commands (xscape-run, xscape-examples, ...) and limits
+- [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md): the analyses' environments (js-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
+- [Source build (conda)](https://glacier-hic.github.io/glacier/install/source/index.md): a glacier checkout, its components fetched and built in the js_fno conda environment
+
+## Run
+
+- [Running the productions](https://glacier-hic.github.io/glacier/run/index.md): what a production is, the drivers and run_jobs.sh, seeds and campaigns
+- [Rapid: 2+1D hydro](https://glacier-hic.github.io/glacier/run/rapid-2d/index.md): the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); run_prod_jet_single.py --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
+- [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/run/wake-2d/index.md): the jet's medium response (wake) approximated on the 2+1D medium with eta-moment legs, a quick exploration tool for eta-integrated correlations, not for physics results; run_prod_wake_2d.py, its options and outputs, events per hour against the 3+1D two-stage chain
+- [Au+Au jets (one stage)](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md): Au+Au 0-10 % with a jet in one hydro leg reused for many jets (no liquefier); run_prod_jet_single.py, config/AuAu_JS_tune_AA22_3d.xml with all settings, options, outputs, costs, the p+p reference
+- [Au+Au jets (two stages): the real wake](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): the main production, Au+Au 0-10 % with a jet in two hydro legs; run_prod_jet.py, run_jobs.sh, hadronize.py
+- [Z+jet and other systems](https://glacier-hic.github.io/glacier/run/zjet-other/index.md): Z+jet, Pb+Pb and other systems by changing the user XML
+- [Multiple hard scatterings and minimum bias](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): extra hard scatterings per event, O+O and Ne+Ne, minimum bias
+- [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md): jobs per GPU, SLURM, several GPUs, jobmon, checking a run, troubleshooting
+- [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md): downloading, reading in place and uploading productions on the OSDF with js_osdf.py
+
+## Analyse
+
+- [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md): environments, getting files, a first spectrum
+- [What a production writes](https://glacier-hic.github.io/glacier/analysis/files/index.md): every file a production writes, dataset by dataset, and what an event is
+- [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md): HadronFileReader, histograms with per-event statistics, errors, pT-hat windows
+- [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md): jets with FastJet from Python, areas and background subtraction
+- [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md): an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, js-analysis common); a charged-hadron R_AA in 60 lines
+- [Hydro and hadrons together](https://glacier-hic.github.io/glacier/analysis/hydro-hadrons/index.md): the hydro pair and the hadron pair together, the jet wake
+- [Au+Au R_AA at RHIC: the validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md): the one-stage Au+Au 200 GeV validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's curve; run_validation.sh, the notebook, check_stored.py, run_bulk.sh
+- [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/analysis/wake-2d/index.md): the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with jetscape.wake2d.Wake2D
+- [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md): bulk observables and flow
+- [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md): the ROOT export, uproot, RDataFrame and the C++ reader
+- [Notebooks](https://glacier-hic.github.io/glacier/analysis/notebooks/index.md): index of the analysis notebooks
+
+## Python
+
+- [Python](https://glacier-hic.github.io/glacier/python/index.md): overview of pyglacier, the Python package
+- [The Pythonic interface](https://glacier-hic.github.io/glacier/python/pythonic/index.md): the Pythonic interface, events in a Python loop as numpy arrays
+- [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/index.md): writing X-SCAPE modules (energy loss, hydro, writers, ...) in Python
+- [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md): a PyTorch FNO as live hydro module
+- [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md): the fast finite-volume hydro with the real jet energy-loss chain
+- [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md): 3D rendering of events with PyVista
+
+## Python API
+
+- [Python API](https://glacier-hic.github.io/glacier/python/api/index.md): the API pages in the order of the site (run, write, analyse, ROOT/bulk/FNO, C++) and how to read them
+- [Run events](https://glacier-hic.github.io/glacier/python/api/run/index.md): per_event, JobDir, run_jetscape, modules in Python (@js.module), with examples
+- [Write the files](https://glacier-hic.github.io/glacier/python/api/write/index.md): HadronH5Writer for your own runs, and the production writers (particlize, hadronize, hydro pair)
+- [Analyse the files](https://glacier-hic.github.io/glacier/python/api/analyse/index.md): HadronFileReader (histograms, the wake, single events, pT-hat windows), FastJet, HadronArray and awkward, ParticlizeFile, the hydro pair, the decay levels (decay_to, jetscape.decays) and the HepMC3 converter, with examples
+- [ROOT, bulk and FNO files](https://glacier-hic.github.io/glacier/python/api/bulk/index.md): the ROOT bulk reader and writer, the FNO4d HDF5 schema and compression, PyFNOHydro, numpy and torch conversions
+- [C++ bindings](https://glacier-hic.github.io/glacier/python/api/core/index.md): pyjetscape_core, the C++ bindings with every class and method, and the methods the Pythonic layer adds
+
+## Rivet / HepMC
+
+- [Rivet and HepMC3](https://glacier-hic.github.io/glacier/rivet/index.md): the hadron files as HepMC3 with decay history and Rivet on them, a quick start, what the decay history gives (pi0 from the record, prompt photons)
+- [HepMC3 from the hadron files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md): hadrons_to_hepmc3.py, its options, what an event holds (statuses, holes, beams, weights, cross sections, heavy-ion record), sample 0 only, the decay level, the graph checks
+- [Rivet analysis examples](https://glacier-hic.github.io/glacier/rivet/rivet/index.md): Rivet in a conda environment, the rivet_ana examples, merging pT-hat windows, centrality, the Au+Au R_AA with hole subtraction against auau_raa.py, the pi0 and photon checks, limits
+
+## Tutorials
+
+- [Tutorials](https://glacier-hic.github.io/glacier/tutorials/index.md): the step-by-step path through the notebooks
+- [Setting up](https://glacier-hic.github.io/glacier/tutorials/setup/index.md): setting up to run the tutorials
+- [01 · Check your setup](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/01_check_setup/index.md): check the installation
+- [02 · Your first events in Python](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/02_first_events/index.md): first events from Python
+- [03 · The production scripts](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/03_production_scripts/index.md): the production scripts, a small run
+- [04 · The files and their provenance](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/04_files_and_provenance/index.md): the files and their provenance
+- [05 · Hadrons: spectra, dN/dη, oversamples and weights](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/05_hadrons/index.md): reading hadrons, per-event averages and errors
+- [06 · The hydro pair: the wake in the fluid](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/06_hydro_pair/index.md): the hydro pair, jet leg minus background
+- [07 · The hadron pair: the wake in hadrons](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/07_hadron_pair/index.md): the hadron pair and the wake
+- [08 · Jets with FastJet](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/08_jets_fastjet/index.md): jets with FastJet
+- [09 · ROOT files from Python: uproot and RDataFrame](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/09_root_from_python/index.md): ROOT files from Python
+- [10 · ROOT C++ macros and FastJet in C++](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/10_root_cpp_macros/index.md): ROOT C++ macros
+- [11 · Write an energy-loss module in Python](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/11_python_module/index.md): an energy-loss module in Python
+- [12 · Write your own in-run writer](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/12_python_writer/index.md): an in-run writer in Python
+
+## About
+
+- [About GLACIER](https://glacier-hic.github.io/glacier/about/index.md): what GLACIER is, its parts and people
+- [Why GLACIER](https://glacier-hic.github.io/glacier/about/why/index.md): why it exists, what it adds to X-SCAPE
+- [The physics](https://glacier-hic.github.io/glacier/about/physics/index.md): what the productions simulate, stage by stage
+- [GPU acceleration](https://glacier-hic.github.io/glacier/about/gpu/index.md): MUSIC4GPU, speed and agreement with the CPU code
+- [Python and machine learning](https://glacier-hic.github.io/glacier/about/python-ml/index.md): the Python bindings and the machine-learning hydro surrogates
+- [Publications and citing](https://glacier-hic.github.io/glacier/about/references/index.md): publications and how to cite
+
+## Reference
+
+- [Reference](https://glacier-hic.github.io/glacier/reference/index.md): index of the look-up pages
+- [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md): the contribs, repositories, images and versions that belong together
+- [Tools](https://glacier-hic.github.io/glacier/reference/tools/index.md): prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
+- [Changes](https://glacier-hic.github.io/glacier/reference/changes/index.md): GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
+- [Building this site](https://glacier-hic.github.io/glacier/reference/site/index.md): building and publishing this site
+
