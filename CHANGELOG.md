@@ -7,6 +7,15 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
+## Unreleased
+
+### Changed
+
+- The start-up banner is GLACIER's (X-SCAPE `glacier`
+  [#1](https://github.com/glacier-hic/X-SCAPE/pull/1)): the GLACIER logo (colored on a terminal),
+  `GLACIER version = X.Y.Z`, and `based on X-SCAPE 3.0 RC (includes JETSCAPE 4.0.2)` with the
+  JETSCAPE citation. Output files are unchanged.
+
 ## 1.0.0 (2026-12-09)
 
 The first GLACIER release: js-contrib v1.9's stack under one name, one manifest and one Python
