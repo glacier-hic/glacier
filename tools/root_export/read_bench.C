@@ -1,4 +1,4 @@
-// production/prod_AuAu_0_10_jet/root_export/read_bench.C
+// tools/root_export/read_bench.C (until 1.0.0 production/prod_AuAu_0_10_jet/root_export/)
 //
 // Read timing for bench_formats.py: the same observable -- the number and the summed pT of
 // charged hadrons at |eta| < 1 -- over every entry of a hadrons_to_root.py file, reading

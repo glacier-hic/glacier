@@ -58,8 +58,31 @@ def test_root_scripts_are_the_package_code():
         assert getattr(h2r, name) is getattr(root_out, name), name
 
 
+def test_commands_are_declared_and_the_old_scripts_forward():
+    """1.1.0: glacier-to-root, glacier-to-hepmc3 (and glacier-rehadronize) are console scripts;
+    the scripts at the old paths run the same code, with the same options, until 2.0."""
+    import tomllib
+    from pyglacier import hepmc3_out
+    scripts = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text())["project"]["scripts"]
+    assert scripts["glacier-to-root"] == "pyglacier.h5_to_root:main"
+    assert scripts["glacier-to-hepmc3"] == "pyglacier.hepmc3_out:main"
+    h3 = _load(JET / "hadrons_to_hepmc3.py", "_t_hadrons_to_hepmc3")
+    assert h3._impl is hepmc3_out
+    a, b = h3.parse_args(["out/", "--out", "x.hepmc", "-j", "2", "--parts", "3"]), \
+        hepmc3_out.parse_args(["out/", "--out", "x.hepmc", "-j", "2", "--parts", "3"])
+    assert vars(a) == vars(b)
+    for mod in ("pyglacier.h5_to_root", "pyglacier.hepmc3_out", "pyglacier.root_out"):
+        r = subprocess.run([sys.executable, "-m", mod, "--help"], capture_output=True, text=True,
+                           cwd=ROOT / "python")
+        assert r.returncode == 0 and "usage" in r.stdout, (mod, r.stderr[-500:])
+    moved = ROOT / "tools" / "root_export"
+    for name in ("check_h5_vs_root.py", "bench_formats.py", "read_bench.C", "README.md"):
+        assert (moved / name).is_file() and not (JET / "root_export" / name).exists(), name
+
+
 def test_scripts_answer_help():
-    for script in (JET / "hadronize.py", JET / "run_h5toROOT.py",
-                   JET / "root_export" / "hadrons_to_root.py", JET / "run_hadronize.py"):
+    for script in (JET / "hadronize.py", JET / "run_h5toROOT.py", JET / "hadrons_to_hepmc3.py",
+                   JET / "root_export" / "hadrons_to_root.py", JET / "run_hadronize.py",
+                   ROOT / "tools" / "root_export" / "check_h5_vs_root.py"):
         r = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True)
         assert r.returncode == 0 and "usage" in r.stdout, (script, r.stderr[-500:])

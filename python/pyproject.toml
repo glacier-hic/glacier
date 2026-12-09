@@ -87,6 +87,9 @@ glacier-utils = "pyglacier.copy_examples:utils_main"
 glacier-run-jobs = "pyglacier.jobs:main"
 # hadronize a jet_frag file's jets again (colorless, icolored, replay, negative)
 glacier-rehadronize = "pyglacier.rehadronize:main"
+# hadron files -> ROOT (a campaign) and -> HepMC3 (for Rivet)
+glacier-to-root = "pyglacier.h5_to_root:main"
+glacier-to-hepmc3 = "pyglacier.hepmc3_out:main"
 # the names up to js-contrib v1.9: the same commands after a note, until GLACIER 2.0
 xscape-examples = "pyglacier._old_commands:main"
 xscape-utils = "pyglacier._old_commands:main"

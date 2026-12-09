@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check a converted campaign against its HDF5 files (run_h5toROOT.py's output, entry by entry).
+"""Check a converted campaign against its HDF5 files (glacier-to-root's output, entry by entry).
+(tools/root_export/check_h5_vs_root.py; until 1.0.0 in production/prod_AuAu_0_10_jet/root_export/)
 
     python check_h5_vs_root.py <h5 dir> <root dir> [--campaign <file>_campaign.root]
 
@@ -19,11 +20,11 @@ import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
 try:
     import pyglacier  # noqa: F401
 except ImportError:
-    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "python"))
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
 from pyglacier.hadrons_h5 import TAGS, Hadrons, HadronFileReader  # noqa: E402
 
 FAIL = []

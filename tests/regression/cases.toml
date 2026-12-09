@@ -22,8 +22,8 @@ when = "every"
 steps = [
   "./run_jobs.sh -j 2 2 4 1 {out} --pthat-bins 10-20,20-30 --jets-per-bin 1 --parton-ymax 0.6 --write-particlize both --file-uuid 00000000-0000-4000-8000-000000000001",
   "python ../common/run_hadronize.py {out} -j 2 --oversample 2 --n-frag 2",
-  "python run_h5toROOT.py {out} -j 2",
-  "python hadrons_to_hepmc3.py {out} --out {out}/auau_jet.hepmc",
+  "python -m pyglacier.h5_to_root {out} -j 2",
+  "python -m pyglacier.hepmc3_out {out} --out {out}/auau_jet.hepmc",
 ]
 
 [case.auau_particlize_only]

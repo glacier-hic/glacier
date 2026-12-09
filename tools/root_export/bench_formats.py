@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/root_export/bench_formats.py
+tools/root_export/bench_formats.py (until 1.0.0 production/prod_AuAu_0_10_jet/root_export/)
 
 Which ROOT format for the hadrons?  Converts one hadron file with every writer of
-hadrons_to_root.py and measures size, write time and read time, against the HDF5 file:
+pyglacier.root_out (python -m pyglacier.root_out) and measures size, write time and read time, against the HDF5 file:
 
     python bench_formats.py RUN_hadrons_bulk_jet.h5 --out-dir /scratch/root_bench
 
@@ -37,9 +37,12 @@ import time
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import hadrons_to_root as h2r  # noqa: E402
+HERE = os.path.dirname(os.path.realpath(__file__))
+try:                                          # an installed pyglacier, else the checkout's
+    import pyglacier  # noqa: F401
+except ImportError:
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
+from pyglacier import root_out as h2r  # noqa: E402  (root_export/hadrons_to_root.py's code)
 
 VARIANTS = {
     "uproot-ttree": dict(writer="uproot", fmt="ttree", trunc=False),

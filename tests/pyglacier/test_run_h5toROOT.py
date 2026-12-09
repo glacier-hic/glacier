@@ -35,7 +35,7 @@ import run_h5toROOT as r2r  # noqa: E402
 from extras_campaign import SCAT, zjet_files  # noqa: E402
 from test_particlize_h5 import PHI_JET, _seed_files  # noqa: E402
 
-CHECK = HERE.parents[1] / "production" / "prod_AuAu_0_10_jet" / "root_export" / "check_h5_vs_root.py"
+CHECK = HERE.parents[1] / "tools" / "root_export" / "check_h5_vs_root.py"
 
 BINS = np.array([[20.0, 40.0], [50.0, 70.0]])
 SIGMA = {"A": [2.0, 0.2], "B": [4.0, 0.4]}

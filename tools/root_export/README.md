@@ -1,20 +1,24 @@
 # Hadrons for ROOT: format study and converter prototype
 
 `hadronize.py` writes the hadrons as HDF5 (`pyglacier.hadrons_h5`), the natural format next to
-the hydro files used for ML training. Most analyses in the field are written in ROOT. This
-directory holds a converter prototype, `hadrons_to_root.py`, that turns a hadron file into a
-ROOT file. It also holds the benchmark, `bench_formats.py`, that compared the candidate ROOT
-layouts on a production file.
+the hydro files used for ML training. Most analyses in the field are written in ROOT. The
+converters are package commands, `glacier-to-root` (a campaign; `pyglacier.h5_to_root`) and
+`python -m pyglacier.root_out` (one hadron file), which every pyglacier install has. This
+directory (`tools/root_export/`; until 1.0.0 `production/prod_AuAu_0_10_jet/root_export/`)
+holds the checks and the benchmark, `bench_formats.py`, that compared the candidate ROOT
+layouts on a production file. The user's guide is the website's
+[ROOT and C++](../../docs/site/analysis/root.md) page.
 
 | file | what |
 |---|---|
-| [`../run_h5toROOT.py`](../run_h5toROOT.py) | **a whole campaign**: every production file → one ROOT file with all its hadrons and event information, plus a campaign file with the cross sections (below) |
-| `hadrons_to_root.py` | one `<stem>_hadrons_<tag>.h5` → a TTree or RNTuple, one entry per oversample; optional `--eta-max`, `--charged`, `--no-x`, truncated floats. A thin script: the code is `pyglacier.root_out` in PyJetscape's package |
-| `pyglacier/root_writers.h` (in PyJetscape's package) | its C++ writers (TTree, RNTuple), compiled by PyROOT at the first call |
+| `glacier-to-root` (`pyglacier.h5_to_root`) | **a whole campaign**: every production file → one ROOT file with all its hadrons and event information, plus a campaign file with the cross sections (below) |
+| `python -m pyglacier.root_out` | one `<stem>_hadrons_<tag>.h5` → a TTree or RNTuple, one entry per oversample; optional `--eta-max`, `--charged`, `--no-x`, truncated floats |
+| `check_h5_vs_root.py` | checks a converted campaign against its HDF5 files, entry by entry |
+| `pyglacier/root_writers.h` (in the package) | its C++ writers (TTree, RNTuple), compiled by PyROOT at the first call |
 | `bench_formats.py` | converts one file with every writer and measures size, write and read time |
 | `read_bench.C` | the C++ side of the read timing (TTree loop, RNTupleReader, RDataFrame) |
 
-Tests: `tests/test_hadrons_to_root.py`. The PyROOT writers are skipped without ROOT.
+Tests: `tests/pyglacier/test_hadrons_to_root.py`, `test_run_h5toROOT.py`. The PyROOT writers are skipped without ROOT.
 
 ## Layout
 
@@ -54,13 +58,13 @@ jet->GetEntry(i);
 bg->GetEntryWithIndex(jet_bg_unit, jet_sample);   // the paired background sample
 ```
 
-## A whole campaign: `run_h5toROOT.py`
+## A whole campaign: `glacier-to-root`
 
 ```bash
-./run_h5toROOT.py out_had -j 4                       # RNTuple, next to the inputs
-./run_h5toROOT.py out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
-./run_h5toROOT.py out_had -j 4 --format ttree        # for ROOT < 6.34
-./run_h5toROOT.py out_had --dry-run                  # the plan only
+glacier-to-root out_had -j 4                       # RNTuple, next to the inputs
+glacier-to-root out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
+glacier-to-root out_had -j 4 --format ttree        # for ROOT < 6.34
+glacier-to-root out_had --dry-run                  # the plan only
 ```
 
 Inputs are directories, particlize or hadron files, or globs, as for `run_hadronize.py`. A
@@ -69,7 +73,7 @@ tag are complete. Outputs go to `.part` and are renamed when complete. Existing 
 kept (with a warning if they were made with other settings) unless `--force`, so re-running
 the same command finishes an interrupted pass. `-j` converts in parallel, at ~80 B per
 hadron of the largest tag, ~3.5 GB for a 15-event file at 400 oversamples. The options of
-`hadrons_to_root.py` (`--format`, `--writer`, `--no-x`, `--eta-max`, `--charged`,
+`pyglacier.root_out` (`--format`, `--writer`, `--no-x`, `--eta-max`, `--charged`,
 `--bits-*`, `--compression`) apply to every file.
 
 **Per production file, `<stem>_hadrons.root`:**
@@ -130,7 +134,7 @@ bits, GB10, 2026-09-29), with the defaults (RNTuple, ROOT writer, positions kept
 
 ### Checking a conversion: `check_h5_vs_root.py`
 
-`python check_h5_vs_root.py <h5 dir> <root dir> [--campaign <file>_campaign.root]` compares a
+`python tools/root_export/check_h5_vs_root.py <h5 dir> <root dir> [--campaign <file>_campaign.root]` compares a
 converted campaign with its HDF5 files: every sample's entry and hadron bit for bit, every
 column of the event record, the windows and the campaign cross sections; exit 1 on a
 difference. 2026-10-16: identical on a Z+jet campaign job (all particles, 12-bit momenta,
@@ -141,14 +145,14 @@ difference. 2026-10-16: identical on a Z+jet campaign job (all particles, 12-bit
 
 ```bash
 conda activate js_fno                                  # ROOT 6.36, uproot 5.7
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
                                                        # for ROOT < 6.34
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o small.root \
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o small.root \
        --no-x --eta-max 1 --charged                    # a small analysis export
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --writer uproot
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --writer uproot
                                                        # without ROOT
-python bench_formats.py RUN_hadrons_bulk_jet.h5 --out-dir /scratch/root_bench     # the study
+python tools/root_export/bench_formats.py RUN_hadrons_bulk_jet.h5 --out-dir /scratch/root_bench  # the study
 ```
 
 **Who needs ROOT.**

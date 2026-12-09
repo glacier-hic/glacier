@@ -1,16 +1,18 @@
 """
-pyglacier.h5_to_root (until js-contrib v1.9 example/prod_AuAu_0_10_jet/run_h5toROOT.py, which
-stays as a thin script with the same options)
+pyglacier.h5_to_root -- the command ``glacier-to-root`` (also ``python -m pyglacier.h5_to_root``;
+until js-contrib v1.9 example/prod_AuAu_0_10_jet/run_h5toROOT.py, which stays as a thin script
+with the same options until GLACIER 2.0)
 
 Convert a hadronized campaign to ROOT: every production file's hadron files (hadronize.py /
 run_hadronize.py) and the event information of its particlize file go into one ROOT file,
 P at a time, and a campaign file adds what needs all files (the cross sections).  The
-run_hadronize.py counterpart for the ROOT export (root_export/README.md).
+run_hadronize.py counterpart for the ROOT export (tools/root_export/README.md; the checks:
+tools/root_export/check_h5_vs_root.py).
 
-    ./run_h5toROOT.py out_had -j 4                       # RNTuple, next to the inputs
-    ./run_h5toROOT.py out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
-    ./run_h5toROOT.py out_had -j 4 --format ttree        # for ROOT < 6.34
-    ./run_h5toROOT.py out_had --dry-run                  # the plan only
+    glacier-to-root out_had -j 4                       # RNTuple, next to the inputs
+    glacier-to-root out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
+    glacier-to-root out_had -j 4 --format ttree        # for ROOT < 6.34
+    glacier-to-root out_had --dry-run                  # the plan only
 
 INPUTS are directories (their ``*_particlize.h5``), particlize or hadron files, or globs.
 run_prod_jet.py --hadrons-only jobs have no particlize file: their event record comes from
@@ -20,7 +22,7 @@ Per production file ``<stem>``: ``<stem>_hadrons.root`` with
 
     bulk_jet, bulk_bg, jet_frag   one entry per sample (oversample): event, unit, sample,
                                   bg_unit, pid[n], pstat[n], E/px/py/pz[n], t/x/y/z[n]
-                                  (root_export/hadrons_to_root.py)
+                                  (pyglacier.root_out)
     extra_frag                    the same for the fragments of the event's extra hard
                                   scatterings (PythiaGun <extraHard>), when the production
                                   file has them (docs/Plans/PLAN_multi_hard.md)
@@ -64,11 +66,11 @@ and ``<campaign>_campaign.root`` (--campaign-file) with
   Re-running the same command finishes an interrupted pass.
 - **Writer.**  --writer auto (default) uses ROOT (PyROOT) for the hadron ntuples when it
   imports, uproot otherwise; the small tables are always written by uproot.  See
-  root_export/README.md for sizes and speeds.
+  tools/root_export/README.md for sizes and speeds.
 - **Memory.**  ~80 B per hadron of the largest tag while it is converted: ~3.5 GB for a
   15-event file at 400 oversamples.
 - **Statistics.**  Oversamples of one event, and the events of one background, are not
-  independent: see root_export/README.md.
+  independent: see tools/root_export/README.md.
 """
 
 from __future__ import annotations
@@ -620,16 +622,16 @@ def main(argv=None):
     if writer == "auto":
         writer = "root" if h2r.have_pyroot() else "uproot"
         if writer == "uproot":
-            print("run_h5toROOT.py: note -- PyROOT not available, the hadron ntuples are "
-                  "written with uproot (larger files, see root_export/README.md)",
+            print("glacier-to-root: note -- PyROOT not available, the hadron ntuples are "
+                  "written with uproot (larger files, see tools/root_export/README.md)",
                   file=sys.stderr)
     if writer == "uproot" and (a.bits_p or a.bits_x):
-        sys.exit("run_h5toROOT.py: --bits-p/--bits-x need the ROOT writer (PyROOT)")
+        sys.exit("glacier-to-root: --bits-p/--bits-x need the ROOT writer (PyROOT)")
     settings = settings_of(a, writer)
 
     stems = find_stems(a.inputs)
     if not stems:
-        sys.exit(f"run_h5toROOT.py: no particlize files (or --hadrons-only jet files) in "
+        sys.exit(f"glacier-to-root: no particlize files (or --hadrons-only jet files) in "
                  f"{a.inputs}")
     if not a.tags_given:
         vac = [_is_vacuum(st) for st in stems]
@@ -637,7 +639,7 @@ def main(argv=None):
             a.tags = ["jet_frag"]
             settings = settings_of(a, writer)
         elif any(vac):
-            sys.exit("run_h5toROOT.py: vacuum (run_prod_vacuum.py) and medium files mixed: "
+            sys.exit("glacier-to-root: vacuum (run_prod_vacuum.py) and medium files mixed: "
                      "convert them separately")
         elif any(has_extras(st) for st in stems):        # extra hard scatterings
             a.tags = list(DEFAULT_TAGS) + ["extra_frag"]
@@ -653,7 +655,7 @@ def main(argv=None):
             have = prov["settings"] if prov else None
             if have is not None and {k: have.get(k) for k in SETTING_KEYS} != \
                     {k: settings[k] for k in SETTING_KEYS}:
-                print(f"run_h5toROOT.py: WARNING -- {os.path.basename(out)} exists with other "
+                print(f"glacier-to-root: WARNING -- {os.path.basename(out)} exists with other "
                       f"settings ({have}); kept as it is (--force redoes it)", file=sys.stderr)
             elif prov is not None:
                 # outputs before --decay-to hold the stored hadrons: warn only where the level
@@ -662,14 +664,14 @@ def main(argv=None):
                 old = {t: prov.get("decay_levels", {}).get(t) for t in tags}
                 new = decay_levels(st, tags, a.decay_to)
                 if old != new:
-                    print(f"run_h5toROOT.py: WARNING -- {os.path.basename(out)} holds the hadrons "
+                    print(f"glacier-to-root: WARNING -- {os.path.basename(out)} holds the hadrons "
                           f"decayed to {old}, --decay-to gives {new}; kept as it is (--force "
                           "redoes it)", file=sys.stderr)
             done.append(st)
         else:
             plan.append(st)
     camp = campaign_path(a, stems)
-    print(f"run_h5toROOT.py: {len(stems)} production file(s): {len(plan)} to convert, "
+    print(f"glacier-to-root: {len(stems)} production file(s): {len(plan)} to convert, "
           f"{len(done)} already converted, {len(skipped)} not ready; {a.format} by {writer}, "
           f"tags {','.join(a.tags)}, -j {a.jobs}" + (f"; campaign file {camp}" if camp else ""),
           flush=True)
@@ -723,7 +725,7 @@ def main(argv=None):
                                                                   win["sigma_mb"],
                                                                   win["n_events"]))
                  if win is not None else ""))
-    print(f"run_h5toROOT.py: {len(done)} converted, {len(failed)} failed, {len(skipped)} not "
+    print(f"glacier-to-root: {len(done)} converted, {len(failed)} failed, {len(skipped)} not "
           f"ready, in {time.time() - t0:.0f} s")
     return 1 if failed else 0
 

@@ -2,8 +2,9 @@
 """
 production/prod_AuAu_0_10_jet/run_h5toROOT.py -- convert a hadronized campaign to ROOT.
 
-The converter is pyglacier.h5_to_root (in the package since GLACIER step 4(b));
-this script keeps its path, its options and its names (`python run_h5toROOT.py --help`).
+Kept until GLACIER 2.0, with the same options and names: the converter is the command
+``glacier-to-root`` (pyglacier.h5_to_root, also ``python -m pyglacier.h5_to_root``), which every
+pyglacier install has.
 """
 import os
 import sys
@@ -17,4 +18,6 @@ from pyglacier import h5_to_root as _impl  # noqa: E402
 globals().update({k: v for k, v in vars(_impl).items() if not k.startswith("__")})
 
 if __name__ == "__main__":
+    print("run_h5toROOT.py: note -- the converter is the command glacier-to-root (the same "
+          "options); this script goes in GLACIER 2.0", file=sys.stderr)
     raise SystemExit(_impl.main())
