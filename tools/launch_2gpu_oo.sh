@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# launch_2gpu_oo.sh: prod_OO_isr (O+O 200 GeV with ISR and Matter, see its README.md) on both GPUs
+# launch_2gpu_oo.sh: prod_isr (O+O 200 GeV with ISR and Matter, see its README.md) on both GPUs
 # of this machine (2 x RTX 3090, 24 cores), with the best measured setup: one container per GPU,
 # each running run_jobs.sh -j 8 --mps with OMP_NUM_THREADS=3 and MUSIC_CUDA_SYNC=block
 # (~3,500 events/h, ~37 GB host memory; README_launch.md, "O+O").

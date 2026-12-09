@@ -474,7 +474,7 @@ def convert(source, out, *, decay_to="standard", events=None, bulk=True, beams=N
 # ── the command: glacier-to-hepmc3 ─────────────────────────────────────────────────────
 
 _CLI_DOC = """glacier-to-hepmc3 (python -m pyglacier.hepmc3_out; until 1.0.0
-production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py) -- HepMC3 files from a production's hadron files, for Rivet (pyglacier.hepmc3_out; the layout of
+production/prod_jet/hadrons_to_hepmc3.py) -- HepMC3 files from a production's hadron files, for Rivet (pyglacier.hepmc3_out; the layout of
 X-SCAPE's HepMC3 writers, decay-history plan step 4b):
 
     glacier-to-hepmc3 out/AuAu_0_10_jet_seed0001 --out seed0001.hepmc

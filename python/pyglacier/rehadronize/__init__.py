@@ -28,7 +28,7 @@ that holds what they need).
 
 The modules keep the options of the scripts they came from; production/common/ holds the
 scripts (rehadronize_colorless.py, rehadronize_icolored.py, rehadronize_jets.py,
-negative_hadrons.py), and prod_OO_isr/ links to them until 2.0.  Each mode needs pyglacier's
+negative_hadrons.py), and prod_isr/ links to them until 2.0.  Each mode needs pyglacier's
 compiled core and an X-SCAPE build (--build, default $JETSCAPE_BUILD).
 """
 

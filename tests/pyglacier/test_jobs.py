@@ -32,7 +32,7 @@ from pyglacier import paths  # noqa: E402
 EXAMPLE = ROOT / "production"
 UTILS = paths.utils_dir()      # js-contrib's utils/ (in a glacier checkout: its X-SCAPE's js-contrib)
 OLD = Path(__file__).parent / "fixtures" / "run_jobs_v1_8.sh"
-NEW = EXAMPLE / "prod_AuAu_0_10" / "run_jobs.sh"
+NEW = EXAMPLE / "prod_hydro" / "run_jobs.sh"
 COMMON = EXAMPLE / "common" / "run_jobs.sh"
 needs_bash = pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 
@@ -186,14 +186,14 @@ def test_wrappers_keep_what_launchers_check():
     # the runner is production/common/run_jobs.sh (1.1.0); every folder's run_jobs.sh runs it
     base = COMMON.read_text()
     assert "pyglacier/jobs.py" in base and "--stagger)" in base and "TAG_PREFIX:-" in base
-    for d in ("prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr"):
+    for d in ("prod_hydro", "prod_jet", "prod_isr"):
         w = (EXAMPLE / d / "run_jobs.sh").read_text()
         assert "TAG_PREFIX:-" in w and '"$HERE/../common/run_jobs.sh"' in w
 
 
 @needs_bash
 def test_hydro_runner_keeps_the_callers_driver(tmp_path):
-    """prod_AuAu_0_10/run_jobs.sh with PROD_SCRIPT and TAG_PREFIX of another folder (as
+    """prod_hydro/run_jobs.sh with PROD_SCRIPT and TAG_PREFIX of another folder (as
     glacier-analysis's run_bulk.sh calls it): the caller's driver and prefix."""
     r = _runner(NEW, tmp_path, {"TAG_PREFIX": "bulk_seed"}, ["--dry-run", "1", "2", "5", "OUT"])
     assert r.returncode == 0, r.stderr
@@ -215,7 +215,7 @@ def test_launch_2gpu_dry_run(tmp_path):
     assert not (tmp_path / "work").exists()
     r = subprocess.run(["bash", str(UTILS / "launch_2gpu_oo.sh"), "--dry-run", "--min-free", "0", "4", "60"],
                        capture_output=True, text=True, env=env)
-    assert r.returncode == 0 and "prod_OO_isr" in r.stdout and "--stagger" not in r.stdout, r.stdout
+    assert r.returncode == 0 and "prod_isr" in r.stdout and "--stagger" not in r.stdout, r.stdout
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")

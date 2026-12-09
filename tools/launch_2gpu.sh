@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# launch_2gpu.sh: prod_AuAu_0_10_jet on both GPUs of this machine (2 x RTX 3090, 24 cores),
+# launch_2gpu.sh: prod_jet on both GPUs of this machine (2 x RTX 3090, 24 cores),
 # with the best measured setup as the default (README_launch.md): one container per GPU, each
 # running run_jobs.sh -j 10 --mps --stagger 12 with OMP_NUM_THREADS=3, MUSIC_CUDA_SYNC=block and
 # LBT's tables shared through one cache file (~2,160 events/h in the campaign setting with the
@@ -72,7 +72,7 @@
 # needs an image whose run_jobs.sh keeps it (js-contrib of 2026-10-16 or later, checked).
 # MUSIC_CUDA_SYNC (block|yield|spin|auto; default block) is passed to the jobs; block: ~30 % less
 # CPU per event, needed for 10 jobs/GPU to pay off.
-# PROD=oo runs prod_OO_isr instead (use launch_2gpu_oo.sh, which sets it and the O+O defaults).
+# PROD=oo runs prod_isr instead (use launch_2gpu_oo.sh, which sets it and the O+O defaults).
 # Why one container per GPU: two MPS daemons in one container hang the second GPU's jobs.
 # Options, campaign default and how to run a campaign: README_launch.md.
 set -u
@@ -82,7 +82,8 @@ PROD=${PROD:-auau}
 case $PROD in
   auau) PROD_W=; PROD_SCRIPT=run_prod_jet.py; DEF_J=10; DEF_OMP=3
         DEF_STAGGER=12; DEF_LBT=/work/lbt_cache/lbt_tables_v1.bin ;;
-  oo)   PROD_W=/opt/glacier/production/prod_OO_isr                 # GLACIER images
+  oo)   PROD_W=/opt/glacier/production/prod_isr                 # GLACIER images (1.1.0 on)
+        PROD_W_V10=/opt/glacier/production/prod_OO_isr           # GLACIER 1.0.0's images
         PROD_W_V19=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/prod_OO_isr   # js-contrib's, up to v1.9
         PROD_SCRIPT=run_prod_oo_isr.py; DEF_J=8; DEF_OMP=3
         DEF_STAGGER=; DEF_LBT= ;;
@@ -110,7 +111,7 @@ case $STAGGER in ''|[0-9]|[0-9][0-9]|[0-9][0-9][0-9]) ;;
 [ "$STAGGER" != 0 ] || STAGGER=                  # --stagger 0: off
 [ "$LBTCACHE" != none ] || LBTCACHE=             # --lbt-cache none: off
 [ -z "$LBTCACHE" ] || [ "$PROD" = auau ] ||
-  { echo "--lbt-cache: prod_OO_isr runs no LBT (Matter only)" >&2; exit 2; }
+  { echo "--lbt-cache: prod_isr runs no LBT (Matter only)" >&2; exit 2; }
 [ $# -ge 2 ] || usage
 NJOBS=$1; EVENTS=$2; SEED0=${3:-0}; OUTBASE=${4:-/work/out}
 shift $(( $# < 4 ? $# : 4 ))
@@ -182,7 +183,9 @@ if [ "$DRY" = 0 ] && [ -n "$REMOTE" ]; then   # check the upload can work before
 fi
 
 if [ "$DRY" = 0 ] && [ -n "$PROD_W" ] && ! docker run --rm --entrypoint test "$IMAGE" -f "$PROD_W/$PROD_SCRIPT"; then
-  if [ -n "${PROD_W_V19:-}" ] && docker run --rm --entrypoint test "$IMAGE" -f "$PROD_W_V19/$PROD_SCRIPT"; then
+  if [ -n "${PROD_W_V10:-}" ] && docker run --rm --entrypoint test "$IMAGE" -f "$PROD_W_V10/$PROD_SCRIPT"; then
+    PROD_W=$PROD_W_V10                     # an image of GLACIER 1.0.0 (the folders' old names)
+  elif [ -n "${PROD_W_V19:-}" ] && docker run --rm --entrypoint test "$IMAGE" -f "$PROD_W_V19/$PROD_SCRIPT"; then
     PROD_W=$PROD_W_V19                     # an image of js-contrib (up to v1.9)
   else
     echo "$IMAGE has no $PROD_W/$PROD_SCRIPT (a GLACIER image, or js-contrib's from 8765281 on," \
@@ -190,8 +193,9 @@ if [ "$DRY" = 0 ] && [ -n "$PROD_W" ] && ! docker run --rm --entrypoint test "$I
     exit 1
   fi
 fi
-if [ "$DRY" = 0 ] && [ -n "$STAGGER" ] && ! docker run --rm --entrypoint grep "$IMAGE" -q -e '--stagger)' \
-       ../prod_AuAu_0_10/run_jobs.sh; then
+# the runner: production/common/run_jobs.sh (GLACIER 1.1.0 on), before it the hydro folder's
+if [ "$DRY" = 0 ] && [ -n "$STAGGER" ] && ! docker run --rm --entrypoint sh "$IMAGE" -c \
+       'f=../common/run_jobs.sh; [ -f "$f" ] || f=../prod_AuAu_0_10/run_jobs.sh; grep -q -e "--stagger)" "$f"'; then
   echo "--stagger: run_jobs.sh in $IMAGE has no --stagger (needs js-contrib 64e39ba or later);" \
        "for an older image: JOBS_PER_GPU=8 OMP_THREADS=4 ... --lbt-cache none --stagger 0" >&2
   exit 1

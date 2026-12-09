@@ -1,6 +1,6 @@
 # Au+Au jets in two stages: the real wake
 
-`prod_AuAu_0_10_jet` is the main production: 0–10 % Au+Au collisions at 200 GeV (3D
+`prod_jet` is the main production: 0–10 % Au+Au collisions at 200 GeV (3D
 MC-Glauber strings, MUSIC on the GPU) with a hard jet whose energy loss feeds back into the
 medium. Each event is written as a **pair** of hydro evolutions, the background and the same
 event with the jet, and, for hadron-level work, as the freeze-out surfaces and partons that
@@ -35,7 +35,7 @@ are not combinable.
 ## 1. Checks before a campaign
 
 The driver `run_prod_jet.py` runs one job: one seed, N events. Run these from the production
-folder (in the container: `/opt/glacier/production/prod_AuAu_0_10_jet`,
+folder (in the container: `/opt/glacier/production/prod_jet`,
 Docker's start directory; on a Mac: your `glacier-examples` copy), with the output under a
 directory you can write (in the container, `--outdir /work/out_val` with your directory mounted
 at `/work`):
@@ -63,7 +63,7 @@ python run_prod_jet.py --events 2 --seed 900 --write-particlize both --validate-
 - **Validation.** `hadronize.py --use-stored-seeds` on the validation file must reproduce the
   in-job hadrons bit for bit (run it without `--keep-bits-*` or `--eta-max`). The script is in
   *Checks before a campaign* of the
-  [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#checks-before-a-campaign).
+  [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#checks-before-a-campaign).
   `--validate-inline` changes the jet sample of a seed (it adds tasks, which shifts the energy
   loss's random streams): use it for validation jobs only.
 - **One event with a jet:** `diag/n_droplets > 0`, and the legs differ only after the first
@@ -105,9 +105,9 @@ With pT̂ windows, also run the null test with the windows
   `<stem>.json` and `<stem>.xml`.
 - `--eloss-threads -1` runs the showers of an event in parallel (X-SCAPE `<Eloss><nThreads>`;
   off by default here). It changes the showers of a seed, and gains nothing measurable here:
-  the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_OO_isr`),
+  the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_isr`),
   where it is the default; details in the
-  [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#parallel-showers).
+  [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#parallel-showers).
 - `--active-region 1e-5` lets the GPU evolve only the region with matter and keep the vacuum
   frozen (MUSIC4GPU `<active_region_eps>`; **off by default**; CUDA and Metal). GPU kernel time ×0.69
   with the late step, ×0.74 with `--late-dtau 0`. The medium changes at float rounding, the
@@ -214,7 +214,7 @@ above 15 GeV). Without the option nothing changes, and with it the trigger, `jet
 [Extra hard scatterings](extra-hard.md).
 
 Every option of `run_prod_jet.py`: the *Options* table of the
-[folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#options).
+[folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#options).
 
 ## 3. Stage 2: hadronization on CPUs
 
@@ -235,7 +235,7 @@ hadrons are complete:
 === "Apptainer"
 
     ```bash
-    PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+    PROD=/opt/glacier/production/prod_jet
     apptainer exec --env OMP_NUM_THREADS=2 --pwd "$PROD" --bind "$SCRATCH/prod:/work" \
       glacier_prod.sif ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
     ```
@@ -325,7 +325,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 === "Apptainer"
 
     ```bash
-    PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+    PROD=/opt/glacier/production/prod_jet
     mkdir -p $SCRATCH/prod/lbt_cache
     apptainer exec --nv \
       --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
@@ -341,7 +341,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 === "Mac"
 
     ```bash
-    cd ~/glacier-work/production/prod_AuAu_0_10_jet
+    cd ~/glacier-work/production/prod_jet
     OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
       caffeinate -i ./run_jobs.sh -j 3 --campaign pth10-40_eta06_c1 67 15 0 ~/glacier-work/prod/AuAu_c1 \
         --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
@@ -424,5 +424,5 @@ settings (`config/AuAu_JS_tune_AA22_3d.xml`), options, outputs and costs.
   (Nch, [pT], vₙ{2}).
 
 Full details, every option and the measurements:
-[`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
+[`prod_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md)
 and [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md).

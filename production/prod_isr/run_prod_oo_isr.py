@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_OO_isr/run_prod_oo_isr.py
+production/prod_isr/run_prod_oo_isr.py
 
 O+O with initial-state radiation (ISR) and jet energy loss: one MUSIC run per event (no
 two-stage hydro), written straight to HDF5 like the Au+Au productions.
@@ -23,11 +23,11 @@ original design of its fixes with a switch (X-SCAPE docs/README_HadronizationFix
 One call = one job = one seed.  Each job writes, next to each other:
 
     <stem>.h5                    the hydro evolution on the grid YAML (pyglacier.fast_h5_bulk
-                                 file, as ../prod_AuAu_0_10's), diag/ per event: pTHat,
+                                 file, as ../prod_hydro's), diag/ per event: pTHat,
                                  sigma, Glauber Npart/Ncoll/Nstrings/b ...
     <stem>_particlize.h5         MUSIC's freeze-out surface (surface/bg) + the final partons
                                  + the shower initiators (pyglacier.particlize_h5): iSS
-                                 offline with ../prod_AuAu_0_10_jet/hadronize.py --tags bulk_bg
+                                 offline with ../prod_jet/hadronize.py --tags bulk_bg
                                  (--no-particlize: not written)
     <stem>_hadrons_bulk_bg.h5    with --bulk-hadrons N: the bulk hadrons, iSS on MUSIC's
                                  surface in the job, N oversamples per event, the settings of
@@ -1199,7 +1199,7 @@ def main() -> int:
                      float(_text(root, "JetHadronization/hydro_Tc")
                            or _text(ET.parse(a.main_xml).getroot(), "JetHadronization/hydro_Tc")
                            or 0.16))
-    print(f"prod_OO_isr: {a.events} event(s), seed {a.seed}"
+    print(f"prod_isr: {a.events} event(s), seed {a.seed}"
           + (" (from OS entropy)" if a.seed_source == "os_entropy" else "")
           + (f", campaign {a.campaign} #{a.index}" if a.campaign else "")
           + f", {system}, {hard}, {eloss} " + ("in vacuum, " if a.vacuum else "in MUSIC, ")
@@ -1545,7 +1545,7 @@ def main() -> int:
                 # of sudakov negative").  The same seed hits it again on a rerun, so skip
                 # this event rather than fail the job; nothing of it is written.
                 skipped.append((i, str(exc)))
-                print(f"prod_OO_isr: event {i + 1}/{a.events} SKIPPED: {exc}",
+                print(f"prod_isr: event {i + 1}/{a.events} SKIPPED: {exc}",
                       file=sys.stderr)
                 try:
                     jetscape.ClearPerEvent()
@@ -1635,7 +1635,7 @@ def main() -> int:
                 pwriter.write_events(k, wall_s=wall)
             n += 1
             n_hydro += row >= 0
-            print(f"prod_OO_isr: event {i + 1}/{a.events} done in {wall:.1f} s, pTHat "
+            print(f"prod_isr: event {i + 1}/{a.events} done in {wall:.1f} s, pTHat "
                   f"{ev['pthat']:.1f} GeV"
                   + (f" (window {ev['pthat_bin']})" if "pthat_bin" in ev else "") + ", "
                   f"Npart {ev.get('glauber_npart', '?')}, Ncoll "
@@ -1731,7 +1731,7 @@ def main() -> int:
         summary.update(bulk_bg_primary=out_bulk_primary, keep_primaries=a.keep_primaries)
     with open(stem + ".json", "w") as f:
         json.dump(summary, f, indent=1)
-    print("prod_OO_isr:", json.dumps(summary))
+    print("prod_isr:", json.dumps(summary))
     done = n + len(skipped) == a.events
     jswd.leave_workdir(a, workdir, done)
     return 0 if done else 1

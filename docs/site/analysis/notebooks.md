@@ -54,11 +54,11 @@ the [Mac wheel](../install/mac.md) or a [source build](../install/source.md).
 
 | notebook | what it shows | input | environment |
 |---|---|---|---|
-| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb) | one pair from the energy density through the deposit and freeze-out to hadrons, and the jet energy balance ([walk-through](hydro-hadrons.md#5-one-event-end-to-end-jet_wakeipynb)) | `WAKE_H5`: a pair file, with its particlize and hadron files next to it; `MUSIC_EOS_TABLE` | venv |
+| [`prod_jet/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/jet_wake.ipynb) | one pair from the energy density through the deposit and freeze-out to hadrons, and the jet energy balance ([walk-through](hydro-hadrons.md#5-one-event-end-to-end-jet_wakeipynb)) | `WAKE_H5`: a pair file, with its particlize and hadron files next to it; `MUSIC_EOS_TABLE` | venv |
 | [`analysis/wake_observables.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_observables.ipynb) | jet energy loss and the wake at parton and hydro level over a campaign | `WAKE_OBS`: `wake_observables.h5` of `wake_observables.py` | venv |
 | [`analysis/wake_hadrons.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_hadrons.ipynb) | the same at hadron level: jet frame, ΔR profiles, identified spectra, energy balance | `WAKE_HAD`: `wake_hadrons.h5` of `wake_hadrons.py`, and `WAKE_OBS` | venv |
 | [`hydro_hist_vs_surface/hydro_hist_vs_surface.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/hydro_hist_vs_surface.ipynb) | hadrons from a surface found in the stored hydro history against MUSIC's full surface: yields, ⟨pT⟩, v_n, the wake, corrections ([summary](hydro-hadrons.md#6-hadrons-from-the-stored-hydro-history)) | `HVS_SUMMARY`: the study's `summary.npz` | venv (the study itself: X-SCAPE) |
-| [`prod_AuAu_0_10/check_output.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10/check_output.ipynb) | hydro-only files: a sanity scan (finite, e ≥ 0, \|v\| < 1), e and flow against τ, freeze-out times | `PROD_H5_GLOB` | venv |
+| [`prod_hydro/check_output.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_hydro/check_output.ipynb) | hydro-only files: a sanity scan (finite, e ≥ 0, \|v\| < 1), e and flow against τ, freeze-out times | `PROD_H5_GLOB` | venv |
 
 ## Z+jet
 

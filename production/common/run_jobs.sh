@@ -4,7 +4,7 @@
 # Run N production jobs on one GPU, one seed (and one .h5 file) per job, P at a time.  Every
 # production folder's run_jobs.sh sets its driver, file prefix and out/ (PROD_SCRIPT,
 # TAG_PREFIX, PROD_OUTDIR, below) and runs this one; without them it runs the hydro production
-# (../prod_AuAu_0_10/run_prod.py).  The examples below are those of ../prod_AuAu_0_10/run_jobs.sh.
+# (../prod_hydro/run_prod.py).  The examples below are those of ../prod_hydro/run_jobs.sh.
 #
 #   ./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [run_prod.py args...]
 #   ./run_jobs.sh 20 25 0                         # unique seeds -> ./out/AuAu_0_10_<start time>_00NN.h5
@@ -28,14 +28,14 @@
 #
 # --mps runs the jobs as clients of a CUDA MPS (Multi-Process Service) daemon started for
 # this campaign, so their kernels share the GPU instead of being time-sliced; stopped again
-# at the end, also on Ctrl-C.  Output is bit-identical.  prod_AuAu_0_10_jet on the GB10
+# at the end, also on Ctrl-C.  Output is bit-identical.  prod_jet on the GB10
 # (events/h): -j 3 155 -> 163, -j 4 159 -> 179 with --mps; no gain for -j 1.  See
 # ../../../../docs/BENCHMARK_GB10.md.  The daemon's socket directory must have a short
 # path (~100 characters for its UNIX sockets): $MPS_DIR, default
 # ${XDG_RUNTIME_DIR:-/tmp}/xscape-mps.<pid>.
 #
 # macOS (Metal): --mps does not apply.  With -j > 1 split the cores between the jobs, or
-# the OpenMP threads oversubscribe them and -j 3 gains nothing: prod_AuAu_0_10_jet on an
+# the OpenMP threads oversubscribe them and -j 3 gains nothing: prod_jet on an
 # M3 Max (16 cores), events/h: -j 1 132; -j 3 148 by default, 213 with
 #   OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 ...
 # (OMP_NUM_THREADS ~ cores / P).  See ../../../../docs/BENCHMARK_M3MAX.md.
@@ -50,9 +50,9 @@
 # Other productions reuse this script through three environment variables (defaults: the
 # hydro production's): PROD_SCRIPT (the per-job driver), TAG_PREFIX (file names <prefix><seed>.*, and
 # <prefix without _seed>_<campaign>_<NNNN>.* for a campaign) and PROD_OUTDIR (the default
-# OUTDIR); see ../prod_AuAu_0_10_jet/run_jobs.sh.  TAG_PREFIX can also be set by the caller
+# OUTDIR); see ../prod_jet/run_jobs.sh.  TAG_PREFIX can also be set by the caller
 # (the wrappers keep it; launch_2gpu.sh and slurm_prod_array.sh pass it into the container),
-# e.g. TAG_PREFIX=PbPb_0_30_seed for Pb+Pb jobs of prod_AuAu_0_10_jet: letters, digits, '.',
+# e.g. TAG_PREFIX=PbPb_0_30_seed for Pb+Pb jobs of prod_jet: letters, digits, '.',
 # '_', '-', ending in _seed.  Every job gets --out <its file name>.h5, so the driver writes
 # all its files (.h5, .json, .xml, particlize and hadron files, work/<name>) under the name
 # the skip test looks for.  One prefix per OUTDIR (kept in OUTDIR/run_jobs.prefix), as for
@@ -66,7 +66,7 @@
 # options it has: --stagger) and the caller's TAG_PREFIX:- are supported.)
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export PROD_SCRIPT="${PROD_SCRIPT:-$HERE/../prod_AuAu_0_10/run_prod.py}"
+export PROD_SCRIPT="${PROD_SCRIPT:-$HERE/../prod_hydro/run_prod.py}"
 export TAG_PREFIX="${TAG_PREFIX:-AuAu_0_10_seed}"
 export PROD_OUTDIR="${PROD_OUTDIR:-$(dirname "$PROD_SCRIPT")/out}"
 JOBS="$HERE/../../python/pyglacier/jobs.py"          # the checkout's; in a copy of production/ the installed one

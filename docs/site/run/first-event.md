@@ -27,7 +27,7 @@ or the wheel).
     git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
       ghcr.io/glacier-hic/glacier-prod:cu126 bash -c \
-      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
+      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
@@ -45,7 +45,7 @@ or the wheel).
     W=$SCRATCH/glacier-work; mkdir -p $W
     git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
     apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
-    apptainer exec --nv --pwd /work/production/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+    apptainer exec --nv --pwd /work/production/prod_jet --bind $W:/work glacier_prod.sif \
       python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
@@ -62,7 +62,7 @@ or the wheel).
     source ~/.venvs/glacier-1.0.0/bin/activate
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
     glacier-examples ~/glacier-work
-    cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+    cd ~/glacier-work/production/prod_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
@@ -77,7 +77,7 @@ or the wheel).
     ```bash
     cd glacier
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-    (cd production/prod_AuAu_0_10_jet &&
+    (cd production/prod_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau)
     source ~/glacier-analysis/env/use_tree.sh "$PWD"
@@ -180,7 +180,7 @@ hadrons on the CPU.
     ```bash
     IMG=ghcr.io/glacier-hic/glacier-prod:cu126
     mkdir -p prod
-    # stage 1 (Docker starts in prod_AuAu_0_10_jet)
+    # stage 1 (Docker starts in prod_jet)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
       python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
     # stage 2: no GPU
@@ -194,17 +194,17 @@ hadrons on the CPU.
     EX=/opt/glacier/production
     W=$SCRATCH/glacier-work; mkdir -p $W
     # stage 1
-    apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+    apptainer exec --nv --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
       python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
     # stage 2: no GPU, no --nv
-    apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+    apptainer exec --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
       python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
     ```
 
 === "Mac"
 
     ```bash
-    cd ~/glacier-work/production/prod_AuAu_0_10_jet
+    cd ~/glacier-work/production/prod_jet
     # stage 1: about 40 s on an M3 Max
     python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
     # stage 2, on the CPU
@@ -214,7 +214,7 @@ hadrons on the CPU.
 === "Source build"
 
     ```bash
-    cd glacier/production/prod_AuAu_0_10_jet
+    cd glacier/production/prod_jet
     python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir out
     python run_hadronize.py out -j 4 --oversample 500 --n-frag 50
     ```

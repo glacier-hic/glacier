@@ -1,7 +1,7 @@
 # Dockerfile.prod — the GLACIER production image: X-SCAPE + MUSIC4GPU + iSS + 3dMCGlauber +
 # pyglacier + glacier-contrib, from the glacier repository at GLACIER_REF with every component
 # at its glacier.lock.toml commit (tools/glacier fetch), built in and ready to run the
-# production drivers (production/prod_AuAu_0_10_jet, prod_OO_isr, ...).
+# production drivers (production/prod_jet, prod_isr, ...).
 #
 # Layout: /opt/glacier (the repository: production/, examples/, tools/, python/ with the
 # compiled core), its X-SCAPE in /opt/glacier/external/xscape, also reachable as /opt/X-SCAPE.
@@ -337,7 +337,7 @@ LABEL org.opencontainers.image.title="glacier-prod" \
       xscape.with_viz="${WITH_VIZ}" \
       xscape.pelican="${PELICAN_VERSION}"
 
-WORKDIR /opt/glacier/production/prod_AuAu_0_10_jet
+WORKDIR /opt/glacier/production/prod_jet
 EXPOSE 8888
 ENTRYPOINT ["/usr/local/bin/glacier-entry"]
 CMD ["bash"]

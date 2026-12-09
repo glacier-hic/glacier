@@ -1,6 +1,6 @@
-# prod_AuAu_0_10_jet — background/jet hydro pairs for FNO4d, straight to HDF5
+# prod_jet — background/jet hydro pairs for FNO4d, straight to HDF5
 
-This folder is [`../prod_AuAu_0_10`](../prod_AuAu_0_10/README.md) with a jet. It runs the
+This folder is [`../prod_hydro`](../prod_hydro/README.md) with a jet. It runs the
 same 0–10% Au+Au 200 GeV medium (3D MC-Glauber strings, MUSIC) through the X-SCAPE
 **two-stage hydro** and writes each event as a **pair** in FastHydro's layout:
 
@@ -50,7 +50,7 @@ same initial condition, and before the first droplet deposits they are bit-ident
 |---|---|
 | `../config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` | user XML: the prod physics plus `Hard`, `Liquefier`, `Eloss` and a second `Hydro` (MUSIC_2) |
 | `run_prod_jet.py` | one job: one seed, N events, one `.h5` file |
-| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (wraps `../prod_AuAu_0_10/run_jobs.sh`) |
+| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (wraps `../prod_hydro/run_jobs.sh`) |
 | `run_prod_vacuum.py` | the pp (vacuum) reference: the user XML's PythiaGun (windows, cuts, trigger) and Matter in vacuum, no medium; Colorless `--n-frag` times per event → a `--hadrons-only`-style `jet_frag` file (eCMforHadronization from the PythiaGun's eCM) |
 | `run_prod_jet_single.py` | **one hydro leg**: the user XML's initial state and first MUSIC block (the background leg) as the medium, reused for `--reuse N` jets; Matter + LBT in it with recoils and holes; no liquefier, no jet leg; Colorless in the job, and by default the medium's bulk hadrons (iSS in the job; `--no-bulk-hadrons` for jets only) → a `jet_frag` file with the holes in `partons/` (pstat −1). For jet and hadron suppression without the medium's hydrodynamic response (JETSCAPE's recoil + hole picture). See [One hydro leg](#one-hydro-leg-run_prod_jet_singlepy) |
 | `hadronize.py` | offline: iSS on the stored surfaces, Colorless on the stored partons → hadron files |
@@ -82,7 +82,7 @@ MUSIC's freeze-out surface -> iSS (in the job; default)         -> <stem>_hadron
 - `--reuse N` sets `setReuseHydro`: event i uses hydro event i // N (and pTHat window i mod K), so
   `--events` must be a multiple of both. Valid because the medium does not depend on the jet (not
   so with iMATTER ISR, where the hard scattering takes its momentum from the strings: there use
-  `../prod_OO_isr/run_prod_oo_isr.py`).
+  `../prod_isr/run_prod_oo_isr.py`).
 - `--xml-set PATH=VALUE` (repeatable) changes the user XML first, e.g.
   `--xml-set Eloss/Matter/QhatParametrizationType=5`.
 - Output: the jet's hadrons per fragmentation (recoils included) with `units/` (pthat, window,
@@ -168,8 +168,8 @@ the same YAML have the same spatial grid.
 > Visualization scripts.
 
 ```bash
-conda activate js_fno        # GB10; on macOS e.g. fno_env_mlx (see ../prod_AuAu_0_10/README.md)
-cd production/prod_AuAu_0_10_jet
+conda activate js_fno        # GB10; on macOS e.g. fno_env_mlx (see ../prod_hydro/README.md)
+cd production/prod_jet
 
 python run_prod_jet.py --events 1 --seed 1 --no-deposit      # null test first: arr == arr_bg
 python run_prod_jet.py --events 10 --seed 1                  # PythiaGun, pTHat 50-70 GeV
@@ -222,7 +222,7 @@ OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 0 --campaign pth50     # named 
 OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 1                      # seeds 1..20
 
 # Several GPUs: one campaign per GPU, without --mps (all jobs of one campaign run on GPU 0;
-# see ../prod_AuAu_0_10/README.md and docs/README_2stage.md)
+# see ../prod_hydro/README.md and docs/README_2stage.md)
 CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 out_gpu0 &
 CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 out_gpu1 &
 
@@ -369,7 +369,7 @@ particlize file. For many jobs at once, see the next section.
 > - **Different jet settings** (pT̂ window, `--hard`, `--no-deposit`, liquefier or medium
 >   parameters): the same backgrounds, with different jets on top. Seed 1 at pT̂ 20–40 GeV and
 >   at 50–70 GeV gives a bit-identical background leg. Only a different task list changes the
->   stream: the hydro-only `../prod_AuAu_0_10` has other initial conditions at the same seed.
+>   stream: the hydro-only `../prod_hydro` has other initial conditions at the same seed.
 >
 > That is useful for comparing settings, where the shared backgrounds cancel in the
 > difference, and wrong for anything that treats the campaigns as more statistics: merged
@@ -536,7 +536,7 @@ python run_hadronize.py out_had --dry-run --oversample 500    # what it would do
 | `--eta-max X` | store only hadrons with pseudorapidity \|η\| < X, in all three tags (default: all). iSS still samples the whole surface: every sample and every result inside the cut is unchanged. `2` keeps ~54% of the bulk hadrons, ~60% of the bytes. Set once per campaign (below) |
 | `--charged` | store only charged hadrons, in all three tags: 58% of the bulk hadrons (below) |
 | `--no-x` | store no positions `t, x, y, z`: ~60% of the bytes; readers give `x` as empty `(N, 0)` arrays (below) |
-| `--decay-level base\|legacy` | how far the stored hadrons are decayed, the same option and default in every production driver (`hadronize.py`, `run_prod_jet.py --hadrons-only`, `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`, `prod_OO_isr/run_prod_oo_isr.py` and its re-hadronizers). `base` (default since 2026-12): four `mayDecay = off` lines (111, 221, 3212, 311) are added to `<JetHadronization><LinesToRead>`, so the jets stop where iSS with the SMASH list (EOS 91) stores the bulk: strong resonances decayed, π⁰, η, Σ⁰, K⁰ and the weak decays kept (a few K0S/K0L still come straight from Pythia's φ decays); decayed further, with history, when read (`pyglacier.decays`). Recorded as `decay_level = "base"` (jet files also `may_decay_off`); the readers decay such files to `standard` (cτ > 10 mm stable) when reading, with mother links, by default (`decay_to="auto"`, one info line per process); `--decay-to` in the analysis scripts, `DECAY_TO` in the tutorials, or `decay_to=` in Python choose another level (`stored`/`base` as stored, `pi0_stable`, a pid list, or per file type, e.g. `jet_frag=standard,bulk_jet=base,bulk_bg=base`). Needs every hadron stored (refused with `--charged`, a note with `--eta-max`: keep a margin of ~0.5) and, for a bulk file, the SMASH list. `legacy`: as before (the jets' Pythia decays everything with cτ < 10 mm, π⁰, η, Σ⁰ decayed, K⁰ → K0S/K0L), no new attribute: for `--charged`, EOS 9 / the UrQMD list (which decays η and Σ⁰), or to continue a campaign. `hadronize.py --check` and `rehadronize_jets.py --check` replay at the level the file records (legacy without one) |
+| `--decay-level base\|legacy` | how far the stored hadrons are decayed, the same option and default in every production driver (`hadronize.py`, `run_prod_jet.py --hadrons-only`, `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`, `prod_isr/run_prod_oo_isr.py` and its re-hadronizers). `base` (default since 2026-12): four `mayDecay = off` lines (111, 221, 3212, 311) are added to `<JetHadronization><LinesToRead>`, so the jets stop where iSS with the SMASH list (EOS 91) stores the bulk: strong resonances decayed, π⁰, η, Σ⁰, K⁰ and the weak decays kept (a few K0S/K0L still come straight from Pythia's φ decays); decayed further, with history, when read (`pyglacier.decays`). Recorded as `decay_level = "base"` (jet files also `may_decay_off`); the readers decay such files to `standard` (cτ > 10 mm stable) when reading, with mother links, by default (`decay_to="auto"`, one info line per process); `--decay-to` in the analysis scripts, `DECAY_TO` in the tutorials, or `decay_to=` in Python choose another level (`stored`/`base` as stored, `pi0_stable`, a pid list, or per file type, e.g. `jet_frag=standard,bulk_jet=base,bulk_bg=base`). Needs every hadron stored (refused with `--charged`, a note with `--eta-max`: keep a margin of ~0.5) and, for a bulk file, the SMASH list. `legacy`: as before (the jets' Pythia decays everything with cτ < 10 mm, π⁰, η, Σ⁰ decayed, K⁰ → K0S/K0L), no new attribute: for `--charged`, EOS 9 / the UrQMD list (which decays η and Σ⁰), or to continue a campaign. `hadronize.py --check` and `rehadronize_jets.py --check` replay at the level the file records (legacy without one) |
 | `--add-initiators` | only add `initiators/` (each event's shower-initiating partons, from the particlize file, or for an older one the pair file) to existing `bulk_jet` / `jet_frag` outputs, without hadronizing again: for files made before hadronize.py copied them. `--force` replaces an existing group |
 | `--no-initiators` | don't copy the initiators (by default they are copied from the particlize file, or for an older one from the pair file next to it) |
 | `--seed-uuid UUID` | derive the seeds from this uuid instead of the particlize file's: reproduces a `run_prod_jet.py --hadrons-only` job (its hadron files' `source_uuid`) from a particlize run of the same seed |
@@ -1322,7 +1322,7 @@ processes keep up with a whole four-job GPU campaign.
 | `--no-deposit` | Null test: MUSIC_2 without the liquefier. `arr` must equal `arr_bg` bit for bit (`diag/frames_identical == ntau`). Showers and droplets are still recorded. |
 | `--native` | Both legs on MUSIC's own grid (100 × 100 × 60) instead of the YAML's. |
 | `--edge-e-threshold E` | Flags a leg whose energy density on the x/y faces of the output grid exceeds E [GeV/fm³] in any stored frame: `diag/{bg,jet}_hit_edge` (also in the particlize file's `events/`), a warning per event, and `events_hit_edge` in the `.json`. The fluid above freeze-out then reaches beyond the stored box (`grid_fno.yaml`: ±12.2 fm; ±10 fm before October 2026), which MUSIC's own grid (±15 fm) still holds, so the stored evolution and a surface built from it miss that part; MUSIC's surface and the hadrons are not affected. Default: MUSIC's freeze-out energy density from the job XML, `eps_switch` or e(`freezeout_temperature`) from the build's EOS 9/91 table (0.2431 GeV/fm³ for T_fo = 0.15 with EOS 91, 0.2342 with EOS 9; the job prints it); `0`: no flag. `diag/{bg,jet}_edge_e_max` and `..._eta` (the η faces) are recorded either way. The η faces at \|η_s\| = 5 are above freeze-out in every 0–10% event and are not flagged. In the `pth10-40_eta06_gridnorm` campaign (on the ±10 fm grid) the jet leg crossed ±10 fm at τ ≈ 7–14 fm/c in 3 of 60 events checked (edge e up to 0.256), the background never (≤ 0.08). |
-| `--workdir DIR` / `--keep-workdir` / `--in-build` | The job's working directory, as in `../prod_AuAu_0_10` (default `OUTDIR/work/<tag>`, removed after a successful job). |
+| `--workdir DIR` / `--keep-workdir` / `--in-build` | The job's working directory, as in `../prod_hydro` (default `OUTDIR/work/<tag>`, removed after a successful job). |
 | `--no-showers` | Skip `shower/`. |
 | `--write-particlize {none,jet,both}` | Also write `<stem>_particlize.h5`: the jet leg's surface (`jet`) or both legs' (`both`, the background once per background), plus the final partons. Switches on those legs' surfaces (and their hand-off to the framework) on top of `--surface`. The pair file is unchanged (checked byte for byte). Costs +5.4 s per event for `both` (+13.5 s before MUSIC4GPU `5058545`; measured, below). |
 | `--bulk-info {slim,full}` | The background's framework copy, which Matter, LBT and the liquefier look up. `slim` (default): e, s, T, vx, vy, vz per cell (24 instead of 112 bytes), ~7 GiB less memory at 0–10%, every output byte-identical to `full` (checked). `full`: the whole `FluidCellInfo` (also P; MUSIC's store has no viscous fields or μ's, so those are zero either way), for modules that read more. Sets `<Hydro><MUSIC><slim_bulk_info>`; needs X-SCAPE with it (branch `slim_bulk_info`). |
@@ -1741,7 +1741,7 @@ the showers start only after MUSIC_1 is done, so they do not compete with it.
 - **What it gains here: nothing measurable.** In this job the showers take ~0.1 s of a ~19 s
   event (GB10, 0–10 %, pT̂ 50–70 GeV): 0.27 s → 0.07 s over 3 events with 4 threads. It pays
   where the showers are a large part of the event: O+O with ISR (energy loss ~20 % of the
-  event, 13 % faster per event; `../prod_OO_isr`, where `-1` is the default) or standalone X-SCAPE runs with a brick or a
+  event, 13 % faster per event; `../prod_isr`, where `-1` is the default) or standalone X-SCAPE runs with a brick or a
   stored medium (2.6x on the energy loss at 4 threads, 5.02 TeV pT̂ 100–120 GeV).
 - **Limits.** Only Matter and LBT support it (other modules keep the showers serial, with a
   warning), and the speed-up is bounded by the most energetic shower, about a third of the
@@ -1857,7 +1857,7 @@ In short:
     tasks) gives a different jet for the same seed (measured: seed 1, 26 droplets / 33.1 GeV
     instead of 25 / 25.0 GeV), while the background leg stays identical (989,732 surface cells
     in both). `--write-particlize` adds no task and leaves the pair file byte-identical.
-  - The same seed does **not** give the same Glauber event as `prod_AuAu_0_10` (measured: seed
+  - The same seed does **not** give the same Glauber event as `prod_hydro` (measured: seed
     1 differs at frame 0). The earlier explanation here ("the extra modules draw from the
     framework's random stream first") does not match the code; the cause is still open.
 - **Speed and memory (measured, GB10, seed 1, one 0–10% event, PythiaGun 50–70 GeV, 25
@@ -1879,7 +1879,7 @@ In short:
     ~66 GB). These are machine-specific: see "Recommended settings" in
     [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) for how to find them elsewhere. Jobs no longer need to be staggered: each
     runs in its own working directory (see
-    [`../prod_AuAu_0_10/README.md`](../prod_AuAu_0_10/README.md)). Details, profile and
+    [`../prod_hydro/README.md`](../prod_hydro/README.md)). Details, profile and
     the former startup hang: [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md).
   - **Apple M3 Max (Metal, 16 cores, 64 GB):** 26.1 / 28.7 s per event for seed 1, one
     job ~132 events/h. Several jobs at once only pay off with the cores split between
@@ -1947,7 +1947,7 @@ them.
 - X-SCAPE `<Hydro><MUSIC><output_momentum_anisotropy_vs_etas>` (default 1 in
   `jetscape_main.xml`, and 1 when the tag is missing).
 
-The production XMLs (this one, `prod_AuAu_0_10`, `prod_OO_isr`) set it to **0**: ~1–1.5 s
+The production XMLs (this one, `prod_hydro`, `prod_isr`) set it to **0**: ~1–1.5 s
 per event less, output unchanged. Standalone MUSIC keeps writing them; its own tests expect
 the files. Set `1` in the user XML to get them back.
 

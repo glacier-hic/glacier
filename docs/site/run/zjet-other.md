@@ -107,7 +107,7 @@ then the upload to the OSDF ([Data on the OSDF](osdf.md)).
 
 ### The pp reference
 
-`prod_AuAu_0_10_jet/run_prod_vacuum.py` runs the same XML's PythiaGun and Matter in vacuum (no
+`prod_jet/run_prod_vacuum.py` runs the same XML's PythiaGun and Matter in vacuum (no
 initial state, hydro, LBT or liquefier), with Colorless hadronization at the PythiaGun's
 energy. It runs on the CPU, ~0.02 s per event on the GB10, so 12,000 events take minutes:
 
@@ -228,7 +228,7 @@ during a campaign.
 
 ```bash
 # in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 apptainer exec --nv --env MUSIC_CUDA_SYNC=block --pwd "$PROD" \
   --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10_jet.xml --events 3 --seed 1 \
@@ -286,7 +286,7 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
   jets saves most of the background's share. Hadrons are ~4× Au+Au per oversample, so 200
   oversamples give the statistics of 400–500 in Au+Au.
 - **Stage 2 memory:** ~2.3 GB per process at 100 oversamples.
-- Hydro-only Pb+Pb (`prod_AuAu_0_10/run_prod.py`) takes the same `<IS>` changes in a copy of
+- Hydro-only Pb+Pb (`prod_hydro/run_prod.py`) takes the same `<IS>` changes in a copy of
   its XML.
 
 Here the grid is bound from `xml/`: copy `grid_PbPb.yaml` there, or pass the image's own

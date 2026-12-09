@@ -1,7 +1,7 @@
 """
 tests/test_run_h5toROOT.py
 
-example/prod_AuAu_0_10_jet/run_h5toROOT.py on a small --pthat-bins campaign (two production
+example/prod_jet/run_h5toROOT.py on a small --pthat-bins campaign (two production
 files, two windows): one ROOT file per production file with the hadron ntuples, the event
 and window tables and the provenance, and the campaign file with the combined cross
 sections.  Read back with uproot; the ROOT writer is skipped without PyROOT.  With extra hard
@@ -25,7 +25,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "python"))
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parents[1] / "production" / "prod_AuAu_0_10_jet"))
+sys.path.insert(0, str(HERE.parents[1] / "production" / "prod_jet"))
 
 h5py = pytest.importorskip("h5py")
 uproot = pytest.importorskip("uproot")

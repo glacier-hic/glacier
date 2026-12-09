@@ -35,7 +35,7 @@ for dN/dη from it).
 
 ## Running
 
-From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on
+From `prod_jet` in the examples (in the container: wrap each command as shown on
 [the container page](../install/container.md); on a Mac: in the wheel's environment, in the copy
 `glacier-examples` makes). Every job runs in its own working directory, so several can run at once:
 
@@ -59,7 +59,7 @@ when the command is run again; on one NVIDIA GPU add `--mps`):
 
 ```bash
 PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed \
-  ../prod_AuAu_0_10/run_jobs.sh -j 10 100 200 0 OUT/campaign2d \
+  ../prod_hydro/run_jobs.sh -j 10 100 200 0 OUT/campaign2d \
   --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --reuse 20 --no-bulk-hadrons
 ```
 

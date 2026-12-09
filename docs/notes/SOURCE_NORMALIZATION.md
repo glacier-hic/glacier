@@ -224,7 +224,7 @@ is not yet tested. Three levels, cheapest first:
    remains; the expectation is a per-droplet shape error of order the shell share (~10 %) at
    midrapidity and larger forward, which the hydro then smooths. A tolerance can be set from
    the numbers once measured; the test's value is the record of the size.
-3. **End to end, MUSIC on a fine grid** (GB10 or 3090 box; hours). `prod_AuAu_0_10_jet`, a few
+3. **End to end, MUSIC on a fine grid** (GB10 or 3090 box; hours). `prod_jet`, a few
    events with fixed seeds, three runs: (a) production grid, normalisation on (the current
    default); (b) a 0.1 fm × 0.1 fm × 0.1 (η) MUSIC grid with Δτ = 0.01 fm/c
    (`grid_step_x/y/z`, `delta_tau`; ~27× cells, ~3× steps, ~80× GPU time per event, i.e.

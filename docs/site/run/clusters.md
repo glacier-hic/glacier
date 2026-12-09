@@ -80,7 +80,7 @@ apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-
 together each write their own copy; add your site's `-p`/`-A`):
 
 ```bash
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
 srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
   apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
@@ -118,7 +118,7 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 |---|---|---|
 | `SIF` | `$HOME/glacier_prod.sif` | the image |
 | `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks |
-| `PROD` | `auau` | `oo` runs `prod_OO_isr` |
+| `PROD` | `auau` | `oo` runs `prod_isr` |
 | `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | | campaign name, jobs per task, events per job, jobs at once per GPU |
 | `EXTRA_ARGS` | | options for the driver (`run_prod_jet.py` / `run_prod_oo_isr.py`) |
 | `BINDS` | | more binds, e.g. `"$PWD/xml:/xml"` for your own XML |

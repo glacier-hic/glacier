@@ -77,7 +77,7 @@ would have to come out of the strings, are a later stage.
 
 ## 2. Running it
 
-The options of `run_prod_jet.py` (`example/prod_AuAu_0_10_jet/`):
+The options of `run_prod_jet.py` (`example/prod_jet/`):
 
 | option | |
 |---|---|
@@ -94,7 +94,7 @@ launchers. `run_prod_vacuum.py` (pp) ignores `<extraHard>`: pp has one collision
 own MPI.
 
 ```bash
-cd example/prod_AuAu_0_10_jet
+cd example/prod_jet
 # Au+Au 0-10 % with extras above 10 GeV (the XML's)
 python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only
 
@@ -123,7 +123,7 @@ The job prints the extras' settings once, and their number per event:
 
 ```
   extras   pTHat > 15 GeV: sigma = 0.524 +- 0.002 mb (20000 warm-up events, Pythia seed 234669607), sigma_NN 67.57 mb, N ~ Poisson(N_coll sigma/sigma_NN)
-prod_AuAu_0_10_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
+prod_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
 ```
 
 The energy in that line, `extra_E`, includes the extras' forward ISR partons, which carry
@@ -456,12 +456,12 @@ fluid's vₙ without decay non-flow), event weights, and a C++ twin for the ROOT
 then the paired differences per N_coll class:
 
 ```bash
-cd example/prod_AuAu_0_10_jet
+cd example/prod_jet
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated
 cd ../analysis/bulk
-python bulk_obs.py ../../prod_AuAu_0_10_jet/out_mb_x --ncoll-classes 0 50 100 --out mb_x.json
+python bulk_obs.py ../../prod_jet/out_mb_x --ncoll-classes 0 50 100 --out mb_x.json
 # delta_bulk_jet/dc2, dpt, rdnch: the extras' wakes;  delta_full: + their fragments
 ```
 

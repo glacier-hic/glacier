@@ -10,7 +10,7 @@ description = "Python bindings for the JETSCAPE/X-SCAPE framework"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-or-later" }
-# The default install covers the HDF5 writers/readers, the prod_AuAu_0_10* example scripts
+# The default install covers the HDF5 writers/readers, the prod_hydro* example scripts
 # and their notebooks.  The compiled pyjetscape_core is built by CMake, not by pip.
 dependencies = [
     "numpy>=1.21",

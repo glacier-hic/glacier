@@ -1,4 +1,4 @@
-# prod_AuAu_0_10_jet on the GB10: concurrent jobs, OpenMP and GPU
+# prod_jet on the GB10: concurrent jobs, OpenMP and GPU
 
 Measured 2026-09-25. Question: does running 2, 3 or 4 jobs at once (`run_jobs.sh -j P`)
 pay off, and is there an OpenMP or GPU bottleneck?
@@ -49,7 +49,7 @@ pay off, and is there an OpenMP or GPU bottleneck?
 ## Recommended settings on the GB10
 
 These are measured on this machine (GB10: 20 cores, 10 × X925 + 10 × A725; 121 GB unified
-memory; one integrated GPU), for `prod_AuAu_0_10_jet`. **They are deliberately not built into
+memory; one integrated GPU), for `prod_jet`. **They are deliberately not built into
 the scripts:** with another CPU/GPU balance, core count or memory, another `-j` and thread
 count can be better. Re-measure there, as described
 [below](#finding-the-settings-on-another-machine).
@@ -310,7 +310,7 @@ string–cell pair:
   remnant loops) only added ±0 to J^x and J^y. With the factor 0 they are now skipped; with
   a non-zero factor the code is as before (not rerun).
 
-Output is bit-identical (`prod_AuAu_0_10_jet`, 2 events, `--reuse 2`,
+Output is bit-identical (`prod_jet`, 2 events, `--reuse 2`,
 `--write-particlize both`: every dataset of the pair and particlize files, except the
 `source/flux` diagnostic above). One job alone, seed 1, one event, default CUDA sync:
 
@@ -666,7 +666,7 @@ Identified from the first profile ("before" column):
 
 ### Applied (branches `hydro_data_optim`)
 
-Improvements 1 and 2 are implemented; 3 is on hold. What omitting it would entail is under [the prod_AuAu_0_10_jet README, Potential next steps](../../production/prod_AuAu_0_10_jet/README.md#potential-next-steps).
+Improvements 1 and 2 are implemented; 3 is on hold. What omitting it would entail is under [the prod_jet README, Potential next steps](../../production/prod_jet/README.md#potential-next-steps).
 
 - **js-contrib** `e3101fd`: `resample` as three separable matrix-product passes
   (eta, y, x) over all features of a source frame.
@@ -848,7 +848,7 @@ open at file position 0.
 **Why it matters for production:** `run_jobs.sh -j P` launches all P jobs at the same
 moment, so the start of a campaign is exactly when this happens. Later jobs start one at
 a time, as others finish, so they are much less exposed. The single-leg `-j 2`
-measurement in [`prod_AuAu_0_10/README.md`](../../production/prod_AuAu_0_10/README.md) just didn't hit it.
+measurement in [`prod_hydro/README.md`](../../production/prod_hydro/README.md) just didn't hit it.
 
 **Workaround used here:** start the jobs 20 s apart. Every run after that completed,
 including 4 jobs. `music_input` itself was left intact: it only ever gets the same

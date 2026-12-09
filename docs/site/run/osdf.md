@@ -52,7 +52,7 @@ source ~/.venvs/glacier-1.0.0/bin/activate
 glacier-osdf ls test                                    # as ./js_osdf.py ls test below
 glacier-osdf download AuAu_c1 --what h5 --to ~/data
 glacier-osdf login                                      # once, for uploads
-glacier-upload-follow ~/glacier-work/production/prod_AuAu_0_10_jet/out AuAu_c1 --follow
+glacier-upload-follow ~/glacier-work/production/prod_jet/out AuAu_c1 --follow
 ```
 
 In the examples below, `glacier-osdf` stands for `./js_osdf.py` on the Mac.

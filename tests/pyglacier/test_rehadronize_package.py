@@ -2,7 +2,7 @@
 tests/pyglacier/test_rehadronize_package.py
 
 GLACIER 1.1.0: the rehadronization code is pyglacier.rehadronize (colorless, icolored, replay,
-negative), production/common/ holds the scripts with the old options, prod_OO_isr/ links to
+negative), production/common/ holds the scripts with the old options, prod_isr/ links to
 them, and the command glacier-rehadronize runs the modes.  Which hadronizer made a jet_frag
 file decides what replay and negative do: a Colorless file (no hadronization_input/) is
 replayed from its partons/, and negative refuses it.
@@ -50,7 +50,7 @@ def _jet_frag(path, *, hin=False, partons=True, **attrs):
 def test_scripts_are_the_package_code(script, mod):
     pytest.importorskip("h5py")
     impl = __import__(f"pyglacier.rehadronize.{mod}", fromlist=["main"])
-    for where in ("common", "prod_OO_isr"):              # the script and its old path (a link)
+    for where in ("common", "prod_isr"):              # the script and its old path (a link)
         s = _load(PROD / where / script, f"_t_{where}_{mod}")
         assert s.CONFIG == str(PROD / "config")
         assert s._impl is impl
@@ -58,14 +58,14 @@ def test_scripts_are_the_package_code(script, mod):
                  and getattr(v, "__module__", "") == impl.__name__ and k not in ("main", "parse_args")]
         assert all(getattr(s, k) is getattr(impl, k) for k in names)
         assert s.parse_args.__module__ != impl.__name__        # the script passes its CONFIG
-    assert (PROD / "prod_OO_isr" / script).is_symlink()
-    assert (PROD / "prod_OO_isr" / script).resolve() == (PROD / "common" / script).resolve()
+    assert (PROD / "prod_isr" / script).is_symlink()
+    assert (PROD / "prod_isr" / script).resolve() == (PROD / "common" / script).resolve()
 
 
 def test_shared_production_tools_moved_to_common():
     for name in ("hadronize.py", "run_hadronize.py", "add_initiators.py"):
         assert (PROD / "common" / name).is_file() and not (PROD / "common" / name).is_symlink()
-        old = PROD / "prod_AuAu_0_10_jet" / name
+        old = PROD / "prod_jet" / name
         assert old.is_symlink() and old.resolve() == (PROD / "common" / name).resolve()
     assert not (PROD / "common" / "run_jobs.sh").is_symlink()
 
@@ -218,7 +218,7 @@ def test_replay_check_reproduces_a_colorless_job(tmp_path):
     if env is None:
         pytest.skip("needs pyglacier's compiled core, an X-SCAPE build and Pythia's data")
     import shutil
-    r = subprocess.run([sys.executable, str(PROD / "prod_AuAu_0_10_jet" / "run_prod_vacuum.py"),
+    r = subprocess.run([sys.executable, str(PROD / "prod_jet" / "run_prod_vacuum.py"),
                         "--events", "4", "--seed", "21", "--user-xml",
                         str(PROD / "config" / "PbPb_0_30_ZJet.xml"), "--pthat-bins", "35-45",
                         "--lepton-ptmin", "20", "--lepton-etamax", "2.5", "--n-frag", "2",

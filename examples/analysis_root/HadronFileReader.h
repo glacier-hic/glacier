@@ -1,6 +1,6 @@
 // example/analysis_root/HadronFileReader.h
 //
-// The ROOT files of a hadronized campaign (prod_AuAu_0_10_jet/run_h5toROOT.py), read event
+// The ROOT files of a hadronized campaign (prod_jet/run_h5toROOT.py), read event
 // by event as vectors of hadrons: the ROOT counterpart of pyglacier.hadrons_h5's
 // HadronFileReader.  Header only; RNTuple or TTree files alike (ROOT >= 6.34 for RNTuple).
 //
@@ -509,7 +509,7 @@ class HadronFileReader {
     }
     if (files_.empty())
       throw std::runtime_error("HadronFileReader: no *_hadrons.root in " + source +
-                               " (convert the campaign with prod_AuAu_0_10_jet/"
+                               " (convert the campaign with prod_jet/"
                                "run_h5toROOT.py first)");
     init(campaign.empty() ? find_campaign(dir) : campaign);
   }

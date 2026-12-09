@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 EX = ROOT / "production"
-DRIVER_DIRS = ("common", "prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr")
+DRIVER_DIRS = ("common", "prod_hydro", "prod_jet", "prod_isr")
 
 
 def _load(rel, name):
@@ -53,11 +53,11 @@ def test_importing_the_package_needs_no_tree():
 def test_the_drivers_names_are_the_package_code():
     pytest.importorskip("yaml")
     try:
-        rp = _load("prod_AuAu_0_10/run_prod.py", "_t_rp")
-        rj = _load("prod_AuAu_0_10_jet/run_prod_jet.py", "_t_rj")
-        rv = _load("prod_AuAu_0_10_jet/run_prod_vacuum.py", "_t_rv")
-        rs = _load("prod_AuAu_0_10_jet/run_prod_jet_single.py", "_t_rs")
-        rh = _load("prod_OO_isr/rehadronize_jets.py", "_t_rh")
+        rp = _load("prod_hydro/run_prod.py", "_t_rp")
+        rj = _load("prod_jet/run_prod_jet.py", "_t_rj")
+        rv = _load("prod_jet/run_prod_vacuum.py", "_t_rv")
+        rs = _load("prod_jet/run_prod_jet_single.py", "_t_rs")
+        rh = _load("prod_isr/rehadronize_jets.py", "_t_rh")
     except FileNotFoundError as exc:          # pyglacier.paths: no X-SCAPE tree around
         pytest.skip(str(exc))
     from pyglacier.prod import bulk, hadronization, hard, options, xmledit

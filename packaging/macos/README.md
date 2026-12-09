@@ -215,13 +215,13 @@ Where things are:
 
 The productions run from your copy of the examples, with the same options as on a GPU
 server or in the container. Their full documentation:
-[`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
-(Au+Au with jets), [`prod_OO_isr/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md)
+[`prod_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md)
+(Au+Au with jets), [`prod_isr/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md)
 (O+O with ISR), [`README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md)
 (the two stages).
 
 ```bash
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_jet
 
 # Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
 python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
@@ -234,7 +234,7 @@ OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
 python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
 
 # O+O with initial-state radiation
-cd ~/glacier-work/production/prod_OO_isr
+cd ~/glacier-work/production/prod_isr
 python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_oo
 ```
 
@@ -253,7 +253,7 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_o
   events. The O+O and Ne+Ne XMLs at 5.36 TeV are in `config/`:
 
   ```bash
-  cd ~/glacier-work/production/prod_AuAu_0_10_jet
+  cd ~/glacier-work/production/prod_jet
   python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only --outdir ~/glacier-work/prod/extra
   python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
       --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5 \
@@ -429,8 +429,8 @@ Notebooks to start from:
 |---|---|---|
 | `pythonic/oo_workflow.ipynb` (sections 4-6) | your copy of the examples | the hadron files of your own run |
 | `pythonic/oo_analysis.ipynb` | your copy of the examples | the O+O hadron files streamed from the OSDF (pelicanfs is in the environment from 0.2.0) |
-| `prod_AuAu_0_10_jet/jet_wake.ipynb` | your copy of the examples | a pair file and its hadron files |
-| `prod_OO_isr/oo_isr_overview.ipynb` | your copy of the examples | an O+O production |
+| `prod_jet/jet_wake.ipynb` | your copy of the examples | a pair file and its hadron files |
+| `prod_isr/oo_isr_overview.ipynb` | your copy of the examples | an O+O production |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your js-analysis clone | a production directory |
 | `analysis/bulk/extra_hard_bulk_jets.ipynb`, `bulk_obs.py` | your js-analysis clone | a minimum-bias or extras campaign (`--extra-hard`) |
 
@@ -469,7 +469,7 @@ activates `$VIRTUAL_ENV` (default the newest `~/.venvs/glacier-<version>`), `cd`
 **Run and watch:**
 
 ```bash
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_jet
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
   caffeinate -i ./run_jobs.sh -j 3 --campaign c1 20 15 0 ~/glacier-work/prod/c1
 glacier-jobmon ~/glacier-work/prod/c1 --tui                       # in a second Terminal window
@@ -596,7 +596,7 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | LBT: `cannot open ... LBT-tables` | step 3 not done in this environment: `glacier-fetch-data lbt` |
 | `glacier-fetch-data: ... file(s) missing or different` | an interrupted download: `rm -rf ~/Library/Caches/xscape/LBT-tables-*` and run it again |
 | `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
-| `python: can't open file 'run_prod_jet.py'` | run it from `~/glacier-work/production/prod_AuAu_0_10_jet` (the copy), not from elsewhere |
+| `python: can't open file 'run_prod_jet.py'` | run it from `~/glacier-work/production/prod_jet` (the copy), not from elsewhere |
 | `sh: ./Metropolis.e: No such file or directory`, then `Can not generate ...` | `runJetscape` (0.1.0) in a directory without 3dMCGlauber's `tables/`: use `glacier-run -w RUN_DIR -u USER_XML`. From 0.2.0 `runJetscape` stops first and says so |
 | `runJetscape: ... reads files relative to the current directory` | the same: `glacier-run` (section [2.2](#22-one-xml-glacier-run)); `XSCAPE_RUN_HERE=1` runs there anyway |
 | `glacier-run: ... needs modules this Mac wheel does not have`, `... automatic module setup off`, `... LHAPDF6` | the XML can't run with the wheel ([What runs with the wheel](#what-runs-with-the-wheel)); `-f` runs anyway |

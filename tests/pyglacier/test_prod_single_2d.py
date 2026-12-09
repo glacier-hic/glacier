@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "production"
-DRIVER = EXAMPLE / "prod_AuAu_0_10_jet" / "run_prod_jet_single.py"
+DRIVER = EXAMPLE / "prod_jet" / "run_prod_jet_single.py"
 XML_2D = EXAMPLE / "config" / "AuAu_SIMS_2d_AA22.xml"
 XML_3D = EXAMPLE / "config" / "AuAu_JS_tune_AA22_3d.xml"
 

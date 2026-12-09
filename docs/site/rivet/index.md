@@ -9,7 +9,7 @@ route needs no X-SCAPE: Rivet runs in a conda environment of its own, as for any
 only the HepMC3 files.
 
 !!! note "Where things are"
-    The converter is the production driver `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`; the Rivet
+    The converter is the production driver `prod_jet/hadrons_to_hepmc3.py`; the Rivet
     analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s
     `rivet_ana`. Files of older productions (js-contrib up to 1.7) convert too, without the decay
     history of their jets ([Run](../run/index.md#running-the-productions), the decay-level box).
@@ -40,7 +40,7 @@ with GLACIER's OSDF tool (`glacier-osdf`) and start at step 2
 ```bash
 # 1. HepMC3 files (in the environment with pyglacier and pyhepmc: container, Mac wheel or analysis venv)
 EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers, in any setup
-python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUT/campaign --out ~/hepmc/auau.hepmc.gz -j 8 --centrality 5 \
+python $EX/prod_jet/hadrons_to_hepmc3.py OUT/campaign --out ~/hepmc/auau.hepmc.gz -j 8 --centrality 5 \
     --beams Au,Au,200          # the campaign's collision (best practice)
 
 # 2. Rivet in its own conda environment, once

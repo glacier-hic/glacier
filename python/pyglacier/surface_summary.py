@@ -1,7 +1,7 @@
 """pyglacier.surface_summary -- volume and flow summaries of a freeze-out surface (the cells of
 particlize_h5.SURFACE_COLUMNS): the volume, its distributions in tau, eta and the radial flow, the
 mean radial flow and viscous fields at mid-rapidity.  Until js-contrib v1.9 in
-example/hydro_hist_vs_surface/analyze.py, which production's prod_AuAu_0_10_jet/
+example/hydro_hist_vs_surface/analyze.py, which production's prod_jet/
 music_cpu_gpu_hadrons.py loaded by its path."""
 
 from __future__ import annotations

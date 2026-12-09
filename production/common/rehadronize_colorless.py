@@ -3,7 +3,7 @@
 production/common/rehadronize_colorless.py -- hadronize a jet_frag file's partons/ again with Colorless.
 
 The code is pyglacier.rehadronize.colorless (in the package since GLACIER 1.1.0, also the command
-``glacier-rehadronize colorless``); this script keeps its path (and its old one in prod_OO_isr/ until
+``glacier-rehadronize colorless``); this script keeps its path (and its old one in prod_isr/ until
 2.0), its options (`python rehadronize_colorless.py --help`), its names and ../config/ as the default config.
 """
 import os

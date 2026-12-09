@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py -- kept until GLACIER 2.0, with the same
+production/prod_jet/hadrons_to_hepmc3.py -- kept until GLACIER 2.0, with the same
 options: the converter is the command ``glacier-to-hepmc3`` (pyglacier.hepmc3_out, also
 ``python -m pyglacier.hepmc3_out``), which every pyglacier install has.
 """

@@ -112,23 +112,23 @@ All productions live in GLACIER's
 each in a folder with a driver script, a user XML in `production/config/`, and a `run_jobs.sh`
 for campaigns. In the container they are under
 `/opt/glacier/production` (Docker starts in its
-`prod_AuAu_0_10_jet`; the productions run from there with their output under `/work`), and
+`prod_jet`; the productions run from there with their output under `/work`), and
 `glacier-examples /work` copies them into your mounted directory. On a Mac,
 `glacier-examples ~/glacier-work` does the same. The analyses of the outputs are in
 [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) ([Analyse](../analysis/index.md)).
 
 | production | physics | writes | page |
 |---|---|---|---|
-| `prod_AuAu_0_10` | 0–10 % Au+Au at 200 GeV: 3D MC-Glauber strings, MUSIC on the GPU, no jet | hydro evolutions on a chosen output grid, in the FNO4d training format (`run_prod.py`) | [below](#hydro-only-prod_auau_0_10) |
-| `prod_AuAu_0_10_jet` | the same medium with a jet: PythiaGun, Matter + LBT, the causal liquefier feeding the energy lost back into a second MUSIC run | a background/jet **pair** of hydro evolutions per event, the freeze-out surfaces and final partons, and (in stage 2) the hadron files | [Au+Au jets](auau-jet.md) |
-| `prod_AuAu_0_10_jet`, one hydro leg (`run_prod_jet_single.py`) | Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for `--reuse N` jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression | the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (`--no-bulk-hadrons`: jets only); no hydro files | [Au+Au jets in one stage](auau-one-stage.md) |
-| `prod_AuAu_0_10_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |
-| `prod_AuAu_0_10_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
-| `prod_OO_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md) |
-| `prod_OO_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md) |
+| `prod_hydro` | 0–10 % Au+Au at 200 GeV: 3D MC-Glauber strings, MUSIC on the GPU, no jet | hydro evolutions on a chosen output grid, in the FNO4d training format (`run_prod.py`) | [below](#hydro-only-prod_auau_0_10) |
+| `prod_jet` | the same medium with a jet: PythiaGun, Matter + LBT, the causal liquefier feeding the energy lost back into a second MUSIC run | a background/jet **pair** of hydro evolutions per event, the freeze-out surfaces and final partons, and (in stage 2) the hadron files | [Au+Au jets](auau-jet.md) |
+| `prod_jet`, one hydro leg (`run_prod_jet_single.py`) | Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for `--reuse N` jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression | the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (`--no-bulk-hadrons`: jets only); no hydro files | [Au+Au jets in one stage](auau-one-stage.md) |
+| `prod_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |
+| `prod_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
+| `prod_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
+| `prod_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
 | Z+jet (`tools/zjet/`) | Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
-| your own system | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed | as `prod_AuAu_0_10_jet` | [Z+jet and other systems](zjet-other.md#another-collision-system-pbpb-at-the-lhc) |
-| extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV | any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | as `prod_AuAu_0_10_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
+| your own system | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed | as `prod_jet` | [Z+jet and other systems](zjet-other.md#another-collision-system-pbpb-at-the-lhc) |
+| extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV | any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | as `prod_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
 
 The quickest way to see the whole chain work is one event of the one-stage Au+Au driver:
 [Your first event](first-event.md).
@@ -211,7 +211,7 @@ samples per event. The decay choice stays open either way: at the default base l
 readers decay when reading, to whatever level an analysis asks for, so no decay setting ever
 needs a rerun on GPU nodes.
 
-## Hydro only (`prod_AuAu_0_10`)
+## Hydro only (`prod_hydro`)
 
 The simplest production writes 0–10 % Au+Au hydro evolutions (no jet) straight to FNO4d
 training HDF5 on an output grid chosen in a YAML file (default
@@ -219,7 +219,7 @@ training HDF5 on an output grid chosen in a YAML file (default
 and uses the same `run_jobs.sh` as the others:
 
 ```bash
-cd prod_AuAu_0_10                                # in your copy of the examples
+cd prod_hydro                                # in your copy of the examples
 python run_prod.py --events 10 --seed 1          # -> out/AuAu_0_10_seed0001.h5
 python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a grid
 ./run_jobs.sh --campaign mb_a 20 25 0            # 20 jobs x 25 events, unique seeds
@@ -228,7 +228,7 @@ python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a
 Each job writes `<stem>.h5` (the evolutions), `.xml`, `.json` and, through `run_jobs.sh`,
 `.log`. Since 2026-12-02 the medium's string parameters are the RHIC bulk tune, as in the other Au+Au
 files ([The physics](../about/physics.md#7-hydrodynamics-music)). Hydro evolutions made before and after are not the same medium: do not mix them in one training set. Full options: the folder's
-[README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10/README.md).
+[README](https://github.com/glacier-hic/glacier/blob/main/production/prod_hydro/README.md).
 What the files hold: [What a production writes](../analysis/files.md).
 
 ## What a job writes

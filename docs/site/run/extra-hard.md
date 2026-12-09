@@ -79,7 +79,7 @@ launchers. `run_prod_vacuum.py` (pp) ignores the extras: pp has one collision an
 MPI.
 
 ```bash
-cd prod_AuAu_0_10_jet                            # in your copy of the examples
+cd prod_jet                            # in your copy of the examples
 # Au+Au 0-10 % with extras above 10 GeV (the XML's)
 python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only
 
@@ -97,7 +97,7 @@ The job prints the extras' settings once, and their number per event:
 
 ```text
   extras   pTHat > 15 GeV: sigma = 0.524 +- 0.002 mb (20000 warm-up events, Pythia seed 234669607), sigma_NN 67.57 mb, N ~ Poisson(N_coll sigma/sigma_NN)
-prod_AuAu_0_10_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
+prod_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
 ```
 
 The energy in that line includes the extras' forward ISR partons, which carry most of it; the
@@ -201,7 +201,7 @@ TAG_PREFIX=NeNe_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_nene_mb1 \
 ```
 
 These run through the jet production's driver, so they are not the O+O production with
-initial-state radiation at 200 GeV (`prod_OO_isr`, in development): no initial-state shower
+initial-state radiation at 200 GeV (`prod_isr`, in development): no initial-state shower
 module, the two-leg pair, and the Au+Au jet production's files.
 
 !!! tip "Name the files"

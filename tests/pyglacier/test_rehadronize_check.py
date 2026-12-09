@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from pyglacier.hadrons_h5 import (CHARGED, HadronFile, HadronH5Writer,  # noqa: E402
                                  hadron_precision, hadron_selection, pseudorapidity)
 
-OO = ROOT / "production" / "prod_OO_isr"
+OO = ROOT / "production" / "prod_isr"
 SEL = dict(keep_bits={"p": 12, "x": 8}, eta_max=1.5, charged_only=True, positions=True)
 
 

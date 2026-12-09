@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/run_hadronize.py
+production/prod_jet/run_hadronize.py
 
 Hadronize a campaign: hadronize.py on every complete ``*_particlize.h5``, P at a time.  The
 run_jobs.sh counterpart for the hadronization step (PLAN_particlize_h5.md).

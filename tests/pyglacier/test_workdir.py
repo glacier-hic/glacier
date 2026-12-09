@@ -57,7 +57,7 @@ def test_paths_from_the_environment(clean_env, tmp_path):
 
 def test_run_prod_re_exports_the_same_functions():
     spec = importlib.util.spec_from_file_location(
-        "_run_prod_w", PYJETSCAPE.parent / "production" / "prod_AuAu_0_10" / "run_prod.py")
+        "_run_prod_w", PYJETSCAPE.parent / "production" / "prod_hydro" / "run_prod.py")
     rp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rp)
     for name in ("enter_workdir", "job_workdir", "leave_workdir", "add_workdir_args",

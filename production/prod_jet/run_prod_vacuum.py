@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/run_prod_vacuum.py
+production/prod_jet/run_prod_vacuum.py
 
 The vacuum (pp) reference of run_prod_jet.py: the same PythiaGun -- the <PythiaGun> block of
 the job's user XML with run_prod_jet.py's pTHat windows, parton rapidity cut and trigger

@@ -50,6 +50,6 @@ uv pip sync glacier-<ver>-cp313.lock.txt     # the lock names the wheels by URL,
 glacier-fetch-data lbt                 # LBT tables into ~/Library/Caches/xscape, linked in
 glacier-selftest                       # the environment
 glacier-examples ~/glacier-work              # ~/glacier-work/production and ~/glacier-work/examples, editable
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_jet
 python run_prod_jet.py --events 1 --seed 1 --outdir ~/glacier-work/runs/out
 ```

@@ -240,7 +240,7 @@ Each evolution dataset records what it was written with:
 | `jetscape.FnoH5Writer` | `FnoH5Writer(path, attrs, compression="blosc-zstd", keep_bits=None)`. `add_evolution` datasets (e.g. `arr_bg`) inherit both. |
 | `jetscape.pair_h5.PairH5Writer` | `compression=`, `keep_bits=`. Both legs get the same filter and rounding. |
 | `jetscape.fast_h5_bulk.H5BulkWriter` | `compression=`, `keep_bits=` |
-| `prod_AuAu_0_10/run_prod.py`, `prod_AuAu_0_10_jet/run_prod_jet.py` | `--compression SPEC`, `--keep-bits N`, validated before the first event |
+| `prod_hydro/run_prod.py`, `prod_jet/run_prod_jet.py` | `--compression SPEC`, `--keep-bits N`, validated before the first event |
 | FastHydro `PairedH5Writer` / fast_data `FnoH5Writer` | YAML `output.compression`, `output.keep_bits`. `arr_bg` gets `arr`'s filter and rounding. The shipped `config/*.yaml` now use `blosc-zstd`. |
 | FNO4d `root2hdf5/root_to_hdf5.py`, `loc_libs/downsample.py` | `--compression SPEC`, `--keep-bits N` |
 | FNO4d `convert_root_to_hdf5`, `write_downsampled_h5` | `compression=`, `keep_bits=` |
@@ -265,7 +265,7 @@ python run_prod_jet.py --events 10 --seed 1 --compression lzf   # the old files
   - FNO4d `read_3d_hdf5` (all training reads go through it), `downsample`,
     `repad_h5`, `h5_inspect`, `root2hdf5/inspect_file.py`
   - `Visualization/wake_pyvista.py`
-  - the notebooks: `prod_AuAu_0_10/check_output.ipynb` and `prod_AuAu_0_10_jet/jet_wake.ipynb`
+  - the notebooks: `prod_hydro/check_output.ipynb` and `prod_jet/jet_wake.ipynb`
     import `hdf5plugin` in their first cell. FastHydro's `notebooks/jet_wake.ipynb` reads
     through `PairBrowser`, which imports `fast_data`. The two `hadron_*` notebooks read
     no HDF5.

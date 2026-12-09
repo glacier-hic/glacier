@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/run_prod_wake_2d.py
+production/prod_jet/run_prod_wake_2d.py
 
 The jet's medium response in 2+1D hydro with an eta response: the moment legs of the plan
 "the liquefier wake in 2+1D hydro with an eta response" (docs/Plans/PLAN_wake_2d.md).

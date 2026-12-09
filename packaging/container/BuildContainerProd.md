@@ -33,7 +33,7 @@ notebooks of one's own, analysis only; Docker, Apptainer, Jupyter):
 This file is about the images themselves.
 
 The production images run the two-stage hydro productions of
-[`prod_AuAu_0_10_jet`](../../production/prod_AuAu_0_10_jet/README.md)
+[`prod_jet`](../../production/prod_jet/README.md)
 (`run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`) on machines other than the GB10: HPC
 clusters through Apptainer/Singularity, cloud VMs through Docker. Unlike the dev images,
 they hold a **complete, precompiled** X-SCAPE with MUSIC4GPU, so nothing is compiled on the
@@ -232,7 +232,7 @@ math libraries. Then:
        LD_LIBRARY_PATH=/opt/miniforge3/envs/xscape/lib:$LD_LIBRARY_PATH \
        PYTHIA8DATA=/opt/miniforge3/envs/xscape/share/Pythia8/xmldoc \
        XSCAPE=/opt/X-SCAPE
-   WORKDIR /opt/glacier/production/prod_AuAu_0_10_jet
+   WORKDIR /opt/glacier/production/prod_jet
    ```
 
    `PYTHIA8DATA` has to be set: without it, importing `pyjetscape_core` can hang
@@ -420,7 +420,7 @@ precompiled image is for, so treat it as a fallback.
 ```bash
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
 
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   python run_prod_jet.py --events 25 --seed 0 --write-particlize both --outdir /work/out
 ```
@@ -457,8 +457,8 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif 
 [`slurm_prod_array.sh`](../../tools/slurm_prod_array.sh) runs a stage-1 campaign as a SLURM job array:
 each array task gets one GPU and fills it with `P` production jobs at once
 (`run_jobs.sh -j P`). [`slurm_hadronize.sh`](../../tools/slurm_hadronize.sh) runs stage 2 on a CPU
-partition, one task per stage-1 task directory. Both run `prod_AuAu_0_10_jet` by default and
-`prod_OO_isr` with `PROD=oo`.
+partition, one task per stage-1 task directory. Both run `prod_jet` by default and
+`prod_isr` with `PROD=oo`.
 
 **Why not one SLURM job per production job:** SLURM gives each job whole GPUs. With the
 production images (measured with `cu124-v1.6`) one production job keeps a GPU only a little busy and
@@ -492,7 +492,7 @@ script.
 |---|---|---|
 | `SIF` | `$HOME/glacier_prod.sif` | the image |
 | `WORK` | `$SCRATCH/xscape_prod` (`$HOME/…` without `$SCRATCH`) | bound to `/work`: writable, the same for all tasks |
-| `PROD` | `auau` | `auau`: `prod_AuAu_0_10_jet`; `oo`: `prod_OO_isr` |
+| `PROD` | `auau` | `auau`: `prod_jet`; `oo`: `prod_isr` |
 | `CAMPAIGN` | `AuAu_0_10_jet` / `OO_isr` | the campaign; task `t` writes `WORK/CAMPAIGN/t<ttt>/`, named `CAMPAIGN_t<ttt>` |
 | `TAG_PREFIX` | the production's (`AuAu_0_10_jet_seed`, `OO_isr_seed`) | the files' prefix, e.g. `PbPb_0_30_seed` → `PbPb_0_30_<CAMPAIGN>_t<ttt>_seedNNNN.*` (ranges) or `…_NNNN.*` (registry); ending in `_seed`; needs an image of js-contrib 2026-10-16 or later (checked) |
 | `P` | 10 | production jobs at once per GPU; the script sets `OMP_NUM_THREADS = cpus-per-task / P` and warns below 2 |
@@ -580,7 +580,7 @@ music4gpu always runs on the first CUDA device it sees (`cudaSetDevice(0)`), and
 `run_jobs.sh` doesn't assign GPUs. So one campaign on a machine with several GPUs puts every
 job on GPU 0; the other GPUs sit idle. Nothing fails; you only lose throughput. Run one
 campaign per GPU instead, as in
-[`prod_AuAu_0_10/README.md`](../../production/prod_AuAu_0_10/README.md). This
+[`prod_hydro/README.md`](../../production/prod_hydro/README.md). This
 needs only environment variables, so the current images support it. **One container is
 enough:**
 
@@ -594,7 +594,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
   wait'
 
 # Apptainer: the same inside one apptainer exec
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
   trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
   CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0 &
@@ -617,7 +617,7 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif 
   OMP_NUM_THREADS=…`, or set it inside the `bash -c`.
 - **No `--mps`.** On the GB10 the MPS daemon does not start inside a container (below).
   And `--mps` in each per-GPU campaign left one GPU unused in a two-GPU test: each daemon
-  sees only its campaign's GPU (see the `prod_AuAu_0_10` README). Without MPS, one campaign
+  sees only its campaign's GPU (see the `prod_hydro` README). Without MPS, one campaign
   per GPU uses both GPUs (tested 2026-10-01, two-GPU machine, Docker).
 - **SLURM with Apptainer:** `apptainer exec` passes the host's `CUDA_VISIBLE_DEVICES` into
   the container. If SLURM set it to e.g. `2,3`, use those numbers (`CUDA_VISIBLE_DEVICES=2`
@@ -665,7 +665,7 @@ docker run -d --gpus device=1 --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" gh
 A `run_jobs.sh --gpus 0,1,…` option that spreads one campaign over the GPUs is on the
 js-contrib branch `run_jobs_gpus`, being tested. The images are built from js-contrib
 `main`, so to try it in a container, build with `--build-arg JS_CONTRIB_REF=run_jobs_gpus`,
-or bind-mount the branch's `production/prod_AuAu_0_10/run_jobs.sh` over
+or bind-mount the branch's `production/prod_hydro/run_jobs.sh` over
 the image's.
 
 ### A different collision system: your own user XML
@@ -683,7 +683,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
 # Apptainer
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10.xml \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
@@ -724,7 +724,7 @@ of a production: the hydro pairs with `--write-particlize both` on GPU nodes, th
 later on CPU nodes, from the stored `*_particlize.h5` files.
 
 ```bash
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 apptainer exec --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \

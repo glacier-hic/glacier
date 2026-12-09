@@ -35,7 +35,7 @@ log() { echo "[$(date +%H:%M:%S)] $*"; }
 pair_mini() {
   local D="$OUT/AuAu_pair_mini"
   log "AuAu_pair_mini -> $D"
-  (cd "$EX/prod_AuAu_0_10_jet" &&
+  (cd "$EX/prod_jet" &&
    $PY run_prod_jet.py --events 5 --reuse 5 --seed 101 --pthat-min 30 --pthat-max 40 \
        --parton-ymax 0.6 --write-particlize both --outdir "$D" &&
    $PY hadronize.py "$D/AuAu_0_10_jet_seed0101_particlize.h5" \
@@ -53,7 +53,7 @@ pair_mini() {
 stats() {
   local D="$OUT/AuAu_stats"
   log "AuAu_stats -> $D"
-  (cd "$EX/prod_AuAu_0_10_jet" &&
+  (cd "$EX/prod_jet" &&
    printf '%s\n' 201 202 203 204 | xargs -P "$JOBS" -I{} \
      $PY run_prod_jet.py --events 30 --seed {} --campaign stats \
        --pthat-bins 10-20,20-30,30-50 --jets-per-bin 2 --parton-ymax 0.6 \
@@ -70,7 +70,7 @@ stats() {
 pp_ref() {
   local D="$OUT/pp_ref"
   log "pp_ref -> $D"
-  (cd "$EX/prod_AuAu_0_10_jet" &&
+  (cd "$EX/prod_jet" &&
    printf '%s\n' 401 402 403 | xargs -P "$JOBS" -I{} \
      $PY run_prod_vacuum.py --events 1500 --seed {} --campaign ppref \
        --pthat-bins 10-20,20-30,30-50 --parton-ymax 0.6 --n-frag 10 --no-x \
@@ -86,9 +86,9 @@ pp_ref() {
 oo_mini() {
   local D="$OUT/OO_mini"
   log "OO_mini -> $D"
-  (cd "$EX/prod_OO_isr" &&
+  (cd "$EX/prod_isr" &&
    $PY run_prod_oo_isr.py --events 15 --seed 301 --eloss matter+lbt --bulk-hadrons 50 --outdir "$D" &&
-   $PY ../prod_AuAu_0_10_jet/run_h5toROOT.py "$D" --writer uproot --tags bulk_bg,jet_frag)
+   $PY ../prod_jet/run_h5toROOT.py "$D" --writer uproot --tags bulk_bg,jet_frag)
 }
 
 # ── derived: campaign summaries the tutorials read instead of a whole campaign ────────────

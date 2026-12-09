@@ -29,7 +29,7 @@ cat /opt/homebrew/bin/brew > /dev/null 2>&1 && echo "NOT ISOLATED: /opt/homebrew
 O=~/glacier-work/isolation; rm -rf "$O"; mkdir "$O"
 run() { name=$1; shift; DYLD_PRINT_LIBRARIES=1 "$@" > "$O/$name.log" 2>&1; echo "$name exit $?"; }
 cd ~/glacier-work/examples/pythonic && run oo python oo_workflow.py --events 1 --outdir "$O/oo"
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_jet
 run auau python run_prod_jet.py --events 2 --seed 1 --reuse 2 --write-particlize both --outdir "$O/out" --seed-registry none
 run had python hadronize.py "$O/out/AuAu_0_10_jet_seed0001_particlize.h5" --seed-uuid 11111111-2222-3333-4444-555555555555 --oversample 3 --n-frag 2 --out-dir "$O/had"
 run pp glacier-run -w "$O/pp" -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/root_export/hadrons_to_root.py -- one hadron file -> a ROOT file.
+production/prod_jet/root_export/hadrons_to_root.py -- one hadron file -> a ROOT file.
 
 Kept until GLACIER 2.0, with the same options and names: the converter and its C++ writers
 (root_writers.h) are pyglacier.root_out, ``python -m pyglacier.root_out`` (a whole campaign:

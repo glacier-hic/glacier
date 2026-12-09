@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/hadronize.py -- hadronize what a production stored (iSS on the stored
+production/prod_jet/hadronize.py -- hadronize what a production stored (iSS on the stored
 freeze-out surfaces, ColorlessHadronization on the stored partons).
 
 The code is pyglacier.hadronize (in the package since GLACIER step 4(b)); this

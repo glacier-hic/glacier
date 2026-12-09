@@ -65,6 +65,9 @@ TASK=${SLURM_ARRAY_TASK_ID:-0}
 CPUS=${SLURM_CPUS_PER_TASK:-$(nproc)}
 CT=$(command -v apptainer || command -v singularity) || die "neither apptainer nor singularity found"
 [ -f "$SIF" ] || die "SIF=$SIF not found"
+# run_hadronize.py: production/common/ (GLACIER 1.1.0 on), before it the jet production's folder
+HAD_DIR=$EXAMPLE/common
+"$CT" exec "$SIF" test -f "$HAD_DIR/run_hadronize.py" || HAD_DIR=$EXAMPLE/prod_AuAu_0_10_jet
 case $CAMPAIGN in .*|-*|*[!A-Za-z0-9._-]*|'') die "CAMPAIGN '$CAMPAIGN': use letters, digits, '.', '_', '-'" ;; esac
 case $THREADS in ''|*[!0-9]*|0) die "THREADS must be a positive integer" ;; esac
 : "${P:=$(( CPUS / THREADS ))}"
@@ -92,7 +95,7 @@ echo "  hadronize options: $HAD_ARGS"
 set -f   # a glob in INPUTS is for run_hadronize.py inside the container, not for this shell
 # shellcheck disable=SC2086  # inputs (globs expanded by run_hadronize.py) and HAD_ARGS
 "$CT" exec --env "OMP_NUM_THREADS=$THREADS,OMP_WAIT_POLICY=passive,OPENBLAS_NUM_THREADS=1" \
-  --pwd "$EXAMPLE/prod_AuAu_0_10_jet" --bind "$binds" "$SIF" \
+  --pwd "$HAD_DIR" --bind "$binds" "$SIF" \
   ./run_hadronize.py $inputs -j "$P" $HAD_ARGS
 rc=$?
 echo "[$(date +%F\ %T)] task $TASK: run_hadronize.py exited with $rc"

@@ -1,7 +1,7 @@
 """
 tests/test_prod_seeds.py
 
-Seeds and file names of the production drivers (example/prod_AuAu_0_10/run_prod.py, shared by
+Seeds and file names of the production drivers (example/prod_hydro/run_prod.py, shared by
 run_prod_jet.py) and of run_jobs.sh: --seed 0 draws a unique seed from OS entropy through the
 seed registry, --campaign names the files.  Nothing here needs the compiled extension.
 
@@ -27,7 +27,7 @@ EXAMPLE = Path(__file__).resolve().parents[2] / "production"
 
 
 def _run_prod():
-    spec = importlib.util.spec_from_file_location("_run_prod_t", EXAMPLE / "prod_AuAu_0_10" /
+    spec = importlib.util.spec_from_file_location("_run_prod_t", EXAMPLE / "prod_hydro" /
                                                   "run_prod.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -158,7 +158,7 @@ def _run_jobs(tmp_path, *args):
     env = dict(os.environ, PROD_SCRIPT=str(stub), PYTHIA8DATA="unused",
                PROD_OUTDIR=str(tmp_path / "default_out"),
                PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
-    return subprocess.run(["/bin/bash", str(EXAMPLE / "prod_AuAu_0_10" / "run_jobs.sh"), *args],
+    return subprocess.run(["/bin/bash", str(EXAMPLE / "prod_hydro" / "run_jobs.sh"), *args],
                           capture_output=True, text=True, env=env)
 
 
@@ -236,8 +236,8 @@ def test_run_jobs_takes_campaign_anywhere_and_refuses_its_own_options(tmp_path):
 
 
 def test_drivers_take_no_abbreviated_options():
-    src = (EXAMPLE / "prod_AuAu_0_10" / "run_prod.py").read_text() + \
-        (EXAMPLE / "prod_AuAu_0_10_jet" / "run_prod_jet.py").read_text()
+    src = (EXAMPLE / "prod_hydro" / "run_prod.py").read_text() + \
+        (EXAMPLE / "prod_jet" / "run_prod_jet.py").read_text()
     assert src.count("allow_abbrev=False") == 2
 
 

@@ -17,7 +17,7 @@
 #   examples   one event of each example script that runs X-SCAPE, from the glacier-examples copy,
 #              including the multi_hard ones (Au+Au with extras, Ne+Ne 5.36 TeV with a trigger,
 #              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by glacier-jobmon);
-#              glacier-run-jobs --dry-run; the Au+Au event as HepMC3 (hadrons_to_hepmc3.py), its
+#              glacier-run-jobs --dry-run; the Au+Au event as HepMC3 (glacier-to-hepmc3), its
 #              graphs checked
 #   js-analysis  the guide's step 6: a clone (JS_ANALYSIS=DIR: yours; else a fresh clone at the
 #              commit of glacier.lock.toml) in the environment: env/check_env.py,
@@ -115,9 +115,9 @@ done
 echo "== examples (from $EX)"
 O=$OUT/py
 check oo_workflow_py 0 "$EX/pythonic" python oo_workflow.py --events 1 --outdir "$O/oo_workflow"
-check run_prod 0 "$P/prod_AuAu_0_10" python run_prod.py --events 1 --outdir "$O/run_prod" --seed-registry none
-check run_prod_vacuum 0 "$P/prod_AuAu_0_10_jet" python run_prod_vacuum.py --events 1 --outdir "$O/run_prod_vacuum" --seed-registry none
-check run_prod_oo_isr 0 "$P/prod_OO_isr" python run_prod_oo_isr.py --events 1 --outdir "$O/run_prod_oo_isr" --seed-registry none
+check run_prod 0 "$P/prod_hydro" python run_prod.py --events 1 --outdir "$O/run_prod" --seed-registry none
+check run_prod_vacuum 0 "$P/prod_jet" python run_prod_vacuum.py --events 1 --outdir "$O/run_prod_vacuum" --seed-registry none
+check run_prod_oo_isr 0 "$P/prod_isr" python run_prod_oo_isr.py --events 1 --outdir "$O/run_prod_oo_isr" --seed-registry none
 check per_event_loop 0 "$EX" python per_event_loop.py --events 1 --outdir "$O/per_event_loop"
 check bulk_h5_writer 0 "$EX" python python_bulk_h5_writer.py --events 1 --out "$O/bulk_h5/hydro_evo.h5" --no-plot
 check inspect_bulk_info 0 "$EX" python inspect_bulk_info.py --events 1 --outdir "$O/inspect_bulk" --no-show
@@ -126,7 +126,7 @@ check pymod_from_xml 0 "$EX/python_modules" python run_from_xml.py --outdir "$O/
 check pymod_by_hand 0 "$EX/python_modules" python run_by_hand.py --outdir "$O/pymod_hand"
 check pymod_pythonic 0 "$EX/python_modules" python run_by_hand_pythonic.py --style new --outdir "$O/pymod_py"
 # multi_hard: the event's other hard scatterings
-J=$P/prod_AuAu_0_10_jet
+J=$P/prod_jet
 check auau_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 --extra-hard --hadrons-only \
   --outdir "$O/auau_extra" --seed-registry none
 grep_log auau_extra_hard "extra scattering"
@@ -147,8 +147,12 @@ check run_jobs_dry 0 "$OUT" glacier-run-jobs --dry-run 2 1 1 "$O/dry"
 grep_log run_jobs_dry "seed 2 \\(to run\\): .*run_prod.py --events 1 --seed 2"
 [ ! -e "$O/dry" ] || { printf 'run_jobs_dry: wrote files\t-\t-\t-\tFAIL\n' | tee -a "$R"; FAILED=1; }
 # the event as HepMC3 for Rivet (pyhepmc), with the decay history and the beams
-mkdir -p "$O/hepmc"
-check hepmc3 0 "$O" python "$J/hadrons_to_hepmc3.py" "$O/auau_extra" --out "$O/hepmc/auau_extra.hepmc"
+mkdir -p "$O/hepmc" "$O/hepmc_old"
+check hepmc3 0 "$O" glacier-to-hepmc3 "$O/auau_extra" --out "$O/hepmc/auau_extra.hepmc"
+# the old names until 2.0: the script at its old path, and the folder's old name (a link that
+# glacier-examples makes in the copy)
+check hepmc3_old_script 0 "$O" python "$P/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py" "$O/auau_extra" \
+  --out "$O/hepmc_old/auau_extra.hepmc"
 check hepmc3_graphs 0 "$O" bash -c "python -m pyglacier.hepmc3_check '$O'/hepmc/*.hepmc"
 grep_log hepmc3_graphs " 0 problem"
 

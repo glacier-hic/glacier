@@ -74,7 +74,7 @@ def _installed(name: str) -> Path | None:
 
 
 def production_dir() -> Path:
-    """The production drivers (prod_AuAu_0_10, prod_AuAu_0_10_jet, prod_OO_isr) and their
+    """The production drivers (prod_hydro, prod_jet, prod_isr) and their
     config/: a glacier checkout's production/, else the installed tree's (its production/, or
     the examples/ of a tree that keeps both in one folder, as js-contrib up to v1.9 did)."""
     glacier = _glacier_root()

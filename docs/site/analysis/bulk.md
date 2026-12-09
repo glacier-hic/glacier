@@ -206,7 +206,7 @@ Minimum bias, correlated legs, a few oversamples, then the paired differences pe
 class:
 
 ```bash
-cd prod_AuAu_0_10_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
+cd prod_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated

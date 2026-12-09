@@ -28,8 +28,8 @@ The guide to all of the analysis side (environments, readers, FastJet in Python 
 ROOT export, the notebooks) is [`docs/README_analysis.md`](../docs/notes/README_analysis.md).
 
 ```
- prod_AuAu_0_10            hydro only        → FNO4d HDF5 (MUSIC evolutions)
- prod_AuAu_0_10_jet        hydro + jet       → pair files (background + jet leg)
+ prod_hydro            hydro only        → FNO4d HDF5 (MUSIC evolutions)
+ prod_jet        hydro + jet       → pair files (background + jet leg)
    │  --write-particlize                     → particlize files (surfaces, partons)
    ├─ hadronize.py                           → hadron files (HDF5)
    │    ├─ js-analysis       Python          → balance checks, wake observables, spectra, jets
@@ -37,7 +37,7 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../docs/notes/README_
    │    └─ run_h5toROOT.py                   → ROOT files
    │         └─ js-analysis analysis_root/   → HadronFileReader.h, distributions (C++/ROOT)
    └─ moved between machines with tools/remote_transfer (GCS, OSDF)
- prod_OO_isr               O+O, ISR + jet    → hydro file, jet hadrons (in the job)
+ prod_isr               O+O, ISR + jet    → hydro file, jet hadrons (in the job)
    │  --bulk-hadrons N                       → bulk hadrons in the job too
    │  (default: particlize file)             → hadronize.py --tags bulk_bg → bulk hadrons
 ```
@@ -46,9 +46,9 @@ ROOT export, the notebooks) is [`docs/README_analysis.md`](../docs/notes/README_
 
 | folder | what | docs | Mac wheel |
 |---|---|---|---|
-| [`prod_AuAu_0_10/`](../production/prod_AuAu_0_10/README.md) | 0–10% Au+Au 200 GeV hydro evolutions (3D MC-Glauber, MUSIC on the GPU), written straight to FNO4d training HDF5 on an output grid chosen in a YAML file; `run_prod.py`, `run_jobs.sh` | [README](../production/prod_AuAu_0_10/README.md) | runs |
-| [`prod_AuAu_0_10_jet/`](../production/prod_AuAu_0_10_jet/README.md) | the same medium with a jet: the two-stage hydro writes background/jet **pairs** (`run_prod_jet.py`, `run_jobs.sh`, optional pT̂ windows). With `--write-particlize` it also stores both freeze-out surfaces and the partons, which `hadronize.py` / `run_hadronize.py` turn into hadrons later, on CPUs. `run_h5toROOT.py` converts a hadronized campaign to ROOT ([`root_export/`](../production/prod_AuAu_0_10_jet/root_export/README.md)). `run_prod_jet_single.py` runs **one hydro leg** (no liquefier, no jet leg, hydro reused for `--reuse` jets) for jet suppression with recoils and holes but without the medium's response. `--extra-hard` adds the event's other hard scatterings, `--hard none` gives minimum bias; [`config/OO_5360_jet.xml`](../production/config/OO_5360_jet.xml) and [`NeNe_5360_jet.xml`](../production/config/NeNe_5360_jet.xml) run O+O and Ne+Ne at 5.36 TeV ([`docs/README_extra_hard.md`](../docs/notes/README_extra_hard.md)) | [README](../production/prod_AuAu_0_10_jet/README.md); in the containers: [`docs/README_2stage.md`](../docs/notes/README_2stage.md) | runs, with `--extra-hard` and the 5.36 TeV XMLs from 0.2.0 (0.1.0 stops: `User XML tag <extraHard> is unrecognized`); not `run_h5toROOT.py` with ROOT |
-| [`prod_OO_isr/`](../production/prod_OO_isr/README.md) | O+O 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER, strings from what the hard scattering left) and Matter in one MUSIC medium per event, tuned O+O 3D MC-Glauber/MUSIC parameters: the hydro evolution, the jet hadrons of iColoredHadronization (always in the job), and the bulk hadrons either in the job (`--bulk-hadrons N`, with `--no-particlize` nothing is left to hadronize) or later from the stored surfaces (`hadronize.py --tags bulk_bg`); `run_prod_oo_isr.py`, `run_jobs.sh`. Needs X-SCAPE's `<Hard><ISR>` (branch `oo_isr_test`) | [README](../production/prod_OO_isr/README.md) | runs |
+| [`prod_hydro/`](../production/prod_hydro/README.md) | 0–10% Au+Au 200 GeV hydro evolutions (3D MC-Glauber, MUSIC on the GPU), written straight to FNO4d training HDF5 on an output grid chosen in a YAML file; `run_prod.py`, `run_jobs.sh` | [README](../production/prod_hydro/README.md) | runs |
+| [`prod_jet/`](../production/prod_jet/README.md) | the same medium with a jet: the two-stage hydro writes background/jet **pairs** (`run_prod_jet.py`, `run_jobs.sh`, optional pT̂ windows). With `--write-particlize` it also stores both freeze-out surfaces and the partons, which `hadronize.py` / `run_hadronize.py` turn into hadrons later, on CPUs. `run_h5toROOT.py` converts a hadronized campaign to ROOT ([`root_export/`](../production/prod_jet/root_export/README.md)). `run_prod_jet_single.py` runs **one hydro leg** (no liquefier, no jet leg, hydro reused for `--reuse` jets) for jet suppression with recoils and holes but without the medium's response. `--extra-hard` adds the event's other hard scatterings, `--hard none` gives minimum bias; [`config/OO_5360_jet.xml`](../production/config/OO_5360_jet.xml) and [`NeNe_5360_jet.xml`](../production/config/NeNe_5360_jet.xml) run O+O and Ne+Ne at 5.36 TeV ([`docs/README_extra_hard.md`](../docs/notes/README_extra_hard.md)) | [README](../production/prod_jet/README.md); in the containers: [`docs/README_2stage.md`](../docs/notes/README_2stage.md) | runs, with `--extra-hard` and the 5.36 TeV XMLs from 0.2.0 (0.1.0 stops: `User XML tag <extraHard> is unrecognized`); not `run_h5toROOT.py` with ROOT |
+| [`prod_isr/`](../production/prod_isr/README.md) | O+O 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER, strings from what the hard scattering left) and Matter in one MUSIC medium per event, tuned O+O 3D MC-Glauber/MUSIC parameters: the hydro evolution, the jet hadrons of iColoredHadronization (always in the job), and the bulk hadrons either in the job (`--bulk-hadrons N`, with `--no-particlize` nothing is left to hadronize) or later from the stored surfaces (`hadronize.py --tags bulk_bg`); `run_prod_oo_isr.py`, `run_jobs.sh`. Needs X-SCAPE's `<Hard><ISR>` (branch `oo_isr_test`) | [README](../production/prod_isr/README.md) | runs |
 
 ## Analyses
 
@@ -79,10 +79,10 @@ says whether the notebook is committed with its outputs.
 | notebook | what it shows | input | needs | stored |
 |---|---|---|---|---|
 | **Productions** | | | | |
-| [`prod_AuAu_0_10/check_output.ipynb`](../production/prod_AuAu_0_10/check_output.ipynb) | checks the hydro files of `run_prod.py`: summary, sanity scan (finite, ε ≥ 0, \|v\| < 1), the frames past freeze-out | the folder's `out/*.h5` | h5py, pandas | no |
-| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](../production/prod_AuAu_0_10_jet/jet_wake.ipynb) | Δe = jet leg − background of one pair in MUSIC, the shower and its droplets; §11 is where the jet energy balance was first checked | a pair file and its hadron files | `jetscape`, scipy (`MUSIC_EOS_TABLE`) | yes |
-| [`prod_OO_isr/oo_isr_overview.ipynb`](../production/prod_OO_isr/oo_isr_overview.ipynb) | one O+O ISR job: the medium at three proper times with the hard scattering, and the hadrons | `OO_STEM`, `XSCAPE_BUILD` | h5py | yes |
-| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../production/prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb) | two O+O campaigns that differ only in 3dMCGlauber's `Subtract_hard_momentum` | `HSC_DIR` (`run_compare.sh`'s output) | h5py | yes |
+| [`prod_hydro/check_output.ipynb`](../production/prod_hydro/check_output.ipynb) | checks the hydro files of `run_prod.py`: summary, sanity scan (finite, ε ≥ 0, \|v\| < 1), the frames past freeze-out | the folder's `out/*.h5` | h5py, pandas | no |
+| [`prod_jet/jet_wake.ipynb`](../production/prod_jet/jet_wake.ipynb) | Δe = jet leg − background of one pair in MUSIC, the shower and its droplets; §11 is where the jet energy balance was first checked | a pair file and its hadron files | `jetscape`, scipy (`MUSIC_EOS_TABLE`) | yes |
+| [`prod_isr/oo_isr_overview.ipynb`](../production/prod_isr/oo_isr_overview.ipynb) | one O+O ISR job: the medium at three proper times with the hard scattering, and the hadrons | `OO_STEM`, `XSCAPE_BUILD` | h5py | yes |
+| [`prod_isr/hard_sub_compare/hard_sub_compare.ipynb`](../production/prod_isr/hard_sub_compare/hard_sub_compare.ipynb) | two O+O campaigns that differ only in 3dMCGlauber's `Subtract_hard_momentum` | `HSC_DIR` (`run_compare.sh`'s output) | h5py | yes |
 | **The Pythonic interface** ([`PYTHONIC.md`](../python/PYTHONIC.md)) | | | | |
 | [`pythonic/oo_analysis.ipynb`](pythonic/oo_analysis.ipynb) | the O+O hadron files of a public test run streamed from the OSDF: the job, the event record, awkward views, spectra, jets with FastJet | `osdf:///fno4hic/test/OO_test`, or `OO_DIR` | pelicanfs (in the Mac wheel from 0.2.0), awkward, fastjet | yes |
 | [`pythonic/oo_workflow.ipynb`](pythonic/oo_workflow.ipynb) | 3 O+O events through the full chain (3dMCGlauber, ISR, MUSIC, Matter, iColored, iSS) with `js.per_event`; the hadron files written from `HadronArray`s and read back; awkward views, PDG selections; FastJet on every event and every oversample in one call, a jet embedded in the bulk | the user XML `pythonic/oo_workflow.xml`; runs X-SCAPE (`JETSCAPE_BUILD`, default `build_gpu`); writes `pythonic/out_oo/` (git-ignored) | X-SCAPE build with 3dMCGlauber, music4gpu, iSS, iColored closure; awkward, vector, fastjet, particle, hist, mplhep, pandas | yes (the modules' log removed) |
@@ -112,8 +112,8 @@ FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in
 | [`inspect_bulk_info.py`](inspect_bulk_info.py) | the evolution history of a run as numpy arrays and PyTorch tensors, with plots of e, T and v slices | the script | runs (numpy; MUSIC only) |
 | `python_fno_test.py` (glacier-contrib) | `PyFNOHydro`: an FNO in place of the hydro module (TRENTo → free streaming → FNO → MATTER → hadronization); moved with PyFNOHydro to glacier-contrib's [`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier_contrib/contribs/PyFNOHydro) (`pip install -e ".[fno]"` in a glacier-contrib clone) | its README | no: PyTorch, FNO models |
 | [`python_modules/`](python_modules/README.md) | physics modules written in Python, in the event loop next to the C++ ones | [README](python_modules/README.md) | runs |
-| [`prod_OO_isr/hadro_compare/run_hadro_compare.sh`](../production/prod_OO_isr/hadro_compare/) | hadronization of two builds compared | the script | no: two builds |
-| [`prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py`](../production/prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py) | MUSIC on the CPU and the GPU on the same event | the script | no: a CPU MUSIC |
+| [`prod_isr/hadro_compare/run_hadro_compare.sh`](../production/prod_isr/hadro_compare/) | hadronization of two builds compared | the script | no: two builds |
+| [`prod_jet/music_cpu_gpu_hydro.py`](../production/prod_jet/music_cpu_gpu_hydro.py) | MUSIC on the CPU and the GPU on the same event | the script | no: a CPU MUSIC |
 
 **Running them.** The scripts run from the X-SCAPE build directory, with pyglacier
 importable (`PYTHONPATH` or the editable install, [pyglacier README,

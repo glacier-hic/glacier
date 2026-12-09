@@ -11,7 +11,7 @@
   block in <Eloss> turns it on.
 
   Made once from the O+O production's template (../config/OO_MCGlauber_MUSIC_isr.xml) by
-  job_xml() of ../prod_OO_isr/run_prod_oo_isr.py, with its options events 3, seed 7,
+  job_xml() of ../prod_isr/run_prod_oo_isr.py, with its options events 3, seed 7,
   pthat-min 20, pthat-max 40, parton-ymax 0.6, bulk-hadrons 20, no-hydro-file and
   no-particlize, so it runs the production's physics settings. The iSS paths start with '../' (relative to
   the X-SCAPE build directory): the notebook makes them absolute for its build.
@@ -25,7 +25,7 @@
   <vlevel> 0 </vlevel>
   <nEvents_printout> 10 </nEvents_printout>
   <enableAutomaticTaskListDetermination> true </enableAutomaticTaskListDetermination>
-  <outputFilename>prod_OO_isr</outputFilename>
+  <outputFilename>prod_isr</outputFilename>
   <JetScapeWriterAscii> off </JetScapeWriterAscii>
   <JetScapeWriterAsciiGZ> off </JetScapeWriterAsciiGZ>
   <JetScapeWriterHepMC> off </JetScapeWriterHepMC>

@@ -115,7 +115,7 @@ Where things are:
 | X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
 | glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
 | the examples and production scripts | `/opt/glacier/production` and `/opt/glacier/examples` (`$EX` below: the production) |
-| Docker's start directory | `$EX/prod_AuAu_0_10_jet` (Apptainer: the directory you start it from) |
+| Docker's start directory | `$EX/prod_jet` (Apptainer: the directory you start it from) |
 | your files | `/work` (you mount it) |
 
 ```bash
@@ -127,8 +127,8 @@ EX=/opt/glacier/production
 ## 1 The production scripts
 
 The productions run from the image's scripts, with their outputs in `/work`. Their full
-documentation: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md)
-(Au+Au with jets), [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md)
+documentation: [`prod_jet/README.md`](../../production/prod_jet/README.md)
+(Au+Au with jets), [`prod_isr/README.md`](../../production/prod_isr/README.md)
 (O+O with ISR), [`README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md) (the two stages);
 for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildContainerProd.md#running-the-image).
 
@@ -136,7 +136,7 @@ for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildCont
 IMG=ghcr.io/glacier-hic/glacier-prod:cu126
 mkdir -p prod
 
-# Au+Au 0-10 % with a jet: 2 events (Docker starts in prod_AuAu_0_10_jet)
+# Au+Au 0-10 % with a jet: 2 events (Docker starts in prod_jet)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
 
@@ -146,7 +146,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG 
 
 # O+O with initial-state radiation (another directory: -w)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
-  -w /opt/glacier/production/prod_OO_isr $IMG \
+  -w /opt/glacier/production/prod_isr $IMG \
   python run_prod_oo_isr.py --events 2 --seed 5 --outdir /work/out_oo
 
 # stage 2 (hadronization) needs no GPU
@@ -316,8 +316,8 @@ the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
 |---|---|---|
 | `pythonic/oo_analysis.ipynb` | `glacier-examples`' copy | the O+O hadron files **streamed from the OSDF** (public, nothing to download) |
 | `pythonic/oo_workflow.ipynb` (sections 4-6) | `glacier-examples`' copy | the hadron files of your own run |
-| `prod_AuAu_0_10_jet/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
-| `prod_OO_isr/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
+| `prod_jet/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
+| `prod_isr/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your js-analysis clone | a production directory |
 | `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your js-analysis clone | the outputs of `wake_hadrons.py`, `wake_observables.py` |
 
@@ -367,9 +367,9 @@ EX=/opt/glacier/production
 
 # 1 productions (more in BuildContainerProd.md: SLURM arrays, several GPUs): stage 1 on the GPU,
 #   stage 2 (the hadrons) on the CPU
-apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+apptainer exec --nv --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
-apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+apptainer exec --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 
 # 2 the examples, a script of your own
@@ -420,7 +420,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 | outputs owned by root | Docker without `--user "$(id -u):$(id -g)"`; `sudo chown -R $USER work/` once |
 | `No CUDA device found ... falling back to CPU` | no `--gpus all` / `--nv`, or the driver is older than the image's CUDA: `nvidia-smi`, take `cu124` for R550 drivers |
 | `docker: could not select device driver "" with capabilities: [[gpu]]` | the NVIDIA Container Toolkit is not installed on the host |
-| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_AuAu_0_10_jet` or use the full path |
+| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_jet` or use the full path |
 | `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `JobDir: not found: .../music_input` | `JETSCAPE_BUILD` or `XSCAPE` set to something else; in the image leave them unset |
 | `ModuleNotFoundError: awkward` (fastjet, Jupyter, ...) | a `-slim` image, or an image older than 2026-10-28 |

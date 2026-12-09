@@ -3,7 +3,7 @@
 production/common/negative_hadrons.py -- the medium's holes as negative hadrons (iColored jobs).
 
 The code is pyglacier.rehadronize.negative (in the package since GLACIER 1.1.0, also the command
-``glacier-rehadronize negative``); this script keeps its path (and its old one in prod_OO_isr/ until
+``glacier-rehadronize negative``); this script keeps its path (and its old one in prod_isr/ until
 2.0), its options (`python negative_hadrons.py --help`), its names and ../config/ as the default config.
 """
 import os

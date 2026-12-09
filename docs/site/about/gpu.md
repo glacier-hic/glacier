@@ -265,11 +265,11 @@ The physics of the productions themselves is on [The physics](physics.md).
 
 The productions:
 
-- **Au+Au jets, campaign setting:** `prod_AuAu_0_10_jet` (two stages: MUSIC_1 background,
+- **Au+Au jets, campaign setting:** `prod_jet` (two stages: MUSIC_1 background,
   then MUSIC_2 with jet deposition) with `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5
   --parton-ymax 0.6 --write-particlize both`: one background per 15 jet events, pair file and
   particlize file written. An "event" is a jet event.
-- **O+O, hadron files only:** `prod_OO_isr --bulk-hadrons 10 --no-particlize --no-hydro-file`
+- **O+O, hadron files only:** `prod_isr --bulk-hadrons 10 --no-particlize --no-hydro-file`
   (bulk hadrons made in the job, nothing else kept).
 
 The rates are events per hour for the whole machine, from the campaign's makespan.

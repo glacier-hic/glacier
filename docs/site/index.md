@@ -103,7 +103,7 @@ iSS for the medium's hadrons.
     # one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
       ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 bash -c \
-      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
+      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     # its analysis, from the glacier-analysis clone (no GPU needed)
@@ -122,7 +122,7 @@ iSS for the medium's hadrons.
     source ~/.venvs/glacier-1.0.0/bin/activate
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
     glacier-examples ~/glacier-work
-    cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+    cd ~/glacier-work/production/prod_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
@@ -161,7 +161,7 @@ iSS for the medium's hadrons.
     cd glacier
     conda activate js_fno
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-    (cd production/prod_AuAu_0_10_jet &&
+    (cd production/prod_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau)
     source ~/glacier-analysis/env/use_tree.sh "$PWD"

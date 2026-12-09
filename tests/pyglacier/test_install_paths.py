@@ -218,6 +218,41 @@ def test_copy_examples_split_into_a_parent(monkeypatch, tmp_path):
     assert not (other / "production").exists()
 
 
+def test_copy_examples_links_the_old_folder_names(monkeypatch, tmp_path):
+    """1.1.0: the copy has prod_jet, prod_hydro, prod_isr and, until 2.0, links with the old
+    names -- also from a tree without links (the Mac wheel's: a wheel cannot hold them)."""
+    src = tmp_path / "src"
+    for d in ("prod_jet", "prod_hydro", "prod_isr", "common"):
+        (src / "production" / d).mkdir(parents=True)
+        (src / "production" / d / "run_jobs.sh").write_text(d)
+    (src / "examples").mkdir()
+    monkeypatch.setattr(paths, "production_dir", lambda: src / "production")
+    monkeypatch.setattr(paths, "examples_dir", lambda: src / "examples")
+    dest = tmp_path / "work"
+    assert copy_examples.main([str(dest)]) == 0
+    prod = dest / "production"
+    for old, new in copy_examples.OLD_FOLDERS.items():
+        assert (prod / old).is_symlink() and os.readlink(prod / old) == new
+        assert (prod / old / "run_jobs.sh").read_text() == new
+
+
+def test_the_checkout_links_the_old_names_and_the_copy_keeps_links(tmp_path):
+    """The checkout's production/ has the links (git tracks them); a copy of the tracked files
+    keeps every link a link: the folders' old names and the scripts linked to common/."""
+    prod = Path(paths.__file__).resolve().parents[2] / "production"
+    if not (prod / "prod_jet").is_dir():
+        pytest.skip("not a glacier checkout")
+    for old, new in copy_examples.OLD_FOLDERS.items():
+        assert (prod / old).is_symlink() and os.readlink(prod / old) == new
+    dest = tmp_path / "prod"
+    copy_examples.copy_tree(str(prod), str(dest))
+    for old, new in copy_examples.OLD_FOLDERS.items():
+        assert os.readlink(dest / old) == new
+    assert os.readlink(dest / "prod_isr" / "rehadronize_jets.py") == "../common/rehadronize_jets.py"
+    assert (dest / "prod_AuAu_0_10_jet" / "hadronize.py").read_text() == \
+        (prod / "common" / "hadronize.py").read_text()
+
+
 def test_utils_dir_and_copy_utils(installed, monkeypatch, tmp_path):
     # the wheel's copy, when the package is not in a checkout
     (installed / "utils" / "remote_transfer").mkdir(parents=True)

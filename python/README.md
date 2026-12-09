@@ -76,8 +76,8 @@ Original development repository:
 | `src/bind_hadronization.cc` | iSS / jet-hadronization output as numpy, per-event seeds, `hadronize_partons` on stored partons |
 | `pyglacier/showers.py`, `liquefier_io.py` | Parton-shower graph and liquefier droplet/parameter readers (numpy only) |
 | [`example/`](../examples/README.md) | Index of the examples: productions, analyses (Python and ROOT), single-feature scripts |
-| `production/prod_AuAu_0_10/`, `production/prod_AuAu_0_10_jet/` | Productions: 0–10% Au+Au hydro-only, and the same with a jet as background/jet pairs |
-| `production/prod_OO_isr/` | Production: O+O with initial-state radiation (iMATTER) and Matter + LBT (`--matter-only`: Matter alone) in one MUSIC medium, tuned O+O parameters; jet hadrons (iColored) and optionally the bulk (iSS) hadronized in the job |
+| `production/prod_hydro/`, `production/prod_jet/` | Productions: 0–10% Au+Au hydro-only, and the same with a jet as background/jet pairs |
+| `production/prod_isr/` | Production: O+O with initial-state radiation (iMATTER) and Matter + LBT (`--matter-only`: Matter alone) in one MUSIC medium, tuned O+O parameters; jet hadrons (iColored) and optionally the bulk (iSS) hadronized in the job |
 | `examples/python_fast_bulk_root_writer.py` | Runs the C++ `FastRootBulkWriter` from Python, reads the file back |
 | `tests/` | pytest suites of the Python tooling; most run without an X-SCAPE build |
 | `CMakeLists.txt`, `pyproject.toml`, `setup.py` | The `pyjetscape_core` build; source-only Python package metadata (`name = "pyjetscape"`) |
@@ -95,7 +95,7 @@ Original development repository:
 | numpy | ≥ 1.21 | |
 | h5py | ≥ 3 | HDF5 writers and readers (`fno_h5_writer.py`, `fast_h5_bulk.py`, `pair_h5.py`); sets `pyglacier.HAS_H5PY` |
 | hdf5plugin | | Blosc filter of the default compression ([README_h5_optim.md](../docs/notes/README_h5_optim.md)). Without it the writers fall back to lzf with a warning and Blosc files cannot be read; `import pyglacier` registers the filter |
-| pyyaml | ≥ 6.0 | Grid YAML of the `prod_AuAu_0_10*` scripts (`run_prod.py`, `run_prod_jet.py`) |
+| pyyaml | ≥ 6.0 | Grid YAML of the `prod_hydro*` scripts (`run_prod.py`, `run_prod_jet.py`) |
 | matplotlib, scipy, pandas, ipywidgets, ipykernel, notebook | | The example notebooks (`check_output.ipynb`, `jet_wake.ipynb`); they need no X-SCAPE build |
 | — | — | All of the above are installed by `pip install -e python` (in the glacier checkout). `pyglacier.HAS_CORE` reports whether the compiled extension is importable. The HDF5 tooling (`FnoH5Writer`, `grid_attrs`, `repad_to`, `read_fast_h5_bulk`) stays usable without an X-SCAPE build; `H5BulkWriter` is a framework module and raises a clear error without one. |
 | PyTorch | ≥ 2.0 | Not needed: `PyFNOHydro`, which needs it, is glacier-contrib's (`pip install -e ".[fno]"` in a glacier-contrib clone); `pyjetscape_core` does not link libtorch |
@@ -1009,11 +1009,11 @@ values and the single hard process itself.
 
 ### Usage
 
-The quickest way is the production driver, which mirrors `prod_AuAu_0_10`:
+The quickest way is the production driver, which mirrors `prod_hydro`:
 
 ```bash
 conda activate js_fno
-cd production/prod_AuAu_0_10_jet
+cd production/prod_jet
 python run_prod_jet.py --events 1 --seed 1 --no-deposit   # null test: arr == arr_bg
 python run_prod_jet.py --events 10 --seed 1               # PythiaGun, pTHat 50-70 GeV
 python run_prod_jet.py --events 10 --seed 1 --hard pgun --pgun-pt 60
@@ -1173,7 +1173,7 @@ GB10, `build_gpu` (music4gpu CUDA), one 0–10% Au+Au event (seed 1): 3D MC-Glau
 
 | run | time per event |
 |---|---|
-| hydro-only (`prod_AuAu_0_10`, one MUSIC run) | ~23–25 s (23.3 s) |
+| hydro-only (`prod_hydro`, one MUSIC run) | ~23–25 s (23.3 s) |
 | hydro-only, `freeze_out_surface 0` | **17.1 s**, bit-identical |
 | pair, `--no-deposit` (two MUSIC runs + jet shower) | 58 s |
 | pair with deposition, before per-step droplet pruning | 184 s |
@@ -1288,7 +1288,7 @@ pytest tests/pyglacier/test_pair_h5.py -q
 A two-stage run can store what hadronization needs instead of hadrons: each leg's MUSIC
 freeze-out surface and the final partons. Hadronizing them later gives exactly what iSS and
 `ColorlessHadronization` would have given inside the job (checked bit for bit). The production
-driver is `production/prod_AuAu_0_10_jet` (`run_prod_jet.py --write-particlize`, `hadronize.py`,
+driver is `production/prod_jet` (`run_prod_jet.py --write-particlize`, `hadronize.py`,
 see its README); the design is in [`docs/Plans/PLAN_particlize_h5.md`](../docs/notes/Plans/PLAN_particlize_h5.md). Needs
 X-SCAPE `contrib`: the seed hooks in `SoftParticlization` and `ColorlessHadronization`,
 `<JetHadronization><reseed_per_event>`, and iSS's compact output (PRs #148, #150, #151).
@@ -1370,7 +1370,7 @@ the samples of the selected units with compound-Poisson errors.
 - Particlize files of format version 2 (since 2026-10-01) carry them in their own
   `initiators/` (`ParticlizeFile.initiators()`, `particlize_initiators()`), so they are
   self-contained. Older ones get them from their pair file once, with
-  `production/prod_AuAu_0_10_jet/add_initiators.py` (`add_initiators_from_pair()`).
+  `production/prod_jet/add_initiators.py` (`add_initiators_from_pair()`).
 - `HadronH5Writer(..., initiators=True)` (bulk_jet, jet_frag) stores them per unit in the
   hadron files (`append_unit(..., initiators=...)`). `hadronize.py` takes them from the
   particlize file, else from the pair file's `shower/initiators`.
@@ -1382,7 +1382,7 @@ the samples of the selected units with compound-Poisson errors.
 --keep-bits-p 12 --keep-bits-x 8`) rounds momenta and positions to that many float32 mantissa
 bits: 58% of the bytes, relative errors ≤ 1.2e-4 / 2e-3. The default is full precision.
 `hadron_precision(path)` reads the setting back. Choose it once per campaign
-(`production/prod_AuAu_0_10_jet/README.md`, *Hadron precision*). A selection at writing time,
+(`production/prod_jet/README.md`, *Hadron precision*). A selection at writing time,
 `eta_max`, `charged_only`, `positions` (`hadronize.py --eta-max`, `--charged`, `--no-x`),
 is recorded too (`hadron_eta_max()`, `hadron_selection()`).
 
@@ -1411,11 +1411,11 @@ one production file (campaigns over the same seeds) are reported
 `pthat_bin_events(k)`, `pthat_bin_sigma(k)` and `pthat_bin_acceptance(k)` give the windows
 and their cross sections. Correlated jet/background sampling (`hadronize.py
 --correlated`, `--common-seeds`) gives `jet_minus_background` its paired errors. Example:
-`production/prod_AuAu_0_10_jet/README.md`, *C. Analysing a campaign*. Tests:
+`production/prod_jet/README.md`, *C. Analysing a campaign*. Tests:
 `tests/test_particlize_h5.py`.
 
-**ROOT:** `production/prod_AuAu_0_10_jet/run_h5toROOT.py` converts a hadronized campaign to
-ROOT files (layout in `production/prod_AuAu_0_10_jet/root_export/README.md`), and
+**ROOT:** `production/prod_jet/run_h5toROOT.py` converts a hadronized campaign to
+ROOT files (layout in `production/prod_jet/root_export/README.md`), and
 js-analysis's [`analysis_root/HadronFileReader.h`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/HadronFileReader.h) reads them in C++.
 
 ### Jet hadronization with colour (iColoredHadronization)
@@ -1464,12 +1464,12 @@ totals = core.jet_hadronization_colour_totals(mgr)   # events, failed, events_op
 jetscape.Finish()
 ```
 
-`production/prod_OO_isr/run_prod_oo_isr.py` writes the audit per event to the jet hadron file
+`production/prod_isr/run_prod_oo_isr.py` writes the audit per event to the jet hadron file
 (`units/colour_*`) and the totals to the job summary (`jet_colour_totals`). Its default for
 iColored is Matter alone, where no colour line ends in the medium; with `--eloss matter+lbt`
 (experimental: LBT's colour tags and the closure) the closure acts, and a build without the
 closure refuses it. See
-`production/prod_OO_isr/README.md`, "Jet hadronization colour checks".
+`production/prod_isr/README.md`, "Jet hadronization colour checks".
 
 **Offline, on stored partons** (`FINAL_PARTON_COLUMNS`, e.g. a particlize file's
 `partons/`; no beam remnants), with the closure chosen by hand, e.g. to compare the modes on

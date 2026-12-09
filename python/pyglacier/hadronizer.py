@@ -5,8 +5,8 @@ Hadronizer -- the per-unit work of hadronizing a two-stage hydro event: iSS on a
 freeze-out cells, ColorlessHadronization on the event's final partons, their seeds, and the
 hadron files (pyglacier.hadrons_h5).  One code path for the two places it runs:
 
-    production/prod_AuAu_0_10_jet/hadronize.py      afterwards, from a particlize file
-    production/prod_AuAu_0_10_jet/run_prod_jet.py --hadrons-only
+    production/prod_jet/hadronize.py      afterwards, from a particlize file
+    production/prod_jet/run_prod_jet.py --hadrons-only
                                                  in the production job, from the particlize
                                                  writer's memory sink
 

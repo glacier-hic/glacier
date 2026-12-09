@@ -481,7 +481,7 @@ def test_the_oo_isr_driver_reads_the_strings_from_memory_as_from_the_file(tmp_pa
     """run_prod_oo_isr.strings_record: string_array() and 3dMCGlauber's strings file
     (the fallback) give the same energy and pz; the local-energy proxies strings_eloc_* come
     from memory only (consistent windows); no strings in memory: the proxies are 0."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production" / "prod_OO_isr"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production" / "prod_isr"))
     prod = pytest.importorskip("run_prod_oo_isr")
     ncol = len(core.QCD_STRING_COLUMNS)
     rows = np.zeros((3, ncol))

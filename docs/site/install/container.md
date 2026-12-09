@@ -112,7 +112,7 @@ Where things are inside the container:
 | X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
 | glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
 | production scripts, examples | `/opt/glacier/production`, `/opt/glacier/examples` |
-| start directory | Docker: `/opt/glacier/production/prod_AuAu_0_10_jet`; Apptainer: the directory you start it from |
+| start directory | Docker: `/opt/glacier/production/prod_jet`; Apptainer: the directory you start it from |
 | your files | `/work` (you mount it) |
 | the analyses | your clone of glacier-analysis, `/work/glacier-analysis` (cloned on the host into the directory you mount) |
 | X-SCAPE's default parameters | `/opt/X-SCAPE/config/jetscape_main.xml` |
@@ -133,7 +133,7 @@ LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis
     git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
       ghcr.io/glacier-hic/glacier-prod:cu126 bash -c \
-      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
+      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
@@ -146,7 +146,7 @@ LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis
     W=$SCRATCH/glacier-work; mkdir -p $W
     git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
     apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
-    apptainer exec --nv --pwd /work/production/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+    apptainer exec --nv --pwd /work/production/prod_jet --bind $W:/work glacier_prod.sif \
       python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
@@ -166,7 +166,7 @@ directory. What the event does and what the files contain:
 ## 5. Running the productions
 
 The production scripts run from the image's own copy, with their outputs in `/work`. Docker
-starts in `prod_AuAu_0_10_jet`; for another folder, change the directory with `-w`.
+starts in `prod_jet`; for another folder, change the directory with `-w`.
 
 ```bash
 IMG=ghcr.io/glacier-hic/glacier-prod:cu126
@@ -316,7 +316,7 @@ takes `-e BEARER_TOKEN_FILE=/work/token`. Notebooks to start from:
 |---|---|---|
 | `pythonic/oo_analysis.ipynb` | the `glacier-examples` copy | the O+O hadron files, streamed from the OSDF |
 | `pythonic/oo_workflow.ipynb` (sections 4–6) | the `glacier-examples` copy | the hadron files of your own run |
-| `prod_AuAu_0_10_jet/jet_wake.ipynb` | the `glacier-examples` copy | a pair file and its hadron files |
+| `prod_jet/jet_wake.ipynb` | the `glacier-examples` copy | a pair file and its hadron files |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory |
 | `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your glacier-analysis clone | the outputs of `wake_hadrons.py` and `wake_observables.py` |
 
@@ -359,9 +359,9 @@ W=$SCRATCH/glacier-work; mkdir -p $W
 EX=/opt/glacier/production
 
 # a production: stage 1 on the GPU, stage 2 (the hadrons) on the CPU
-apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+apptainer exec --nv --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
-apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+apptainer exec --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 
 # a script of your own
@@ -433,7 +433,7 @@ production scripts.
 | `No CUDA device found ... falling back to CPU` | no `--gpus all` / `--nv`, or the driver is older than the image's CUDA: check `nvidia-smi`; take `cu124` for R550 drivers |
 | `docker: could not select device driver "" with capabilities: [[gpu]]` | the NVIDIA Container Toolkit is not installed on the host |
 | `no kernel image is available for execution on the device` | the image has no code for this GPU (e.g. V100 with `cu130`): take `cu126` or `cu124`; discard files written by such a run |
-| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_AuAu_0_10_jet` or use the full path |
+| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_jet` or use the full path |
 | `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `JobDir: not found: .../music_input` | `JETSCAPE_BUILD` or `XSCAPE` set to something else; in the image leave them as they are |
 | `ModuleNotFoundError: awkward` (fastjet, Jupyter, ...) | a `-slim` image, or an image built before 2026-10-28 |

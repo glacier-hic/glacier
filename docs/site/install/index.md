@@ -94,19 +94,19 @@ quick starts make both:
 | comes from | GLACIER: installed with the image and the wheel, copied out with `glacier-examples DIR` (into `DIR/production` and `DIR/examples`) | [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), its own repository: `git clone` |
 | where | container `work/production`, `work/examples` (`/work/...` inside), Mac `~/glacier-work/production`, `~/glacier-work/examples`; source build: `production/`, `examples/` of the glacier checkout | container `work/glacier-analysis` (`/work/glacier-analysis` inside), Mac `~/glacier-work/glacier-analysis`; analysis venv and source build: any clone |
 | for | **running** X-SCAPE | **analysing** the files a run writes |
-| holds | the production drivers (`prod_AuAu_0_10_jet/run_prod_jet.py`, ...) and `run_jobs.sh`, the user XMLs (`config/`), the Pythonic examples (`pythonic/`), Python modules (`python_modules/`) | the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb) and their notebooks, the ROOT readers, the Rivet analyses, `env/` (the analysis venv), `analysis/tutorials/first_event.py` |
+| holds | the production drivers (`prod_jet/run_prod_jet.py`, ...) and `run_jobs.sh`, the user XMLs (`config/`), the Pythonic examples (`pythonic/`), Python modules (`python_modules/`) | the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb) and their notebooks, the ROOT readers, the Rivet analyses, `env/` (the analysis venv), `analysis/tutorials/first_event.py` |
 | needs | X-SCAPE (container, wheel or source build), usually a GPU | only the `pyglacier` readers: any setup, no GPU |
 
 What links them is the `pyglacier` package, which is part of the environment, not of either
 folder: the examples run events with it, glacier-analysis reads their files with it. In the quick
-start, `production/prod_AuAu_0_10_jet/run_prod_jet_single.py` writes one Au+Au event to `out_auau/`, and
+start, `production/prod_jet/run_prod_jet_single.py` writes one Au+Au event to `out_auau/`, and
 glacier-analysis's `analysis/tutorials/first_event.py` reads it from there.
 
 - **Why a copy of the examples:** many of them write next to themselves (a production's
   `out/`, the seed registry, the notebooks' outputs), and you edit them (the XMLs, the scripts).
   In the image the tree is read-only; in the wheel the installed files belong to the
   environment, which an update replaces. Each release gets its own copy.
-- **A few notebooks among the examples read outputs too** (`prod_AuAu_0_10_jet/jet_wake.ipynb`,
+- **A few notebooks among the examples read outputs too** (`prod_jet/jet_wake.ipynb`,
   `pythonic/oo_workflow.ipynb`, ...):
   each checks the run of its own example or production; the physics analyses are glacier-analysis's.
 

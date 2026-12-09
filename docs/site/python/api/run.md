@@ -81,7 +81,7 @@ class ToySplitV2(core.JetEnergyLoss):
 
 ## The production drivers' shared code
 
-What the drivers of `prod_AuAu_0_10`, `prod_AuAu_0_10_jet` and `prod_OO_isr` share: their common
+What the drivers of `prod_hydro`, `prod_jet` and `prod_isr` share: their common
 options, the medium, the hard process, the job-XML editing
 with `--xml-set`, and the hadronization blocks. A driver of your own imports them the same way.
 

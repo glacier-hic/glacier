@@ -1,7 +1,7 @@
 """pyglacier.prod.bulk -- the medium of the production drivers: the hydro grid (YAML, MUSIC's
 box, the checks), the collision system and MUSIC's freeze-out temperature from the job XML, and the
 one-stage drivers' medium description and 2+1D rapidity margin.  Until js-contrib v1.9 in
-production/prod_AuAu_0_10/run_prod.py and prod_AuAu_0_10_jet/run_prod_jet_single.py."""
+production/prod_hydro/run_prod.py and prod_jet/run_prod_jet_single.py."""
 
 from __future__ import annotations
 

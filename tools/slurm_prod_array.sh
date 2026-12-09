@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/slurm_prod_array.sh -- stage 1 (GPU) campaigns on a SLURM cluster, in the production
-# container (Apptainer/Singularity): prod_AuAu_0_10_jet (default) or prod_OO_isr (PROD=oo).
+# container (Apptainer/Singularity): prod_jet (default) or prod_isr (PROD=oo).
 # See docs/README_2stage.md (section 1, per-GPU sizing; section 2, SLURM) and
 # BuildContainerProd.md, "SLURM".
 #
@@ -62,7 +62,7 @@
 # ── Settings (environment variables override them) ────────────────────────────────────
 SIF=${SIF:-$HOME/xscape_prod.sif}           # apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124
 WORK=${WORK:-${SCRATCH:-$HOME}/xscape_prod} # bound to /work; writable, shared by the tasks
-PROD=${PROD:-auau}                          # auau: prod_AuAu_0_10_jet, oo: prod_OO_isr
+PROD=${PROD:-auau}                          # auau: prod_jet, oo: prod_isr
 CAMPAIGN=${CAMPAIGN:-}                      # letters, digits, . _ - (default: per PROD below)
 TAG_PREFIX=${TAG_PREFIX:-}                  # file names <prefix without _seed>_<campaign>_...
                                             # (default: the production's, AuAu_0_10_jet_seed /
@@ -102,9 +102,9 @@ die() { echo "slurm_prod_array.sh: $*" >&2; exit 1; }
 [ "${1:-}" = --dry-run ] && DRY_RUN=1
 case $DRY_RUN in 0|1) ;; *) die "DRY_RUN must be 0 or 1, got '$DRY_RUN'" ;; esac
 case $PROD in
-  auau) PROD_DIR=$EXAMPLE/prod_AuAu_0_10_jet; : "${CAMPAIGN:=AuAu_0_10_jet}"; : "${EVENTS:=45}"
+  auau) PROD_DIR=$EXAMPLE/prod_jet; : "${CAMPAIGN:=AuAu_0_10_jet}"; : "${EVENTS:=45}"
         : "${STAGGER:=12}"; : "${LBT_CACHE:=/work/lbt_cache/lbt_tables_v1.bin}" ;;
-  oo)   PROD_DIR=$EXAMPLE/prod_OO_isr; : "${CAMPAIGN:=OO_isr}"; : "${EVENTS:=60}"
+  oo)   PROD_DIR=$EXAMPLE/prod_isr; : "${CAMPAIGN:=OO_isr}"; : "${EVENTS:=60}"
         : "${STAGGER:=0}"; LBT_CACHE=none; CHECK_DEPOSITION=0 ;;
   *)    die "PROD must be auau or oo, got '$PROD'" ;;
 esac
@@ -114,6 +114,10 @@ CT=$(command -v apptainer || command -v singularity) ||
   { [ "$DRY_RUN" = 1 ] && CT=apptainer; } || die "neither apptainer nor singularity found"
 [ -f "$SIF" ] || [ "$DRY_RUN" = 1 ] ||
   die "SIF=$SIF not found (apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124)"
+# GLACIER 1.0.0's images name the folders prod_AuAu_0_10_jet and prod_OO_isr
+if [ "$DRY_RUN" = 0 ] && ! "$CT" exec "$SIF" test -d "$PROD_DIR"; then
+  case $PROD in auau) PROD_DIR=$EXAMPLE/prod_AuAu_0_10_jet ;; oo) PROD_DIR=$EXAMPLE/prod_OO_isr ;; esac
+fi
 case $CAMPAIGN in .*|-*|*[!A-Za-z0-9._-]*|'') die "CAMPAIGN '$CAMPAIGN': use letters, digits, '.', '_', '-'" ;; esac
 case $TAG_PREFIX in
   '') ;;

@@ -255,7 +255,7 @@ for**, with `--system-site-packages`.
     ```bash
     source ~/.venvs/js_analysis_root/bin/activate
     EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production/
-    python "$EX/prod_AuAu_0_10_jet/run_h5toROOT.py" /path/to/out -j 4
+    python "$EX/prod_jet/run_h5toROOT.py" /path/to/out -j 4
 
     conda activate root
     root -l -b -q 'analysis_root/hadron_distributions.C+("/path/to/out")'      # in glacier-analysis
@@ -314,7 +314,7 @@ and read the published productions: [Data on the OSDF](../run/osdf.md).
 ```bash
 source ~/.venvs/js_analysis/bin/activate
 cd ~/glacier-analysis && jupyter lab analysis/wake_hadrons.ipynb             # glacier-analysis's notebooks
-cd "$(python -c 'from pyglacier import paths; print(paths.production_dir())')/prod_AuAu_0_10_jet"
+cd "$(python -c 'from pyglacier import paths; print(paths.production_dir())')/prod_jet"
 jupyter notebook jet_wake.ipynb                                         # GLACIER's
 ```
 

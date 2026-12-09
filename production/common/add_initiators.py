@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/add_initiators.py
+production/prod_jet/add_initiators.py
 
 Make particlize files made before 2026-10-01 (format version 1) self-contained: copy each
 production file's shower initiators from its pair file (``shower/initiators``) into its

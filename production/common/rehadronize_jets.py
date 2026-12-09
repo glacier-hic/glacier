@@ -3,7 +3,7 @@
 production/common/rehadronize_jets.py -- replay a jet_frag file: iColored from hadronization_input/, Colorless from partons/.
 
 The code is pyglacier.rehadronize.replay (in the package since GLACIER 1.1.0, also the command
-``glacier-rehadronize replay``); this script keeps its path (and its old one in prod_OO_isr/ until
+``glacier-rehadronize replay``); this script keeps its path (and its old one in prod_isr/ until
 2.0), its options (`python rehadronize_jets.py --help`), its names and ../config/ as the default config.
 """
 import os

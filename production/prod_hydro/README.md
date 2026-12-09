@@ -1,4 +1,4 @@
-# prod_AuAu_0_10 — MUSIC hydro evolutions for FNO4d, straight to HDF5
+# prod_hydro — MUSIC hydro evolutions for FNO4d, straight to HDF5
 
 This folder produces 0–10% Au+Au 200 GeV hydro evolutions (3D MC-Glauber strings, then
 MUSIC on the GPU) and writes them directly to FNO4d training HDF5 files. There is no ROOT
@@ -27,7 +27,7 @@ and resamples it onto an output grid you choose in a YAML file (default: the FNO
 conda activate js_fno        # GB10 env; sets PYTHIA8DATA (its conda Pythia aborts the import without it)
                              # macOS: any env pyjetscape_core was built for, e.g. fno_env_mlx;
                              # Homebrew Pythia needs no PYTHIA8DATA
-cd production/prod_AuAu_0_10
+cd production/prod_hydro
 
 python run_prod.py --events 10 --seed 1         # -> out/AuAu_0_10_seed0001.h5
 python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a grid
@@ -137,7 +137,7 @@ a separately made test set can be the training events themselves). So:
   reproduces the file bit for bit.
 - **Explicit seeds** (`FIRST_SEED > 0`) as before, for reproducing files and for paired
   comparisons. This is not X-SCAPE's own seed 0, which lets each module seed itself from the
-  clock (Pythia in seconds) and records nothing; see `../prod_AuAu_0_10_jet/README.md`,
+  clock (Pythia in seconds) and records nothing; see `../prod_jet/README.md`,
   *Campaigns*.
 
 To check the output, open `check_output.ipynb` in Jupyter (it reads `out/AuAu_0_10_*.h5`;
@@ -285,9 +285,9 @@ From PyJetscape, `pyglacier.fast_h5_bulk.read_fast_h5_bulk(path)` returns each e
   grid (`max_ntau` still applies). That is about 10 MB per frame, roughly 1 GB per event
   before compression.
 - **MUSIC's time step stays constant here (0.02 fm/c).** The jet productions
-  (`prod_AuAu_0_10_jet`, `prod_OO_isr`) switch to 0.05 fm/c from τ = 3 fm/c by default (the
+  (`prod_jet`, `prod_isr`) switch to 0.05 fm/c from τ = 3 fm/c by default (the
   late time step, D1, branches `final_optim`), which changes the medium at the 1e-3 level
-  ([`../prod_AuAu_0_10_jet/README.md`](../prod_AuAu_0_10_jet/README.md#musics-late-time-step-default)).
+  ([`../prod_jet/README.md`](../prod_jet/README.md#musics-late-time-step-default)).
   This XML doesn't set it, so hydro-only files stay comparable with the earlier ones.
   `run_prod.py` has no option for it; adding `<late_delta_tau>0.05</late_delta_tau>` and
   `<late_tau_switch>3.0</late_tau_switch>` to the `<Hydro><MUSIC>` block of a user XML turns it

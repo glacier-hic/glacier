@@ -6,7 +6,7 @@ files) per job, P at a time.
                     NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
 
 This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three
-run_jobs.sh (prod_AuAu_0_10, prod_AuAu_0_10_jet, prod_OO_isr) are thin wrappers over it with
+run_jobs.sh (prod_hydro, prod_jet, prod_isr) are thin wrappers over it with
 the same options, messages and files:
 
   -j P            P jobs at a time (default 1), each in its own working directory (the driver's)
@@ -26,7 +26,7 @@ are complete are skipped; a failed job is logged and the others go on.  OUTDIR/r
 is written at the end (not on Ctrl-C).
 
 The driver and the file names come from the environment, as the wrappers set them:
-PROD_SCRIPT (the per-job driver; default prod_AuAu_0_10/run_prod.py), TAG_PREFIX (files
+PROD_SCRIPT (the per-job driver; default prod_hydro/run_prod.py), TAG_PREFIX (files
 <prefix><seed>.*, ending in _seed; default by the driver's name) and PROD_OUTDIR (the default
 OUTDIR: the driver's folder's out/).
 
@@ -416,7 +416,7 @@ def main(argv=None) -> int:
     njobs, events, seed0 = (int(v) for v in argv[:3])
 
     ex = production_dir()
-    script = os.environ.get("PROD_SCRIPT") or str(ex / "prod_AuAu_0_10" / "run_prod.py")
+    script = os.environ.get("PROD_SCRIPT") or str(ex / "prod_hydro" / "run_prod.py")
     prefix = os.environ.get("TAG_PREFIX") or DEFAULT_PREFIX.get(Path(script).name, "AuAu_0_10_seed")
     if prefix.startswith((".", "-")) or not _SAFE.fullmatch(prefix):
         _fail(f"TAG_PREFIX '{prefix}': use letters, digits, '.', '_', '-'")

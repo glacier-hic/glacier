@@ -9,7 +9,7 @@
     The validation's analysis is `analysis/AuAu-RHIC` of
     [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).
 
-`prod_AuAu_0_10_jet/run_prod_jet_single.py` runs central Au+Au collisions at 200 GeV with a jet in
+`prod_jet/run_prod_jet_single.py` runs central Au+Au collisions at 200 GeV with a jet in
 **one** MUSIC run per medium: the medium is made once, the jet's energy loss runs in it with recoils
 and holes, and the medium does not respond to the jet (no liquefier, no second hydro leg). Because
 the medium does not depend on the jet, one MUSIC event serves many jets (`--reuse N`), which makes a
@@ -66,15 +66,15 @@ Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The phys
 
 ## Commands
 
-From GLACIER's `prod_AuAu_0_10_jet`, with your clone of
+From GLACIER's `prod_jet`, with your clone of
 [glacier-analysis](../install/index.md#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its
 `analysis/AuAu-RHIC` holds the validation's options and hadronization XML). The first two lines
-are for the Mac wheel; in the container use `/work/production/prod_AuAu_0_10_jet` and
-`/work/glacier-analysis`, in a source build the tree's `production/prod_AuAu_0_10_jet`
+are for the Mac wheel; in the container use `/work/production/prod_jet` and
+`/work/glacier-analysis`, in a source build the tree's `production/prod_jet`
 and your clone:
 
 ```bash
-cd ~/glacier-work/production/prod_AuAu_0_10_jet      # your copy of the examples (glacier-examples)
+cd ~/glacier-work/production/prod_jet      # your copy of the examples (glacier-examples)
 JSA=~/glacier-work/glacier-analysis                     # your glacier-analysis clone
 
 # jets and bulk (the default): 200 jet events, 10 MUSIC events, the validation's windows and cuts
@@ -111,7 +111,7 @@ The full runs, the OSDF copy of the stored samples and the figures:
 [Au+Au R<sub>AA</sub> at RHIC](../analysis/auau-rhic.md).
 
 - **Campaigns** go through the campaign runner with this driver named:
-  `PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_AuAu_0_10/run_jobs.sh ...`
+  `PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_hydro/run_jobs.sh ...`
   (or `glacier-run-jobs` with the same variables). This folder's own `run_jobs.sh` always runs
   `run_prod_jet.py`. glacier-analysis's `analysis/AuAu-RHIC/run_validation.sh` (in your clone) does
   that for run 1 and PP19 (`--n-frag N`, `--bulk`).
@@ -225,4 +225,4 @@ charged-jet R<sub>AA</sub> by 2–13 % (model results, not vetted).
 - Reading the files: [Hadrons](../analysis/hadrons.md), [Jets with FastJet](../analysis/jets.md).
 - The medium's response to the jet: [Au+Au jets in two stages](auau-jet.md).
 - The driver's README:
-  [`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#one-hydro-leg-run_prod_jet_singlepy).
+  [`prod_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#one-hydro-leg-run_prod_jet_singlepy).

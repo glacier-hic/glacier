@@ -30,7 +30,7 @@ import sys
 
 
 #: --help: the command of the Mac wheel (glacier-macos) (xscape-macos cli.py runs this script)
-WHEEL = "In the Mac wheel (glacier-macos) this is the command glacier-check-deposition, in the wheel's environment: glacier-check-deposition ~/glacier-work/production/prod_AuAu_0_10_jet/out/c1"
+WHEEL = "In the Mac wheel (glacier-macos) this is the command glacier-check-deposition, in the wheel's environment: glacier-check-deposition ~/glacier-work/production/prod_jet/out/c1"
 
 
 def rows(dirs):

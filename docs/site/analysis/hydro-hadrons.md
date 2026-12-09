@@ -212,7 +212,7 @@ R = 0.4 and 70 % inside 1.5. Details:
 
 ## 5. One event, end to end: `jet_wake.ipynb`
 
-[`prod_AuAu_0_10_jet/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb)
+[`prod_jet/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/jet_wake.ipynb)
 follows one pair from the energy density to the hadrons. It needs only numpy, h5py, matplotlib
 and scipy (and `pyglacier` for the hadron section):
 
@@ -226,8 +226,8 @@ and scipy (and `pyglacier` for the hadron section):
 | 11 | the energy balance: initial partons = surviving partons + deposited energy |
 
 ```bash
-cd prod_AuAu_0_10_jet   # in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);
-                        # in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
+cd prod_jet   # in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);
+                        # in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_jet"
 WAKE_H5=/path/to/AuAu_0_10_jet_seed0001.h5 jupyter lab jet_wake.ipynb
 ```
 

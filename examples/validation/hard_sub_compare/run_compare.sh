@@ -42,7 +42,7 @@ BLOCK=${BLOCK:-16}
 n=0
 while [ "$n" -lt "$NJOBS" ]; do
   n=$(( n + BLOCK < NJOBS ? n + BLOCK : NJOBS ))
-  "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/sub" "${common[@]}"
-  "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/nosub" "${common[@]}" \
+  "$HERE/../../../production/prod_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/sub" "${common[@]}"
+  "$HERE/../../../production/prod_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/nosub" "${common[@]}" \
     --no-subtraction
 done

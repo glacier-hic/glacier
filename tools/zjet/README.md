@@ -205,7 +205,7 @@ detector sees): the "Read first" note at the top of PLAN_ZJET_CMS10x.md.
 
 ## pp reference
 
-`production/prod_AuAu_0_10_jet/run_prod_vacuum.py` (plan 5a step 8): the same
+`production/prod_jet/run_prod_vacuum.py` (plan 5a step 8): the same
 XML's PythiaGun and Matter in vacuum (`<in_vac> 1`, recoils off), no initial state, hydro, LBT or
 liquefier, Colorless with eCMforHadronization = the PythiaGun's eCM; ~0.02 s per event with
 4 fragmentations on the GB10, so 12,000 events take minutes on any machine (CPU only). With

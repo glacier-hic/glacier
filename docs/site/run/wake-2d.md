@@ -77,7 +77,7 @@ The [rapid 2+1D chain](rapid-2d.md#the-chain) with the CausalLiquefier in its 2D
 
 ## Running
 
-From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on
+From `prod_jet` in the examples (in the container: wrap each command as shown on
 [the container page](../install/container.md)). `run_prod_wake_2d.py` takes the rapid runs' options
 for the medium and the hard process (`--fs-gpu`, `--pthat-bins`, `--parton-ymax`, `--hard pgun`,
 seeds, campaigns, work directories) and adds the moment legs:
@@ -101,7 +101,7 @@ jobs skipped when run again):
 
 ```bash
 PROD_SCRIPT=$PWD/run_prod_wake_2d.py TAG_PREFIX=wake_2d_seed \
-  ../prod_AuAu_0_10/run_jobs.sh -j 4 100 100 0 OUT/campaign_wake2d \
+  ../prod_hydro/run_jobs.sh -j 4 100 100 0 OUT/campaign_wake2d \
   --fs-gpu --pthat-bins 20-30,30-40 --jets-per-bin 5 --parton-ymax 1 --correlated --oversample 10
 ```
 

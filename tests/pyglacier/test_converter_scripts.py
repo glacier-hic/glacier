@@ -2,7 +2,7 @@
 tests/test_converter_scripts.py
 
 The converters' code is in the package (GLACIER step 4(b)): pyglacier.hadronize, pyglacier.root_out
-and pyglacier.h5_to_root.  The scripts at the old paths -- example/prod_AuAu_0_10_jet/hadronize.py,
+and pyglacier.h5_to_root.  The scripts at the old paths -- example/prod_jet/hadronize.py,
 run_h5toROOT.py, root_export/hadrons_to_root.py -- are thin wrappers with the same names and
 options, and hadronize.py keeps its default hadronization XML (../config/hadronize.xml);
 run_hadronize.py imports pyglacier.hadronize instead of loading hadronize.py by its path.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-JET = ROOT / "production" / "prod_AuAu_0_10_jet"
+JET = ROOT / "production" / "prod_jet"
 
 
 def _load(path, name):

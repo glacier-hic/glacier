@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# production/prod_OO_isr/run_jobs.sh
+# production/prod_isr/run_jobs.sh
 #
 # Run N O+O ISR production jobs, one seed per job, P at a time.  This is
 # ../common/run_jobs.sh driving run_prod_oo_isr.py; the options (FIRST_SEED 0 = a

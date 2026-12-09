@@ -7,7 +7,7 @@ How much of the jet's wake survives the output grid: a pair file written on MUSI
 :func:`pyglacier.bulk_sources.resample` that ``PairH5Writer`` uses, so the hydro is identical
 and only the sampling differs.  See docs/notes/Wake_grid_comparison.md for the method and results.
 
-    python ../../production/prod_AuAu_0_10_jet/run_prod_jet.py --native --events 6 --reuse 2 --seed 7 --outdir OUT --seed-registry none
+    python ../../production/prod_jet/run_prod_jet.py --native --events 6 --reuse 2 --seed 7 --outdir OUT --seed-registry none
     python wake_grid_compare.py OUT/AuAu_0_10_jet_seed0007.h5 [--per-event]
 
 Per frame with both legs alive, for the wake de = e_jet - e_bg:

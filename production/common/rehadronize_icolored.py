@@ -3,7 +3,7 @@
 production/common/rehadronize_icolored.py -- hadronize a jet_frag file's partons/ again with iColored.
 
 The code is pyglacier.rehadronize.icolored (in the package since GLACIER 1.1.0, also the command
-``glacier-rehadronize icolored``); this script keeps its path (and its old one in prod_OO_isr/ until
+``glacier-rehadronize icolored``); this script keeps its path (and its old one in prod_isr/ until
 2.0), its options (`python rehadronize_icolored.py --help`), its names and ../config/ as the default config.
 """
 import os

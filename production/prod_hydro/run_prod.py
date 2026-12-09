@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10/run_prod.py
+production/prod_hydro/run_prod.py
 
 Production of 0-10% Au+Au 200 GeV hydro evolutions -- 3D MC-Glauber (dynamical strings) ->
 MUSIC (GPU in build_gpu) -- written straight to FNO4d-schema HDF5 from MUSIC's native
@@ -166,7 +166,7 @@ def main() -> int:
     if not a.native:
         check_inside(grid, box)
 
-    print(f"prod_AuAu_0_10: {a.events} event(s), seed {a.seed}"
+    print(f"prod_hydro: {a.events} event(s), seed {a.seed}"
           + (" (from OS entropy)" if a.seed_source == "os_entropy" else "")
           + (f", campaign {a.campaign} #{a.index}" if a.campaign else "")
           + f", grid_mode {grid_mode}")
@@ -242,7 +242,7 @@ def main() -> int:
             if writer.GetNumberOfEventsWritten() > n_before:
                 wall.append(time.time() - t0)
                 tau0.append(t0_music)
-            msg = (f"prod_AuAu_0_10: event {i + 1}/{a.events} done in "
+            msg = (f"prod_hydro: event {i + 1}/{a.events} done in "
                    f"{time.time() - t0:.1f} s, MUSIC tau0 = {t0_music:.3f} fm/c")
             if not a.native and t0_music > grid.tau_min + _TOL:
                 late += 1
@@ -275,7 +275,7 @@ def main() -> int:
                "wall_s": round(time.time() - t_job, 1)}
     with open(os.path.splitext(out_h5)[0] + ".json", "w") as f:
         json.dump(summary, f, indent=1)
-    print("prod_AuAu_0_10:", json.dumps(summary))
+    print("prod_hydro:", json.dumps(summary))
     leave_workdir(a, workdir, n == a.events)
     return 0 if n == a.events else 1
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/run_h5toROOT.py -- convert a hadronized campaign to ROOT.
+production/prod_jet/run_h5toROOT.py -- convert a hadronized campaign to ROOT.
 
 Kept until GLACIER 2.0, with the same options and names: the converter is the command
 ``glacier-to-root`` (pyglacier.h5_to_root, also ``python -m pyglacier.h5_to_root``), which every

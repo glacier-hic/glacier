@@ -68,7 +68,7 @@ cd examples/pythonic && python oo_workflow.py --events 1 --outdir OUT     # one 
 Then, for the Au+Au jet production (a few minutes):
 
 ```bash
-cd production/prod_AuAu_0_10_jet
+cd production/prod_jet
 python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir OUT/out   # GPU
 python run_hadronize.py OUT/out -j 4 --oversample 500 --n-frag 50                      # CPU
 ```
@@ -83,11 +83,11 @@ On the Mac wheel, `glacier-selftest` checks the installation itself.
 | path | what |
 |---|---|
 | `examples/pythonic/` | the Pythonic interface (`import pyglacier as js`): `oo_workflow.py`, its XML, notebooks |
-| `production/prod_AuAu_0_10/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
-| `production/prod_AuAu_0_10_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
-| `production/prod_OO_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
+| `production/prod_hydro/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
+| `production/prod_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
+| `production/prod_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
 | `examples/analysis_root/` | a pointer: the analyses of the production files (Python, ROOT/C++, Rivet) are in [js-analysis](https://github.com/glacier-hic/glacier-analysis); clone it and run them from the clone |
-| (Rivet) | the Rivet analyses (on HepMC3 files made with `production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`) are in js-analysis's `rivet_ana/` |
+| (Rivet) | the Rivet analyses (on HepMC3 files made with `production/prod_jet/hadrons_to_hepmc3.py`) are in js-analysis's `rivet_ana/` |
 | `examples/python_modules/`, the scripts in `examples/` | X-SCAPE modules written in Python; single features of the bindings |
 | `production/config/` | user XMLs |
 
@@ -112,7 +112,7 @@ before you change a command line.
   pair file.
 - **The one-stage driver** `run_prod_jet_single.py` has no `run_jobs.sh` of its own: its
   campaigns run as `PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed
-  ../prod_AuAu_0_10/run_jobs.sh ...` from `prod_AuAu_0_10_jet` (that folder's own `run_jobs.sh`
+  ../prod_hydro/run_jobs.sh ...` from `prod_jet` (that folder's own `run_jobs.sh`
   always runs `run_prod_jet.py`).
 - **The physics is in the user XML** the driver names (`--help`, the folder's README). Copy it
   and pass the copy; do not edit `jetscape_main.xml` or files of the installed tree.
@@ -163,7 +163,7 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   files with plain `h5py` gets the stored, undecayed hadrons: use a reader, or decay with
   `pyglacier.hadrons_h5.decay_sample`. Tools that write or re-make files read with
   `decay_to=None`. Productions choose with `--decay-level base|legacy`.
-- **HepMC3 for Rivet:** `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUTDIR --out FILE.hepmc.gz
+- **HepMC3 for Rivet:** `prod_jet/hadrons_to_hepmc3.py OUTDIR --out FILE.hepmc.gz
   --beams Au,Au,200`. Always give the campaign's collision with `--beams` (best practice;
   without beams Rivet stops with `Could not identify beam particles`). Without it the converter
   takes the collision from the files (for `hadronize.py`'s hadron files: the particlize or pair

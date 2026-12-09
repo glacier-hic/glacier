@@ -61,10 +61,10 @@ while [ "$n" -lt "$NJOBS" ]; do
   n=$(( n + BLOCK < NJOBS ? n + BLOCK : NJOBS ))
   "$BASE_JOBS" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/before" "${common[@]}" \
     --build "$BASE_BUILD"
-  "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/after" \
+  "$HERE/../../../production/prod_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/after" \
     "${common[@]}" --matter-only
   for mode in reconnect thermal fake; do
-    "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/$mode" \
+    "$HERE/../../../production/prod_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/$mode" \
       "${common[@]}" --user-xml "$HERE/xml/OO_matter_recoil.xml" --colour-closure "$mode"
   done
 done

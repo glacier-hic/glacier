@@ -1,6 +1,6 @@
 # HepMC3 from the hadron files
 
-`prod_AuAu_0_10_jet/hadrons_to_hepmc3.py` (the module `pyglacier.hepmc3_out`) writes a
+`prod_jet/hadrons_to_hepmc3.py` (the module `pyglacier.hepmc3_out`) writes a
 production's hadron files as HepMC3: one event per physical event, the hadrons decayed to a
 chosen level with their decay vertices and mother links, the holes, the beams, the weights,
 the cross sections and the heavy-ion record. It runs where the readers run: the production

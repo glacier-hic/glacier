@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/run_prod_jet.py
+production/prod_jet/run_prod_jet.py
 
-prod_AuAu_0_10 with a jet: 0-10% Au+Au 200 GeV, 3D MC-Glauber strings -> the X-SCAPE
+prod_hydro with a jet: 0-10% Au+Au 200 GeV, 3D MC-Glauber strings -> the X-SCAPE
 two-stage hydro (MUSIC_1 background -> Matter + LBT + CausalLiquefier -> MUSIC_2 with the
 jet's deposition), written as background/jet PAIRS straight to FNO4d-schema HDF5 in
 FastHydro's layout (pyglacier.pair_h5.PairH5Writer): arr = jet leg, arr_bg = background,
 source/droplets, shower/, diag/.
 
-One call = one job = one seed = one .h5 file, as in ../prod_AuAu_0_10/run_prod.py, whose
+One call = one job = one seed = one .h5 file, as in ../prod_hydro/run_prod.py, whose
 grid YAMLs, grid checks and environment checks this reuses.
 
     conda activate js_fno
@@ -1242,7 +1242,7 @@ def main() -> int:
     if a.extra_hard:
         hard_desc += (f", extra hard scatterings pTHat > {a.extra_pthat_min_xml} GeV"
                       + (f" (exactly {a.extra_n})" if a.extra_n is not None else ""))
-    print(f"prod_AuAu_0_10_jet: {a.events} event(s), seed {a.seed}"
+    print(f"prod_jet: {a.events} event(s), seed {a.seed}"
           + (" (from OS entropy)" if a.seed_source == "os_entropy" else "")
           + (f", campaign {a.campaign} #{a.index}" if a.campaign else "")
           + f", grid_mode {grid_mode}, "
@@ -1429,7 +1429,7 @@ def main() -> int:
             jetscape.ClearPerEvent()
             wall = time.time() - t0
             if idx is None:
-                print(f"prod_AuAu_0_10_jet: event {i + 1}/{a.events} SKIPPED (see warning)")
+                print(f"prod_jet: event {i + 1}/{a.events} SKIPPED (see warning)")
                 continue
             writer.write_diag(idx, wall_s=wall)
             if a.particlize_only:                # the only per-event record of it
@@ -1441,7 +1441,7 @@ def main() -> int:
             n_extra_total += d.get("n_extra", 0)
             frames = (f"jet/bg frames {d['ntau_jet']}/{d['ntau_bg']}" if "ntau_jet" in d
                       else f"jet {d['ntau_jet_music']} MUSIC steps, bg {d['ntau_bg']} frames")
-            msg = (f"prod_AuAu_0_10_jet: event {i + 1}/{a.events} done in {wall:.1f} s, "
+            msg = (f"prod_jet: event {i + 1}/{a.events} done in {wall:.1f} s, "
                    f"MUSIC tau0 = {d['tau0_music']:.3f} fm/c"
                    + (f" (eloss tStart {d['eloss_tstart']:.3f})" if "eloss_tstart" in d else "")
                    + f", {frames}, {d['n_droplets']} "
@@ -1476,7 +1476,7 @@ def main() -> int:
                         f"{d['extra_E']:.0f} GeV)")
             print(msg)
             if hmsg:
-                print(f"prod_AuAu_0_10_jet: event {i + 1}/{a.events} hadrons: {hmsg}")
+                print(f"prod_jet: event {i + 1}/{a.events} hadrons: {hmsg}")
         windows = None if gun is None else pthat_windows_final(gun)
         if xgun is not None:
             windows = {**(windows or {}), **extra_hard_final(xgun)}
@@ -1567,7 +1567,7 @@ def main() -> int:
         summary.update(file_uuid=file_uuid, **uuid_reuse)
     with open(os.path.splitext(out_h5)[0] + ".json", "w") as f:
         json.dump(summary, f, indent=1)
-    print("prod_AuAu_0_10_jet:", json.dumps(summary))
+    print("prod_jet:", json.dumps(summary))
     jswd.leave_workdir(a, workdir, n == a.events)
     return 0 if n == a.events else 1
 

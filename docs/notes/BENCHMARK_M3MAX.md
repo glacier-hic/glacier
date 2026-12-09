@@ -1,4 +1,4 @@
-# prod_AuAu_0_10_jet on an Apple M3 Max: single-job speed-ups and concurrent jobs
+# prod_jet on an Apple M3 Max: single-job speed-ups and concurrent jobs
 
 Measured 2026-09-25. Questions:
 - Do the single-job speed-ups measured on the GB10 ([BENCHMARK_GB10.md](BENCHMARK_GB10.md))
@@ -136,7 +136,7 @@ each in its own working directory. One run per configuration, so allow about ±5
 
 ## cuda_blocking_sync on the M3 Max (2026-10-10)
 
-Question: does the branch `cuda_blocking_sync` slow `prod_AuAu_0_10_jet` down on the
+Question: does the branch `cuda_blocking_sync` slow `prod_jet` down on the
 Mac, or speed it up? What it changes on the Mac:
 - **MUSIC4GPU:** the string source fill computes the per-string constants once per τ step,
   skips strings with a zero envelope, and skips the transverse-flow terms when
@@ -343,7 +343,7 @@ One job alone, wall s (the production defaults; a repeat agreed within 0.5 %):
 ## run_jobs.sh on macOS
 
 - **What broke:** `run_jobs.sh` (in `contribs/PyJetscape/example/prod_AuAu_0_10/`, which
-  `prod_AuAu_0_10_jet/run_jobs.sh` wraps) kept its running jobs in an associative array (`declare -A`) and
+  `prod_jet/run_jobs.sh` wraps) kept its running jobs in an associative array (`declare -A`) and
   waited with `wait -n -p`. Both need bash ≥ 5.1. macOS's `/bin/bash` is 3.2, so every
   seed was reported as FAILED and no job ran.
 - **Fix:** two indexed arrays (pids and seeds) and a reap that polls the running pids

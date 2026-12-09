@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/run_prod_jet_single.py
+production/prod_jet/run_prod_jet_single.py
 
 Jets in a medium with ONE hydro leg: the initial state and MUSIC of the user XML (the first
 <Hydro><MUSIC> block, the background leg of run_prod_jet.py), the jet's energy loss in it (the

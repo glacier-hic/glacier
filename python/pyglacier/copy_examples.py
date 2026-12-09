@@ -88,14 +88,36 @@ def copy_tree(src: str, dest: str, prog: str = "glacier-examples", skip=()) -> s
                 continue
             target = os.path.join(dest, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            shutil.copy2(os.path.join(src, rel), target)
+            source = os.path.join(src, rel)
+            if os.path.islink(source):        # a link stays a link (the old folder names, 1.1.0)
+                os.symlink(os.readlink(source), target)
+            else:
+                shutil.copy2(source, target)
     else:
         def ignore(_dir, names):
             top = os.path.realpath(_dir) == os.path.realpath(src)
             return {n for n in names if any(fnmatch.fnmatch(n, p) for p in _EXCLUDE)
                     or (top and n in skip)}
-        shutil.copytree(src, dest, ignore=ignore, dirs_exist_ok=True)
+        shutil.copytree(src, dest, ignore=ignore, dirs_exist_ok=True, symlinks=True)
     return src
+
+
+#: the production folders' names until 1.0.0 -> their names from 1.1.0: links in every copy,
+#: until 2.0 (a wheel cannot hold links, so the copy makes them, whatever it was copied from)
+OLD_FOLDERS = {"prod_AuAu_0_10_jet": "prod_jet", "prod_AuAu_0_10": "prod_hydro",
+               "prod_OO_isr": "prod_isr"}
+
+
+def link_old_folders(production: str) -> list[str]:
+    """In a copy of production/: a link per old folder name whose new folder is there and
+    whose old name is free -> the links made."""
+    made = []
+    for old, new in OLD_FOLDERS.items():
+        link = os.path.join(production, old)
+        if os.path.isdir(os.path.join(production, new)) and not os.path.lexists(link):
+            os.symlink(new, link)
+            made.append(old)
+    return made
 
 
 def copy_examples(dest: str) -> str:
@@ -111,6 +133,7 @@ def copy_examples(dest: str) -> str:
             raise FileExistsError(f"glacier-examples: {t} exists and is not empty; give another "
                                   "DEST (nothing is overwritten)")
     copy_tree(str(prod), targets[0], "glacier-examples")
+    link_old_folders(targets[0])
     copy_tree(str(ex), targets[1], "glacier-examples")
     for name in ("AGENTS.md", "CLAUDE.md"):            # for an assistant opened in DEST
         src, to = os.path.join(ex, name), os.path.join(dest, name)

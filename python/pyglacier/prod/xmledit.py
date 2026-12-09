@@ -1,6 +1,6 @@
 """pyglacier.prod.xmledit -- editing the drivers' job XMLs: an element's text, set a value
 (creating missing elements), --xml-set PATH=VALUE with its checks.  Until js-contrib v1.9 in
-production/prod_AuAu_0_10_jet/run_prod_jet.py (_text, _set, _set_text, _xml_path, apply_xml_set,
+production/prod_jet/run_prod_jet.py (_text, _set, _set_text, _xml_path, apply_xml_set,
 check_xml_set); every driver's --xml-set goes through apply_xml_set and check_xml_set."""
 
 from __future__ import annotations

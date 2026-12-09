@@ -51,7 +51,7 @@ def production():
     check((paths.build_dir() / "music_input").exists(), f"build {paths.build_dir()}")
     check(paths.main_xml().exists(), f"main XML {paths.main_xml()}")
     if hasattr(paths, "production_dir"):                 # GLACIER (pyglacier)
-        drv = paths.production_dir() / "prod_AuAu_0_10_jet" / "run_prod_jet.py"
+        drv = paths.production_dir() / "prod_jet" / "run_prod_jet.py"
         check(drv.is_file(), f"production drivers {drv.parent.parent}")
         check((paths.utils_dir() / "jobmon.py").is_file(), f"tools {paths.utils_dir()}")
 

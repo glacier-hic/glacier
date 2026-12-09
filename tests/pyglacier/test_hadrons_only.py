@@ -27,7 +27,7 @@ from pyglacier import hadronizer as hz  # noqa: E402
 from pyglacier.hadrons_h5 import (PARTON_COLUMNS, HadronFile, HadronFileReader,  # noqa: E402
                                  HadronH5Writer, JetEvents)
 
-EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
+EXAMPLE = ROOT / "production" / "prod_jet"
 
 
 def _load(name):

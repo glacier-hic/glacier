@@ -601,8 +601,8 @@ trigger windows (10–30 GeV) it is an approximation.
 ## Next steps
 
 - Full details: the production READMEs for
-  [Au+Au with a jet](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
-  and [O+O with ISR](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md),
+  [Au+Au with a jet](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md)
+  and [O+O with ISR](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md),
   and the [Z+jet campaigns](https://github.com/glacier-hic/glacier/blob/main/tools/zjet/README.md).
 - Run them: [Au+Au jets](../run/auau-jet.md), [Au+Au jets in one stage](../run/auau-one-stage.md),
   [Z+jet and other systems](../run/zjet-other.md),

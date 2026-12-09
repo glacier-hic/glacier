@@ -1,4 +1,4 @@
-# prod_OO_isr — O+O with initial-state radiation and jet energy loss, straight to HDF5
+# prod_isr — O+O with initial-state radiation and jet energy loss, straight to HDF5
 
 This folder runs O+O 200 GeV events with X-SCAPE's initial-state radiation (ISR) workflow:
 the hard scattering's initial-state partons are showered backward in time by iMATTER, the
@@ -51,7 +51,7 @@ the automatic task list to it.
 | `../config/pp200_isr_vacuum.xml` | user XML for `--vacuum`: p+p 200 GeV hard sector, ISR, Matter in vacuum, iColored ([Vacuum](#vacuum-the-pp-hard-reference-and-oo-without-a-medium)) |
 | `../config/grid_oo.yaml` | output grid of the hydro file: 64 × 64 × 32 at 0.3125 fm × 0.3125 fm × 0.3125 (x, y ±9.84 fm) |
 | `run_prod_oo_isr.py` | one job: one seed, N events |
-| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (wraps `../prod_AuAu_0_10/run_jobs.sh`) |
+| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (wraps `../prod_hydro/run_jobs.sh`) |
 | `rehadronize_jets.py` | hadronize a `--store-hadronization-input` job's jets again from the stored Pythia input: `--check` against the job, or decays off / new seeds / other Pythia settings (`--line`), `--n-frag N` oversamples; a sample Pythia cannot fragment is retried with up to `--max-reseed` (5) other seeds and written empty if every seed fails (`units/reseeded`, `units/failed_samples`) ([Redoing the jet hadronization](#redoing-the-jet-hadronization)) |
 | `negative_hadrons.py` | the medium's holes plus copies of their colour partners hadronized as **negative hadrons** (pstat −1) into `<stem>_hadrons_jet_neg.h5`, for a job made with `--store-partons --store-hadronization-input`; an analysis subtracts them ([Holes and partners](#holes-and-partners-what-a-physics-run-must-store)). `--pairing random` (default since 2026-11-28; `farthest` a variation) puts the holes on strings at random: the earlier `nearest` (smallest angle) put nearby holes on low-mass strings that collapse into one hadron with both momenta, so the negative hadrons came out harder than the holes (central Au+Au: 4–16× more negative h± at 2–4 GeV than holes) |
 | `hard_sub_compare/` | two campaigns with and without the hard-momentum subtraction, and a notebook comparing their hadrons ([README](hard_sub_compare/README.md)) |
@@ -62,7 +62,7 @@ the automatic task list to it.
 
 ```bash
 conda activate js_fno        # sets PYTHIA8DATA: iMATTER reads Pythia's PDF tables next to it
-cd production/prod_OO_isr
+cd production/prod_isr
 
 python run_prod_oo_isr.py --events 1 --seed 1 --dry-run     # check the XML/grid, print the plan
 python run_prod_oo_isr.py --events 10 --seed 1              # pTHat 20-40 GeV, b < 3 fm
@@ -136,18 +136,18 @@ acceptance is 0.14, 0.30 and 0.49 in the 10–20, 20–30 and 30–40 GeV window
 hydro time. Needs X-SCAPE's PythiaIsrGun with `<partonYMax>` (branch `oo_hard_sub_compare`).
 
 The seeds, campaign names, the seed registry and the working directories are those of the
-Au+Au productions: see [`../prod_AuAu_0_10_jet/README.md`](../prod_AuAu_0_10_jet/README.md)
+Au+Au productions: see [`../prod_jet/README.md`](../prod_jet/README.md)
 (*Campaigns with `run_jobs.sh`*). Every option of `run_prod_oo_isr.py` can follow the
 numbers of `run_jobs.sh`. The same options and seed give the same files, bit for bit.
 
 ## Containers
 
 The production image (`packaging/container/Dockerfile.prod`, [`docs/README_2stage.md`](../../docs/notes/README_2stage.md))
-starts in `prod_AuAu_0_10_jet`. For O+O, point its working directory at this folder, or call
+starts in `prod_jet`. For O+O, point its working directory at this folder, or call
 the scripts by their full path: they find their XML, grid and helpers next to themselves.
 
 ```
-/opt/glacier/production/prod_OO_isr
+/opt/glacier/production/prod_isr
 ```
 
 > **Image.** Use `ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0` (or `cu126-v1.9` /
@@ -161,7 +161,7 @@ the scripts by their full path: they find their XML, grid and helpers next to th
 **Docker:** `-w` sets the working directory.
 
 ```bash
-OO=/opt/glacier/production/prod_OO_isr
+OO=/opt/glacier/production/prod_isr
 docker run --rm --gpus all --user "$(id -u):$(id -g)" \
   -e OMP_NUM_THREADS=3 -e OMP_WAIT_POLICY=passive -e MUSIC_CUDA_SYNC=block \
   -v "$HOME/prod:/work" -w "$OO" $IMG \
@@ -175,18 +175,18 @@ one container per GPU with these settings (8 jobs per GPU, 3 threads,
 **Apptainer:** `--pwd` sets it (Apptainer ignores the image's working directory anyway).
 
 ```bash
-OO=/opt/glacier/production/prod_OO_isr
+OO=/opt/glacier/production/prod_isr
 apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
   --pwd "$OO" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   ./run_jobs.sh -j 8 --mps 32 60 0 /work/OO_a --bulk-hadrons 100 --no-particlize
 ```
 
 - **Without changing the directory:** `"$OO"/run_jobs.sh ...` or `python "$OO"/run_prod_oo_isr.py ...`
-  work from anywhere, e.g. from the default `prod_AuAu_0_10_jet`.
+  work from anywhere, e.g. from the default `prod_jet`.
 - **Output under the bound `/work`** (`/work/OO_a`): the default `./out` is inside the
   image, read-only under Apptainer. The seed registry goes next to OUTDIR, so `/work` too.
 - **The bulk afterwards** (setup C of [Hadronization](#hadronization-in-the-job-or-afterwards)): `hadronize.py` is in the Au+Au folder, e.g. with
-  `-w "$OO"`: `../prod_AuAu_0_10_jet/run_hadronize.py /work/OO_a -j 8 --tags bulk_bg --oversample 100`
+  `-w "$OO"`: `../prod_jet/run_hadronize.py /work/OO_a -j 8 --tags bulk_bg --oversample 100`
   (no GPU needed).
 - **Nothing to set for iMATTER:** the image sets `PYTHIA8DATA`, and iMATTER finds Pythia's
   PDF tables next to it.
@@ -234,9 +234,9 @@ python run_prod_oo_isr.py --events 10 --seed 1 --bulk-hadrons 100 --no-particliz
 
 # C: the bulk afterwards, on CPUs, from the stored surfaces
 python run_prod_oo_isr.py --events 10 --seed 1
-python ../prod_AuAu_0_10_jet/hadronize.py out/OO_isr_seed0001_particlize.h5 \
+python ../prod_jet/hadronize.py out/OO_isr_seed0001_particlize.h5 \
        --tags bulk_bg --oversample 100
-python ../prod_AuAu_0_10_jet/run_hadronize.py out -j 4 --tags bulk_bg --oversample 100
+python ../prod_jet/run_hadronize.py out -j 4 --tags bulk_bg --oversample 100
                                                     # every particlize file in out/
 ```
 
@@ -400,7 +400,7 @@ flow. Hadron positions (for SMASH) are a later step of
 Au+Au needs none of this: its Colorless jet hadronization runs in `hadronize.py`, from the
 final partons in the particlize file, so it can always be redone there; `hadronize.py --check`
 is the counterpart of `--check` here
-([Re-hadronizing the jets](../prod_AuAu_0_10_jet/README.md#re-hadronizing-the-jets)).
+([Re-hadronizing the jets](../prod_jet/README.md#re-hadronizing-the-jets)).
 
 **An event at hadron level** is unit *i* of the jet file plus unit *i* of the bulk file
 (units are events in both): sample *k* of the bulk together with the jet hadrons of the same
@@ -557,7 +557,7 @@ events, CUDA MPS, `OMP_NUM_THREADS` = 20 cores / j (2026-10-10, GB10: 20 cores, 
   XML; `--late-dtau 0` for a constant 0.02, `--late-tau TAU` for another switch time): about
   half the steps of an event after that time, the stored frames and the freeze-out checks kept
   at 0.1 fm/c (docs/Plans/Final_Optims.md, D1). Not bit-identical (above); details in
-  [`../prod_AuAu_0_10_jet/README.md`](../prod_AuAu_0_10_jet/README.md#musics-late-time-step-default).
+  [`../prod_jet/README.md`](../prod_jet/README.md#musics-late-time-step-default).
 - **The GB10 is not re-measured** with the ±10.5 fm grid or `final_optim`. It is GPU-bound
   (92 %), so both should help it most: ~3,500–4,500 events/h expected
   ([`REPORT_SUMMARY_CLUSTER.md`](../../docs/notes/REPORT_SUMMARY_CLUSTER.md)).

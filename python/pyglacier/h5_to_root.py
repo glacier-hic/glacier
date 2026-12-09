@@ -476,7 +476,7 @@ def convert_stem(stem, out, settings):
     src = event_file(stem)
     part_attrs = _attrs(src)
     part = src if src.endswith("_particlize.h5") else None   # --hadrons-only: none
-    prov = {"producer": "GLACIER production/prod_AuAu_0_10_jet/run_h5toROOT.py (pyglacier.h5_to_root)",
+    prov = {"producer": "GLACIER production/prod_jet/run_h5toROOT.py (pyglacier.h5_to_root)",
             "glacier_version": _glacier_version(),
             "created": time.strftime("%Y-%m-%d %H:%M:%S"), "stem": os.path.basename(stem),
             "settings": s, "particlize": part_attrs, "event_record": os.path.basename(src),

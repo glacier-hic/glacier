@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# production/prod_AuAu_0_10/run_jobs.sh
+# production/prod_hydro/run_jobs.sh
 #
 # Run N hydro production jobs (run_prod.py), one seed and one .h5 file per job, P at a time.
 # This is ../common/run_jobs.sh driving run_prod.py; the options, the skip-completed-jobs
