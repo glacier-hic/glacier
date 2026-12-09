@@ -28,12 +28,14 @@ same files as v1.9's.
 | `website/` (the site) and `docs/` | `docs/site/` and `docs/notes/` |
 | `tutorials/` | `tutorials/` |
 | `jetscape.fno_hydro`, the FNO's tensor helpers in `jetscape.utils` | glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`); the old names forward with a DeprecationWarning |
-| `jetscape.jets`' prescriptions (`subtract_negatives`, `has_leading_track`, ...) | js-analysis's `analysis/common/jets.py`; `pyglacier.jets` keeps `antikt` |
-| the validation studies `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` | js-analysis's `validation/` |
+| `jetscape.jets`' prescriptions (`subtract_negatives`, `has_leading_track`, ...) | glacier-analysis's `analysis/common/jets.py`; `pyglacier.jets` keeps `antikt` |
+| the validation studies `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` | glacier-analysis's `validation/` |
 | js-contrib (FastHydro, FnoHydro, Visualization) | glacier-contrib (js-contrib's repository, branch `glacier`), one distribution `glacier-contrib` |
 | the images `jhputschke/xscape-prod:cuNNN-v1.9` (Docker Hub) | `ghcr.io/glacier-hic/glacier-prod:cuNNN-v1.0.0`, built from the manifest |
-| the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`) | the glacier releases (`xscape`, `pyglacier`); `install.sh` in `packaging/macos/` |
-| `xscape-examples ~/xscape/examples` (one folder) | `xscape-examples ~/xscape`: `~/xscape/production` and `~/xscape/examples` |
+| the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`), the venv `~/.venvs/xscape-VER` | the glacier releases (`glacier-macos`, `pyglacier`), the venv `~/.venvs/glacier-VER`; `install.sh` in `packaging/macos/` |
+| `xscape-examples ~/xscape/examples` (one folder) | `glacier-examples ~/glacier-work`: `~/glacier-work/production` and `~/glacier-work/examples` |
+| the commands `xscape-examples`, `xscape-run`, `xscape-selftest`, `xscape-fetch-data`, `xscape-osdf`, ... (wheel and image) | `glacier-examples`, `glacier-run`, `glacier-selftest`, `glacier-fetch-data`, `glacier-osdf`, ...; the old names print a note and run the new command until 2.0 |
+| the analyses' clone `js-analysis`, the Apptainer image `xscape_prod.sif` | `glacier-analysis`, `glacier_prod.sif` |
 
 ### Output
 
@@ -47,16 +49,16 @@ same files as v1.9's.
 
 - `tools/gate.py`: the regression gate every change passes (the package's and the contribs'
   tests, short productions byte-identical to a reference, the analyses on fixed inputs).
-- js-analysis's `env/setup_analysis_env.sh` installs the readers from a glacier checkout
-  (`--glacier DIR`, or a clone). js-analysis's main imports `pyglacier`; with js-contrib v1.9
+- glacier-analysis's `env/setup_analysis_env.sh` installs the readers from a glacier checkout
+  (`--glacier DIR`, or a clone). glacier-analysis's main imports `pyglacier`; with js-contrib v1.9
   use its tag `v1.9`.
-- `pyglacier.paths.production_dir()`; `xscape-utils` copies the tools without glacier's own.
+- `pyglacier.paths.production_dir()`; `glacier-utils` copies the tools without glacier's own.
 
 ### Deprecated
 
 - The package name `jetscape`: `import jetscape` still gives `pyglacier` (the same module
   objects), but warns once per process (DeprecationWarning, at the importing line; shown by
   default in scripts and notebooks). The production drivers, the examples, the tools,
-  glacier-contrib and js-analysis import `pyglacier`. The old name goes in GLACIER 2.0.
+  glacier-contrib and glacier-analysis import `pyglacier`. The old name goes in GLACIER 2.0.
 - `pyglacier.fno_hydro` and the FNO's tensor helpers in `pyglacier.utils`: glacier-contrib's
   `pyfnohydro`.

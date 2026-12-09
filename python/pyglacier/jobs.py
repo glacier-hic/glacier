@@ -2,7 +2,7 @@
 pyglacier.jobs -- the campaign runner: N production jobs on one GPU, one seed (and one set of
 files) per job, P at a time.
 
-    xscape-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
+    glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
                     NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
 
 This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three
@@ -271,7 +271,7 @@ USAGE = """\
   run_jobs.sh 20 25 1                         # seeds 1..20 -> ./out/<prefix>00NN.h5
   run_jobs.sh -j 4 --mps 20 25 0              # four at a time, sharing the GPU via CUDA MPS
   run_jobs.sh 20 25 0 out_eta2p5 --grid ../config/grid_x10_eta2p5.yaml
-  (xscape-run-jobs, python -m pyglacier.jobs: the same; the driver is $PROD_SCRIPT)"""
+  (glacier-run-jobs, python -m pyglacier.jobs: the same; the driver is $PROD_SCRIPT)"""
 
 
 def usage():

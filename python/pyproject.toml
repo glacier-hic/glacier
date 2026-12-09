@@ -79,12 +79,16 @@ pythia = ["pythia8mc==8.312.1; sys_platform != 'darwin'",
           "pythia8mc==8.318.3; sys_platform == 'darwin'"]
 
 [project.scripts]
-# a writable copy of example/ (the installed or image tree is read-only)
-xscape-examples = "pyglacier.copy_examples:main"
-# a writable copy of js-contrib's utils/ (jobmon, prodwizard, h5_inspect, remote_transfer)
-xscape-utils = "pyglacier.copy_examples:utils_main"
+# a writable copy of production/ and examples/ (the installed or image tree is read-only)
+glacier-examples = "pyglacier.copy_examples:main"
+# a writable copy of GLACIER's tools/ (jobmon, prodwizard, h5_inspect, remote_transfer)
+glacier-utils = "pyglacier.copy_examples:utils_main"
 # the campaign runner (what the productions' run_jobs.sh run)
-xscape-run-jobs = "pyglacier.jobs:main"
+glacier-run-jobs = "pyglacier.jobs:main"
+# the names up to js-contrib v1.9: the same commands after a note, until GLACIER 2.0
+xscape-examples = "pyglacier._old_commands:main"
+xscape-utils = "pyglacier._old_commands:main"
+xscape-run-jobs = "pyglacier._old_commands:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

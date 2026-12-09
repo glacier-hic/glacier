@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# xscape-entry -- the production image's entrypoint (utils/Dockerfile.prod).
+# glacier-entry -- the production image's entrypoint (utils/Dockerfile.prod).
 #
 # `docker run --user <uid>` starts with HOME=/ (not writable), and Jupyter, matplotlib, pip
 # --user, ... cannot write their configuration there.  Then HOME becomes /tmp/home-<uid>.

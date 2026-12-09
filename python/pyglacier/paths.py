@@ -10,7 +10,7 @@ Paths are absolute but not resolved (symlinks kept), as the production scripts m
                     default: the checkout this package sits in -- js-contrib's layout
                     (X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/python/jetscape)
                     or glacier's (glacier/python/pyglacier, X-SCAPE in
-                    glacier/external/xscape) -- else the installed tree of the xscape wheel
+                    glacier/external/xscape) -- else the installed tree of the Mac wheel
                     (macOS: site-packages/xscape/share/xscape)
     JETSCAPE_BUILD  the build tree to run; default: <XSCAPE>/build_gpu, or the installed
                     tree itself, which holds music_input, EOS and the tables
@@ -42,7 +42,7 @@ def _glacier_root() -> Path | None:
 
 
 def installed_package() -> Path | None:
-    """The xscape wheel's package directory (site-packages/xscape: bin, lib, share, the
+    """The Mac wheel's package directory (site-packages/xscape: bin, lib, share, the
     compiled core), or None when that wheel is not installed.  Found without importing it."""
     try:
         spec = importlib.util.find_spec("xscape")
@@ -54,7 +54,7 @@ def installed_package() -> Path | None:
 
 
 def installed_tree() -> Path | None:
-    """The xscape wheel's X-SCAPE tree (<package>/share/xscape), or None."""
+    """The Mac wheel's X-SCAPE tree (<package>/share/xscape), or None."""
     pkg = installed_package()
     tree = pkg / "share" / "xscape" if pkg is not None else None
     return tree if tree is not None and tree.is_dir() else None
@@ -96,7 +96,7 @@ def examples_dir() -> Path:
 def utils_dir() -> Path:
     """The tools (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...; js-contrib's
     utils/ up to v1.9): in a glacier checkout its tools/, else the one in $XSCAPE's js-contrib
-    (the v1.9 production image), else the copy in the xscape wheel's installed tree
+    (the v1.9 production image), else the copy in the Mac wheel's installed tree
     (share/xscape/utils)."""
     glacier = _glacier_root()
     local = (glacier or pyjetscape_dir().parent) / "tools"
@@ -123,7 +123,7 @@ def xscape_root() -> Path:
     if root is None:
         raise FileNotFoundError(
             "pyglacier.paths: no X-SCAPE tree found -- this package is not inside an X-SCAPE "
-            "checkout and the xscape wheel is not installed; set XSCAPE (the tree) and, for "
+            "checkout and the Mac wheel is not installed; set XSCAPE (the tree) and, for "
             "a build other than <XSCAPE>/build_gpu, JETSCAPE_BUILD")
     return root
 

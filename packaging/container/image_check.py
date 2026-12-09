@@ -13,7 +13,7 @@ pelicanfs, pyglacier.paths finds the build, the main XML, the production drivers
 tools.  --analysis: the packages of pyglacier[analysis], then one synthetic event through
 HadronArray ->
 to_awkward -> select -> FastJet -> hist -> an mplhep plot (Agg), and MUSIC's EoS table
-($MUSIC_EOS_TABLE, else the build's EOS/hotQCD).  In the macOS wheel it is xscape-selftest.
+($MUSIC_EOS_TABLE, else the build's EOS/hotQCD).  In the macOS wheel it is glacier-selftest.
 --viz: pyvista renders off screen.  Exits 1 on the first failure.
 """
 

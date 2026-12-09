@@ -175,11 +175,11 @@ plugins:
         readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
         manifest pins every component. It runs from a production container
         (`ghcr.io/glacier-hic/glacier-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel
-        (`xscape`, Apple Silicon), or a source build (a glacier checkout); the analyses
-        (js-analysis) need only a Python venv.
+        (`glacier-macos`, Apple Silicon), or a source build (a glacier checkout); the analyses
+        (glacier-analysis) need only a Python venv.
 
         Notes for assistants: the examples and production scripts are copied into a user
-        directory with `xscape-examples DIR`; that copy carries an `AGENTS.md` (and a
+        directory with `glacier-examples DIR`; that copy carries an `AGENTS.md` (and a
         `CLAUDE.md` importing it) with the commands per installation and the rules for running
         productions. Every driver prints its options with `--help`. The analysis scripts are
         examples, not vetted physics results.
@@ -191,8 +191,8 @@ plugins:
           - reference/ai-assistants.md: using Claude Code, other coding agents and chat assistants with GLACIER
         Install:
           - install/container.md: the production image, its rules (/work, --user, GPU flags), running examples and productions in it
-          - install/mac.md: the xscape wheel on Apple Silicon, its commands (xscape-run, xscape-examples, ...) and limits
-          - install/analysis-env.md: the analyses' environments (js-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
+          - install/mac.md: the Mac wheel on Apple Silicon, its commands (glacier-run, glacier-examples, ...) and limits
+          - install/analysis-env.md: the analyses' environments (glacier-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
           - install/source.md: a glacier checkout, its components fetched and built in the js_fno conda environment
         Run:
           - run/index.md: what a production is, the drivers and run_jobs.sh, seeds and campaigns
@@ -209,7 +209,7 @@ plugins:
           - analysis/files.md: every file a production writes, dataset by dataset, and what an event is
           - analysis/hadrons.md: HadronFileReader, histograms with per-event statistics, errors, pT-hat windows
           - analysis/jets.md: jets with FastJet from Python, areas and background subtraction
-          - analysis/writing.md: an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, js-analysis common); a charged-hadron R_AA in 60 lines
+          - analysis/writing.md: an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, glacier-analysis common); a charged-hadron R_AA in 60 lines
           - analysis/hydro-hadrons.md: the hydro pair and the hadron pair together, the jet wake
           - analysis/auau-rhic.md: the one-stage Au+Au 200 GeV validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's curve; run_validation.sh, the notebook, check_stored.py, run_bulk.sh
           - analysis/wake-2d.md: the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with jetscape.wake2d.Wake2D
@@ -292,7 +292,7 @@ nav:
   - Install:
       - install/index.md
       - Production container: install/container.md
-      - Mac (xscape wheel): install/mac.md
+      - Mac (wheel): install/mac.md
       - Analysis environment: install/analysis-env.md
       - Source build (conda): install/source.md
   - Run:

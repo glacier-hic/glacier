@@ -29,7 +29,7 @@ from toy_modules import (
 from pyglacier import paths  # noqa: E402
 
 #: the X-SCAPE tree: $XSCAPE, the checkout, or the xscape wheel's installed tree
-#: (pyglacier.paths), so a copy of the examples (xscape-examples) runs too
+#: (pyglacier.paths), so a copy of the examples (glacier-examples) runs too
 XSCAPE = paths.xscape_root()
 
 

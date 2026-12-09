@@ -8,16 +8,16 @@ on the HepMC3 files sees exactly the particles a Python analysis of the h5 files
 route needs no X-SCAPE: Rivet runs in a conda environment of its own, as for anyone who gets
 only the HepMC3 files.
 
-!!! warning "Requires js-contrib later than 1.7"
-    The converter `hadrons_to_hepmc3.py` and the decay history are in js-contrib from v1.8 on;
-    the Rivet analyses are in [js-analysis](https://github.com/glacier-hic/glacier-analysis)'s
-    `rivet_ana`. Files made by earlier releases convert too, without the decay history of their jets
-    ([Run](../run/index.md#running-the-productions), the decay-level box).
+!!! note "Where things are"
+    The converter is the production driver `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`; the Rivet
+    analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s
+    `rivet_ana`. Files of older productions (js-contrib up to 1.7) convert too, without the decay
+    history of their jets ([Run](../run/index.md#running-the-productions), the decay-level box).
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 26, "subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%
 flowchart TB
-  subgraph conv["1 · convert (jetscape + pyhepmc)"]
+  subgraph conv["1 · convert (pyglacier + pyhepmc)"]
     direction LR
     H["stem_hadrons_*.h5<br/>(base level)"] --> C["hadrons_to_hepmc3.py<br/>decay to standard,<br/>mother links"]
     C --> F["auau_pthat7-9<br/>.hepmc.gz: one file<br/>per pT-hat window"]
@@ -34,12 +34,12 @@ flowchart TB
 ## Quick start
 
 No production at hand? The validation's HepMC3 files are public on the OSDF: download them
-with js-contrib's OSDF tool and start at step 2
+with GLACIER's OSDF tool (`glacier-osdf`) and start at step 2
 ([Rivet analysis examples](rivet.md#the-validations-hepmc3-files-on-the-osdf)).
 
 ```bash
-# 1. HepMC3 files (in the environment with jetscape and pyhepmc: container, Mac wheel or analysis venv)
-EX=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')   # js-contrib's examples, in any setup
+# 1. HepMC3 files (in the environment with pyglacier and pyhepmc: container, Mac wheel or analysis venv)
+EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers, in any setup
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUT/campaign --out ~/hepmc/auau.hepmc.gz -j 8 --centrality 5 \
     --beams Au,Au,200          # the campaign's collision (best practice)
 
@@ -47,9 +47,9 @@ python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUT/campaign --out ~/hepmc/au
 conda create -n rivet -c conda-forge --override-channels rivet yoda python=3.12
 conda activate rivet
 
-# 3. An analysis per pT-hat file, then the windows merged (rivet_ana is in js-analysis)
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # once, if not there yet
-cd ~/js-analysis/rivet_ana && rivet-build RivetXSCAPE.so XSCAPE_HEPMC_TEST.cc && export RIVET_ANALYSIS_PATH=$PWD
+# 3. An analysis per pT-hat file, then the windows merged (rivet_ana is in glacier-analysis)
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis   # once, if not there yet
+cd ~/glacier-analysis/rivet_ana && rivet-build RivetXSCAPE.so XSCAPE_HEPMC_TEST.cc && export RIVET_ANALYSIS_PATH=$PWD
 mkdir -p yoda
 for f in ~/hepmc/*.hepmc.gz; do
   rivet -q -a XSCAPE_HEPMC_TEST "$f" -o "yoda/$(basename "$f" .hepmc.gz).yoda"
@@ -84,4 +84,4 @@ decay history.
 | [Rivet analysis examples](rivet.md) | Rivet in a conda environment, the examples in `rivet_ana`, merging windows, centrality, the Au+Au R<sub>AA</sub> with hole subtraction, the π⁰ and photon checks, limits |
 
 The examples, with a README covering everything here, are in
-[`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of js-analysis.
+[`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of glacier-analysis.

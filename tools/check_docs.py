@@ -212,7 +212,7 @@ class Checker:
         if re.match(r"^(\.\./)*external_packages/[\w.-]+/?$", p):
             return True                         # a component folder of the X-SCAPE tree
         if not self.glacier and re.match(r"^(\./)?examples/", p) and not any(r.has_suffix(p) for r in self.repos):
-            p = "contribs/PyJetscape/example/" + p.split("examples/", 1)[1]   # xscape-examples' copy
+            p = "contribs/PyJetscape/example/" + p.split("examples/", 1)[1]   # glacier-examples' copy
         web = self.web
         if (web / p).exists() or (p.endswith("/index.md") and (web / (p[:-9] + ".md")).exists()):
             return True                         # a page of the site (or its built folder)

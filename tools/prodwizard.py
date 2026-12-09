@@ -4,8 +4,8 @@ tools/prodwizard.py -- plan a production: the launch command, its sizing and the
 
 Pick a production preset and a machine; it writes the command that launches the campaign
 there (tools/launch_2gpu.sh on the 2 x RTX 3090 box, run_jobs.sh on the GB10 and the Mac,
-tools/slurm_prod_array.sh on a cluster; mac_wheel: run_jobs.sh in the macOS xscape wheel's
-environment, from a copy of the examples, watched with xscape-jobmon) with the settings measured for that machine, and
+tools/slurm_prod_array.sh on a cluster; mac_wheel: run_jobs.sh in the Mac wheel (glacier-macos)'s
+environment, from a copy of the examples, watched with glacier-jobmon) with the settings measured for that machine, and
 estimates events/h, duration, disk and memory, each marked measured or estimated, with its
 source.  It checks the plan before anything runs: events per job a multiple of the pT-hat
 windows x jets, memory, disk and upload rate, the image, the campaign name.  It never starts
@@ -17,11 +17,11 @@ jobs: print the plan, or save it as a launch script to read and run.
         --out /data/AuAu_c5                               # print the plan
     tools/prodwizard.py --preset oo_hadrons --machine slurm_a40 --events 200000 --gpus 20 \\
         --campaign OO_c3 --save launch_OO_c3.sh           # a script to submit
-    xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300   # the macOS wheel
+    glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300   # the macOS wheel
 
-mac_wheel takes the environment from $VIRTUAL_ENV (default ~/.venvs/xscape) and the copies
-of the production and the examples from $XSCAPE_EXAMPLES/production (default ~/xscape, the
-DEST of xscape-examples).
+mac_wheel takes the environment from $VIRTUAL_ENV (default the newest ~/.venvs/glacier-*) and the copies
+of the production and the examples from $XSCAPE_EXAMPLES/production (default ~/glacier-work, the
+DEST of glacier-examples).
 
 The presets are tools/prod_presets.json: productions (driver arguments, events per job,
 memory per job, disk per event) and machines (launch settings and rates per production, with
@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import glob
 import os
 import re
 import shlex
@@ -42,8 +43,8 @@ import time
 from dataclasses import dataclass, field
 
 
-#: --help: the command of the macOS xscape wheel (xscape-macos cli.py runs this script)
-WHEEL = "In the macOS xscape wheel this is the command xscape-prodwizard, in the wheel's environment: xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300"
+#: --help: the command of the Mac wheel (glacier-macos) (xscape-macos cli.py runs this script)
+WHEEL = "In the Mac wheel (glacier-macos) this is the command glacier-prodwizard, in the wheel's environment: glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)                   # the glacier checkout (tools/ is in it)
@@ -58,7 +59,7 @@ NAME_OK = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 
 
 def in_xscape_wheel() -> bool:
-    """This Python has the macOS xscape wheel (found without importing it)."""
+    """This Python has the Mac wheel (glacier-macos) (found without importing it)."""
     import importlib.util
     try:
         return importlib.util.find_spec("xscape") is not None
@@ -68,9 +69,11 @@ def in_xscape_wheel() -> bool:
 
 def wheel_paths():
     """(the environment, the copies' parent) for mac_wheel: $VIRTUAL_ENV, $XSCAPE_EXAMPLES
-    (xscape-examples' DEST: its production/ and examples/)."""
-    venv = os.environ.get("VIRTUAL_ENV") or "~/.venvs/xscape"
-    examples = os.environ.get("XSCAPE_EXAMPLES") or "~/xscape"
+    (glacier-examples' DEST: its production/ and examples/)."""
+    venv = os.environ.get("VIRTUAL_ENV") or next(
+        iter(sorted(glob.glob(os.path.expanduser("~/.venvs/glacier-*")), reverse=True)),
+        "~/.venvs/glacier-<version>")                    # else the newest GLACIER environment
+    examples = os.environ.get("XSCAPE_EXAMPLES") or "~/glacier-work"
     home = os.path.expanduser("~")
     tilde = lambda p: "~" + p[len(home):] if p == home or p.startswith(home + "/") else p
     return tilde(venv), tilde(examples)
@@ -276,8 +279,8 @@ def build(o: Options, presets=None) -> Plan:
                 " ".join(map(q, rj)) + cont(args)]
             where = out if os.path.isabs(out) else f"{examples}/production/{pdir}/{out}"
             watch = where
-            plan.prereq = [f"xscape-examples {examples}   # if there is no copy yet",
-                           "xscape-fetch-data lbt"]
+            plan.prereq = [f"glacier-examples {examples}   # if there is no copy yet",
+                           "glacier-fetch-data lbt"]
         else:
             plan.commands = [
                 f"conda activate {mach['env']}",
@@ -290,7 +293,7 @@ def build(o: Options, presets=None) -> Plan:
         plan.notes.append("run it in tmux; the same command resumes (finished jobs are "
                           "skipped)")
         if o.upload:
-            follow = "xscape-upload-follow" if mach.get("wheel") else "tools/upload_follow.py"
+            follow = "glacier-upload-follow" if mach.get("wheel") else "tools/upload_follow.py"
             chk(("warn", "upload while running is wired into launch_2gpu.sh only; here run "
                          f"{follow} {where} {o.upload} --follow next to it"))
         if mach.get("mac") and prod["prod"] == "auau":
@@ -329,7 +332,7 @@ def build(o: Options, presets=None) -> Plan:
             chk(("warn", f"a task needs ~{fmt_h(hours)}: more GPUs (--gpus) or fewer events, or "
                          "a longer --time if the site allows it"))
     if mach.get("wheel"):
-        plan.commands.append(f"xscape-jobmon {watch} --tui --njobs {njobs}"
+        plan.commands.append(f"glacier-jobmon {watch} --tui --njobs {njobs}"
                              "    # watch it (in the same environment)")
     else:
         plan.commands.append(f"tools/jobmon.py {watch} --tui --njobs {njobs}"
@@ -451,7 +454,7 @@ def script(plan: Plan, o: Options) -> str:
         lines += ["#", "# Once, before the campaign:"] + [f"#   {p}" for p in plan.prereq]
     lines += ["", "set -e"]
     body = [c for c in plan.commands
-            if not c.startswith(("tools/jobmon.py", "xscape-jobmon"))]
+            if not c.startswith(("tools/jobmon.py", "glacier-jobmon"))]
     if body and body[0].startswith("conda activate"):
         lines += ['eval "$(conda shell.bash hook)"']
     lines += body

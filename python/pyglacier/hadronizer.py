@@ -128,7 +128,7 @@ def samples_per_background(oversample, spec, uses, cap):
 def iss_commit(xscape):
     """The iSS checkout an X-SCAPE tree uses (best effort; '' if nothing can tell): git in
     the tree's external_packages/iSS, else the ``external_packages/iSS <sha> ...`` line of
-    the tree's BUILD_INFO.txt (written by the production image and the xscape wheel)."""
+    the tree's BUILD_INFO.txt (written by the production image and the Mac wheel)."""
     iss = os.path.join(xscape, "external_packages", "iSS")
     if os.path.isdir(iss):
         try:

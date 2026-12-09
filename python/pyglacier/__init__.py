@@ -17,7 +17,7 @@ from pathlib import Path as _Path
 
 from . import paths as _paths  # stdlib only
 
-# The xscape wheel (macOS) holds X-SCAPE's libraries, its data and the compiled core in its
+# The Mac wheel (glacier-macos) holds X-SCAPE's libraries, its data and the compiled core in its
 # own package, site-packages/xscape.  Its core is used when none was built into this
 # directory (a checkout or the image has one), and then Pythia's data must be the wheel's
 # too: the bundled libpythia8 accepts only its own xmldoc version, and libJetScape builds a

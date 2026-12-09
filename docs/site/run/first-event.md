@@ -6,7 +6,7 @@ page does that twice: first one central Au+Au event at 200 GeV with a jet in the
 LBT with recoils and holes, Colorless and iSS: seconds on a GPU), then two Au+Au jet events with
 the production driver of the [two-stage production](auau-jet.md), which adds the medium's
 response to the jet. You need the [production container](../install/container.md), the
-[xscape wheel](../install/mac.md) on a Mac, or a [source build](../install/source.md).
+[Mac wheel](../install/mac.md) on a Mac, or a [source build](../install/source.md).
 
 ## 1. One Au+Au event (one stage)
 
@@ -15,8 +15,8 @@ medium; with `config/AuAu_JS_tune_AA22_3d.xml` it has JETSCAPE's AA22 energy los
 bulk tune, the settings of the [R<sub>AA</sub> validation](../analysis/auau-rhic.md). It
 hadronizes in the job and writes the jet's and the medium's hadrons to two hadron files. The
 examples can't run inside the read-only image or the installed wheel (they write next to
-themselves), so `xscape-examples` first copies them into a directory of yours. Each block goes
-on to analyse the event with [js-analysis](https://github.com/glacier-hic/glacier-analysis)'s
+themselves), so `glacier-examples` first copies them into a directory of yours. Each block goes
+on to analyse the event with [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s
 `analysis/tutorials/first_event.py`, from a clone of it (the analyses are not part of the image
 or the wheel).
 
@@ -24,31 +24,31 @@ or the wheel).
 
     ```bash
     mkdir -p work
-    git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses (once)
+    git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
       ghcr.io/glacier-hic/glacier-prod:cu126 bash -c \
-      'test -d /work/examples || xscape-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
+      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
        python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
          --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
-    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
       ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
     ```
 
-    The hadron files land in `./work/out_auau/`, next to the js-analysis clone. `--gpus all` gives the container the GPU and
+    The hadron files land in `./work/out_auau/`, next to the glacier-analysis clone. `--gpus all` gives the container the GPU and
     `--user` makes the files yours. Other CUDA versions (`cu130` for Blackwell and GH200,
     `cu124` for older drivers): [Production container](../install/container.md).
 
 === "Apptainer"
 
     ```bash
-    apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
-    W=$SCRATCH/xscape; mkdir -p $W
-    git clone https://github.com/glacier-hic/glacier-analysis.git $W/js-analysis     # the analyses (once)
-    apptainer exec --bind $W:/work xscape_prod.sif xscape-examples /work
-    apptainer exec --nv --pwd /work/production/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+    apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
+    W=$SCRATCH/glacier-work; mkdir -p $W
+    git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
+    apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
+    apptainer exec --nv --pwd /work/production/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
       python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
-    apptainer exec --pwd /work/js-analysis --bind $W:/work xscape_prod.sif \
+    apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
       python analysis/tutorials/first_event.py /work/out_auau
     ```
 
@@ -59,32 +59,32 @@ or the wheel).
 === "Mac"
 
     ```bash
-    source ~/.venvs/xscape-1.0.0/bin/activate
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
-    xscape-examples ~/xscape
-    cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
-    cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
+    source ~/.venvs/glacier-1.0.0/bin/activate
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
+    glacier-examples ~/glacier-work
+    cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+    cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
     The first line activates the environment of the [installation](../install/mac.md); the clone
     is needed once. No comments in these lines: zsh, the Mac's shell, hands a pasted `# ...` on to
     the command ([pasting commands](../install/mac.md#pasting-commands-into-the-terminal-zsh)).
     MUSIC runs on the Mac's GPU (Metal) without any setting. LBT needs its tables
-    (`xscape-fetch-data lbt`, part of the [installation](../install/mac.md)).
+    (`glacier-fetch-data lbt`, part of the [installation](../install/mac.md)).
 
 === "Source build"
 
     ```bash
     cd glacier
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
     (cd production/prod_AuAu_0_10_jet &&
      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-       --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
-    source ~/js-analysis/env/use_tree.sh "$PWD"
-    cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
+       --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau)
+    source ~/glacier-analysis/env/use_tree.sh "$PWD"
+    cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
-    In your built glacier checkout; the clone is needed once, and `use_tree.sh` points js-analysis
+    In your built glacier checkout; the clone is needed once, and `use_tree.sh` points glacier-analysis
     at this checkout. In the environment it was built in, with the `pyglacier` package importable
     ([Source build](../install/source.md)). The driver finds the checkout it sits in and runs its
     build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR`
@@ -165,7 +165,7 @@ described in [The Pythonic interface](../python/pythonic.md); readers for whole 
 !!! tip "Make it yours"
     From one event to a sample: more events per medium with `--reuse`, several p̂<sub>T</sub>
     windows with `--pthat-bins`, several fragmentations with `--n-frag`, campaigns through
-    `run_jobs.sh`, and the whole R<sub>AA</sub> validation as one launcher in js-analysis:
+    `run_jobs.sh`, and the whole R<sub>AA</sub> validation as one launcher in glacier-analysis:
     [Au+Au jets (one stage)](auau-one-stage.md#commands).
 
 ## 2. Two Au+Au jet events
@@ -192,23 +192,23 @@ hadrons on the CPU.
 
     ```bash
     EX=/opt/glacier/production
-    W=$SCRATCH/xscape; mkdir -p $W
+    W=$SCRATCH/glacier-work; mkdir -p $W
     # stage 1
-    apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+    apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
       python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
     # stage 2: no GPU, no --nv
-    apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+    apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
       python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
     ```
 
 === "Mac"
 
     ```bash
-    cd ~/xscape/production/prod_AuAu_0_10_jet
+    cd ~/glacier-work/production/prod_AuAu_0_10_jet
     # stage 1: about 40 s on an M3 Max
-    python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/xscape/prod/out
+    python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
     # stage 2, on the CPU
-    python run_hadronize.py ~/xscape/prod/out -j 4 --oversample 500 --n-frag 50
+    python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
     ```
 
 === "Source build"
@@ -221,7 +221,7 @@ hadrons on the CPU.
 
 !!! warning "Put the output one level inside your directory"
     Every job records its seed in `seeds_used.tsv` in the **parent** of its output directory.
-    So write to `/work/out` (or `~/xscape/prod/out`), not to `/work` itself, whose parent is
+    So write to `/work/out` (or `~/glacier-work/prod/out`), not to `/work` itself, whose parent is
     inside the read-only image.
 
 With an explicit `--seed 1` the stem is `AuAu_0_10_jet_seed0001`. Stage 1 writes
@@ -239,15 +239,15 @@ The difference between the first two is the medium's response to the jet, at had
 Read the three together with [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]:
 [Hadrons](../analysis/hadrons.md).
 
-**Analyse them** with the analyses of [js-analysis](https://github.com/glacier-hic/glacier-analysis),
+**Analyse them** with the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis),
 from your clone of it (where it goes in each setup: [Choose your setup](../install/index.md)).
 The jet and wake observables of the two events, in the clone:
 
 ```bash
-python analysis/wake_hadrons.py OUTDIR -o wake_hadrons.h5     # OUTDIR: ~/xscape/prod/out on a Mac, ...
+python analysis/wake_hadrons.py OUTDIR -o wake_hadrons.h5     # OUTDIR: ~/glacier-work/prod/out on a Mac, ...
 ```
 
-In the container, run it as in [Production container](../install/container.md#7-the-analyses-js-analysis-and-analysis-without-a-gpu),
+In the container, run it as in [Production container](../install/container.md#7-the-analyses-glacier-analysis-and-analysis-without-a-gpu),
 with `./prod` mounted at `/data`: OUTDIR is then `/data/out`.
 
 !!! note "A first look at the hydro pair"

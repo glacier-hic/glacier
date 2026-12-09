@@ -1,23 +1,23 @@
 #!/bin/bash
-# smoke_wheel.sh ENV OUT -- the smoke suite of an installed xscape environment (test_wheel.sh
+# smoke_wheel.sh ENV OUT -- the smoke suite of an installed GLACIER Mac environment (test_wheel.sh
 # runs it after the Au+Au comparison; about 15 minutes on an M3 Max).
 #
-#   ./smoke_wheel.sh ~/.venvs/xscape-0.2.0 /tmp/smoke      # SMOKE_NET=0: skip the OSDF notebook
+#   ./smoke_wheel.sh ~/.venvs/glacier-0.2.0 /tmp/smoke      # SMOKE_NET=0: skip the OSDF notebook
 #
 # One line per check in OUT/smoke_results.tsv (name, expected, exit status, seconds, ok/FAIL);
-# exit 1 if any check failed. "stop" means the check must refuse with exit status 3 (xscape-run's
+# exit 1 if any check failed. "stop" means the check must refuse with exit status 3 (glacier-run's
 # and runJetscape's checks) and run nothing.
-#   commands   import pelicanfs and google_crc32c; xscape-selftest; --help of every xscape-*
+#   commands   import pelicanfs and google_crc32c; glacier-selftest; --help of every glacier-* (and its old xscape-* name)
 #              command, with its own name in the usage line
-#   copies     xscape-examples and xscape-utils into new directories; neither overwrites
-#   checks     runJetscape in an empty directory stops; xscape-run of the unchanged
+#   copies     glacier-examples and glacier-utils into new directories; neither overwrites
+#   checks     runJetscape in an empty directory stops; glacier-run of the unchanged
 #              examples/pythonic/oo_workflow.xml (one event) runs
-#   test XMLs  one event of each X-SCAPE test XML in share/xscape/config with xscape-run: the
+#   test XMLs  one event of each X-SCAPE test XML in share/xscape/config with glacier-run: the
 #              ones in RUNS run, every other one stops with its reason
-#   examples   one event of each example script that runs X-SCAPE, from the xscape-examples copy,
+#   examples   one event of each example script that runs X-SCAPE, from the glacier-examples copy,
 #              including the multi_hard ones (Au+Au with extras, Ne+Ne 5.36 TeV with a trigger,
-#              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by xscape-jobmon);
-#              xscape-run-jobs --dry-run; the Au+Au event as HepMC3 (hadrons_to_hepmc3.py), its
+#              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by glacier-jobmon);
+#              glacier-run-jobs --dry-run; the Au+Au event as HepMC3 (hadrons_to_hepmc3.py), its
 #              graphs checked
 #   js-analysis  the guide's step 6: a clone (JS_ANALYSIS=DIR: yours; else a fresh clone at the
 #              commit of glacier.lock.toml) in the environment: env/check_env.py,
@@ -61,23 +61,32 @@ grep_log() {
 
 echo "== commands"
 check imports 0 "$OUT" python -c 'import pelicanfs, google_crc32c, fsspec; fsspec.filesystem("osdf")'
-check selftest 0 "$OUT" xscape-selftest
-for c in runJetscape xscape-run xscape-fetch-data xscape-examples xscape-utils xscape-osdf \
-         xscape-upload-follow xscape-jobmon xscape-prodwizard xscape-h5-inspect \
-         xscape-check-deposition xscape-gcs; do
+check selftest 0 "$OUT" glacier-selftest
+for c in runJetscape glacier-run glacier-fetch-data glacier-examples glacier-utils glacier-osdf \
+         glacier-upload-follow glacier-jobmon glacier-prodwizard glacier-h5-inspect \
+         glacier-check-deposition glacier-gcs; do
   case $c in
     runJetscape) check "help_$c" 0 "$OUT" bash -c "$c --help; true" ;;   # X-SCAPE's own --help
-    xscape-run) check "help_$c" 0 "$OUT" bash -c "$c -h" ;;
-    xscape-gcs) check "help_$c" 0 "$OUT" env JS_GCS_NO_ENV=1 bash -c "$c --help" ;;   # (else it makes its environment in ~/.cache/js_gcs)
+    glacier-run) check "help_$c" 0 "$OUT" bash -c "$c -h" ;;
+    glacier-gcs) check "help_$c" 0 "$OUT" env JS_GCS_NO_ENV=1 bash -c "$c --help" ;;   # (else it makes its environment in ~/.cache/js_gcs)
     *) check "help_$c" 0 "$OUT" bash -c "$c --help"; grep_log "help_$c" "usage: $c" ;;
   esac
 done
+# the names up to js-contrib v1.9 still run the same commands (after a note), until GLACIER 2.0
+for c in xscape-run xscape-fetch-data xscape-examples xscape-utils xscape-osdf xscape-h5-inspect \
+         xscape-run-jobs; do
+  case $c in
+    xscape-run) check "old_name_$c" 0 "$OUT" bash -c "$c -h" ;;
+    *) check "old_name_$c" 0 "$OUT" bash -c "$c --help" ;;
+  esac
+  grep_log "old_name_$c" "since GLACIER 1.0"
+done
 
 echo "== copies"
-check examples 0 "$OUT" xscape-examples "$OUT/ex"                # -> ex/production, ex/examples
-check examples_again 1 "$OUT" xscape-examples "$OUT/ex"          # never overwrites
-check utils 0 "$OUT" xscape-utils "$OUT/utils"
-check utils_again 1 "$OUT" xscape-utils "$OUT/utils"         # never overwrites
+check examples 0 "$OUT" glacier-examples "$OUT/ex"                # -> ex/production, ex/examples
+check examples_again 1 "$OUT" glacier-examples "$OUT/ex"          # never overwrites
+check utils 0 "$OUT" glacier-utils "$OUT/utils"
+check utils_again 1 "$OUT" glacier-utils "$OUT/utils"         # never overwrites
 [ -f "$OUT/utils/jobmon.py" ] && [ -f "$OUT/utils/remote_transfer/js_osdf.py" ] \
   || { printf 'utils copy: files\t-\t-\t-\tFAIL\n' | tee -a "$R"; FAILED=1; }
 EX=$OUT/ex/examples; P=$OUT/ex/production
@@ -87,7 +96,7 @@ mkdir -p "$OUT/empty"
 check runjetscape_unprepared stop "$OUT/empty" runJetscape "$EX/pythonic/oo_workflow.xml"
 sed -E 's#<nEvents>[^<]*</nEvents>#<nEvents> 1 </nEvents>#' "$EX/pythonic/oo_workflow.xml" \
   > "$OUT/oo_workflow_1.xml"
-check xscape_run_oo_workflow 0 "$OUT" xscape-run -w "$OUT/runs/oo_workflow" -u "$OUT/oo_workflow_1.xml"
+check xscape_run_oo_workflow 0 "$OUT" glacier-run -w "$OUT/runs/oo_workflow" -u "$OUT/oo_workflow_1.xml"
 grep_log xscape_run_oo_workflow "iSS"
 
 echo "== X-SCAPE test XMLs ($TREE/config)"
@@ -100,7 +109,7 @@ for x in $(cd "$TREE/config" && find . -name '*.xml' ! -name jetscape_main.xml !
   short=${n#jetscape_user_}
   sed -E 's#<nEvents>[^<]*</nEvents>#<nEvents>1</nEvents>#' "$TREE/config/$x" > "$OUT/xml/$n.xml"
   case "$RUNS" in *" $short "*) e=0 ;; *) e=stop ;; esac
-  check "xml_$n" $e "$OUT" xscape-run -w "$OUT/runs/$n" -u "$OUT/xml/$n.xml"
+  check "xml_$n" $e "$OUT" glacier-run -w "$OUT/runs/$n" -u "$OUT/xml/$n.xml"
 done
 
 echo "== examples (from $EX)"
@@ -129,12 +138,12 @@ check nene_5360_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 \
   --outdir "$O/nene" --out NeNe_5360_seed0001.h5 --seed-registry none
 check oo_5360_mb_run_jobs 0 "$J" env TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign smoke 1 1 1 "$O/oo_mb" \
   --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml --hard none --extra-hard --hadrons-only
-check jobmon 0 "$OUT" xscape-jobmon "$O/oo_mb" --njobs 1
-check h5_inspect 0 "$OUT" bash -c "xscape-h5-inspect \$(ls '$O'/oo_mb/*_hadrons_bulk_jet.h5 | head -1)"
-check check_deposition 0 "$OUT" xscape-check-deposition "$O/auau_extra"
+check jobmon 0 "$OUT" glacier-jobmon "$O/oo_mb" --njobs 1
+check h5_inspect 0 "$OUT" bash -c "glacier-h5-inspect \$(ls '$O'/oo_mb/*_hadrons_bulk_jet.h5 | head -1)"
+check check_deposition 0 "$OUT" glacier-check-deposition "$O/auau_extra"
 # the campaign runner as a command (its driver: $PROD_SCRIPT, default the pair driver): the
 # commands only, nothing written
-check run_jobs_dry 0 "$OUT" xscape-run-jobs --dry-run 2 1 1 "$O/dry"
+check run_jobs_dry 0 "$OUT" glacier-run-jobs --dry-run 2 1 1 "$O/dry"
 grep_log run_jobs_dry "seed 2 \\(to run\\): .*run_prod.py --events 1 --seed 2"
 [ ! -e "$O/dry" ] || { printf 'run_jobs_dry: wrote files\t-\t-\t-\tFAIL\n' | tee -a "$R"; FAILED=1; }
 # the event as HepMC3 for Rivet (pyhepmc), with the decay history and the beams

@@ -6,7 +6,7 @@
     [note on the analysis section](index.md).
 
 The bulk tools in
-[`analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/bulk) of js-analysis
+[`analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/bulk) of glacier-analysis
 compute, per event, the charged multiplicity Nch, the mean transverse momentum [pT] and the
 two-particle flow vₙ{2} with an η gap. They do it for the full event, for its parts, and as
 the paired difference to the jet-free background, with class averages and jackknife errors.
@@ -122,7 +122,7 @@ Each event also records N_coll, the number of extras and their summed E and pT (
 ## 3. The command line
 
 ```bash
-cd ~/js-analysis/analysis/bulk
+cd ~/glacier-analysis/analysis/bulk
 python bulk_obs.py out_had/                                  # every production file in it
 python bulk_obs.py "OUTBASE/gpu*/*_hadrons_bulk_jet.h5" --ncoll-classes 0 10 30 50 100 \
        --out bulk.json --table bulk_events.npz
@@ -141,7 +141,7 @@ python bulk_obs.py out_had/ --workers 8                     # 8 processes, the s
 | `--flow-eta-max` | `--eta-max` | outer edge of the subevents |
 | `--harmonics` | 2 3 | n of vₙ{2} |
 | `--events` | all | global events, `0:100` or `3,5,9` |
-| `--decay-to LEVEL` | `auto` | the decay level of the hadrons (after v1.7): base-level files decayed to `standard`, older files as stored; `stored`, `pi0_stable`, pids or per file type ([Analyse](index.md), the box at the top) |
+| `--decay-to LEVEL` | `auto` | the decay level of the hadrons: base-level files decayed to `standard`, older files as stored; `stored`, `pi0_stable`, pids or per file type ([Analyse](index.md), the box at the top) |
 | `--ncoll-min`, `--ncoll-max` | | an N_coll range |
 | `--ncoll-classes` | | N_coll percentile edges, e.g. `0 10 30 50 100` |
 | `--max-blocks` | 100 | jackknife blocks (at most) |
@@ -184,7 +184,7 @@ class, per composition and per difference, every quantity as (value, jackknife e
 
 ```python
 import sys
-sys.path.insert(0, "/path/to/js-analysis/analysis/bulk")
+sys.path.insert(0, "/path/to/glacier-analysis/analysis/bulk")
 from flow import Cuts, event_table, select, class_averages
 from pyglacier.hadrons_h5 import HadronFileReader
 
@@ -206,12 +206,12 @@ Minimum bias, correlated legs, a few oversamples, then the paired differences pe
 class:
 
 ```bash
-cd prod_AuAu_0_10_jet      # in your copy of the production (xscape-examples: DEST/production; source build: production/)
+cd prod_AuAu_0_10_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated
 OUT=$PWD/out_mb_x
-cd ~/js-analysis/analysis/bulk
+cd ~/glacier-analysis/analysis/bulk
 python bulk_obs.py $OUT --ncoll-classes 0 50 100 --out mb_x.json
 # delta_bulk_jet/dc2, dpt, rdnch: the extras' wakes;  delta_full: + their fragments
 ```

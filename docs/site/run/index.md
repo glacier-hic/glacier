@@ -29,10 +29,10 @@ surrogates. This section shows how to run them, from the fastest to the most com
 
 You need one of the
 two ready-made setups, the [production container](../install/container.md) (Linux with an
-NVIDIA GPU, or an HPC cluster) or the [xscape wheel](../install/mac.md) (Apple Silicon Mac),
+NVIDIA GPU, or an HPC cluster) or the [Mac wheel](../install/mac.md) (Apple Silicon Mac),
 or a [source build](../install/source.md).
 
-!!! abstract "Decay levels: what the productions store (defaults, releases after v1.7)"
+!!! abstract "Decay levels: what the productions store"
     **Default in every production driver: `--decay-level base`.** The jets' Pythia keeps π⁰, η,
     Σ⁰ and K⁰ undecayed (four `mayDecay = off` lines), the level at which iSS with the SMASH
     hadron list (EOS 91) already stores the bulk. Both legs of an event are then at one level, and
@@ -59,8 +59,8 @@ or a [source build](../install/source.md).
 
     **`--decay-level legacy`** decays the jets in Pythia as before (everything with cτ < 10 mm:
     π⁰, η, Σ⁰, resonances; K⁰ → K⁰<sub>S</sub>/K⁰<sub>L</sub>) and records no level; the bulk is
-    the same either way. Its files are those of v1.7, dataset for dataset, for the same seeds and
-    file identifier (checked for stage 2, p+p, O+O and the one-stage jobs, whose event record
+    the same either way. Its files are, dataset for dataset, those of older productions (before the
+    decay levels, js-contrib up to 1.7), for the same seeds and file identifier (checked for stage 2, p+p, O+O and the one-stage jobs, whose event record
     only gains the medium's `glauber_b`, `glauber_ncoll`, `glauber_npart`). The jet hadrons are then already at the particle level, and nothing is
     decayed when reading. Use it
 
@@ -95,13 +95,12 @@ or a [source build](../install/source.md).
     lost); photons below 0.5 GeV need about 1.5 (stored at |η| < 1.5, 3.9 % of the photons at
     |η| < 1 are lost, all below 0.5 GeV). The drivers print this note.
 
-!!! warning "Energy-loss start time: `<Eloss><tStart>` decides after v1.6"
-    From the release after v1.6 on, the `<Eloss><tStart>` of the user XML is the start of the
-    medium interaction of MATTER, LBT and AdS/CFT, also with a hydro (as in JETSCAPE). Up to v1.6
-    X-SCAPE replaced it by MUSIC's τ<sub>0</sub>, 0.40 fm/c in the 3D chain (the strings are deposited
-    at 0.424 fm/c). The A+A XMLs now set AA22's
-    (the hard tune's) 0.6 fm/c, so samples made with v1.6 and earlier and with later versions are
-    not combinable; JETSCAPE's paper finds R<sub>AA</sub> insensitive to the start between 0.3 and
+!!! warning "Energy-loss start time: `<Eloss><tStart>`"
+    The `<Eloss><tStart>` of the user XML is the start of the medium interaction of MATTER, LBT
+    and AdS/CFT, also with a hydro (as in JETSCAPE); the A+A XMLs set AA22's (the hard tune's)
+    0.6 fm/c. Older productions (js-contrib up to 1.6) started it at MUSIC's τ<sub>0</sub> instead,
+    0.40 fm/c in the 3D chain (the strings are deposited at 0.424 fm/c), so their samples and
+    current ones are not combinable; JETSCAPE's paper finds R<sub>AA</sub> insensitive to the start between 0.3 and
     0.9 fm/c (2204.01163, Fig. 9). `<Eloss><tStartFromHydro> 1` restores the old rule. MUSIC prints
     the start per event (`Energy loss start time = ... fm/c`), MATTER and LBT once at the start of
     the run, and the production files record it (`eloss_tstart`).
@@ -114,17 +113,17 @@ each in a folder with a driver script, a user XML in `production/config/`, and a
 for campaigns. In the container they are under
 `/opt/glacier/production` (Docker starts in its
 `prod_AuAu_0_10_jet`; the productions run from there with their output under `/work`), and
-`xscape-examples /work` copies them into your mounted directory. On a Mac,
-`xscape-examples ~/xscape` does the same. The analyses of the outputs are in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) ([Analyse](../analysis/index.md)).
+`glacier-examples /work` copies them into your mounted directory. On a Mac,
+`glacier-examples ~/glacier-work` does the same. The analyses of the outputs are in
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) ([Analyse](../analysis/index.md)).
 
 | production | physics | writes | page |
 |---|---|---|---|
 | `prod_AuAu_0_10` | 0–10 % Au+Au at 200 GeV: 3D MC-Glauber strings, MUSIC on the GPU, no jet | hydro evolutions on a chosen output grid, in the FNO4d training format (`run_prod.py`) | [below](#hydro-only-prod_auau_0_10) |
 | `prod_AuAu_0_10_jet` | the same medium with a jet: PythiaGun, Matter + LBT, the causal liquefier feeding the energy lost back into a second MUSIC run | a background/jet **pair** of hydro evolutions per event, the freeze-out surfaces and final partons, and (in stage 2) the hadron files | [Au+Au jets](auau-jet.md) |
 | `prod_AuAu_0_10_jet`, one hydro leg (`run_prod_jet_single.py`) | Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for `--reuse N` jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression | the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (`--no-bulk-hadrons`: jets only); no hydro files | [Au+Au jets in one stage](auau-one-stage.md) |
-| `prod_AuAu_0_10_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs (after v1.6) | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |
-| `prod_AuAu_0_10_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain (after v1.7) | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
+| `prod_AuAu_0_10_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |
+| `prod_AuAu_0_10_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
 | `prod_OO_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md) |
 | `prod_OO_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md) |
 | Z+jet (`tools/zjet/`) | Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
@@ -147,7 +146,7 @@ Every production works the same way.
   that occurs more than once needs its index, `Hydro[2]/MUSIC/...`), not one with child
   elements, and a value the driver sets itself, or in a block it does not run, stops the job at
   start instead of being lost. What the drivers share (options, the medium, the hard process,
-  the XML editing) is the package [`pyglacier.prod`][pyglacier.prod], from v1.9.
+  the XML editing) is the package [`pyglacier.prod`][pyglacier.prod].
 - **`run_jobs.sh` for campaigns.** It runs many jobs, `-j P` at a time on one GPU, each in its
   own working directory, and is resumable: run the same command again and finished jobs are
   skipped.
@@ -156,8 +155,8 @@ Every production works the same way.
   ./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver options]
   ```
 
-  From v1.9 the runner is the package's [`pyglacier.jobs`][pyglacier.jobs] (also the command
-  `xscape-run-jobs`, with the driver in `$PROD_SCRIPT`); the three `run_jobs.sh` set their
+  The runner is the package's [`pyglacier.jobs`][pyglacier.jobs] (also the command
+  `glacier-run-jobs`, with the driver in `$PROD_SCRIPT`); the three `run_jobs.sh` set their
   production's driver and file names and run it. `--dry-run` prints every job's command and
   writes nothing.
 

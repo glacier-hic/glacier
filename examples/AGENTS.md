@@ -3,7 +3,7 @@
 This file sits next to [GLACIER](https://github.com/glacier-hic/glacier)'s production drivers
 (`production/`) and examples (`examples/`): GPU-accelerated X-SCAPE heavy-ion simulations driven
 from Python (`import pyglacier`; `import jetscape` is the same package, the name up to
-js-contrib v1.9). It is either a user's copy made with `xscape-examples DIR` (production
+js-contrib v1.9). It is either a user's copy made with `glacier-examples DIR` (production
 container, Mac wheel: `DIR/production`, `DIR/examples` and this file in `DIR`) or a glacier
 checkout (`examples/AGENTS.md`). The user is usually a physicist who wants to run events, a
 production, or an analysis of production files, not to develop X-SCAPE.
@@ -19,7 +19,7 @@ Ask the user if it is not clear; the commands differ.
 | installation | how to recognise it | how a command runs |
 |---|---|---|
 | **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/glacier-hic/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
-| **Mac wheel** (Apple Silicon) | `~/.venvs/xscape-VER`, commands `xscape-selftest`, `xscape-run` | `source ~/.venvs/xscape-VER/bin/activate`, then `python script.py` or `xscape-*` |
+| **Mac wheel** (Apple Silicon) | `~/.venvs/glacier-VER`, commands `glacier-selftest`, `glacier-run` | `source ~/.venvs/glacier-VER/bin/activate`, then `python script.py` or `xscape-*` |
 | **source build** | a glacier checkout: `glacier.lock.toml` at its top, X-SCAPE in `external/xscape` | in the environment it was built in (often conda `js_fno`), build in `external/xscape/build_gpu` |
 | **analysis only** | no X-SCAPE; the analysis venv of a js-analysis clone (`~/.venvs/js_analysis`) | reads files; cannot run events or `hadronize.py` |
 
@@ -30,14 +30,14 @@ analyses.
 
 **Container.** You run on the host, X-SCAPE runs in the image. Wrap every command. `WORK` is
 the host directory that is `/work` inside: if this copy was made with
-`xscape-examples /work`, it is the directory that holds this file.
+`glacier-examples /work`, it is the directory that holds this file.
 
 ```bash
 # Docker: --gpus all for the GPU, --user so that the outputs belong to the user
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/examples/pythonic \
   ghcr.io/glacier-hic/glacier-prod:cu126 python oo_workflow.py --events 1 --outdir /work/out_oo
 # Apptainer: --nv for the GPU, --pwd for the working directory
-apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_prod.sif \
+apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" glacier_prod.sif \
   python oo_workflow.py --events 1 --outdir /work/out_oo
 ```
 
@@ -49,8 +49,8 @@ apptainer exec --nv --pwd /work/examples/pythonic --bind "$WORK:/work" xscape_pr
   unasked.
 
 **Mac wheel.** MUSIC runs on the Mac's GPU without a setting. Tools are commands:
-`xscape-run`, `xscape-prodwizard`, `xscape-jobmon`, `xscape-h5-inspect`, `xscape-osdf`,
-`xscape-selftest`, `xscape-fetch-data`; `xscape-utils DIR` copies GLACIER's `tools/`. The
+`glacier-run`, `glacier-prodwizard`, `glacier-jobmon`, `glacier-h5-inspect`, `glacier-osdf`,
+`glacier-selftest`, `glacier-fetch-data`; `glacier-utils DIR` copies GLACIER's `tools/`. The
 wheel has no ROOT, PyTorch or SMASH. The user's Terminal runs zsh, which hands a pasted
 `# comment` on to the command unless `interactivecomments` is on, and then runs nothing of the
 pasted block (`zsh: number expected`): give a Mac user commands without comments (a `setopt` as
@@ -76,7 +76,7 @@ python run_hadronize.py OUT/out -j 4 --oversample 500 --n-frag 50               
 The first event's analysis, from the user's js-analysis clone (section 6):
 `python analysis/tutorials/first_event.py OUT` prints its record, dN_ch/deta and the jets.
 
-On the Mac wheel, `xscape-selftest` checks the installation itself.
+On the Mac wheel, `glacier-selftest` checks the installation itself.
 
 ## 3. What is here
 
@@ -105,7 +105,7 @@ before you change a command line.
   registry `seeds_used.tsv` is written to its parent. Finished jobs are skipped when the same
   command runs again. `--dry-run` prints every job's command and runs nothing: show it to the
   user before a campaign. `run_jobs.sh` is a thin wrapper of the package's runner
-  `pyglacier.jobs` (also the command `xscape-run-jobs`), which runs the driver in `$PROD_SCRIPT`.
+  `pyglacier.jobs` (also the command `glacier-run-jobs`), which runs the driver in `$PROD_SCRIPT`.
 - **Which files a campaign needs** depends on the analysis: the hadron-level analyses (the wake
   in hadrons, R<sub>AA</sub>, jets) need `--write-particlize both` and then stage 2, or
   `--hadrons-only` (hadrons made in the job); without either, a jet job writes only the hydro
@@ -124,7 +124,7 @@ before you change a command line.
 - **Planning and watching:** `prodwizard.py` writes the launch commands for a machine,
   `jobmon.py OUTDIR` shows jobs, events per hour and failures, `check_deposition.py OUTDIR`
   flags jobs that lost almost no jet energy (GLACIER's `tools/`; on the Mac wheel
-  `xscape-prodwizard`, `xscape-jobmon`, `xscape-check-deposition`). A failed job's reason is in
+  `glacier-prodwizard`, `glacier-jobmon`, `glacier-check-deposition`). A failed job's reason is in
   `OUTDIR/<stem>.log`.
 
 ## 5. The files and how to read them
@@ -180,12 +180,12 @@ same environment as this directory:
 
 | installation | where the clone usually is | how its scripts run |
 |---|---|---|
-| production container | `$WORK/js-analysis` on the host, `/work/js-analysis` inside | `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/js-analysis IMAGE python ...` (no `--gpus` for analyses) |
-| Mac wheel | `~/xscape/js-analysis`, next to this copy | in the activated wheel environment |
-| source build | anywhere, e.g. `~/js-analysis` | in the build's environment, after `source <clone>/env/use_tree.sh <X-SCAPE tree>` |
+| production container | `$WORK/glacier-analysis` on the host, `/work/glacier-analysis` inside | `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/glacier-analysis IMAGE python ...` (no `--gpus` for analyses) |
+| Mac wheel | `~/glacier-work/glacier-analysis`, next to this copy | in the activated wheel environment |
+| source build | anywhere, e.g. `~/glacier-analysis` | in the build's environment, after `source <clone>/env/use_tree.sh <X-SCAPE tree>` |
 
 If there is no clone, ask before cloning it:
-`git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis` into the place above. For analysis
+`git clone https://github.com/glacier-hic/glacier-analysis.git` into the place above. For analysis
 work, read its `AGENTS.md` (at the clone's top) before anything else. It needs GLACIER (for
 js-contrib v1.9: its tag `v1.9`); an older installation fails there with `AttributeError: ... parse_decay_to` or a
 message from `analysis/common`.
@@ -197,7 +197,7 @@ message from `analysis/common`.
    user's explicit go: they take hours of GPU time and many GB of disk.
 2. **Never write into the installation**: not into `/opt/glacier` or `/opt/X-SCAPE`, the wheel's
    `site-packages`, or (unless the user develops it) the source tree. Work in this copy and in
-   the user's output directories. `xscape-examples` never overwrites; a fresh copy needs a
+   the user's output directories. `glacier-examples` never overwrites; a fresh copy needs a
    new directory.
 3. **Do not delete or overwrite production output.** A new setting gets a new OUTDIR.
 4. **Oversamples are not events.** The N oversamples of one hadron file unit are N samplings

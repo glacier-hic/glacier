@@ -12,11 +12,10 @@
     results, not vetted. The comparison with 3D and its figures:
     [Wake approx. in 2+1D](../analysis/wake-2d.md) under Analyse.
 
-!!! warning "Requires js-contrib later than 1.7"
-    The wake approximation is in the releases after v1.7 (and every GLACIER): `run_prod_wake_2d.py` and
-    `pyglacier.wake2d`, with X-SCAPE contrib's liquefier 2D mode, per-leg droplet weights and
-    η-moment solver, and iSS with `decay_vertex_at_production`. v1.7 and its containers and Mac
-    wheel do not have it. Tested with CUDA (NVIDIA GB10); Apple Metal is untested.
+!!! warning "Tested with CUDA"
+    The wake approximation (`run_prod_wake_2d.py` and `pyglacier.wake2d`, with X-SCAPE contrib's
+    liquefier 2D mode, per-leg droplet weights and η-moment solver, and iSS with
+    `decay_vertex_at_production`) is tested with CUDA (NVIDIA GB10); Apple Metal is untested.
 
 The [rapid 2+1D production](rapid-2d.md) puts jets into a boost-invariant 2+1D medium (TRENTo + free
 streaming + 2+1D MUSIC, JETSCAPE's SIMS and AA22 settings) but the medium does not respond to them.
@@ -117,7 +116,7 @@ PROD_SCRIPT=$PWD/run_prod_wake_2d.py TAG_PREFIX=wake_2d_seed \
 | `--hard pythia\|pgun\|pgun-dijet` | the hard process: PythiaGun (default), one parton, or a back-to-back pair |
 | `--eta-c event\|ETA` | the moments' centre: the event's droplets (default) or a fixed rapidity |
 | `--no-kernel-moments` | without the kernel's own η width in leg C (only for tests) |
-| `--decay-level base\|legacy` | the jets' decay level, default `base` (after v1.7; [Run](index.md), the box at the top) |
+| `--decay-level base\|legacy` | the jets' decay level, default `base` ([Run](index.md), the box at the top) |
 | `--file-uuid UUID\|FILE` | the job's file identifier, which seeds the hadronization (default: a new one per job): a stored hadron file's makes a rerun repeat that job's files bit for bit ([Reproducing a job](auau-jet.md#reproducing-a-job)) |
 | `--write-surfaces`, `--write-fields TAUS` | also store the surfaces, the droplets and the hydro fields (for the 3D comparison) |
 

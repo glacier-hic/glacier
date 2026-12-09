@@ -9,7 +9,7 @@
 #
 #   TOOLS_BIN=<venv>/bin LBT_FROM=<checkout>/external_packages/LBT-tables ./test_wheel.sh /tmp/t ref
 #   TOOLS_BIN=<venv>/bin LOCK_URL=https://github.com/<repo>/releases/download/<tag>/<lock> ./test_wheel.sh /tmp/t ref
-# Without LBT_FROM, xscape-fetch-data downloads the tables (XSCAPE_CACHE: where to).
+# Without LBT_FROM, glacier-fetch-data downloads the tables (XSCAPE_CACHE: where to).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -20,7 +20,7 @@ UV=${TOOLS_BIN:+$TOOLS_BIN/}uv
 DIST=$HERE/dist
 # LOCK_URL: install from a release (its lock names the wheels by URL), else from dist/
 LOCK_URL=${LOCK_URL:-}
-[ -n "$LOCK_URL" ] || LOCK=$(ls "$DIST"/xscape-*.lock.txt)
+[ -n "$LOCK_URL" ] || LOCK=$(ls "$DIST"/glacier-*.lock.txt)
 U=11111111-2222-3333-4444-555555555555
 
 # no X-SCAPE settings, no conda, no checkout on the path
@@ -45,10 +45,10 @@ echo "== libraries loaded from outside the wheel and macOS (should be none)"
 DYLD_PRINT_LIBRARIES=1 python -c 'import pyglacier' 2>&1 | grep -E '/opt/homebrew|/usr/local|miniconda|anaconda' || echo "none"
 DYLD_PRINT_LIBRARIES=1 runJetscape --help 2>&1 | grep -E '/opt/homebrew|/usr/local|miniconda' || echo "none (runJetscape)"
 
-if [ -n "${LBT_FROM:-}" ]; then xscape-fetch-data lbt --from "$LBT_FROM"; else xscape-fetch-data lbt; fi
+if [ -n "${LBT_FROM:-}" ]; then glacier-fetch-data lbt --from "$LBT_FROM"; else glacier-fetch-data lbt; fi
 
 mkdir -p "$OUT/run" && cd "$OUT/run"
-xscape-examples "$OUT/run"
+glacier-examples "$OUT/run"
 cd "$OUT/run/production/prod_AuAu_0_10_jet"
 python -c 'import pyglacier as js; print("core", js.pyjetscape_core.__file__, js.pyjetscape_core.MUSIC_BACKEND)'
 /usr/bin/time -p python run_prod_jet.py --events 2 --seed 1 --reuse 2 --write-particlize both \

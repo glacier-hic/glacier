@@ -4,7 +4,7 @@ tests/test_install_paths.py
 An installed X-SCAPE (the xscape wheel, docs: "Packaging X-SCAPE for Metal Macs"):
 pyglacier.paths falls back to the wheel's installed tree, '../' paths with no target to the
 build's asset of the same name, the hydro label from the core's MUSIC_BACKEND, the iSS
-commit from BUILD_INFO.txt, and xscape-examples.  A stand-in installed tree in a temporary
+commit from BUILD_INFO.txt, and glacier-examples.  A stand-in installed tree in a temporary
 directory; nothing here runs X-SCAPE.
 
     pytest tests/test_install_paths.py -q
@@ -317,7 +317,7 @@ def test_build_or_job_dir(monkeypatch, tmp_path):
 
 
 def test_example_xmls_parse():
-    """Every XML the examples ship parses (an XML comment may not hold '--'): xscape-run,
+    """Every XML the examples ship parses (an XML comment may not hold '--'): glacier-run,
     JobDir and X-SCAPE's run_xml.py read them with ElementTree before X-SCAPE does."""
     root = Path(__file__).resolve().parents[2]
     bad = []

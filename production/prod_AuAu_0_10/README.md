@@ -42,7 +42,7 @@ python run_prod.py --events 1 --seed 1 --grid my_grid.yaml --dry-run   # check a
 ```
 
 You can launch it from any directory. From js-contrib v1.9 the runner is the package's
-`pyglacier.jobs` (also `xscape-run-jobs`); `run_jobs.sh` sets this production's driver, file
+`pyglacier.jobs` (also `glacier-run-jobs`); `run_jobs.sh` sets this production's driver, file
 prefix and default OUTDIR and runs it, with the same options, messages and files as before.
 
 **Several GPUs: one campaign per GPU.** music4gpu always runs on the first visible CUDA

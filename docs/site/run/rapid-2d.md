@@ -1,10 +1,7 @@
 # Rapid: 2+1D hydro
 
-!!! warning "Requires js-contrib later than 1.6"
-    The 2+1D chain is in the releases after v1.6: the [production container](../install/container.md)
-    and the [xscape Mac wheel](../install/mac.md) of a later version run it as they are; v1.6 and its
-    containers and Mac wheel do not have it. Its tune
-    is **provisional**: the SIMS parameters come from the example XML in the X-SCAPE repository and may
+!!! warning "A provisional tune"
+    The 2+1D chain's tune is **provisional**: the SIMS parameters come from the example XML in the X-SCAPE repository and may
     not be JETSCAPE's final ones; clarification and improvements are forthcoming. Model results, not
     vetted.
 
@@ -40,7 +37,7 @@ for dN/dη from it).
 
 From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on
 [the container page](../install/container.md); on a Mac: in the wheel's environment, in the copy
-`xscape-examples` makes). Every job runs in its own working directory, so several can run at once:
+`glacier-examples` makes). Every job runs in its own working directory, so several can run at once:
 
 ```bash
 # one job: 10 jet events, a new medium every event, free streaming on the GPU
@@ -78,7 +75,7 @@ and every jet event gets its own sample of the unmodified medium (the medium doe
 | `--no-bulk-hadrons` | no bulk file: no freeze-out surface, no iSS (jets only, the cheapest) |
 | `--bulk-oversample N` | N independent bulk samples per jet event (sample 0 is the N = 1 sample; the others come from further iSS passes over the same surface); with `--bulk-only` N samples per medium |
 | `--bulk-only` | the medium and its bulk hadrons alone: no hard process, no energy loss, no jet file |
-| `--decay-level base\|legacy` | the jets' decay level, default `base` (after v1.7; [Run](index.md), the box at the top) |
+| `--decay-level base\|legacy` | the jets' decay level, default `base` ([Run](index.md), the box at the top) |
 | `--bulk-eta-max X`, `--bulk-charged` | keep only hadrons with \|η\| < X (default: the jet file's `--eta-max`), only charged ones |
 | `--bulk-2d-ymax Y` | 2+1D media: the bulk file is a complete boost-invariant event at \|η\| < Y (default 1; 0: one unit of η<sub>s</sub>, as the earlier files) |
 
@@ -121,7 +118,7 @@ run gets:
 
 The Au+Au R<sub>AA</sub> validation on the 2+1D medium (the 3D run's parts, seeds and statistics,
 78,042 events; [results](../analysis/auau-rhic.md)), from `analysis/AuAu-RHIC` of your
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
 
 ```bash
 ./run_validation.sh --out OUT --medium 2d --n-frag 10 -j 10 a b c

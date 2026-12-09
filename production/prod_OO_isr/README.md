@@ -177,7 +177,7 @@ one container per GPU with these settings (8 jobs per GPU, 3 threads,
 ```bash
 OO=/opt/glacier/production/prod_OO_isr
 apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
-  --pwd "$OO" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
+  --pwd "$OO" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   ./run_jobs.sh -j 8 --mps 32 60 0 /work/OO_a --bulk-hadrons 100 --no-particlize
 ```
 
@@ -191,7 +191,7 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
 - **Nothing to set for iMATTER:** the image sets `PYTHIA8DATA`, and iMATTER finds Pythia's
   PDF tables next to it.
 - **The notebook** `oo_isr_overview.ipynb` needs Jupyter. Images built since 2026-10-28 have
-  it (`xscape-jupyter`, not in the `-slim` variants:
+  it (`glacier-jupyter`, not in the `-slim` variants:
   [`packaging/container/README_Container_Usage.md`](../../packaging/container/README_Container_Usage.md#jupyter));
   with an older image, run it on the host or in the analysis venv
   ([js-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)) on the files in `/work`.

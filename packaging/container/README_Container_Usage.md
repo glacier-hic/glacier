@@ -52,7 +52,7 @@ Each tag comes as:
 - `cu126-viz` — with pyvista/vtk for `contribs/Visualization` (off-screen rendering).
 - `...-gcs` — with Google Cloud Storage for Python.
 
-The analysis packages, the helpers (`xscape-examples`, `xscape-jupyter`) and `PYTHONPATH` are
+The analysis packages, the helpers (`glacier-examples`, `glacier-jupyter`) and `PYTHONPATH` are
 in the images built since 2026-10-28 (js-contrib `container_user`); older images only run
 the production scripts.
 
@@ -65,8 +65,8 @@ docker run --rm ghcr.io/glacier-hic/glacier-prod:cu126 \
   python /opt/glacier/packaging/container/image_check.py --analysis
 
 # Apptainer
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
-apptainer exec --nv xscape_prod.sif nvidia-smi
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
+apptainer exec --nv glacier_prod.sif nvidia-smi
 ```
 
 `image_check.py` ends with `image_check: all ok` (it also runs when the image is built).
@@ -78,12 +78,12 @@ apptainer exec --nv xscape_prod.sif nvidia-smi
 
 ```bash
 mkdir -p work
-git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses (once)
+git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126 bash -c \
-  'test -d /work/examples || xscape-examples /work; cd /work/examples/pythonic &&
+  'test -d /work/examples || glacier-examples /work; cd /work/examples/pythonic &&
    python oo_workflow.py --events 1 --outdir /work/out_oo'
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_oo
 ```
 
@@ -177,13 +177,13 @@ into `/work` once and work on the copy:
 ```bash
 mkdir -p work
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
-  xscape-examples /work
+  glacier-examples /work
 ```
 
 `work/production/` now holds the production scripts, their notebooks and the user XMLs
 (`config/`), `work/examples/` the Pythonic examples (`pythonic/`) and the toy modules
 (`python_modules/`), editable on the host with your own editor. The analyses
-are in js-analysis, cloned into `work/js-analysis` ([§3](#3-analysis-only)). `xscape-examples`
+are in js-analysis, cloned into `work/glacier-analysis` ([§3](#3-analysis-only)). `glacier-examples`
 never overwrites: for a fresh copy give a new directory.
 
 Run one, here the O+O workflow as a script ([`oo_workflow.py`](../../examples/pythonic/oo_workflow.py):
@@ -280,20 +280,20 @@ No GPU and no simulation: the image is the analysis environment. Leave out `--gp
 The physics analyses (R_AA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT readers,
 the Rivet analyses) are not in the image: they live in
 [js-analysis](https://github.com/glacier-hic/glacier-analysis). Clone it once on the host into the
-directory you mount at `/work`, so that it is at `/work/js-analysis`, editable on the host, and
+directory you mount at `/work`, so that it is at `/work/glacier-analysis`, editable on the host, and
 the results land in your clone; mount the production files next to it:
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # update: git -C work/js-analysis pull
+git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # update: git -C work/glacier-analysis pull
 
-# the jet and wake observables of a production directory -> work/js-analysis/wake_hadrons.h5
+# the jet and wake observables of a production directory -> work/glacier-analysis/wake_hadrons.h5
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/prod:/data:ro" \
-  -w /work/js-analysis ghcr.io/glacier-hic/glacier-prod:cu126 \
+  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 
 # check the environment and open every file of a production directory
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/prod:/data:ro" \
-  -w /work/js-analysis ghcr.io/glacier-hic/glacier-prod:cu126 \
+  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126 \
   python env/check_env.py /data/out --no-render
 
 # a script of yours on your files
@@ -301,8 +301,8 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126 python my_analysis.py /work/data
 ```
 
-Apptainer: `git clone ... $W/js-analysis`, then
-`apptainer exec --pwd /work/js-analysis --bind $W:/work xscape_prod.sif python analysis/wake_hadrons.py /work/out -o wake_hadrons.h5`.
+Apptainer: `git clone ... $W/glacier-analysis`, then
+`apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif python analysis/wake_hadrons.py /work/out -o wake_hadrons.h5`.
 The image's `pyglacier` points the analyses at the image's drivers, so the scripts that make
 their own input files run them (give them `--gpus all`). js-analysis needs the readers of v1.9
 or later: any GLACIER image.
@@ -314,10 +314,10 @@ the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
 
 | notebook | where | reads |
 |---|---|---|
-| `pythonic/oo_analysis.ipynb` | `xscape-examples`' copy | the O+O hadron files **streamed from the OSDF** (public, nothing to download) |
-| `pythonic/oo_workflow.ipynb` (sections 4-6) | `xscape-examples`' copy | the hadron files of your own run |
-| `prod_AuAu_0_10_jet/jet_wake.ipynb` | `xscape-examples`' copy | a pair file and its hadron files |
-| `prod_OO_isr/oo_isr_overview.ipynb` | `xscape-examples`' copy | an O+O production |
+| `pythonic/oo_analysis.ipynb` | `glacier-examples`' copy | the O+O hadron files **streamed from the OSDF** (public, nothing to download) |
+| `pythonic/oo_workflow.ipynb` (sections 4-6) | `glacier-examples`' copy | the hadron files of your own run |
+| `prod_AuAu_0_10_jet/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
+| `prod_OO_isr/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your js-analysis clone | a production directory |
 | `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your js-analysis clone | the outputs of `wake_hadrons.py`, `wake_observables.py` |
 
@@ -329,18 +329,18 @@ Without a container, the same packages come as a venv: [js-analysis `env/`](http
 
 ## Jupyter
 
-`xscape-jupyter [DIR]` starts JupyterLab on port 8888 with `DIR` (default `/work`) as its
+`glacier-jupyter [DIR]` starts JupyterLab on port 8888 with `DIR` (default `/work`) as its
 root, and prints the URL with its access token.
 
 **On your workstation (Docker):**
 
 ```bash
 docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -p 8888:8888 \
-  -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 xscape-jupyter
+  -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 glacier-jupyter
 ```
 
 Open the `http://127.0.0.1:8888/lab?token=...` line it prints. The notebooks in
-`work/examples/` (from `xscape-examples`) open with the image's Python ("Python 3
+`work/examples/` (from `glacier-examples`) open with the image's Python ("Python 3
 (ipykernel)"); simulations in a notebook use the GPU as scripts do. Stop with Ctrl-C (twice).
 
 - **Another port:** `-p 8890:8888`, then `127.0.0.1:8890`.
@@ -361,27 +361,27 @@ Three differences to Docker: `--nv` for the GPU, `--bind` for `/work`, and it st
 current directory (not the image's start directory), so give `--pwd` or full paths.
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
-W=$SCRATCH/xscape; mkdir -p $W
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
+W=$SCRATCH/glacier-work; mkdir -p $W
 EX=/opt/glacier/production
 
 # 1 productions (more in BuildContainerProd.md: SLURM arrays, several GPUs): stage 1 on the GPU,
 #   stage 2 (the hadrons) on the CPU
-apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
-apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work xscape_prod.sif \
+apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 
 # 2 the examples, a script of your own
-apptainer exec --bind $W:/work xscape_prod.sif xscape-examples /work
-apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work xscape_prod.sif \
+apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
+apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work glacier_prod.sif \
   python oo_workflow.py --events 3 --outdir /work/out_oo
 
 # 3 analysis, no GPU: js-analysis cloned into $W, then your own scripts
-git clone https://github.com/glacier-hic/glacier-analysis.git $W/js-analysis     # once
-apptainer exec --pwd /work/js-analysis --bind $W:/work xscape_prod.sif \
+git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # once
+apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_oo
-apptainer exec --pwd /work --bind $W:/work xscape_prod.sif python my_analysis.py
+apptainer exec --pwd /work --bind $W:/work glacier_prod.sif python my_analysis.py
 ```
 
 In a SLURM batch script these lines run as they are (after `#SBATCH --gpus=1` etc.).
@@ -390,11 +390,11 @@ In a SLURM batch script these lines run as they are (after `#SBATCH --gpus=1` et
 
 ```bash
 salloc --gpus=1 --time=2:00:00                  # your site's options; you land on a node
-apptainer exec --nv --bind $SCRATCH/xscape:/work xscape_prod.sif xscape-jupyter
+apptainer exec --nv --bind $SCRATCH/glacier-work:/work glacier_prod.sif glacier-jupyter
 #   -> prints http://127.0.0.1:8888/lab?token=... and the node's name is `hostname`
 ```
 
-In Apptainer, `xscape-jupyter` listens on 127.0.0.1 only (the node is shared). From your
+In Apptainer, `glacier-jupyter` listens on 127.0.0.1 only (the node is shared). From your
 laptop, tunnel through the login node to the compute node:
 
 ```bash
@@ -421,7 +421,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 | `No CUDA device found ... falling back to CPU` | no `--gpus all` / `--nv`, or the driver is older than the image's CUDA: `nvidia-smi`, take `cu124` for R550 drivers |
 | `docker: could not select device driver "" with capabilities: [[gpu]]` | the NVIDIA Container Toolkit is not installed on the host |
 | `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_AuAu_0_10_jet` or use the full path |
-| `xscape-examples: ... exists and is not empty` | it never overwrites: give another directory |
+| `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `JobDir: not found: .../music_input` | `JETSCAPE_BUILD` or `XSCAPE` set to something else; in the image leave them unset |
 | `ModuleNotFoundError: awkward` (fastjet, Jupyter, ...) | a `-slim` image, or an image older than 2026-10-28 |
 | Jupyter: page does not load | Docker: `-p 8888:8888` missing; Apptainer: tunnel to the node, not the login node |
@@ -435,10 +435,10 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 
 | command | does |
 |---|---|
-| `xscape-examples [DEST]` | copies the production and the examples to `DEST/production` and `DEST/examples` (default `DEST` `/work`); never overwrites |
-| `xscape-utils [DEST]` | copies GLACIER's tools to `DEST` (default `/work/utils`) |
-| `xscape-jupyter [DIR] [options]` | JupyterLab in `DIR` (default `/work`), port `$JUPYTER_PORT` (8888); 0.0.0.0 in Docker, 127.0.0.1 in Apptainer (`$JUPYTER_IP`) |
-| `xscape-entry` | the entrypoint: a writable `HOME` for `docker --user`, then your command |
+| `glacier-examples [DEST]` | copies the production and the examples to `DEST/production` and `DEST/examples` (default `DEST` `/work`); never overwrites |
+| `glacier-utils [DEST]` | copies GLACIER's tools to `DEST` (default `/work/utils`) |
+| `glacier-jupyter [DIR] [options]` | JupyterLab in `DIR` (default `/work`), port `$JUPYTER_PORT` (8888); 0.0.0.0 in Docker, 127.0.0.1 in Apptainer (`$JUPYTER_IP`) |
+| `glacier-entry` | the entrypoint: a writable `HOME` for `docker --user`, then your command |
 | `python /opt/glacier/packaging/container/image_check.py [--analysis] [--viz]` | checks the image |
 
 **Environment** (set in the image):

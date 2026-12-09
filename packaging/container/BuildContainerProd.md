@@ -418,10 +418,10 @@ precompiled image is for, so treat it as a fallback.
 ### HPC: Apptainer / Singularity
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
 
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
-apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
+apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   python run_prod_jet.py --events 25 --seed 0 --write-particlize both --outdir /work/out
 ```
 
@@ -467,20 +467,20 @@ share its GPU. If the site offers GPU sharing (`--gres=shard` or `--gres=mps`), 
 SLURM jobs are an option too.
 
 ```bash
-apptainer pull xscape_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0
-SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
-SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0
+SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
+SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
   tools/slurm_prod_array.sh                                                  # 20 V100s
-SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 \
   EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
   sbatch --array=0-19 tools/slurm_prod_array.sh                              # the campaign setting
-SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb BINDS="$HOME/xml:/xml" \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb BINDS="$HOME/xml:/xml" \
   EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --write-particlize both" sbatch tools/slurm_prod_array.sh
-SIF=$PWD/xscape_prod.sif PROD=oo CAMPAIGN=OO_c1 \
+SIF=$PWD/glacier_prod.sif PROD=oo CAMPAIGN=OO_c1 \
   EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G tools/slurm_prod_array.sh
 
 # stage 2 on a CPU partition: task t hadronizes WORK/CAMPAIGN/t<ttt>
-SIF=$PWD/xscape_prod.sif CAMPAIGN=c2 sbatch --array=0-19 tools/slurm_hadronize.sh
+SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 sbatch --array=0-19 tools/slurm_hadronize.sh
 ```
 
 Settings of `slurm_prod_array.sh`, as environment variables at `sbatch` (defaults in the
@@ -490,7 +490,7 @@ script.
 
 | variable | default | meaning |
 |---|---|---|
-| `SIF` | `$HOME/xscape_prod.sif` | the image |
+| `SIF` | `$HOME/glacier_prod.sif` | the image |
 | `WORK` | `$SCRATCH/xscape_prod` (`$HOME/…` without `$SCRATCH`) | bound to `/work`: writable, the same for all tasks |
 | `PROD` | `auau` | `auau`: `prod_AuAu_0_10_jet`; `oo`: `prod_OO_isr` |
 | `CAMPAIGN` | `AuAu_0_10_jet` / `OO_isr` | the campaign; task `t` writes `WORK/CAMPAIGN/t<ttt>/`, named `CAMPAIGN_t<ttt>` |
@@ -595,7 +595,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
 
 # Apptainer: the same inside one apptainer exec
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
-apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif bash -c '
+apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
   trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
   CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 /work/out_gpu0 &
   CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 /work/out_gpu1 &
@@ -684,7 +684,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" \
 
 # Apptainer
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
-apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xscape_prod.sif \
+apptainer exec --nv --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10.xml \
     --events 25 --seed 1 --out PbPb_0_10_jet_seed0001.h5 --outdir /work/out
 
@@ -725,7 +725,7 @@ later on CPU nodes, from the stored `*_particlize.h5` files.
 
 ```bash
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
-apptainer exec --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
+apptainer exec --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   python hadronize.py /work/out/AuAu_0_10_jet_seed0001_particlize.h5 --oversample 500 --n-frag 50

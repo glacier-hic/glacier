@@ -6,18 +6,14 @@
     and compatible with the STAR and PHENIX data ([details and limits](#why-the-two-stage-xmls-now-use-aa22)). The validation at the LHC (Pb+Pb) still has to
     be done. Model results, not vetted.
 
-    **Requires js-contrib 1.9 or later** for the analysis: it is in
-    [js-analysis](https://github.com/glacier-hic/glacier-analysis), which needs the v1.9 readers
-    (release `v1.9`, its `cu*-v1.9` containers, the xscape 1.9 Mac wheel). The one-stage driver
-    options and the configuration file exist from v1.6 on, with X-SCAPE `contrib` and the
-    hadronization fixes; v1.5 and its images do not have them.
+    The analysis is in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).
 
-!!! warning "Energy-loss start time: `<Eloss><tStart>` decides after v1.6"
-    From the release after v1.6 on, the `<Eloss><tStart>` of the user XML is the start of the
-    medium interaction of MATTER, LBT and AdS/CFT, also with a hydro (as in JETSCAPE). Up to v1.6
-    X-SCAPE replaced it by MUSIC's τ<sub>0</sub>, 0.40 fm/c in this chain (the strings are
-    deposited at 0.424 fm/c), so the results on this page started the energy loss there. The A+A
-    XMLs now set AA22's (the hard tune's) 0.6 fm/c; the paper finds R<sub>AA</sub> insensitive to
+!!! warning "Energy-loss start time: `<Eloss><tStart>`"
+    The `<Eloss><tStart>` of the user XML is the start of the medium interaction of MATTER, LBT
+    and AdS/CFT, also with a hydro (as in JETSCAPE); the A+A XMLs set AA22's (the hard tune's)
+    0.6 fm/c. The results on this page were made before that (js-contrib up to 1.6), when the
+    energy loss started at MUSIC's τ<sub>0</sub>, 0.40 fm/c in this chain (the strings are
+    deposited at 0.424 fm/c); the paper finds R<sub>AA</sub> insensitive to
     the start between 0.3 and 0.9 fm/c (its Fig. 9). `<Eloss><tStartFromHydro> 1` restores the old
     rule. MUSIC prints the start per event (`Energy loss start time = ... fm/c`), MATTER and LBT once
     at the start of the run, and the production files record it (`eloss_tstart`).
@@ -25,7 +21,7 @@
 **Model results, not vetted.** Does X-SCAPE's jet chain, with JETSCAPE's published energy-loss
 settings and nothing tuned, give the measured R<sub>AA</sub> in central Au+Au collisions at 200 GeV on
 our 3D medium? This page shows the chain, how to run it, and its comparison with STAR, PHENIX and
-JETSCAPE's published calculation. Everything is in js-analysis's
+JETSCAPE's published calculation. Everything is in glacier-analysis's
 [`analysis/AuAu-RHIC`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC)
 (README, scripts, the notebook with its figures and the result files); the driver and its XML
 are GLACIER's.
@@ -43,7 +39,7 @@ are GLACIER's.
 `config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly:
 
 ```bash
-cd prod_AuAu_0_10_jet      # in your copy of the production (xscape-examples: DEST/production; source build: production/)
+cd prod_AuAu_0_10_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
 python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
     --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
@@ -55,7 +51,7 @@ driver's options (the bulk hadrons written by default, `--n-frag`, `--file-uuid`
 
 ## Running the validation
 
-From `analysis/AuAu-RHIC` of your clone of [js-analysis](../install/analysis-env.md) (`run_validation.sh` runs GLACIER's
+From `analysis/AuAu-RHIC` of your clone of [glacier-analysis](../install/analysis-env.md) (`run_validation.sh` runs GLACIER's
 production drivers, so it needs an environment that runs X-SCAPE: the container, the Mac wheel or a source build):
 
 ```bash
@@ -106,7 +102,7 @@ Rivet, are in `RHIC/AuAu200_eloss_validation_hepmc/`
 
 With GLACIER's OSDF tool, found through `pyglacier.paths` in any setup
 ([Data on the OSDF](../run/osdf.md) has more on it; it makes its own Python environment on its
-first run; in the Mac wheel the same command is `xscape-osdf`), then from your js-analysis clone:
+first run; in the Mac wheel the same command is `glacier-osdf`), then from your glacier-analysis clone:
 
 ```bash
 U=$(python -c 'from pyglacier import paths; print(paths.utils_dir())')   # GLACIER's tools/
@@ -114,12 +110,12 @@ python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation --to
 python $U/remote_transfer/js_osdf.py download RHIC/AuAu200_eloss_validation/pp_pythia8 --to /data/AuAu200_eloss_validation   # or one folder
 V=/data/AuAu200_eloss_validation
 export AUAU_RUN1=$V/AuAu_0_10_AA22_nfrag10 PP19_ROOT=$V/pp_PP19_nfrag10 PYTHIA_REFS=$V/pp_pythia8
-cd ~/js-analysis/analysis/AuAu-RHIC
+cd ~/glacier-analysis/analysis/AuAu-RHIC
 python auau_raa.py -j 12              # -> results/auau_raa_run1.json
 python pp_ref_check.py -j 6           # -> results/pp_ref_check.json
 ```
 
-Both take `--decay-to` (after v1.7; default `auto`: base-level files decayed to `standard` as every reader does, older files read as before; [Analyse](index.md), the box at the top) and record the level in their JSON.
+Both take `--decay-to` (default `auto`: base-level files decayed to `standard` as every reader does, older files read as before; [Analyse](index.md), the box at the top) and record the level in their JSON.
 `auau_raa.py` and `pp_ref_check.py` read the files directly in each folder or one level below it (as
 `run_validation.sh` writes them), and the Pythia folders under either name (`default`, `detroit` or
 `pythia8_<tune>_icdecays`); with these files they give the tracked result files again (`auau_raa_run1.json` up to
@@ -135,7 +131,7 @@ events per tune). Errors are statistical, with the events that share a MUSIC eve
 windows and reuse on TRENTo with JETSCAPE's SIMS tune + free streaming + 2+1D MUSIC
 (`config/AuAu_SIMS_2d_AA22.xml`, TRENTo's own 0–10 %), the same energy loss, hadronization and p+p reference:
 78,042 events made on 3 December 2026 on an M3 Max in 57 minutes (`run_validation.sh --medium 2d --n-frag 10
--j 10 a b c`, js-contrib after v1.6; `results/auau_raa_run1_2d.json`). Not a like-for-like comparison of the
+-j 10 a b c`; `results/auau_raa_run1_2d.json`). Not a like-for-like comparison of the
 two media: its energy loss starts at `<Eloss><tStart>` = 0.6 fm/c, inside free streaming, run 1's at MUSIC's
 τ<sub>0</sub> = 0.40 fm/c; and its tune is provisional (multiplicity at \|η\| < 1 0.95 × PHOBOS, the 3D medium
 1.03).

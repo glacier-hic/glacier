@@ -18,17 +18,17 @@ The output is a GIF or MP4 movie, a ParaView time series, or an interactive wind
 
 ## Requirements
 
-!!! important "On a Mac: use the analysis environment, not the xscape wheel"
+!!! important "On a Mac: use the analysis environment, not the Mac wheel"
     The [Mac wheel](../install/mac.md) has neither PyVista nor these scripts. To render stored
     files (a pair file, the [example on the OSDF](#example-data-a-pbpb-zjet-event-on-the-osdf))
-    on a Mac, clone js-analysis and create the [analysis environment](../install/analysis-env.md)
+    on a Mac, clone glacier-analysis and create the [analysis environment](../install/analysis-env.md)
     with its setup script: it clones glacier and glacier-contrib (the scripts) into the venv.
     Its 3D visualization stack (PyVista, VTK, imageio-ffmpeg) is installed by default; only
     `--no-viz` leaves it out:
 
     ```bash
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # if not there yet
-    ~/xscape/js-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/js_analysis
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # if not there yet
+    ~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/js_analysis
     source ~/.venvs/js_analysis/bin/activate
     cd ~/.venvs/js_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization   # the scripts
     ```

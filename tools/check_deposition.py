@@ -29,8 +29,8 @@ import statistics
 import sys
 
 
-#: --help: the command of the macOS xscape wheel (xscape-macos cli.py runs this script)
-WHEEL = "In the macOS xscape wheel this is the command xscape-check-deposition, in the wheel's environment: xscape-check-deposition ~/xscape/production/prod_AuAu_0_10_jet/out/c1"
+#: --help: the command of the Mac wheel (glacier-macos) (xscape-macos cli.py runs this script)
+WHEEL = "In the Mac wheel (glacier-macos) this is the command glacier-check-deposition, in the wheel's environment: glacier-check-deposition ~/glacier-work/production/prod_AuAu_0_10_jet/out/c1"
 
 
 def rows(dirs):

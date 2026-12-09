@@ -75,7 +75,7 @@ from pyglacier.prod.options import (HYDRO_FIXES, add_active_region_arg,  # noqa:
                                    eloss_start_rule, h5_args_problems)
 
 #: the X-SCAPE tree: $XSCAPE (the production image sets it), else the tree this js-contrib
-#: is in -- so a copy of the examples outside the tree (xscape-examples) finds the build too
+#: is in -- so a copy of the examples outside the tree (glacier-examples) finds the build too
 XSCAPE = str(_paths.xscape_root())
 #: the defaults of --build and --main-xml for every production script: $JETSCAPE_BUILD,
 #: else <XSCAPE>/build_gpu (an installed tree: the tree itself); <XSCAPE>/config

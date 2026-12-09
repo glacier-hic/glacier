@@ -6,7 +6,7 @@ libraries, MUSIC's Metal shaders; the Homebrew libraries they need in .dylibs/),
 share/xscape/ (config/, EOS, iSS, 3dMCGlauber and trento data, Pythia's xmldoc and pdfdata,
 GLACIER's production drivers and examples, BUILD_INFO.txt) and pyglacier's compiled core.  The
 Python interface is the ``pyglacier`` package (the pyglacier wheel), which finds all of this
-through pyglacier.paths; the LBT tables come separately: ``xscape-fetch-data lbt``.
+through pyglacier.paths; the LBT tables come separately: ``glacier-fetch-data lbt``.
 """
 
 from __future__ import annotations

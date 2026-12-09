@@ -4,21 +4,21 @@ The [`tools/`](https://github.com/glacier-hic/glacier/tree/main/tools) folder ho
 tools around the simulations. They help you plan a production, watch it run, check its files,
 and move them. Each one is a plain script, and `--help` lists all of its options.
 
-!!! info "On a Mac: commands of the xscape wheel"
-    From 0.2.0 the [xscape wheel](../install/mac.md) ships `tools/` and has the tools as
+!!! info "On a Mac: commands of the Mac wheel"
+    From 0.2.0 the [Mac wheel](../install/mac.md) ships `tools/` and has the tools as
     commands, run in the wheel's environment with the same options (`--help` shows them under
-    the command's name). `xscape-utils DEST` copies `tools/` to read or adapt.
+    the command's name). `glacier-utils DEST` copies `tools/` to read or adapt.
 
     | command | script |
     |---|---|
-    | `xscape-prodwizard` | `prodwizard.py` (machine `mac_wheel`) |
-    | `xscape-jobmon` | `jobmon.py` |
-    | `xscape-check-deposition` | `check_deposition.py` |
-    | `xscape-h5-inspect` | `h5_inspect.py` |
-    | `xscape-osdf` | `remote_transfer/js_osdf.py`, in the wheel's environment (no `~/.cache/js_osdf`) |
-    | `xscape-upload-follow` | `upload_follow.py`, likewise |
-    | `xscape-gcs` | `remote_transfer/js_gcs.py`, with its own environment in `~/.cache/js_gcs` |
-    | `xscape-selftest` | `container/image_check.py --analysis`, plus the LBT tables |
+    | `glacier-prodwizard` | `prodwizard.py` (machine `mac_wheel`) |
+    | `glacier-jobmon` | `jobmon.py` |
+    | `glacier-check-deposition` | `check_deposition.py` |
+    | `glacier-h5-inspect` | `h5_inspect.py` |
+    | `glacier-osdf` | `remote_transfer/js_osdf.py`, in the wheel's environment (no `~/.cache/js_osdf`) |
+    | `glacier-upload-follow` | `upload_follow.py`, likewise |
+    | `glacier-gcs` | `remote_transfer/js_gcs.py`, with its own environment in `~/.cache/js_gcs` |
+    | `glacier-selftest` | `container/image_check.py --analysis`, plus the LBT tables |
 
 ## Planning: `prodwizard.py`
 
@@ -38,21 +38,21 @@ python tools/prodwizard_tui.py                                     # the same as
 | `auau_jet`, `auau_particlize_only`, `auau_hadrons_only`, `oo_hadrons`, `oo_full`, `pbpb_zjet` | `2x3090`, `gb10`, `m3max`, `mac_wheel`, `slurm_v100`, `slurm_a40`, `slurm_a100`, `slurm_l40s` |
 
 `m3max` is a Mac with a glacier checkout and the `fno_env_mlx` conda environment.
-`mac_wheel` is a Mac with the xscape wheel: the commands activate `$VIRTUAL_ENV` (outside an
-environment the default is `~/.venvs/xscape`, so run the wizard in the activated
-`~/.venvs/xscape-VER`), run `run_jobs.sh` in your copy of the examples, `$XSCAPE_EXAMPLES`
-(default `~/xscape/examples`), and watch it with `xscape-jobmon`. Run inside the wheel's
+`mac_wheel` is a Mac with the Mac wheel: the commands activate `$VIRTUAL_ENV` (outside an
+environment the default is the newest `~/.venvs/glacier-<version>`, so run the wizard in the activated
+`~/.venvs/glacier-VER`), run `run_jobs.sh` in your copy of the examples, `$XSCAPE_EXAMPLES`
+(default `~/glacier-work/examples`), and watch it with `glacier-jobmon`. Run inside the wheel's
 environment, the wizard picks `mac_wheel` by itself; the settings are the M3 Max's.
 
 ```bash
-xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300    # on a Mac with the wheel
+glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300    # on a Mac with the wheel
 ```
 
 ## Launching
 
 | Script | What it does |
 |---|---|
-| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). From v1.9 a thin wrapper around the package's runner [`pyglacier.jobs`][pyglacier.jobs], also the command `xscape-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
+| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). A thin wrapper around the package's runner [`pyglacier.jobs`][pyglacier.jobs], also the command `glacier-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
 | [`launch_2gpu.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu.sh), [`launch_2gpu_oo.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh) | one Docker container per GPU on a two-GPU machine, a disk guard, and optional upload to the OSDF while it runs |
 | [`slurm_prod_array.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh) | stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; `PROD=oo` for O+O |
 | [`slurm_hadronize.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh) | stage 2 (hadronization) as a SLURM array on a CPU partition |
@@ -70,7 +70,7 @@ jobs with their last log lines.
 python tools/jobmon.py out/                 # one summary; exit code 1 if a job failed or is flagged
 python tools/jobmon.py out/ --watch         # live view, refreshed every 10 s
 python tools/jobmon.py out/ --tui           # terminal UI: sortable job table, live log, problems tab
-xscape-jobmon out/ --tui                    # the same with the Mac wheel
+glacier-jobmon out/ --tui                    # the same with the Mac wheel
 ```
 
 [`check_deposition.py`](https://github.com/glacier-hic/glacier/blob/main/tools/check_deposition.py)
@@ -88,7 +88,7 @@ only h5py and numpy.
 python tools/h5_inspect.py out/AuAu_0_10_jet_seed0001.h5           # summary + tree
 python tools/h5_inspect.py FILE.h5 --stats [--event 0]              # per-feature min/max/mean, NaN/inf
 python tools/h5_inspect.py FILE.h5 --attr prod_user_xml             # one attribute in full
-xscape-h5-inspect FILE.h5                                           # the Mac wheel's command
+glacier-h5-inspect FILE.h5                                           # the Mac wheel's command
 ```
 
 ## Comparing files: `h5_compare.py`
@@ -142,16 +142,16 @@ for Blosc-compressed files.
 
 Both transfer scripts select files by kind (`--what pair|h5|root|all`), skip files that are
 already there, and check every transfer by size and CRC32C. Each one builds its own Python
-environment on first use; the Mac wheel's `xscape-osdf` and `xscape-upload-follow` use the
+environment on first use; the Mac wheel's `glacier-osdf` and `glacier-upload-follow` use the
 wheel's environment instead. See [Data on the OSDF](../run/osdf.md).
 
 ## Environments and builds
 
 | Tool | What it does |
 |---|---|
-| [`container/image_check.py`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/image_check.py) | the production image's check: the bindings, HDF5 filters, pelicanfs, paths; `--analysis` the analysis packages, one synthetic event and MUSIC's EoS table (`$MUSIC_EOS_TABLE`, else the build's); `xscape-selftest` on the Mac |
-| [`env/setup_analysis_env.sh`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/setup_analysis_env.sh), `check_env.py` (js-analysis) | the analysis venv, and a check that opens every file of a production ([Analysis environment](../install/analysis-env.md)) |
+| [`container/image_check.py`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/image_check.py) | the production image's check: the bindings, HDF5 filters, pelicanfs, paths; `--analysis` the analysis packages, one synthetic event and MUSIC's EoS table (`$MUSIC_EOS_TABLE`, else the build's); `glacier-selftest` on the Mac |
+| [`env/setup_analysis_env.sh`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/setup_analysis_env.sh), `check_env.py` (glacier-analysis) | the analysis venv, and a check that opens every file of a production ([Analysis environment](../install/analysis-env.md)) |
 | [`conda_install/`](https://github.com/glacier-hic/glacier/tree/main/tools/conda_install) | creates and checks the `js_fno` conda environment ([Source build](../install/source.md)) |
-| [`configure.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/configure.sh) | interactive CMake configurator for X-SCAPE + js-contrib (needs `dialog`) |
+| [`configure.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/configure.sh) | interactive CMake configurator for X-SCAPE + glacier-contrib (needs `dialog`) |
 | [`gen_pyjetscape_stubs.py`](https://github.com/glacier-hic/glacier/blob/main/tools/gen_pyjetscape_stubs.py) | regenerates the `.pyi` type stubs of `pyjetscape_core` for editors |
 | `Dockerfile.dev`, `Dockerfile.prod` | the development and production images ([BuildContainerProd.md](https://github.com/glacier-hic/glacier/blob/main/packaging/container/BuildContainerProd.md), [BuildContainerDev.md](https://github.com/glacier-hic/glacier/blob/main/packaging/container/BuildContainerDev.md)) |

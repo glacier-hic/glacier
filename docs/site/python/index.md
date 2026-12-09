@@ -12,9 +12,10 @@ module without touching C++. Why this matters for ML is on
 ```mermaid
 flowchart TB
     A["Your script or notebook"] --> B["Pythonic layer<br/>per_event, final_parton_array(), HadronArray,<br/>to_awkward, select, @js.module"]
-    B --> C["jetscape package (pure Python)<br/>drivers, HDF5 writers and readers,<br/>PyFNOHydro, utils"]
-    C --> D["pyjetscape_core (pybind11)<br/>X-SCAPE's C++ classes with their C++ names"]
-    D --> E["X-SCAPE + MUSIC4GPU, iSS, Pythia, ..."]
+    B --> C["pyglacier (pure Python)<br/>event loop, production drivers' shared code,<br/>HDF5 writers and readers, analysis building blocks"]
+    F["glacier-contrib (Python)<br/>PyFNOHydro, FastHydro"] --> C
+    C --> D["pyglacier core: pyjetscape_core (pybind11)<br/>X-SCAPE's C++ classes with their C++ names"]
+    D --> E["X-SCAPE + MUSIC4GPU, iSS, 3dMCGlauber, Pythia, ...<br/>pinned in glacier.lock.toml"]
 ```
 
 - **[`pyjetscape_core`][pyglacier.pyjetscape_core]** is the compiled extension: pybind11 bindings of X-SCAPE's classes
@@ -22,15 +23,20 @@ flowchart TB
   classes, MUSIC, iSS access, ...) with their C++ names and argument order, so C++ code ports
   line by line. Every module base class has a *trampoline*: a Python subclass runs as a real
   JETSCAPE module.
-- **The `jetscape` package** is pure Python around it: event-loop drivers
-  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the HDF5 writers and readers of the productions, [`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`),
-  conversion helpers ([`pyglacier.utils`][pyglacier.utils]), and [`pyglacier.paths`][pyglacier.paths] / [`JobDir`][pyglacier.workdir.JobDir], which find the X-SCAPE
+- **The `pyglacier` package** is pure Python around it: event-loop drivers
+  ([`pyglacier.run_jetscape`][pyglacier.run_jetscape]), the shared code of the production
+  drivers ([`pyglacier.prod`][pyglacier.prod]) and their campaign runner
+  ([`pyglacier.jobs`][pyglacier.jobs]), the HDF5 writers and readers of the productions, the
+  analyses' building blocks ([Writing an analysis](../analysis/writing.md)), conversion helpers ([`pyglacier.utils`][pyglacier.utils]), and [`pyglacier.paths`][pyglacier.paths] / [`JobDir`][pyglacier.workdir.JobDir], which find the X-SCAPE
   tree and give each run a working directory. The HDF5 readers work without the compiled
-  extension; `jetscape.HAS_CORE` says whether it is there.
+  extension; `pyglacier.HAS_CORE` says whether it is there. `import jetscape` gives the same
+  package (its name up to js-contrib v1.9), with a `DeprecationWarning`.
 - **The Pythonic layer** is installed onto the bound classes by `import pyglacier`: numpy record
   arrays instead of column indices, hadrons as one array per field, awkward views with `vector`
   kinematics, an event loop that is a context manager, and modules that declare their XML
   parameters. It only adds names, so code written against the bare bindings keeps working.
+- **glacier-contrib's Python modules** build on the package: [PyFNOHydro](fno.md) (`pyfnohydro`,
+  the live PyTorch FNO hydro, `pip install glacier-contrib[fno]`) and [FastHydro](fasthydro.md).
 
 In code, `import pyglacier as js` gives the package and the Pythonic layer; the bound classes
 themselves are in `pyglacier.pyjetscape_core`:
@@ -49,33 +55,33 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
 === "Container"
 
-    The production image `ghcr.io/glacier-hic/glacier-prod` has `pyjetscape_core` and the `jetscape`
-    package on `PYTHONPATH`, plus the analysis packages (awkward, vector, FastJet, Jupyter).
+    The production image `ghcr.io/glacier-hic/glacier-prod` has `pyglacier` with its compiled core and
+    glacier-contrib's PyFNOHydro and FastHydro on `PYTHONPATH`, plus the analysis packages (awkward, vector, FastJet, Jupyter).
     PyTorch is not included. Copy the examples out of the read-only image once, and clone the
     analyses next to them:
 
     ```bash
     mkdir -p work
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
-      xscape-examples /work
-    git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses
+      glacier-examples /work
+    git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses
     ```
 
     Details: [Production container](../install/container.md).
 
-=== "Mac (xscape wheel)"
+=== "Mac (wheel)"
 
-    The `xscape` wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled `pyjetscape_core`)
-    and the `pyjetscape` wheel (the `jetscape` package) install into one Python environment;
+    The `glacier-macos` wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled `pyjetscape_core`)
+    and the `pyglacier` wheel (pure Python, which `glacier-macos` requires) install into one Python environment;
     `import pyglacier` finds the compiled core there. PyTorch is not included. Copy the examples,
     and clone the analyses next to them:
 
     ```bash
-    xscape-examples ~/xscape
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # the analyses
+    glacier-examples ~/glacier-work
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # the analyses
     ```
 
-    Details: [Mac (xscape wheel)](../install/mac.md).
+    Details: [Mac (wheel)](../install/mac.md).
 
 === "Source build"
 
@@ -90,7 +96,7 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
     python tools/glacier fetch
     python tools/glacier build --preset cuda                         # metal on a Mac
     python -c "import pyglacier; print(pyglacier.HAS_CORE)"               # True
-    git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis   # the analyses
+    git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis   # the analyses
     ```
 
     The extension must be built for the Python you run it with. Details:
@@ -98,9 +104,9 @@ from pyglacier import pyjetscape_core as core  # the bound C++ classes: core.Jet
 
 With only the [analysis environment](../install/analysis-env.md) (no X-SCAPE build) you can read
 and analyse every production file, but not run events. The physics analyses themselves are not
-part of the package: they are in [js-analysis](https://github.com/glacier-hic/glacier-analysis), which
+part of the package: they are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), which
 you clone in any of these setups ([Choose your setup](../install/index.md)); the building blocks
-they share are in the `jetscape` package ([Writing an analysis](../analysis/writing.md)).
+they share are in the `pyglacier` package ([Writing an analysis](../analysis/writing.md)).
 
 ## A first event from Python
 
@@ -132,10 +138,10 @@ Run it there:
       -w /work/examples/pythonic ghcr.io/glacier-hic/glacier-prod:cu126 python my_first.py
     ```
 
-=== "Mac (xscape wheel)"
+=== "Mac (wheel)"
 
     ```bash
-    cd ~/xscape/examples/pythonic && python my_first.py
+    cd ~/glacier-work/examples/pythonic && python my_first.py
     ```
 
 === "Source build"
@@ -144,7 +150,7 @@ Run it there:
     cd glacier/examples/pythonic && python my_first.py
     ```
 
-On a GB10 (v1.9, CUDA) it took a few seconds and printed
+On a GB10 (CUDA) it took a few seconds and printed
 `event 0: 8 final partons, leading parton pT 19.8 GeV, 87 jet hadrons`; another GPU gives
 slightly different numbers.
 

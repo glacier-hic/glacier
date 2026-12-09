@@ -10,13 +10,13 @@
 #
 # Options (after `sh -s --`):
 #   --version VER    the release to install (default: the latest release on GitHub)
-#   --venv DIR       the environment (default: ~/.venvs/xscape-VER)
+#   --venv DIR       the environment (default: ~/.venvs/glacier-VER)
 #   --examples DIR   also copy the production and the examples into DIR/production and
-#                    DIR/examples (xscape-examples; never overwrites), e.g. ~/xscape
+#                    DIR/examples (glacier-examples; never overwrites), e.g. ~/glacier-work
 #   --force          delete an existing environment DIR first (default: reuse it; the lock
 #                    makes it exactly the release again)
-#   --no-lbt         skip the LBT tables (xscape-fetch-data lbt, 240 MB download)
-#   --no-selftest    skip xscape-selftest
+#   --no-lbt         skip the LBT tables (glacier-fetch-data lbt, 240 MB download)
+#   --no-selftest    skip glacier-selftest
 #
 # Writes only: uv in ~/.local/bin (if no suitable uv is found; Astral's installer also adds
 # ~/.local/bin to the shell's PATH), the environment, uv's cache (~/.cache/uv, its Python in
@@ -39,12 +39,12 @@ and the self-test.  Piped from curl, options go after 'sh -s --':
   curl -LsSf https://raw.githubusercontent.com/$REPO/main/packaging/macos/install.sh | sh -s -- --version 1.0.0
 
   --version VER    the release to install (default: the latest on github.com/$REPO/releases)
-  --venv DIR       the environment (default: ~/.venvs/xscape-VER)
+  --venv DIR       the environment (default: ~/.venvs/glacier-VER)
   --examples DIR   also copy the production and the examples into DIR/production and
-                   DIR/examples (never overwrites), e.g. ~/xscape
+                   DIR/examples (never overwrites), e.g. ~/glacier-work
   --force          delete an existing environment DIR first (default: reuse it)
   --no-lbt         skip the LBT tables (240 MB download)
-  --no-selftest    skip xscape-selftest
+  --no-selftest    skip glacier-selftest
 EOF
 }
 
@@ -89,13 +89,13 @@ if [ -z "$VER" ]; then
   VER=${LOC##*/tag/v}
   case $VER in ""|*/*) fail "could not find the latest release on github.com/$REPO/releases (no internet?); give one: --version VER" ;; esac
 fi
-LOCK=xscape-$VER-$PYTAG.lock.txt
-VENV=${VENV:-$HOME/.venvs/xscape-$VER}
+LOCK=glacier-$VER-$PYTAG.lock.txt
+VENV=${VENV:-$HOME/.venvs/glacier-$VER}
 case $VENV in "~"/*) VENV=$HOME/${VENV#"~/"} ;; esac
 case $EXAMPLES in "~"/*) EXAMPLES=$HOME/${EXAMPLES#"~/"} ;; esac
-say "xscape $VER into $VENV (macOS $OSVER, $(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo arm64))"
+say "GLACIER $VER into $VENV (macOS $OSVER, $(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo arm64))"
 
-TMP=$(mktemp -d "${TMPDIR:-/tmp}/xscape-install.XXXXXX")
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/glacier-install.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL -o "$TMP/$LOCK" "https://github.com/$REPO/releases/download/v$VER/$LOCK" \
   || fail "no lock file $LOCK in release v$VER: the versions are on https://github.com/$REPO/releases"
@@ -142,25 +142,25 @@ VIRTUAL_ENV=$VENV; PATH=$VENV/bin:$PATH; export VIRTUAL_ENV PATH
 # ---- 5. LBT tables, self-test, examples ----------------------------------------------------
 if [ "$LBT" = 1 ]; then
   say "the LBT tables (240 MB download, 1.1 GB in ${XSCAPE_CACHE:-~/Library/Caches/xscape}; reused when already there)"
-  xscape-fetch-data lbt || fail "xscape-fetch-data lbt failed; run it again in the activated environment"
+  glacier-fetch-data lbt || fail "glacier-fetch-data lbt failed; run it again in the activated environment"
 fi
 if [ "$SELFTEST" = 1 ]; then
-  say "xscape-selftest (the first run takes a little longer: matplotlib builds its font cache)"
+  say "glacier-selftest (the first run takes a little longer: matplotlib builds its font cache)"
   if [ "$LBT" = 1 ]; then
-    xscape-selftest || fail "xscape-selftest failed (see the FAIL line above)"
+    glacier-selftest || fail "glacier-selftest failed (see the FAIL line above)"
   else
-    xscape-selftest || say "xscape-selftest failed -- without the LBT tables (--no-lbt) that is expected"
+    glacier-selftest || say "glacier-selftest failed -- without the LBT tables (--no-lbt) that is expected"
   fi
 fi
 if [ -n "$EXAMPLES" ]; then
-  xscape-examples "$EXAMPLES" || fail "xscape-examples $EXAMPLES failed"
+  glacier-examples "$EXAMPLES" || fail "glacier-examples $EXAMPLES failed"
 fi
 
 # ---- done ----------------------------------------------------------------------------------
-EX=${EXAMPLES:-~/xscape}
+EX=${EXAMPLES:-~/glacier-work}
 cat <<EOF
 
-$(printf '\033[1;32m')xscape $VER is installed in $VENV$(printf '\033[0m')
+$(printf '\033[1;32m')GLACIER $VER is installed in $VENV$(printf '\033[0m')
 
 In every new Terminal window, activate it:
 
@@ -169,10 +169,10 @@ In every new Terminal window, activate it:
 Your first event (one O+O event on the GPU, under a minute):
 
 EOF
-[ -n "$EXAMPLES" ] || echo "    xscape-examples ~/xscape"
+[ -n "$EXAMPLES" ] || echo "    glacier-examples ~/glacier-work"
 cat <<EOF
     cd $EX/examples/pythonic
-    python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
+    python oo_workflow.py --events 1 --outdir ~/glacier-work/out_oo
 
 The guide: https://github.com/$REPO/blob/main/packaging/macos/README.md
 EOF

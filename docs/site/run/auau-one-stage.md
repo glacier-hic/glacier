@@ -6,11 +6,8 @@
     and compatible with the STAR and PHENIX data ([the validation](../analysis/auau-rhic.md)). The validation at the LHC (Pb+Pb) still has to
     be done. Model results, not vetted.
 
-    **Requires js-contrib 1.6 or later** (release `v1.6`, its `cu*-v1.6` containers and the
-    xscape 1.6 Mac wheel, or `main`) and X-SCAPE `contrib` with the hadronization fixes. Version 1.5
-    and its container image and Mac wheel do not have the one-stage driver options or the
-    configuration file. The validation (`analysis/AuAu-RHIC` of
-    [js-analysis](https://github.com/glacier-hic/glacier-analysis)) needs js-contrib 1.9 or later.
+    The validation's analysis is `analysis/AuAu-RHIC` of
+    [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).
 
 `prod_AuAu_0_10_jet/run_prod_jet_single.py` runs central Au+Au collisions at 200 GeV with a jet in
 **one** MUSIC run per medium: the medium is made once, the jet's energy loss runs in it with recoils
@@ -60,9 +57,9 @@ choose windows, cuts, output and hadronization). It is the user XML of the Au+Au
 | | freeze-out | T<sub>fo</sub> = 0.15 GeV |
 | hard process | PythiaGun | Pythia 8, `HardQCD:all`, Pythia's ISR and MPI on, FSR off (`FSR_on` 0: MATTER does the final-state shower), `softMomentumCutoff` 2 GeV (Pythia's final partons below 2 GeV are dropped, as in 2204.01163), at a binary collision of the initial state; p̂<sub>T</sub> from the command line |
 | energy loss | JETSCAPE's **AA22** (2204.01163, Table II, Type 3) | MATTER above Q<sub>0</sub> = Q<sub>sw</sub> = 2 GeV: `QhatParametrizationType` 5 (q̂<sub>HTL</sub> with running coupling times f(Q²)), `qhatA` 10, `qhatB` 100, α<sub>s</sub><sup>fix</sup> 0.3, `vir_factor` 0.25 (initial virtuality ≤ p<sub>T</sub>²/4), recoils on; LBT below 2 GeV, α<sub>s</sub> 0.3 (running, `run_alphas` 1); `<mutex>` arbitrates the handover |
-| | start | `<Eloss><tStart>` = 0.6 fm/c, AA22's (MATTER at each point's own proper time, `tStart_at_point` 1; LBT at t<sub>Start</sub> cosh η<sub>s</sub>); up to v1.6 MUSIC's τ<sub>0</sub> = 0.40 fm/c replaced it (`<tStartFromHydro>` 1 restores that) |
+| | start | `<Eloss><tStart>` = 0.6 fm/c, AA22's (MATTER at each point's own proper time, `tStart_at_point` 1; LBT at t<sub>Start</sub> cosh η<sub>s</sub>); older productions (js-contrib up to 1.6): MUSIC's τ<sub>0</sub> = 0.40 fm/c replaced it (`<tStartFromHydro>` 1 restores that) |
 | | stop | no medium interaction below T = 160 MeV (`hydro_Tc` 0.16); time steps of 0.1 fm/c up to 20 fm/c |
-| jet hadronization | Colorless (`--hadronize-xml`, default `config/hadronize.xml`; js-analysis's `analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml` has the same block) | Lund strings in Pythia 8 without colour flow, recoils included (`take_recoil` 1), `eCMforHadronization` = the PythiaGun's eCM, the close-pair shift at its default 1; decays by Pythia with `tau0Max` 10 mm: π⁰, η, Σ⁰ and resonances decay, K⁰<sub>S</sub>, K⁰<sub>L</sub>, Λ, Σ<sup>±</sup>, Ξ, Ω do not; the holes hadronized separately (below) |
+| jet hadronization | Colorless (`--hadronize-xml`, default `config/hadronize.xml`; glacier-analysis's `analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml` has the same block) | Lund strings in Pythia 8 without colour flow, recoils included (`take_recoil` 1), `eCMforHadronization` = the PythiaGun's eCM, the close-pair shift at its default 1; decays by Pythia with `tau0Max` 10 mm: π⁰, η, Σ⁰ and resonances decay, K⁰<sub>S</sub>, K⁰<sub>L</sub>, Λ, Σ<sup>±</sup>, Ξ, Ω do not; the holes hadronized separately (below) |
 | bulk hadrons | iSS (`--iss-xml`, default `config/hadronize.xml`) | on MUSIC's freeze-out surface, δf shear and bulk (Grad 22-moment), the SMASH list decayed by iSS (`decay_smash_list` 1) with π⁰, η, Σ⁰, K⁰ stable |
 
 Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The physics](../about/physics.md#4-jet-energy-loss-matter-and-lbt)).
@@ -70,15 +67,15 @@ Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The phys
 ## Commands
 
 From GLACIER's `prod_AuAu_0_10_jet`, with your clone of
-[js-analysis](../install/index.md#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its
+[glacier-analysis](../install/index.md#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its
 `analysis/AuAu-RHIC` holds the validation's options and hadronization XML). The first two lines
 are for the Mac wheel; in the container use `/work/production/prod_AuAu_0_10_jet` and
-`/work/js-analysis`, in a source build the tree's `production/prod_AuAu_0_10_jet`
+`/work/glacier-analysis`, in a source build the tree's `production/prod_AuAu_0_10_jet`
 and your clone:
 
 ```bash
-cd ~/xscape/production/prod_AuAu_0_10_jet      # your copy of the examples (xscape-examples)
-JSA=~/xscape/js-analysis                     # your js-analysis clone
+cd ~/glacier-work/production/prod_AuAu_0_10_jet      # your copy of the examples (glacier-examples)
+JSA=~/glacier-work/glacier-analysis                     # your glacier-analysis clone
 
 # jets and bulk (the default): 200 jet events, 10 MUSIC events, the validation's windows and cuts
 python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
@@ -100,14 +97,14 @@ python run_prod_jet_single.py --events 1 --seed 1 --dry-run     # check the XML,
 ```
 
 **The whole validation** (run 1's three parts, PP19, the Pythia references) is one launcher in
-js-analysis, which finds these drivers by itself; its `quick` part is one small job of each, a
+glacier-analysis, which finds these drivers by itself; its `quick` part is one small job of each, a
 test of the chain in a few minutes:
 
 ```bash
-cd ~/xscape/js-analysis/analysis/AuAu-RHIC   # your js-analysis clone
-./run_validation.sh --out ~/xscape/val quick
-python auau_raa.py --auau-glob "$HOME/xscape/val/quick/run1_a/*_hadrons_jet_frag.h5" \
-    --pp-glob "$HOME/xscape/val/quick/pp19/*_hadrons_jet_frag.h5" --tag quick   # -> results/auau_raa_quick.json
+cd ~/glacier-work/glacier-analysis/analysis/AuAu-RHIC   # your glacier-analysis clone
+./run_validation.sh --out ~/glacier-work/val quick
+python auau_raa.py --auau-glob "$HOME/glacier-work/val/quick/run1_a/*_hadrons_jet_frag.h5" \
+    --pp-glob "$HOME/glacier-work/val/quick/pp19/*_hadrons_jet_frag.h5" --tag quick   # -> results/auau_raa_quick.json
 ```
 
 The full runs, the OSDF copy of the stored samples and the figures:
@@ -115,13 +112,13 @@ The full runs, the OSDF copy of the stored samples and the figures:
 
 - **Campaigns** go through the campaign runner with this driver named:
   `PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed ../prod_AuAu_0_10/run_jobs.sh ...`
-  (or `xscape-run-jobs` with the same variables). This folder's own `run_jobs.sh` always runs
-  `run_prod_jet.py`. js-analysis's `analysis/AuAu-RHIC/run_validation.sh` (in your clone) does
+  (or `glacier-run-jobs` with the same variables). This folder's own `run_jobs.sh` always runs
+  `run_prod_jet.py`. glacier-analysis's `analysis/AuAu-RHIC/run_validation.sh` (in your clone) does
   that for run 1 and PP19 (`--n-frag N`, `--bulk`).
 - **The p+p reference must be PP19.** Given the Au+Au XML instead, `run_prod_vacuum.py` takes that
   file's Matter and runs it in vacuum to Q<sub>0</sub> = 2 GeV, which is not PP19.
 - **The bulk alone** (no hard process, no energy loss, no jet file):
-  js-analysis's `analysis/AuAu-RHIC/run_bulk.sh --out DIR quick` (two MUSIC events) or `run_bulk.sh --out DIR 300`;
+  glacier-analysis's `analysis/AuAu-RHIC/run_bulk.sh --out DIR quick` (two MUSIC events) or `run_bulk.sh --out DIR 300`;
   the driver's `--bulk-only`.
 
 ## Options
@@ -138,7 +135,7 @@ The full runs, the OSDF copy of the stored samples and the figures:
 | `--trigger Z`, `--trigger-ymax`, `--lepton-ptmin`, `--lepton-etamax` | | a Z + parton process with lepton cuts, as for the Z+jet production |
 | `--hadronize-xml FILE` | `config/hadronize.xml` | the Colorless settings |
 | `--n-frag F` | 1 | Colorless fragmentations of each event's partons (samples of the jet unit; sample 0 is the F = 1 fragmentation). Use several for hadron spectra: a bin that a few high-weight events carry scatters far more than its error with one |
-| `--decay-level base\|legacy` | `base` | the jets' decay level (after v1.7): π⁰, η, Σ⁰, K⁰ undecayed as in the bulk, decayed when read; `legacy` lets Pythia decay them as up to v1.7 ([Run](index.md), the box at the top) |
+| `--decay-level base\|legacy` | `base` | the jets' decay level: π⁰, η, Σ⁰, K⁰ undecayed as in the bulk, decayed when read; `legacy` lets Pythia decay them as older productions did ([Run](index.md), the box at the top) |
 | `--hadronize-seed S` | 1 | the base seed of the fragmentation; every event's seeds derive from it and the file identifier |
 | `--file-uuid UUID\|FILE` | a new identifier per job | take a stored file's identifier, so the fragmentation repeats (below); refuses to overwrite |
 | `--eta-max X`, `--charged`, `--no-x`, `--hadron-keep-bits-p/-x B` | all | what the jet file keeps: \|η\| < X, charged only, no positions, rounded momenta and positions |
@@ -206,7 +203,7 @@ charged-jet R<sub>AA</sub> by 2–13 % (model results, not vetted).
 - **The hadrons** repeat only with the same file identifier: the fragmentation is seeded per event
   from the job's file identifier, a new random one per job. `--file-uuid STORED.h5` takes the stored
   file's, so a rerun repeats that file in every dataset; it refuses to overwrite an existing output and
-  records the reuse. js-analysis's `analysis/AuAu-RHIC/check_stored.py NEW STORED --build BUILD` then compares
+  records the reuse. glacier-analysis's `analysis/AuAu-RHIC/check_stored.py NEW STORED --build BUILD` then compares
   the files dataset by dataset (for files made without it, it replays the stored hadronization on
   the new partons).
 - **Another build environment** (another machine or container) does not reproduce a file: a PP19

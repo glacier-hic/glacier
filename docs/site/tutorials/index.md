@@ -25,11 +25,11 @@ and end with your own analysis and your own modules. Each tutorial:
 - ends with a **check your result** cell, which compares against the expected numbers, and
   with exercises and links to the reference pages.
 
-The notebooks run on your own computer: in the production container, with the xscape wheel
+The notebooks run on your own computer: in the production container, with the Mac wheel
 on a Mac, or in the analysis environment. The analysis tutorials also run in Google Colab.
 The pages here show them with their outputs. To run them, see [Setting up](setup.md).
 
-The outputs shown were produced on an Apple Silicon Mac, in the environment the xscape wheel
+The outputs shown were produced on an Apple Silicon Mac, in the environment the Mac wheel
 0.2.0 is built in, with the hydro on the GPU through Metal. A notebook that needed something
 else says so at its top. Where a tutorial reads fixed example files, your numbers should
 match the ones shown. Where it runs X-SCAPE, they can differ slightly from setup to setup.

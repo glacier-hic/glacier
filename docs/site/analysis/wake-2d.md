@@ -10,10 +10,6 @@
     data: for those use the full 3+1D chain ([Au+Au jets (two stages)](../run/auau-jet.md): the real wake). Compared with 3D at RHIC only (Au+Au 200 GeV, 0–10 % and one
     20–30 % case). Model results, not vetted.
 
-!!! warning "Requires js-contrib later than 1.7"
-    The production, `pyglacier.wake2d` and the comparison scripts are in the releases after v1.7;
-    v1.7 and its containers and Mac wheel do not have them.
-
 How good is the [wake approximation in 2+1D](../run/wake-2d.md)? Every event of a 2D job was
 **replayed in boost-invariant 3+1D hydro**: the same TRENTo + free-streaming medium (extruded in
 η<sub>s</sub>), the same showers and the same liquefier droplets, now deposited with the kernel's
@@ -22,7 +18,7 @@ non-linearity it neglects) and by the rebuild from moments, so the comparison me
 approximation. The hadrons are compared **without sampling noise**: a smooth Cooper–Frye of the jet
 leg minus the background (direct π, K, p, Boltzmann, ideal part), resolved in y, p<sub>T</sub> and
 the azimuth, for 3D and for the 2D rebuild. The remaining error bars are event-to-event fluctuations.
-Everything is in js-analysis's
+Everything is in glacier-analysis's
 [`validation/liquefier_in_2d`](https://github.com/glacier-hic/glacier-analysis/tree/main/validation/liquefier_in_2d)
 (README, `make_data.sh`, the comparison scripts and the notebook `liquefier_in_2d_results.ipynb`).
 
@@ -207,7 +203,7 @@ err = per_event.std(0, ddof=1) / np.sqrt(len(per_event))   # errors over jet eve
 
 ## Reproducing the comparison
 
-From `validation/liquefier_in_2d` of your js-analysis clone (a source build after js-contrib v1.7, any GLACIER; CUDA GPU):
+From `validation/liquefier_in_2d` of your glacier-analysis clone (a GLACIER source build; CUDA GPU):
 
 ```bash
 export JETSCAPE_BUILD=<X-SCAPE build> XSCAPE=<X-SCAPE source tree>

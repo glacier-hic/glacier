@@ -29,7 +29,7 @@ print(r.decay_levels())                         # decay_to per file type ('auto'
 
 !!! note "The decay level: `decay_to`, default `auto`"
     Every reader on this page takes `decay_to`. The default `"auto"` decays files stored at the
-    base level (the productions' default after v1.7: π⁰, η, Σ⁰, K⁰ undecayed) to `standard`
+    base level (the productions' default: π⁰, η, Σ⁰, K⁰ undecayed) to `standard`
     (cτ > 10 mm stable) and says so in one info line; older files are read as stored. Other
     choices: `decay_to=None` (as stored), `"pi0_stable"`, a list of pids kept stable, or a dict
     per file type, e.g. `{"jet_frag": "standard", "bulk_jet": "base", "bulk_bg": "base"}` for
@@ -235,7 +235,7 @@ Two rare failures show up in the data, not in the logs. Check for them before an
 
 - **A leg that never froze out.** Its background has ~3 times the freeze-out cells and ~11 times
   the hadrons of its jet leg. Compare `n_cells_bg / n_cells_jet` (particlize file's `events/`):
-  js-analysis's `wake_hadrons.py`, `analysis_root/hadron_distributions.C` and the C++ `HadronFileReader.h` drop events where
+  glacier-analysis's `wake_hadrons.py`, `analysis_root/hadron_distributions.C` and the C++ `HadronFileReader.h` drop events where
   it is off by more than 20 %. In the job logs, `grep -l "Maximum allowed time reached"
   DIR/*.log` finds such jobs.
 - **A job whose jets lost almost no energy** (once in ~250 campaign jobs): its droplets per event
@@ -243,7 +243,7 @@ Two rare failures show up in the data, not in the logs. Check for them before an
   it (exit code 1):
 
 ```bash
-# from a glacier checkout (with the Mac wheel: xscape-check-deposition DIR)
+# from a glacier checkout (with the Mac wheel: glacier-check-deposition DIR)
 python tools/check_deposition.py /path/to/campaign              # every <stem>.json below it
 python tools/check_deposition.py /data/c1/gpu0 /data/c1/gpu1    # one campaign, two directories
 ```
@@ -274,7 +274,7 @@ some units.
 
 ### The Pythonic `HadronArray`
 
-`jetscape.HadronArray` holds a hadron file as flat arrays with sample offsets, without derived
+`pyglacier.HadronArray` holds a hadron file as flat arrays with sample offsets, without derived
 columns, and turns it into awkward arrays of `vector` four-momenta on demand, for selections and
 FastJet's array interface:
 
@@ -289,7 +289,7 @@ mid = abs(charged.eta) < 0.5
 
 It needs no X-SCAPE build and also reads file objects (e.g. a file streamed from the OSDF).
 
-**Decay levels** (after v1.7). `from_h5` takes `decay_to` as the readers above do, default
+**Decay levels**. `from_h5` takes `decay_to` as the readers above do, default
 `"auto"` ([above](#1-open-a-campaign)): a base-level file comes back at `standard`, with the
 same decays as every other reader and the HepMC3 files. A decayed array carries the history:
 `to_awkward()` adds each hadron's `parent`, and `decayed_array()` holds the hadrons that

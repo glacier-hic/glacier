@@ -106,7 +106,7 @@ reads each pair file once and writes a small `wake_observables.h5`; the notebook
 figures from it alone, so a new figure never needs another pass over the data:
 
 ```bash
-cd ~/js-analysis/analysis
+cd ~/glacier-analysis/analysis
 python wake_observables.py /path/to/campaign -j 10 -o /path/to/campaign/wake_observables.h5
 WAKE_OBS=/path/to/campaign/wake_observables.h5 jupyter lab wake_observables.ipynb
 ```
@@ -177,10 +177,10 @@ For a campaign, [`analysis/wake_hadrons.py`](https://github.com/glacier-hic/glac
 does the same in one pass and writes `wake_hadrons.h5`, which `wake_hadrons.ipynb` turns into
 figures together with `wake_observables.h5`:
 
-`wake_hadrons.py` takes `--decay-to` (after v1.7; default `auto`: base-level files decayed to `standard` as every reader does, older files read as before; [Analyse](index.md), the box at the top).
+`wake_hadrons.py` takes `--decay-to` (default `auto`: base-level files decayed to `standard` as every reader does, older files read as before; [Analyse](index.md), the box at the top).
 
 ```bash
-cd ~/js-analysis/analysis
+cd ~/glacier-analysis/analysis
 python wake_hadrons.py /path/to/campaign -j 10 -o /path/to/campaign/wake_hadrons.h5
 WAKE_HAD=/path/to/campaign/wake_hadrons.h5 WAKE_OBS=/path/to/campaign/wake_observables.h5 \
   jupyter lab wake_hadrons.ipynb
@@ -228,7 +228,7 @@ and scipy (and `pyglacier` for the hadron section):
 | 11 | the energy balance: initial partons = surviving partons + deposited energy |
 
 ```bash
-cd prod_AuAu_0_10_jet   # in your xscape-examples copy (container /work/examples, Mac ~/xscape/examples);
+cd prod_AuAu_0_10_jet   # in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);
                         # in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"
 WAKE_H5=/path/to/AuAu_0_10_jet_seed0001.h5 jupyter lab jet_wake.ipynb
 ```
@@ -264,7 +264,7 @@ It needs an X-SCAPE build with iSS and pyglacier's bindings (as for `hadronize.p
 `run_prod_jet.py --write-particlize both` plus its reference hadrons:
 
 ```bash
-cd validation/hydro_hist_vs_surface      # in your js-analysis clone
+cd validation/hydro_hist_vs_surface      # in your glacier-analysis clone
 PYTHON=$(which python) ./run_study.sh /path/to/production       # all variants, resumable
 HVS_SUMMARY=/path/to/production/hist_vs_surface/summary.npz jupyter lab hydro_hist_vs_surface.ipynb
 ```
