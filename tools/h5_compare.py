@@ -56,7 +56,8 @@ except ImportError:  # pragma: no cover
 
 #: --ignore-stamps: what differs between any two runs of the same job
 STAMPS = ("*wall_s*", "*@free_streaming_s_total", "*@*uuid*", "*@prod_host", "*@created",
-          "*@updated")
+          "*@updated",
+          "*@glacier_version")   # the code's version: differs between any two versions compared
 SUFFIXES = (".h5", ".hdf5")
 NUMERIC = "fiubc"
 

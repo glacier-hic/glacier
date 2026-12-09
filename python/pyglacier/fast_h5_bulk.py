@@ -77,6 +77,7 @@ from .bulk_sources import (GRID_MODES, Grid, attrs_from_grids, event_array,
                            framework_store_bytes, music_extra_attrs)
 from .fno_h5_writer import CHANNELS, FnoH5Writer
 from .h5_compression import DEFAULT as DEFAULT_COMPRESSION
+from .version import version as _glacier_version
 
 __all__ = ["H5BulkWriter", "read_fast_h5_bulk", "FEATURES"]
 
@@ -324,7 +325,8 @@ class H5BulkWriter(JetScapeModuleBase):
         extra = music_extra_attrs(src)
         extra.update(xscape_grid_mode=self._grid_mode,
                      xscape_tau_stride=self._tau_stride,
-                     xscape_writer="jetscape.fast_h5_bulk.H5BulkWriter")
+                     xscape_writer="pyglacier.fast_h5_bulk.H5BulkWriter",
+                     glacier_version=_glacier_version())
         extra.update(self._extra_attrs)
 
         self._w = FnoH5Writer(

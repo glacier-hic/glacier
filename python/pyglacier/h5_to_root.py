@@ -83,6 +83,7 @@ import sys
 import time
 
 import numpy as np
+from .version import version as _glacier_version
 
 
 TAGS = ("bulk_jet", "bulk_bg", "jet_frag", "extra_frag")
@@ -473,8 +474,8 @@ def convert_stem(stem, out, settings):
     src = event_file(stem)
     part_attrs = _attrs(src)
     part = src if src.endswith("_particlize.h5") else None   # --hadrons-only: none
-    prov = {"producer": "js-contrib/contribs/PyJetscape example/prod_AuAu_0_10_jet/"
-                        "run_h5toROOT.py",
+    prov = {"producer": "GLACIER production/prod_AuAu_0_10_jet/run_h5toROOT.py (pyglacier.h5_to_root)",
+            "glacier_version": _glacier_version(),
             "created": time.strftime("%Y-%m-%d %H:%M:%S"), "stem": os.path.basename(stem),
             "settings": s, "particlize": part_attrs, "event_record": os.path.basename(src),
             # the decay level exported per tag (None: as stored; the readers' decay_to)
@@ -573,7 +574,8 @@ def write_campaign(path, stems, outs, settings):
                    "acceptance_err": np.array([x[1] for x in acc]),
                    "n_events": n_ev, "n_events_produced": n_all,
                    "weight_mb":np.where(n_ev > 0, s_mb / np.maximum(n_ev, 1), 0.0)}
-        prov = {"producer": "run_h5toROOT.py", "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+        prov = {"producer": "GLACIER run_h5toROOT.py (pyglacier.h5_to_root)",
+                "glacier_version": _glacier_version(), "created": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "files":[{"file_index": i, "stem": os.path.basename(st),
                            "root_file": os.path.basename(outs[st]),
                            "uuid": r._files[i]["uuid"]} for i, st in enumerate(r.stems)],

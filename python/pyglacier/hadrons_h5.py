@@ -139,6 +139,7 @@ from .fno_h5_writer import RaggedGroup
 from .h5_compression import DEFAULT as DEFAULT_COMPRESSION
 from .h5_compression import dataset_keep_bits, h5_filter_kwargs, round_mantissa, tag_dataset
 from .showers import INITIATOR_COLUMNS
+from .version import version as _glacier_version
 
 __all__ = ["FORMAT", "FORMAT_VERSION", "TAGS", "CHARGED", "SPECIES", "FIELDS", "ORIGIN",
            "ROUNDABLE", "INITIATOR_COLUMNS", "INITIATOR_TAGS", "WAKE2D_TAGS", "hadron_precision",
@@ -797,7 +798,8 @@ class HadronH5Writer:
         self.f = h5py.File(self.path, "w")
         a = self.f.attrs
         a["format"], a["format_version"] = FORMAT, FORMAT_VERSION
-        a["producer"] = "js-contrib/contribs/PyJetscape (jetscape.hadrons_h5)"
+        a["producer"] = "GLACIER (pyglacier.hadrons_h5)"
+        a["glacier_version"] = _glacier_version()
         a["tag"] = tag
         a["n_samples"] = int(n_samples)
         a["p_columns"] = ["E", "px", "py", "pz"]
@@ -1364,7 +1366,7 @@ def _initiator_group(f, scatter=False):
     g = f.require_group("initiators")
     g.attrs["columns"] = list(INITIATOR_COLUMNS)
     g.attrs["units"] = "p, E in GeV; x, y, z in fm; t in fm/c (Cartesian lab)"
-    g.attrs["source"] = "pair file shower/initiators (jetscape.showers)"
+    g.attrs["source"] = "pair file shower/initiators (pyglacier.showers)"
     fields = {"data": (np.float64, (len(INITIATOR_COLUMNS),))}
     if scatter:
         fields["scatter"] = (np.int32, ())

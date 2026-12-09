@@ -35,6 +35,14 @@ same files as v1.9's.
 | the Mac wheels on jhputschke/xscape-macos (`xscape`, `pyjetscape`) | the glacier releases (`xscape`, `pyglacier`); `install.sh` in `packaging/macos/` |
 | `xscape-examples ~/xscape/examples` (one folder) | `xscape-examples ~/xscape`: `~/xscape/production` and `~/xscape/examples` |
 
+### Output
+
+- The files name GLACIER: `producer` (e.g. `GLACIER (pyglacier.hadrons_h5)`), `xscape_writer`
+  (`pyglacier.pair_h5.PairH5Writer`, ...) and the showers' `initiators@source`, where v1.9 wrote
+  js-contrib and `jetscape.*`; every file records `glacier_version`, the version of the code that
+  wrote it. The data are unchanged: the short productions are identical to v1.9's apart from these
+  attributes.
+
 ### New
 
 - `tools/gate.py`: the regression gate every change passes (the package's and the contribs'
