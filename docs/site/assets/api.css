@@ -6,7 +6,7 @@
 :root {
   --api-sig-bg: #eef2fb;                     /* the signature box */
   --api-sig-bg-member: #f6f8fc;              /* methods and attributes inside a class */
-  --api-sig-rule: var(--md-primary-fg-color);
+  --api-sig-rule: var(--md-typeset-a-color);   /* the link colour: the header's is light */
   --api-sig-rule-member: #b7c3e3;
 }
 [data-md-color-scheme="slate"] {

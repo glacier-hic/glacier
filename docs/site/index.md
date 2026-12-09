@@ -3,7 +3,10 @@ hide:
   - navigation
 ---
 
-# GLACIER
+# GLACIER { .glacier-title }
+
+![GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines](assets/logo/glacier-logo-light.png#only-light){ .glacier-banner }
+![GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines](assets/logo/glacier-logo-dark.png#only-dark){ .glacier-banner }
 
 **GPU-accelerated X-SCAPE heavy-ion simulations, driven from Python, with the data out in the open.**
 

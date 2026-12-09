@@ -27,8 +27,8 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: docs/overrides     # partials/logo.html: the GLACIER mark, light and dark
   icon:
-    logo: material/atom-variant
     repo: fontawesome/brands/github
   favicon: assets/favicon.svg
   features:
@@ -48,15 +48,15 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: deep orange
+      primary: custom          # the logo's colours: assets/extra.css
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: deep orange
+      primary: custom          # the logo's colours: assets/extra.css
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
