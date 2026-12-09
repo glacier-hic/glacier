@@ -845,7 +845,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -1003,10 +1003,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#an-x-scape-source-build" class="md-nav__link">
+  <a href="#a-glacier-source-build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An X-SCAPE source build
+        A GLACIER source build
       
     </span>
   </a>
@@ -3293,10 +3293,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#an-x-scape-source-build" class="md-nav__link">
+  <a href="#a-glacier-source-build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An X-SCAPE source build
+        A GLACIER source build
       
     </span>
   </a>
@@ -3406,7 +3406,7 @@
 
 
 <h1 id="analysis-environment">Analysis environment<a class="headerlink" href="#analysis-environment" title="Permanent link">¶</a></h1>
-<p>The analyses run from a clone of <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>, the
+<p>The analyses run from a clone of <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>, the
 repository of the physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O,
 Pb+Pb, the ROOT readers and the Rivet analyses), split from js-contrib with their history. They
 read the production files through GLACIER's readers, the <code>pyglacier</code> package (<code>import jetscape</code>
@@ -3418,7 +3418,7 @@ packages.</p>
 <h2 id="the-three-environments">The three environments<a class="headerlink" href="#the-three-environments" title="Permanent link">¶</a></h2>
 <p>Each of them has the analysis packages (pyglacier's <code>analysis</code> extra: the HDF5 readers, uproot
 and awkward, FastJet, vector, particle, hist, mplhep, scipy, pandas, Jupyter, pyhepmc, and
-pelicanfs for <code>osdf://</code> files). In each, you work from a clone of js-analysis:</p>
+pelicanfs for <code>osdf://</code> files). In each, you work from a clone of glacier-analysis:</p>
 <table>
 <thead>
 <tr>
@@ -3434,7 +3434,7 @@ pelicanfs for <code>osdf://</code> files). In each, you work from a clone of js-
 <td><code>env/setup_analysis_env.sh</code> of the clone, <a href="#1-make-the-venv">below</a></td>
 </tr>
 <tr>
-<td><strong>the Mac wheel</strong> (xscape)</td>
+<td><strong>the Mac wheel</strong> (glacier-macos)</td>
 <td>a Mac that also runs the productions</td>
 <td>its venv already has the packages: <a href="#the-mac-wheel">clone and run</a></td>
 </tr>
@@ -3445,12 +3445,11 @@ pelicanfs for <code>osdf://</code> files). In each, you work from a clone of js-
 </tr>
 </tbody>
 </table>
-<p>An <strong>X-SCAPE source build</strong> (for developers, the fourth setup) works too, from its conda
-environment, in one of two ways: <a href="#an-x-scape-source-build">below</a>.</p>
+<p>A <strong>GLACIER source build</strong> (for developers, the fourth setup) works too, from its conda
+environment, in one of two ways: <a href="#a-glacier-source-build">below</a>.</p>
 <p>The scripts that also make their input files (<code>AuAu-RHIC/run_validation.sh</code>, the
 <code>make_data.sh</code> scripts, <code>OO-RHIC/oo_bias.py</code>, ...) run GLACIER's production drivers. They
-find them in <code>$JS_EXAMPLE</code> (a glacier checkout's <code>production/</code>; js-contrib's example
-folder up to v1.9), else through the installed <code>pyglacier</code> package,
+find them in <code>$JS_EXAMPLE</code> (a glacier checkout's <code>production/</code>), else through the installed <code>pyglacier</code> package,
 which knows its own drivers: in the venv the glacier clone the setup made, in the wheel and the
 image their own copy.</p>
 <h2 id="what-works-in-it-and-what-doesnt">What works in it, and what doesn't<a class="headerlink" href="#what-works-in-it-and-what-doesnt" title="Permanent link">¶</a></h2>
@@ -3471,7 +3470,7 @@ image their own copy.</p>
 <td>re-hadronization (<code>hadronize.py</code>, <code>run_hadronize.py</code>): iSS and Pythia live in the compiled core</td>
 </tr>
 <tr>
-<td>the analysis scripts and notebooks of js-analysis, <code>jet_wake.ipynb</code>, the FastJet tutorials</td>
+<td>the analysis scripts and notebooks of glacier-analysis, <code>jet_wake.ipynb</code>, the FastJet tutorials</td>
 <td>the ROOT macros and the C++ reader, unless ROOT is added (<a href="#root-next-to-it">below</a>)</td>
 </tr>
 <tr>
@@ -3483,8 +3482,8 @@ image their own copy.</p>
 <p><code>pyglacier.HAS_CORE</code> is <code>False</code> in this venv. That is expected: every reader works without the
 compiled core.</p>
 <div class="admonition note">
-<p class="admonition-title">Decays when reading and HepMC3 files (after v1.7)</p>
-<p>The readers decay files stored at the base level (the productions' default after v1.7)
+<p class="admonition-title">Decays when reading and HepMC3 files</p>
+<p>The readers decay files stored at the base level (the productions' default)
 when reading (<a href="../../analysis/">Analyse</a>, the box at the top). That needs a decayer:
 the compiled one (<code>HadronDecayer</code> in <code>pyjetscape_core</code>) or, without the compiled core,
 Pythia's Python module, which the setup installs (not with <code>--no-pythia</code>). Where neither
@@ -3506,7 +3505,7 @@ decayer.</p>
 <td>included</td>
 </tr>
 <tr>
-<td>Mac wheel (xscape, macOS 26)</td>
+<td>Mac wheel (glacier-macos, macOS 26)</td>
 <td>the compiled decayer (Pythia 8.310, bundled)</td>
 <td>included in <code>pyglacier[analysis]</code></td>
 </tr>
@@ -3538,8 +3537,8 @@ Check the decayer and its version, and run the decay tests of the glacier the ve
 </code></pre></div>
 </div>
 <h2 id="1-make-the-venv">1. Make the venv<a class="headerlink" href="#1-make-the-venv" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>js-analysis
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>js-analysis
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>glacier-analysis
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>env/setup_analysis_env.sh
 </code></pre></div>
 <p>The script</p>
@@ -3547,11 +3546,10 @@ Check the decayer and its version, and run the decay tests of the glacier the ve
 <li>creates the venv (default <code>~/.venvs/js_analysis</code>; give another directory as the first
    argument). Re-running it on an existing venv updates it;</li>
 <li>clones the glacier repository into the venv (<code>VENV/src/glacier</code>, at <code>$GLACIER_REF</code>, default
-   <code>main</code>; <code>GLACIER_REF=v1.0.0</code> for a release), or takes your checkout with <code>--glacier DIR</code>
-   (a js-contrib up to v1.9: <code>--js-contrib DIR</code>);</li>
+   <code>main</code>; <code>GLACIER_REF=v1.0.0</code> for a release), or takes your checkout with <code>--glacier DIR</code>;</li>
 <li>installs that checkout's pyglacier (<code>python/</code>) in editable mode with its extras: <code>analysis</code>
    (pelicanfs for the OSDF among them), <code>viz</code> (pyvista and vtk, on by default) and <code>pythia</code>
-   (Pythia's Python module, where a wheel exists), plus js-analysis's own
+   (Pythia's Python module, where a wheel exists), plus glacier-analysis's own
    <code>env/requirements_extra.txt</code>, about 1.6 GB in total. The production image and the Mac
    wheel install the same lists;</li>
 <li>downloads MUSIC's two hotQCD EoS tables (3.2 MB each, md5-checked) into the venv: EOS 91
@@ -3614,7 +3612,7 @@ With a directory it opens its pair, hadron and ROOT files. Two flags:</p>
 </tr>
 <tr>
 <td><code>--js-contrib DIR</code></td>
-<td>instead, a js-contrib up to v1.9 (a checkout, or an X-SCAPE tree's <code>external_packages/js-contrib</code>): its PyJetscape</td>
+<td>stops with a pointer: js-contrib up to v1.9 takes glacier-analysis's tag <code>v1.9</code> (<code>git checkout v1.9</code>), whose script installs that js-contrib's PyJetscape</td>
 </tr>
 <tr>
 <td><code>--no-viz</code></td>
@@ -3622,7 +3620,7 @@ With a directory it opens its pair, hadron and ROOT files. Two flags:</p>
 </tr>
 <tr>
 <td><code>--no-pythia</code></td>
-<td>leave out Pythia's Python module (<code>pythia8mc</code>); the readers then cannot decay base-level files when reading (after v1.7)</td>
+<td>leave out Pythia's Python module (<code>pythia8mc</code>); the readers then cannot decay base-level files when reading</td>
 </tr>
 <tr>
 <td><code>--with-fasthydro</code></td>
@@ -3659,13 +3657,13 @@ With a directory it opens its pair, hadron and ROOT files. Two flags:</p>
 </tbody>
 </table>
 <p>Full description: <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md"><code>env/README.md</code></a>
-of js-analysis and <code>env/setup_analysis_env.sh --help</code>.</p>
+of glacier-analysis and <code>env/setup_analysis_env.sh --help</code>.</p>
 <h2 id="the-mac-wheel">The Mac wheel<a class="headerlink" href="#the-mac-wheel" title="Permanent link">¶</a></h2>
-<p>The <a href="../mac/">xscape wheel</a>'s venv has the analysis packages (<code>xscape</code> requires
-<code>pyglacier[analysis]</code>) and its own production drivers and configs (inside the wheel). Clone js-analysis and run from the clone in that venv:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-&lt;version&gt;/bin/activate
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/xscape/js-analysis
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
+<p>The <a href="../mac/">Mac wheel</a>'s venv has the analysis packages (<code>glacier-macos</code> requires
+<code>pyglacier[analysis]</code>) and its own production drivers and configs (inside the wheel). Clone glacier-analysis and run from the clone in that venv:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-&lt;version&gt;/bin/activate
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
 </code></pre></div>
 <p>The installed <code>pyglacier</code> points the analyses at the wheel's drivers, so no <code>JS_EXAMPLE</code> is
 needed; the scripts that make data run them with the wheel's X-SCAPE on the Mac's GPU. The
@@ -3675,32 +3673,32 @@ analysis venv next to it.</p>
 <p>The <a href="../container/">image</a> has the analysis packages (pyglacier's <code>analysis</code> extra; not the
 <code>-slim</code> tags, which hold the production only) and its own glacier (<code>/opt/glacier</code>), but not the
 analyses.
-Clone js-analysis on the host into the directory you mount at <code>/work</code>, so that the results
+Clone glacier-analysis on the host into the directory you mount at <code>/work</code>, so that the results
 land in your clone, and mount the production files next to it:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/js-analysis
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/glacier-analysis
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>-v<span class="w"> </span>/data:/data:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-w<span class="w"> </span>/work/js-analysis<span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/data/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
 </code></pre></div>
 <p>Inside, the image's <code>pyglacier</code> points the analyses at the image's drivers, so no
 <code>JS_EXAMPLE</code> is needed; the scripts that make data run the image's drivers and write into
 <code>--out</code> / <code>$OUT</code> (your clone's <code>runs/</code>, or a mounted folder). With Apptainer, <code>--bind</code> instead
-of <code>-v</code>. More, with Jupyter and Apptainer: <a href="../container/#7-the-analyses-js-analysis-and-analysis-without-a-gpu">Production container</a> and <a href="https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md"><code>README_Container_Usage.md</code></a>.</p>
-<h2 id="an-x-scape-source-build">An X-SCAPE source build<a class="headerlink" href="#an-x-scape-source-build" title="Permanent link">¶</a></h2>
+of <code>-v</code>. More, with Jupyter and Apptainer: <a href="../container/#7-the-analyses-glacier-analysis-and-analysis-without-a-gpu">Production container</a> and <a href="https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md"><code>README_Container_Usage.md</code></a>.</p>
+<h2 id="a-glacier-source-build">A GLACIER source build<a class="headerlink" href="#a-glacier-source-build" title="Permanent link">¶</a></h2>
 <p>A <a href="../source/">source build</a>'s install script installs its checkout's <code>pyglacier</code> package into
 the conda environment (<code>js_fno</code>, <code>fno_env_mlx</code>) as an editable package (B below, already done),
 so the analyses run in it as they are. To use another checkout in a shell (a second one, a
-worktree, an X-SCAPE tree with js-contrib up to v1.9), A points that shell at it:</p>
+worktree), A points that shell at it:</p>
 <p><strong>A. <code>use_tree.sh</code>, per shell.</strong> It points the current shell at one tree, in front of the
 installed one, and installs nothing:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">source</span><span class="w"> </span>~/js-analysis/env/use_tree.sh<span class="w"> </span>~/glacier<span class="w">                </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>~/glacier<span class="w">                </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
 </code></pre></div>
 <p>It sets <code>PYTHONPATH</code> (the checkout's <code>python/</code> and glacier-contrib's FastHydro), <code>JS_EXAMPLE</code>
 (its <code>production/</code>: the drivers and configs the data-making scripts run) and <code>JETSCAPE_BUILD</code>.
-Source it again with another checkout to switch (a production checkout, a worktree, an X-SCAPE
-tree of js-contrib v1.9); it works in bash and zsh. The analysis packages come from that
+Source it again with another checkout to switch (a production checkout, a worktree); it works
+in bash and zsh. The analysis packages come from that
 environment: add missing ones with conda, not pip, which may replace the numpy the checkout's
 <code>pyjetscape_core</code> is built against.</p>
 <p><strong>B. Installed once, editable</strong> (what the install script did for its tree; for another tree, or
@@ -3717,12 +3715,12 @@ analyses that tree's drivers and build, with no <code>JS_EXAMPLE</code>. Two cau
   installed one's readers. <code>use_tree.sh</code> (or <code>PYTHONPATH</code>) comes first and overrides it for a
   shell; <code>pip uninstall pyglacier</code> takes it out again.</li>
 </ul>
-<p>js-analysis needs GLACIER or js-contrib v1.9 (the readers' <code>read_units</code>, <code>kinematics</code>, <code>jets</code>
-and <code>stitching</code>): with an older tree, <code>analysis/common</code> stops with a message that says so.</p>
+<p>glacier-analysis needs GLACIER (the readers' <code>read_units</code>, <code>kinematics</code>, <code>jets</code> and <code>stitching</code>):
+with an older tree, <code>analysis/common</code> stops with a message that says so.</p>
 <h2 id="root-next-to-it">ROOT next to it<a class="headerlink" href="#root-next-to-it" title="Permanent link">¶</a></h2>
 <p>ROOT isn't needed: <code>run_h5toROOT.py</code> falls back to uproot, and the ntuples hold the same
 hadrons. You want ROOT for PyROOT and RDataFrame, the <code>root</code> prompt and browser, the ROOT macros
-and the C++ reader of js-analysis's <code>analysis_root/</code>, or the <code>--bits-p</code>/<code>--bits-x</code> options of
+and the C++ reader of glacier-analysis's <code>analysis_root/</code>, or the <code>--bits-p</code>/<code>--bits-x</code> options of
 <code>run_h5toROOT.py</code>. A venv sees ROOT only when it is made <strong>from the Python that ROOT was built
 for</strong>, with <code>--system-site-packages</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">conda with ROOT + the venv (tested)</label><label for="__tabbed_1_2">one conda env with everything (untested)</label></div>
@@ -3738,7 +3736,7 @@ for</strong>, with <code>--system-site-packages</code>.</p>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>conda<span class="w"> </span>activate<span class="w"> </span>root
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
 <a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># 3. the venv, from this env's Python</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">cd</span><span class="w"> </span>js-analysis
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">cd</span><span class="w"> </span>glacier-analysis
 <a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/js_analysis_root<span class="w"> </span>--system-site-packages
 </code></pre></div>
 <p><code>check_env.py</code> then prints <code>ok PyROOT 6.xx ... writes with ROOT</code>. Afterwards PyROOT works
@@ -3749,14 +3747,14 @@ from the venv alone; for the <code>root</code> prompt and compiled macros, <code
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span><span class="s2">"</span><span class="nv">$EX</span><span class="s2">/prod_AuAu_0_10_jet/run_h5toROOT.py"</span><span class="w"> </span>/path/to/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>conda<span class="w"> </span>activate<span class="w"> </span>root
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="s1">'analysis_root/hadron_distributions.C+("/path/to/out")'</span><span class="w">      </span><span class="c1"># in js-analysis</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="s1">'analysis_root/hadron_distributions.C+("/path/to/out")'</span><span class="w">      </span><span class="c1"># in glacier-analysis</span>
 </code></pre></div>
 <p>The same works with any other ROOT that has PyROOT (LCG/CVMFS, Homebrew, a source build):
 make the venv from the <code>python3</code> in which <code>import ROOT</code> works, with
 <code>--python "$(which python3)" --system-site-packages</code>.</p>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span>js-analysis
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span>glacier-analysis
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>env/environment.yml<span class="w">    </span><span class="c1"># env "js_analysis"</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_analysis
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span>/path/to/glacier/python<span class="w">   </span><span class="c1"># the readers (a glacier checkout)</span>
@@ -3813,7 +3811,7 @@ Reading the public <code>osdf:///fno4hic</code> namespace needs no login or toke
 and read the published productions: <a href="../../run/osdf/">Data on the OSDF</a>.</p>
 <h2 id="jupyter">Jupyter<a class="headerlink" href="#jupyter" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>analysis/wake_hadrons.ipynb<span class="w">             </span><span class="c1"># js-analysis's notebooks</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>analysis/wake_hadrons.ipynb<span class="w">             </span><span class="c1"># glacier-analysis's notebooks</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.production_dir())'</span><span class="k">)</span><span class="s2">/prod_AuAu_0_10_jet"</span>
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>jupyter<span class="w"> </span>notebook<span class="w"> </span>jet_wake.ipynb<span class="w">                                         </span><span class="c1"># GLACIER's</span>
 </code></pre></div>
@@ -3822,7 +3820,7 @@ and read the published productions: <a href="../../run/osdf/">Data on the OSDF</
 elsewhere (VS Code, a JupyterLab of another env), register the venv with <code>--kernel js_analysis</code>
 and choose that kernel. The notebooks take their inputs from environment variables:
 <code>jet_wake.ipynb</code> reads <code>out/AuAu_0_10_jet_seed0001.h5</code> next to it unless <code>WAKE_H5</code> names
-another pair file; js-analysis's need theirs set: <code>HADRON_DIR=/path/to/out</code> (the
+another pair file; glacier-analysis's need theirs set: <code>HADRON_DIR=/path/to/out</code> (the
 <code>analysis/tutorials</code> notebooks), <code>WAKE_HAD=.../wake_hadrons.h5</code> and <code>WAKE_OBS=.../wake_observables.h5</code>
 (<code>wake_hadrons.ipynb</code>, <code>wake_observables.ipynb</code>); each stops with the variable's name when it is
 missing.</p>
@@ -3831,9 +3829,8 @@ works. If it fails on a machine without a display, run under <code>xvfb-run</cod
 <code>apt install xvfb</code>).</p>
 <h2 id="without-a-checkout-the-pyglacier-wheel">Without a checkout: the pyglacier wheel<a class="headerlink" href="#without-a-checkout-the-pyglacier-wheel" title="Permanent link">¶</a></h2>
 <p>The <code>pyglacier</code> package (with the <code>jetscape</code> shim) and the same analysis packages also come as a
-pure-Python wheel, part of every <a href="https://github.com/glacier-hic/glacier/releases">glacier release</a>
-(js-contrib's releases up to 1.9: the <code>pyjetscape</code> wheel on
-<a href="https://github.com/jhputschke/xscape-macos/releases">xscape-macos</a>). It installs on any platform,
+pure-Python wheel, part of every <a href="https://github.com/glacier-hic/glacier/releases">glacier release</a>.
+It installs on any platform,
 in any Python 3.10+ environment, instead of the setup script's glacier clone:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.0.0
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v</span><span class="nv">$VER</span><span class="s2">/pyglacier-</span><span class="nv">$VER</span><span class="s2">-py3-none-any.whl"</span>
@@ -3842,7 +3839,7 @@ in any Python 3.10+ environment, instead of the setup script's glacier clone:</p
 views, the analyses' functions and the notebooks work with it; running X-SCAPE does not. Unlike
 the setup script, it does not install pyvista, and it does not fetch the EoS tables: download
 both as in the conda tab above and point <code>MUSIC_EOS_TABLE</code> at one of them (the tools take the
-other from the same directory). js-analysis needs pyglacier, or a pyjetscape wheel of 1.9.</p>
+other from the same directory). glacier-analysis needs pyglacier, or a pyjetscape wheel of 1.9.</p>
 <h2 id="threads-and-memory">Threads and memory<a class="headerlink" href="#threads-and-memory" title="Permanent link">¶</a></h2>
 <p>The analysis tools are mostly single-threaded Python. Parallelise over files with processes,
 and keep processes × threads at or below the number of cores.</p>
@@ -3861,7 +3858,7 @@ and keep processes × threads at or below the number of cores.</p>
 <td>the units it reads: a background of 2000 oversamples is ~14 M hadrons, ~1.5 GB with the derived kinematics (estimate)</td>
 </tr>
 <tr>
-<td><code>wake_observables.py -j N</code>, <code>wake_hadrons.py -j N</code> (js-analysis)</td>
+<td><code>wake_observables.py -j N</code>, <code>wake_hadrons.py -j N</code> (glacier-analysis)</td>
 <td>N processes over files</td>
 <td>about +0.5 GB per process for the read-ahead (<code>wake_observables.py</code>)</td>
 </tr>
@@ -4037,7 +4034,7 @@ a script of your own.</p><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: 
       <nav class="md-footer__inner md-grid" aria-label="Footer">
         
           
-          <a href="../mac/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Mac (xscape wheel)">
+          <a href="../mac/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Mac (wheel)">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
@@ -4047,7 +4044,7 @@ a script of your own.</p><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: 
                 Previous
               </span>
               <div class="md-ellipsis">
-                Mac (xscape wheel)
+                Mac (wheel)
               </div>
             </div>
           </a>

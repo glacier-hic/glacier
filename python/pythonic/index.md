@@ -20,7 +20,7 @@ with js.JobDir("out_quick", "oo_workflow.xml") as job, \
         print(i, len(partons), "partons;", jets.pt.tolist())
 ```
 
-Run it in `pythonic/` of your copy of the examples (`xscape-examples`), where `oo_workflow.xml` is, as on [Python](https://glacier-hic.github.io/glacier/python/#a-first-event-from-python); with v1.9 it prints `0 8 partons; [[11.9..., 15.2...]]` and two more events (the jets' pT per sample). The complete worked example is [`example/pythonic/oo_workflow.ipynb`](https://github.com/glacier-hic/glacier/blob/main/examples/pythonic/oo_workflow.ipynb): three O+O events through the whole chain, the hadrons written to files and read back, spectra with errors, FastJet. Its simulation half is the script `oo_workflow.py` (`--xml`, `--events`, `--seed`, `--outdir`), a template for a production of your own.
+Run it in `pythonic/` of your copy of the examples (`glacier-examples`), where `oo_workflow.xml` is, as on [Python](https://glacier-hic.github.io/glacier/python/#a-first-event-from-python); it prints `0 8 partons; [[11.9..., 15.2...]]` and two more events (the jets' pT per sample). The complete worked example is [`example/pythonic/oo_workflow.ipynb`](https://github.com/glacier-hic/glacier/blob/main/examples/pythonic/oo_workflow.ipynb): three O+O events through the whole chain, the hadrons written to files and read back, spectra with errors, FastJet. Its simulation half is the script `oo_workflow.py` (`--xml`, `--events`, `--seed`, `--outdir`), a template for a production of your own.
 
 **Requirements.** The bound classes need the compiled pyjetscape_core. Records and HadronArray need only numpy (they also work on files without a build); to_awkward() needs `awkward` and `vector`, select() needs `particle`, jets need the `fastjet` Python package, and the hadron files need `h5py`. All are in the container image, the Mac wheel's environment and the analysis environment; awkward and vector are imported only when used.
 
@@ -129,15 +129,15 @@ One event's hadrons (or a whole file's), **one array per field**, grouped into s
 
 ## Nested views: `to_awkward`
 
-`js.to_awkward(obj, position=False, charge=False, by_unit=False, charged=False, massless=False, pion_mass=False)`, also `HadronArray.to_awkward(...)` (`charged`, `massless`, `pion_mass`: new in v1.6):
+`js.to_awkward(obj, position=False, charge=False, by_unit=False, charged=False, massless=False, pion_mass=False)`, also `HadronArray.to_awkward(...)`:
 
-| input                                                                | result                                   |
-| -------------------------------------------------------------------- | ---------------------------------------- |
-| `HadronArray`                                                        | samples x hadrons, on the same buffers   |
-| `HadronArray.from_h5(...)` with `by_unit=True`                       | units (events) x samples x hadrons       |
-| HadronFileReader.hadron_array(...) with `by_unit=True` (new in v1.6) | the events asked for x samples x hadrons |
-| final-parton or initiator records                                    | showers x partons                        |
-| edge, node, hard-parton records                                      | a flat array of records                  |
+| input                                                  | result                                   |
+| ------------------------------------------------------ | ---------------------------------------- |
+| `HadronArray`                                          | samples x hadrons, on the same buffers   |
+| `HadronArray.from_h5(...)` with `by_unit=True`         | units (events) x samples x hadrons       |
+| HadronFileReader.hadron_array(...) with `by_unit=True` | the events asked for x samples x hadrons |
+| final-parton or initiator records                      | showers x partons                        |
+| edge, node, hard-parton records                        | a flat array of records                  |
 
 The records are `vector` `Momentum4D` objects, so kinematics come on demand:
 
@@ -199,7 +199,7 @@ a = h.to_awkward(by_unit=True)                               # units x samples x
 first = js.HadronArray.from_h5("x_hadrons_bulk_bg.h5", units=[0])
 ```
 
-**Decay levels** (after v1.7). `from_h5` decays as every hadron reader does: `decay_to="auto"` (the default) gives files stored at the base level (π⁰, η, Σ⁰, K⁰ undecayed, the productions' default) at `standard`, cτ > 10 mm stable, and reads older files as stored; `None`, `"base"`, `"pi0_stable"`, a list of pids or a dict per file type choose otherwise ([Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the box at the top). The decay history comes along:
+**Decay levels**. `from_h5` decays as every hadron reader does: `decay_to="auto"` (the default) gives files stored at the base level (π⁰, η, Σ⁰, K⁰ undecayed, the productions' default) at `standard`, cτ > 10 mm stable, and reads older files as stored; `None`, `"base"`, `"pi0_stable"`, a list of pids or a dict per file type choose otherwise ([Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the box at the top). The decay history comes along:
 
 ```python
 jet = js.HadronArray.from_h5(jet_path)                 # base level: decayed to standard ("auto")
@@ -212,7 +212,7 @@ stored = js.HadronArray.from_h5(jet_path, decay_to=None)   # as stored
 pi0 = stored.decayed_to("pi0_stable")                       # decayed later, the same seeds
 ```
 
-| member (after v1.7)                          |                                                                                                                                                                |
+| member                                       |                                                                                                                                                                |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `from_h5(path, units=None, decay_to="auto")` | the hadrons at the chosen level; `info["decay_level"]` says which                                                                                              |
 | `h.parent`, `h.decayed`, `h.decayed_offsets` | the history: each hadron's mother (a row of its sample's decayed hadrons, -1 if stored), the decayed hadrons, their offsets per sample; None if read as stored |
@@ -250,7 +250,7 @@ bulk_jets = fastjet.ClusterSequence(per_sample[abs(per_sample.eta) < 2],
 bulk_jets = ak.unflatten(bulk_jets, ak.num(b, axis=1))                 # units x samples x jets
 ```
 
-For chosen events of a campaign, with a hadron selection applied while reading, HadronFileReader.hadron_array gives the same arrays from global event numbers (new in v1.6; [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/#5-the-array-interface-awkward)).
+For chosen events of a campaign, with a hadron selection applied while reading, HadronFileReader.hadron_array gives the same arrays from global event numbers ([Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/#5-the-array-interface-awkward)).
 
 The jagged call gives the same jets as a loop over the samples. Jets are `vector` records too (`.pt`, `.eta`, `.phi`, `.m`); `constituent_index()` maps them back to hadrons. Areas, background subtraction and embedding are on [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md).
 

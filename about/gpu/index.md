@@ -101,7 +101,7 @@ With the conservation fixes the per-event wake scatter is about that of the late
 
 ### Two more opt-in kernels: the strings' source and free streaming
 
-Since the release after v1.6, MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is (the CPU code computes the same quantities in double precision).
+MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is (the CPU code computes the same quantities in double precision).
 
 **The strings' source on the GPU** (3D chain: 3dMCGlauber strings). Before every step MUSIC fills the energy and momentum source of the strings on the CPU, a sum over every string segment and remnant for every cell; with the strings flattened into arrays, one GPU thread per cell does it instead.
 
@@ -263,7 +263,7 @@ A pair event once took ~184 s on the GB10. Much of the way to today's rates came
 - **MUSIC's host work:** the string source fill skips empty steps and bins strings by transverse reach (15.3 → 5.9 s per event); the jet source is prepared once per step and the liquefier evaluates only droplets that can deposit (pair event 184 → 60 s).
 - **Parallel freeze-out surface:** the surface search runs η-slices in parallel with OpenMP, deterministic across thread counts (9.6 → 1.2 s per event).
 - **MUSIC_2 restarts from MUSIC_1's state** at the step before the first droplet, instead of re-running the early evolution (two-stage job −19 % wall time, on by default).
-- **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core (8.8 s with `--correlated`), against ~58 s before. Since the release after v1.6 the δf coefficient table is parsed once per process instead of once per sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.
+- **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core (8.8 s with `--correlated`), against ~58 s before. The δf coefficient table is parsed once per process instead of once per sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.
 - **HDF5 writers and memory:** Blosc-zstd compression and a background stored once for all its jet events take the pair file from 400 to 170 MB per event (15 jets per background); reading the legs one frame at a time and a slim copy of the hydro history for the jets took a job's memory from ~20 GB to ~6–7 GB.
 - **Shared LBT tables** (`LBT_TABLE_CACHE`): one read-only copy of LBT's 0.66 GB of tables for all jobs on a machine.
 
@@ -321,7 +321,7 @@ For O+O: `OMP_NUM_THREADS=2` and `-j 8 --mps`.
 ```bash
 export LBT_TABLE_CACHE=/path/on/local/disk/lbt_tables_v1.bin
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
-  ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/xscape/prod/out
+  ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
 ```
 
 `-j 4` with 4 threads was not better than `-j 3`. `--mps` and `MUSIC_CUDA_SYNC` don't apply. Keep the Mac awake for long campaigns (`caffeinate -i ./run_jobs.sh ...`).

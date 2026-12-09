@@ -233,7 +233,7 @@ iSS samples for one background -> (n, capped).
 
 #### `iss_commit(xscape)`
 
-The iSS checkout an X-SCAPE tree uses (best effort; '' if nothing can tell): git in the tree's external_packages/iSS, else the `external_packages/iSS <sha> ...` line of the tree's BUILD_INFO.txt (written by the production image and the xscape wheel).
+The iSS checkout an X-SCAPE tree uses (best effort; '' if nothing can tell): git in the tree's external_packages/iSS, else the `external_packages/iSS <sha> ...` line of the tree's BUILD_INFO.txt (written by the production image and the Mac wheel).
 
 #### `iss_decay_attrs(core, eos, xml_root, xscape=None)`
 
@@ -277,7 +277,7 @@ The tag-specific attributes of a hadron file (the generator, decayed, and for th
 
 ### The hadronization and the converters
 
-The second stage and the converters of the productions (from js-contrib v1.9 in the package; the scripts `hadronize.py`, `run_h5toROOT.py` and `root_export/hadrons_to_root.py` of `prod_AuAu_0_10_jet` run them with the same options).
+The second stage and the converters of the productions (the scripts `hadronize.py`, `run_h5toROOT.py` and `root_export/hadrons_to_root.py` of `prod_AuAu_0_10_jet` run them with the same options).
 
 ### `pyglacier.hadronize`
 

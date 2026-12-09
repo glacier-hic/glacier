@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3147,7 +3147,7 @@ production's hadron files as HepMC3: one event per physical event, the hadrons d
 chosen level with their decay vertices and mother links, the holes, the beams, the weights,
 the cross sections and the heavy-ion record. It runs where the readers run: the production
 container, the Mac wheel or the analysis venv (pyhepmc is part of their analysis packages;
-wheels for Linux x86-64 and aarch64 and for macOS arm64). Requires js-contrib later than 1.7.</p>
+wheels for Linux x86-64 and aarch64 and for macOS arm64).</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>hadrons_to_hepmc3.py<span class="w"> </span>OUT/campaign<span class="w"> </span>--out<span class="w"> </span>hepmc/auau.hepmc.gz<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--centrality<span class="w"> </span><span class="m">5</span><span class="w"> </span>--beams<span class="w"> </span>Au,Au,200<span class="w">   </span><span class="c1"># Au+Au 0-10 %</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>hadrons_to_hepmc3.py<span class="w"> </span>OUT/vacuum<span class="w"> </span>--out<span class="w"> </span>hepmc/pp.hepmc.gz<span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--beams<span class="w"> </span>p,p,200<span class="w">   </span><span class="c1"># p+p reference</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>hadrons_to_hepmc3.py<span class="w"> </span>OUT/campaign<span class="w"> </span>--out<span class="w"> </span>test.hepmc<span class="w"> </span>--events<span class="w"> </span><span class="m">0</span>:20<span class="w"> </span>--one-file<span class="w"> </span>--beams<span class="w"> </span>Au,Au,200<span class="w">   </span><span class="c1"># a quick look</span>
@@ -3307,7 +3307,7 @@ Because the productions store the base level, the level of the HepMC3 files is c
 conversion: converting again with another <code>--decay-to</code> takes minutes on a CPU, where a decay
 fixed in the production would mean rerunning it on GPU nodes. One
 level applies to every file type; a per-type level, which the readers allow, is refused here,
-since a HepMC3 event is one final state. Files from releases up to v1.7 convert too; their jets
+since a HepMC3 event is one final state. Files of older productions (js-contrib up to 1.7) convert too; their jets
 were decayed in Pythia, so their photons have no mothers.</p>
 <p><strong><code>--decay-to weak</code></strong> (implemented, not validated) also decays Λ, Σ±, Ξ, Ω and K⁰<sub>S</sub>: each
 is written with status 2 and its decay vertex centimetres from its production point, its

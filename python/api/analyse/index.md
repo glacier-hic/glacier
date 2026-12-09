@@ -113,10 +113,6 @@ with HadronFileReader("/path/to/campaign") as r:
 
 `hadron_array` reads the samples of chosen events as one array, with the same `events` and `mask` as `hist`; only those rows are read, and only the hadrons the mask keeps are stored. `to_awkward` turns it into `vector` four-momenta, and FastJet's array interface clusters every sample in one call:
 
-New in v1.6
-
-`hadron_array` and `to_awkward(charged=, massless=, pion_mass=)` are new in v1.6, not in v1.5.
-
 ```python
 import awkward as ak, vector, fastjet as fj
 vector.register_awkward()
@@ -1004,7 +1000,7 @@ Space-like points (`|z| > t`, which the framework does produce for partons creat
 
 -> list of fate names, one per parton (see FATES); unknown codes come back as the int.
 
-## Decay levels and HepMC3 (after v1.7)
+## Decay levels and HepMC3
 
 The readers' `decay_to` (default `"auto"`) and the decays behind it, the HepMC3 converter and its graph checks: [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md) (the box at the top) and [Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/index.md) explain them.
 
@@ -1181,7 +1177,7 @@ python -m pyglacier.hepmc3_check FILE.hepmc       # exit 1 on a failure
 
 ## The analyses' building blocks
 
-What the analyses of [js-analysis](https://github.com/glacier-hic/glacier-analysis) are made of (from js-contrib v1.9): the hadrons of a file's events as arrays at a decay level, their kinematics, jets with the medium's holes subtracted, and the weights and errors of pT̂ windows. A worked example: [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md).
+What the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) are made of: the hadrons of a file's events as arrays at a decay level, their kinematics, jets with the medium's holes subtracted, and the weights and errors of pT̂ windows. A worked example: [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md).
 
 ### `pyglacier.hadrons_h5.read_units(f, n, decay_to=AUTO)`
 
@@ -1261,7 +1257,7 @@ Column sums of weighted per-event rows `x` (events x bins) -> (sum, error per er
 
 ## Surfaces without sampling
 
-A smooth Cooper–Frye integral over a stored freeze-out surface, without sampling noise, and the surface's volume and flow summaries (in the package from js-contrib v1.9; `wake_2d_smooth.py`, `music_cpu_gpu_hadrons.py` and the validation studies use them).
+A smooth Cooper–Frye integral over a stored freeze-out surface, without sampling noise, and the surface's volume and flow summaries (`wake_2d_smooth.py`, `music_cpu_gpu_hadrons.py` and the validation studies use them).
 
 ### `pyglacier.cooper_frye`
 

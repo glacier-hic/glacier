@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3344,15 +3344,15 @@ The output is a GIF or MP4 movie, a ParaView time series, or an interactive wind
 </table>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">¶</a></h2>
 <div class="admonition important">
-<p class="admonition-title">On a Mac: use the analysis environment, not the xscape wheel</p>
+<p class="admonition-title">On a Mac: use the analysis environment, not the Mac wheel</p>
 <p>The <a href="../../install/mac/">Mac wheel</a> has neither PyVista nor these scripts. To render stored
 files (a pair file, the <a href="#example-data-a-pbpb-zjet-event-on-the-osdf">example on the OSDF</a>)
-on a Mac, clone js-analysis and create the <a href="../../install/analysis-env/">analysis environment</a>
+on a Mac, clone glacier-analysis and create the <a href="../../install/analysis-env/">analysis environment</a>
 with its setup script: it clones glacier and glacier-contrib (the scripts) into the venv.
 Its 3D visualization stack (PyVista, VTK, imageio-ffmpeg) is installed by default; only
 <code>--no-viz</code> leaves it out:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/xscape/js-analysis<span class="w">   </span><span class="c1"># if not there yet</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>~/xscape/js-analysis/env/setup_analysis_env.sh<span class="w"> </span>--python<span class="w"> </span>/opt/homebrew/bin/python3<span class="w">   </span><span class="c1"># -&gt; ~/.venvs/js_analysis</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis<span class="w">   </span><span class="c1"># if not there yet</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>~/glacier-work/glacier-analysis/env/setup_analysis_env.sh<span class="w"> </span>--python<span class="w"> </span>/opt/homebrew/bin/python3<span class="w">   </span><span class="c1"># -&gt; ~/.venvs/js_analysis</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/.venvs/js_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization<span class="w">   </span><span class="c1"># the scripts</span>
 </code></pre></div>

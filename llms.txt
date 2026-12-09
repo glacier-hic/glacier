@@ -11,11 +11,11 @@ ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write HDF5 fil
 readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
 manifest pins every component. It runs from a production container
 (`ghcr.io/glacier-hic/glacier-prod`, Docker or Apptainer, NVIDIA GPU), a Mac wheel
-(`xscape`, Apple Silicon), or a source build (a glacier checkout); the analyses
-(js-analysis) need only a Python venv.
+(`glacier-macos`, Apple Silicon), or a source build (a glacier checkout); the analyses
+(glacier-analysis) need only a Python venv.
 
 Notes for assistants: the examples and production scripts are copied into a user
-directory with `xscape-examples DIR`; that copy carries an `AGENTS.md` (and a
+directory with `glacier-examples DIR`; that copy carries an `AGENTS.md` (and a
 `CLAUDE.md` importing it) with the commands per installation and the rules for running
 productions. Every driver prints its options with `--help`. The analysis scripts are
 examples, not vetted physics results.
@@ -31,8 +31,8 @@ examples, not vetted physics results.
 ## Install
 
 - [Production container](https://glacier-hic.github.io/glacier/install/container/index.md): the production image, its rules (/work, --user, GPU flags), running examples and productions in it
-- [Mac (xscape wheel)](https://glacier-hic.github.io/glacier/install/mac/index.md): the xscape wheel on Apple Silicon, its commands (xscape-run, xscape-examples, ...) and limits
-- [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md): the analyses' environments (js-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
+- [Mac (wheel)](https://glacier-hic.github.io/glacier/install/mac/index.md): the Mac wheel on Apple Silicon, its commands (glacier-run, glacier-examples, ...) and limits
+- [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md): the analyses' environments (glacier-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
 - [Source build (conda)](https://glacier-hic.github.io/glacier/install/source/index.md): a glacier checkout, its components fetched and built in the js_fno conda environment
 
 ## Run
@@ -53,7 +53,7 @@ examples, not vetted physics results.
 - [What a production writes](https://glacier-hic.github.io/glacier/analysis/files/index.md): every file a production writes, dataset by dataset, and what an event is
 - [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md): HadronFileReader, histograms with per-event statistics, errors, pT-hat windows
 - [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md): jets with FastJet from Python, areas and background subtraction
-- [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md): an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, js-analysis common); a charged-hadron R_AA in 60 lines
+- [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md): an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, glacier-analysis common); a charged-hadron R_AA in 60 lines
 - [Hydro and hadrons together](https://glacier-hic.github.io/glacier/analysis/hydro-hadrons/index.md): the hydro pair and the hadron pair together, the jet wake
 - [Au+Au R_AA at RHIC: the validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md): the one-stage Au+Au 200 GeV validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's curve; run_validation.sh, the notebook, check_stored.py, run_bulk.sh
 - [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/analysis/wake-2d/index.md): the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with jetscape.wake2d.Wake2D

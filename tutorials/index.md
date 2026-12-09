@@ -11,9 +11,9 @@ The other sections of this site are a reference, organized by topic. The tutoria
 - has numbered steps you run yourself;
 - ends with a **check your result** cell, which compares against the expected numbers, and with exercises and links to the reference pages.
 
-The notebooks run on your own computer: in the production container, with the xscape wheel on a Mac, or in the analysis environment. The analysis tutorials also run in Google Colab. The pages here show them with their outputs. To run them, see [Setting up](https://glacier-hic.github.io/glacier/tutorials/setup/index.md).
+The notebooks run on your own computer: in the production container, with the Mac wheel on a Mac, or in the analysis environment. The analysis tutorials also run in Google Colab. The pages here show them with their outputs. To run them, see [Setting up](https://glacier-hic.github.io/glacier/tutorials/setup/index.md).
 
-The outputs shown were produced on an Apple Silicon Mac, in the environment the xscape wheel 0.2.0 is built in, with the hydro on the GPU through Metal. A notebook that needed something else says so at its top. Where a tutorial reads fixed example files, your numbers should match the ones shown. Where it runs X-SCAPE, they can differ slightly from setup to setup.
+The outputs shown were produced on an Apple Silicon Mac, in the environment the Mac wheel 0.2.0 is built in, with the hydro on the GPU through Metal. A notebook that needed something else says so at its top. Where a tutorial reads fixed example files, your numbers should match the ones shown. Where it runs X-SCAPE, they can differ slightly from setup to setup.
 
 Work in progress: examples, not vetted physics results
 

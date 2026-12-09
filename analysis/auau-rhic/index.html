@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3192,19 +3192,15 @@
 R<sub>AA</sub> of jets and hadrons in central Au+Au at 200 GeV close to JETSCAPE's published result
 and compatible with the STAR and PHENIX data (<a href="#why-the-two-stage-xmls-now-use-aa22">details and limits</a>). The validation at the LHC (Pb+Pb) still has to
 be done. Model results, not vetted.</p>
-<p><strong>Requires js-contrib 1.9 or later</strong> for the analysis: it is in
-<a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>, which needs the v1.9 readers
-(release <code>v1.9</code>, its <code>cu*-v1.9</code> containers, the xscape 1.9 Mac wheel). The one-stage driver
-options and the configuration file exist from v1.6 on, with X-SCAPE <code>contrib</code> and the
-hadronization fixes; v1.5 and its images do not have them.</p>
+<p>The analysis is in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>.</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">Energy-loss start time: <code>&lt;Eloss&gt;&lt;tStart&gt;</code> decides after v1.6</p>
-<p>From the release after v1.6 on, the <code>&lt;Eloss&gt;&lt;tStart&gt;</code> of the user XML is the start of the
-medium interaction of MATTER, LBT and AdS/CFT, also with a hydro (as in JETSCAPE). Up to v1.6
-X-SCAPE replaced it by MUSIC's τ<sub>0</sub>, 0.40 fm/c in this chain (the strings are
-deposited at 0.424 fm/c), so the results on this page started the energy loss there. The A+A
-XMLs now set AA22's (the hard tune's) 0.6 fm/c; the paper finds R<sub>AA</sub> insensitive to
+<p class="admonition-title">Energy-loss start time: <code>&lt;Eloss&gt;&lt;tStart&gt;</code></p>
+<p>The <code>&lt;Eloss&gt;&lt;tStart&gt;</code> of the user XML is the start of the medium interaction of MATTER, LBT
+and AdS/CFT, also with a hydro (as in JETSCAPE); the A+A XMLs set AA22's (the hard tune's)
+0.6 fm/c. The results on this page were made before that (js-contrib up to 1.6), when the
+energy loss started at MUSIC's τ<sub>0</sub>, 0.40 fm/c in this chain (the strings are
+deposited at 0.424 fm/c); the paper finds R<sub>AA</sub> insensitive to
 the start between 0.3 and 0.9 fm/c (its Fig. 9). <code>&lt;Eloss&gt;&lt;tStartFromHydro&gt; 1</code> restores the old
 rule. MUSIC prints the start per event (<code>Energy loss start time = ... fm/c</code>), MATTER and LBT once
 at the start of the run, and the production files record it (<code>eloss_tstart</code>).</p>
@@ -3212,7 +3208,7 @@ at the start of the run, and the production files record it (<code>eloss_tstart<
 <p><strong>Model results, not vetted.</strong> Does X-SCAPE's jet chain, with JETSCAPE's published energy-loss
 settings and nothing tuned, give the measured R<sub>AA</sub> in central Au+Au collisions at 200 GeV on
 our 3D medium? This page shows the chain, how to run it, and its comparison with STAR, PHENIX and
-JETSCAPE's published calculation. Everything is in js-analysis's
+JETSCAPE's published calculation. Everything is in glacier-analysis's
 <a href="https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC"><code>analysis/AuAu-RHIC</code></a>
 (README, scripts, the notebook with its figures and the result files); the driver and its XML
 are GLACIER's.</p>
@@ -3254,7 +3250,7 @@ are GLACIER's.</p>
 </tbody>
 </table>
 <p><code>config/AuAu_JS_tune_AA22_3d.xml</code> holds all physics settings, so it can be used directly:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>prod_AuAu_0_10_jet<span class="w">      </span><span class="c1"># in your copy of the production (xscape-examples: DEST/production; source build: production/)</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>prod_AuAu_0_10_jet<span class="w">      </span><span class="c1"># in your copy of the production (glacier-examples: DEST/production; source build: production/)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>run_prod_jet_single.py<span class="w"> </span>--events<span class="w"> </span><span class="m">200</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--reuse<span class="w"> </span><span class="m">20</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--pthat-bins<span class="w"> </span><span class="m">5</span>-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--parton-y-mode<span class="w"> </span>any<span class="w"> </span>--eta-max<span class="w"> </span><span class="m">1</span>.5<span class="w"> </span>--outdir<span class="w"> </span>OUT
@@ -3263,7 +3259,7 @@ are GLACIER's.</p>
 driver's options (the bulk hadrons written by default, <code>--n-frag</code>, <code>--file-uuid</code>) are in
 <a href="../../run/auau-one-stage/">Au+Au jets in one stage</a>.</p>
 <h2 id="running-the-validation">Running the validation<a class="headerlink" href="#running-the-validation" title="Permanent link">¶</a></h2>
-<p>From <code>analysis/AuAu-RHIC</code> of your clone of <a href="../../install/analysis-env/">js-analysis</a> (<code>run_validation.sh</code> runs GLACIER's
+<p>From <code>analysis/AuAu-RHIC</code> of your clone of <a href="../../install/analysis-env/">glacier-analysis</a> (<code>run_validation.sh</code> runs GLACIER's
 production drivers, so it needs an environment that runs X-SCAPE: the container, the Mac wheel or a source build):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./run_validation.sh<span class="w"> </span>--out<span class="w"> </span>/data/AuAu-RHIC_val<span class="w"> </span>quick<span class="w">                 </span><span class="c1"># one small job of each part, half a minute</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./run_validation.sh<span class="w"> </span>--out<span class="w"> </span>/data/AuAu-RHIC_val<span class="w"> </span>--n-frag<span class="w"> </span><span class="m">10</span><span class="w"> </span>all<span class="w">       </span><span class="c1"># run 1 (a, b, c) and PP19, 10 fragmentations per event</span>
@@ -3334,17 +3330,17 @@ Rivet, are in <code>RHIC/AuAu200_eloss_validation_hepmc/</code>
 </table>
 <p>With GLACIER's OSDF tool, found through <code>pyglacier.paths</code> in any setup
 (<a href="../../run/osdf/">Data on the OSDF</a> has more on it; it makes its own Python environment on its
-first run; in the Mac wheel the same command is <code>xscape-osdf</code>), then from your js-analysis clone:</p>
+first run; in the Mac wheel the same command is <code>glacier-osdf</code>), then from your glacier-analysis clone:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">U</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.utils_dir())'</span><span class="k">)</span><span class="w">   </span><span class="c1"># GLACIER's tools/</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span><span class="nv">$U</span>/remote_transfer/js_osdf.py<span class="w"> </span>download<span class="w"> </span>RHIC/AuAu200_eloss_validation<span class="w"> </span>--to<span class="w"> </span>/data<span class="w">      </span><span class="c1"># everything, 7.7 GB</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span><span class="nv">$U</span>/remote_transfer/js_osdf.py<span class="w"> </span>download<span class="w"> </span>RHIC/AuAu200_eloss_validation/pp_pythia8<span class="w"> </span>--to<span class="w"> </span>/data/AuAu200_eloss_validation<span class="w">   </span><span class="c1"># or one folder</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nv">V</span><span class="o">=</span>/data/AuAu200_eloss_validation
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AUAU_RUN1</span><span class="o">=</span><span class="nv">$V</span>/AuAu_0_10_AA22_nfrag10<span class="w"> </span><span class="nv">PP19_ROOT</span><span class="o">=</span><span class="nv">$V</span>/pp_PP19_nfrag10<span class="w"> </span><span class="nv">PYTHIA_REFS</span><span class="o">=</span><span class="nv">$V</span>/pp_pythia8
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis/analysis/AuAu-RHIC
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis/AuAu-RHIC
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>python<span class="w"> </span>auau_raa.py<span class="w"> </span>-j<span class="w"> </span><span class="m">12</span><span class="w">              </span><span class="c1"># -&gt; results/auau_raa_run1.json</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>python<span class="w"> </span>pp_ref_check.py<span class="w"> </span>-j<span class="w"> </span><span class="m">6</span><span class="w">           </span><span class="c1"># -&gt; results/pp_ref_check.json</span>
 </code></pre></div>
-<p>Both take <code>--decay-to</code> (after v1.7; default <code>auto</code>: base-level files decayed to <code>standard</code> as every reader does, older files read as before; <a href="../">Analyse</a>, the box at the top) and record the level in their JSON.
+<p>Both take <code>--decay-to</code> (default <code>auto</code>: base-level files decayed to <code>standard</code> as every reader does, older files read as before; <a href="../">Analyse</a>, the box at the top) and record the level in their JSON.
 <code>auau_raa.py</code> and <code>pp_ref_check.py</code> read the files directly in each folder or one level below it (as
 <code>run_validation.sh</code> writes them), and the Pythia folders under either name (<code>default</code>, <code>detroit</code> or
 <code>pythia8_&lt;tune&gt;_icdecays</code>); with these files they give the tracked result files again (<code>auau_raa_run1.json</code> up to
@@ -3357,7 +3353,7 @@ events per tune). Errors are statistical, with the events that share a MUSIC eve
 windows and reuse on TRENTo with JETSCAPE's SIMS tune + free streaming + 2+1D MUSIC
 (<code>config/AuAu_SIMS_2d_AA22.xml</code>, TRENTo's own 0–10 %), the same energy loss, hadronization and p+p reference:
 78,042 events made on 3 December 2026 on an M3 Max in 57 minutes (<code>run_validation.sh --medium 2d --n-frag 10
--j 10 a b c</code>, js-contrib after v1.6; <code>results/auau_raa_run1_2d.json</code>). Not a like-for-like comparison of the
+-j 10 a b c</code>; <code>results/auau_raa_run1_2d.json</code>). Not a like-for-like comparison of the
 two media: its energy loss starts at <code>&lt;Eloss&gt;&lt;tStart&gt;</code> = 0.6 fm/c, inside free streaming, run 1's at MUSIC's
 τ<sub>0</sub> = 0.40 fm/c; and its tune is provisional (multiplicity at |η| &lt; 1 0.95 × PHOBOS, the 3D medium
 1.03).</p>

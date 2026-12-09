@@ -1,8 +1,8 @@
 # Rapid: 2+1D hydro
 
-Requires js-contrib later than 1.6
+A provisional tune
 
-The 2+1D chain is in the releases after v1.6: the [production container](https://glacier-hic.github.io/glacier/install/container/index.md) and the [xscape Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) of a later version run it as they are; v1.6 and its containers and Mac wheel do not have it. Its tune is **provisional**: the SIMS parameters come from the example XML in the X-SCAPE repository and may not be JETSCAPE's final ones; clarification and improvements are forthcoming. Model results, not vetted.
+The 2+1D chain's tune is **provisional**: the SIMS parameters come from the example XML in the X-SCAPE repository and may not be JETSCAPE's final ones; clarification and improvements are forthcoming. Model results, not vetted.
 
 The [one-stage Au+Au jet production](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md) also runs on a **boost-invariant 2+1D medium**, JETSCAPE's original soft chain: TRENTo with JETSCAPE's SIMS tune ([arXiv:2011.01430](https://arxiv.org/abs/2011.01430)), free streaming (freestream-milne) to 1.46 fm/c and 2+1D MUSIC on the GPU, with the same energy loss (MATTER + LBT, JETSCAPE's AA22 settings), Colorless hadronization and outputs as the 3D chain. A 2+1D medium has one cell in ηs instead of 60, so it is made in well under a second and a job needs about a seventh of the memory: **2.3–4.5 times the jet events per hour** of the 3D chain at the same number of jobs, and about 7 times on a machine filled with jobs (below).
 
@@ -21,7 +21,7 @@ Use it for quick studies, many jets per configuration, and comparisons with JETS
 
 ## Running
 
-From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md); on a Mac: in the wheel's environment, in the copy `xscape-examples` makes). Every job runs in its own working directory, so several can run at once:
+From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md); on a Mac: in the wheel's environment, in the copy `glacier-examples` makes). Every job runs in its own working directory, so several can run at once:
 
 ```bash
 # one job: 10 jet events, a new medium every event, free streaming on the GPU
@@ -56,7 +56,7 @@ The jobs write the medium's bulk hadrons by default, next to the jet file (`<ste
 | `--no-bulk-hadrons`                  | no bulk file: no freeze-out surface, no iSS (jets only, the cheapest)                                                                                                           |
 | `--bulk-oversample N`                | N independent bulk samples per jet event (sample 0 is the N = 1 sample; the others come from further iSS passes over the same surface); with `--bulk-only` N samples per medium |
 | `--bulk-only`                        | the medium and its bulk hadrons alone: no hard process, no energy loss, no jet file                                                                                             |
-| `--decay-level base\|legacy`         | the jets' decay level, default `base` (after v1.7; [Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top)                                               |
+| `--decay-level base\|legacy`         | the jets' decay level, default `base` ([Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top)                                                           |
 | `--bulk-eta-max X`, `--bulk-charged` | keep only hadrons with                                                                                                                                                          |
 | `--bulk-2d-ymax Y`                   | 2+1D media: the bulk file is a complete boost-invariant event at                                                                                                                |
 
@@ -84,7 +84,7 @@ iSS has two ways to sample a freeze-out surface: `hydro_mode` 2 emits every hadr
 
 `<SoftParticlization><iSS><y_LB>` and `<y_RB>` set the window of `hydro_mode` 1 in an XML (default ±5, iSS's own); the 2+1D driver sets them from `--bulk-2d-ymax`. A 3+1D run never uses them.
 
-The Au+Au RAA validation on the 2+1D medium (the 3D run's parts, seeds and statistics, 78,042 events; [results](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md)), from `analysis/AuAu-RHIC` of your [js-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
+The Au+Au RAA validation on the 2+1D medium (the 3D run's parts, seeds and statistics, 78,042 events; [results](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md)), from `analysis/AuAu-RHIC` of your [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) clone:
 
 ```bash
 ./run_validation.sh --out OUT --medium 2d --n-frag 10 -j 10 a b c

@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3402,7 +3402,7 @@ allocation can share a GPU, so one SLURM job per production job would leave the 
 idle.</p>
 <p><strong>1. Pull the image</strong> once, on a login node (a <code>.sif</code> holds one CPU architecture; on x86
 login nodes with arm64 GPU nodes such as GH200, add <code>--arch arm64</code>):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>apptainer<span class="w"> </span>pull<span class="w"> </span>xscape_prod.sif<span class="w"> </span>docker://ghcr.io/glacier-hic/glacier-prod:cu126-&lt;date&gt;-&lt;commit&gt;
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>apptainer<span class="w"> </span>pull<span class="w"> </span>glacier_prod.sif<span class="w"> </span>docker://ghcr.io/glacier-hic/glacier-prod:cu126-&lt;date&gt;-&lt;commit&gt;
 </code></pre></div>
 <p><strong>2. Make the LBT table cache once</strong> with one 1-event job (otherwise 20 tasks starting
 together each write their own copy; add your site's <code>-p</code>/<code>-A</code>):</p>
@@ -3410,7 +3410,7 @@ together each write their own copy; add your site's <code>-p</code>/<code>-A</co
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">WORK</span><span class="o">=</span><span class="nv">$SCRATCH</span>/xscape_prod<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>srun<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mem<span class="o">=</span>16G<span class="w"> </span>--time<span class="o">=</span><span class="m">0</span>:20:00<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK</span><span class="s2">:/work"</span><span class="w"> </span>xscape_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK</span><span class="s2">:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/lbt_cache/init<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span>--seed-registry<span class="w"> </span>none<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"LBT:"</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>rm<span class="w"> </span>-r<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache/init<span class="w">                 </span><span class="c1"># the test event, not needed</span>
@@ -3418,14 +3418,14 @@ together each write their own copy; add your site's <code>-p</code>/<code>-A</co
 <p>The <code>grep</code> shows <code>LBT: wrote the table cache /work/lbt_cache/lbt_tables_v1.bin</code>. Where arm64
 and amd64 nodes share a file system, keep one file per architecture
 (<code>LBT_CACHE=/work/lbt_cache/lbt_tables_v1_arm64.bin</code>).</p>
-<p><strong>3. A trial, then the campaign</strong> (from a js-contrib checkout):</p>
+<p><strong>3. A trial, then the campaign</strong> (from a glacier checkout):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># trial: 2 tasks, 2 jobs of 15 events each</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/xscape_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nv">EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-1<span class="w"> </span>--time<span class="o">=</span><span class="m">2</span>:00:00<span class="w"> </span>tools/slurm_prod_array.sh
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/xscape_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nv">EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>tools/slurm_prod_array.sh
 </code></pre></div>
@@ -3445,7 +3445,7 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.</p>
 <tbody>
 <tr>
 <td><code>SIF</code></td>
-<td><code>$HOME/xscape_prod.sif</code></td>
+<td><code>$HOME/glacier_prod.sif</code></td>
 <td>the image</td>
 </tr>
 <tr>
@@ -3519,7 +3519,7 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.</p>
 <p><a href="https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh"><code>tools/slurm_hadronize.sh</code></a>
 hadronizes the campaign with the same image, without a GPU: task <em>t</em> runs <code>run_hadronize.py</code>
 on <code>WORK/CAMPAIGN/t&lt;ttt&gt;/</code>, the directory of stage-1 task <em>t</em>, one process per core.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/xscape_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>tools/slurm_hadronize.sh
 </code></pre></div>
@@ -3541,7 +3541,7 @@ its own container), OUTDIR and campaign name. OUTDIRs side by side share the see
 starts one container per GPU, each running <code>run_jobs.sh</code> with MPS, guards the disk and can
 upload every finished job to the OSDF while the campaign runs.
 <a href="https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh"><code>tools/launch_2gpu_oo.sh</code></a>
-does the same for O+O. Run them from <code>tools/</code> of a js-contrib checkout:</p>
+does the same for O+O. Run them from <code>tools/</code> of a glacier checkout:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>glacier/tools
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Au+Au with the defaults: 10 jobs per GPU, 3 threads, shared LBT tables, staggered start,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># blocking CUDA sync; 60 jobs x 45 events (a multiple of 20 jobs)</span>
@@ -3579,7 +3579,7 @@ files only. Details: <a href="https://github.com/glacier-hic/glacier/blob/main/t
 <p><strong>By hand, or with Apptainer</strong> (one container for all GPUs, no <code>--mps</code>):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">3</span>,OMP_WAIT_POLICY<span class="o">=</span>passive,MUSIC_CUDA_SYNC<span class="o">=</span>block<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>xscape_prod.sif<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="s1">  trap "kill \$(jobs -p) 2&gt;/dev/null; wait" INT TERM</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="s1">  CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &amp;</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="s1">  CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &amp;</span>
@@ -3598,7 +3598,7 @@ warnings. It works on Docker, SLURM and Mac output alike, during a run or after.
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--tui<span class="w">            </span><span class="c1"># terminal UI: sort, filter, a job's details and live log</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--all<span class="w">            </span><span class="c1"># every job; exit code 1 if one failed or is flagged</span>
 </code></pre></div>
-<p>With the Mac wheel the command is <code>xscape-jobmon</code>. It needs only the standard library; <code>--watch</code> uses <code>rich</code> if installed and <code>--tui</code> needs
+<p>With the Mac wheel the command is <code>glacier-jobmon</code>. It needs only the standard library; <code>--watch</code> uses <code>rich</code> if installed and <code>--tui</code> needs
 <code>textual</code> (both in the <a href="../../install/analysis-env/">analysis environment</a>). For a workshop,
 the TUI runs in a browser: <code>textual serve "tools/jobmon.py /data/c1 --tui"</code> (package
 <code>textual-dev</code>).</p>

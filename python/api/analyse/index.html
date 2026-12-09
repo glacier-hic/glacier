@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3619,15 +3619,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#decay-levels-and-hepmc3-after-v17" class="md-nav__link">
+  <a href="#decay-levels-and-hepmc3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Decay levels and HepMC3 (after v1.7)
+        Decay levels and HepMC3
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Decay levels and HepMC3 (after v1.7)">
+    <nav class="md-nav" aria-label="Decay levels and HepMC3">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -6949,15 +6949,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#decay-levels-and-hepmc3-after-v17" class="md-nav__link">
+  <a href="#decay-levels-and-hepmc3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Decay levels and HepMC3 (after v1.7)
+        Decay levels and HepMC3
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Decay levels and HepMC3 (after v1.7)">
+    <nav class="md-nav" aria-label="Decay levels and HepMC3">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -7897,11 +7897,6 @@ medium included, without background subtraction; areas and subtraction are on
 <code>mask</code> as <code>hist</code>; only those rows are read, and only the hadrons the mask keeps are stored.
 <code>to_awkward</code> turns it into <code>vector</code> four-momenta, and FastJet's array interface clusters every
 sample in one call:</p>
-<div class="admonition note">
-<p class="admonition-title">New in v1.6</p>
-<p><code>hadron_array</code> and <code>to_awkward(charged=, massless=, pion_mass=)</code> are new in v1.6, not in
-v1.5.</p>
-</div>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awkward</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ak</span><span class="o">,</span><span class="w"> </span><span class="nn">vector</span><span class="o">,</span><span class="w"> </span><span class="nn">fastjet</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fj</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">vector</span><span class="o">.</span><span class="n">register_awkward</span><span class="p">()</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -11128,7 +11123,7 @@ silently wrong number.</p>
 
     </div>
 
-</div><h2 id="decay-levels-and-hepmc3-after-v17">Decay levels and HepMC3 (after v1.7)<a class="headerlink" href="#decay-levels-and-hepmc3-after-v17" title="Permanent link">¶</a></h2>
+</div><h2 id="decay-levels-and-hepmc3">Decay levels and HepMC3<a class="headerlink" href="#decay-levels-and-hepmc3" title="Permanent link">¶</a></h2>
 <p>The readers' <code>decay_to</code> (default <code>"auto"</code>) and the decays behind it, the HepMC3 converter and
 its graph checks: <a href="../../../analysis/">Analyse</a> (the box at the top) and
 <a href="../../../rivet/">Rivet / HepMC</a> explain them.</p>
@@ -11835,8 +11830,7 @@ decay, holes never status 1 or 2, beams massive and attached.</p>
     </div>
 
 </div><h2 id="the-analyses-building-blocks">The analyses' building blocks<a class="headerlink" href="#the-analyses-building-blocks" title="Permanent link">¶</a></h2>
-<p>What the analyses of <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a> are made of (from
-js-contrib v1.9): the hadrons of a file's events as arrays at a decay level, their kinematics,
+<p>What the analyses of <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a> are made of: the hadrons of a file's events as arrays at a decay level, their kinematics,
 jets with the medium's holes subtracted, and the weights and errors of pT̂ windows. A worked
 example: <a href="../../../analysis/writing/">Writing an analysis</a>.</p>
 
@@ -12298,7 +12292,7 @@ per group both errors are the per-event one.</p>
 
 </div><h2 id="surfaces-without-sampling">Surfaces without sampling<a class="headerlink" href="#surfaces-without-sampling" title="Permanent link">¶</a></h2>
 <p>A smooth Cooper–Frye integral over a stored freeze-out surface, without sampling noise, and the
-surface's volume and flow summaries (in the package from js-contrib v1.9; <code>wake_2d_smooth.py</code>,
+surface's volume and flow summaries (<code>wake_2d_smooth.py</code>,
 <code>music_cpu_gpu_hadrons.py</code> and the validation studies use them).</p>
 
 

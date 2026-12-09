@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3570,7 +3570,7 @@ nuclei and energies.</p>
 </table>
 <p><code>eCMforHadronization</code> follows the collision automatically, so the one <code>hadronize.xml</code> serves
 every system. From the folder that holds your copy of the production (<code>work/</code> for the
-container, <code>~/xscape</code> on a Mac; in a source build, the glacier checkout):</p>
+container, <code>~/glacier-work</code> on a Mac; in a source build, the glacier checkout):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>xml
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">T</span><span class="o">=</span>production/config
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sed<span class="w"> </span>-e<span class="w"> </span><span class="s1">'s#&lt;projectile&gt;Au&lt;/projectile&gt;#&lt;projectile&gt;Pb&lt;/projectile&gt;#'</span><span class="w"> </span><span class="se">\</span>
@@ -3644,11 +3644,11 @@ during a campaign.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">PROD</span><span class="o">=</span>/opt/glacier/production/prod_AuAu_0_10_jet
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">MUSIC_CUDA_SYNC</span><span class="o">=</span>block<span class="w"> </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml,</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>xscape_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml,</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--user-xml<span class="w"> </span>/xml/PbPb_0_10_jet.xml<span class="w"> </span>--events<span class="w"> </span><span class="m">3</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>/work/PbPb_test<span class="w"> </span>--out<span class="w"> </span>PbPb_0_10_jet_seed0001.h5<span class="w"> </span>--dry-run
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># ... the same without --dry-run, then stage 2</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml,</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>xscape_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml,</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>./run_hadronize.py<span class="w"> </span>/work/PbPb_test<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">100</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">20</span>
 </code></pre></div>
 <p>One event against Au+Au, measured on the GB10 (one job alone, pT̂ 50–70 GeV,
@@ -3716,11 +3716,11 @@ during a campaign.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># from the folder holding xml/ and the .sif; the scripts are tools/ of a glacier checkout</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">G</span><span class="o">=</span>~/glacier<span class="w">                            </span><span class="c1"># your glacier checkout on the cluster</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/xscape_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">BINDS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">BINDS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nv">EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--user-xml /xml/PbPb_0_10_jet.xml --grid /xml/grid_PbPb.yaml --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">20</span><span class="w"> </span>--mem<span class="o">=</span>96G<span class="w"> </span><span class="nv">$G</span>/tools/slurm_prod_array.sh
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># stage 2</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/xscape_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>--mem<span class="o">=</span>48G<span class="w"> </span><span class="nv">$G</span>/tools/slurm_hadronize.sh
 </code></pre></div>
@@ -3754,7 +3754,7 @@ disk, upload rate, the image, the campaign name. It never starts jobs.</p>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>--campaign<span class="w"> </span>zjet_c10<span class="w"> </span>--save<span class="w"> </span>launch_zjet_c10.sh<span class="w">      </span><span class="c1"># a script, the plan in its header</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>tools/prodwizard.py<span class="w">                        </span><span class="c1"># the interactive wizard: a form, the plan beside it</span>
 </code></pre></div>
-<p>With the Mac wheel the command is <code>xscape-prodwizard</code> (machine <code>mac_wheel</code>).</p>
+<p>With the Mac wheel the command is <code>glacier-prodwizard</code> (machine <code>mac_wheel</code>).</p>
 <table>
 <thead>
 <tr>

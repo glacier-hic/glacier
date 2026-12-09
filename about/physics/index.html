@@ -1090,7 +1090,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3679,8 +3679,8 @@ f(Q^2) = \frac{1 + 10\ln^2 Q_{\rm sw}^2 + 100\ln^4 Q_{\rm sw}^2}{1 + 10\ln^2 Q^2
 <ul>
 <li><strong>Where the medium acts.</strong> Both modules interact only where <span class="arithmatex">\(T \ge\)</span> 160 MeV (<code>hydro_Tc</code>),
   and only from <code>&lt;Eloss&gt;&lt;tStart&gt;</code> on (MATTER at each point's own proper time,
-  <code>tStart_at_point</code> 1): AA22's <span class="arithmatex">\(\tau_0\)</span> = 0.6 fm/c in the A+A XMLs. Up to v1.6 X-SCAPE replaced
-  it by the hydro's start, MUSIC's <span class="arithmatex">\(\tau_0\)</span> = 0.40 fm/c (<code>&lt;Eloss&gt;&lt;tStartFromHydro&gt;</code> 1 restores
+  <code>tStart_at_point</code> 1): AA22's <span class="arithmatex">\(\tau_0\)</span> = 0.6 fm/c in the A+A XMLs. Older productions (js-contrib up to
+  1.6) replaced it by the hydro's start, MUSIC's <span class="arithmatex">\(\tau_0\)</span> = 0.40 fm/c (<code>&lt;Eloss&gt;&lt;tStartFromHydro&gt;</code> 1 restores
   that); the paper finds the <span class="arithmatex">\(R_{AA}\)</span> insensitive to it between 0.3
   and 0.9 fm/c (its Fig. 9). The time step is 0.1 fm/c, up to 20 fm/c (Au+Au,
   Pb+Pb) or 50 fm/c (O+O).</li>
@@ -3763,7 +3763,7 @@ the wrong place.</p>
 - <strong>The fluid frame matches the Bjorken frame along <span class="arithmatex">\(\eta_s\)</span>.</strong> A smooth Cooper–Frye
   integral of the wake spectra (no sampling noise) shows it about 1.5 % harder in
   <span class="arithmatex">\(\langle p_T \rangle\)</span>, the shift growing with the hadron's mass (the flow's blue shift).</p>
-<p>All three tests, their data scripts and notebooks are in js-analysis's <code>validation/liquefier_frame_test/</code>.
+<p>All three tests, their data scripts and notebooks are in glacier-analysis's <code>validation/liquefier_frame_test/</code>.
 Choose the frame with <code>run_prod_jet.py --liquefier-frame bjorken|lab|fluid</code> (also through
 <code>run_jobs.sh</code>). The pair files record the frame
 (<code>liquefier_frame</code>); files without it were made in the lab frame. Campaigns made in

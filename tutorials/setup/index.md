@@ -1,11 +1,11 @@
 # Setting up the tutorials
 
-The tutorials are Jupyter notebooks that you run on your own computer, in a setup you may already have: the production container, the xscape wheel on a Mac, or the analysis environment. They work with the releases already out. Everything a tutorial needs, apart from the setup itself, comes with the tutorials or is fetched by them.
+The tutorials are Jupyter notebooks that you run on your own computer, in a setup you may already have: the production container, the Mac wheel on a Mac, or the analysis environment. They work with the releases already out. Everything a tutorial needs, apart from the setup itself, comes with the tutorials or is fetched by them.
 
 | setup                | runs X-SCAPE | the hydro runs on                         | the analysis tutorials | install                                                                                                             |
 | -------------------- | ------------ | ----------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | production container | yes          | an NVIDIA GPU (CUDA), when passed in      | yes                    | [Production container](https://glacier-hic.github.io/glacier/install/container/index.md), images from 2026-10-28 on |
-| Mac, xscape wheel    | yes          | the Apple Silicon GPU (Metal), by default | yes                    | [Mac (xscape wheel)](https://glacier-hic.github.io/glacier/install/mac/index.md), 0.2.0 or later                    |
+| Mac, Mac wheel       | yes          | the Apple Silicon GPU (Metal), by default | yes                    | [Mac (wheel)](https://glacier-hic.github.io/glacier/install/mac/index.md), 0.2.0 or later                           |
 | analysis environment | no           | –                                         | yes                    | [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md)                         |
 | Google Colab         | no           | –                                         | yes                    | nothing: open a notebook from GitHub                                                                                |
 
@@ -13,7 +13,7 @@ ROOT's C++ (tutorial 10) needs a ROOT installation next to the setup, for exampl
 
 ## 1. Get the tutorials
 
-In a checkout of js-contrib, they are in `tutorials/pyjetscape/`. Without one, download them with curl:
+In a glacier checkout, they are in `tutorials/pyjetscape/`. Without one, download them with curl:
 
 **A release:**
 
@@ -26,8 +26,8 @@ A release (`tutorials-vN`) is fixed, and goes with a fixed version of the data: 
 **The main branch:**
 
 ```bash
-mkdir pyjetscape-tutorials && curl -L https://codeload.github.com/glacier-hic/glacier-contrib/tar.gz/refs/heads/main \
-  | tar xz -C pyjetscape-tutorials --strip-components=3 js-contrib-main/tutorials/pyjetscape
+mkdir pyjetscape-tutorials && curl -L https://codeload.github.com/glacier-hic/glacier/tar.gz/refs/heads/main \
+  | tar xz -C pyjetscape-tutorials --strip-components=3 glacier-main/tutorials/pyjetscape
 ```
 
 The latest version. This downloads the whole repository (about 20 MB) and unpacks only the tutorials.
@@ -38,24 +38,24 @@ Both commands create a folder `pyjetscape-tutorials/`. Later releases of the con
 
 **Production container:**
 
-Download the tutorials on the host, into the directory you mount (the image has `wget` but not `curl`). Then start JupyterLab in the image with `xscape-jupyter`:
+Download the tutorials on the host, into the directory you mount (the image has `wget` but not `curl`). Then start JupyterLab in the image with `glacier-jupyter`:
 
 ```bash
 mkdir -p work && (cd work && curl -L https://github.com/glacier-hic/glacier-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz | tar xz)
 docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -p 8888:8888 \
-  -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 xscape-jupyter /work/pyjetscape-tutorials
+  -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 glacier-jupyter /work/pyjetscape-tutorials
 ```
 
 Open the `http://127.0.0.1:8888/lab?token=...` line it prints.
 
 - **`--gpus all`** passes the NVIDIA GPU in. MUSIC runs on it with CUDA; without it, MUSIC runs on its CPU path, about 10 times slower. The analysis tutorials need no GPU, so leave it out on a computer without one.
-- **Apptainer** on a cluster: `apptainer exec --nv --bind "$PWD/work:/work" xscape_prod.sif xscape-jupyter /work/pyjetscape-tutorials`, with an ssh tunnel to the node ([Jupyter in the container](https://glacier-hic.github.io/glacier/install/container/#8-jupyter)).
+- **Apptainer** on a cluster: `apptainer exec --nv --bind "$PWD/work:/work" glacier_prod.sif glacier-jupyter /work/pyjetscape-tutorials`, with an ssh tunnel to the node ([Jupyter in the container](https://glacier-hic.github.io/glacier/install/container/#8-jupyter)).
 - Images older than 2026-10-28 have no Jupyter: pull a newer one.
 
-**Mac (xscape wheel):**
+**Mac (wheel):**
 
 ```bash
-source ~/.venvs/xscape-1.0.0/bin/activate        # the line install.sh printed
+source ~/.venvs/glacier-1.0.0/bin/activate        # the line install.sh printed
 jupyter lab pyjetscape-tutorials
 ```
 
@@ -68,7 +68,7 @@ source ~/.venvs/js_analysis/bin/activate
 jupyter lab pyjetscape-tutorials
 ```
 
-For VS Code or a JupyterLab of another environment, register the environment as a kernel (`env/setup_analysis_env.sh --kernel js_analysis`, in your js-analysis clone) and choose it in the notebook.
+For VS Code or a JupyterLab of another environment, register the environment as a kernel (`env/setup_analysis_env.sh --kernel js_analysis`, in your glacier-analysis clone) and choose it in the notebook.
 
 **Google Colab:**
 

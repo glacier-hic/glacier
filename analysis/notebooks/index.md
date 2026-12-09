@@ -4,7 +4,7 @@ Work in progress
 
 The analysis scripts and notebooks on this page are work in progress and need further vetting; they are meant mainly as examples of how to use the simulation outputs. See the [note on the analysis section](https://glacier-hic.github.io/glacier/analysis/index.md).
 
-Every notebook sits next to the code or the production it belongs to; this page is the index. Those under `analysis/` and `analysis_root/` are in [js-analysis](https://github.com/glacier-hic/glacier-analysis) (run them from your clone); those under `prod_*/`, `pythonic/` and the validation studies are js-contrib's examples (in the container and the Mac wheel, your `xscape-examples` copy). Each one reads its inputs from environment variables, listed in its first code cell; set them (most have no usable default, and the notebook stops with the variable's name), so the same notebook runs on your own run or on a downloaded campaign. Most are committed with their outputs, so they can be read on GitHub before running anything.
+Every notebook sits next to the code or the production it belongs to; this page is the index. Those under `analysis/` and `analysis_root/` are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) (run them from your clone); those under `prod_*/`, `pythonic/` and the validation studies are GLACIER's production drivers and examples (in the container and the Mac wheel, your `glacier-examples` copy). Each one reads its inputs from environment variables, listed in its first code cell; set them (most have no usable default, and the notebook stops with the variable's name), so the same notebook runs on your own run or on a downloaded campaign. Most are committed with their outputs, so they can be read on GitHub before running anything.
 
 ## Running a notebook
 
@@ -12,15 +12,15 @@ Set the notebook's variables, then open it in Jupyter or run it headless:
 
 ```bash
 source ~/.venvs/js_analysis/bin/activate                  # the analysis venv
-cd ~/js-analysis                                          # your clone of js-analysis
+cd ~/glacier-analysis                                          # your clone of glacier-analysis
 HADRON_DIR=/path/to/campaign jupyter lab analysis/tutorials/hadron_distributions.ipynb
 HADRON_DIR=/path/to/campaign jupyter nbconvert --to notebook --execute --inplace \
     analysis/tutorials/hadron_distributions.ipynb
 ```
 
-**The decay level** (after v1.7): the tutorials `hadron_distributions.ipynb`, `jet_fastjet.ipynb` and `jet_fastjet_awkward.ipynb` read `DECAY_TO` (default `auto`: base-level files decayed to `standard`; `stored`, `pi0_stable`, pids or per file type, as `--decay-to`): `DECAY_TO=stored HADRON_DIR=... jupyter lab ...`. See [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the box at the top.
+**The decay level**: the tutorials `hadron_distributions.ipynb`, `jet_fastjet.ipynb` and `jet_fastjet_awkward.ipynb` read `DECAY_TO` (default `auto`: base-level files decayed to `standard`; `stored`, `pi0_stable`, pids or per file type, as `--decay-to`): `DECAY_TO=stored HADRON_DIR=... jupyter lab ...`. See [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the box at the top.
 
-The notebooks name the kernel they were saved with; in the venv choose `Python 3 (ipykernel)`, or the kernel registered with `setup_analysis_env.sh --kernel NAME` (for VS Code or another JupyterLab). On the Mac, the xscape environment runs them too, from your clone of js-analysis ([Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#the-mac-wheel)); from 0.2.0 it has pelicanfs, so the notebooks that read from the OSDF need nothing extra.
+The notebooks name the kernel they were saved with; in the venv choose `Python 3 (ipykernel)`, or the kernel registered with `setup_analysis_env.sh --kernel NAME` (for VS Code or another JupyterLab). On the Mac, the Mac wheel's environment runs them too, from your clone of glacier-analysis ([Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#the-mac-wheel)); from 0.2.0 it has pelicanfs, so the notebooks that read from the OSDF need nothing extra.
 
 **Environments** in the tables: *venv* = the [analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md) (no X-SCAPE, no ROOT); *venv + ROOT* = the same with ROOT ≥ 6.34 ([ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/#1-set-up)); *X-SCAPE* = an environment that runs X-SCAPE: the [production container](https://glacier-hic.github.io/glacier/install/container/index.md), the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) or a [source build](https://glacier-hic.github.io/glacier/install/source/index.md).
 
@@ -78,9 +78,9 @@ More on the Pythonic notebooks: [The Pythonic interface](https://glacier-hic.git
 
 ## Wake approx. in 2+1D
 
-| notebook                                                                                                                                                              | what it shows                                                                                                                                                                                                                                                         | input                                             | environment                         |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------- |
-| [`liquefier_in_2d/liquefier_in_2d_results.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/liquefier_in_2d/liquefier_in_2d_results.ipynb) | the 2+1D wake approximation against the same events in 3+1D hydro: fluid moments, sigma_r, hadrons in Δφ and Δy, PythiaGun with the leading-jet axis, 20–30 % ([the page](https://glacier-hic.github.io/glacier/analysis/wake-2d/index.md)); tracked with its outputs | the validation runs of `make_data.sh` (`L2D_OUT`) | `js_fno` (source build, after v1.7) |
+| notebook                                                                                                                                                              | what it shows                                                                                                                                                                                                                                                         | input                                             | environment             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------- |
+| [`liquefier_in_2d/liquefier_in_2d_results.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/liquefier_in_2d/liquefier_in_2d_results.ipynb) | the 2+1D wake approximation against the same events in 3+1D hydro: fluid moments, sigma_r, hadrons in Δφ and Δy, PythiaGun with the leading-jet axis, 20–30 % ([the page](https://glacier-hic.github.io/glacier/analysis/wake-2d/index.md)); tracked with its outputs | the validation runs of `make_data.sh` (`L2D_OUT`) | `js_fno` (source build) |
 
 ## ROOT
 

@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -1537,10 +1537,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-script-like-the-ones-in-js-analysis" class="md-nav__link">
+  <a href="#a-script-like-the-ones-in-glacier-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A script like the ones in js-analysis
+        A script like the ones in glacier-analysis
       
     </span>
   </a>
@@ -3139,10 +3139,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-script-like-the-ones-in-js-analysis" class="md-nav__link">
+  <a href="#a-script-like-the-ones-in-glacier-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A script like the ones in js-analysis
+        A script like the ones in glacier-analysis
       
     </span>
   </a>
@@ -3187,12 +3187,12 @@
 
 <h1 id="writing-an-analysis">Writing an analysis<a class="headerlink" href="#writing-an-analysis" title="Permanent link">¶</a></h1>
 <p>GLACIER's <code>pyglacier</code> package has the building blocks the analyses of
-<a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a> are made of: reading the hadrons at a
+<a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a> are made of: reading the hadrons at a
 decay level, their kinematics, jets with the medium's holes subtracted, and the weights and
 errors of a production in pT̂ windows. With them, an analysis of your own is a short
 script; the one below computes a charged-hadron R<sub>AA</sub> in about 60 lines. They are in
 the analysis venv, the Mac wheel, the production container and a source build alike
-(<a href="../../install/analysis-env/">Analysis environment</a>), from js-contrib v1.9 on.</p>
+(<a href="../../install/analysis-env/">Analysis environment</a>).</p>
 <table>
 <thead>
 <tr>
@@ -3219,7 +3219,7 @@ the analysis venv, the Mac wheel, the production container and a source build al
 </tr>
 <tr>
 <td>jets</td>
-<td><a class="autorefs autorefs-internal" title="            pyglacier.jets" href="../../python/api/analyse/#pyglacier.jets"><code>pyglacier.jets</code></a>: <a class="autorefs autorefs-internal" title="            antikt(p, ev, n, R, ptmin=1.0, full=False)" href="../../python/api/analyse/#pyglacier.jets.antikt"><code>antikt</code></a>; JETSCAPE's prescriptions in js-analysis's <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/common/jets.py"><code>analysis/common/jets.py</code></a> (<code>from common import jets</code>, which also has <code>antikt</code>): <code>subtract_negatives</code>, <code>has_leading_track</code>, <code>negative_partons</code>, <code>hard_partons</code>, <code>jet_flavour</code></td>
+<td><a class="autorefs autorefs-internal" title="            pyglacier.jets" href="../../python/api/analyse/#pyglacier.jets"><code>pyglacier.jets</code></a>: <a class="autorefs autorefs-internal" title="            antikt(p, ev, n, R, ptmin=1.0, full=False)" href="../../python/api/analyse/#pyglacier.jets.antikt"><code>antikt</code></a>; JETSCAPE's prescriptions in glacier-analysis's <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/common/jets.py"><code>analysis/common/jets.py</code></a> (<code>from common import jets</code>, which also has <code>antikt</code>): <code>subtract_negatives</code>, <code>has_leading_track</code>, <code>negative_partons</code>, <code>hard_partons</code>, <code>jet_flavour</code></td>
 <td>anti-k<sub>T</sub> per event (FastJet), the holes subtracted in the cone, the leading-track cut, quark or gluon jets</td>
 </tr>
 <tr>
@@ -3234,12 +3234,12 @@ the analysis venv, the Mac wheel, the production container and a source build al
 </tr>
 <tr>
 <td>the analyses' own conventions</td>
-<td>js-analysis <a href="https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/common"><code>analysis/common</code></a>: <code>decay</code> (the <code>--decay-to</code> option for a script and its worker processes), <code>stitch_rule</code> (the minimum-entries stitching rule, spectra), <code>hstat</code> (weighted statistics, R<sub>AA</sub> and R<sub>CP</sub> of classes)</td>
-<td>scripts that behave like the ones in js-analysis</td>
+<td>glacier-analysis <a href="https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/common"><code>analysis/common</code></a>: <code>decay</code> (the <code>--decay-to</code> option for a script and its worker processes), <code>stitch_rule</code> (the minimum-entries stitching rule, spectra), <code>hstat</code> (weighted statistics, R<sub>AA</sub> and R<sub>CP</sub> of classes)</td>
+<td>scripts that behave like the ones in glacier-analysis</td>
 </tr>
 </tbody>
 </table>
-<p>The analyses of js-analysis are built from the same pieces: <code>AuAu-RHIC/auau_raa.py</code>,
+<p>The analyses of glacier-analysis are built from the same pieces: <code>AuAu-RHIC/auau_raa.py</code>,
 <code>PbPb-LHC/pbpb_raa.py</code> and <code>OO-RHIC/oo_analysis_rhic.py</code> are longer versions of the script
 below, with more observables, jets and centrality classes.</p>
 <h2 id="a-charged-hadron-raa">A charged-hadron R<sub>AA</sub><a class="headerlink" href="#a-charged-hadron-raa" title="Permanent link">¶</a></h2>
@@ -3403,7 +3403,7 @@ per fragmentation are 0.41 to 0.85 of the right ones, the smallest fraction at l
 <p>Anti-k<sub>T</sub> jets of the positive (charged) hadrons, each sample on its own; then the
 holes' hadrons inside the cone are subtracted from the jet's transverse momentum, as JETSCAPE
 does (arXiv:2204.01163, eq. 28):</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"/path/to/js-analysis/analysis"</span><span class="p">)</span>          <span class="c1"># common/, as the scripts do</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"/path/to/glacier-analysis/analysis"</span><span class="p">)</span>          <span class="c1"># common/, as the scripts do</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">common</span><span class="w"> </span><span class="kn">import</span> <span class="n">jets</span> <span class="k">as</span> <span class="n">J</span>     <span class="c1"># anti-kT (pyglacier's) and JETSCAPE's hole subtraction</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">pt</span><span class="p">,</span> <span class="n">eta</span><span class="p">,</span> <span class="n">phi</span> <span class="o">=</span> <span class="n">K</span><span class="o">.</span><span class="n">pt_eta_phi</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
@@ -3421,15 +3421,15 @@ instead (the chain with initial-state radiation) gives them with
 <code>CHARGED_FRAC</code>. <code>hard_partons</code>
 and <code>jet_flavour</code> tag quark and gluon jets by the nearest hard
 parton. FastJet's areas and background subtraction: <a href="../jets/">Jets with FastJet</a>.</p>
-<h2 id="a-script-like-the-ones-in-js-analysis">A script like the ones in js-analysis<a class="headerlink" href="#a-script-like-the-ones-in-js-analysis" title="Permanent link">¶</a></h2>
-<p>The scripts of js-analysis read at a decay level chosen with <code>--decay-to</code>, also in their worker
-processes, and keep their outputs out of the way of the data. With js-analysis's
+<h2 id="a-script-like-the-ones-in-glacier-analysis">A script like the ones in glacier-analysis<a class="headerlink" href="#a-script-like-the-ones-in-glacier-analysis" title="Permanent link">¶</a></h2>
+<p>The scripts of glacier-analysis read at a decay level chosen with <code>--decay-to</code>, also in their worker
+processes, and keep their outputs out of the way of the data. With glacier-analysis's
 <code>analysis/common</code> on the path:</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"/path/to/js-analysis/analysis"</span><span class="p">)</span>          <span class="c1"># common/, as the scripts do</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"/path/to/glacier-analysis/analysis"</span><span class="p">)</span>          <span class="c1"># common/, as the scripts do</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">common</span><span class="w"> </span><span class="kn">import</span> <span class="n">decay</span> <span class="k">as</span> <span class="n">D</span>                                <span class="c1"># --decay-to and the workers</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
@@ -3462,7 +3462,7 @@ modules.</p>
 <li>Event-level reading, histograms with per-event statistics and pT̂ windows with
   <code>HadronFileReader</code>: <a href="../hadrons/">Hadrons</a>.</li>
 <li>The full analyses, their inputs and results: <a href="../auau-rhic/">Au+Au R<sub>AA</sub></a>,
-  <a href="../bulk/">Bulk and flow</a>, the <a href="../notebooks/">notebooks</a>, and js-analysis's
+  <a href="../bulk/">Bulk and flow</a>, the <a href="../notebooks/">notebooks</a>, and glacier-analysis's
   <a href="https://github.com/glacier-hic/glacier-analysis#readme">README</a>.</li>
 </ul><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
 /* Shared by full pages and Material's instant navigation. */

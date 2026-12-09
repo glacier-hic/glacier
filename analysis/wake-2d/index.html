@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3253,11 +3253,6 @@ detector responses and parameter dependences, <strong>not</strong> as a producti
 data: for those use the full 3+1D chain (<a href="../../run/auau-jet/">Au+Au jets (two stages)</a>: the real wake). Compared with 3D at RHIC only (Au+Au 200 GeV, 0–10 % and one
 20–30 % case). Model results, not vetted.</p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Requires js-contrib later than 1.7</p>
-<p>The production, <code>pyglacier.wake2d</code> and the comparison scripts are in the releases after v1.7;
-v1.7 and its containers and Mac wheel do not have them.</p>
-</div>
 <p>How good is the <a href="../../run/wake-2d/">wake approximation in 2+1D</a>? Every event of a 2D job was
 <strong>replayed in boost-invariant 3+1D hydro</strong>: the same TRENTo + free-streaming medium (extruded in
 η<sub>s</sub>), the same showers and the same liquefier droplets, now deposited with the kernel's
@@ -3266,7 +3261,7 @@ non-linearity it neglects) and by the rebuild from moments, so the comparison me
 approximation. The hadrons are compared <strong>without sampling noise</strong>: a smooth Cooper–Frye of the jet
 leg minus the background (direct π, K, p, Boltzmann, ideal part), resolved in y, p<sub>T</sub> and
 the azimuth, for 3D and for the 2D rebuild. The remaining error bars are event-to-event fluctuations.
-Everything is in js-analysis's
+Everything is in glacier-analysis's
 <a href="https://github.com/glacier-hic/glacier-analysis/tree/main/validation/liquefier_in_2d"><code>validation/liquefier_in_2d</code></a>
 (README, <code>make_data.sh</code>, the comparison scripts and the notebook <code>liquefier_in_2d_results.ipynb</code>).</p>
 <h2 id="the-runs">The runs<a class="headerlink" href="#the-runs" title="Permanent link">¶</a></h2>
@@ -3516,7 +3511,7 @@ with errors over jet events:</p>
   and pTHat.</li>
 </ul>
 <h2 id="reproducing-the-comparison">Reproducing the comparison<a class="headerlink" href="#reproducing-the-comparison" title="Permanent link">¶</a></h2>
-<p>From <code>validation/liquefier_in_2d</code> of your js-analysis clone (a source build after js-contrib v1.7, any GLACIER; CUDA GPU):</p>
+<p>From <code>validation/liquefier_in_2d</code> of your glacier-analysis clone (a GLACIER source build; CUDA GPU):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">JETSCAPE_BUILD</span><span class="o">=</span>&lt;X-SCAPE<span class="w"> </span>build&gt;<span class="w"> </span><span class="nv">XSCAPE</span><span class="o">=</span>&lt;X-SCAPE<span class="w"> </span><span class="nb">source</span><span class="w"> </span>tree&gt;
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">CASES</span><span class="o">=</span>gluon20_y0<span class="w"> </span><span class="nv">NEV</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">OVERSAMPLE</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">OUT</span><span class="o">=</span>/tmp/l2d<span class="w"> </span>./make_data.sh<span class="w">     </span><span class="c1"># pilot (~3 min)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">OUT</span><span class="o">=</span>/data/liquefier_in_2d<span class="w"> </span>./make_data.sh<span class="w">                            </span><span class="c1"># all 12 cases (~2.3 h on a GB10)</span>

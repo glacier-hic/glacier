@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3431,8 +3431,8 @@ output. Where to get it: <a href="../#where-you-get-it">Python</a>.</p>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            <span class="n">fastjet</span><span class="o">.</span><span class="n">antikt_algorithm</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">))</span><span class="o">.</span><span class="n">inclusive_jets</span><span class="p">(</span><span class="n">min_pt</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">partons</span><span class="p">),</span> <span class="s2">"partons;"</span><span class="p">,</span> <span class="n">jets</span><span class="o">.</span><span class="n">pt</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 </code></pre></div>
-<p>Run it in <code>pythonic/</code> of your copy of the examples (<code>xscape-examples</code>), where
-<code>oo_workflow.xml</code> is, as on <a href="../#a-first-event-from-python">Python</a>; with v1.9 it prints
+<p>Run it in <code>pythonic/</code> of your copy of the examples (<code>glacier-examples</code>), where
+<code>oo_workflow.xml</code> is, as on <a href="../#a-first-event-from-python">Python</a>; it prints
 <code>0 8 partons; [[11.9..., 15.2...]]</code> and two more events (the jets' pT per sample).
 The complete worked example is
 <a href="https://github.com/glacier-hic/glacier/blob/main/examples/pythonic/oo_workflow.ipynb"><code>example/pythonic/oo_workflow.ipynb</code></a>:
@@ -3718,8 +3718,7 @@ derived columns: pt, eta, phi and rapidity are computed by <code>to_awkward()</c
 hold many events.</p>
 <h2 id="nested-views-to_awkward">Nested views: <code>to_awkward</code><a class="headerlink" href="#nested-views-to_awkward" title="Permanent link">¶</a></h2>
 <p><code>js.to_awkward(obj, position=False, charge=False, by_unit=False, charged=False, massless=False,
-pion_mass=False)</code>, also <code>HadronArray.to_awkward(...)</code> (<code>charged</code>, <code>massless</code>, <code>pion_mass</code>: new in
-v1.6):</p>
+pion_mass=False)</code>, also <code>HadronArray.to_awkward(...)</code>:</p>
 <table>
 <thead>
 <tr>
@@ -3737,7 +3736,7 @@ v1.6):</p>
 <td>units (events) x samples x hadrons</td>
 </tr>
 <tr>
-<td><a class="autorefs autorefs-internal" title="            hadron_array(tag, events=None, samples=None, *, mask=None, positions=None)" href="../api/analyse/#pyglacier.hadrons_h5.HadronFileReader.hadron_array"><code>HadronFileReader.hadron_array(...)</code></a> with <code>by_unit=True</code> (new in v1.6)</td>
+<td><a class="autorefs autorefs-internal" title="            hadron_array(tag, events=None, samples=None, *, mask=None, positions=None)" href="../api/analyse/#pyglacier.hadrons_h5.HadronFileReader.hadron_array"><code>HadronFileReader.hadron_array(...)</code></a> with <code>by_unit=True</code></td>
 <td>the events asked for x samples x hadrons</td>
 </tr>
 <tr>
@@ -3811,7 +3810,7 @@ Reading:</p>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">a</span> <span class="o">=</span> <span class="n">h</span><span class="o">.</span><span class="n">to_awkward</span><span class="p">(</span><span class="n">by_unit</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>                               <span class="c1"># units x samples x hadrons</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">first</span> <span class="o">=</span> <span class="n">js</span><span class="o">.</span><span class="n">HadronArray</span><span class="o">.</span><span class="n">from_h5</span><span class="p">(</span><span class="s2">"x_hadrons_bulk_bg.h5"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </code></pre></div>
-<p><strong>Decay levels</strong> (after v1.7). <code>from_h5</code> decays as every hadron reader does: <code>decay_to="auto"</code>
+<p><strong>Decay levels</strong>. <code>from_h5</code> decays as every hadron reader does: <code>decay_to="auto"</code>
 (the default) gives files stored at the base level (π⁰, η, Σ⁰, K⁰ undecayed, the productions'
 default) at <code>standard</code>, cτ &gt; 10 mm stable, and reads older files as stored; <code>None</code>, <code>"base"</code>,
 <code>"pi0_stable"</code>, a list of pids or a dict per file type choose otherwise
@@ -3828,7 +3827,7 @@ default) at <code>standard</code>, cτ &gt; 10 mm stable, and reads older files 
 <table>
 <thead>
 <tr>
-<th>member (after v1.7)</th>
+<th>member</th>
 <th></th>
 </tr>
 </thead>
@@ -3884,7 +3883,7 @@ every oversample.</p>
 </code></pre></div>
 <p>For chosen events of a campaign, with a hadron selection applied while reading,
 <a class="autorefs autorefs-internal" title="            hadron_array(tag, events=None, samples=None, *, mask=None, positions=None)" href="../api/analyse/#pyglacier.hadrons_h5.HadronFileReader.hadron_array"><code>HadronFileReader.hadron_array</code></a> gives the
-same arrays from global event numbers (new in v1.6; <a href="../../analysis/jets/#5-the-array-interface-awkward">Jets with FastJet</a>).</p>
+same arrays from global event numbers (<a href="../../analysis/jets/#5-the-array-interface-awkward">Jets with FastJet</a>).</p>
 <p>The jagged call gives the same jets as a loop over the samples. Jets are <code>vector</code> records too
 (<code>.pt</code>, <code>.eta</code>, <code>.phi</code>, <code>.m</code>); <code>constituent_index()</code> maps them back to hadrons. Areas,
 background subtraction and embedding are on <a href="../../analysis/jets/">Jets with FastJet</a>.</p>

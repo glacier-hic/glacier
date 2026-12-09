@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3096,24 +3096,30 @@ module without touching C++. Why this matters for ML is on
 <h2 id="the-three-layers">The three layers<a class="headerlink" href="#the-three-layers" title="Permanent link">¶</a></h2>
 <pre class="mermaid"><code>flowchart TB
     A["Your script or notebook"] --&gt; B["Pythonic layer&lt;br/&gt;per_event, final_parton_array(), HadronArray,&lt;br/&gt;to_awkward, select, @js.module"]
-    B --&gt; C["jetscape package (pure Python)&lt;br/&gt;drivers, HDF5 writers and readers,&lt;br/&gt;PyFNOHydro, utils"]
-    C --&gt; D["pyjetscape_core (pybind11)&lt;br/&gt;X-SCAPE's C++ classes with their C++ names"]
-    D --&gt; E["X-SCAPE + MUSIC4GPU, iSS, Pythia, ..."]</code></pre>
+    B --&gt; C["pyglacier (pure Python)&lt;br/&gt;event loop, production drivers' shared code,&lt;br/&gt;HDF5 writers and readers, analysis building blocks"]
+    F["glacier-contrib (Python)&lt;br/&gt;PyFNOHydro, FastHydro"] --&gt; C
+    C --&gt; D["pyglacier core: pyjetscape_core (pybind11)&lt;br/&gt;X-SCAPE's C++ classes with their C++ names"]
+    D --&gt; E["X-SCAPE + MUSIC4GPU, iSS, 3dMCGlauber, Pythia, ...&lt;br/&gt;pinned in glacier.lock.toml"]</code></pre>
 <ul>
 <li><strong><a class="autorefs autorefs-internal" title="            pyglacier.pyjetscape_core" href="api/core/#pyglacier.pyjetscape_core"><code>pyjetscape_core</code></a></strong> is the compiled extension: pybind11 bindings of X-SCAPE's classes
   (<code>JetScape</code>, <code>JetScapePerEvent</code>, <code>Parton</code>, <code>FourVector</code>, <code>PartonShower</code>, the module base
   classes, MUSIC, iSS access, ...) with their C++ names and argument order, so C++ code ports
   line by line. Every module base class has a <em>trampoline</em>: a Python subclass runs as a real
   JETSCAPE module.</li>
-<li><strong>The <code>jetscape</code> package</strong> is pure Python around it: event-loop drivers
-  (<a class="autorefs autorefs-internal" title="            pyglacier.run_jetscape" href="api/run/#pyglacier.run_jetscape"><code>pyglacier.run_jetscape</code></a>), the HDF5 writers and readers of the productions, <a href="https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro"><code>PyFNOHydro</code></a> (glacier-contrib's <code>pyfnohydro</code>),
-  conversion helpers (<a class="autorefs autorefs-internal" title="            pyglacier.utils" href="api/bulk/#pyglacier.utils"><code>pyglacier.utils</code></a>), and <a class="autorefs autorefs-internal" title="            pyglacier.paths" href="api/run/#pyglacier.paths"><code>pyglacier.paths</code></a> / <a class="autorefs autorefs-internal" title="              JobDir(out_dir, user_xml, *, name=None, main_xml=None, build=None, keep=False)" href="api/run/#pyglacier.workdir.JobDir"><code>JobDir</code></a>, which find the X-SCAPE
+<li><strong>The <code>pyglacier</code> package</strong> is pure Python around it: event-loop drivers
+  (<a class="autorefs autorefs-internal" title="            pyglacier.run_jetscape" href="api/run/#pyglacier.run_jetscape"><code>pyglacier.run_jetscape</code></a>), the shared code of the production
+  drivers (<a class="autorefs autorefs-internal" title="            pyglacier.prod" href="api/run/#pyglacier.prod"><code>pyglacier.prod</code></a>) and their campaign runner
+  (<a class="autorefs autorefs-internal" title="            pyglacier.jobs" href="api/run/#pyglacier.jobs"><code>pyglacier.jobs</code></a>), the HDF5 writers and readers of the productions, the
+  analyses' building blocks (<a href="../analysis/writing/">Writing an analysis</a>), conversion helpers (<a class="autorefs autorefs-internal" title="            pyglacier.utils" href="api/bulk/#pyglacier.utils"><code>pyglacier.utils</code></a>), and <a class="autorefs autorefs-internal" title="            pyglacier.paths" href="api/run/#pyglacier.paths"><code>pyglacier.paths</code></a> / <a class="autorefs autorefs-internal" title="              JobDir(out_dir, user_xml, *, name=None, main_xml=None, build=None, keep=False)" href="api/run/#pyglacier.workdir.JobDir"><code>JobDir</code></a>, which find the X-SCAPE
   tree and give each run a working directory. The HDF5 readers work without the compiled
-  extension; <code>jetscape.HAS_CORE</code> says whether it is there.</li>
+  extension; <code>pyglacier.HAS_CORE</code> says whether it is there. <code>import jetscape</code> gives the same
+  package (its name up to js-contrib v1.9), with a <code>DeprecationWarning</code>.</li>
 <li><strong>The Pythonic layer</strong> is installed onto the bound classes by <code>import pyglacier</code>: numpy record
   arrays instead of column indices, hadrons as one array per field, awkward views with <code>vector</code>
   kinematics, an event loop that is a context manager, and modules that declare their XML
   parameters. It only adds names, so code written against the bare bindings keeps working.</li>
+<li><strong>glacier-contrib's Python modules</strong> build on the package: <a href="fno/">PyFNOHydro</a> (<code>pyfnohydro</code>,
+  the live PyTorch FNO hydro, <code>pip install glacier-contrib[fno]</code>) and <a href="fasthydro/">FastHydro</a>.</li>
 </ul>
 <p>In code, <code>import pyglacier as js</code> gives the package and the Pythonic layer; the bound classes
 themselves are in <code>pyglacier.pyjetscape_core</code>:</p>
@@ -3127,29 +3133,29 @@ crash the process. When you use PyTorch, <code>import torch</code> <strong>befor
 macOS <code>import pyglacier</code> does this for you if PyTorch is installed.</p>
 </div>
 <h2 id="where-you-get-it">Where you get it<a class="headerlink" href="#where-you-get-it" title="Permanent link">¶</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><input id="__tabbed_1_3" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">Container</label><label for="__tabbed_1_2">Mac (xscape wheel)</label><label for="__tabbed_1_3">Source build</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><input id="__tabbed_1_3" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">Container</label><label for="__tabbed_1_2">Mac (wheel)</label><label for="__tabbed_1_3">Source build</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>The production image <code>ghcr.io/glacier-hic/glacier-prod</code> has <code>pyjetscape_core</code> and the <code>jetscape</code>
-package on <code>PYTHONPATH</code>, plus the analysis packages (awkward, vector, FastJet, Jupyter).
+<p>The production image <code>ghcr.io/glacier-hic/glacier-prod</code> has <code>pyglacier</code> with its compiled core and
+glacier-contrib's PyFNOHydro and FastHydro on <code>PYTHONPATH</code>, plus the analysis packages (awkward, vector, FastJet, Jupyter).
 PyTorch is not included. Copy the examples out of the read-only image once, and clone the
 analyses next to them:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>work
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>xscape-examples<span class="w"> </span>/work
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/js-analysis<span class="w">   </span><span class="c1"># the analyses</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>glacier-examples<span class="w"> </span>/work
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/glacier-analysis<span class="w">   </span><span class="c1"># the analyses</span>
 </code></pre></div>
 <p>Details: <a href="../install/container/">Production container</a>.</p>
 </div>
 <div class="tabbed-block">
-<p>The <code>xscape</code> wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled <code>pyjetscape_core</code>)
-and the <code>pyjetscape</code> wheel (the <code>jetscape</code> package) install into one Python environment;
+<p>The <code>glacier-macos</code> wheel (X-SCAPE with MUSIC4GPU for Metal, and the compiled <code>pyjetscape_core</code>)
+and the <code>pyglacier</code> wheel (pure Python, which <code>glacier-macos</code> requires) install into one Python environment;
 <code>import pyglacier</code> finds the compiled core there. PyTorch is not included. Copy the examples,
 and clone the analyses next to them:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>xscape-examples<span class="w"> </span>~/xscape
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/xscape/js-analysis<span class="w">   </span><span class="c1"># the analyses</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>glacier-examples<span class="w"> </span>~/glacier-work
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis<span class="w">   </span><span class="c1"># the analyses</span>
 </code></pre></div>
-<p>Details: <a href="../install/mac/">Mac (xscape wheel)</a>.</p>
+<p>Details: <a href="../install/mac/">Mac (wheel)</a>.</p>
 </div>
 <div class="tabbed-block">
 <p>Build a glacier checkout with the bindings into <code>external/xscape/build_gpu</code>, where
@@ -3161,7 +3167,7 @@ iMATTER), and MUSIC on the GPU:</p>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>fetch
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cuda<span class="w">                         </span><span class="c1"># metal on a Mac</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyglacier; print(pyglacier.HAS_CORE)"</span><span class="w">               </span><span class="c1"># True</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/js-analysis<span class="w">   </span><span class="c1"># the analyses</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis<span class="w">   </span><span class="c1"># the analyses</span>
 </code></pre></div>
 <p>The extension must be built for the Python you run it with. Details:
 <a href="../install/source/">Source build (conda)</a>.</p>
@@ -3170,9 +3176,9 @@ iMATTER), and MUSIC on the GPU:</p>
 </div>
 <p>With only the <a href="../install/analysis-env/">analysis environment</a> (no X-SCAPE build) you can read
 and analyse every production file, but not run events. The physics analyses themselves are not
-part of the package: they are in <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>, which
+part of the package: they are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>, which
 you clone in any of these setups (<a href="../install/">Choose your setup</a>); the building blocks
-they share are in the <code>jetscape</code> package (<a href="../analysis/writing/">Writing an analysis</a>).</p>
+they share are in the <code>pyglacier</code> package (<a href="../analysis/writing/">Writing an analysis</a>).</p>
 <h2 id="a-first-event-from-python">A first event from Python<a class="headerlink" href="#a-first-event-from-python" title="Permanent link">¶</a></h2>
 <p>This runs one O+O event through the whole chain (3D MC-Glauber, Pythia with initial-state
 radiation, MUSIC, Matter, hadronization) with the user XML of the Pythonic example and prints
@@ -3191,7 +3197,7 @@ what the jet left behind. Save it as <code>my_first.py</code> in <code>pythonic/
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>                  <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">jet</span><span class="p">)</span><span class="si">}</span><span class="s2"> jet hadrons"</span><span class="p">)</span>
 </code></pre></div>
 <p>Run it there:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><input id="__tabbed_2_3" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Container</label><label for="__tabbed_2_2">Mac (xscape wheel)</label><label for="__tabbed_2_3">Source build</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><input id="__tabbed_2_3" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Container</label><label for="__tabbed_2_2">Mac (wheel)</label><label for="__tabbed_2_3">Source build</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
@@ -3199,7 +3205,7 @@ what the jet left behind. Save it as <code>my_first.py</code> in <code>pythonic/
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/examples/pythonic<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>my_first.py
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/examples/pythonic<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>my_first.py
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -3208,7 +3214,7 @@ what the jet left behind. Save it as <code>my_first.py</code> in <code>pythonic/
 </div>
 </div>
 </div>
-<p>On a GB10 (v1.9, CUDA) it took a few seconds and printed
+<p>On a GB10 (CUDA) it took a few seconds and printed
 <code>event 0: 8 final partons, leading parton pT 19.8 GeV, 87 jet hadrons</code>; another GPU gives
 slightly different numbers.</p>
 <ul>

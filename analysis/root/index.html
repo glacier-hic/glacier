@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3402,7 +3402,7 @@ information only; the hydro stays in HDF5 (read it with h5py, also from PyROOT).
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>root<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="s2">"root&gt;=6.34"</span><span class="w">           </span><span class="c1"># RNTuple needs ROOT &gt;= 6.34</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>root
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>fastjet-cxx<span class="w"> </span>fastjet-contrib<span class="w">   </span><span class="c1"># only for FastJet in C++</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/js_analysis_root<span class="w"> </span>--system-site-packages
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/js_analysis_root<span class="w"> </span>--system-site-packages
 </code></pre></div>
 <p>Then <code>source ~/.venvs/js_analysis_root/bin/activate</code> has PyROOT. For the <code>root</code> prompt and
 compiled macros, <code>conda activate root</code> first: without it ACLiC does not find the system headers
@@ -3639,7 +3639,7 @@ ntuples and returns their hadrons as <code>std::vector&lt;Hadron&gt;</code>:</p>
   files, event by event.</li>
 </ul>
 <h3 id="the-macros">The macros<a class="headerlink" href="#the-macros" title="Permanent link">¶</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis/analysis_root
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis_root
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="s1">'read_hadrons.C+("/path/to/campaign")'</span><span class="w">                       </span><span class="c1"># per event</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="s1">'read_hadrons.C+("/path/to/campaign", -1, true)'</span><span class="w">             </span><span class="c1"># dsigma/dX [mb]</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="s1">'hadron_distributions.C+("/path/to/campaign", -1, false, true, 1.0, "out.root", 8)'</span>
@@ -3736,8 +3736,8 @@ with <code>jets_main.cxx</code>, a <code>main</code> that calls it.</p>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>conda<span class="w"> </span>activate<span class="w"> </span>root<span class="w">                         </span><span class="c1"># the env with ROOT and fastjet-cxx</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>glacier/docs/notes/analysis_snippets<span class="w">        </span><span class="c1"># jets_fastjet.C: a js-contrib checkout (or download it)</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">AR</span><span class="o">=</span>~/js-analysis/analysis_root
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>glacier/docs/notes/analysis_snippets<span class="w">        </span><span class="c1"># jets_fastjet.C: a glacier checkout (or download it)</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">AR</span><span class="o">=</span>~/glacier-analysis/analysis_root
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span>-e<span class="w"> </span><span class="s2">"gSystem-&gt;AddIncludePath(\"-I</span><span class="nv">$AR</span><span class="s2"> -I</span><span class="nv">$CONDA_PREFIX</span><span class="s2">/include\"); gSystem-&gt;Load(\"libfastjet\"); gSystem-&gt;Load(\"libfastjettools\")"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="s1">'jets_fastjet.C+("/path/to/campaign")'</span>
@@ -3797,7 +3797,7 @@ for both:</p>
 </tbody>
 </table>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># DATA (the campaign), PP (the pp reference) and ANA (the outputs) as on the FastJet page</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis/analysis_root/zjet<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w">     </span><span class="c1"># root-config and fastjet-config on PATH</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis_root/zjet<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w">     </span><span class="c1"># root-config and fastjet-config on PATH</span>
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">P</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.examples_dir())'</span><span class="k">)</span>/prod_AuAu_0_10_jet
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span><span class="nv">$DATA</span>/gpu0<span class="w"> </span><span class="nv">$DATA</span>/gpu1<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span>--campaign-file<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb/zjet_c00_campaign.root

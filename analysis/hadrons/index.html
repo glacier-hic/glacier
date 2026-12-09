@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3368,7 +3368,7 @@ production (in development) are read differently (<a href="https://github.com/gl
 <div class="admonition note">
 <p class="admonition-title">The decay level: <code>decay_to</code>, default <code>auto</code></p>
 <p>Every reader on this page takes <code>decay_to</code>. The default <code>"auto"</code> decays files stored at the
-base level (the productions' default after v1.7: π⁰, η, Σ⁰, K⁰ undecayed) to <code>standard</code>
+base level (the productions' default: π⁰, η, Σ⁰, K⁰ undecayed) to <code>standard</code>
 (cτ &gt; 10 mm stable) and says so in one info line; older files are read as stored. Other
 choices: <code>decay_to=None</code> (as stored), <code>"pi0_stable"</code>, a list of pids kept stable, or a dict
 per file type, e.g. <code>{"jet_frag": "standard", "bulk_jet": "base", "bulk_bg": "base"}</code> for
@@ -3550,14 +3550,14 @@ windows are correlated: the simple sum of variances above is right for <code>jet
 <ul>
 <li><strong>A leg that never froze out.</strong> Its background has ~3 times the freeze-out cells and ~11 times
   the hadrons of its jet leg. Compare <code>n_cells_bg / n_cells_jet</code> (particlize file's <code>events/</code>):
-  js-analysis's <code>wake_hadrons.py</code>, <code>analysis_root/hadron_distributions.C</code> and the C++ <code>HadronFileReader.h</code> drop events where
+  glacier-analysis's <code>wake_hadrons.py</code>, <code>analysis_root/hadron_distributions.C</code> and the C++ <code>HadronFileReader.h</code> drop events where
   it is off by more than 20 %. In the job logs, <code>grep -l "Maximum allowed time reached"
   DIR/*.log</code> finds such jobs.</li>
 <li><strong>A job whose jets lost almost no energy</strong> (once in ~250 campaign jobs): its droplets per event
   fall far below the campaign's. <code>tools/check_deposition.py</code> reads every job summary and flags
   it (exit code 1):</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># from a glacier checkout (with the Mac wheel: xscape-check-deposition DIR)</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># from a glacier checkout (with the Mac wheel: glacier-check-deposition DIR)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span>tools/check_deposition.py<span class="w"> </span>/path/to/campaign<span class="w">              </span><span class="c1"># every &lt;stem&gt;.json below it</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>python<span class="w"> </span>tools/check_deposition.py<span class="w"> </span>/data/c1/gpu0<span class="w"> </span>/data/c1/gpu1<span class="w">    </span><span class="c1"># one campaign, two directories</span>
 </code></pre></div>
@@ -3580,7 +3580,7 @@ windows are correlated: the simple sum of variances above is right for <code>jet
 about 2.4 times the file's memory) and <code>hist</code> / <code>total</code> averaged per sample. <code>units=</code> reads only
 some units.</p>
 <h3 id="the-pythonic-hadronarray">The Pythonic <code>HadronArray</code><a class="headerlink" href="#the-pythonic-hadronarray" title="Permanent link">¶</a></h3>
-<p><code>jetscape.HadronArray</code> holds a hadron file as flat arrays with sample offsets, without derived
+<p><code>pyglacier.HadronArray</code> holds a hadron file as flat arrays with sample offsets, without derived
 columns, and turns it into awkward arrays of <code>vector</code> four-momenta on demand, for selections and
 FastJet's array interface:</p>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pyglacier</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">js</span>
@@ -3591,7 +3591,7 @@ FastJet's array interface:</p>
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">mid</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">charged</span><span class="o">.</span><span class="n">eta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span>
 </code></pre></div>
 <p>It needs no X-SCAPE build and also reads file objects (e.g. a file streamed from the OSDF).</p>
-<p><strong>Decay levels</strong> (after v1.7). <code>from_h5</code> takes <code>decay_to</code> as the readers above do, default
+<p><strong>Decay levels</strong>. <code>from_h5</code> takes <code>decay_to</code> as the readers above do, default
 <code>"auto"</code> (<a href="#1-open-a-campaign">above</a>): a base-level file comes back at <code>standard</code>, with the
 same decays as every other reader and the HepMC3 files. A decayed array carries the history:
 <code>to_awkward()</code> adds each hadron's <code>parent</code>, and <code>decayed_array()</code> holds the hadrons that

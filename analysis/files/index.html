@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3371,7 +3371,7 @@ files, and the readers open them side by side as one data set.</p>
 <td>the production job</td>
 <td>both hydro legs on the output grid: <code>arr</code> (jet leg), <code>arr_bg</code> (background); the droplets, the showers, diagnostics</td>
 <td>~170 MB with 15 jets per background, 285 MB with one</td>
-<td>h5py, FNO4d's loader, <code>wake_observables.py</code> (js-analysis)</td>
+<td>h5py, FNO4d's loader, <code>wake_observables.py</code> (glacier-analysis)</td>
 </tr>
 <tr>
 <td><code>&lt;stem&gt;_particlize.h5</code></td>
@@ -3697,7 +3697,7 @@ same selection, so jet − background stays complete inside it. They change only
 stored: the same seeds give the same hadrons, and <code>hadronize.py --force</code> without them recreates
 the full files from the particlize file. The attributes <code>eta_max</code>, <code>charged_only</code>,
 <code>positions</code> and each dataset's <code>keep_mantissa_bits</code> record them, and <code>decay_level</code> the decay
-level (after v1.7: <code>"base"</code>, the default, or absent for <code>legacy</code> and older files; the readers
+level (<code>"base"</code>, the default, or absent for <code>legacy</code> and older files; the readers
 decay <code>"base"</code> files when reading, <a href="../">Analyse</a>, the box at the top);
 <code>HadronFileReader.precision(i)</code>, <code>.eta_max()</code> and <code>.selection()</code> read them back. Full option
 list: <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md"><code>prod_AuAu_0_10_jet/README.md</code></a>.</p>
@@ -3863,7 +3863,7 @@ data sets:</p>
 </tr>
 <tr>
 <td>the liquefier normalisation and the LBT double counting</td>
-<td>older pair files gave MUSIC_2 the wrong droplet energy (only a rerun fixes the jet leg) or counted absorbed LBT partons twice (js-analysis's <code>analysis/fix_lbt_double_counting.py</code> repairs the partons)</td>
+<td>older pair files gave MUSIC_2 the wrong droplet energy (only a rerun fixes the jet leg) or counted absorbed LBT partons twice (glacier-analysis's <code>analysis/fix_lbt_double_counting.py</code> repairs the partons)</td>
 <td>pair file: <code>liquefier_normalize_on_hydro_grid</code> = 1 for fixed files; <code>lbt_double_count_fix</code> on repaired ones</td>
 </tr>
 </tbody>
@@ -3892,7 +3892,7 @@ files it adds a summary that decodes the conventions: the output and MUSIC grids
 the per-event freeze-out, the ragged <code>*offsets</code> groups with their columns, the <code>diag/</code> vectors,
 and it flags inconsistencies. It needs only h5py and numpy, and reads nothing from the large
 datasets unless asked:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># from a glacier checkout; with the Mac wheel: xscape-h5-inspect FILE; elsewhere</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># from a glacier checkout; with the Mac wheel: glacier-h5-inspect FILE; elsewhere</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># python "$(python -c 'from pyglacier import paths; print(paths.utils_dir())')/h5_inspect.py" FILE</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>tools/h5_inspect.py<span class="w"> </span>AuAu_0_10_jet_seed0001.h5<span class="w">                  </span><span class="c1"># tree + summary</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>python<span class="w"> </span>tools/h5_inspect.py<span class="w"> </span>AuAu_0_10_jet_seed0001.h5<span class="w"> </span>--no-tree<span class="w">        </span><span class="c1"># summary only</span>

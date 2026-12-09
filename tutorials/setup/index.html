@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3168,7 +3168,7 @@
 
 <h1 id="setting-up-the-tutorials">Setting up the tutorials<a class="headerlink" href="#setting-up-the-tutorials" title="Permanent link">¶</a></h1>
 <p>The tutorials are Jupyter notebooks that you run on your own computer, in a setup you may
-already have: the production container, the xscape wheel on a Mac, or the analysis
+already have: the production container, the Mac wheel on a Mac, or the analysis
 environment. They work with the releases already out. Everything a tutorial needs, apart
 from the setup itself, comes with the tutorials or is fetched by them.</p>
 <table>
@@ -3190,11 +3190,11 @@ from the setup itself, comes with the tutorials or is fetched by them.</p>
 <td><a href="../../install/container/">Production container</a>, images from 2026-10-28 on</td>
 </tr>
 <tr>
-<td>Mac, xscape wheel</td>
+<td>Mac, Mac wheel</td>
 <td>yes</td>
 <td>the Apple Silicon GPU (Metal), by default</td>
 <td>yes</td>
-<td><a href="../../install/mac/">Mac (xscape wheel)</a>, 0.2.0 or later</td>
+<td><a href="../../install/mac/">Mac (wheel)</a>, 0.2.0 or later</td>
 </tr>
 <tr>
 <td>analysis environment</td>
@@ -3216,7 +3216,7 @@ from the setup itself, comes with the tutorials or is fetched by them.</p>
 or, on a Mac, from Homebrew (<a href="../../analysis/root/#1-set-up">ROOT and C++</a>). Neither the
 container nor the wheel brings ROOT.</p>
 <h2 id="1-get-the-tutorials">1. Get the tutorials<a class="headerlink" href="#1-get-the-tutorials" title="Permanent link">¶</a></h2>
-<p>In a checkout of js-contrib, they are in <code>tutorials/pyjetscape/</code>. Without one, download them
+<p>In a glacier checkout, they are in <code>tutorials/pyjetscape/</code>. Without one, download them
 with curl:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">A release</label><label for="__tabbed_1_2">The main branch</label></div>
 <div class="tabbed-content">
@@ -3227,8 +3227,8 @@ with curl:</p>
 <code>tutorials-v2</code> reads the data in <code>tutorials/v2/</code> on the OSDF.</p>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>pyjetscape-tutorials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>-L<span class="w"> </span>https://codeload.github.com/glacier-hic/glacier-contrib/tar.gz/refs/heads/main<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>xz<span class="w"> </span>-C<span class="w"> </span>pyjetscape-tutorials<span class="w"> </span>--strip-components<span class="o">=</span><span class="m">3</span><span class="w"> </span>js-contrib-main/tutorials/pyjetscape
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>pyjetscape-tutorials<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>-L<span class="w"> </span>https://codeload.github.com/glacier-hic/glacier/tar.gz/refs/heads/main<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>xz<span class="w"> </span>-C<span class="w"> </span>pyjetscape-tutorials<span class="w"> </span>--strip-components<span class="o">=</span><span class="m">3</span><span class="w"> </span>glacier-main/tutorials/pyjetscape
 </code></pre></div>
 <p>The latest version. This downloads the whole repository (about 20 MB) and unpacks only the
 tutorials.</p>
@@ -3238,14 +3238,14 @@ tutorials.</p>
 <p>Both commands create a folder <code>pyjetscape-tutorials/</code>. Later releases of the container and
 the wheel will also carry the tutorials.</p>
 <h2 id="2-start-jupyter">2. Start Jupyter<a class="headerlink" href="#2-start-jupyter" title="Permanent link">¶</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:4"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><input id="__tabbed_2_3" name="__tabbed_2" type="radio"><input id="__tabbed_2_4" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Production container</label><label for="__tabbed_2_2">Mac (xscape wheel)</label><label for="__tabbed_2_3">Analysis environment</label><label for="__tabbed_2_4">Google Colab</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:4"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><input id="__tabbed_2_3" name="__tabbed_2" type="radio"><input id="__tabbed_2_4" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Production container</label><label for="__tabbed_2_2">Mac (wheel)</label><label for="__tabbed_2_3">Analysis environment</label><label for="__tabbed_2_4">Google Colab</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Download the tutorials on the host, into the directory you mount (the image has <code>wget</code>
-but not <code>curl</code>). Then start JupyterLab in the image with <code>xscape-jupyter</code>:</p>
+but not <code>curl</code>). Then start JupyterLab in the image with <code>glacier-jupyter</code>:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>work<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">(</span><span class="nb">cd</span><span class="w"> </span>work<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>-L<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib/releases/download/tutorials-v2/pyjetscape-tutorials.tar.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>xz<span class="o">)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-p<span class="w"> </span><span class="m">8888</span>:8888<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span>xscape-jupyter<span class="w"> </span>/work/pyjetscape-tutorials
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span>glacier-jupyter<span class="w"> </span>/work/pyjetscape-tutorials
 </code></pre></div>
 <p>Open the <code>http://127.0.0.1:8888/lab?token=...</code> line it prints.</p>
 <ul>
@@ -3253,13 +3253,13 @@ but not <code>curl</code>). Then start JupyterLab in the image with <code>xscape
   runs on its CPU path, about 10 times slower. The analysis tutorials need no GPU, so
   leave it out on a computer without one.</li>
 <li><strong>Apptainer</strong> on a cluster:
-  <code>apptainer exec --nv --bind "$PWD/work:/work" xscape_prod.sif xscape-jupyter /work/pyjetscape-tutorials</code>,
+  <code>apptainer exec --nv --bind "$PWD/work:/work" glacier_prod.sif glacier-jupyter /work/pyjetscape-tutorials</code>,
   with an ssh tunnel to the node (<a href="../../install/container/#8-jupyter">Jupyter in the container</a>).</li>
 <li>Images older than 2026-10-28 have no Jupyter: pull a newer one.</li>
 </ul>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-1.0.0/bin/activate<span class="w">        </span><span class="c1"># the line install.sh printed</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.0.0/bin/activate<span class="w">        </span><span class="c1"># the line install.sh printed</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>jupyter<span class="w"> </span>lab<span class="w"> </span>pyjetscape-tutorials
 </code></pre></div>
 <p>JupyterLab opens in your browser. <strong>The wheel runs the hydro on the Apple Silicon GPU, by
@@ -3272,7 +3272,7 @@ virtual machine or a container there is no Metal GPU, and MUSIC falls back to th
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>jupyter<span class="w"> </span>lab<span class="w"> </span>pyjetscape-tutorials
 </code></pre></div>
 <p>For VS Code or a JupyterLab of another environment, register the environment as a
-kernel (<code>env/setup_analysis_env.sh --kernel js_analysis</code>, in your js-analysis clone) and choose it in the notebook.</p>
+kernel (<code>env/setup_analysis_env.sh --kernel js_analysis</code>, in your glacier-analysis clone) and choose it in the notebook.</p>
 </div>
 <div class="tabbed-block">
 <p>Open a tutorial from its page here or on GitHub with the <strong>Open in Colab</strong> badge at its

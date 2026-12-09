@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3093,7 +3093,7 @@ production files in hand, your own or downloaded, and want physics out of them.<
 <p>None of the analysis needs X-SCAPE, a GPU or the production container. Everything on these
 pages runs in a plain Python environment; ROOT is needed only for the C++ route.</p>
 <div class="admonition abstract">
-<p class="admonition-title">Decay levels: what the readers give you (defaults, releases after v1.7)</p>
+<p class="admonition-title">Decay levels: what the readers give you</p>
 <p><strong>Default: <code>decay_to="auto"</code>.</strong> Files stored at the base level (the productions' default,
 π⁰, η, Σ⁰ and K⁰ undecayed in jets and bulk alike, <a href="../run/">Run</a>) are decayed when
 read to <code>standard</code>, the experiments' usual particle level (cτ &gt; 10 mm stable: K⁰<sub>S</sub>,
@@ -3157,7 +3157,7 @@ reproducing the files on GPU nodes. The price is the read-time decay (below).</p
   (<a href="../install/analysis-env/">the table</a>).</li>
 <li>Only <code>base</code> and <code>standard</code> are validated; <code>pi0_stable</code> and <code>alice_primary</code> (an alias of
   <code>standard</code>) are implemented, not tested. Tools that write or re-make files read as stored.</li>
-<li><strong><code>weak</code></strong> (after v1.7; implemented, not validated): <code>standard</code> plus the weak decays of
+<li><strong><code>weak</code></strong> (implemented, not validated): <code>standard</code> plus the weak decays of
   Λ, Σ±, Ξ, Ω and K⁰<sub>S</sub> (stable only at cτ &gt; 1 m: π±, K±, K⁰<sub>L</sub>, p, n, μ),
   with their decay vertices, for feed-down and DCA studies. Pythia does these decays as it
   does π⁰ → γγ, so they are right in principle; the unit tests check the mechanics (each
@@ -3217,8 +3217,8 @@ flowchart TB
 </tr>
 <tr>
 <td><strong>the Mac wheel</strong> (Apple Silicon)</td>
-<td>the same environment that runs X-SCAPE also analyses; on any other computer <code>pyjetscape[analysis]</code> installs the readers alone</td>
-<td><a href="../install/mac/">Mac (xscape wheel)</a></td>
+<td>the same environment that runs X-SCAPE also analyses; on any other computer <code>pyglacier[analysis]</code> installs the readers alone</td>
+<td><a href="../install/mac/">Mac (wheel)</a></td>
 </tr>
 <tr>
 <td><strong>the production container</strong></td>
@@ -3226,22 +3226,22 @@ flowchart TB
 <td><a href="../install/container/">Production container</a></td>
 </tr>
 <tr>
-<td><strong>an X-SCAPE source build</strong></td>
+<td><strong>a GLACIER source build</strong></td>
 <td>developers: the analyses with the tree's own readers and build</td>
-<td><a href="../install/analysis-env/#an-x-scape-source-build">Analysis environment</a></td>
+<td><a href="../install/analysis-env/#a-glacier-source-build">Analysis environment</a></td>
 </tr>
 </tbody>
 </table>
-<p><strong>The analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>.</strong> The analysis
+<p><strong>The analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>.</strong> The analysis
 scripts and notebooks (everything under <code>analysis/</code>, <code>analysis_root/</code> and <code>rivet_ana/</code> on these
 pages) are in that repository: run them from a clone of it. Where the clone goes: for the
 analysis venv, it is the clone the venv was made from; for the container, cloned on the host
-into the folder mounted at <code>/work</code> (<code>/work/js-analysis</code>); for the Mac wheel,
-<code>~/xscape/js-analysis</code>; for a source build, any clone plus <code>source env/use_tree.sh &lt;X-SCAPE tree&gt;</code>.
-<code>~/js-analysis</code> on these pages stands for it. js-analysis needs js-contrib v1.9 or later. The
-production notebooks (<code>jet_wake.ipynb</code>, <code>pythonic/</code>) and the
-converters stay in js-contrib's examples: your <code>xscape-examples</code> copy, or
-<code>$(python -c 'from pyglacier import paths; print(paths.examples_dir())')</code> in any setup.</p>
+into the folder mounted at <code>/work</code> (<code>/work/glacier-analysis</code>); for the Mac wheel,
+<code>~/glacier-work/glacier-analysis</code>; for a source build, any clone plus <code>source env/use_tree.sh &lt;glacier checkout&gt;</code>.
+<code>~/glacier-analysis</code> on these pages stands for it. glacier-analysis needs GLACIER. The production notebooks (<code>jet_wake.ipynb</code>) and the converters are
+GLACIER's production drivers, the <code>pythonic/</code> notebooks its examples: your <code>glacier-examples</code>
+copy (<code>production/</code>, <code>examples/</code>), or <code>$(python -c 'from pyglacier import paths;
+print(paths.production_dir())')</code> (and <code>paths.examples_dir()</code>) in any setup.</p>
 <p>The venv installs PyJetscape's pure-Python readers (<a class="autorefs autorefs-internal" title="            pyglacier.hadrons_h5" href="../python/api/analyse/#pyglacier.hadrons_h5"><code>pyglacier.hadrons_h5</code></a>,
 <a class="autorefs autorefs-internal" title="            pyglacier.particlize_h5" href="../python/api/analyse/#pyglacier.particlize_h5"><code>pyglacier.particlize_h5</code></a>, ...), h5py with <code>hdf5plugin</code> (the files are Blosc-compressed),
 uproot, awkward, scikit-hep <code>fastjet</code>, matplotlib and Jupyter, and it sets <code>MUSIC_EOS_TABLE</code>

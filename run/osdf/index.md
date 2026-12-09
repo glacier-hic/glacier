@@ -18,7 +18,7 @@ The test data named in this documentation:
 
 ## The transfer tool: `js_osdf.py`
 
-[`tools/remote_transfer/js_osdf.py`](https://github.com/glacier-hic/glacier/blob/main/tools/remote_transfer/js_osdf.py) lists, downloads, uploads and removes whole productions, single files or patterns, and picks the files by kind. It runs from a glacier checkout (or a copy of the tools: `xscape-utils`) and makes its own Python environment on its first run (in `~/.cache/js_osdf/venv`; a `python3` ≥ 3.9 with `venv` and access to PyPI, a few seconds), so it needs no conda env or venv of yours:
+[`tools/remote_transfer/js_osdf.py`](https://github.com/glacier-hic/glacier/blob/main/tools/remote_transfer/js_osdf.py) lists, downloads, uploads and removes whole productions, single files or patterns, and picks the files by kind. It runs from a glacier checkout (or a copy of the tools: `glacier-utils`) and makes its own Python environment on its first run (in `~/.cache/js_osdf/venv`; a `python3` ≥ 3.9 with `venv` and access to PyPI, a few seconds), so it needs no conda env or venv of yours:
 
 ```bash
 git clone https://github.com/glacier-hic/glacier.git
@@ -28,19 +28,19 @@ cd glacier/tools/remote_transfer
 
 Keep it next to `transfer_core.py`, which it imports. Every command takes remote names as `NAME`, `osdf:///fno4hic/NAME` or `/fno4hic/NAME`.
 
-### On a Mac: the xscape wheel
+### On a Mac
 
-The [xscape wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (0.2.0 or later) has the tool as a command, `xscape-osdf`, with the same commands and options, and `upload_follow.py` as `xscape-upload-follow`. They run in the wheel's environment, which has pelicanfs and google-crc32c: no checkout, no environment in `~/.cache/js_osdf`, nothing to install.
+The [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (0.2.0 or later) has the tool as a command, `glacier-osdf`, with the same commands and options, and `upload_follow.py` as `glacier-upload-follow`. They run in the wheel's environment, which has pelicanfs and google-crc32c: no checkout, no environment in `~/.cache/js_osdf`, nothing to install.
 
 ```bash
-source ~/.venvs/xscape-1.0.0/bin/activate
-xscape-osdf ls test                                    # as ./js_osdf.py ls test below
-xscape-osdf download AuAu_c1 --what h5 --to ~/data
-xscape-osdf login                                      # once, for uploads
-xscape-upload-follow ~/xscape/production/prod_AuAu_0_10_jet/out AuAu_c1 --follow
+source ~/.venvs/glacier-1.0.0/bin/activate
+glacier-osdf ls test                                    # as ./js_osdf.py ls test below
+glacier-osdf download AuAu_c1 --what h5 --to ~/data
+glacier-osdf login                                      # once, for uploads
+glacier-upload-follow ~/glacier-work/production/prod_AuAu_0_10_jet/out AuAu_c1 --follow
 ```
 
-In the examples below, `xscape-osdf` stands for `./js_osdf.py` on the Mac.
+In the examples below, `glacier-osdf` stands for `./js_osdf.py` on the Mac.
 
 ## Browsing
 
@@ -80,7 +80,7 @@ The kinds go by file name:
 
 ## Reading files in place
 
-In the [analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md) (pelicanfs is installed by default), in the production container and in the [xscape wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (from 0.2.0), `osdf://` paths can be read without downloading: pelicanfs finds a cache for the path and reads by byte ranges, so only the parts asked for travel. Both examples read public test files and run as they are:
+In the [analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md) (pelicanfs is installed by default), in the production container and in the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (from 0.2.0), `osdf://` paths can be read without downloading: pelicanfs finds a cache for the path and reads by byte ranges, so only the parts asked for travel. Both examples read public test files and run as they are:
 
 ```python
 import uproot
@@ -97,7 +97,7 @@ with fs.open("/fno4hic/test/h5_read_test/AuAu_0_10_jet_st1_t000_0001_hadrons_bul
 
 - **Pass `cache_type="blockcache", block_size=2**20`** for HDF5: fsspec's default read-ahead re-fetches overlapping ranges when HDF5 jumps back to its metadata. With 1 MB blocks, one oversample of a 100 MB hadron file moved 6.3 MB instead of 31.5 MB.
 - **Time:** the first open in a process takes ~1–1.5 s (pelicanfs finds a cache); after that, one oversample ~0.1–0.2 s.
-- **When to download instead:** for whole productions and for anything read more than once (in place, every pass goes over the network again). `HadronFileReader`, ParticlizeFile, `run_h5toROOT.py` and the scripts of js-analysis take local paths only.
+- **When to download instead:** for whole productions and for anything read more than once (in place, every pass goes over the network again). `HadronFileReader`, ParticlizeFile, `run_h5toROOT.py` and the scripts of glacier-analysis take local paths only.
 - Inside the production container the `pelican` command line does the same for single files: `pelican object get osdf:///fno4hic/… /work/…`.
 - **`AttributeError: 'Client' object has no attribute 'info'`** (or `list_files`): pelicanfs up to 1.5.0 does not work with aiowebdav2 1.x (released 2026-11-02), so environments installed since then cannot open `osdf://` URLs in uproot or list folders. Fix: `pip install "aiowebdav2<1"`. pyglacier's extras pin it.
 - A first, hands-on look at pelicanfs (browsing, uproot, h5py, downloading) is [tutorial 01](https://glacier-hic.github.io/glacier/tutorials/pyjetscape/01_check_setup/index.md), section 2.
@@ -143,7 +143,7 @@ touch /data/AuAu_a/.upload_final       # when the campaign is done: a last pass,
 | `--follow`                                 | repeat every `--interval` s (default 60) until `OUTBASE/.upload_final` appears or `--follow-pid` ends |
 
 - **Verified** means: the origin holds a file of the local size, the manifest's CRC32C matches the local file, and every Nth file was downloaded and compared. The `.json`, `.log` and `.xml` files are never deleted (`run_jobs.sh` needs the `.json` to skip finished jobs).
-- **It runs on the host**, next to Docker or on a node that sees a SLURM campaign's directories, from a glacier checkout (on a Mac with the xscape wheel: `xscape-upload-follow`, no checkout); any directory of `run_jobs.sh` output directories works (`OUTBASE/<sub>/` → `REMOTE/<sub>/`). Its state survives restarts (`OUTBASE/upload_state.json`, log in `OUTBASE/upload.log`).
+- **It runs on the host**, next to Docker or on a node that sees a SLURM campaign's directories, from a glacier checkout (on a Mac with the Mac wheel: `glacier-upload-follow`, no checkout); any directory of `run_jobs.sh` output directories works (`OUTBASE/<sub>/` → `REMOTE/<sub>/`). Its state survives restarts (`OUTBASE/upload_state.json`, log in `OUTBASE/upload.log`).
 - **With `launch_2gpu.sh`**, `--upload REMOTE --delete pair` starts it with the campaign ([Clusters](https://glacier-hic.github.io/glacier/run/clusters/#several-gpus-in-one-machine)). `launch_2gpu.sh --upload` refuses to start without a login.
 - Hadronization output is uploaded afterwards: `js_osdf.py upload OUTBASE/gpu0 --as REMOTE/gpu0 --what h5,root`.
 
@@ -158,11 +158,11 @@ touch /data/AuAu_a/.upload_final       # when the campaign is done: a last pass,
 ./js_gcs.py download AuAu_a --what root --to /scratch
 ```
 
-On a Mac with the xscape wheel the command is `xscape-gcs`. Unlike `xscape-osdf` it keeps its own environment in `~/.cache/js_gcs` (google-cloud-storage is not in the wheel), made on its first run.
+On a Mac with the Mac wheel the command is `glacier-gcs`. Unlike `glacier-osdf` it keeps its own environment in `~/.cache/js_gcs` (google-cloud-storage is not in the wheel), made on its first run.
 
 All options, credentials and the tests: [`tools/remote_transfer/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/remote_transfer/README.md).
 
 ## Next steps
 
-- [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md): the venv that reads these files, with pelicanfs; on a Mac the [xscape wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) reads them too.
+- [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md): the venv that reads these files, with pelicanfs; on a Mac the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) reads them too.
 - [Notebooks](https://glacier-hic.github.io/glacier/analysis/notebooks/index.md): `oo_analysis.ipynb` streams the O+O test files from the OSDF.

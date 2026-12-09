@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3459,7 +3459,7 @@ are not combinable.</p>
 <h2 id="1-checks-before-a-campaign">1. Checks before a campaign<a class="headerlink" href="#1-checks-before-a-campaign" title="Permanent link">¶</a></h2>
 <p>The driver <code>run_prod_jet.py</code> runs one job: one seed, N events. Run these from the production
 folder (in the container: <code>/opt/glacier/production/prod_AuAu_0_10_jet</code>,
-Docker's start directory; on a Mac: your <code>xscape-examples</code> copy), with the output under a
+Docker's start directory; on a Mac: your <code>glacier-examples</code> copy), with the output under a
 directory you can write (in the container, <code>--outdir /work/out_val</code> with your directory mounted
 at <code>/work</code>):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. the XML and the grid, checked; the job XML written, no event</span>
@@ -3530,7 +3530,7 @@ at <code>/work</code>):</p>
 </tr>
 <tr>
 <td><code>--dry-run</code></td>
-<td>prints every job's command and writes nothing (from v1.9)</td>
+<td>prints every job's command and writes nothing</td>
 </tr>
 </tbody>
 </table>
@@ -3682,7 +3682,7 @@ Y ≈ η_max + 1 with <code>any</code>.</p>
 <li><strong>Needs an X-SCAPE with the option.</strong> The script refuses an older build; images from
     before 2026-11 have only the lab frame.</li>
 <li><strong>The frames compared</strong> on the same events (Au+Au, LHC Z+jet, single quarks at fixed
-    rapidity and energy): js-analysis's <code>validation/liquefier_frame_test/</code>. Per jet, the lab error depends on
+    rapidity and energy): glacier-analysis's <code>validation/liquefier_frame_test/</code>. Per jet, the lab error depends on
     the jet's rapidity, not its energy. The fluid frame makes the wake about 1.5 % harder.</li>
 <li><strong>The output grid</strong> of the pair file is <code>production/config/grid_fno.yaml</code> (64 × 64 × 32 cells,
   x, y ±12.2 fm, η_s ±4.84); <code>--grid FILE</code> for another. Never mix grids in one training set.</li>
@@ -3714,7 +3714,7 @@ hadrons are complete:</p>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">PROD</span><span class="o">=</span>/opt/glacier/production/prod_AuAu_0_10_jet
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--env<span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>xscape_prod.sif<span class="w"> </span>./run_hadronize.py<span class="w"> </span>/work/AuAu_a<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>glacier_prod.sif<span class="w"> </span>./run_hadronize.py<span class="w"> </span>/work/AuAu_a<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -3772,7 +3772,7 @@ next to it.</p>
 </tr>
 <tr>
 <td><code>--decay-level base\|legacy</code></td>
-<td>the jets' decay level (after v1.7): <code>base</code> (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or <code>legacy</code> (Pythia decays them, as up to v1.7); <a href="../">Run</a>, the box at the top</td>
+<td>the jets' decay level: <code>base</code> (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or <code>legacy</code> (Pythia decays them, as older productions did); <a href="../">Run</a>, the box at the top</td>
 </tr>
 <tr>
 <td><code>--follow</code></td>
@@ -3842,7 +3842,7 @@ machine (~2–3 cores and ~7 GB per job).</p>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">3</span>,OMP_WAIT_POLICY<span class="o">=</span>passive,MUSIC_CUDA_SYNC<span class="o">=</span>block<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>xscape_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">6</span><span class="w"> </span>--stagger<span class="w"> </span><span class="m">12</span><span class="w"> </span>--campaign<span class="w"> </span>pth10-40_eta06_c1<span class="w"> </span><span class="m">67</span><span class="w"> </span><span class="m">15</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span>/work/AuAu_0_10_pth10-40_eta06_c1<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span>--pthat-bins<span class="w"> </span><span class="m">10</span>-20,20-30,30-40<span class="w"> </span>--jets-per-bin<span class="w"> </span><span class="m">5</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span>--write-particlize<span class="w"> </span>both
@@ -3850,9 +3850,9 @@ machine (~2–3 cores and ~7 GB per job).</p>
 <p>On a SLURM cluster use the array script instead: <a href="../clusters/#slurm-one-gpu-per-array-task">Clusters</a>.</p>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/production/prod_AuAu_0_10_jet
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/production/prod_AuAu_0_10_jet
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">OMP_WAIT_POLICY</span><span class="o">=</span>passive<span class="w"> </span><span class="nv">KMP_BLOCKTIME</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>caffeinate<span class="w"> </span>-i<span class="w"> </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--campaign<span class="w"> </span>pth10-40_eta06_c1<span class="w"> </span><span class="m">67</span><span class="w"> </span><span class="m">15</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>~/xscape/prod/AuAu_c1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>caffeinate<span class="w"> </span>-i<span class="w"> </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--campaign<span class="w"> </span>pth10-40_eta06_c1<span class="w"> </span><span class="m">67</span><span class="w"> </span><span class="m">15</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>~/glacier-work/prod/AuAu_c1<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span>--pthat-bins<span class="w"> </span><span class="m">10</span>-20,20-30,30-40<span class="w"> </span>--jets-per-bin<span class="w"> </span><span class="m">5</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span>--write-particlize<span class="w"> </span>both
 </code></pre></div>
 <p>On a Mac, split the cores between the jobs (<code>-j</code> × threads ≈ the performance cores) and
@@ -3942,7 +3942,7 @@ settings (<code>config/AuAu_JS_tune_AA22_3d.xml</code>), options, outputs and co
 <h2 id="after-the-campaign">After the campaign<a class="headerlink" href="#after-the-campaign" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Watch and check it:</strong> <code>tools/jobmon.py OUTDIR --watch</code>, and the deposition check
-  <code>tools/check_deposition.py OUTDIR</code> (Mac wheel: <code>xscape-jobmon</code>, <code>xscape-check-deposition</code>), which flags the rare job whose jets deposited far
+  <code>tools/check_deposition.py OUTDIR</code> (Mac wheel: <code>glacier-jobmon</code>, <code>glacier-check-deposition</code>), which flags the rare job whose jets deposited far
   less than the rest: <a href="../clusters/#monitoring-a-campaign">Clusters, GPUs and monitoring</a>.</li>
 <li><strong>Move the files:</strong> <code>--what h5</code> (particlize + hadron files) for the analysis,
   <code>--what pair</code> for FNO training: <a href="../osdf/">Data on the OSDF</a>.</li>

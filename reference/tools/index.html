@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3234,10 +3234,10 @@
 tools around the simulations. They help you plan a production, watch it run, check its files,
 and move them. Each one is a plain script, and <code>--help</code> lists all of its options.</p>
 <div class="admonition info">
-<p class="admonition-title">On a Mac: commands of the xscape wheel</p>
-<p>From 0.2.0 the <a href="../../install/mac/">xscape wheel</a> ships <code>tools/</code> and has the tools as
+<p class="admonition-title">On a Mac: commands of the Mac wheel</p>
+<p>From 0.2.0 the <a href="../../install/mac/">Mac wheel</a> ships <code>tools/</code> and has the tools as
 commands, run in the wheel's environment with the same options (<code>--help</code> shows them under
-the command's name). <code>xscape-utils DEST</code> copies <code>tools/</code> to read or adapt.</p>
+the command's name). <code>glacier-utils DEST</code> copies <code>tools/</code> to read or adapt.</p>
 <table>
 <thead>
 <tr>
@@ -3247,35 +3247,35 @@ the command's name). <code>xscape-utils DEST</code> copies <code>tools/</code> t
 </thead>
 <tbody>
 <tr>
-<td><code>xscape-prodwizard</code></td>
+<td><code>glacier-prodwizard</code></td>
 <td><code>prodwizard.py</code> (machine <code>mac_wheel</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-jobmon</code></td>
+<td><code>glacier-jobmon</code></td>
 <td><code>jobmon.py</code></td>
 </tr>
 <tr>
-<td><code>xscape-check-deposition</code></td>
+<td><code>glacier-check-deposition</code></td>
 <td><code>check_deposition.py</code></td>
 </tr>
 <tr>
-<td><code>xscape-h5-inspect</code></td>
+<td><code>glacier-h5-inspect</code></td>
 <td><code>h5_inspect.py</code></td>
 </tr>
 <tr>
-<td><code>xscape-osdf</code></td>
+<td><code>glacier-osdf</code></td>
 <td><code>remote_transfer/js_osdf.py</code>, in the wheel's environment (no <code>~/.cache/js_osdf</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-upload-follow</code></td>
+<td><code>glacier-upload-follow</code></td>
 <td><code>upload_follow.py</code>, likewise</td>
 </tr>
 <tr>
-<td><code>xscape-gcs</code></td>
+<td><code>glacier-gcs</code></td>
 <td><code>remote_transfer/js_gcs.py</code>, with its own environment in <code>~/.cache/js_gcs</code></td>
 </tr>
 <tr>
-<td><code>xscape-selftest</code></td>
+<td><code>glacier-selftest</code></td>
 <td><code>container/image_check.py --analysis</code>, plus the LBT tables</td>
 </tr>
 </tbody>
@@ -3305,12 +3305,12 @@ settings measured on that machine. It estimates events per hour, duration, disk 
 </tbody>
 </table>
 <p><code>m3max</code> is a Mac with a glacier checkout and the <code>fno_env_mlx</code> conda environment.
-<code>mac_wheel</code> is a Mac with the xscape wheel: the commands activate <code>$VIRTUAL_ENV</code> (outside an
-environment the default is <code>~/.venvs/xscape</code>, so run the wizard in the activated
-<code>~/.venvs/xscape-VER</code>), run <code>run_jobs.sh</code> in your copy of the examples, <code>$XSCAPE_EXAMPLES</code>
-(default <code>~/xscape/examples</code>), and watch it with <code>xscape-jobmon</code>. Run inside the wheel's
+<code>mac_wheel</code> is a Mac with the Mac wheel: the commands activate <code>$VIRTUAL_ENV</code> (outside an
+environment the default is the newest <code>~/.venvs/glacier-&lt;version&gt;</code>, so run the wizard in the activated
+<code>~/.venvs/glacier-VER</code>), run <code>run_jobs.sh</code> in your copy of the examples, <code>$XSCAPE_EXAMPLES</code>
+(default <code>~/glacier-work/examples</code>), and watch it with <code>glacier-jobmon</code>. Run inside the wheel's
 environment, the wizard picks <code>mac_wheel</code> by itself; the settings are the M3 Max's.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>xscape-prodwizard<span class="w"> </span>--preset<span class="w"> </span>auau_jet<span class="w"> </span>--machine<span class="w"> </span>mac_wheel<span class="w"> </span>--events<span class="w"> </span><span class="m">300</span><span class="w">    </span><span class="c1"># on a Mac with the wheel</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>glacier-prodwizard<span class="w"> </span>--preset<span class="w"> </span>auau_jet<span class="w"> </span>--machine<span class="w"> </span>mac_wheel<span class="w"> </span>--events<span class="w"> </span><span class="m">300</span><span class="w">    </span><span class="c1"># on a Mac with the wheel</span>
 </code></pre></div>
 <h2 id="launching">Launching<a class="headerlink" href="#launching" title="Permanent link">¶</a></h2>
 <table>
@@ -3323,7 +3323,7 @@ environment, the wizard picks <code>mac_wheel</code> by itself; the settings are
 <tbody>
 <tr>
 <td><code>run_jobs.sh</code> (in each production folder)</td>
-<td>runs a campaign of jobs with unique seeds, several at a time on one GPU; see <a href="../../run/">the productions</a>. From v1.9 a thin wrapper around the package's runner <a class="autorefs autorefs-internal" title="            pyglacier.jobs" href="../../python/api/run/#pyglacier.jobs"><code>pyglacier.jobs</code></a>, also the command <code>xscape-run-jobs</code> (the driver in <code>$PROD_SCRIPT</code>); <code>--dry-run</code> prints every job's command</td>
+<td>runs a campaign of jobs with unique seeds, several at a time on one GPU; see <a href="../../run/">the productions</a>. A thin wrapper around the package's runner <a class="autorefs autorefs-internal" title="            pyglacier.jobs" href="../../python/api/run/#pyglacier.jobs"><code>pyglacier.jobs</code></a>, also the command <code>glacier-run-jobs</code> (the driver in <code>$PROD_SCRIPT</code>); <code>--dry-run</code> prints every job's command</td>
 </tr>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu.sh"><code>launch_2gpu.sh</code></a>, <a href="https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh"><code>launch_2gpu_oo.sh</code></a></td>
@@ -3348,7 +3348,7 @@ jobs with their last log lines.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>tools/jobmon.py<span class="w"> </span>out/<span class="w">                 </span><span class="c1"># one summary; exit code 1 if a job failed or is flagged</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>tools/jobmon.py<span class="w"> </span>out/<span class="w"> </span>--watch<span class="w">         </span><span class="c1"># live view, refreshed every 10 s</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>tools/jobmon.py<span class="w"> </span>out/<span class="w"> </span>--tui<span class="w">           </span><span class="c1"># terminal UI: sortable job table, live log, problems tab</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>xscape-jobmon<span class="w"> </span>out/<span class="w"> </span>--tui<span class="w">                    </span><span class="c1"># the same with the Mac wheel</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>glacier-jobmon<span class="w"> </span>out/<span class="w"> </span>--tui<span class="w">                    </span><span class="c1"># the same with the Mac wheel</span>
 </code></pre></div>
 <p><a href="https://github.com/glacier-hic/glacier/blob/main/tools/check_deposition.py"><code>check_deposition.py</code></a>
 flags Au+Au jet jobs whose deposited droplets per event fall below half the campaign's median.
@@ -3361,7 +3361,7 @@ only h5py and numpy.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>tools/h5_inspect.py<span class="w"> </span>out/AuAu_0_10_jet_seed0001.h5<span class="w">           </span><span class="c1"># summary + tree</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>tools/h5_inspect.py<span class="w"> </span>FILE.h5<span class="w"> </span>--stats<span class="w"> </span><span class="o">[</span>--event<span class="w"> </span><span class="m">0</span><span class="o">]</span><span class="w">              </span><span class="c1"># per-feature min/max/mean, NaN/inf</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python<span class="w"> </span>tools/h5_inspect.py<span class="w"> </span>FILE.h5<span class="w"> </span>--attr<span class="w"> </span>prod_user_xml<span class="w">             </span><span class="c1"># one attribute in full</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>xscape-h5-inspect<span class="w"> </span>FILE.h5<span class="w">                                           </span><span class="c1"># the Mac wheel's command</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>glacier-h5-inspect<span class="w"> </span>FILE.h5<span class="w">                                           </span><span class="c1"># the Mac wheel's command</span>
 </code></pre></div>
 <h2 id="comparing-files-h5_comparepy">Comparing files: <code>h5_compare.py</code><a class="headerlink" href="#comparing-files-h5_comparepy" title="Permanent link">¶</a></h2>
 <p><a href="https://github.com/glacier-hic/glacier/blob/main/tools/h5_compare.py"><code>h5_compare.py</code></a>
@@ -3420,7 +3420,7 @@ for Blosc-compressed files.</p>
 </table>
 <p>Both transfer scripts select files by kind (<code>--what pair|h5|root|all</code>), skip files that are
 already there, and check every transfer by size and CRC32C. Each one builds its own Python
-environment on first use; the Mac wheel's <code>xscape-osdf</code> and <code>xscape-upload-follow</code> use the
+environment on first use; the Mac wheel's <code>glacier-osdf</code> and <code>glacier-upload-follow</code> use the
 wheel's environment instead. See <a href="../../run/osdf/">Data on the OSDF</a>.</p>
 <h2 id="environments-and-builds">Environments and builds<a class="headerlink" href="#environments-and-builds" title="Permanent link">¶</a></h2>
 <table>
@@ -3433,10 +3433,10 @@ wheel's environment instead. See <a href="../../run/osdf/">Data on the OSDF</a>.
 <tbody>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/packaging/container/image_check.py"><code>container/image_check.py</code></a></td>
-<td>the production image's check: the bindings, HDF5 filters, pelicanfs, paths; <code>--analysis</code> the analysis packages, one synthetic event and MUSIC's EoS table (<code>$MUSIC_EOS_TABLE</code>, else the build's); <code>xscape-selftest</code> on the Mac</td>
+<td>the production image's check: the bindings, HDF5 filters, pelicanfs, paths; <code>--analysis</code> the analysis packages, one synthetic event and MUSIC's EoS table (<code>$MUSIC_EOS_TABLE</code>, else the build's); <code>glacier-selftest</code> on the Mac</td>
 </tr>
 <tr>
-<td><a href="https://github.com/glacier-hic/glacier-analysis/blob/main/env/setup_analysis_env.sh"><code>env/setup_analysis_env.sh</code></a>, <code>check_env.py</code> (js-analysis)</td>
+<td><a href="https://github.com/glacier-hic/glacier-analysis/blob/main/env/setup_analysis_env.sh"><code>env/setup_analysis_env.sh</code></a>, <code>check_env.py</code> (glacier-analysis)</td>
 <td>the analysis venv, and a check that opens every file of a production (<a href="../../install/analysis-env/">Analysis environment</a>)</td>
 </tr>
 <tr>
@@ -3445,7 +3445,7 @@ wheel's environment instead. See <a href="../../run/osdf/">Data on the OSDF</a>.
 </tr>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/configure.sh"><code>configure.sh</code></a></td>
-<td>interactive CMake configurator for X-SCAPE + js-contrib (needs <code>dialog</code>)</td>
+<td>interactive CMake configurator for X-SCAPE + glacier-contrib (needs <code>dialog</code>)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/gen_pyjetscape_stubs.py"><code>gen_pyjetscape_stubs.py</code></a></td>

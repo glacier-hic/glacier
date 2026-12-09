@@ -110,7 +110,7 @@ The Z–hadron and Z+jet analyses, step by step: [`analysis/zjet/`](https://gith
 | `<Hard><PythiaGun><eCM>`                  | `200`         | `5020`         |                                                                                                                  |
 | the pT̂ windows                            | 10–40 GeV     | your choice    | `--pthat-bins`                                                                                                   |
 
-`eCMforHadronization` follows the collision automatically, so the one `hadronize.xml` serves every system. From the folder that holds your copy of the production (`work/` for the container, `~/xscape` on a Mac; in a source build, the glacier checkout):
+`eCMforHadronization` follows the collision automatically, so the one `hadronize.xml` serves every system. From the folder that holds your copy of the production (`work/` for the container, `~/glacier-work` on a Mac; in a source build, the glacier checkout):
 
 ```bash
 mkdir -p xml
@@ -156,11 +156,11 @@ The same holds for `--grid`, `--main-xml` and `--hadronize-xml`. The file is rea
 # in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --nv --env MUSIC_CUDA_SYNC=block --pwd "$PROD" \
-  --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xscape_prod.sif \
+  --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
   python run_prod_jet.py --user-xml /xml/PbPb_0_10_jet.xml --events 3 --seed 1 \
     --write-particlize both --outdir /work/PbPb_test --out PbPb_0_10_jet_seed0001.h5 --dry-run
 # ... the same without --dry-run, then stage 2
-apptainer exec --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" xscape_prod.sif \
+apptainer exec --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
   ./run_hadronize.py /work/PbPb_test -j 3 --oversample 100 --n-frag 20
 ```
 
@@ -196,11 +196,11 @@ docker run -d --gpus all --user "$(id -u):$(id -g)" \
 # from the folder holding xml/ and the .sif; the scripts are tools/ of a glacier checkout
 G=~/glacier                            # your glacier checkout on the cluster
 # stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au
-SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb_c1 P=5 BINDS="$PWD/xml:/xml" \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb_c1 P=5 BINDS="$PWD/xml:/xml" \
   EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --grid /xml/grid_PbPb.yaml --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
   sbatch --array=0-19 --cpus-per-task=20 --mem=96G $G/tools/slurm_prod_array.sh
 # stage 2
-SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb_c1 \
+SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb_c1 \
   HAD_ARGS="--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
   sbatch --array=0-19 --mem=48G $G/tools/slurm_hadronize.sh
 ```
@@ -224,7 +224,7 @@ tools/prodwizard.py --preset pbpb_zjet --machine slurm_a40 --events 19200 --gpus
 tools/prodwizard.py                        # the interactive wizard: a form, the plan beside it
 ```
 
-With the Mac wheel the command is `xscape-prodwizard` (machine `mac_wheel`).
+With the Mac wheel the command is `glacier-prodwizard` (machine `mac_wheel`).
 
 | presets (`--preset`)    |                                                            |
 | ----------------------- | ---------------------------------------------------------- |

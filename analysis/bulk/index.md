@@ -4,7 +4,7 @@ Work in progress
 
 The analysis scripts and notebooks on this page are work in progress and need further vetting; they are meant mainly as examples of how to use the simulation outputs. See the [note on the analysis section](https://glacier-hic.github.io/glacier/analysis/index.md).
 
-The bulk tools in [`analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/bulk) of js-analysis compute, per event, the charged multiplicity Nch, the mean transverse momentum [pT] and the two-particle flow vₙ{2} with an η gap. They do it for the full event, for its parts, and as the paired difference to the jet-free background, with class averages and jackknife errors. They work on every production with hadron files: Au+Au, Pb+Pb, O+O, Ne+Ne, with or without a trigger, with or without [extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md). Their main use is the question the minimum-bias mode was made for: what do the extra hard scatterings (and a trigger's wake) do to Nch, [pT] and vₙ?
+The bulk tools in [`analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/bulk) of glacier-analysis compute, per event, the charged multiplicity Nch, the mean transverse momentum [pT] and the two-particle flow vₙ{2} with an η gap. They do it for the full event, for its parts, and as the paired difference to the jet-free background, with class averages and jackknife errors. They work on every production with hadron files: Au+Au, Pb+Pb, O+O, Ne+Ne, with or without a trigger, with or without [extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md). Their main use is the question the minimum-bias mode was made for: what do the extra hard scatterings (and a trigger's wake) do to Nch, [pT] and vₙ?
 
 Like the other readers they need only the [analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md).
 
@@ -69,7 +69,7 @@ Each event also records N_coll, the number of extras and their summed E and pT (
 ## 3. The command line
 
 ```bash
-cd ~/js-analysis/analysis/bulk
+cd ~/glacier-analysis/analysis/bulk
 python bulk_obs.py out_had/                                  # every production file in it
 python bulk_obs.py "OUTBASE/gpu*/*_hadrons_bulk_jet.h5" --ncoll-classes 0 10 30 50 100 \
        --out bulk.json --table bulk_events.npz
@@ -77,23 +77,23 @@ python bulk_obs.py out_had/ --eta-max 0.5 --flow-eta-max 2.4 --eta-gap 2 --harmo
 python bulk_obs.py out_had/ --workers 8                     # 8 processes, the same results
 ```
 
-| option                       | default     |                                                                                                                                                                                                                                                    |
-| ---------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source ...`                 |             | directories, quoted globs or files (several allowed)                                                                                                                                                                                               |
-| `--eta-max`                  | 0.8         | (                                                                                                                                                                                                                                                  |
-| `--pt-min`, `--pt-max`       | 0.2, 3.0    | GeV                                                                                                                                                                                                                                                |
-| `--eta-gap`                  | 1.0         | Δη between the two subevents                                                                                                                                                                                                                       |
-| `--flow-eta-max`             | `--eta-max` | outer edge of the subevents                                                                                                                                                                                                                        |
-| `--harmonics`                | 2 3         | n of vₙ{2}                                                                                                                                                                                                                                         |
-| `--events`                   | all         | global events, `0:100` or `3,5,9`                                                                                                                                                                                                                  |
-| `--decay-to LEVEL`           | `auto`      | the decay level of the hadrons (after v1.7): base-level files decayed to `standard`, older files as stored; `stored`, `pi0_stable`, pids or per file type ([Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the box at the top) |
-| `--ncoll-min`, `--ncoll-max` |             | an N_coll range                                                                                                                                                                                                                                    |
-| `--ncoll-classes`            |             | N_coll percentile edges, e.g. `0 10 30 50 100`                                                                                                                                                                                                     |
-| `--max-blocks`               | 100         | jackknife blocks (at most)                                                                                                                                                                                                                         |
-| `--out`                      |             | the class results, `.json` or `.npz`                                                                                                                                                                                                               |
-| `--table`                    |             | the per-event table, `.npz`                                                                                                                                                                                                                        |
-| `--quiet`                    |             | no table on the screen                                                                                                                                                                                                                             |
-| `--workers`                  | 1           | processes for the per-event pass (0: all CPUs); the same results as with one                                                                                                                                                                       |
+| option                       | default     |                                                                                                                                                                                                                                       |
+| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source ...`                 |             | directories, quoted globs or files (several allowed)                                                                                                                                                                                  |
+| `--eta-max`                  | 0.8         | (                                                                                                                                                                                                                                     |
+| `--pt-min`, `--pt-max`       | 0.2, 3.0    | GeV                                                                                                                                                                                                                                   |
+| `--eta-gap`                  | 1.0         | Δη between the two subevents                                                                                                                                                                                                          |
+| `--flow-eta-max`             | `--eta-max` | outer edge of the subevents                                                                                                                                                                                                           |
+| `--harmonics`                | 2 3         | n of vₙ{2}                                                                                                                                                                                                                            |
+| `--events`                   | all         | global events, `0:100` or `3,5,9`                                                                                                                                                                                                     |
+| `--decay-to LEVEL`           | `auto`      | the decay level of the hadrons: base-level files decayed to `standard`, older files as stored; `stored`, `pi0_stable`, pids or per file type ([Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the box at the top) |
+| `--ncoll-min`, `--ncoll-max` |             | an N_coll range                                                                                                                                                                                                                       |
+| `--ncoll-classes`            |             | N_coll percentile edges, e.g. `0 10 30 50 100`                                                                                                                                                                                        |
+| `--max-blocks`               | 100         | jackknife blocks (at most)                                                                                                                                                                                                            |
+| `--out`                      |             | the class results, `.json` or `.npz`                                                                                                                                                                                                  |
+| `--table`                    |             | the per-event table, `.npz`                                                                                                                                                                                                           |
+| `--quiet`                    |             | no table on the screen                                                                                                                                                                                                                |
+| `--workers`                  | 1           | processes for the per-event pass (0: all CPUs); the same results as with one                                                                                                                                                          |
 
 **In parallel.** The per-event pass is the slow part; `--workers N` (in Python `event_table(..., workers=N)`) reads the events in N processes, in contiguous chunks cut where the hydro background changes, so a shared background is still read once. The table, and so every result, is the same as with one process. On the GB10, 200 Pb+Pb 0–10 % events with 40 oversamples took 87 s with one process and 14 s with `--workers 8`. Scripts that call `event_table` with workers need the `if __name__ == "__main__":` guard (the processes are spawned).
 
@@ -119,7 +119,7 @@ delta_full              4 +- 15      0.02024 +- 0.078   0.01324 +- 0.0087  0.012
 
 ```python
 import sys
-sys.path.insert(0, "/path/to/js-analysis/analysis/bulk")
+sys.path.insert(0, "/path/to/glacier-analysis/analysis/bulk")
 from flow import Cuts, event_table, select, class_averages
 from pyglacier.hadrons_h5 import HadronFileReader
 
@@ -138,12 +138,12 @@ res["delta_full/dnch"], res["delta_bulk_jet/dc2"]
 Minimum bias, correlated legs, a few oversamples, then the paired differences per N_coll class:
 
 ```bash
-cd prod_AuAu_0_10_jet      # in your copy of the production (xscape-examples: DEST/production; source build: production/)
+cd prod_AuAu_0_10_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated
 OUT=$PWD/out_mb_x
-cd ~/js-analysis/analysis/bulk
+cd ~/glacier-analysis/analysis/bulk
 python bulk_obs.py $OUT --ncoll-classes 0 50 100 --out mb_x.json
 # delta_bulk_jet/dc2, dpt, rdnch: the extras' wakes;  delta_full: + their fragments
 ```

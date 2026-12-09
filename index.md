@@ -6,7 +6,7 @@ GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) b
 
 It takes the full multistage simulation (3+1D viscous hydrodynamics, MATTER + LBT jets with the medium response, Cooper–Frye particlization and hadronization) and makes it fast enough, scriptable enough and portable enough to produce large event samples, for physics analyses and as training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the contrib package of X-SCAPE; GLACIER 1.0 is the same stack under one name, one manifest and one Python API, with output identical to v1.9.
 
-GLACIER is the side that **produces the files**: the simulation, the productions and their campaigns, and the readers and converters for what they write. The **analyses of those files** live in their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis): the physics analyses (RAA, the jet wake, Z+jet, bulk and flow, Pb+Pb), their notebooks, the ROOT readers and the Rivet analyses, as worked examples of how to use the output. Both work in every setup; see [the two folders](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses) and [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md).
+GLACIER is the side that **produces the files**: the simulation, the productions and their campaigns, and the readers and converters for what they write. The **analyses of those files** live in their own repository, [glacier-analysis](https://github.com/glacier-hic/glacier-analysis): the physics analyses (RAA, the jet wake, Z+jet, bulk and flow, Pb+Pb), their notebooks, the ROOT readers and the Rivet analyses, as worked examples of how to use the output. Both work in every setup; see [the two folders](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses) and [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md).
 
 *A Pb+Pb Z+jet event at 5.02 TeV, 3 fm/c after the collision: the medium without the jet's deposit, with it, and the difference, the jet's wake. The Z (white arrow, its muons in green) recoils against the parton shower. Drawn by `wake_pyvista.py` from the [example on the OSDF](https://glacier-hic.github.io/glacier/python/visualization/#example-data-a-pbpb-zjet-event-on-the-osdf).*
 
@@ -44,39 +44,39 @@ GLACIER is the side that **produces the files**: the simulation, the productions
 
 ## From zero to an analysed event
 
-Each block below goes line by line from nothing to an analysed event: the software, a clone of [js-analysis](https://github.com/glacier-hic/glacier-analysis) (where the analyses live), one central (0–10 %) Au+Au event at 200 GeV with a jet through the whole chain, and its analysis with js-analysis's `analysis/tutorials/first_event.py`. The chain is the [one-stage Au+Au production](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md) with JETSCAPE's AA22 settings, the one [validated against RHIC data](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md): 3D MC-Glauber, Pythia, 3+1D MUSIC on the GPU, MATTER + LBT with recoils and holes in that medium, Colorless hadronization of the jet and iSS for the medium's hadrons.
+Each block below goes line by line from nothing to an analysed event: the software, a clone of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) (where the analyses live), one central (0–10 %) Au+Au event at 200 GeV with a jet through the whole chain, and its analysis with glacier-analysis's `analysis/tutorials/first_event.py`. The chain is the [one-stage Au+Au production](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md) with JETSCAPE's AA22 settings, the one [validated against RHIC data](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md): 3D MC-Glauber, Pythia, 3+1D MUSIC on the GPU, MATTER + LBT with recoils and holes in that medium, Colorless hadronization of the jet and iSS for the medium's hadrons.
 
 **Linux + NVIDIA GPU (container):**
 
 ```bash
 docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0
 mkdir -p work
-git clone https://github.com/glacier-hic/glacier-analysis.git work/js-analysis   # the analyses (once)
+git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
 # one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 bash -c \
-  'test -d /work/examples || xscape-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
+  'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
    python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
      --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
-# its analysis, from the js-analysis clone (no GPU needed)
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/js-analysis \
+# its analysis, from the glacier-analysis clone (no GPU needed)
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
-Everything lands in `./work/`, which the container sees as `/work`: the examples, the js-analysis clone and the event's hadron files. Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
+Everything lands in `./work/`, which the container sees as `/work`: the examples, the glacier-analysis clone and the event's hadron files. Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
 
 **Mac, Apple Silicon (wheel):**
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
-source ~/.venvs/xscape-1.0.0/bin/activate
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
-xscape-examples ~/xscape
-cd ~/xscape/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau
-cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
+source ~/.venvs/glacier-1.0.0/bin/activate
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
+glacier-examples ~/glacier-work
+cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-The script installs uv, the environment of the latest release and the LBT tables (LBT is part of the energy loss), runs the self-test and prints the `source` line; the clone of the analyses is needed once; MUSIC runs on the Mac's GPU (Metal). These lines have no comments on purpose: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([Mac: pasting commands](https://glacier-hic.github.io/glacier/install/mac/#pasting-commands-into-the-terminal-zsh)). `git` comes with the Command Line Tools, which macOS offers to install the first time; without them, download js-analysis instead ([Mac, step 6](https://glacier-hic.github.io/glacier/install/mac/#step-6-get-the-analyses-js-analysis-and-analyse-the-event)).
+The script installs uv, the environment of the latest release and the LBT tables (LBT is part of the energy loss), runs the self-test and prints the `source` line; the clone of the analyses is needed once; MUSIC runs on the Mac's GPU (Metal). These lines have no comments on purpose: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([Mac: pasting commands](https://glacier-hic.github.io/glacier/install/mac/#pasting-commands-into-the-terminal-zsh)). `git` comes with the Command Line Tools, which macOS offers to install the first time; without them, download glacier-analysis instead ([Mac, step 6](https://glacier-hic.github.io/glacier/install/mac/#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event)).
 
 The installation by hand
 
@@ -84,17 +84,17 @@ The installation by hand
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on [the Releases page](https://github.com/glacier-hic/glacier/releases), `xscape-fetch-data lbt` fetches the LBT tables (240 MB) and `xscape-selftest` checks the environment:
+Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on [the Releases page](https://github.com/glacier-hic/glacier/releases), `glacier-fetch-data lbt` fetches the LBT tables (240 MB) and `glacier-selftest` checks the environment:
 
 ```bash
 VER=1.0.0
-mkdir -p ~/xscape && cd ~/xscape
-curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
-uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
-source ~/.venvs/xscape-$VER/bin/activate
-uv pip sync xscape-$VER-cp313.lock.txt
-xscape-fetch-data lbt
-xscape-selftest
+mkdir -p ~/glacier-work && cd ~/glacier-work
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
+uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
+source ~/.venvs/glacier-$VER/bin/activate
+uv pip sync glacier-$VER-cp313.lock.txt
+glacier-fetch-data lbt
+glacier-selftest
 ```
 
 Then the last four lines of the block above.
@@ -104,20 +104,20 @@ Then the last four lines of the block above.
 ```bash
 cd glacier
 conda activate js_fno
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 (cd production/prod_AuAu_0_10_jet &&
  python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/xscape/out_auau)
-source ~/js-analysis/env/use_tree.sh "$PWD"
-cd ~/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_auau
+   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau)
+source ~/glacier-analysis/env/use_tree.sh "$PWD"
+cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda environment; the clone is needed once, and `use_tree.sh` points js-analysis at this checkout. Building it: [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).
+In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda environment; the clone is needed once, and `use_tree.sh` points glacier-analysis at this checkout. Building it: [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).
 
 **Any computer (analysis only):**
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis && cd js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git && cd glacier-analysis
 env/setup_analysis_env.sh
 source ~/.venvs/js_analysis/bin/activate
 python env/check_env.py
@@ -136,15 +136,15 @@ medium: <pT> of those = 0.578 GeV
 jet hadrons, sample 0: 3 anti-kT R=0.4 jets above 5 GeV, leading pT 20.5 GeV, 19.7 GeV after subtracting the holes' hadrons (76 in the event) at eta 1.10
 ```
 
-Another GPU gives slightly different numbers. The script is a short one on pyglacier's readers (`HadronArray`, `select`) and js-analysis's jet tools (`analysis/common/jets.py`): read it, copy it, change it. An analysis of your own builds on the same blocks, the analyses of js-analysis (RAA, the jet wake, Z+jet, bulk and flow, Pb+Pb, ROOT, Rivet) on productions: [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md), [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md). More on this event and its files: [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md); productions to analyse without running one: [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md).
+Another GPU gives slightly different numbers. The script is a short one on pyglacier's readers (`HadronArray`, `select`) and glacier-analysis's jet tools (`analysis/common/jets.py`): read it, copy it, change it. An analysis of your own builds on the same blocks, the analyses of glacier-analysis (RAA, the jet wake, Z+jet, bulk and flow, Pb+Pb, ROOT, Rivet) on productions: [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md), [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md). More on this event and its files: [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md); productions to analyse without running one: [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md).
 
 From there, the site follows the order you work in:
 
 1. **[Install](https://glacier-hic.github.io/glacier/install/index.md):** choose one of the four setups.
 1. **[Run](https://glacier-hic.github.io/glacier/run/index.md):** start with [your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md), then run the productions: [Au+Au with jets in one stage](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md), the [two-stage production with the jet's wake](https://glacier-hic.github.io/glacier/run/auau-jet/index.md), [Z+jet in Pb+Pb](https://glacier-hic.github.io/glacier/run/zjet-other/index.md), and [at scale on clusters](https://glacier-hic.github.io/glacier/run/clusters/index.md).
-1. **[Analyse](https://glacier-hic.github.io/glacier/analysis/index.md)** with the analyses of [js-analysis](https://github.com/glacier-hic/glacier-analysis) or [your own](https://glacier-hic.github.io/glacier/analysis/writing/index.md): [hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md), [jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md), [hydro and hadrons together](https://glacier-hic.github.io/glacier/analysis/hydro-hadrons/index.md) (the jet wake), the [Au+Au RAA validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md), and [ROOT](https://glacier-hic.github.io/glacier/analysis/root/index.md). The physics analysis scripts are work in progress and need further vetting: examples of how to use the outputs, not validated results.
+1. **[Analyse](https://glacier-hic.github.io/glacier/analysis/index.md)** with the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) or [your own](https://glacier-hic.github.io/glacier/analysis/writing/index.md): [hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md), [jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md), [hydro and hadrons together](https://glacier-hic.github.io/glacier/analysis/hydro-hadrons/index.md) (the jet wake), the [Au+Au RAA validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md), and [ROOT](https://glacier-hic.github.io/glacier/analysis/root/index.md). The physics analysis scripts are work in progress and need further vetting: examples of how to use the outputs, not validated results.
 1. **[Extend in Python](https://glacier-hic.github.io/glacier/python/index.md):** the [Pythonic interface](https://glacier-hic.github.io/glacier/python/pythonic/index.md), [your own modules](https://glacier-hic.github.io/glacier/python/modules/index.md), and the [live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
-1. **[Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/index.md):** the hadron files as [HepMC3 files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md) with the full decay history, analysed with [Rivet](https://glacier-hic.github.io/glacier/rivet/rivet/index.md) in a conda environment of its own (from v1.8).
+1. **[Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/index.md):** the hadron files as [HepMC3 files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md) with the full decay history, analysed with [Rivet](https://glacier-hic.github.io/glacier/rivet/rivet/index.md) in a conda environment of its own.
 
 ## What is in the box
 
@@ -160,7 +160,7 @@ flowchart TB
   end
   subgraph py["Python (pyglacier)"]
     direction TB
-    CORE["pyjetscape_core<br/>bindings"] --> JS["pyglacier package<br/>Pythonic layer"]
+    CORE["pyglacier core<br/>C++ bindings"] --> JS["pyglacier package<br/>Pythonic layer"]
     JS --> MOD["your Python modules<br/>PyFNOHydro (PyTorch, glacier-contrib)"]
   end
   engine --> CORE
@@ -180,9 +180,4 @@ Status
 
 GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch, X-SCAPE `contrib` plus the build hook of the bindings), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.0.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.0.0` etc. See [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components.
 
-- **v1.0.0** (GLACIER) gives the same production outputs as js-contrib v1.9 (checked file by file on CUDA and Metal): js-contrib's PyJetscape is the package `pyglacier` (`import jetscape` still works), its production drivers are glacier's `production/`, its tools `tools/`; the images and the wheel are built from the manifest; PyFNOHydro is glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`).
-- **v1.9** (js-contrib's last release) gives the same production outputs as v1.8 (checked file by file). The analyses moved to their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis); their building blocks and the drivers' shared code are in the package (now `pyglacier`) ([Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md)); the campaign runner behind `run_jobs.sh` is `pyglacier.jobs` (also the command `xscape-run-jobs`), with a dry run; every driver checks `--xml-set` the same way.
-- **v1.8:** the decay levels, productions stored at the base level and decayed when read, with the decay history ([Run](https://glacier-hic.github.io/glacier/run/index.md) and [Analyse](https://glacier-hic.github.io/glacier/analysis/index.md), the boxes at the top), and the [Rivet / HepMC](https://glacier-hic.github.io/glacier/rivet/index.md) route.
-- **v1.7:** the 2+1D chain (TRENTo + free streaming + 2+1D MUSIC, with free streaming and the strings' source optionally on the GPU), the energy loss starting at `<Eloss><tStart>` (0.6 fm/c in the A+A configs), the faster iSS.
-
-All changes: [Changes](https://glacier-hic.github.io/glacier/reference/changes/index.md) and js-contrib's [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md).
+GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What changed and when: [Changes](https://glacier-hic.github.io/glacier/reference/changes/index.md), the [CHANGELOG](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md) and js-contrib's [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md); the documentation of js-contrib v1.9 and earlier stays at [jhputschke.github.io/js-contrib](https://jhputschke.github.io/js-contrib/).

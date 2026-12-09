@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3253,7 +3253,7 @@ PyTorch).</p>
 <tr>
 <td>LBT tables</td>
 <td><a href="https://github.com/JETSCAPE/LBT-tables">JETSCAPE/LBT-tables</a></td>
-<td>LBT's scattering tables (<code>tools/glacier fetch</code>, or <code>xscape-fetch-data lbt</code> with the wheel)</td>
+<td>LBT's scattering tables (<code>tools/glacier fetch</code>, or <code>glacier-fetch-data lbt</code> with the wheel)</td>
 </tr>
 <tr>
 <td>glacier-contrib</td>
@@ -3261,7 +3261,7 @@ PyTorch).</p>
 <td>the contribs above</td>
 </tr>
 <tr>
-<td>js-analysis</td>
+<td>glacier-analysis</td>
 <td><a href="https://github.com/glacier-hic/glacier-analysis">glacier-hic/glacier-analysis</a></td>
 <td>the physics analyses, their notebooks, the ROOT readers and the Rivet analyses; the manifest names the commit each release was tested with</td>
 </tr>
@@ -3297,7 +3297,7 @@ shows what differs. See <a href="../../install/source/">Source build</a>.</p>
 <th>components</th>
 <th>Mac wheel</th>
 <th>container</th>
-<th>js-analysis</th>
+<th>glacier-analysis</th>
 </tr>
 </thead>
 <tbody>
@@ -3319,7 +3319,7 @@ shows what differs. See <a href="../../install/source/">Source build</a>.</p>
 </table>
 <p>The container images and the Mac wheel of a release are built from its manifest, so there is
 nothing to match by hand: with a source build, <code>tools/glacier fetch</code> does the same.
-js-analysis <code>main</code> needs the readers of js-contrib v1.9 or later, so any GLACIER.</p>
+glacier-analysis <code>main</code> needs GLACIER's readers (<code>pyglacier</code>); its tag <code>v1.9</code> is for js-contrib v1.9.</p>
 <p>Up to v1.9 the stack was js-contrib's: js-contrib in an X-SCAPE <code>contrib</code> tree, the images
 <code>jhputschke/xscape-prod:cu126-v1.9</code> (Docker Hub), the Mac wheels on
 <a href="https://github.com/jhputschke/xscape-macos/releases">jhputschke/xscape-macos</a>; js-contrib v1.9

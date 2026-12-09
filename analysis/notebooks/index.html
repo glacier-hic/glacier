@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3325,9 +3325,9 @@ vetting; they are meant mainly as examples of how to use the simulation outputs.
 <a href="../">note on the analysis section</a>.</p>
 </div>
 <p>Every notebook sits next to the code or the production it belongs to; this page is the index.
-Those under <code>analysis/</code> and <code>analysis_root/</code> are in <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>
+Those under <code>analysis/</code> and <code>analysis_root/</code> are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>
 (run them from your clone); those under <code>prod_*/</code>, <code>pythonic/</code> and the validation studies are
-js-contrib's examples (in the container and the Mac wheel, your <code>xscape-examples</code> copy).
+GLACIER's production drivers and examples (in the container and the Mac wheel, your <code>glacier-examples</code> copy).
 Each one reads its inputs from environment variables, listed in its first code cell; set them
 (most have no usable default, and the notebook stops with the variable's name), so the same
 notebook runs on your own run or on a downloaded campaign. Most are committed with their outputs, so they can be read on GitHub before running
@@ -3335,18 +3335,18 @@ anything.</p>
 <h2 id="running-a-notebook">Running a notebook<a class="headerlink" href="#running-a-notebook" title="Permanent link">¶</a></h2>
 <p>Set the notebook's variables, then open it in Jupyter or run it headless:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate<span class="w">                  </span><span class="c1"># the analysis venv</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis<span class="w">                                          </span><span class="c1"># your clone of js-analysis</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w">                                          </span><span class="c1"># your clone of glacier-analysis</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">HADRON_DIR</span><span class="o">=</span>/path/to/campaign<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>analysis/tutorials/hadron_distributions.ipynb
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">HADRON_DIR</span><span class="o">=</span>/path/to/campaign<span class="w"> </span>jupyter<span class="w"> </span>nbconvert<span class="w"> </span>--to<span class="w"> </span>notebook<span class="w"> </span>--execute<span class="w"> </span>--inplace<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span>analysis/tutorials/hadron_distributions.ipynb
 </code></pre></div>
-<p><strong>The decay level</strong> (after v1.7): the tutorials <code>hadron_distributions.ipynb</code>,
+<p><strong>The decay level</strong>: the tutorials <code>hadron_distributions.ipynb</code>,
 <code>jet_fastjet.ipynb</code> and <code>jet_fastjet_awkward.ipynb</code> read <code>DECAY_TO</code> (default <code>auto</code>: base-level
 files decayed to <code>standard</code>; <code>stored</code>, <code>pi0_stable</code>, pids or per file type, as <code>--decay-to</code>):
 <code>DECAY_TO=stored HADRON_DIR=... jupyter lab ...</code>. See <a href="../">Analyse</a>, the box at the top.</p>
 <p>The notebooks name the kernel they were saved with; in the venv choose <code>Python 3 (ipykernel)</code>, or
 the kernel registered with <code>setup_analysis_env.sh --kernel NAME</code> (for VS Code or another
-JupyterLab). On the Mac, the xscape environment runs them too, from your clone of js-analysis
+JupyterLab). On the Mac, the Mac wheel's environment runs them too, from your clone of glacier-analysis
 (<a href="../../install/analysis-env/#the-mac-wheel">Analysis environment</a>); from 0.2.0 it has pelicanfs, so the notebooks that
 read from the OSDF need nothing extra.</p>
 <p><strong>Environments</strong> in the tables: <em>venv</em> = the <a href="../../install/analysis-env/">analysis environment</a>
@@ -3535,7 +3535,7 @@ ready for physics.</p>
 <td><a href="https://github.com/glacier-hic/glacier-analysis/blob/main/validation/liquefier_in_2d/liquefier_in_2d_results.ipynb"><code>liquefier_in_2d/liquefier_in_2d_results.ipynb</code></a></td>
 <td>the 2+1D wake approximation against the same events in 3+1D hydro: fluid moments, sigma_r, hadrons in Δφ and Δy, PythiaGun with the leading-jet axis, 20–30 % (<a href="../wake-2d/">the page</a>); tracked with its outputs</td>
 <td>the validation runs of <code>make_data.sh</code> (<code>L2D_OUT</code>)</td>
-<td><code>js_fno</code> (source build, after v1.7)</td>
+<td><code>js_fno</code> (source build)</td>
 </tr>
 </tbody>
 </table>

@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -6537,8 +6537,8 @@ run_per_event(main_xml, user_xml, analyse)
     </div>
 
 </div><h2 id="the-production-drivers-shared-code">The production drivers' shared code<a class="headerlink" href="#the-production-drivers-shared-code" title="Permanent link">¶</a></h2>
-<p>What the drivers of <code>prod_AuAu_0_10</code>, <code>prod_AuAu_0_10_jet</code> and <code>prod_OO_isr</code> share (from
-js-contrib v1.9): their common options, the medium, the hard process, the job-XML editing
+<p>What the drivers of <code>prod_AuAu_0_10</code>, <code>prod_AuAu_0_10_jet</code> and <code>prod_OO_isr</code> share: their common
+options, the medium, the hard process, the job-XML editing
 with <code>--xml-set</code>, and the hadronization blocks. A driver of your own imports them the same way.</p>
 
 
@@ -7563,8 +7563,8 @@ pyglacier.hadronizer.apply_decay_level).</linestoread></jethadronization></p>
     </div>
 
 </div><h2 id="the-campaign-runner">The campaign runner<a class="headerlink" href="#the-campaign-runner" title="Permanent link">¶</a></h2>
-<p>What the productions' <code>run_jobs.sh</code> run (from js-contrib v1.9; also the command
-<code>xscape-run-jobs</code>), and <code>run_commands</code> for launchers of your own: P commands at a time, a CUDA
+<p>What the productions' <code>run_jobs.sh</code> run (also the command
+<code>glacier-run-jobs</code>), and <code>run_commands</code> for launchers of your own: P commands at a time, a CUDA
 MPS daemon, a staggered start and Ctrl-C handled as in <code>run_jobs.sh</code>.</p>
 
 
@@ -7582,7 +7582,7 @@ MPS daemon, a staggered start and Ctrl-C handled as in <code>run_jobs.sh</code>.
 
         <p>pyglacier.jobs -- the campaign runner: N production jobs on one GPU, one seed (and one set of
 files) per job, P at a time.</p>
-<div class="language-text highlight"><pre><span></span><code>xscape-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
+<div class="language-text highlight"><pre><span></span><code>glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
                 NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
 </code></pre></div>
 <p>This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three
@@ -8173,7 +8173,7 @@ Refuses an output that exists already, and a stored file made with another
         <p>A '../' path of an XML -&gt; (absolute path, whether it exists).</p>
 <p>The path relative to <code>build</code> (the working directory of an in-build run); if that's
 missing, <code>build</code> joined with each tail of its parts, longest first. An installed
-tree (the xscape wheel's share/xscape) has no ../external_packages or ../config, and
+tree (the Mac wheel's share/xscape) has no ../external_packages or ../config, and
 keeps iSS_tables, iSS_parameters.dat and config/ directly in it. So
 ../external_packages/iSS/iSS_tables resolves to <build>/iSS_tables and
 ../config/HH_LightExcitedMesons.xml to <build>/config/HH_LightExcitedMesons.xml.
@@ -8336,7 +8336,7 @@ the old test, "gpu" in the build folder's name (build_gpu).</p>
 <p>In a build tree (<code>music_input</code> in the current directory: the old way, <code>cd
 X-SCAPE/build_gpu</code> and run the script from there) it runs right here with the XMLs as
 given, as these scripts always did.  Anywhere else -- a copy of the examples
-(xscape-examples), the container's /work, the macOS wheel -- it runs in a JobDir under
+(glacier-examples), the container's /work, the macOS wheel -- it runs in a JobDir under
 <code>out_dir</code> (<code>keep</code>: leave its working directory, e.g. for files the XML writes there).
 Give output paths absolute: a JobDir changes the current directory.</p>
 
@@ -8374,7 +8374,7 @@ Paths are absolute but not resolved (symlinks kept), as the production scripts m
                 default: the checkout this package sits in -- js-contrib's layout
                 (X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/python/jetscape)
                 or glacier's (glacier/python/pyglacier, X-SCAPE in
-                glacier/external/xscape) -- else the installed tree of the xscape wheel
+                glacier/external/xscape) -- else the installed tree of the Mac wheel
                 (macOS: site-packages/xscape/share/xscape)
 JETSCAPE_BUILD  the build tree to run; default: &lt;XSCAPE&gt;/build_gpu, or the installed
                 tree itself, which holds music_input, EOS and the tables
@@ -8432,7 +8432,7 @@ src/, CMakeLists.txt) -- the folder on sys.path.</p>
 
     <div class="doc doc-contents ">
 
-        <p>The xscape wheel's package directory (site-packages/xscape: bin, lib, share, the
+        <p>The Mac wheel's package directory (site-packages/xscape: bin, lib, share, the
 compiled core), or None when that wheel is not installed.  Found without importing it.</p>
 
 
@@ -8451,7 +8451,7 @@ compiled core), or None when that wheel is not installed.  Found without importi
 
     <div class="doc doc-contents ">
 
-        <p>The xscape wheel's X-SCAPE tree (<package>/share/xscape), or None.</package></p>
+        <p>The Mac wheel's X-SCAPE tree (<package>/share/xscape), or None.</package></p>
 
 
     </div>
@@ -8510,7 +8510,7 @@ checkout's examples/, else the installed tree's examples/.</p>
 
         <p>The tools (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...; js-contrib's
 utils/ up to v1.9): in a glacier checkout its tools/, else the one in $XSCAPE's js-contrib
-(the v1.9 production image), else the copy in the xscape wheel's installed tree
+(the v1.9 production image), else the copy in the Mac wheel's installed tree
 (share/xscape/utils).</p>
 
 
@@ -8595,17 +8595,17 @@ which has music_input but no build_gpu -- the X-SCAPE tree itself.</x-scape></p>
     <div class="doc doc-contents first">
 
         <p>python/pyglacier/copy_examples.py</p>
-<p><code>xscape-examples [DEST]</code> -- copy PyJetscape's examples into a writable directory: the
-console script of the installed package (the xscape wheel), the Python twin of the
-production image's utils/container/xscape-examples.</p>
-<p><code>xscape-utils [DEST]</code> -- the same for the tools (glacier's tools/, js-contrib's utils/ up
+<p><code>glacier-examples [DEST]</code> -- copy PyJetscape's examples into a writable directory: the
+console script of the installed package (the Mac wheel, glacier-macos), the Python twin of the
+production image's utils/container/glacier-examples.</p>
+<p><code>glacier-utils [DEST]</code> -- the same for the tools (glacier's tools/, js-contrib's utils/ up
 to v1.9: jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...), to read or adapt;
 pyglacier.paths.utils_dir().</p>
 <p>The examples write next to themselves, and an installed or image tree is read-only, so
 they run from a copy:</p>
-<div class="language-text highlight"><pre><span></span><code>xscape-examples                 # -&gt; /work/production, /work/examples in the image,
+<div class="language-text highlight"><pre><span></span><code>glacier-examples                 # -&gt; /work/production, /work/examples in the image,
                                 #    else ./production, ./examples
-xscape-examples ~/xscape        # -&gt; ~/xscape/production, ~/xscape/examples
+glacier-examples ~/glacier-work        # -&gt; ~/glacier-work/production, ~/glacier-work/examples
 </code></pre></div>
 <p>Copies the production drivers and their configs (pyglacier.paths.production_dir()) to
 DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, python_modules/,
@@ -8643,7 +8643,7 @@ installed tree).</p>
 
 
 <h4 id="pyglacier.copy_examples.copy_tree" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">copy_tree</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dest</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prog</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'xscape-examples'</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">copy_tree</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dest</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prog</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'glacier-examples'</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
 
 <a href="#pyglacier.copy_examples.copy_tree" class="headerlink" title="Permanent link">¶</a></h4>
 

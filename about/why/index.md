@@ -30,16 +30,16 @@ Hydro is the most expensive part of the chain, and it is smooth enough to be lea
 
 ### 4. Python access to the whole framework
 
-pyglacier exposes the X-SCAPE framework to Python (pyjetscape_core, built with pybind11), and the `jetscape` package adds a "Pythonic" layer on top. With it you can build and run the task list from Python, read the hydro, surfaces, partons and hadrons as numpy arrays, and write your own modules in Python (a hard process, energy loss, hadronization, an afterburner, a writer) without recompiling anything. The production drivers themselves are Python scripts built on it; their shared code (`pyglacier.prod`) and the campaign runner (`pyglacier.jobs`, behind `run_jobs.sh`) are part of the package. See [Python](https://glacier-hic.github.io/glacier/python/index.md).
+pyglacier exposes the X-SCAPE framework to Python (pyjetscape_core, built with pybind11), and the `pyglacier` package adds a "Pythonic" layer on top. With it you can build and run the task list from Python, read the hydro, surfaces, partons and hadrons as numpy arrays, and write your own modules in Python (a hard process, energy loss, hadronization, an afterburner, a writer) without recompiling anything. The production drivers themselves are Python scripts built on it; their shared code (`pyglacier.prod`) and the campaign runner (`pyglacier.jobs`, behind `run_jobs.sh`) are part of the package. See [Python](https://glacier-hic.github.io/glacier/python/index.md).
 
 ### 5. Portable ways to run
 
-| setup                                                                                                                     | for                                                                 | runs on                                                          |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Production container `ghcr.io/glacier-hic/glacier-prod`                                                                   | productions, your own scripts and Python modules, analysis          | Linux with an NVIDIA GPU (Docker), HPC clusters (Apptainer)      |
-| xscape wheel ([jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos))                                      | the same, natively with the Mac's GPU                               | Apple Silicon Macs, macOS 26 or later                            |
-| Analysis environment (a Python venv, made from a clone of [js-analysis](https://github.com/glacier-hic/glacier-analysis)) | reading and analysing production files; the analyses of js-analysis | any computer with Python 3.10 or later; no GPU, no X-SCAPE build |
-| Source build (conda)                                                                                                      | changing the C++ code, the bindings or the Python package           | Mac (Metal), Linux                                               |
+| setup                                                                                                                          | for                                                                      | runs on                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Production container `ghcr.io/glacier-hic/glacier-prod`                                                                        | productions, your own scripts and Python modules, analysis               | Linux with an NVIDIA GPU (Docker), HPC clusters (Apptainer)      |
+| Mac wheel (`glacier-macos`, on the [glacier releases](https://github.com/glacier-hic/glacier/releases))                        | the same, natively with the Mac's GPU                                    | Apple Silicon Macs, macOS 26 or later                            |
+| Analysis environment (a Python venv, made from a clone of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)) | reading and analysing production files; the analyses of glacier-analysis | any computer with Python 3.10 or later; no GPU, no X-SCAPE build |
+| Source build (conda)                                                                                                           | changing the C++ code, the bindings or the Python package                | Mac (Metal), Linux                                               |
 
 The container and the wheel come precompiled. Which one to choose: [Install](https://glacier-hic.github.io/glacier/install/index.md).
 
@@ -53,7 +53,7 @@ Productions are shared on the Open Science Data Federation (OSDF) in the Pelican
 - **X-SCAPE** extends it, among other things, to small systems: the 3D MC-Glauber initial state with strings, initial-state radiation with iMATTER, and exact four-momentum conservation between the hard and soft sectors ([arXiv:2308.02650](https://arxiv.org/abs/2308.02650), [arXiv:2407.17443](https://arxiv.org/abs/2407.17443)). GLACIER follows X-SCAPE's `contrib` branch.
 - **C-SCAPE** is in development; GLACIER is meant to serve it too.
 
-GLACIER builds on X-SCAPE and follows its releases: its manifest pins a tested commit of X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS), the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch` puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs (FastHydro, FnoHydro, PyFNOHydro, Visualization) live in glacier-contrib, to X-SCAPE what fastjet-contrib is to FastJet: contributions in their own repository that plug into the framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md).
+GLACIER builds on X-SCAPE and follows its releases: its manifest pins a tested commit of X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS), the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch` puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs (FastHydro, FnoHydro, PyFNOHydro, Visualization) live in [glacier-contrib](https://github.com/glacier-hic/glacier-contrib), to X-SCAPE what fastjet-contrib is to FastJet: contributions in their own repository that plug into the framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md).
 
 ```mermaid
 flowchart TB
@@ -78,7 +78,7 @@ flowchart TB
   H5 -->|"CPU stage"| HADR[("hadron files")]
   H5 --> OSDF[("OSDF<br/>osdf:///fno4hic")]
   HADR --> OSDF
-  OSDF --> ANA["js-analysis<br/>numpy · FastJet · ROOT"]
+  OSDF --> ANA["glacier-analysis<br/>numpy · FastJet · ROOT"]
   H5 --> TRAIN["FNO training"]
   OSDF --> TRAIN
 ```

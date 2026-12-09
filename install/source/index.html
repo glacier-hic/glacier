@@ -845,7 +845,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -1031,10 +1031,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-the-analyses-js-analysis" class="md-nav__link">
+  <a href="#7-the-analyses-glacier-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. The analyses (js-analysis)
+        7. The analyses (glacier-analysis)
       
     </span>
   </a>
@@ -3271,10 +3271,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-the-analyses-js-analysis" class="md-nav__link">
+  <a href="#7-the-analyses-glacier-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. The analyses (js-analysis)
+        7. The analyses (glacier-analysis)
       
     </span>
   </a>
@@ -3520,7 +3520,7 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the
 environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in <code>external/xscape</code>,
 the other components in its <code>external_packages/</code> (glacier-contrib as
-<code>external_packages/js-contrib</code>), js-analysis in <code>external/js-analysis</code>.</p>
+<code>external_packages/js-contrib</code>), glacier-analysis in <code>external/js-analysis</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3566,7 +3566,7 @@ the other components in its <code>external_packages/</code> (glacier-contrib as
 <td>LBT's scattering tables, needed at run time</td>
 </tr>
 <tr>
-<td>js-analysis</td>
+<td>glacier-analysis</td>
 <td><code>external/js-analysis</code></td>
 <td>the analyses at the commit this release was tested with</td>
 </tr>
@@ -3685,20 +3685,20 @@ are skipped when it doesn't load. glacier-contrib's FastHydro, PyFNOHydro and Vi
 their own suites in <code>external/xscape/external_packages/js-contrib/contribs/*/tests</code>, the tools'
 transfer scripts in <code>tools/remote_transfer/test</code>. <code>tools/gate.py</code> runs all of them, short
 productions and the analyses against a reference run: the check every change to GLACIER passes.</p>
-<h2 id="7-the-analyses-js-analysis">7. The analyses (js-analysis)<a class="headerlink" href="#7-the-analyses-js-analysis" title="Permanent link">¶</a></h2>
-<p>The physics analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>, not in
+<h2 id="7-the-analyses-glacier-analysis">7. The analyses (glacier-analysis)<a class="headerlink" href="#7-the-analyses-glacier-analysis" title="Permanent link">¶</a></h2>
+<p>The physics analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>, not in
 glacier. <code>tools/glacier fetch</code> puts the tested commit in <code>external/js-analysis</code>; for your own work,
 clone it anywhere and point a shell at the checkout with its <code>env/use_tree.sh</code>:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/js-analysis
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">source</span><span class="w"> </span>~/js-analysis/env/use_tree.sh<span class="w"> </span>/path/to/glacier<span class="w">        </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">cd</span><span class="w"> </span>~/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/xscape/out_auau<span class="w">   </span><span class="c1"># the first event</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>/path/to/glacier<span class="w">        </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau<span class="w">   </span><span class="c1"># the first event</span>
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5<span class="w">          </span><span class="c1"># a jet production</span>
 </code></pre></div>
 <p><code>use_tree.sh</code> sets <code>PYTHONPATH</code>, <code>JS_EXAMPLE</code> (the checkout's drivers, for the scripts that make
 their own input files) and <code>JETSCAPE_BUILD</code> for this shell, and installs nothing; source it
 again to switch trees. The other way, an editable install into the environment, and the details:
-<a href="../analysis-env/#an-x-scape-source-build">Analysis environment</a>.</p>
+<a href="../analysis-env/#a-glacier-source-build">Analysis environment</a>.</p>
 <h2 id="the-dev-container-linux-nvidia">The dev container (Linux, NVIDIA)<a class="headerlink" href="#the-dev-container-linux-nvidia" title="Permanent link">¶</a></h2>
 <p>On Linux with an NVIDIA GPU, the dev image <code>ghcr.io/glacier-hic/glacier-dev</code> holds the same build
 environment as <code>js_fno</code>, ready-made: CUDA, a conda environment (<code>xscape</code>, already on <code>PATH</code>),
@@ -3791,7 +3791,7 @@ release, v1.9, still builds that way: see its
 the environment: <a href="https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md"><code>tools/conda_install/README.md</code></a>.</p>
 <h2 id="next-run-your-first-event">Next: run your first event<a class="headerlink" href="#next-run-your-first-event" title="Permanent link">¶</a></h2>
 <p>With <code>build_gpu</code> built and <code>pyglacier</code> importing, <a href="../../run/first-event/">run your first event</a>,
-then analyse it from your js-analysis clone (<a href="#7-the-analyses-js-analysis">step 7</a>).</p><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+then analyse it from your glacier-analysis clone (<a href="#7-the-analyses-glacier-analysis">step 7</a>).</p><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
 /* Shared by full pages and Material's instant navigation. */
 (() => {
   const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);

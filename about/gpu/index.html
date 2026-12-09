@@ -1086,7 +1086,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3720,7 +3720,7 @@ setting per campaign</strong>: the job XML records it. Every MUSIC run logs the 
 (<a href="../../run/clusters/#checking-a-run">Checking a run</a>). Details:
 <a href="https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md#the-gpu-active-region-opt-in-off-by-default"><code>docs/README_2stage.md</code></a>.</p>
 <h3 id="two-more-opt-in-kernels-the-strings-source-and-free-streaming">Two more opt-in kernels: the strings' source and free streaming<a class="headerlink" href="#two-more-opt-in-kernels-the-strings-source-and-free-streaming" title="Permanent link">¶</a></h3>
-<p>Since the release after v1.6, MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is
+<p>MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is
 (the CPU code computes the same quantities in double precision).</p>
 <p><strong>The strings' source on the GPU</strong> (3D chain: 3dMCGlauber strings). Before every step MUSIC fills the
 energy and momentum source of the strings on the CPU, a sum over every string segment and remnant
@@ -4256,7 +4256,7 @@ side, with bit-identical output:</p>
   re-running the early evolution (two-stage job −19 % wall time, on by default).</li>
 <li><strong>iSS:</strong> the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was
   repacked; <code>hadronize.py</code> on both legs at 500 oversamples now takes ~10.6 s on one core
-  (8.8 s with <code>--correlated</code>), against ~58 s before. Since the release after v1.6 the δf coefficient
+  (8.8 s with <code>--correlated</code>), against ~58 s before. The δf coefficient
   table is parsed once per process instead of once per
   sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with
   <code>--bulk-oversample 5</code> 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.</li>
@@ -4384,7 +4384,7 @@ defaults (Au+Au: 10 jobs and 3 threads per GPU, the LBT cache, <code>--stagger 1
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/path/on/local/disk/lbt_tables_v1.bin
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">OMP_WAIT_POLICY</span><span class="o">=</span>passive<span class="w"> </span><span class="nv">KMP_BLOCKTIME</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--campaign<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>~/xscape/prod/out
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--campaign<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>~/glacier-work/prod/out
 </code></pre></div>
 <p><code>-j 4</code> with 4 threads was not better than <code>-j 3</code>. <code>--mps</code> and <code>MUSIC_CUDA_SYNC</code> don't
 apply. Keep the Mac awake for long campaigns (<code>caffeinate -i ./run_jobs.sh ...</code>).</p>

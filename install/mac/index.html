@@ -26,7 +26,7 @@
     
     
       
-        <title>Mac (xscape wheel) - GLACIER</title>
+        <title>Mac (wheel) - GLACIER</title>
       
     
     
@@ -93,7 +93,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#mac-xscape-wheel" class="md-skip">
+        <a href="#mac-wheel" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +125,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Mac (xscape wheel)
+              Mac (wheel)
             
           </span>
         </div>
@@ -854,7 +854,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -872,7 +872,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -992,10 +992,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-get-the-analyses-js-analysis-and-analyse-the-event" class="md-nav__link">
+  <a href="#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6: get the analyses (js-analysis) and analyse the event
+        Step 6: get the analyses (glacier-analysis) and analyse the event
       
     </span>
   </a>
@@ -1014,10 +1014,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#one-xml-xscape-run" class="md-nav__link">
+  <a href="#one-xml-glacier-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One XML: xscape-run
+        One XML: glacier-run
       
     </span>
   </a>
@@ -3371,10 +3371,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#step-6-get-the-analyses-js-analysis-and-analyse-the-event" class="md-nav__link">
+  <a href="#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 6: get the analyses (js-analysis) and analyse the event
+        Step 6: get the analyses (glacier-analysis) and analyse the event
       
     </span>
   </a>
@@ -3393,10 +3393,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#one-xml-xscape-run" class="md-nav__link">
+  <a href="#one-xml-glacier-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        One XML: xscape-run
+        One XML: glacier-run
       
     </span>
   </a>
@@ -3527,16 +3527,16 @@
   
 
 
-<h1 id="mac-xscape-wheel">Mac (xscape wheel)<a class="headerlink" href="#mac-xscape-wheel" title="Permanent link">¶</a></h1>
+<h1 id="mac-wheel">Mac (wheel)<a class="headerlink" href="#mac-wheel" title="Permanent link">¶</a></h1>
 <p>On an Apple Silicon Mac, X-SCAPE runs natively with MUSIC on the Mac's own GPU through Metal.
-It comes as a Python wheel, <code>xscape</code>, installed with <a href="https://docs.astral.sh/uv/">uv</a> from a
+It comes as a Python wheel, <code>glacier-macos</code>, installed with <a href="https://docs.astral.sh/uv/">uv</a> from a
 lock file. There is no compiler and no container involved. Docker on a Mac can't reach the
 GPU, so on a Mac the wheel takes the place of the <a href="../container/">production container</a>; the
 scripts, notebooks and outputs are the same. The environment holds X-SCAPE with MUSIC
 (MUSIC4GPU, Metal), iSS, 3dMCGlauber, Matter, LBT, iColored and Pythia, pyglacier and its
 Pythonic layer, and the analysis packages (awkward, vector, fastjet, particle, hist, mplhep,
 matplotlib, scipy, pandas, uproot, JupyterLab), pelicanfs for <code>osdf://</code> paths, and GLACIER's
-production tools as commands (<code>xscape-prodwizard</code>, <code>xscape-jobmon</code>, <code>xscape-osdf</code>, ...).</p>
+production tools as commands (<code>glacier-prodwizard</code>, <code>glacier-jobmon</code>, <code>glacier-osdf</code>, ...).</p>
 <p><strong>What it can't do:</strong> rebuild X-SCAPE or the bindings (that needs the
 <a href="../source/">source build</a>), ROOT/PyROOT (uproot, included, reads ROOT files), and PyTorch (not
 in the environment). Some modules and data are not in it: <a href="#what-runs-with-the-wheel">What runs with the
@@ -3549,7 +3549,7 @@ wheel</a>. Intel Macs are not supported.</p>
 <li>Internet access during the installation.</li>
 </ul>
 <p>You do <strong>not</strong> need Xcode, Homebrew, conda, Docker or an Apple developer account. git is
-needed only to clone the analyses (<a href="#step-6-get-the-analyses-js-analysis-and-analyse-the-event">step 6</a>): on first
+needed only to clone the analyses (<a href="#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event">step 6</a>): on first
 use macOS offers to install it with the Command Line Tools, and the analyses also come as a
 download.</p>
 <div class="admonition info">
@@ -3557,18 +3557,16 @@ download.</p>
 <p>The wheels are attached to the
 <a href="https://github.com/glacier-hic/glacier/releases">glacier releases</a>.
 The current release is <strong>v1.0.0</strong>; check that page for the latest. Each release carries
-three files for the Mac: the <code>xscape</code> wheel (X-SCAPE, 175 MB), the <code>pyglacier</code> wheel (the
-Python package), and a <strong>lock file</strong> <code>xscape-&lt;version&gt;-cp313.lock.txt</code>, which names every
+three files for the Mac: the <code>glacier-macos</code> wheel (X-SCAPE, 175 MB), the <code>pyglacier</code> wheel (the
+Python package), and a <strong>lock file</strong> <code>glacier-&lt;version&gt;-cp313.lock.txt</code>, which names every
 package of the environment with its exact version and checksum. You install from the lock
 file, so every Mac gets exactly the same software.</p>
-<p><strong>Version numbers:</strong> a release has GLACIER's number (xscape 1.0.0 = glacier <code>v1.0.0</code> =
+<p><strong>Version numbers:</strong> a release has GLACIER's number (glacier-macos 1.0.0 = glacier <code>v1.0.0</code> =
 pyglacier 1.0.0), the same number as the production containers of that release
 (<code>cu126-v1.0.0</code>, <code>cu130-v1.0.0</code>, <code>cu124-v1.0.0</code>), which are built from the same manifest.
-GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's, on
-<a href="https://github.com/jhputschke/xscape-macos/releases">jhputschke/xscape-macos</a> (xscape 1.9 =
-js-contrib <code>v1.9</code> = pyjetscape 1.9; 0.1.0 and 0.2.0 before that): xscape 1.0.0 (GLACIER)
-comes after xscape 1.9 (js-contrib), not before. <code>install.sh</code> gives every version its own
-environment (<code>~/.venvs/xscape-1.0.0</code>), so the two never meet.</p>
+GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's <code>xscape</code>
+and <code>pyjetscape</code>, on <a href="https://github.com/jhputschke/xscape-macos/releases">jhputschke/xscape-macos</a>
+(xscape 1.9 = js-contrib <code>v1.9</code> = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).</p>
 </div>
 <h3 id="pasting-commands-into-the-terminal-zsh">Pasting commands into the Terminal (zsh)<a class="headerlink" href="#pasting-commands-into-the-terminal-zsh" title="Permanent link">¶</a></h3>
 <p>Most commands on this site carry comments (<code># ...</code>). The Mac's shell, zsh, hands a pasted
@@ -3588,22 +3586,22 @@ does steps 1–4 below for the latest release:</p>
 <ol>
 <li>checks the Mac (Apple Silicon, macOS 26 or later, 3 GB free) before downloading anything;</li>
 <li>installs uv, unless a recent one is already there;</li>
-<li>creates the environment <code>~/.venvs/xscape-VER</code> from the release's lock file;</li>
-<li>fetches the LBT tables and runs <code>xscape-selftest</code>.</li>
+<li>creates the environment <code>~/.venvs/glacier-VER</code> from the release's lock file;</li>
+<li>fetches the LBT tables and runs <code>glacier-selftest</code>.</li>
 </ol>
-<p>It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded) and ends with <code>xscape VER is installed in ...</code> and
+<p>It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded) and ends with <code>GLACIER VER is installed in ...</code> and
 the line that activates the environment. Then, line by line, the analyses, your first event
 and its analysis (steps 5 and 6):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-1.0.0/bin/activate
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/xscape/js-analysis
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>xscape-examples<span class="w"> </span>~/xscape
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/production/prod_AuAu_0_10_jet<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>run_prod_jet_single.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/xscape/out_auau
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/xscape/out_auau
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.0.0/bin/activate
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>glacier-examples<span class="w"> </span>~/glacier-work
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/production/prod_AuAu_0_10_jet<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>run_prod_jet_single.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau
 </code></pre></div>
 <p>The <code>source</code> line is the one the script printed; it is needed in every new Terminal window. The
 clone of the analyses is needed once.</p>
 <p>Options go after <code>sh -s --</code>, for example
-<code>... | sh -s -- --version 1.0.0 --examples ~/xscape</code>:</p>
+<code>... | sh -s -- --version 1.0.0 --examples ~/glacier-work</code>:</p>
 <table>
 <thead>
 <tr>
@@ -3618,7 +3616,7 @@ clone of the analyses is needed once.</p>
 </tr>
 <tr>
 <td><code>--venv DIR</code></td>
-<td>puts the environment in <code>DIR</code> (default: <code>~/.venvs/xscape-VER</code>)</td>
+<td>puts the environment in <code>DIR</code> (default: <code>~/.venvs/glacier-VER</code>)</td>
 </tr>
 <tr>
 <td><code>--examples DIR</code></td>
@@ -3648,11 +3646,11 @@ Homebrew, <code>brew install uv</code> works too.</p>
 <h2 id="step-2-create-the-environment-from-the-lock-file">Step 2: create the environment from the lock file<a class="headerlink" href="#step-2-create-the-environment-from-the-lock-file" title="Permanent link">¶</a></h2>
 <p><code>VER</code> is the latest release on the <a href="https://github.com/glacier-hic/glacier/releases">Releases page</a>.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.0.0
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/xscape<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/xscape
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-LO<span class="w"> </span>https://github.com/glacier-hic/glacier/releases/download/v<span class="nv">$VER</span>/xscape-<span class="nv">$VER</span>-cp313.lock.txt
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>venv<span class="w"> </span>--managed-python<span class="w"> </span>~/.venvs/xscape-<span class="nv">$VER</span><span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-<span class="nv">$VER</span>/bin/activate
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>uv<span class="w"> </span>pip<span class="w"> </span>sync<span class="w"> </span>xscape-<span class="nv">$VER</span>-cp313.lock.txt
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/glacier-work<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/glacier-work
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-LO<span class="w"> </span>https://github.com/glacier-hic/glacier/releases/download/v<span class="nv">$VER</span>/glacier-<span class="nv">$VER</span>-cp313.lock.txt
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>venv<span class="w"> </span>--managed-python<span class="w"> </span>~/.venvs/glacier-<span class="nv">$VER</span><span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-<span class="nv">$VER</span>/bin/activate
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>uv<span class="w"> </span>pip<span class="w"> </span>sync<span class="w"> </span>glacier-<span class="nv">$VER</span>-cp313.lock.txt
 </code></pre></div>
 <p>uv downloads Python 3.13 and about 200 MB of packages, which takes seconds to a few minutes
 depending on the connection.</p>
@@ -3660,24 +3658,24 @@ depending on the connection.</p>
 <li><code>--managed-python</code> makes uv use its own Python, never one from Homebrew, conda or python.org
   that happens to be installed, so nothing outside the environment is used.</li>
 <li><code>uv pip sync</code> installs exactly what the lock lists, hash-checked, and removes anything else.</li>
-<li><code>source ~/.venvs/xscape-$VER/bin/activate</code> is needed in <strong>every new Terminal window</strong> where
-  you use X-SCAPE. Your prompt then starts with <code>(xscape-1.0.0)</code>.</li>
+<li><code>source ~/.venvs/glacier-$VER/bin/activate</code> is needed in <strong>every new Terminal window</strong> where
+  you use X-SCAPE. Your prompt then starts with <code>(glacier-1.0.0)</code>.</li>
 </ul>
 <h2 id="step-3-fetch-the-lbt-tables">Step 3: fetch the LBT tables<a class="headerlink" href="#step-3-fetch-the-lbt-tables" title="Permanent link">¶</a></h2>
 <p>LBT, the jet energy-loss module, needs its scattering tables: a 240 MB download, 1.1 GB on
 disk. They are kept in <code>~/Library/Caches/xscape</code> and shared by all your environments.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>xscape-fetch-data<span class="w"> </span>lbt
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>glacier-fetch-data<span class="w"> </span>lbt
 </code></pre></div>
 <p>It checks every file against the release's checksums and ends with
-<code>xscape-fetch-data: LBT tables ... (checked) -&gt; ...</code>. If you already have the tables on disk,
-<code>xscape-fetch-data lbt --from DIR</code> uses them instead of downloading.</p>
+<code>glacier-fetch-data: LBT tables ... (checked) -&gt; ...</code>. If you already have the tables on disk,
+<code>glacier-fetch-data lbt --from DIR</code> uses them instead of downloading.</p>
 <h2 id="step-4-check-the-environment">Step 4: check the environment<a class="headerlink" href="#step-4-check-the-environment" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>xscape-selftest
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>glacier-selftest
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># ... image_check: all ok</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># -&gt; True music4gpu-metal</span>
 </code></pre></div>
-<p><code>xscape-selftest</code> checks the bindings, the HDF5 filters, pelicanfs, the paths to the installed
+<p><code>glacier-selftest</code> checks the bindings, the HDF5 filters, pelicanfs, the paths to the installed
 X-SCAPE, the analysis packages, MUSIC's EoS table and the LBT tables, and sends one synthetic
 event through awkward, FastJet and mplhep. It stops at the first failure. <code>True</code> means the
 compiled bindings load; <code>music4gpu-metal</code> means they were built with the Metal MUSIC. The first
@@ -3688,49 +3686,49 @@ once.</p>
 <code>[MUSIC-GPU] Metal init failed, falling back to CPU.</code>, MUSIC runs on the CPU; that happens
 inside a virtual machine or a container, so run natively in Terminal.</p>
 <h2 id="step-5-copy-the-examples-and-run-one-event">Step 5: copy the examples and run one event<a class="headerlink" href="#step-5-copy-the-examples-and-run-one-event" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>xscape-examples<span class="w"> </span>~/xscape
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>xscape-utils<span class="w"> </span>~/xscape/utils
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/production/prod_AuAu_0_10_jet
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>glacier-examples<span class="w"> </span>~/glacier-work
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>glacier-utils<span class="w"> </span>~/glacier-work/utils
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/production/prod_AuAu_0_10_jet
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>run_prod_jet_single.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/xscape/out_auau
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
 </code></pre></div>
-<p><code>xscape-examples</code> copies every example into a directory of yours: the production scripts, the
+<p><code>glacier-examples</code> copies every example into a directory of yours: the production scripts, the
 Pythonic examples (<code>pythonic/</code>), the toy Python modules (<code>python_modules/</code>), the production
 notebooks and the user XMLs. The examples write next to themselves, so they run from this copy.
-<code>xscape-utils</code> (optional) copies GLACIER's <code>tools/</code>, to read or adapt.
-The analyses are not among them: <a href="#step-6-get-the-analyses-js-analysis-and-analyse-the-event">step 6</a>.
-<code>xscape-utils</code> does the same for GLACIER's <code>tools/</code> (<code>jobmon.py</code>, <code>prodwizard.py</code>,
+<code>glacier-utils</code> (optional) copies GLACIER's <code>tools/</code>, to read or adapt.
+The analyses are not among them: <a href="#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event">step 6</a>.
+<code>glacier-utils</code> does the same for GLACIER's <code>tools/</code> (<code>jobmon.py</code>, <code>prodwizard.py</code>,
 <code>h5_inspect.py</code>, <code>remote_transfer/</code>, ...); you don't need the copy to use them, they are
 commands of the environment (<a href="#command-reference">Command reference</a>). Neither ever
 overwrites: for a fresh copy, give a new directory.</p>
 <p>The event is one central Au+Au collision at 200 GeV with a jet through the
 <a href="../../run/auau-one-stage/">one-stage chain</a>: 3dMCGlauber, Pythia, 3+1D MUSIC on the GPU, MATTER +
 LBT with recoils and holes (the LBT tables come with the installation), Colorless + iSS. It
-writes two hadron files to <code>~/xscape/out_auau/</code> and records its seed in
-<code>~/xscape/seeds_used.tsv</code>. What it did: <a href="../../run/first-event/">Your first event</a>.</p>
-<h2 id="step-6-get-the-analyses-js-analysis-and-analyse-the-event">Step 6: get the analyses (js-analysis) and analyse the event<a class="headerlink" href="#step-6-get-the-analyses-js-analysis-and-analyse-the-event" title="Permanent link">¶</a></h2>
+writes two hadron files to <code>~/glacier-work/out_auau/</code> and records its seed in
+<code>~/glacier-work/seeds_used.tsv</code>. What it did: <a href="../../run/first-event/">Your first event</a>.</p>
+<h2 id="step-6-get-the-analyses-glacier-analysis-and-analyse-the-event">Step 6: get the analyses (glacier-analysis) and analyse the event<a class="headerlink" href="#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event" title="Permanent link">¶</a></h2>
 <p>The physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, Pb+Pb, the
 Rivet analyses) live in their own repository,
-<a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a>. They only read production files, and
+<a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>. They only read production files, and
 this environment has everything they need, so a clone next to the examples is all it takes.
 Its <code>analysis/tutorials/first_event.py</code> analyses the event of step 5:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/xscape/js-analysis
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/js-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/xscape/out_auau
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau
 </code></pre></div>
 <p>The clone is needed once (<code>git pull</code> in it updates the analyses).</p>
 <p>It prints the event's record, the medium's dN<sub>ch</sub>/dη and ⟨p<sub>T</sub>⟩ and the jets
 of the jet's hadrons, with the holes subtracted (<a href="../../#from-zero-to-an-analysed-event">the output of one event</a>).</p>
 <p>Without git, download it instead:
-<code>curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape &amp;&amp; mv ~/xscape/js-analysis-main ~/xscape/js-analysis</code>.
+<code>curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/glacier-work &amp;&amp; mv ~/glacier-work/glacier-analysis-main ~/glacier-work/glacier-analysis</code>.
 Run its scripts and notebooks from the clone, in this environment
-(<a href="#analysis">Analysis</a>); <code>git -C ~/xscape/js-analysis pull</code> updates it. js-analysis needs the
-readers of v1.9 or later: any GLACIER environment (1.0.0 on), or a js-contrib-era one of 1.9.</p>
+(<a href="#analysis">Analysis</a>); <code>git -C ~/glacier-work/glacier-analysis pull</code> updates it. glacier-analysis needs
+GLACIER's readers: any GLACIER environment.</p>
 <h2 id="the-rules">The rules<a class="headerlink" href="#the-rules" title="Permanent link">¶</a></h2>
 <ol>
-<li><strong>Your files live in your own directories</strong> (e.g. <code>~/xscape</code>). The installed X-SCAPE
+<li><strong>Your files live in your own directories</strong> (e.g. <code>~/glacier-work</code>). The installed X-SCAPE
    inside <code>~/.venvs/...</code> is not edited; the examples run from your copy.</li>
 <li><strong>Activate the environment</strong> in every new Terminal window:
-   <code>source ~/.venvs/xscape-VER/bin/activate</code>.</li>
+   <code>source ~/.venvs/glacier-VER/bin/activate</code>.</li>
 <li><strong>One environment per release.</strong> A release fixes all the software. For a campaign, keep to
    one release, and don't mix files of two releases, since physics fixes change results. The
    commits a release was built from:
@@ -3750,7 +3748,7 @@ readers of v1.9 or later: any GLACIER environment (1.0.0 on), or a js-contrib-er
 <tbody>
 <tr>
 <td>the environment</td>
-<td><code>~/.venvs/xscape-VER</code></td>
+<td><code>~/.venvs/glacier-VER</code></td>
 </tr>
 <tr>
 <td>the installed X-SCAPE (data, <code>config/</code>, <code>BUILD_INFO.txt</code>)</td>
@@ -3762,15 +3760,15 @@ readers of v1.9 or later: any GLACIER environment (1.0.0 on), or a js-contrib-er
 </tr>
 <tr>
 <td>the production drivers and the examples</td>
-<td>your copies, e.g. <code>~/xscape/production</code> and <code>~/xscape/examples</code> (<code>xscape-examples ~/xscape</code>)</td>
+<td>your copies, e.g. <code>~/glacier-work/production</code> and <code>~/glacier-work/examples</code> (<code>glacier-examples ~/glacier-work</code>)</td>
 </tr>
 <tr>
 <td>the analyses</td>
-<td>your clone of js-analysis, e.g. <code>~/xscape/js-analysis</code> (step 6)</td>
+<td>your clone of glacier-analysis, e.g. <code>~/glacier-work/glacier-analysis</code> (step 6)</td>
 </tr>
 <tr>
 <td>GLACIER's tools (<code>tools/</code>)</td>
-<td>inside the installed tree (<code>utils/</code>); your copy with <code>xscape-utils</code></td>
+<td>inside the installed tree (<code>utils/</code>); your copy with <code>glacier-utils</code></td>
 </tr>
 <tr>
 <td>the LBT tables</td>
@@ -3778,11 +3776,11 @@ readers of v1.9 or later: any GLACIER environment (1.0.0 on), or a js-contrib-er
 </tr>
 </tbody>
 </table>
-<h2 id="one-xml-xscape-run">One XML: <code>xscape-run</code><a class="headerlink" href="#one-xml-xscape-run" title="Permanent link">¶</a></h2>
-<p><code>xscape-run</code> runs X-SCAPE's <code>runJetscape</code> on a user XML in a directory of its own, and takes any
+<h2 id="one-xml-glacier-run">One XML: <code>glacier-run</code><a class="headerlink" href="#one-xml-glacier-run" title="Permanent link">¶</a></h2>
+<p><code>glacier-run</code> runs X-SCAPE's <code>runJetscape</code> on a user XML in a directory of its own, and takes any
 XML as it is: one of the installed X-SCAPE's <code>config/</code>, one of the examples, or your own.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>xscape-run<span class="w"> </span>-w<span class="w"> </span>~/xscape/runs/oo<span class="w"> </span>-u<span class="w"> </span>~/xscape/examples/pythonic/oo_workflow.xml
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>xscape-run<span class="w"> </span>-w<span class="w"> </span>~/xscape/runs/pp<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import xscape; print(xscape.TREE)'</span><span class="k">)</span><span class="s2">/config/jetscape_user.xml"</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>glacier-run<span class="w"> </span>-w<span class="w"> </span>~/glacier-work/runs/oo<span class="w"> </span>-u<span class="w"> </span>~/glacier-work/examples/pythonic/oo_workflow.xml
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>glacier-run<span class="w"> </span>-w<span class="w"> </span>~/glacier-work/runs/pp<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import xscape; print(xscape.TREE)'</span><span class="k">)</span><span class="s2">/config/jetscape_user.xml"</span>
 </code></pre></div>
 <ul>
 <li>It copies both XMLs into the run directory (<code>jetscape_main.xml</code>, <code>&lt;name&gt;.run.xml</code>; your file
@@ -3805,31 +3803,31 @@ XML as it is: one of the installed X-SCAPE's <code>config/</code>, one of the ex
 </ul>
 </li>
 </ul>
-<p><code>xscape-run -f ...</code> runs anyway.</p>
+<p><code>glacier-run -f ...</code> runs anyway.</p>
 <p><code>runJetscape USER_XML</code> runs X-SCAPE in the current directory, as it is. When the XML needs
 files there that the directory lacks (3dMCGlauber's <code>tables/</code>, MUSIC's <code>music_input</code>, <code>../</code>
-paths), it stops and points to <code>xscape-run</code>, rather than failing in the middle with
+paths), it stops and points to <code>glacier-run</code>, rather than failing in the middle with
 <code>sh: ./Metropolis.e: No such file or directory</code> (<code>XSCAPE_RUN_HERE=1</code> runs it anyway). Use
-<code>xscape-run</code>.</p>
+<code>glacier-run</code>.</p>
 <h2 id="running-the-productions">Running the productions<a class="headerlink" href="#running-the-productions" title="Permanent link">¶</a></h2>
 <p>The productions run from your copy of the examples, with the same options as on a GPU server
 or in the container.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/production/prod_AuAu_0_10_jet
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/production/prod_AuAu_0_10_jet
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>~/xscape/prod/out
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/prod/out
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1"># a campaign: 20 jobs x 25 events, unique seeds, 3 jobs at a time on the GPU (its own OUTDIR)</span>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">OMP_WAIT_POLICY</span><span class="o">=</span>passive<span class="w"> </span><span class="nv">KMP_BLOCKTIME</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--campaign<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>~/xscape/prod/out_test<span class="w"> </span>--write-particlize<span class="w"> </span>both
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span>./run_jobs.sh<span class="w"> </span>-j<span class="w"> </span><span class="m">3</span><span class="w"> </span>--campaign<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>~/glacier-work/prod/out_test<span class="w"> </span>--write-particlize<span class="w"> </span>both
 <a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
 <a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># stage 2 (hadronization) on the CPU</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>python<span class="w"> </span>run_hadronize.py<span class="w"> </span>~/xscape/prod/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>python<span class="w"> </span>run_hadronize.py<span class="w"> </span>~/glacier-work/prod/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
 </code></pre></div>
 <ul>
-<li><strong>Put OUTDIR one level inside a directory of yours</strong> (<code>~/xscape/prod/out</code>): every job records
+<li><strong>Put OUTDIR one level inside a directory of yours</strong> (<code>~/glacier-work/prod/out</code>): every job records
   its seed in <code>OUTDIR/../seeds_used.tsv</code>.</li>
-<li><strong>Your own physics settings:</strong> copy a user XML from <code>~/xscape/production/config/</code>, edit it and
+<li><strong>Your own physics settings:</strong> copy a user XML from <code>~/glacier-work/production/config/</code>, edit it and
   pass it with <code>--user-xml my.xml</code>.</li>
 <li><strong>Several jobs at once:</strong> on an M3 Max, <code>-j 3</code> with <code>OMP_NUM_THREADS=5</code> and
   <code>OMP_WAIT_POLICY=passive</code> gave the most events per hour; aim for <code>-j</code> × threads ≈ the
@@ -3847,19 +3845,19 @@ or in the container.</p>
   unknown-tag message for <code>&lt;extraHard&gt;</code>: install the new release next to it.</p>
 </li>
 </ul>
-<p><strong>Plan, watch and upload with the tools.</strong> <code>xscape-prodwizard</code> writes the launch commands for
+<p><strong>Plan, watch and upload with the tools.</strong> <code>glacier-prodwizard</code> writes the launch commands for
 this Mac with the measured settings (machine <code>mac_wheel</code>: this environment, your copy of the
 examples, <code>run_jobs.sh</code>) and estimates the duration, disk and memory; it never starts jobs.
-<code>xscape-jobmon</code> watches the campaign.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>xscape-prodwizard<span class="w"> </span>--preset<span class="w"> </span>auau_jet<span class="w"> </span>--machine<span class="w"> </span>mac_wheel<span class="w"> </span>--events<span class="w"> </span><span class="m">300</span><span class="w"> </span>--campaign<span class="w"> </span><span class="nb">test</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>xscape-jobmon<span class="w"> </span>~/xscape/prod/out_test<span class="w"> </span>--tui<span class="w">                </span><span class="c1"># the campaign above, while it runs</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>xscape-check-deposition<span class="w"> </span>~/xscape/prod/out_test
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>xscape-upload-follow<span class="w"> </span>~/xscape/prod/out_test<span class="w"> </span>AuAu_test<span class="w"> </span>--follow<span class="w">   </span><span class="c1"># its finished jobs, to the OSDF</span>
+<code>glacier-jobmon</code> watches the campaign.</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>glacier-prodwizard<span class="w"> </span>--preset<span class="w"> </span>auau_jet<span class="w"> </span>--machine<span class="w"> </span>mac_wheel<span class="w"> </span>--events<span class="w"> </span><span class="m">300</span><span class="w"> </span>--campaign<span class="w"> </span><span class="nb">test</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>glacier-jobmon<span class="w"> </span>~/glacier-work/prod/out_test<span class="w"> </span>--tui<span class="w">                </span><span class="c1"># the campaign above, while it runs</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>glacier-check-deposition<span class="w"> </span>~/glacier-work/prod/out_test
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>glacier-upload-follow<span class="w"> </span>~/glacier-work/prod/out_test<span class="w"> </span>AuAu_test<span class="w"> </span>--follow<span class="w">   </span><span class="c1"># its finished jobs, to the OSDF</span>
 </code></pre></div>
-<p><code>mac_wheel</code> takes the environment from <code>$VIRTUAL_ENV</code> (default <code>~/.venvs/xscape</code>) and the
-production from <code>$XSCAPE_EXAMPLES/production</code> (default <code>~/xscape</code>, the <code>xscape-examples</code> copy); inside this environment the
+<p><code>mac_wheel</code> takes the environment from <code>$VIRTUAL_ENV</code> (default the newest <code>~/.venvs/glacier-&lt;version&gt;</code>) and the
+production from <code>$XSCAPE_EXAMPLES/production</code> (default <code>~/glacier-work</code>, the <code>glacier-examples</code> copy); inside this environment the
 wizard picks it by itself. The rates are the M3 Max's. The tools and their options:
-<a href="../../reference/tools/">Tools</a>; the OSDF: <a href="../../run/osdf/#on-a-mac-the-xscape-wheel">Data on the OSDF</a>.</p>
+<a href="../../reference/tools/">Tools</a>; the OSDF: <a href="../../run/osdf/#on-a-mac">Data on the OSDF</a>.</p>
 <p>The productions themselves: <a href="../../run/auau-jet/">Au+Au jets (two stages)</a>,
 <a href="../../run/auau-one-stage/">Au+Au jets (one stage)</a>, <a href="../../run/zjet-other/">Z+jet and other systems</a>,
 <a href="../../run/extra-hard/">Extra hard scatterings</a>.</p>
@@ -3867,13 +3865,13 @@ wizard picks it by itself. The rates are the M3 Max's. The tools and their optio
 <p>Put your script and its user XML in a directory of yours, starting from a copy of
 <code>examples/pythonic/oo_workflow.py</code> and <code>oo_workflow.xml</code> (<code>oo_workflow.py</code> takes any user XML
 with <code>--xml</code>). The skeleton every such script has:</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># ~/xscape/mine/my_job.py</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># ~/glacier-work/mine/my_job.py</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pyglacier</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">js</span>
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.hadrons_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">HadronH5Writer</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">out</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/xscape/out_mine"</span><span class="p">)</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="k">with</span> <span class="n">js</span><span class="o">.</span><span class="n">JobDir</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/xscape/mine/my_job.xml"</span><span class="p">))</span> <span class="k">as</span> <span class="n">job</span><span class="p">:</span>  <span class="c1"># private working dir</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">out</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/glacier-work/out_mine"</span><span class="p">)</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="k">with</span> <span class="n">js</span><span class="o">.</span><span class="n">JobDir</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/glacier-work/mine/my_job.xml"</span><span class="p">))</span> <span class="k">as</span> <span class="n">job</span><span class="p">:</span>  <span class="c1"># private working dir</span>
 <a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    <span class="k">with</span> <span class="n">js</span><span class="o">.</span><span class="n">per_event</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">main_xml</span><span class="p">,</span> <span class="n">job</span><span class="o">.</span><span class="n">user_xml</span><span class="p">)</span> <span class="k">as</span> <span class="n">driver</span><span class="p">,</span> \
 <a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>         <span class="n">HadronH5Writer</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2">/my_job_hadrons.h5"</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">"jet_frag"</span><span class="p">,</span> <span class="n">n_samples</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5</span><span class="p">:</span>
 <a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">driver</span><span class="o">.</span><span class="n">events</span><span class="p">():</span>                                         <span class="c1"># one iteration per event</span>
@@ -3894,11 +3892,11 @@ lock) removes them again, so keep your additions in a file and run
 <code>uv pip install -r my_packages.txt</code> after each sync. Don't change numpy or h5py this way.</p>
 <h2 id="analysis">Analysis<a class="headerlink" href="#analysis" title="Permanent link">¶</a></h2>
 <p>The same environment is an analysis environment; analysis needs no GPU. The analyses run from
-your clone of js-analysis (<a href="#step-6-get-the-analyses-js-analysis-and-analyse-the-event">step 6</a>), for example the
+your clone of glacier-analysis (<a href="#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event">step 6</a>), for example the
 jet and wake observables of the two Au+Au events above:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/js-analysis
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>~/xscape/prod/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>python<span class="w"> </span>env/check_env.py<span class="w"> </span>~/xscape/prod/out<span class="w">           </span><span class="c1"># the packages, and every file of a production</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-analysis
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>~/glacier-work/prod/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>python<span class="w"> </span>env/check_env.py<span class="w"> </span>~/glacier-work/prod/out<span class="w">           </span><span class="c1"># the packages, and every file of a production</span>
 </code></pre></div>
 <p>The installed <code>pyglacier</code> points them at the wheel's drivers, so the scripts that make their own
 input files run the wheel's X-SCAPE on the Mac's GPU, with no <code>JS_EXAMPLE</code> to set. An analysis
@@ -3930,19 +3928,19 @@ Notebooks to start from:</p>
 </tr>
 <tr>
 <td><code>analysis/tutorials/hadron_distributions.ipynb</code>, <code>jet_fastjet*.ipynb</code></td>
-<td>your js-analysis clone</td>
+<td>your glacier-analysis clone</td>
 <td>a production directory</td>
 </tr>
 <tr>
 <td><code>analysis/bulk/</code> (<code>bulk_obs.py</code>, notebooks)</td>
-<td>your js-analysis clone</td>
+<td>your glacier-analysis clone</td>
 <td>Nch, [pT] and vₙ of extras or minimum-bias files</td>
 </tr>
 </tbody>
 </table>
 <p><code>osdf://</code> paths work as they are (<code>fsspec</code>, <code>uproot</code>, <code>h5py</code> through pelicanfs), and
-<code>xscape-osdf download</code> fetches whole productions: <a href="../../run/osdf/">Data on the OSDF</a>.
-<code>xscape-h5-inspect FILE.h5</code> shows any HDF5 file, with GLACIER's formats decoded.</p>
+<code>glacier-osdf download</code> fetches whole productions: <a href="../../run/osdf/">Data on the OSDF</a>.
+<code>glacier-h5-inspect FILE.h5</code> shows any HDF5 file, with GLACIER's formats decoded.</p>
 <p>To analyse on another computer (Linux, an Intel Mac, a cluster) you need only the Python
 package, not X-SCAPE: see <a href="../analysis-env/#without-a-checkout-the-pyglacier-wheel">the analysis environment</a>.</p>
 <div class="admonition important">
@@ -3950,22 +3948,22 @@ package, not X-SCAPE: see <a href="../analysis-env/#without-a-checkout-the-pygla
 <p>The wheel has neither PyVista nor the <a href="../../python/visualization/">3D visualization</a>
 scripts (<code>wake_pyvista.py</code>, <code>hydro_jet_particles_pyvista.py</code>). For movies of the medium,
 the jet wake and the hadrons, create the <a href="../analysis-env/">analysis environment</a> next to
-this one, from your js-analysis clone (it clones glacier, and glacier-contrib for the
+this one, from your glacier-analysis clone (it clones glacier, and glacier-contrib for the
 scripts):
-<code>~/xscape/js-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3</code>
+<code>~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3</code>
 (a Python 3.10 or later; Apple's <code>python3</code> is 3.9). Its visualization stack is installed by
 default. <a href="../../python/visualization/#requirements">How, step by step</a>.</p>
 </div>
 <h2 id="jupyter-and-vs-code">Jupyter and VS Code<a class="headerlink" href="#jupyter-and-vs-code" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-VER/bin/activate
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">cd</span><span class="w"> </span>~/xscape<span class="w">                      </span><span class="c1"># the examples and your js-analysis clone side by side</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-VER/bin/activate
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work<span class="w">                      </span><span class="c1"># the examples and your glacier-analysis clone side by side</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>jupyter<span class="w"> </span>lab
 </code></pre></div>
 <p>JupyterLab opens in your browser. Notebooks run with the environment's Python ("Python 3
 (ipykernel)"), and simulations in a notebook use the GPU as scripts do. Stop it with Ctrl-C
 twice in the Terminal.</p>
-<p><strong>VS Code:</strong> open <code>~/xscape</code>, then "Python: Select Interpreter" (for notebooks also
-"Select Kernel") and choose <code>~/.venvs/xscape-VER/bin/python</code>.</p>
+<p><strong>VS Code:</strong> open <code>~/glacier-work</code>, then "Python: Select Interpreter" (for notebooks also
+"Select Kernel") and choose <code>~/.venvs/glacier-VER/bin/python</code>.</p>
 <h2 id="command-reference">Command reference<a class="headerlink" href="#command-reference" title="Permanent link">¶</a></h2>
 <p>In the activated environment:</p>
 <table>
@@ -3977,55 +3975,55 @@ twice in the Terminal.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>xscape-fetch-data lbt [--from DIR]</code></td>
+<td><code>glacier-fetch-data lbt [--from DIR]</code></td>
 <td>the LBT tables into <code>~/Library/Caches/xscape</code> (or <code>$XSCAPE_CACHE</code>), checked and linked into this environment</td>
 </tr>
 <tr>
-<td><code>xscape-selftest</code></td>
+<td><code>glacier-selftest</code></td>
 <td>checks the environment: bindings, HDF5 filters, pelicanfs, paths, analysis packages, EoS table, LBT tables, one synthetic event</td>
 </tr>
 <tr>
-<td><code>xscape-examples [DEST]</code></td>
+<td><code>glacier-examples [DEST]</code></td>
 <td>copies the examples to <code>DEST</code> (default <code>./examples</code>); never overwrites</td>
 </tr>
 <tr>
-<td><code>xscape-utils [DEST]</code></td>
+<td><code>glacier-utils [DEST]</code></td>
 <td>copies GLACIER's <code>tools/</code> to <code>DEST</code> (default <code>./utils</code>); never overwrites</td>
 </tr>
 <tr>
-<td><code>xscape-run -w RUN_DIR -u USER_XML [-f]</code></td>
-<td>X-SCAPE's <code>runJetscape</code> on any user XML, in a directory of its own; checks the XML first (<a href="#one-xml-xscape-run">above</a>)</td>
+<td><code>glacier-run -w RUN_DIR -u USER_XML [-f]</code></td>
+<td>X-SCAPE's <code>runJetscape</code> on any user XML, in a directory of its own; checks the XML first (<a href="#one-xml-glacier-run">above</a>)</td>
 </tr>
 <tr>
 <td><code>runJetscape USER_XML</code></td>
 <td>X-SCAPE's executable with this environment's data, in the current directory; stops if the directory lacks what the XML needs</td>
 </tr>
 <tr>
-<td><code>xscape-prodwizard</code></td>
+<td><code>glacier-prodwizard</code></td>
 <td>plans a production (<code>tools/prodwizard.py</code>; <code>--machine mac_wheel</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-jobmon OUTDIR</code></td>
+<td><code>glacier-jobmon OUTDIR</code></td>
 <td>watches a <code>run_jobs.sh</code> production (<code>tools/jobmon.py</code>; <code>--watch</code>, <code>--tui</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-check-deposition DIR</code></td>
+<td><code>glacier-check-deposition DIR</code></td>
 <td>flags Au+Au jet jobs with far too little deposition (<code>tools/check_deposition.py</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-h5-inspect FILE.h5</code></td>
+<td><code>glacier-h5-inspect FILE.h5</code></td>
 <td>any HDF5 file, GLACIER's formats decoded (<code>tools/h5_inspect.py</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-osdf</code></td>
+<td><code>glacier-osdf</code></td>
 <td><code>ls</code>, <code>du</code>, <code>download</code>, <code>upload</code>, <code>rm</code> on the OSDF, <code>osdf:///fno4hic</code> (<code>tools/remote_transfer/js_osdf.py</code>), in this environment</td>
 </tr>
 <tr>
-<td><code>xscape-upload-follow OUTBASE REMOTE</code></td>
+<td><code>glacier-upload-follow OUTBASE REMOTE</code></td>
 <td>uploads a running production's finished jobs to the OSDF (<code>tools/upload_follow.py</code>)</td>
 </tr>
 <tr>
-<td><code>xscape-gcs</code></td>
+<td><code>glacier-gcs</code></td>
 <td>the same transfers for Google Cloud Storage (<code>tools/remote_transfer/js_gcs.py</code>); makes its own environment in <code>~/.cache/js_gcs</code> on first use; needs a service-account key</td>
 </tr>
 </tbody>
@@ -4035,7 +4033,7 @@ same options; <code>--help</code> shows them under the command's name.</p>
 <h2 id="what-runs-with-the-wheel">What runs with the wheel<a class="headerlink" href="#what-runs-with-the-wheel" title="Permanent link">¶</a></h2>
 <p>The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and the FNO
 hydro (PyTorch); its Pythia has no LHAPDF6, and Martini's data and X-SCAPE's test hydro files
-are not installed. <code>xscape-run</code> names what an XML needs of these and stops. For them use the
+are not installed. <code>glacier-run</code> names what an XML needs of these and stops. For them use the
 <a href="../container/">production container</a> or a <a href="../source/">source build</a>.</p>
 <table>
 <thead>
@@ -4053,8 +4051,8 @@ are not installed. <code>xscape-run</code> names what an XML needs of these and 
 </tr>
 <tr>
 <td><strong>examples</strong></td>
-<td><code>pythonic/</code> (scripts and both notebooks), <code>python_modules/</code>, <code>per_event_loop.py</code>, <code>python_bulk_h5_writer.py</code>, <code>inspect_bulk_info.py</code>, <code>python_bulk_root_writer.py</code> (uproot); the analyses of <a href="../analysis-env/#the-mac-wheel">js-analysis</a>, cloned next to the examples</td>
-<td><code>python_fno_test.py</code> (PyTorch), <code>python_fast_bulk_root_writer.py</code>, <code>validate_h5_vs_root.py</code>, <code>prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py</code> (a CPU MUSIC), <code>prod_OO_isr/hadro_compare/run_hadro_compare.sh</code> (two builds); of js-analysis: <code>analysis_root/</code> (ROOT), the movie step of <code>analysis/zjet/test/make_data.sh</code> (Visualization)</td>
+<td><code>pythonic/</code> (scripts and both notebooks), <code>python_modules/</code>, <code>per_event_loop.py</code>, <code>python_bulk_h5_writer.py</code>, <code>inspect_bulk_info.py</code>, <code>python_bulk_root_writer.py</code> (uproot); the analyses of <a href="../analysis-env/#the-mac-wheel">glacier-analysis</a>, cloned next to the examples</td>
+<td><code>python_fno_test.py</code> (PyTorch), <code>python_fast_bulk_root_writer.py</code>, <code>validate_h5_vs_root.py</code>, <code>prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py</code> (a CPU MUSIC), <code>prod_OO_isr/hadro_compare/run_hadro_compare.sh</code> (two builds); of glacier-analysis: <code>analysis_root/</code> (ROOT), the movie step of <code>analysis/zjet/test/make_data.sh</code> (Visualization)</td>
 </tr>
 <tr>
 <td><strong>X-SCAPE's test XMLs</strong> (installed <code>config/</code>)</td>
@@ -4067,21 +4065,21 @@ are not installed. <code>xscape-run</code> names what an XML needs of these and 
 <p><strong>A new release</strong> goes into a new environment next to the old one, so a running campaign keeps
 its software. With the script (the latest release, or <code>sh -s -- --version VER</code>):</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>curl<span class="w"> </span>-LsSf<span class="w"> </span>https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-&lt;new<span class="w"> </span>version&gt;/bin/activate
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>xscape-examples<span class="w"> </span>~/xscape-&lt;new<span class="w"> </span>version&gt;<span class="w">   </span><span class="c1"># the examples of this release</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-&lt;new<span class="w"> </span>version&gt;/bin/activate
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>glacier-examples<span class="w"> </span>~/glacier-work-&lt;new<span class="w"> </span>version&gt;<span class="w">   </span><span class="c1"># the examples of this release</span>
 </code></pre></div>
 <p>or by hand:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nv">VER</span><span class="o">=</span>&lt;new<span class="w"> </span>version&gt;
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">cd</span><span class="w"> </span>~/xscape
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>curl<span class="w"> </span>-LO<span class="w"> </span>https://github.com/glacier-hic/glacier/releases/download/v<span class="nv">$VER</span>/xscape-<span class="nv">$VER</span>-cp313.lock.txt
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>uv<span class="w"> </span>venv<span class="w"> </span>--managed-python<span class="w"> </span>~/.venvs/xscape-<span class="nv">$VER</span><span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-<span class="nv">$VER</span>/bin/activate
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>uv<span class="w"> </span>pip<span class="w"> </span>sync<span class="w"> </span>xscape-<span class="nv">$VER</span>-cp313.lock.txt
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>xscape-fetch-data<span class="w"> </span>lbt<span class="w">                    </span><span class="c1"># reuses the cached tables when they match</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>xscape-examples<span class="w"> </span>~/xscape-<span class="nv">$VER</span><span class="w">   </span><span class="c1"># the examples of this release</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>curl<span class="w"> </span>-LO<span class="w"> </span>https://github.com/glacier-hic/glacier/releases/download/v<span class="nv">$VER</span>/glacier-<span class="nv">$VER</span>-cp313.lock.txt
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>uv<span class="w"> </span>venv<span class="w"> </span>--managed-python<span class="w"> </span>~/.venvs/glacier-<span class="nv">$VER</span><span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-<span class="nv">$VER</span>/bin/activate
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>uv<span class="w"> </span>pip<span class="w"> </span>sync<span class="w"> </span>glacier-<span class="nv">$VER</span>-cp313.lock.txt
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>glacier-fetch-data<span class="w"> </span>lbt<span class="w">                    </span><span class="c1"># reuses the cached tables when they match</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>glacier-examples<span class="w"> </span>~/glacier-work-<span class="nv">$VER</span><span class="w">   </span><span class="c1"># the examples of this release</span>
 </code></pre></div>
-<p>The analyses update on their own: <code>git -C ~/xscape/js-analysis pull</code>.</p>
+<p>The analyses update on their own: <code>git -C ~/glacier-work/glacier-analysis pull</code>.</p>
 <p><strong>Removing:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>rm<span class="w"> </span>-rf<span class="w"> </span>~/.venvs/xscape-VER<span class="w">               </span><span class="c1"># one environment</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>rm<span class="w"> </span>-rf<span class="w"> </span>~/.venvs/glacier-VER<span class="w">               </span><span class="c1"># one environment</span>
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>rm<span class="w"> </span>-rf<span class="w"> </span>~/Library/Caches/xscape<span class="w">           </span><span class="c1"># the LBT tables</span>
 <a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>uv<span class="w"> </span>cache<span class="w"> </span>clean<span class="w">                           </span><span class="c1"># uv's downloads</span>
 <a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>rm<span class="w"> </span>~/.local/bin/uv<span class="w"> </span>~/.local/bin/uvx<span class="w">      </span><span class="c1"># uv itself</span>
@@ -4121,7 +4119,7 @@ its software. With the script (the latest release, or <code>sh -s -- --version V
 </tr>
 <tr>
 <td><code>ModuleNotFoundError: No module named 'pyglacier'</code> (or <code>'jetscape'</code>)</td>
-<td>the environment is not active: <code>source ~/.venvs/xscape-VER/bin/activate</code></td>
+<td>the environment is not active: <code>source ~/.venvs/glacier-VER/bin/activate</code></td>
 </tr>
 <tr>
 <td><code>import pyglacier</code> picks up a source checkout, or <code>JobDir: not found: .../music_input</code></td>
@@ -4129,27 +4127,27 @@ its software. With the script (the latest release, or <code>sh -s -- --version V
 </tr>
 <tr>
 <td>LBT: <code>cannot open ... LBT-tables</code></td>
-<td>step 3 not done for this environment: <code>xscape-fetch-data lbt</code></td>
+<td>step 3 not done for this environment: <code>glacier-fetch-data lbt</code></td>
 </tr>
 <tr>
-<td><code>xscape-fetch-data: ... file(s) missing or different</code></td>
+<td><code>glacier-fetch-data: ... file(s) missing or different</code></td>
 <td>an interrupted download: <code>rm -rf ~/Library/Caches/xscape/LBT-tables-*</code> and run it again</td>
 </tr>
 <tr>
-<td><code>xscape-examples: ... exists and is not empty</code></td>
+<td><code>glacier-examples: ... exists and is not empty</code></td>
 <td>it never overwrites: give another directory</td>
 </tr>
 <tr>
 <td><code>python: can't open file 'run_prod_jet.py'</code></td>
-<td>run it from your copy, <code>~/xscape/production/prod_AuAu_0_10_jet</code></td>
+<td>run it from your copy, <code>~/glacier-work/production/prod_AuAu_0_10_jet</code></td>
 </tr>
 <tr>
 <td>MUSIC slow, no GPU</td>
 <td>inside a virtual machine or a container there is no Metal GPU: run natively in Terminal</td>
 </tr>
 <tr>
-<td><code>ModuleNotFoundError: No module named 'pyglacier'</code> in a js-analysis script, or <code>AttributeError: module 'jetscape.hadrons_h5' has no attribute ...</code></td>
-<td>the environment is older than the readers js-analysis needs: js-analysis's main runs on GLACIER (<code>pyglacier</code>), so install the current GLACIER release; with a 1.9 environment check out js-analysis's tag <code>v1.9</code></td>
+<td><code>ModuleNotFoundError: No module named 'pyglacier'</code> in a glacier-analysis script, or <code>AttributeError: module 'jetscape.hadrons_h5' has no attribute ...</code></td>
+<td>the environment is older than the readers glacier-analysis needs: glacier-analysis's main runs on GLACIER (<code>pyglacier</code>), so install the current GLACIER release; with a 1.9 environment check out glacier-analysis's tag <code>v1.9</code></td>
 </tr>
 <tr>
 <td><code>ModuleNotFoundError: ROOT</code></td>
@@ -4157,22 +4155,22 @@ its software. With the script (the latest release, or <code>sh -s -- --version V
 </tr>
 <tr>
 <td><code>sh: ./Metropolis.e: No such file or directory</code> (3dMCGlauber), from <code>runJetscape</code></td>
-<td>an environment before 0.2.0, run in a directory without <code>tables/</code>: use <code>xscape-run -w RUN_DIR -u USER_XML</code></td>
+<td>an environment before 0.2.0, run in a directory without <code>tables/</code>: use <code>glacier-run -w RUN_DIR -u USER_XML</code></td>
 </tr>
 <tr>
 <td><code>runJetscape: ... reads files relative to the current directory</code></td>
-<td>the same, caught: use <code>xscape-run</code></td>
+<td>the same, caught: use <code>glacier-run</code></td>
 </tr>
 <tr>
-<td><code>User XML tag &lt;extraHard&gt; is unrecognized</code>, or <code>xscape-run: tags of ... that the main XML lacks</code></td>
+<td><code>User XML tag &lt;extraHard&gt; is unrecognized</code>, or <code>glacier-run: tags of ... that the main XML lacks</code></td>
 <td>the XML is newer than the environment (the extra hard scatterings need 0.2.0), or a tag is misspelled: install the current release</td>
 </tr>
 <tr>
-<td><code>xscape-run: ... needs modules this xscape wheel does not have</code></td>
+<td><code>glacier-run: ... needs modules this Mac wheel does not have</code></td>
 <td>the XML uses ROOT, SMASH, CLVisc, IPGlasma or HepMC: <a href="#what-runs-with-the-wheel">What runs with the wheel</a></td>
 </tr>
 <tr>
-<td><code>xscape-run: ... turns automatic module setup off</code></td>
+<td><code>glacier-run: ... turns automatic module setup off</code></td>
 <td>an XML of an X-SCAPE C++ test program: run it with its program in a source build</td>
 </tr>
 <tr>

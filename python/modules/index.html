@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3386,7 +3386,7 @@ standard output does not cover. Because the bindings keep the C++ names and argu
 working Python module ports to C++ line by line, and a C++ module ports to Python the same way.</p>
 <p>Python modules need no compiler: they run with the <a href="../../install/container/">production container</a>
 and the <a href="../../install/mac/">Mac wheel</a> as they are, against the compiled X-SCAPE inside. The
-examples on this page are in <code>python_modules/</code> of the copied examples (<code>xscape-examples DEST</code>),
+examples on this page are in <code>python_modules/</code> of the copied examples (<code>glacier-examples DEST</code>),
 or in the repository under
 <a href="https://github.com/glacier-hic/glacier/tree/main/examples/python_modules"><code>examples/python_modules/</code></a>.</p>
 <h2 id="how-jetscape-calls-a-module">How JETSCAPE calls a module<a class="headerlink" href="#how-jetscape-calls-a-module" title="Permanent link">¶</a></h2>
@@ -3702,8 +3702,8 @@ module that does not contain <code>CustomModule</code> in its name is never crea
 <p><strong>Every user-XML tag needs a default in the main XML.</strong> At <code>Init()</code>, X-SCAPE compares every tag
 of the user XML with <code>config/jetscape_main.xml</code> and <strong>stops the process</strong> (<code>exit</code>) on a tag the
 main XML lacks: your module's name and each of its parameters. For a C++ module that means adding
-default blocks to <code>jetscape_main.xml</code> (js-contrib's
-<a href="https://github.com/glacier-hic/glacier-contrib/blob/v1.9/README.md#xml-configuration-requirements-for-new-modules">README</a>
+default blocks to <code>jetscape_main.xml</code> (glacier-contrib's
+<a href="https://github.com/glacier-hic/glacier-contrib/blob/glacier/CONTRIBUTING.md#every-tag-needs-a-default-in-x-scapes-main-xml">CONTRIBUTING</a>
 explains it). A Python module needs no edit: registering it gives the defaults, and <code>Init()</code> adds
 <code>&lt;section&gt;&lt;name&gt;defaults&lt;/name&gt;</code> to the main XML <strong>in memory</strong> (the file is not changed).</p>
 <ul>

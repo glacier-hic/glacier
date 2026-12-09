@@ -17,7 +17,7 @@ The background leg doesn't depend on the jet. So a background can be **shared** 
 
 ## 1. Checks before a campaign
 
-The driver `run_prod_jet.py` runs one job: one seed, N events. Run these from the production folder (in the container: `/opt/glacier/production/prod_AuAu_0_10_jet`, Docker's start directory; on a Mac: your `xscape-examples` copy), with the output under a directory you can write (in the container, `--outdir /work/out_val` with your directory mounted at `/work`):
+The driver `run_prod_jet.py` runs one job: one seed, N events. Run these from the production folder (in the container: `/opt/glacier/production/prod_AuAu_0_10_jet`, Docker's start directory; on a Mac: your `glacier-examples` copy), with the output under a directory you can write (in the container, `--outdir /work/out_val` with your directory mounted at `/work`):
 
 ```bash
 # 1. the XML and the grid, checked; the job XML written, no event
@@ -59,7 +59,7 @@ With pT̂ windows, also run the null test with the windows (`--pthat-bins … --
 | `--campaign NAME` | names the files `AuAu_0_10_jet_NAME_0001.h5`, …; without it, the start time                                        |
 | `OUTDIR`          | the output directory: the argument after FIRST_SEED (default `./out`), **not** `--outdir`. One campaign per OUTDIR |
 | after OUTDIR      | options for every job, e.g. `--write-particlize both`, `--pthat-bins …`                                            |
-| `--dry-run`       | prints every job's command and writes nothing (from v1.9)                                                          |
+| `--dry-run`       | prints every job's command and writes nothing                                                                      |
 
 - **Restarting:** run the same command again. Jobs whose `.json` says complete are skipped, unfinished ones are redone (in a seed-0 campaign with a new seed). The skip test looks only at file names and event counts: give every setting its own OUTDIR.
 - **Seed registry:** `seeds_used.tsv` in OUTDIR's parent, shared by the campaigns side by side there, under a lock.
@@ -117,7 +117,7 @@ The cut only selects events; the analysis applies its own. So Y must be looser t
 - **To choose it:** `run_prod_jet.py ... --liquefier-frame fluid`, or the same flag after `run_jobs.sh`'s arguments (`./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid`).
 - **Use a new output directory per frame:** `run_jobs.sh` skips completed jobs whatever their frame.
 - **Needs an X-SCAPE with the option.** The script refuses an older build; images from before 2026-11 have only the lab frame.
-- **The frames compared** on the same events (Au+Au, LHC Z+jet, single quarks at fixed rapidity and energy): js-analysis's `validation/liquefier_frame_test/`. Per jet, the lab error depends on the jet's rapidity, not its energy. The fluid frame makes the wake about 1.5 % harder.
+- **The frames compared** on the same events (Au+Au, LHC Z+jet, single quarks at fixed rapidity and energy): glacier-analysis's `validation/liquefier_frame_test/`. Per jet, the lab error depends on the jet's rapidity, not its energy. The fluid frame makes the wake about 1.5 % harder.
 - **The output grid** of the pair file is `production/config/grid_fno.yaml` (64 × 64 × 32 cells, x, y ±12.2 fm, η_s ±4.84); `--grid FILE` for another. Never mix grids in one training set.
 
 ### The event's other hard scatterings
@@ -144,7 +144,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e OMP_NUM_THREADS=2 \
 ```bash
 PROD=/opt/glacier/production/prod_AuAu_0_10_jet
 apptainer exec --env OMP_NUM_THREADS=2 --pwd "$PROD" --bind "$SCRATCH/prod:/work" \
-  xscape_prod.sif ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
+  glacier_prod.sif ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
 ```
 
 **Mac / source build:**
@@ -155,21 +155,21 @@ python run_hadronize.py out_had -j 8 --oversample 500 --n-frag 50
 
 Inputs are directories, particlize files or quoted globs. Per production file it writes `<stem>_hadrons_bulk_jet.h5`, `<stem>_hadrons_bulk_bg.h5` and `<stem>_hadrons_jet_frag.h5` next to it.
 
-| option                               |                                                                                                                                                                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-j P`                               | processes at once, ~1.4–1.7 GB and one core each                                                                                                                                                                                                        |
-| `--oversample N`                     | iSS samples per jet-leg surface (default 100)                                                                                                                                                                                                           |
-| `--n-frag K`                         | Pythia fragmentations of the partons per event                                                                                                                                                                                                          |
-| `--oversample-bg auto`               | a background shared by N events gets N × the samples: the optimal split for jet − background under `--reuse`                                                                                                                                            |
-| `--oversample-bg per-pthat-bin`      | for `--pthat-bins` campaigns analysed per window: M × the samples (M = `--jets-per-bin`)                                                                                                                                                                |
-| `--correlated`                       | correlated jet/background sampling: jet − background ~8× less noisy at                                                                                                                                                                                  |
-| `--keep-bits-p B`, `--keep-bits-x B` | round momenta and positions to B mantissa bits: `12` and `8` store 58 % of the bytes with no visible effect on ensemble observables                                                                                                                     |
-| `--eta-max X`, `--charged`, `--no-x` | store only                                                                                                                                                                                                                                              |
-| `--tags`                             | a subset of `bulk_jet,bulk_bg,jet_frag`                                                                                                                                                                                                                 |
-| `--decay-level base\|legacy`         | the jets' decay level (after v1.7): `base` (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or `legacy` (Pythia decays them, as up to v1.7); [Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top |
-| `--follow`                           | keep running next to a stage 1 that is still writing; stop when its campaign is finished                                                                                                                                                                |
-| `--dry-run`                          | show the plan only                                                                                                                                                                                                                                      |
-| `--force`                            | redo complete files (e.g. with other settings)                                                                                                                                                                                                          |
+| option                               |                                                                                                                                                                                                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-j P`                               | processes at once, ~1.4–1.7 GB and one core each                                                                                                                                                                                                      |
+| `--oversample N`                     | iSS samples per jet-leg surface (default 100)                                                                                                                                                                                                         |
+| `--n-frag K`                         | Pythia fragmentations of the partons per event                                                                                                                                                                                                        |
+| `--oversample-bg auto`               | a background shared by N events gets N × the samples: the optimal split for jet − background under `--reuse`                                                                                                                                          |
+| `--oversample-bg per-pthat-bin`      | for `--pthat-bins` campaigns analysed per window: M × the samples (M = `--jets-per-bin`)                                                                                                                                                              |
+| `--correlated`                       | correlated jet/background sampling: jet − background ~8× less noisy at                                                                                                                                                                                |
+| `--keep-bits-p B`, `--keep-bits-x B` | round momenta and positions to B mantissa bits: `12` and `8` store 58 % of the bytes with no visible effect on ensemble observables                                                                                                                   |
+| `--eta-max X`, `--charged`, `--no-x` | store only                                                                                                                                                                                                                                            |
+| `--tags`                             | a subset of `bulk_jet,bulk_bg,jet_frag`                                                                                                                                                                                                               |
+| `--decay-level base\|legacy`         | the jets' decay level: `base` (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or `legacy` (Pythia decays them, as older productions did); [Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top |
+| `--follow`                           | keep running next to a stage 1 that is still writing; stop when its campaign is finished                                                                                                                                                              |
+| `--dry-run`                          | show the plan only                                                                                                                                                                                                                                    |
+| `--force`                            | redo complete files (e.g. with other settings)                                                                                                                                                                                                        |
 
 Decide the hadron settings once per campaign
 
@@ -215,7 +215,7 @@ mkdir -p $SCRATCH/prod/lbt_cache
 apptainer exec --nv \
   --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
   --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-  --pwd "$PROD" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
+  --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif \
   ./run_jobs.sh -j 6 --stagger 12 --campaign pth10-40_eta06_c1 67 15 0 \
     /work/AuAu_0_10_pth10-40_eta06_c1 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
@@ -226,9 +226,9 @@ On a SLURM cluster use the array script instead: [Clusters](https://glacier-hic.
 **Mac:**
 
 ```bash
-cd ~/xscape/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_AuAu_0_10_jet
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
-  caffeinate -i ./run_jobs.sh -j 3 --campaign pth10-40_eta06_c1 67 15 0 ~/xscape/prod/AuAu_c1 \
+  caffeinate -i ./run_jobs.sh -j 3 --campaign pth10-40_eta06_c1 67 15 0 ~/glacier-work/prod/AuAu_c1 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
 ```
 
@@ -274,7 +274,7 @@ When the medium's response to the jet is not needed (inclusive jet and hadron RA
 
 ## After the campaign
 
-- **Watch and check it:** `tools/jobmon.py OUTDIR --watch`, and the deposition check `tools/check_deposition.py OUTDIR` (Mac wheel: `xscape-jobmon`, `xscape-check-deposition`), which flags the rare job whose jets deposited far less than the rest: [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/#monitoring-a-campaign).
+- **Watch and check it:** `tools/jobmon.py OUTDIR --watch`, and the deposition check `tools/check_deposition.py OUTDIR` (Mac wheel: `glacier-jobmon`, `glacier-check-deposition`), which flags the rare job whose jets deposited far less than the rest: [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/#monitoring-a-campaign).
 - **Move the files:** `--what h5` (particlize + hadron files) for the analysis, `--what pair` for FNO training: [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md).
 - **Analyse:** [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md) (HadronFileReader, cross-section weights, jet − background), [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md), [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md) (`run_h5toROOT.py`), [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md) (Nch, [pT], vₙ{2}).
 

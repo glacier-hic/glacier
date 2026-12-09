@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3211,11 +3211,8 @@
 
 <h1 id="rapid-21d-hydro">Rapid: 2+1D hydro<a class="headerlink" href="#rapid-21d-hydro" title="Permanent link">¶</a></h1>
 <div class="admonition warning">
-<p class="admonition-title">Requires js-contrib later than 1.6</p>
-<p>The 2+1D chain is in the releases after v1.6: the <a href="../../install/container/">production container</a>
-and the <a href="../../install/mac/">xscape Mac wheel</a> of a later version run it as they are; v1.6 and its
-containers and Mac wheel do not have it. Its tune
-is <strong>provisional</strong>: the SIMS parameters come from the example XML in the X-SCAPE repository and may
+<p class="admonition-title">A provisional tune</p>
+<p>The 2+1D chain's tune is <strong>provisional</strong>: the SIMS parameters come from the example XML in the X-SCAPE repository and may
 not be JETSCAPE's final ones; clarification and improvements are forthcoming. Model results, not
 vetted.</p>
 </div>
@@ -3272,7 +3269,7 @@ for dN/dη from it).</p>
 <h2 id="running">Running<a class="headerlink" href="#running" title="Permanent link">¶</a></h2>
 <p>From <code>prod_AuAu_0_10_jet</code> in the examples (in the container: wrap each command as shown on
 <a href="../../install/container/">the container page</a>; on a Mac: in the wheel's environment, in the copy
-<code>xscape-examples</code> makes). Every job runs in its own working directory, so several can run at once:</p>
+<code>glacier-examples</code> makes). Every job runs in its own working directory, so several can run at once:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># one job: 10 jet events, a new medium every event, free streaming on the GPU</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>run_prod_jet_single.py<span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_SIMS_2d_AA22.xml<span class="w"> </span>--fs-gpu<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>OUT/test2d
@@ -3322,7 +3319,7 @@ and every jet event gets its own sample of the unmodified medium (the medium doe
 </tr>
 <tr>
 <td><code>--decay-level base\|legacy</code></td>
-<td>the jets' decay level, default <code>base</code> (after v1.7; <a href="../">Run</a>, the box at the top)</td>
+<td>the jets' decay level, default <code>base</code> (<a href="../">Run</a>, the box at the top)</td>
 </tr>
 <tr>
 <td><code>--bulk-eta-max X</code>, <code>--bulk-charged</code></td>
@@ -3408,7 +3405,7 @@ run gets:</p>
 ±5, iSS's own); the 2+1D driver sets them from <code>--bulk-2d-ymax</code>. A 3+1D run never uses them.</p>
 <p>The Au+Au R<sub>AA</sub> validation on the 2+1D medium (the 3D run's parts, seeds and statistics,
 78,042 events; <a href="../../analysis/auau-rhic/">results</a>), from <code>analysis/AuAu-RHIC</code> of your
-<a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a> clone:</p>
+<a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a> clone:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>./run_validation.sh<span class="w"> </span>--out<span class="w"> </span>OUT<span class="w"> </span>--medium<span class="w"> </span>2d<span class="w"> </span>--n-frag<span class="w"> </span><span class="m">10</span><span class="w"> </span>-j<span class="w"> </span><span class="m">10</span><span class="w"> </span>a<span class="w"> </span>b<span class="w"> </span>c
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">AUAU_RUN1_2D</span><span class="o">=</span>OUT/run1_2d<span class="w"> </span><span class="nv">PP19_ROOT</span><span class="o">=</span>...<span class="w"> </span>python<span class="w"> </span>auau_raa.py<span class="w"> </span>--medium<span class="w"> </span>2d<span class="w"> </span>-j<span class="w"> </span><span class="m">12</span>
 </code></pre></div>

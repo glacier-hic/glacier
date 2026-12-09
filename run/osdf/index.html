@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -1310,10 +1310,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#on-a-mac-the-xscape-wheel" class="md-nav__link">
+  <a href="#on-a-mac" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On a Mac: the xscape wheel
+        On a Mac
       
     </span>
   </a>
@@ -3174,10 +3174,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#on-a-mac-the-xscape-wheel" class="md-nav__link">
+  <a href="#on-a-mac" class="md-nav__link">
     <span class="md-ellipsis">
       
-        On a Mac: the xscape wheel
+        On a Mac
       
     </span>
   </a>
@@ -3345,7 +3345,7 @@ will be made available there.</p>
 <h2 id="the-transfer-tool-js_osdfpy">The transfer tool: <code>js_osdf.py</code><a class="headerlink" href="#the-transfer-tool-js_osdfpy" title="Permanent link">¶</a></h2>
 <p><a href="https://github.com/glacier-hic/glacier/blob/main/tools/remote_transfer/js_osdf.py"><code>tools/remote_transfer/js_osdf.py</code></a>
 lists, downloads, uploads and removes whole productions, single files or patterns, and picks
-the files by kind. It runs from a glacier checkout (or a copy of the tools: <code>xscape-utils</code>) and makes its own Python environment on
+the files by kind. It runs from a glacier checkout (or a copy of the tools: <code>glacier-utils</code>) and makes its own Python environment on
 its first run (in <code>~/.cache/js_osdf/venv</code>; a <code>python3</code> ≥ 3.9 with <code>venv</code> and access to PyPI,
 a few seconds), so it needs no conda env or venv of yours:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier.git
@@ -3354,18 +3354,18 @@ a few seconds), so it needs no conda env or venv of yours:</p>
 </code></pre></div>
 <p>Keep it next to <code>transfer_core.py</code>, which it imports. Every command takes remote names as
 <code>NAME</code>, <code>osdf:///fno4hic/NAME</code> or <code>/fno4hic/NAME</code>.</p>
-<h3 id="on-a-mac-the-xscape-wheel">On a Mac: the xscape wheel<a class="headerlink" href="#on-a-mac-the-xscape-wheel" title="Permanent link">¶</a></h3>
-<p>The <a href="../../install/mac/">xscape wheel</a> (0.2.0 or later) has the tool as a command,
-<code>xscape-osdf</code>, with the same commands and options, and <code>upload_follow.py</code> as
-<code>xscape-upload-follow</code>. They run in the wheel's environment, which has pelicanfs and
+<h3 id="on-a-mac">On a Mac<a class="headerlink" href="#on-a-mac" title="Permanent link">¶</a></h3>
+<p>The <a href="../../install/mac/">Mac wheel</a> (0.2.0 or later) has the tool as a command,
+<code>glacier-osdf</code>, with the same commands and options, and <code>upload_follow.py</code> as
+<code>glacier-upload-follow</code>. They run in the wheel's environment, which has pelicanfs and
 google-crc32c: no checkout, no environment in <code>~/.cache/js_osdf</code>, nothing to install.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/xscape-1.0.0/bin/activate
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>xscape-osdf<span class="w"> </span>ls<span class="w"> </span><span class="nb">test</span><span class="w">                                    </span><span class="c1"># as ./js_osdf.py ls test below</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>xscape-osdf<span class="w"> </span>download<span class="w"> </span>AuAu_c1<span class="w"> </span>--what<span class="w"> </span>h5<span class="w"> </span>--to<span class="w"> </span>~/data
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>xscape-osdf<span class="w"> </span>login<span class="w">                                      </span><span class="c1"># once, for uploads</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>xscape-upload-follow<span class="w"> </span>~/xscape/production/prod_AuAu_0_10_jet/out<span class="w"> </span>AuAu_c1<span class="w"> </span>--follow
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.0.0/bin/activate
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>glacier-osdf<span class="w"> </span>ls<span class="w"> </span><span class="nb">test</span><span class="w">                                    </span><span class="c1"># as ./js_osdf.py ls test below</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>glacier-osdf<span class="w"> </span>download<span class="w"> </span>AuAu_c1<span class="w"> </span>--what<span class="w"> </span>h5<span class="w"> </span>--to<span class="w"> </span>~/data
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>glacier-osdf<span class="w"> </span>login<span class="w">                                      </span><span class="c1"># once, for uploads</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>glacier-upload-follow<span class="w"> </span>~/glacier-work/production/prod_AuAu_0_10_jet/out<span class="w"> </span>AuAu_c1<span class="w"> </span>--follow
 </code></pre></div>
-<p>In the examples below, <code>xscape-osdf</code> stands for <code>./js_osdf.py</code> on the Mac.</p>
+<p>In the examples below, <code>glacier-osdf</code> stands for <code>./js_osdf.py</code> on the Mac.</p>
 <h2 id="browsing">Browsing<a class="headerlink" href="#browsing" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./js_osdf.py<span class="w"> </span>ls<span class="w">                                  </span><span class="c1"># the top level</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./js_osdf.py<span class="w"> </span>ls<span class="w"> </span><span class="nb">test</span><span class="w">                             </span><span class="c1"># a folder</span>
@@ -3423,7 +3423,7 @@ google-crc32c: no checkout, no environment in <code>~/.cache/js_osdf</code>, not
 </ul>
 <h2 id="reading-files-in-place">Reading files in place<a class="headerlink" href="#reading-files-in-place" title="Permanent link">¶</a></h2>
 <p>In the <a href="../../install/analysis-env/">analysis environment</a> (pelicanfs is installed by
-default), in the production container and in the <a href="../../install/mac/">xscape wheel</a> (from
+default), in the production container and in the <a href="../../install/mac/">Mac wheel</a> (from
 0.2.0), <code>osdf://</code> paths can be read without downloading:
 pelicanfs finds a cache for the path and reads by byte ranges, so only the parts asked for
 travel. Both examples read public test files and run as they are:</p>
@@ -3446,7 +3446,7 @@ travel. Both examples read public test files and run as they are:</p>
   one oversample ~0.1–0.2 s.</li>
 <li><strong>When to download instead:</strong> for whole productions and for anything read more than once
   (in place, every pass goes over the network again). <code>HadronFileReader</code>, <a class="autorefs autorefs-internal" title="              pyglacier.particlize_h5.ParticlizeFile(path)" href="../../python/api/analyse/#pyglacier.particlize_h5.ParticlizeFile"><code>ParticlizeFile</code></a>,
-  <code>run_h5toROOT.py</code> and the scripts of js-analysis take local paths only.</li>
+  <code>run_h5toROOT.py</code> and the scripts of glacier-analysis take local paths only.</li>
 <li>Inside the production container the <code>pelican</code> command line does the same for single files:
   <code>pelican object get osdf:///fno4hic/… /work/…</code>.</li>
 <li><strong><code>AttributeError: 'Client' object has no attribute 'info'</code></strong> (or <code>list_files</code>): pelicanfs
@@ -3525,8 +3525,8 @@ copies after a verified upload, so the local disk no longer limits the campaign:
   the local file, and every Nth file was downloaded and compared. The <code>.json</code>, <code>.log</code> and <code>.xml</code>
   files are never deleted (<code>run_jobs.sh</code> needs the <code>.json</code> to skip finished jobs).</li>
 <li><strong>It runs on the host</strong>, next to Docker or on a node that sees a SLURM campaign's
-  directories, from a glacier checkout (on a Mac with the xscape wheel:
-  <code>xscape-upload-follow</code>, no checkout); any directory of <code>run_jobs.sh</code> output directories
+  directories, from a glacier checkout (on a Mac with the Mac wheel:
+  <code>glacier-upload-follow</code>, no checkout); any directory of <code>run_jobs.sh</code> output directories
   works (<code>OUTBASE/&lt;sub&gt;/</code> → <code>REMOTE/&lt;sub&gt;/</code>). Its state survives restarts
   (<code>OUTBASE/upload_state.json</code>, log in <code>OUTBASE/upload.log</code>).</li>
 <li><strong>With <code>launch_2gpu.sh</code></strong>, <code>--upload REMOTE --delete pair</code> starts it with the campaign
@@ -3547,7 +3547,7 @@ service-account JSON key (<code>--key-file</code>, <code>$JS_GCS_KEY_FILE</code>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>./js_gcs.py<span class="w"> </span>upload<span class="w"> </span>/data/AuAu_a<span class="w"> </span>--what<span class="w"> </span>pair<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w">     </span><span class="c1"># -&gt; gs://test_fno/AuAu_a/</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>./js_gcs.py<span class="w"> </span>download<span class="w"> </span>AuAu_a<span class="w"> </span>--what<span class="w"> </span>root<span class="w"> </span>--to<span class="w"> </span>/scratch
 </code></pre></div>
-<p>On a Mac with the xscape wheel the command is <code>xscape-gcs</code>. Unlike <code>xscape-osdf</code> it keeps
+<p>On a Mac with the Mac wheel the command is <code>glacier-gcs</code>. Unlike <code>glacier-osdf</code> it keeps
 its own environment in <code>~/.cache/js_gcs</code> (google-cloud-storage is not in the wheel), made on
 its first run.</p>
 <p>All options, credentials and the tests:
@@ -3555,7 +3555,7 @@ its first run.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>
 <li><a href="../../install/analysis-env/">Analysis environment</a>: the venv that reads these files, with
-  pelicanfs; on a Mac the <a href="../../install/mac/">xscape wheel</a> reads them too.</li>
+  pelicanfs; on a Mac the <a href="../../install/mac/">Mac wheel</a> reads them too.</li>
 <li><a href="../../analysis/notebooks/">Notebooks</a>: <code>oo_analysis.ipynb</code> streams the O+O test files from
   the OSDF.</li>
 </ul><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">

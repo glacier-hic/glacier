@@ -840,7 +840,7 @@
   <span class="md-ellipsis">
     
   
-    Mac (xscape wheel)
+    Mac (wheel)
   
 
     
@@ -3149,7 +3149,7 @@ is set up. Two things give it that knowledge:</p>
 <li><strong>instruction files in your two folders</strong>, <code>AGENTS.md</code> (with a <code>CLAUDE.md</code> that imports it),
   for assistants that work in your terminal and on your files (Claude Code, OpenAI Codex,
   Cursor, GitHub Copilot and others): one in your copy of the examples, for <strong>running</strong> X-SCAPE,
-  and one at the top of your <a href="https://github.com/glacier-hic/glacier-analysis">js-analysis</a> clone,
+  and one at the top of your <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a> clone,
   for <strong>analysing</strong> the files;</li>
 <li><strong>this website as plain Markdown</strong>, <a href="https://glacier-hic.github.io/glacier/llms.txt"><code>llms.txt</code></a>
   and <a href="https://glacier-hic.github.io/glacier/llms-full.txt"><code>llms-full.txt</code></a>, for any
@@ -3169,23 +3169,23 @@ each hold an instruction file. Start the assistant in the one that fits what you
 <tbody>
 <tr>
 <td>run events and productions</td>
-<td>your copy of the examples (<code>xscape-examples</code>)</td>
+<td>your copy of the examples (<code>glacier-examples</code>)</td>
 <td>the commands per installation, a first test, the drivers, campaigns and stage 2, the output files, the rules</td>
 </tr>
 <tr>
 <td>analyse the files, write an analysis</td>
-<td>your js-analysis clone</td>
+<td>your glacier-analysis clone</td>
 <td>the environment per setup, a first check, the map of the analyses, the readers and their building blocks, decay levels and errors, Rivet, the rules</td>
 </tr>
 </tbody>
 </table>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>xscape-examples<span class="w"> </span>~/xscape<span class="w">      </span><span class="c1"># once; in the container: xscape-examples /work</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/xscape/js-analysis<span class="w">   </span><span class="c1"># once</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>~/xscape/examples<span class="w">                   </span><span class="c1"># to run; or: cd ~/xscape/js-analysis to analyse</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>glacier-examples<span class="w"> </span>~/glacier-work<span class="w">      </span><span class="c1"># once; in the container: glacier-examples /work</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis<span class="w">   </span><span class="c1"># once</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/examples<span class="w">                   </span><span class="c1"># to run; or: cd ~/glacier-work/glacier-analysis to analyse</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>claude<span class="w">                                 </span><span class="c1"># Claude Code; or codex, cursor-agent, ...</span>
 </code></pre></div>
 <p>Each file points to the other, so an assistant started for one task can look the other up: the
-examples' file names js-analysis and where its clone is, and js-analysis's file finds the
+examples' file names glacier-analysis and where its clone is, and glacier-analysis's file finds the
 examples' through <code>pyglacier.paths</code> in every setup
 (<code>$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/AGENTS.md</code>). The rules
 are the same in both: test with one or two events first, start no campaign without your go,
@@ -3195,7 +3195,7 @@ of guessing.</p>
 <ul>
 <li>In the examples: "Run one one-stage Au+Au event, then two Au+Au jet events with seed 1, hadronize them
   with 200 oversamples, and check the logs."</li>
-<li>In js-analysis: "Analyse the Au+Au event in <code>~/xscape/out_auau</code>", "What is in
+<li>In glacier-analysis: "Analyse the Au+Au event in <code>~/glacier-work/out_auau</code>", "What is in
   <code>out/AuAu_0_10_jet_seed0001_particlize.h5</code>?", "Write a script that reads this campaign and
   makes the wake in Δφ, with errors."</li>
 </ul>
@@ -3228,13 +3228,13 @@ of guessing.</p>
 <p><code>CLAUDE.md</code> is Claude Code's own file name; other assistants do not look for it. <code>AGENTS.md</code>
 is the name most tools share, which is why the text lives there and <code>CLAUDE.md</code> only points
 to it. Change <code>AGENTS.md</code> if you want to add rules of your own (your cluster's batch system,
-where your data are); in the js-analysis clone, keep such changes out of what you commit, or
+where your data are); in the glacier-analysis clone, keep such changes out of what you commit, or
 in a branch of your own.</p>
 <div class="admonition note">
 <p class="admonition-title">If your copy has no <code>AGENTS.md</code></p>
 <p>The files ship with the examples from 2026-11-12 on (later images and wheels). For an
 older installation, download them into your copy:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>~/xscape
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">B</span><span class="o">=</span>https://raw.githubusercontent.com/glacier-hic/glacier/main/examples
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>curl<span class="w"> </span>-LO<span class="w"> </span><span class="nv">$B</span>/AGENTS.md<span class="w"> </span>-LO<span class="w"> </span><span class="nv">$B</span>/CLAUDE.md
 </code></pre></div>
@@ -3264,7 +3264,7 @@ page, each linking to that page as Markdown.</p>
   a custom GPT, NotebookLM), or with a model that has a context of a million tokens.</li>
 <li><strong>For commands,</strong> also paste the instruction file of the task:
   <a href="https://github.com/glacier-hic/glacier/blob/main/examples/AGENTS.md">GLACIER's <code>AGENTS.md</code></a>
-  to run X-SCAPE, <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/AGENTS.md">js-analysis's <code>AGENTS.md</code></a>
+  to run X-SCAPE, <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/AGENTS.md">glacier-analysis's <code>AGENTS.md</code></a>
   to analyse. Each is short and holds the rules and the per-setup command forms.</li>
 </ul>
 <h2 id="what-to-check-yourself">What to check yourself<a class="headerlink" href="#what-to-check-yourself" title="Permanent link">¶</a></h2>
