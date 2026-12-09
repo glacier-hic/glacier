@@ -74,5 +74,5 @@ data = ["../LBT-tables/*"]
 # the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
 repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
-commit = "dee62886d365c29fe303daf7579556e1303a829a"
+commit = "c5c6939a946e471d0dd96623b22b0d1d9a2017e1"
 path = "external/js-analysis"
