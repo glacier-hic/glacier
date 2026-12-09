@@ -318,7 +318,11 @@ ARG WITH_ROOT=0
 # glacier's release tag v<X.Y.Z> on GLACIER_REF (the workflow finds it), empty for an
 # untagged commit
 ARG GLACIER_VERSION=""
-RUN echo "glacier release: ${GLACIER_VERSION:-none (untagged commit)}" >> /opt/X-SCAPE/BUILD_INFO.txt
+# pyglacier.version() in the image: it has neither git nor an installed pyglacier, so the version
+# the files record (glacier_version) comes from _build_version.txt: X.Y.Z, else 'git <commit>'
+RUN echo "glacier release: ${GLACIER_VERSION:-none (untagged commit)}" >> /opt/X-SCAPE/BUILD_INFO.txt \
+  && v="${GLACIER_VERSION#v}" && { [ -n "$v" ] || v="git $(printf '%.7s' "$GLACIER_REF")"; } \
+  && echo "$v" > /opt/glacier/python/pyglacier/_build_version.txt
 LABEL org.opencontainers.image.title="glacier-prod" \
       org.opencontainers.image.version="${GLACIER_VERSION:-untagged}" \
       xscape.glacier_version="${GLACIER_VERSION}" \

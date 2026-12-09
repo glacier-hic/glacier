@@ -20,3 +20,4 @@ __pycache__/
 # MkDocs build output and the notebook plugin cache
 /site/
 .cache/
+python/pyglacier/_build_version.txt

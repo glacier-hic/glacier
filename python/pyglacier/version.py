@@ -5,7 +5,9 @@
                 # between releases; '-dirty' with modified files), 'unknown'
 
 A glacier checkout answers with git (its release tags are vX.Y.Z): the source the files came from.
-Otherwise the installed distribution's version (the Mac wheel, pip).
+Otherwise the version a build wrote next to the package (``_build_version.txt``: the production
+image, which has neither git nor an installed distribution), else the installed distribution's
+version (the Mac wheel, pip).
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ import subprocess
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _CHECKOUT = os.path.dirname(os.path.dirname(_HERE))          # python/pyglacier -> the checkout
+_BUILD_FILE = os.path.join(_HERE, "_build_version.txt")      # written by the image's build
 
 
 @functools.lru_cache(maxsize=None)
@@ -33,6 +36,13 @@ def version() -> str:
                 return m.group(1) if m else f"git {d}"
         except (OSError, subprocess.SubprocessError):
             pass
+    try:
+        with open(_BUILD_FILE) as fh:
+            v = fh.read().strip()
+        if v:
+            return v
+    except OSError:
+        pass
     try:
         from importlib.metadata import PackageNotFoundError, version as _dist_version
         try:
