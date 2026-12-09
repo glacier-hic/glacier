@@ -274,7 +274,7 @@ some units.
 
 ### The Pythonic `HadronArray`
 
-`jetscape.HadronArray` holds a hadron file as flat arrays with sample offsets, without derived
+`pyglacier.HadronArray` holds a hadron file as flat arrays with sample offsets, without derived
 columns, and turns it into awkward arrays of `vector` four-momenta on demand, for selections and
 FastJet's array interface:
 

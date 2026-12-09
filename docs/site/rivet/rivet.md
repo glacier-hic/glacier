@@ -25,7 +25,7 @@ conda activate rivet
 rivet --version                     # tested: Rivet 4.1.5, YODA 2.1.5 (linux-aarch64)
 ```
 
-A separate environment keeps Rivet apart from the one X-SCAPE or `jetscape` runs in (its
+A separate environment keeps Rivet apart from the one X-SCAPE or `pyglacier` runs in (its
 compilers and libraries cannot clash with X-SCAPE's, PyTorch's or ROOT's), and it is what a
 user with only the HepMC3 files has. conda-forge has ready-built Rivet packages (`conda search
 -c conda-forge rivet` for your platform); Rivet's Docker images work too.
@@ -139,7 +139,7 @@ within ΔR < R subtracted from the jet's transverse momentum; every jet spectrum
 (`_raw`).
 
 ```bash
-# in the environment with jetscape (container, Mac wheel or analysis venv), in ~/glacier-analysis/rivet_ana:
+# in the environment with pyglacier (container, Mac wheel or analysis venv), in ~/glacier-analysis/rivet_ana:
 EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers, in any setup
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
 python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200

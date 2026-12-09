@@ -17,7 +17,7 @@ only the HepMC3 files.
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 26, "subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%
 flowchart TB
-  subgraph conv["1 · convert (jetscape + pyhepmc)"]
+  subgraph conv["1 · convert (pyglacier + pyhepmc)"]
     direction LR
     H["stem_hadrons_*.h5<br/>(base level)"] --> C["hadrons_to_hepmc3.py<br/>decay to standard,<br/>mother links"]
     C --> F["auau_pthat7-9<br/>.hepmc.gz: one file<br/>per pT-hat window"]

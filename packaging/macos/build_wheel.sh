@@ -1,5 +1,5 @@
 #!/bin/bash
-# build_wheel.sh -- build the xscape wheel (macOS arm64, Metal) and the pyglacier wheel.
+# build_wheel.sh -- build the glacier-macos wheel (macOS arm64, Metal) and the pyglacier wheel.
 #
 #   ./build_wheel.sh                                   # the tree tools/glacier fetch made
 #   XSCAPE_SRC=~/JetScape/X-SCAPE ./build_wheel.sh     # another X-SCAPE tree

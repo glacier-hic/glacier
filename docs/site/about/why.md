@@ -69,7 +69,7 @@ GLACIER provides both sides of this:
 ### 4. Python access to the whole framework
 
 pyglacier exposes the X-SCAPE framework to Python ([`pyjetscape_core`][pyglacier.pyjetscape_core], built with pybind11),
-and the `jetscape` package adds a "Pythonic" layer on top. With it you can build and run the
+and the `pyglacier` package adds a "Pythonic" layer on top. With it you can build and run the
 task list from Python, read the hydro, surfaces, partons and hadrons as numpy arrays, and write
 your own modules in Python (a hard process, energy loss, hadronization, an afterburner, a
 writer) without recompiling anything. The production drivers themselves are Python scripts
