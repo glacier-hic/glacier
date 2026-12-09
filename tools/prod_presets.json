@@ -137,7 +137,7 @@
       }
     },
     "mac_wheel": {
-      "title": "Apple Silicon Mac with the xscape wheel (run_jobs.sh from an xscape-examples copy, Metal; the M3 Max 64 GB settings)",
+      "title": "Apple Silicon Mac with the xscape wheel (run_jobs.sh from an glacier-examples copy, Metal; the M3 Max 64 GB settings)",
       "kind": "native", "wheel": true, "mps": false, "mac": true, "gpus": 1, "cores": 16, "mem_gb": 64,
       "settings": {
         "auau_jet": {"jobs_per_gpu": 3, "omp": 5, "rate": null, "measured": false,

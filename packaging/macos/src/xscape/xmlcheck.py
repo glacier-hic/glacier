@@ -1,5 +1,5 @@
 """
-The checks xscape-run and runJetscape make before X-SCAPE starts.
+The checks glacier-run and runJetscape make before X-SCAPE starts.
 
 * modules(): the modules a user XML makes X-SCAPE create, as JetScape::DetermineTaskListFromXML
   reads it, and what this wheel lacks of them (missing_modules()). The wheel is built without
@@ -13,7 +13,7 @@ The checks xscape-run and runJetscape make before X-SCAPE starts.
   written for C++ test programs that build their own pipeline; runJetscape runs no module
   with them and exits 0.
 * cwd_problems(): what a run in the current directory would miss (runJetscape without
-  xscape-run): 3dMCGlauber's tables/, MUSIC's music_input, '../' paths.
+  glacier-run): 3dMCGlauber's tables/, MUSIC's music_input, '../' paths.
 
 The '../' paths and the user XML's tags are checked by X-SCAPE's run_xml.py, which
 run_in_workdir.sh calls.
@@ -130,7 +130,7 @@ def missing_modules(user_xml: str, main_xml: str | None = None,
 
 
 def check_run(user_xml: str, main_xml: str | None) -> list[str]:
-    """Why xscape-run refuses ``user_xml`` (empty: it runs)."""
+    """Why glacier-run refuses ``user_xml`` (empty: it runs)."""
     if not automatic_setup(user_xml, main_xml):
         return [f"{user_xml} turns automatic module setup off "
                 "(<enableAutomaticTaskListDetermination> false). It is written for a C++ "

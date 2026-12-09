@@ -4,23 +4,23 @@ GLACIER's tools (js-contrib's `utils/` up to v1.9): setting up an environment, r
 productions on a workstation or a cluster, watching them, inspecting and moving the files;
 the container images are built from [`packaging/container/`](../packaging/container/). `glacier`,
 `gate.py`, `presets.toml`, `build_reference.sh` and `check_docs.py` fetch, build and check
-GLACIER itself; `xscape-utils` leaves them out. Each entry links
+GLACIER itself; `glacier-utils` leaves them out. Each entry links
 to its own documentation.
 
 **In the macOS xscape wheel** (0.2.0 or later) this folder is installed, and the tools are
 commands of the environment, with the same options; `--help` shows them under the command's
-name. `xscape-utils DEST` copies the folder to read or adapt.
+name. `glacier-utils DEST` copies the folder to read or adapt.
 
 | command | script |
 |---|---|
-| `xscape-prodwizard` | [`prodwizard.py`](prodwizard.py) (machine `mac_wheel`) |
-| `xscape-jobmon` | [`jobmon.py`](jobmon.py) |
-| `xscape-check-deposition` | [`check_deposition.py`](check_deposition.py) |
-| `xscape-h5-inspect` | [`h5_inspect.py`](h5_inspect.py) |
-| `xscape-osdf` | [`remote_transfer/js_osdf.py`](remote_transfer/js_osdf.py), in the wheel's environment (`JS_OSDF_NO_ENV=1`): none of its own in `~/.cache/js_osdf` |
-| `xscape-upload-follow` | [`upload_follow.py`](upload_follow.py), likewise |
-| `xscape-gcs` | [`remote_transfer/js_gcs.py`](remote_transfer/js_gcs.py), with its own environment in `~/.cache/js_gcs` (google-cloud-storage is not in the wheel) |
-| `xscape-selftest` | [`container/image_check.py`](../packaging/container/image_check.py) `--analysis`, and the LBT tables |
+| `glacier-prodwizard` | [`prodwizard.py`](prodwizard.py) (machine `mac_wheel`) |
+| `glacier-jobmon` | [`jobmon.py`](jobmon.py) |
+| `glacier-check-deposition` | [`check_deposition.py`](check_deposition.py) |
+| `glacier-h5-inspect` | [`h5_inspect.py`](h5_inspect.py) |
+| `glacier-osdf` | [`remote_transfer/js_osdf.py`](remote_transfer/js_osdf.py), in the wheel's environment (`JS_OSDF_NO_ENV=1`): none of its own in `~/.cache/js_osdf` |
+| `glacier-upload-follow` | [`upload_follow.py`](upload_follow.py), likewise |
+| `glacier-gcs` | [`remote_transfer/js_gcs.py`](remote_transfer/js_gcs.py), with its own environment in `~/.cache/js_gcs` (google-cloud-storage is not in the wheel) |
+| `glacier-selftest` | [`container/image_check.py`](../packaging/container/image_check.py) `--analysis`, and the LBT tables |
 
 ## Environments
 
@@ -59,7 +59,7 @@ python tools/h5_inspect.py out/AuAu_0_10_jet_seed0001.h5            # summary + 
 python tools/h5_compare.py before/ after/ --ignore-stamps             # same job, two code versions: same output?
 tools/remote_transfer/js_gcs.py upload /data/AuAu_c1 --what root      # -> gs://test_fno/AuAu_c1/
 tools/remote_transfer/js_osdf.py download AuAu_c1 --what h5 --to /scratch   # osdf:///fno4hic/AuAu_c1/
-xscape-osdf download AuAu_c1 --what h5 --to ~/data                        # the same, macOS xscape wheel
+glacier-osdf download AuAu_c1 --what h5 --to ~/data                        # the same, macOS xscape wheel
 ```
 
 ## Notes

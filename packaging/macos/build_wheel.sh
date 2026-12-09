@@ -116,8 +116,8 @@ case "$pythia_brew" in "$pythia_lib"*) ;; *)
   echo "Pythia xmldoc $pythia_lib does not match Homebrew pythia $pythia_brew" >&2; exit 1 ;; esac
 mkdir -p "$TREE/Pythia8"
 cp -R "$PYTHIA/share/Pythia8/xmldoc" "$PYTHIA/share/Pythia8/pdfdata" "$TREE/Pythia8/"
-# glacier's production/ and examples/ (xscape-examples copies both, side by side) and its
-# tools/ as utils/ (the xscape-* tool commands run these; xscape-utils copies them) without
+# glacier's production/ and examples/ (glacier-examples copies both, side by side) and its
+# tools/ as utils/ (the xscape-* tool commands run these; glacier-utils copies them) without
 # glacier's own (fetch, build, the gate): the tracked files only, so nothing local (a
 # credentials file in remote_transfer/) comes along
 mkdir -p "$TREE/production" "$TREE/examples" "$TREE/utils"
@@ -125,7 +125,7 @@ mkdir -p "$TREE/production" "$TREE/examples" "$TREE/utils"
 (cd "$GLACIER_ROOT/examples" && git ls-files -z . | tar --null -T - -cf -) | tar -C "$TREE/examples" -xf -
 (cd "$GLACIER_ROOT/tools" && git ls-files -z . ':!glacier' ':!gate.py' ':!presets.toml' \
    ':!build_reference.sh' ':!check_docs.py' | tar --null -T - -cf -) | tar -C "$TREE/utils" -xf -
-# xscape-selftest runs the image's check (packaging/container/image_check.py) where the wheels
+# glacier-selftest runs the image's check (packaging/container/image_check.py) where the wheels
 # up to 1.9 had it, utils/container/
 mkdir -p "$TREE/utils/container"
 cp "$GLACIER_ROOT/packaging/container/image_check.py" "$TREE/utils/container/"
@@ -139,7 +139,7 @@ fi
            external_packages/freestream-milne external_packages/js-contrib; do
     echo "$d $(git -C "$XSCAPE_SRC/$d" rev-parse HEAD) $(git -C "$XSCAPE_SRC/$d" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   done
-  echo "LBT-tables $LBT_TABLES_COMMIT (not in the wheel: xscape-fetch-data lbt)"
+  echo "LBT-tables $LBT_TABLES_COMMIT (not in the wheel: glacier-fetch-data lbt)"
   echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | tr '\n' ' ')"
   echo "deployment target $MACOSX_DEPLOYMENT_TARGET, Python $("$PYTHON_BIN" -V 2>&1 | cut -d' ' -f2)"
   echo "Homebrew: $(brew list --versions gsl boost hdf5 pythia libomp | tr '\n' ' ')"
@@ -151,11 +151,11 @@ cat "$TREE/BUILD_INFO.txt"
   > "$PKG/lbt_tables.sha256"
 
 say "4. wheel pack + delocate"
-DI=$STAGE/xscape-$XSCAPE_VERSION.dist-info
+DI=$STAGE/glacier_macos-$XSCAPE_VERSION.dist-info
 mkdir -p "$DI"
 cat > "$DI/METADATA" <<EOF
 Metadata-Version: 2.1
-Name: xscape
+Name: glacier-macos
 Version: $XSCAPE_VERSION
 Summary: X-SCAPE with MUSIC on the Metal GPU, for Apple Silicon Macs
 License: GPL-3.0-or-later
@@ -164,8 +164,8 @@ Requires-Dist: pyglacier[analysis]==$PYGLACIER_VERSION
 Requires-Dist: pelicanfs>=1.4
 Requires-Dist: google-crc32c>=1.5
 EOF
-# (pelicanfs: fsspec's osdf:// and pelican:// for the notebooks and xscape-osdf, as in the
-#  production image; google-crc32c: xscape-osdf's checksums)
+# (pelicanfs: fsspec's osdf:// and pelican:// for the notebooks and glacier-osdf, as in the
+#  production image; google-crc32c: glacier-osdf's checksums)
 cat > "$DI/WHEEL" <<EOF
 Wheel-Version: 1.0
 Generator: xscape-macos build_wheel.sh
@@ -175,22 +175,32 @@ EOF
 cat > "$DI/entry_points.txt" <<EOF
 [console_scripts]
 runJetscape = xscape.cli:run_jetscape
-xscape-run = xscape.cli:run_in_workdir
-xscape-fetch-data = xscape.cli:fetch_data
-xscape-selftest = xscape.cli:selftest
-xscape-osdf = xscape.cli:osdf
-xscape-upload-follow = xscape.cli:upload_follow
-xscape-jobmon = xscape.cli:jobmon
-xscape-prodwizard = xscape.cli:prodwizard
-xscape-h5-inspect = xscape.cli:h5_inspect
-xscape-check-deposition = xscape.cli:check_deposition
-xscape-gcs = xscape.cli:gcs
+glacier-run = xscape.cli:run_in_workdir
+glacier-fetch-data = xscape.cli:fetch_data
+glacier-selftest = xscape.cli:selftest
+glacier-osdf = xscape.cli:osdf
+glacier-upload-follow = xscape.cli:upload_follow
+glacier-jobmon = xscape.cli:jobmon
+glacier-prodwizard = xscape.cli:prodwizard
+glacier-h5-inspect = xscape.cli:h5_inspect
+glacier-check-deposition = xscape.cli:check_deposition
+glacier-gcs = xscape.cli:gcs
+xscape-run = xscape.cli:old_command
+xscape-fetch-data = xscape.cli:old_command
+xscape-selftest = xscape.cli:old_command
+xscape-osdf = xscape.cli:old_command
+xscape-upload-follow = xscape.cli:old_command
+xscape-jobmon = xscape.cli:old_command
+xscape-prodwizard = xscape.cli:old_command
+xscape-h5-inspect = xscape.cli:old_command
+xscape-check-deposition = xscape.cli:old_command
+xscape-gcs = xscape.cli:old_command
 EOF
 echo xscape > "$DI/top_level.txt"
 rm -rf "$DIST"; mkdir -p "$DIST/raw"
 "$WHEELPY" -m wheel pack "$STAGE" -d "$DIST/raw"
-"$DELOCATE" --require-archs arm64 -w "$DIST" "$DIST"/raw/xscape-*.whl
-left=$("$LISTDEPS" --all "$DIST"/xscape-*.whl | grep -E '^/(opt|usr/local)/' || true)
+"$DELOCATE" --require-archs arm64 -w "$DIST" "$DIST"/raw/glacier_macos-*.whl
+left=$("$LISTDEPS" --all "$DIST"/glacier_macos-*.whl | grep -E '^/(opt|usr/local)/' || true)
 [ -z "$left" ] || { echo "libraries outside the wheel left: $left" >&2; exit 1; }
 
 say "5. pyglacier wheel"
@@ -212,7 +222,7 @@ fi
 
 say "6. lock"
 # uv takes the target macOS from MACOSX_DEPLOYMENT_TARGET (default 13.0 for arm64)
-echo "xscape==$XSCAPE_VERSION" | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --find-links "$DIST" --generate-hashes \
+echo "glacier-macos==$XSCAPE_VERSION" | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --find-links "$DIST" --generate-hashes \
   --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin \
-  -o "$DIST/xscape-$XSCAPE_VERSION-$PYTAG.lock.txt" -q
+  -o "$DIST/glacier-$XSCAPE_VERSION-$PYTAG.lock.txt" -q
 ls -la "$DIST"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# release.sh [--upload] -- rollout step 3: the xscape release from fresh clones.
+# release.sh [--upload] -- the Mac wheels of a GLACIER release (glacier-macos, pyglacier) from fresh clones.
 #
 #   PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=<venv>/bin ./release.sh [--upload]
 #
@@ -97,12 +97,12 @@ XSCAPE_SRC=$X LBT_TABLES_DIR=$LBT LBT_TABLES_COMMIT=$LBT_TABLES_COMMIT "$HERE/bu
 [ "$UPLOAD" = 1 ] || exit 0
 
 say "GitHub release $REPO $TAG"
-XWHL=$(cd "$HERE/dist" && ls xscape-*.whl); PWHL=$(cd "$HERE/dist" && ls pyglacier-*.whl)
+XWHL=$(cd "$HERE/dist" && ls glacier_macos-*.whl); PWHL=$(cd "$HERE/dist" && ls pyglacier-*.whl)
 # a pre-release only for dev/rc/alpha/beta versions (PEP 440), else the latest release
 case "$XSCAPE_VERSION" in
-  *dev*|*rc*|*a[0-9]*|*b[0-9]*) PRE=--prerelease; TITLE="xscape $XSCAPE_VERSION (test)";
+  *dev*|*rc*|*a[0-9]*|*b[0-9]*) PRE=--prerelease; TITLE="GLACIER $XSCAPE_VERSION (test)";
     FIRST="Test build for Apple Silicon Macs, macOS 26 or later, Python $PYTHON_VERSION; not for production yet." ;;
-  *) PRE=--latest; TITLE="xscape $XSCAPE_VERSION";
+  *) PRE=--latest; TITLE="GLACIER $XSCAPE_VERSION";
     FIRST="X-SCAPE with MUSIC on the Metal GPU for Apple Silicon Macs: macOS 26 or later, Python $PYTHON_VERSION, installed with uv." ;;
 esac
 XV=$(sed -n 's/.*XscapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version.h")
@@ -119,12 +119,12 @@ JV=$(sed -n 's/.*JetScapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version
   echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyglacier $PYGLACIER_VERSION (glacier ${GLACIER_REF:0:7}); js-contrib ${JS_CONTRIB_REF:0:7}; MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; freestream-milne ${FREESTREAM_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
   echo
   echo '```bash'
-  echo "curl -LO https://github.com/$REPO/releases/download/$TAG/xscape-$XSCAPE_VERSION-$PYTAG.lock.txt"
-  echo "uv venv --managed-python ~/.venvs/xscape-$XSCAPE_VERSION --python $PYTHON_VERSION"
-  echo "source ~/.venvs/xscape-$XSCAPE_VERSION/bin/activate"
-  echo "uv pip sync xscape-$XSCAPE_VERSION-$PYTAG.lock.txt"
-  echo "xscape-fetch-data lbt && xscape-selftest"
-  echo "xscape-examples ~/xscape && xscape-utils ~/xscape/utils"
+  echo "curl -LO https://github.com/$REPO/releases/download/$TAG/glacier-$XSCAPE_VERSION-$PYTAG.lock.txt"
+  echo "uv venv --managed-python ~/.venvs/glacier-$XSCAPE_VERSION --python $PYTHON_VERSION"
+  echo "source ~/.venvs/glacier-$XSCAPE_VERSION/bin/activate"
+  echo "uv pip sync glacier-$XSCAPE_VERSION-$PYTAG.lock.txt"
+  echo "glacier-fetch-data lbt && glacier-selftest"
+  echo "glacier-examples ~/glacier-work && glacier-utils ~/glacier-work/utils"
   echo '```'
   echo
   echo "Built from:"
@@ -135,9 +135,9 @@ JV=$(sed -n 's/.*JetScapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version
 gh release create "$TAG" --repo "$REPO" $PRE --title "$TITLE" \
   --notes-file "$HERE/build/release_notes.md" "$HERE/dist/$XWHL" "$HERE/dist/$PWHL"
 BASE=https://github.com/$REPO/releases/download/$TAG
-LOCK=$HERE/dist/release/xscape-$XSCAPE_VERSION-$PYTAG.lock.txt
+LOCK=$HERE/dist/release/glacier-$XSCAPE_VERSION-$PYTAG.lock.txt
 mkdir -p "$HERE/dist/release"
-printf 'xscape @ %s/%s\npyglacier @ %s/%s\n' "$BASE" "$XWHL" "$BASE" "$PWHL" \
+printf 'glacier-macos @ %s/%s\npyglacier @ %s/%s\n' "$BASE" "$XWHL" "$BASE" "$PWHL" \
   | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --generate-hashes \
       --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin -o "$LOCK" -q
 gh release upload "$TAG" --repo "$REPO" "$LOCK"

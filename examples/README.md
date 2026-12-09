@@ -16,8 +16,8 @@ productions (hydro data for FNO4d training, the jet productions, hadronization) 
 - **ROOT:** `analysis_root` needs ROOT itself.
 - **macOS xscape wheel** ([`packaging/macos/README.md`](../packaging/macos/README.md)):
   X-SCAPE precompiled, without ROOT, PyTorch, SMASH and a few other modules. The examples run
-  from a copy, `xscape-examples ~/xscape` (and GLACIER's `tools/` with
-  `xscape-utils ~/xscape/utils`); the "Mac wheel" columns below say what runs there.
+  from a copy, `glacier-examples ~/glacier-work` (and GLACIER's `tools/` with
+  `glacier-utils ~/glacier-work/utils`); the "Mac wheel" columns below say what runs there.
 
 **With an AI assistant** (Claude Code, OpenAI Codex, Cursor, ...): start it in this directory.
 [`AGENTS.md`](AGENTS.md) tells it how commands run per installation, what the folders and
@@ -132,7 +132,7 @@ examples, the Mac wheel), `inspect_bulk_info.py` and `python_bulk_root_writer.py
 [`config/bulk_info_test.xml`](../production/config/bulk_info_test.xml): FnoHydro's
 `jetscape_user_root_bulk_test.xml` without its FNO blocks, so MUSIC only.
 
-**From a copy** (`xscape-examples DEST`, in the container and the Mac wheel) the scripts find
+**From a copy** (`glacier-examples DEST`, in the container and the Mac wheel) the scripts find
 the X-SCAPE tree through `pyglacier.paths` and run in a private working directory
 (`pyglacier.workdir.JobDir`). Before X-SCAPE starts, it checks the XMLs. A tag the main XML
 lacks, or a `../` input with no file behind it, raises `pyglacier.workdir.XMLProblem`, which

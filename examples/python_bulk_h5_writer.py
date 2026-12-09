@@ -23,7 +23,7 @@ XML requirements differ by mode and are mutually exclusive:
 Run from the X-SCAPE build directory (MUSIC resolves its input files relative to the
 current directory):
 
-    # from the build tree as below, or from anywhere (a copy made by xscape-examples,
+    # from the build tree as below, or from anywhere (a copy made by glacier-examples,
     # the container's /work, the macOS wheel): then the defaults come from
     # pyglacier.paths and the run gets its own working directory
     # (pyglacier.workdir.build_or_job_dir)

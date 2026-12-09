@@ -54,32 +54,32 @@ curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/
 
 [`install.sh`](https://github.com/glacier-hic/glacier/blob/main/packaging/macos/install.sh) does steps
 1–4 below for the latest release: it installs uv (unless a recent one is already there),
-creates the environment `~/.venvs/xscape-VER` from the release's lock file, fetches the LBT
-tables and runs `xscape-selftest`. It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded), checks the Mac
+creates the environment `~/.venvs/glacier-VER` from the release's lock file, fetches the LBT
+tables and runs `glacier-selftest`. It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded), checks the Mac
 first (Apple Silicon, macOS 26, 3 GB free) and ends with `xscape VER is installed in ...`
 and the line that activates the environment. Then, line by line, the analyses
 ([js-analysis](https://github.com/glacier-hic/glacier-analysis)), your first event (step 5) and its
 analysis:
 
 ```bash
-source ~/.venvs/xscape-1.0.0/bin/activate
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
-xscape-examples ~/xscape
-cd ~/xscape/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
-cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
+source ~/.venvs/glacier-1.0.0/bin/activate
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
+glacier-examples ~/glacier-work
+cd ~/glacier-work/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/glacier-work/out_oo
+cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_oo
 ```
 
 The `source` line is the one the script printed; it is needed in every new Terminal window. The
 clone of the analyses is needed once.
 
 Options go after `sh -s --`, e.g.
-`curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0 --examples ~/xscape`:
+`curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh -s -- --version 1.0.0 --examples ~/glacier-work`:
 
 | option | |
 |---|---|
 | `--version VER` | the release to install (default: the latest on the Releases page) |
-| `--venv DIR` | the environment (default: `~/.venvs/xscape-VER`) |
-| `--examples DIR` | also copy the examples to `DIR` (`xscape-examples`; never overwrites) |
+| `--venv DIR` | the environment (default: `~/.venvs/glacier-VER`) |
+| `--examples DIR` | also copy the examples to `DIR` (`glacier-examples`; never overwrites) |
 | `--force` | delete an existing environment first |
 | `--no-lbt`, `--no-selftest` | skip the LBT tables, the self-test |
 
@@ -94,7 +94,7 @@ The same by hand, what the script does:
 
 **Releases** are on [glacier's Releases page](https://github.com/glacier-hic/glacier/releases).
 Each one carries three files for the Mac: the `xscape` wheel (X-SCAPE, 175 MB), the `pyglacier`
-wheel (the Python package) and a **lock file**, `xscape-<version>-cp313.lock.txt`, which
+wheel (the Python package) and a **lock file**, `glacier-<version>-cp313.lock.txt`, which
 names every package of the environment with its exact version and checksum. You install
 from the lock file, so every Mac gets the same software. Below, `VER` is the release's
 version (e.g. `1.0.0`).
@@ -122,11 +122,11 @@ With Homebrew, `brew install uv` works too.
 
 ```bash
 VER=1.0.0
-mkdir -p ~/xscape && cd ~/xscape
+mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
-uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13
-source ~/.venvs/xscape-$VER/bin/activate
-uv pip sync xscape-$VER-cp313.lock.txt
+uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
+source ~/.venvs/glacier-$VER/bin/activate
+uv pip sync glacier-$VER-cp313.lock.txt
 ```
 
 `--managed-python` makes uv use its own Python, never one from Homebrew, conda or
@@ -138,16 +138,16 @@ prompt then starts with `(xscape-VER)`).
 kept in `~/Library/Caches/xscape` and shared by all your environments):
 
 ```bash
-xscape-fetch-data lbt
+glacier-fetch-data lbt
 ```
 
 It checks every file against the release's checksums and ends with
-`xscape-fetch-data: LBT tables ... (checked) -> ...`.
+`glacier-fetch-data: LBT tables ... (checked) -> ...`.
 
 **Step 4: check it**
 
 ```bash
-xscape-selftest
+glacier-selftest
 # ... image_check: ok    pyjetscape_core imports ...  ... image_check: all ok
 ```
 
@@ -159,26 +159,26 @@ and mplhep. It ends with `image_check: all ok`, and stops at the first failure w
 
 **Step 5: your first event** (one O+O event through the whole chain: 3dMCGlauber → Pythia
 with initial-state radiation → MUSIC on the GPU → Matter + LBT → iColored + iSS; under a
-minute (27 s on an M3 Max), two hadron files in `~/xscape/out_oo/`):
+minute (27 s on an M3 Max), two hadron files in `~/glacier-work/out_oo/`):
 
 ```bash
-xscape-examples ~/xscape
-cd ~/xscape/examples/pythonic
-python oo_workflow.py --events 1 --outdir ~/xscape/out_oo
+glacier-examples ~/glacier-work
+cd ~/glacier-work/examples/pythonic
+python oo_workflow.py --events 1 --outdir ~/glacier-work/out_oo
 ```
 
 **Step 6: the analyses and the event's analysis.** The physics analyses are in
 [js-analysis](https://github.com/glacier-hic/glacier-analysis) (§3); clone it next to the examples:
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis
-cd ~/xscape/js-analysis && python analysis/tutorials/first_event.py ~/xscape/out_oo
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
+cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_oo
 ```
 
-The clone is needed once. The same event from its XML alone, without Python: `xscape-run -w ~/xscape/runs/oo -u
-~/xscape/examples/pythonic/oo_workflow.xml` (section [2.2](#22-one-xml-xscape-run)).
+The clone is needed once. The same event from its XML alone, without Python: `glacier-run -w ~/glacier-work/runs/oo -u
+~/glacier-work/examples/pythonic/oo_workflow.xml` (section [2.2](#22-one-xml-xscape-run)).
 
-`xscape-utils ~/xscape/utils` copies GLACIER's tools (`jobmon.py`, `prodwizard.py`,
+`glacier-utils ~/glacier-work/utils` copies GLACIER's tools (`jobmon.py`, `prodwizard.py`,
 `h5_inspect.py`, `remote_transfer/`, ...), to read or adapt. You don't need the copy to run
 them: they are commands of the environment ([section 4](#4-productions-and-data)).
 
@@ -186,11 +186,11 @@ them: they are commands of the environment ([section 4](#4-productions-and-data)
 
 ## The rules
 
-1. **Your files live in your own directories** (e.g. `~/xscape`). The installed X-SCAPE
-   (inside `~/.venvs/...`) is not edited; the examples run from a copy (`xscape-examples`),
+1. **Your files live in your own directories** (e.g. `~/glacier-work`). The installed X-SCAPE
+   (inside `~/.venvs/...`) is not edited; the examples run from a copy (`glacier-examples`),
    because they write next to themselves.
 2. **Activate the environment** in every new Terminal window:
-   `source ~/.venvs/xscape-VER/bin/activate`.
+   `source ~/.venvs/glacier-VER/bin/activate`.
 3. **One environment per release.** A release fixes all the software; for a campaign, keep
    to one release, and don't mix files of two releases (physics fixes change results). The
    environment's `BUILD_INFO.txt` lists the commits it was built from:
@@ -205,9 +205,9 @@ Where things are:
 
 | | where |
 |---|---|
-| the environment | `~/.venvs/xscape-VER` |
+| the environment | `~/.venvs/glacier-VER` |
 | the installed X-SCAPE (data, config, BUILD_INFO.txt) | `python -c "import xscape; print(xscape.TREE)"` |
-| the examples: production scripts, notebooks, XMLs | your copy, e.g. `~/xscape/examples` (`xscape-examples`) |
+| the examples: production scripts, notebooks, XMLs | your copy, e.g. `~/glacier-work/examples` (`glacier-examples`) |
 | the LBT tables | `~/Library/Caches/xscape/LBT-tables-<commit>` |
 
 ---
@@ -222,26 +222,26 @@ server or in the container. Their full documentation:
 (the two stages).
 
 ```bash
-cd ~/xscape/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_AuAu_0_10_jet
 
 # Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
-python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/xscape/prod/out
+python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
 
 # a campaign: 20 jobs x 25 events, unique seeds, 3 jobs at a time on the GPU
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
-  ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/xscape/prod/out
+  ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
 
 # stage 2 (hadronization) on the CPU
-python run_hadronize.py ~/xscape/prod/out -j 4 --oversample 500 --n-frag 50
+python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
 
 # O+O with initial-state radiation
-cd ~/xscape/production/prod_OO_isr
-python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
+cd ~/glacier-work/production/prod_OO_isr
+python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_oo
 ```
 
-- **Put OUTDIR one level inside a directory of yours** (`~/xscape/prod/out`): every job
+- **Put OUTDIR one level inside a directory of yours** (`~/glacier-work/prod/out`): every job
   records its seed in `OUTDIR/../seeds_used.tsv`.
-- **Your own physics settings:** copy a user XML from `~/xscape/production/config/`, edit it,
+- **Your own physics settings:** copy a user XML from `~/glacier-work/production/config/`, edit it,
   and pass it with `--user-xml my.xml`.
 - **Several jobs at once:** on an M3 Max, `-j 3` with `OMP_NUM_THREADS=5` and
   `OMP_WAIT_POLICY=passive` gave the most events per hour (`-j` × threads ≈ the
@@ -254,19 +254,19 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
   events. The O+O and Ne+Ne XMLs at 5.36 TeV are in `config/`:
 
   ```bash
-  cd ~/xscape/production/prod_AuAu_0_10_jet
-  python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only --outdir ~/xscape/prod/extra
+  cd ~/glacier-work/production/prod_AuAu_0_10_jet
+  python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only --outdir ~/glacier-work/prod/extra
   python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
       --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5 \
-      --outdir ~/xscape/prod/nene
-  TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 4 30 1 ~/xscape/prod/oo_mb \
+      --outdir ~/glacier-work/prod/nene
+  TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 4 30 1 ~/glacier-work/prod/oo_mb \
       --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
       --hard none --extra-hard --hadrons-only
-  python ~/xscape/js-analysis/analysis/bulk/bulk_obs.py ~/xscape/prod/oo_mb   # Nch, [pT], v_n{2} (js-analysis, §3)
+  python ~/glacier-work/glacier-analysis/analysis/bulk/bulk_obs.py ~/glacier-work/prod/oo_mb   # Nch, [pT], v_n{2} (js-analysis, §3)
   ```
 
   These XMLs need X-SCAPE's `<extraHard>` (0.2.0 or later). In an older environment
-  `xscape-run` and the scripts stop with `tags of ... that the main XML ... lacks: <extraHard>`.
+  `glacier-run` and the scripts stop with `tags of ... that the main XML ... lacks: <extraHard>`.
 
 ---
 
@@ -274,16 +274,16 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/xscape/prod/out_oo
 
 ### 2.1 Start from the examples
 
-`xscape-examples DEST` copies GLACIER's production drivers into `DEST/production` (the
+`glacier-examples DEST` copies GLACIER's production drivers into `DEST/production` (the
 production scripts and notebooks, the user XMLs in `config/`) and its examples into
 `DEST/examples` (the Pythonic examples in `pythonic/`, the toy modules in `python_modules/`).
 `DEST` may already hold other things (your js-analysis clone); `DEST/production` and
 `DEST/examples` must be new. It never overwrites. The analyses are not among them: they are in js-analysis ([§3](#3-analysis)).
 
 ```bash
-xscape-examples ~/xscape          # once (done in Get started)
-cd ~/xscape/examples/pythonic
-python oo_workflow.py --events 3 --seed 7 --outdir ~/xscape/out_oo
+glacier-examples ~/glacier-work          # once (done in Get started)
+cd ~/glacier-work/examples/pythonic
+python oo_workflow.py --events 3 --seed 7 --outdir ~/glacier-work/out_oo
 ```
 
 [`oo_workflow.py`](https://github.com/glacier-hic/glacier/blob/main/examples/pythonic/oo_workflow.py)
@@ -291,15 +291,15 @@ takes any user XML with `--xml`. Its notebook version, `oo_workflow.ipynb` (the 
 the hadron files read back, awkward arrays, spectra with errors, FastJet), runs in
 [Jupyter](#jupyter).
 
-### 2.2 One XML: xscape-run
+### 2.2 One XML: glacier-run
 
-`xscape-run -w RUN_DIR -u USER_XML` runs X-SCAPE's `runJetscape` on a user XML in a directory
+`glacier-run -w RUN_DIR -u USER_XML` runs X-SCAPE's `runJetscape` on a user XML in a directory
 of its own, with no Python of yours. It takes any XML as it is: the examples' and X-SCAPE's
 own test XMLs (in `xscape.TREE / "config"`). Your file is not changed:
 
 ```bash
-xscape-run -w ~/xscape/runs/oo -u ~/xscape/examples/pythonic/oo_workflow.xml
-xscape-run -w ~/xscape/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"
+glacier-run -w ~/glacier-work/runs/oo -u ~/glacier-work/examples/pythonic/oo_workflow.xml
+glacier-run -w ~/glacier-work/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"
 ```
 
 `RUN_DIR` gets copies of both XMLs, `jetscape_main.xml` and `<name>.run.xml`, with every
@@ -308,7 +308,7 @@ xscape-run -w ~/xscape/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE
 in `RUN_DIR`: links to the tables, a private `music_input` and every output. Give your own
 input files as absolute paths.
 
-Before anything runs, `xscape-run` checks the XML and stops (exit status 3, nothing run) if:
+Before anything runs, `glacier-run` checks the XML and stops (exit status 3, nothing run) if:
 
 | it reports | because |
 |---|---|
@@ -320,7 +320,7 @@ Before anything runs, `xscape-run` checks the XML and stops (exit status 3, noth
 
 `-f` runs anyway. Plain `runJetscape USER_XML` runs in the current directory, which must have
 what the XML reads there (3dMCGlauber's `tables/`, MUSIC's `music_input`, the `../` paths). It
-stops and points to `xscape-run` when those are missing.
+stops and points to `glacier-run` when those are missing.
 
 ### 2.3 A script of your own
 
@@ -328,13 +328,13 @@ Put your script and its user XML in a directory of yours (start from a copy of
 `examples/pythonic/oo_workflow.xml` and `oo_workflow.py`). The skeleton every such script has:
 
 ```python
-# ~/xscape/mine/my_job.py
+# ~/glacier-work/mine/my_job.py
 import os
 import pyglacier as js
 from pyglacier.hadrons_h5 import HadronH5Writer
 
-out = os.path.expanduser("~/xscape/out_mine")
-with js.JobDir(out, os.path.expanduser("~/xscape/mine/my_job.xml")) as job:   # private working directory
+out = os.path.expanduser("~/glacier-work/out_mine")
+with js.JobDir(out, os.path.expanduser("~/glacier-work/mine/my_job.xml")) as job:   # private working directory
     with js.per_event(job.main_xml, job.user_xml) as driver, \
          HadronH5Writer(f"{out}/my_job_hadrons.h5", tag="jet_frag", n_samples=1) as h5:
         for i in driver.events():                                          # one iteration per event
@@ -344,13 +344,13 @@ with js.JobDir(out, os.path.expanduser("~/xscape/mine/my_job.xml")) as job:   # 
 ```
 
 ```bash
-cd ~/xscape/mine && python my_job.py
+cd ~/glacier-work/mine && python my_job.py
 ```
 
 - `js.JobDir(out_dir, user_xml)` copies your XML to `out_dir/`, points it at the installed
   X-SCAPE's tables, gives the job a private working directory `out_dir/work/<name>` and removes
   it after a successful run. Use absolute output paths: inside the `with` the current directory
-  is that working directory. It checks the XMLs as `xscape-run` does: a tag the main XML lacks
+  is that working directory. It checks the XMLs as `glacier-run` does: a tag the main XML lacks
   or an input with no file behind it raises `pyglacier.workdir.XMLProblem` before X-SCAPE starts.
 - `driver.events()`, `final_parton_array()`, `hadron_array()`, the hadron files, writing a
   module of your own in Python: [`PYTHONIC.md`](https://github.com/glacier-hic/glacier/blob/main/python/PYTHONIC.md).
@@ -397,15 +397,15 @@ production files and this environment has everything they need: clone it next to
 and run them from the clone.
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git ~/xscape/js-analysis   # once
-cd ~/xscape/js-analysis
-python analysis/wake_hadrons.py ~/xscape/prod/out -o wake_hadrons.h5    # jet and wake observables
-python env/check_env.py ~/xscape/prod/out                               # the packages, every file
+git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # once
+cd ~/glacier-work/glacier-analysis
+python analysis/wake_hadrons.py ~/glacier-work/prod/out -o wake_hadrons.h5    # jet and wake observables
+python env/check_env.py ~/glacier-work/prod/out                               # the packages, every file
 git pull                                                                # later: update the analyses
 ```
 
 Without git (macOS offers it with the Command Line Tools on first use):
-`curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/xscape && mv ~/xscape/js-analysis-main ~/xscape/js-analysis`.
+`curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/glacier-work && mv ~/glacier-work/js-analysis-main ~/glacier-work/glacier-analysis`.
 The installed `pyglacier` points the analyses at this environment's drivers, so the scripts that
 make their own input files run the wheel's X-SCAPE on the GPU, with no `JS_EXAMPLE` to set.
 js-analysis needs the readers of 1.9 or later: any GLACIER release.
@@ -413,8 +413,8 @@ js-analysis needs the readers of 1.9 or later: any GLACIER release.
 A script of your own reads the files with the same readers:
 
 ```bash
-cd ~/xscape/mine
-python my_analysis.py ~/xscape/prod/out
+cd ~/glacier-work/mine
+python my_analysis.py ~/glacier-work/prod/out
 ```
 
 Reading the files: `js.HadronArray.from_h5("..._hadrons_jet_frag.h5")`, `.to_awkward()`,
@@ -458,41 +458,41 @@ duration, disk and memory, with checks (events per job, memory, campaign name). 
 plan, or saves it as a script (`--save launch.sh`). It never starts jobs:
 
 ```bash
-xscape-prodwizard --list                                   # productions and machines
-xscape-prodwizard --preset auau_jet --machine mac_wheel --events 300 --campaign c1
+glacier-prodwizard --list                                   # productions and machines
+glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300 --campaign c1
 ```
 
 `--machine mac_wheel` (the default inside this environment) writes commands for it. It
 activates `$VIRTUAL_ENV` (default `~/.venvs/xscape`), `cd`s into your copy of the examples
-(`$XSCAPE_EXAMPLES`, default `~/xscape/examples`), runs `run_jobs.sh` and watches with
-`xscape-jobmon`.
+(`$XSCAPE_EXAMPLES`, default `~/glacier-work/examples`), runs `run_jobs.sh` and watches with
+`glacier-jobmon`.
 
 **Run and watch:**
 
 ```bash
-cd ~/xscape/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_AuAu_0_10_jet
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
-  caffeinate -i ./run_jobs.sh -j 3 --campaign c1 20 15 0 ~/xscape/prod/c1
-xscape-jobmon ~/xscape/prod/c1 --tui                       # in a second Terminal window
-xscape-check-deposition ~/xscape/prod/c1                   # jobs whose jets deposited too little
+  caffeinate -i ./run_jobs.sh -j 3 --campaign c1 20 15 0 ~/glacier-work/prod/c1
+glacier-jobmon ~/glacier-work/prod/c1 --tui                       # in a second Terminal window
+glacier-check-deposition ~/glacier-work/prod/c1                   # jobs whose jets deposited too little
 ```
 
-**Look into a file:** `xscape-h5-inspect FILE.h5 [--stats]` shows any HDF5 file, with
+**Look into a file:** `glacier-h5-inspect FILE.h5 [--stats]` shows any HDF5 file, with
 GLACIER's pair, hydro and hadron formats decoded.
 
 **Move files to and from the OSDF** (`osdf:///fno4hic`). Reading the public namespace needs no
 login. Writing needs a browser login once per Mac, or a token file (`--token-file`):
 
 ```bash
-xscape-osdf login                                          # once; xscape-osdf status: who, how long
-xscape-osdf upload ~/xscape/prod/c1 --what h5              # -> osdf:///fno4hic/c1/
-xscape-osdf ls c1 --what h5
-xscape-osdf download c1 --what h5 --to ~/xscape/data       # -> ~/xscape/data/c1/
-xscape-upload-follow ~/xscape/prod/c1 c1 --follow          # upload jobs as they finish
+glacier-osdf login                                          # once; glacier-osdf status: who, how long
+glacier-osdf upload ~/glacier-work/prod/c1 --what h5              # -> osdf:///fno4hic/c1/
+glacier-osdf ls c1 --what h5
+glacier-osdf download c1 --what h5 --to ~/glacier-work/data       # -> ~/glacier-work/data/c1/
+glacier-upload-follow ~/glacier-work/prod/c1 c1 --follow          # upload jobs as they finish
 ```
 
 These run in this environment, which has pelicanfs: they make no environment of their own in
-`~/.cache/js_osdf`, as the scripts do elsewhere. `xscape-gcs` does the same for Google Cloud
+`~/.cache/js_osdf`, as the scripts do elsewhere. `glacier-gcs` does the same for Google Cloud
 Storage with a service-account key; on its first use it makes its own environment in
 `~/.cache/js_gcs` (google-cloud-storage is not in this one).
 
@@ -505,8 +505,8 @@ The tools' documentation: [`tools/README.md`](https://github.com/glacier-hic/gla
 ## Jupyter
 
 ```bash
-source ~/.venvs/xscape-VER/bin/activate
-cd ~/xscape/examples
+source ~/.venvs/glacier-VER/bin/activate
+cd ~/glacier-work/examples
 jupyter lab
 ```
 
@@ -514,8 +514,8 @@ It opens in your browser. The notebooks run with the environment's Python ("Pyth
 (ipykernel)"); simulations in a notebook use the GPU as scripts do. Stop it with Ctrl-C
 (twice) in the Terminal.
 
-**VS Code:** open `~/xscape/examples`, then "Python: Select Interpreter" (and for notebooks
-"Select Kernel") → `~/.venvs/xscape-VER/bin/python`.
+**VS Code:** open `~/glacier-work/examples`, then "Python: Select Interpreter" (and for notebooks
+"Select Kernel") → `~/.venvs/glacier-VER/bin/python`.
 
 ---
 
@@ -526,7 +526,7 @@ hydro (torch), LHAPDF6 for Pythia, Martini's data and X-SCAPE's test hydro files
 them stops with a message naming what is missing; for those, use a source build or the
 production container.
 
-**X-SCAPE's test XMLs** (`xscape.TREE / "config"`), with `xscape-run`:
+**X-SCAPE's test XMLs** (`xscape.TREE / "config"`), with `glacier-run`:
 
 | | XMLs |
 |---|---|
@@ -537,7 +537,7 @@ production container.
 | stop: tag unknown to X-SCAPE | `_MCGlauberMUSIC`, `3D/*` (2): `<nEvents_MCGla>` is in no main XML |
 | stop: LHAPDF6 | `_nPDF_test` |
 
-**The examples** (your `xscape-examples` copy): everything runs but:
+**The examples** (your `glacier-examples` copy): everything runs but:
 
 | example | needs |
 |---|---|
@@ -558,25 +558,25 @@ software. With the script (the latest release, or `sh -s -- --version VER`):
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
-source ~/.venvs/xscape-<new version>/bin/activate
-xscape-examples ~/xscape-<new version>   # the examples of this release
+source ~/.venvs/glacier-<new version>/bin/activate
+glacier-examples ~/xscape-<new version>   # the examples of this release
 ```
 
 or by hand:
 
 ```bash
 VER=<new version>
-cd ~/xscape
+cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/xscape-$VER-cp313.lock.txt
-uv venv --managed-python ~/.venvs/xscape-$VER --python 3.13 && source ~/.venvs/xscape-$VER/bin/activate
-uv pip sync xscape-$VER-cp313.lock.txt
-xscape-fetch-data lbt                    # reuses the tables in the cache when they match
-xscape-selftest
-xscape-examples ~/xscape-$VER   # the examples of this release
-xscape-utils ~/xscape/utils-$VER         # its tools, to read (optional)
+uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13 && source ~/.venvs/glacier-$VER/bin/activate
+uv pip sync glacier-$VER-cp313.lock.txt
+glacier-fetch-data lbt                    # reuses the tables in the cache when they match
+glacier-selftest
+glacier-examples ~/xscape-$VER   # the examples of this release
+glacier-utils ~/glacier-work/utils-$VER         # its tools, to read (optional)
 ```
 
-**Removing:** `rm -rf ~/.venvs/xscape-VER` (one environment),
+**Removing:** `rm -rf ~/.venvs/glacier-VER` (one environment),
 `rm -rf ~/Library/Caches/xscape` (the LBT tables), `uv cache clean` (uv's downloads).
 uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 
@@ -592,18 +592,18 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 | `install.sh: ... exists but is no environment` | `--venv` names a directory that is not an environment: another directory, or `--force` to replace it |
 | `... has no wheels with a matching platform tag` | the Mac runs macOS older than 26, or has an Intel processor: update macOS; Intel Macs are not supported |
 | `zsh: no matches found: pyglacier[analysis]...` | quote the argument: `"pyglacier[analysis] @ ..."` |
-| `ModuleNotFoundError: No module named 'jetscape'` | the environment is not active: `source ~/.venvs/xscape-VER/bin/activate` |
+| `ModuleNotFoundError: No module named 'jetscape'` | the environment is not active: `source ~/.venvs/glacier-VER/bin/activate` |
 | `import pyglacier` takes a source checkout, or `JobDir: not found: .../music_input` | `PYTHONPATH`, `XSCAPE` or `JETSCAPE_BUILD` set (e.g. in `~/.zshrc`): `unset PYTHONPATH XSCAPE JETSCAPE_BUILD` |
-| LBT: `cannot open ... LBT-tables` | step 3 not done in this environment: `xscape-fetch-data lbt` |
-| `xscape-fetch-data: ... file(s) missing or different` | an interrupted download: `rm -rf ~/Library/Caches/xscape/LBT-tables-*` and run it again |
-| `xscape-examples: ... exists and is not empty` | it never overwrites: give another directory |
-| `python: can't open file 'run_prod_jet.py'` | run it from `~/xscape/production/prod_AuAu_0_10_jet` (the copy), not from elsewhere |
-| `sh: ./Metropolis.e: No such file or directory`, then `Can not generate ...` | `runJetscape` (0.1.0) in a directory without 3dMCGlauber's `tables/`: use `xscape-run -w RUN_DIR -u USER_XML`. From 0.2.0 `runJetscape` stops first and says so |
-| `runJetscape: ... reads files relative to the current directory` | the same: `xscape-run` (section [2.2](#22-one-xml-xscape-run)); `XSCAPE_RUN_HERE=1` runs there anyway |
-| `xscape-run: ... needs modules this xscape wheel does not have`, `... automatic module setup off`, `... LHAPDF6` | the XML can't run with the wheel ([What runs with the wheel](#what-runs-with-the-wheel)); `-f` runs anyway |
+| LBT: `cannot open ... LBT-tables` | step 3 not done in this environment: `glacier-fetch-data lbt` |
+| `glacier-fetch-data: ... file(s) missing or different` | an interrupted download: `rm -rf ~/Library/Caches/xscape/LBT-tables-*` and run it again |
+| `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
+| `python: can't open file 'run_prod_jet.py'` | run it from `~/glacier-work/production/prod_AuAu_0_10_jet` (the copy), not from elsewhere |
+| `sh: ./Metropolis.e: No such file or directory`, then `Can not generate ...` | `runJetscape` (0.1.0) in a directory without 3dMCGlauber's `tables/`: use `glacier-run -w RUN_DIR -u USER_XML`. From 0.2.0 `runJetscape` stops first and says so |
+| `runJetscape: ... reads files relative to the current directory` | the same: `glacier-run` (section [2.2](#22-one-xml-xscape-run)); `XSCAPE_RUN_HERE=1` runs there anyway |
+| `glacier-run: ... needs modules this xscape wheel does not have`, `... automatic module setup off`, `... LHAPDF6` | the XML can't run with the wheel ([What runs with the wheel](#what-runs-with-the-wheel)); `-f` runs anyway |
 | `tags of ... that the main XML ... lacks: <extraHard>` | an XML newer than the environment's X-SCAPE: install the current release |
 | `ValueError: Protocol not known: osdf` | an environment older than 0.2.0, which has no pelicanfs: install the current release, or `uv pip install pelicanfs` |
-| `js_osdf: No module named 'google_crc32c' ... ~/.cache/js_osdf/venv` | the same, with `tools/remote_transfer/js_osdf.py` from a copy: use `xscape-osdf` of a 0.2.0 environment |
+| `js_osdf: No module named 'google_crc32c' ... ~/.cache/js_osdf/venv` | the same, with `tools/remote_transfer/js_osdf.py` from a copy: use `glacier-osdf` of a 0.2.0 environment |
 | MUSIC slow, no GPU | inside a virtual machine or a container there is no Metal GPU: run natively in Terminal |
 | `ModuleNotFoundError: ROOT` | ROOT is not in this environment (see section 1); uproot reads ROOT files |
 
@@ -615,19 +615,19 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 
 | command | does |
 |---|---|
-| `xscape-fetch-data lbt [--from DIR]` | the LBT tables into `~/Library/Caches/xscape` (`$XSCAPE_CACHE`), checked, linked into this environment; `--from` uses tables already on disk |
-| `xscape-selftest` | checks the environment ([Step 4](#get-started)) |
-| `xscape-examples [DEST]` | copies the examples to `DEST` (default `./examples`); never overwrites |
-| `xscape-utils [DEST]` | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites |
-| `xscape-run -w RUN_DIR -u USER_XML [-m MAIN_XML] [-f]` | X-SCAPE's `runJetscape` on a user XML in its own directory (`run_in_workdir.sh`), the XML's `../` paths made absolute in copies, checked first ([2.2](#22-one-xml-xscape-run)); e.g. 2 pp events: `xscape-run -w ~/xscape/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"` |
+| `glacier-fetch-data lbt [--from DIR]` | the LBT tables into `~/Library/Caches/xscape` (`$XSCAPE_CACHE`), checked, linked into this environment; `--from` uses tables already on disk |
+| `glacier-selftest` | checks the environment ([Step 4](#get-started)) |
+| `glacier-examples [DEST]` | copies the examples to `DEST` (default `./examples`); never overwrites |
+| `glacier-utils [DEST]` | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites |
+| `glacier-run -w RUN_DIR -u USER_XML [-m MAIN_XML] [-f]` | X-SCAPE's `runJetscape` on a user XML in its own directory (`run_in_workdir.sh`), the XML's `../` paths made absolute in copies, checked first ([2.2](#22-one-xml-xscape-run)); e.g. 2 pp events: `glacier-run -w ~/glacier-work/runs/pp -u "$(python -c 'import xscape; print(xscape.TREE)')/config/jetscape_user.xml"` |
 | `runJetscape USER_XML [MAIN_XML]` | X-SCAPE's executable with this environment's data, in the current directory (stops if the XML needs files the directory lacks) |
-| `xscape-prodwizard [--preset P --machine mac_wheel --events N ...]` | plans a production: commands, rates, disk, memory, checks (`tools/prodwizard.py`; no options: the terminal UI) |
-| `xscape-jobmon OUTDIR [--tui] [--watch]` | a `run_jobs.sh` production's progress, rate, ETA and failures (`tools/jobmon.py`) |
-| `xscape-check-deposition DIR...` | jet jobs whose jets deposited far less than the campaign's median (`tools/check_deposition.py`) |
-| `xscape-h5-inspect FILE... [--stats]` | any HDF5 file, GLACIER's formats decoded (`tools/h5_inspect.py`) |
-| `xscape-osdf {login,status,ls,du,upload,download,rm} ...` | production files on the OSDF, `osdf:///fno4hic` (`tools/remote_transfer/js_osdf.py`, in this environment) |
-| `xscape-upload-follow OUTBASE REMOTE [--follow] [--delete ...]` | uploads a production's finished jobs while it runs (`tools/upload_follow.py`) |
-| `xscape-gcs {ls,upload,download,...} ...` | the same for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`; its own environment in `~/.cache/js_gcs`) |
+| `glacier-prodwizard [--preset P --machine mac_wheel --events N ...]` | plans a production: commands, rates, disk, memory, checks (`tools/prodwizard.py`; no options: the terminal UI) |
+| `glacier-jobmon OUTDIR [--tui] [--watch]` | a `run_jobs.sh` production's progress, rate, ETA and failures (`tools/jobmon.py`) |
+| `glacier-check-deposition DIR...` | jet jobs whose jets deposited far less than the campaign's median (`tools/check_deposition.py`) |
+| `glacier-h5-inspect FILE... [--stats]` | any HDF5 file, GLACIER's formats decoded (`tools/h5_inspect.py`) |
+| `glacier-osdf {login,status,ls,du,upload,download,rm} ...` | production files on the OSDF, `osdf:///fno4hic` (`tools/remote_transfer/js_osdf.py`, in this environment) |
+| `glacier-upload-follow OUTBASE REMOTE [--follow] [--delete ...]` | uploads a production's finished jobs while it runs (`tools/upload_follow.py`) |
+| `glacier-gcs {ls,upload,download,...} ...` | the same for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`; its own environment in `~/.cache/js_gcs`) |
 
 **Python:** `import pyglacier as js` (`import jetscape` is the same package; `js.JobDir`, `js.per_event`, the readers);
 `pyglacier.paths.xscape_root()`, `build_dir()`, `main_xml()`, `examples_dir()`, `utils_dir()`;
@@ -637,10 +637,10 @@ uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.
 
 | variable | default | for |
 |---|---|---|
-| `XSCAPE_CACHE` | `~/Library/Caches/xscape` | where `xscape-fetch-data` keeps the LBT tables |
+| `XSCAPE_CACHE` | `~/Library/Caches/xscape` | where `glacier-fetch-data` keeps the LBT tables |
 | `XSCAPE`, `JETSCAPE_BUILD` | unset | a source build instead of the installed X-SCAPE; leave unset |
 | `XSCAPE_RUN_HERE` | unset | `1`: `runJetscape` runs in the current directory even if it lacks what the XML reads there |
-| `XSCAPE_EXAMPLES` | `~/xscape/examples` | `xscape-prodwizard --machine mac_wheel`: your copy of the examples |
+| `XSCAPE_EXAMPLES` | `~/glacier-work/examples` | `glacier-prodwizard --machine mac_wheel`: your copy of the examples |
 | `OMP_NUM_THREADS`, `OMP_WAIT_POLICY` | all cores, active | threads per job; `passive` when several jobs share the Mac |
 
 `PYTHIA8DATA`, `XSCAPE_DATA_DIR`, `HYDROPROGRAMPATH` and `LBT_TABLES_PATH` are set by the

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# xscape-examples [DEST] -- copy the production drivers and the examples into DEST/production
+# glacier-examples [DEST] -- copy the production drivers and the examples into DEST/production
 # and DEST/examples (default DEST: /work), writable copies to run and adapt.
 #
 # The image's tree (/opt/glacier) is read-only (Apptainer) or root-owned (Docker --user), so
 # notebooks and scripts that write next to themselves run from a copy:
 #
-#   xscape-examples                 # -> /work/production, /work/examples
-#   xscape-examples ~/my_copy       # -> ~/my_copy/production, ~/my_copy/examples
+#   glacier-examples                 # -> /work/production, /work/examples
+#   glacier-examples ~/my_copy       # -> ~/my_copy/production, ~/my_copy/examples
 #
 # pyglacier.copy_examples, the same command as in the Mac wheel: DEST may hold other things,
 # its production/ and examples/ must be new or empty; nothing is overwritten.  The copies

@@ -51,7 +51,7 @@ from check_deposition import rows as deposition_rows  # noqa: E402
 
 
 #: --help: the command of the macOS xscape wheel (xscape-macos cli.py runs this script)
-WHEEL = "In the macOS xscape wheel this is the command xscape-jobmon, in the wheel's environment: xscape-jobmon ~/xscape/production/prod_AuAu_0_10_jet/out/c1 --tui"
+WHEEL = "In the macOS xscape wheel this is the command glacier-jobmon, in the wheel's environment: glacier-jobmon ~/glacier-work/production/prod_AuAu_0_10_jet/out/c1 --tui"
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 EVENT_DONE = re.compile(r"^(\S+): event (\d+)/(\d+) done in ([0-9.]+) s")

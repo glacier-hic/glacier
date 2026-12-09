@@ -26,8 +26,8 @@ transfer_core.py next to it.
     ./js_osdf.py status                                # who, scopes, time left
     ./js_osdf.py logout                                # forget the browser login
 
-In the macOS xscape wheel the same is the command xscape-osdf (xscape-osdf login, xscape-osdf
-ls, xscape-osdf download AuAu_c1 --what h5 --to ~/data, ...): it runs in the wheel's
+In the macOS xscape wheel the same is the command glacier-osdf (glacier-osdf login, glacier-osdf
+ls, glacier-osdf download AuAu_c1 --what h5 --to ~/data, ...): it runs in the wheel's
 environment, which has pelicanfs, and makes none in ~/.cache/js_osdf.
 
 What (``--what``, a comma list; default all) -- by file name, as for js_gcs.py:
@@ -83,7 +83,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import transfer_core as core  # noqa: E402
 
 #: how to start this tool again, for the hints: ./js_osdf.py, or the command it was started
-#: as (xscape-osdf in the macOS wheel)
+#: as (glacier-osdf in the macOS wheel)
 CMD = "./js_osdf.py" if sys.argv[0].endswith(".py") else os.path.basename(sys.argv[0])
 
 ENV = core.Env("js_osdf", ("pelicanfs>=1.4", "aiowebdav2<1", "google-crc32c>=1.5", "h5py>=3.0"),

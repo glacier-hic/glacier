@@ -555,7 +555,7 @@ def build_or_job_dir(out_dir, user_xml, main_xml=None, *, name=None, keep=False)
     In a build tree (``music_input`` in the current directory: the old way, ``cd
     X-SCAPE/build_gpu`` and run the script from there) it runs right here with the XMLs as
     given, as these scripts always did.  Anywhere else -- a copy of the examples
-    (xscape-examples), the container's /work, the macOS wheel -- it runs in a JobDir under
+    (glacier-examples), the container's /work, the macOS wheel -- it runs in a JobDir under
     ``out_dir`` (``keep``: leave its working directory, e.g. for files the XML writes there).
     Give output paths absolute: a JobDir changes the current directory.
     """

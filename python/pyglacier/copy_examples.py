@@ -1,20 +1,20 @@
 """
 python/pyglacier/copy_examples.py
 
-``xscape-examples [DEST]`` -- copy PyJetscape's examples into a writable directory: the
+``glacier-examples [DEST]`` -- copy PyJetscape's examples into a writable directory: the
 console script of the installed package (the xscape wheel), the Python twin of the
-production image's utils/container/xscape-examples.
+production image's utils/container/glacier-examples.
 
-``xscape-utils [DEST]`` -- the same for the tools (glacier's tools/, js-contrib's utils/ up
+``glacier-utils [DEST]`` -- the same for the tools (glacier's tools/, js-contrib's utils/ up
 to v1.9: jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...), to read or adapt;
 pyglacier.paths.utils_dir().
 
 The examples write next to themselves, and an installed or image tree is read-only, so
 they run from a copy:
 
-    xscape-examples                 # -> /work/production, /work/examples in the image,
+    glacier-examples                 # -> /work/production, /work/examples in the image,
                                     #    else ./production, ./examples
-    xscape-examples ~/xscape        # -> ~/xscape/production, ~/xscape/examples
+    glacier-examples ~/glacier-work        # -> ~/glacier-work/production, ~/glacier-work/examples
 
 Copies the production drivers and their configs (pyglacier.paths.production_dir()) to
 DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, python_modules/,
@@ -71,7 +71,7 @@ def _tracked_files(src: str) -> list[str] | None:
     return [f for f in r.stdout.decode().split("\0") if f]
 
 
-def copy_tree(src: str, dest: str, prog: str = "xscape-examples", skip=()) -> str:
+def copy_tree(src: str, dest: str, prog: str = "glacier-examples", skip=()) -> str:
     """Copy ``src`` into ``dest`` (new or empty) -> ``src``: in a git checkout the tracked
     files only, else everything but outputs and caches (_EXCLUDE); never the top-level
     names in ``skip``."""
@@ -104,14 +104,14 @@ def copy_examples(dest: str) -> str:
     installed tree with one folder for both: into ``dest`` itself, new or empty."""
     prod, ex = paths.production_dir(), paths.examples_dir()
     if os.path.realpath(prod) == os.path.realpath(ex):          # one folder for both
-        return copy_tree(str(ex), dest, "xscape-examples")
+        return copy_tree(str(ex), dest, "glacier-examples")
     targets = (os.path.join(dest, "production"), os.path.join(dest, "examples"))
     for t in targets:                                  # check both before copying either
         if os.path.exists(t) and (not os.path.isdir(t) or os.listdir(t)):
-            raise FileExistsError(f"xscape-examples: {t} exists and is not empty; give another "
+            raise FileExistsError(f"glacier-examples: {t} exists and is not empty; give another "
                                   "DEST (nothing is overwritten)")
-    copy_tree(str(prod), targets[0], "xscape-examples")
-    copy_tree(str(ex), targets[1], "xscape-examples")
+    copy_tree(str(prod), targets[0], "glacier-examples")
+    copy_tree(str(ex), targets[1], "glacier-examples")
     for name in ("AGENTS.md", "CLAUDE.md"):            # for an assistant opened in DEST
         src, to = os.path.join(ex, name), os.path.join(dest, name)
         if os.path.isfile(src) and not os.path.lexists(to):
@@ -126,13 +126,13 @@ GLACIER_ONLY = ("glacier", "gate.py", "presets.toml", "build_reference.sh", "che
 def copy_utils(dest: str) -> str:
     """Copy the tools (glacier's tools/, js-contrib's utils/ up to v1.9) into ``dest`` (new or
     empty) -> the source directory."""
-    return copy_tree(str(paths.utils_dir()), dest, "xscape-utils", skip=GLACIER_ONLY)
+    return copy_tree(str(paths.utils_dir()), dest, "glacier-utils", skip=GLACIER_ONLY)
 
 
 def main(argv=None) -> int:
     default = "/work" if os.path.isdir("/work") else "."
     p = argparse.ArgumentParser(
-        prog="xscape-examples",
+        prog="glacier-examples",
         description="Copy the production drivers and the examples into DEST/production and "
                     "DEST/examples, writable copies to run and adapt.")
     p.add_argument("dest", nargs="?", default=default,
@@ -146,7 +146,7 @@ def main(argv=None) -> int:
         print(e, file=sys.stderr)
         return 1
     split = os.path.isdir(os.path.join(dest, "production"))
-    print(f"xscape-examples: {src} -> "
+    print(f"glacier-examples: {src} -> "
           + (f"{os.path.join(dest, 'production')}, {os.path.join(dest, 'examples')}" if split else dest))
     first = (os.path.join(dest, "examples", "pythonic") if split
              else os.path.join(dest, "pythonic"))
@@ -157,7 +157,7 @@ def main(argv=None) -> int:
 def utils_main(argv=None) -> int:
     default = "/work/utils" if os.path.isdir("/work") else "utils"
     p = argparse.ArgumentParser(
-        prog="xscape-utils",
+        prog="glacier-utils",
         description="Copy the production, monitoring, transfer and inspection tools "
                     "(glacier's tools/) into a writable directory, to read or adapt.")
     p.add_argument("dest", nargs="?", default=default,
@@ -169,7 +169,7 @@ def utils_main(argv=None) -> int:
     except (FileNotFoundError, FileExistsError) as e:
         print(e, file=sys.stderr)
         return 1
-    print(f"xscape-utils: {src} -> {dest}")
+    print(f"glacier-utils: {src} -> {dest}")
     print(f"  e.g. python {os.path.join(dest, 'h5_inspect.py')} --help")
     return 0
 
