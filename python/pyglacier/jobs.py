@@ -31,7 +31,7 @@ PROD_SCRIPT (the per-job driver; default prod_AuAu_0_10/run_prod.py), TAG_PREFIX
 OUTDIR: the driver's folder's out/).
 
 run_commands() and MpsDaemon are the part that runs any list of commands P at a time; other
-launchers use them too (js-analysis's oo_bias.py).
+launchers use them too (glacier-analysis's oo_bias.py).
 
 Standard library only: the wrappers run this file directly (python .../pyglacier/jobs.py), so
 that the runner does not load pyjetscape_core.

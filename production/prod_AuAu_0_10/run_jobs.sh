@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# example/prod_AuAu_0_10/run_jobs.sh
+# production/prod_AuAu_0_10/run_jobs.sh
 #
 # Run N production jobs on one GPU, one seed (and one .h5 file) per job, P at a time.
 #

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# example/prod_OO_isr/hard_sub_compare/run_compare.sh
+# production/prod_OO_isr/hard_sub_compare/run_compare.sh
 #
 # Two O+O ISR campaigns that differ only in the hard-momentum subtraction:
 #   sub/     the hard partons' momentum is taken from the colliding nucleons (default)

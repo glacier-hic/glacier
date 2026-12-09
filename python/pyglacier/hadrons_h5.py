@@ -3,7 +3,7 @@ python/pyglacier/hadrons_h5.py
 
 Hadrons in HDF5, with every sample kept apart: HadronH5Writer writes, Hadrons reads.
 
-One file holds one kind of hadrons (``tag``), e.g. from example/prod_AuAu_0_10_jet/
+One file holds one kind of hadrons (``tag``), e.g. from production/prod_AuAu_0_10_jet/
 hadronize.py::
 
     bulk_jet   iSS on the jet leg's surface     (bulk + wake)       unit = event
@@ -2058,7 +2058,7 @@ class HadronFileReader:
         if found is None:
             raise FileNotFoundError(
                 f"{f['stem']}: no initiators/ in its hadron or particlize files, and pair "
-                f"file {path!r} not found (example/prod_AuAu_0_10_jet/add_initiators.py "
+                f"file {path!r} not found (production/prod_AuAu_0_10_jet/add_initiators.py "
                 "adds them to the particlize file, hadronize.py --add-initiators to the "
                 "hadron files; both need the pair file once)")
         return found[0], found[1], None

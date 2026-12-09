@@ -137,8 +137,8 @@ python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../con
     --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
     --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
 # exactly as the Au+Au validation's run 1: its driver options and hadronization XML, which are in
-# js-analysis's analysis/AuAu-RHIC (JSA: your js-analysis clone); no bulk file
-JSA=~/js-analysis
+# glacier-analysis's analysis/AuAu-RHIC (JSA: your glacier-analysis clone); no bulk file
+JSA=~/glacier-analysis
 python run_prod_jet_single.py --events 200 --seed 942001 --reuse 20 \
     --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
     $(cat $JSA/analysis/AuAu-RHIC/auau_run1_args.txt) \
@@ -163,7 +163,7 @@ the same YAML have the same spatial grid.
 
 ## Run
 
-> **Only analysing the files?** No X-SCAPE is needed: js-analysis's [`env/setup_analysis_env.sh`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)
+> **Only analysing the files?** No X-SCAPE is needed: glacier-analysis's [`env/setup_analysis_env.sh`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)
 > makes a Python venv for the HDF5 and ROOT files, `run_h5toROOT.py`, the notebooks and the
 > Visualization scripts.
 
@@ -1799,7 +1799,7 @@ Or set `<CausalLiquefier><frame>fluid</frame>` in your user XML (`<fluid_e_min>`
 - FastHydro (`fast_data`) has `bjorken` and `lab` only and refuses `fluid`.
 - The three frames run equally fast.
 
-js-analysis's [`validation/liquefier_frame_test/`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/liquefier_frame_test/README.md) compares the three on the same events:
+glacier-analysis's [`validation/liquefier_frame_test/`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/liquefier_frame_test/README.md) compares the three on the same events:
 - tutorial 06's Au+Au, extended to 25 jets;
 - LHC Z+jet events with the Z+jet campaign's settings;
 - single quarks at fixed (pT, y), with a smooth Cooper-Frye integral of the wake spectra.

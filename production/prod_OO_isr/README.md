@@ -194,7 +194,7 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
   it (`glacier-jupyter`, not in the `-slim` variants:
   [`packaging/container/README_Container_Usage.md`](../../packaging/container/README_Container_Usage.md#jupyter));
   with an older image, run it on the host or in the analysis venv
-  ([js-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)) on the files in `/work`.
+  ([glacier-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)) on the files in `/work`.
 
 ## Hadronization: in the job or afterwards
 

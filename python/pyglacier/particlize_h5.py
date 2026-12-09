@@ -11,7 +11,7 @@ the jet hadronization receives.  ParticlizeFile reads it back.
         partons/    <- JetEnergyLossManager's final partons
         initiators/ <- the shower-initiating partons (as the pair file's shower/initiators)
                                                     -> <stem>_particlize.h5
-    later, anywhere, as often as wanted (example/prod_AuAu_0_10_jet/hadronize.py):
+    later, anywhere, as often as wanted (production/prod_AuAu_0_10_jet/hadronize.py):
         iSS on surface/jet -> bulk_jet, iSS on surface/bg -> bulk_bg,
         ColorlessHadronization on partons/ -> jet_frag           -> hadrons_<tag>.h5
 
@@ -30,7 +30,7 @@ hadronization inputs, and these files can be moved, reprocessed or deleted on th
 From format version 2 it is **self-contained** for hadronization and the jet-relative
 analyses: ``initiators/`` holds each event's shower initiators, which before were only in
 the pair file's ``shower/initiators``.  :func:`add_initiators_from_pair` adds them to a
-version-1 file from its pair file (``example/prod_AuAu_0_10_jet/add_initiators.py``).
+version-1 file from its pair file (``production/prod_AuAu_0_10_jet/add_initiators.py``).
 
 Layout
 ------

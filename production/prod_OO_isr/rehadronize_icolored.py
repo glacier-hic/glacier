@@ -38,10 +38,9 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10")
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
-# PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
+# glacier's python/ first on sys.path, so that this checkout's pyglacier is used (its
+# pyglacier.prod holds the drivers' shared code).
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
 from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401

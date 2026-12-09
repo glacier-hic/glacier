@@ -42,7 +42,7 @@ import time
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PYJETSCAPE = os.path.dirname(os.path.dirname(HERE))          # contribs/PyJetscape
+PYJETSCAPE = os.path.dirname(os.path.dirname(HERE))          # the glacier checkout
 #: the productions' inputs: one user XML per setup, the shared hadronize.xml, the grid YAMLs
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 sys.path.insert(0, os.path.join(PYJETSCAPE, "python"))

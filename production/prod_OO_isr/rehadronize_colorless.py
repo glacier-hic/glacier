@@ -9,7 +9,7 @@ hadronization_input/.  With both, the same partons can be hadronized either way:
 own effect on R_AA, at fixed energy loss.
 
     python rehadronize_colorless.py IN_hadrons_jet_frag.h5 --out OUT_hadrons_jet_frag.h5
-    python rehadronize_colorless.py IN.h5 --out OUT.h5 --hadronize-xml <js-analysis>/analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml
+    python rehadronize_colorless.py IN.h5 --out OUT.h5 --hadronize-xml <glacier-analysis>/analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml
     python rehadronize_colorless.py IN.h5 --out OUT.h5 --n-frag 10 --eta-max 1.5     # 10 fragmentations, |eta| < 1.5
 
 Colorless (X-SCAPE ColorlessHadronization) takes the <JetHadronization> block of --hadronize-xml
@@ -40,10 +40,9 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROD = os.path.join(os.path.dirname(HERE), "prod_AuAu_0_10")
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
-# PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
+# glacier's python/ first on sys.path, so that this checkout's pyglacier is used (its
+# pyglacier.prod holds the drivers' shared code).
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
 from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401

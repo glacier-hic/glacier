@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 wake_2d_smooth.py -- the rebuilt eta-resolved wake of run_prod_wake_2d.py --write-surfaces
-without sampling noise: a smooth Cooper-Frye integral (js-analysis's validation/liquefier_frame_test/smooth_cf.py) of
+without sampling noise: a smooth Cooper-Frye integral (glacier-analysis's validation/liquefier_frame_test/smooth_cf.py) of
 each leg's boost-invariant surface as a function of y - eta_s, folded with the leg's weights
 (pyglacier.wake2d.fold_2d), summed over the legs and the background.
 
@@ -26,7 +26,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
 # the smooth Cooper-Frye integral (until GLACIER step 4(c) loaded from the frame study's
-# js-analysis's validation/liquefier_frame_test/smooth_cf.py by its path)
+# glacier-analysis's validation/liquefier_frame_test/smooth_cf.py by its path)
 from pyglacier import cooper_frye as scf  # noqa: E402
 
 

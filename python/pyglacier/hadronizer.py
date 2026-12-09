@@ -5,8 +5,8 @@ Hadronizer -- the per-unit work of hadronizing a two-stage hydro event: iSS on a
 freeze-out cells, ColorlessHadronization on the event's final partons, their seeds, and the
 hadron files (pyglacier.hadrons_h5).  One code path for the two places it runs:
 
-    example/prod_AuAu_0_10_jet/hadronize.py      afterwards, from a particlize file
-    example/prod_AuAu_0_10_jet/run_prod_jet.py --hadrons-only
+    production/prod_AuAu_0_10_jet/hadronize.py      afterwards, from a particlize file
+    production/prod_AuAu_0_10_jet/run_prod_jet.py --hadrons-only
                                                  in the production job, from the particlize
                                                  writer's memory sink
 
@@ -71,7 +71,7 @@ HADRON_LIST = {"9": "UrQMD", "91": "SMASH"}
 #: How far the stored hadrons are decayed (hadronize.py / run_prod_jet.py --decay-level,
 #: default "base" since 2026-12): "legacy" as before (Colorless decays everything with c*tau0 < 10 mm: pi0, eta, Sigma0
 #: decayed, K0 -> K0S/K0L; files without a decay_level attribute), "base" the decay-history
-#: plan's storage level (docs: js-analysis env/README.md, pyglacier.decays): strong
+#: plan's storage level (docs: glacier-analysis env/README.md, pyglacier.decays): strong
 #: resonances decayed, pi0, eta, Sigma0, K0 and the weak decays kept, as iSS with the SMASH
 #: list (EOS 91) stores the bulk; decayed further when read (pyglacier.decays)
 DECAY_LEVELS = ("legacy", "base")

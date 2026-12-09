@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# example/prod_AuAu_0_10_jet/run_jobs.sh
+# production/prod_AuAu_0_10_jet/run_jobs.sh
 #
 # Run N two-stage (jet) production jobs, one seed and one .h5 file per job, P at a time.
 # This is ../prod_AuAu_0_10/run_jobs.sh driving run_prod_jet.py; the options (FIRST_SEED 0 =

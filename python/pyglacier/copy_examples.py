@@ -21,7 +21,7 @@ DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, pyt
 the example scripts) to DEST/examples, side by side as in the glacier repository, so their links
 to each other (examples -> ../../production/config) keep working; AGENTS.md and CLAUDE.md (the
 notes for coding assistants) also to DEST, unless it has them.  DEST may exist and hold other
-things (a js-analysis clone, the tools' copy); DEST/production and DEST/examples must be new or
+things (a glacier-analysis clone, the tools' copy); DEST/production and DEST/examples must be new or
 empty.  An installed tree that keeps both in one folder (up to js-contrib v1.9) is copied as it
 is, into a new or empty DEST.  Without outputs (out/, out_*/, *.h5, *.root) and caches; in a
 git checkout, the tracked files only.  Never overwrites.  The copies find the X-SCAPE tree and

@@ -5,7 +5,7 @@ A job's private working directory and its seed, for the production scripts and f
 and notebooks of one's own (docs/Plans/PLAN_container_user.md, step 1).  Pure Python, no
 build needed to import.
 
-The functions moved here unchanged from example/prod_AuAu_0_10/run_prod.py, which re-exports
+The functions moved here unchanged from production/prod_AuAu_0_10/run_prod.py, which re-exports
 them under the same names, so every production script keeps calling ``rp.enter_workdir(a, ...)``
 etc.  They take the scripts' parsed arguments ``a`` (any object with the attributes they
 read: ``build``, ``main_xml``, ``workdir``, ``in_build``, ``keep_workdir``, ``seed``, ...).

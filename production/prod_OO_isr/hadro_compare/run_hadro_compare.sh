@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# example/prod_OO_isr/hadro_compare/run_hadro_compare.sh
+# production/prod_OO_isr/hadro_compare/run_hadro_compare.sh
 #
 # O+O 200 GeV, Matter only, jets hadronized with iColoredHadronization: five campaigns with
 # the same seeds, so the same Pythia hard events, the same geometry and the same Pythia

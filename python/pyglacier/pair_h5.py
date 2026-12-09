@@ -73,7 +73,7 @@ applied) is gone, as are the jet leg's ``jet_edge_e_max``, ``jet_edge_e_max_eta`
 run: its hash recognises a reused one.  MUSIC_2 then does not store its evolution at all
 (``set_store_evolution(False)``, music4gpu): its frame count and grid stay in its metadata.
 
-Usage (see example/prod_AuAu_0_10_jet/run_prod_jet.py)
+Usage (see production/prod_AuAu_0_10_jet/run_prod_jet.py)
 -----------------------------------------------------
     jetscape = js.JetScapePerEvent(); ...; jetscape.Init()
     writer = PairH5Writer("pair.h5", grid_mode="grid", out_grid=grid)

@@ -74,8 +74,8 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # One OpenBLAS thread per job unless set otherwise (before numpy is first imported) and
-# PyJetscape/python first on sys.path: what loading ../prod_AuAu_0_10/run_prod.py did until
-# GLACIER step 4(c).  The drivers' shared code is the package pyglacier.prod.
+# glacier's python/ first on sys.path, so that this checkout's pyglacier is used (its
+# pyglacier.prod holds the drivers' shared code).
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "python"))
 from pyglacier import prod as jsprod, workdir as jswd  # noqa: E402,F401
@@ -203,7 +203,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     h.add_argument("--write-surfaces", action="store_true", dest="write_surfaces",
                    help="also <stem>_surfaces.h5: every leg's and background's freeze-out "
                         "surface and the event's droplets, eta_c and eta_var, for the noise-free "
-                        "fold (wake_2d_smooth.py) and the 3D replay (js-analysis's validation/liquefier_in_2d/ref3d.py)")
+                        "fold (wake_2d_smooth.py) and the 3D replay (glacier-analysis's validation/liquefier_in_2d/ref3d.py)")
     h.add_argument("--write-fields", default=None, dest="write_fields", metavar="TAU,TAU,...",
                    help="with --write-surfaces: also the background's and every leg's e, vx, vy "
                         "at these tau [fm/c] (the nearest stored frames; the legs store their "

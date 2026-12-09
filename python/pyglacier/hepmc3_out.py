@@ -8,7 +8,7 @@ Rivet runs on campaign data:
     from pyglacier.hepmc3_out import convert
     convert("out/AuAu_0_10_jet_seed0001", "AuAu_seed0001.hepmc")      # decay_to="standard"
 
-    python example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py out/ --out campaign.hepmc
+    python production/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py out/ --out campaign.hepmc
 
 One GenEvent per physical event: the jet leg's bulk (bulk_jet, sample 0; in a campaign
 without a jet leg's bulk the background the event used, bulk_bg) plus the jet hadrons
