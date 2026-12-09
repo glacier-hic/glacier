@@ -299,8 +299,7 @@ docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v "$PWD/pro
 The image's `pyglacier` points the analyses at the image's drivers, so the scripts that
 make their own input files (`AuAu-RHIC/run_validation.sh`, the `make_data.sh` scripts,
 `OO-RHIC/oo_bias.py`, ...) run the image's drivers: give those `--gpus all`. glacier-analysis
-needs GLACIER's readers: any GLACIER image (with js-contrib's `cu126-v1.9`: glacier-analysis's tag
-`v1.9`).
+needs GLACIER's readers: any GLACIER image.
 
 **A script of yours** runs the same way, from `/work`:
 
@@ -322,7 +321,7 @@ takes `-e BEARER_TOKEN_FILE=/work/token`. Notebooks to start from:
 | `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your glacier-analysis clone | the outputs of `wake_hadrons.py` and `wake_observables.py` |
 
 How to read the files: [Analyse](../analysis/index.md). The image also has what the decays
-when reading and the [HepMC3 converter](../rivet/hepmc.md) need (after v1.7): the compiled
+when reading and the [HepMC3 converter](../rivet/hepmc.md) need: the compiled
 decayer, Pythia's Python module and `pyhepmc`.
 
 ## 8. Jupyter

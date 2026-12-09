@@ -81,8 +81,8 @@ class ToySplitV2(core.JetEnergyLoss):
 
 ## The production drivers' shared code
 
-What the drivers of `prod_AuAu_0_10`, `prod_AuAu_0_10_jet` and `prod_OO_isr` share (from
-js-contrib v1.9): their common options, the medium, the hard process, the job-XML editing
+What the drivers of `prod_AuAu_0_10`, `prod_AuAu_0_10_jet` and `prod_OO_isr` share: their common
+options, the medium, the hard process, the job-XML editing
 with `--xml-set`, and the hadronization blocks. A driver of your own imports them the same way.
 
 ::: pyglacier.prod
@@ -99,7 +99,7 @@ with `--xml-set`, and the hadronization blocks. A driver of your own imports the
 
 ## The campaign runner
 
-What the productions' `run_jobs.sh` run (from js-contrib v1.9; also the command
+What the productions' `run_jobs.sh` run (also the command
 `glacier-run-jobs`), and `run_commands` for launchers of your own: P commands at a time, a CUDA
 MPS daemon, a staggered start and Ctrl-C handled as in `run_jobs.sh`.
 

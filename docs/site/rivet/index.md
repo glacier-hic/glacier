@@ -8,11 +8,11 @@ on the HepMC3 files sees exactly the particles a Python analysis of the h5 files
 route needs no X-SCAPE: Rivet runs in a conda environment of its own, as for anyone who gets
 only the HepMC3 files.
 
-!!! warning "Requires GLACIER (or js-contrib after 1.7)"
-    The converter `hadrons_to_hepmc3.py` and the decay history are in js-contrib from v1.8 on;
-    the Rivet analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s
-    `rivet_ana`. Files made by earlier releases convert too, without the decay history of their jets
-    ([Run](../run/index.md#running-the-productions), the decay-level box).
+!!! note "Where things are"
+    The converter is the production driver `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`; the Rivet
+    analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s
+    `rivet_ana`. Files of older productions (js-contrib up to 1.7) convert too, without the decay
+    history of their jets ([Run](../run/index.md#running-the-productions), the decay-level box).
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 26, "subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%

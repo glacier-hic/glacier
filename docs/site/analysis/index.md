@@ -10,7 +10,7 @@ production files in hand, your own or downloaded, and want physics out of them.
 None of the analysis needs X-SCAPE, a GPU or the production container. Everything on these
 pages runs in a plain Python environment; ROOT is needed only for the C++ route.
 
-!!! abstract "Decay levels: what the readers give you (defaults, releases after v1.7)"
+!!! abstract "Decay levels: what the readers give you"
     **Default: `decay_to="auto"`.** Files stored at the base level (the productions' default,
     π⁰, η, Σ⁰ and K⁰ undecayed in jets and bulk alike, [Run](../run/index.md)) are decayed when
     read to `standard`, the experiments' usual particle level (cτ > 10 mm stable: K⁰<sub>S</sub>,
@@ -51,7 +51,7 @@ pages runs in a plain Python environment; ROOT is needed only for the C++ route.
       ([the table](../install/analysis-env.md)).
     - Only `base` and `standard` are validated; `pi0_stable` and `alice_primary` (an alias of
       `standard`) are implemented, not tested. Tools that write or re-make files read as stored.
-    - **`weak`** (after v1.7; implemented, not validated): `standard` plus the weak decays of
+    - **`weak`** (implemented, not validated): `standard` plus the weak decays of
       Λ, Σ±, Ξ, Ω and K⁰<sub>S</sub> (stable only at cτ > 1 m: π±, K±, K⁰<sub>L</sub>, p, n, μ),
       with their decay vertices, for feed-down and DCA studies. Pythia does these decays as it
       does π⁰ → γγ, so they are right in principle; the unit tests check the mechanics (each
@@ -106,8 +106,7 @@ pages) are in that repository: run them from a clone of it. Where the clone goes
 analysis venv, it is the clone the venv was made from; for the container, cloned on the host
 into the folder mounted at `/work` (`/work/glacier-analysis`); for the Mac wheel,
 `~/glacier-work/glacier-analysis`; for a source build, any clone plus `source env/use_tree.sh <glacier checkout>`.
-`~/glacier-analysis` on these pages stands for it. glacier-analysis needs GLACIER (for js-contrib
-v1.9: its tag `v1.9`). The production notebooks (`jet_wake.ipynb`) and the converters are
+`~/glacier-analysis` on these pages stands for it. glacier-analysis needs GLACIER. The production notebooks (`jet_wake.ipynb`) and the converters are
 GLACIER's production drivers, the `pythonic/` notebooks its examples: your `glacier-examples`
 copy (`production/`, `examples/`), or `$(python -c 'from pyglacier import paths;
 print(paths.production_dir())')` (and `paths.examples_dir()`) in any setup.

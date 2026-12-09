@@ -52,7 +52,7 @@ glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300    # on a 
 
 | Script | What it does |
 |---|---|
-| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). From v1.9 a thin wrapper around the package's runner [`pyglacier.jobs`][pyglacier.jobs], also the command `glacier-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
+| `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). A thin wrapper around the package's runner [`pyglacier.jobs`][pyglacier.jobs], also the command `glacier-run-jobs` (the driver in `$PROD_SCRIPT`); `--dry-run` prints every job's command |
 | [`launch_2gpu.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu.sh), [`launch_2gpu_oo.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh) | one Docker container per GPU on a two-GPU machine, a disk guard, and optional upload to the OSDF while it runs |
 | [`slurm_prod_array.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh) | stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; `PROD=oo` for O+O |
 | [`slurm_hadronize.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh) | stage 2 (hadronization) as a SLURM array on a CPU partition |

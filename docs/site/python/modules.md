@@ -236,8 +236,8 @@ module that does not contain `CustomModule` in its name is never created from th
 **Every user-XML tag needs a default in the main XML.** At `Init()`, X-SCAPE compares every tag
 of the user XML with `config/jetscape_main.xml` and **stops the process** (`exit`) on a tag the
 main XML lacks: your module's name and each of its parameters. For a C++ module that means adding
-default blocks to `jetscape_main.xml` (js-contrib's
-[README](https://github.com/glacier-hic/glacier-contrib/blob/v1.9/README.md#xml-configuration-requirements-for-new-modules)
+default blocks to `jetscape_main.xml` (glacier-contrib's
+[CONTRIBUTING](https://github.com/glacier-hic/glacier-contrib/blob/glacier/CONTRIBUTING.md#every-tag-needs-a-default-in-x-scapes-main-xml)
 explains it). A Python module needs no edit: registering it gives the defaults, and `Init()` adds
 `<section><name>defaults</name>` to the main XML **in memory** (the file is not changed).
 

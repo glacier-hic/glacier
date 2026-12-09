@@ -89,7 +89,7 @@ With pT̂ windows, also run the null test with the windows
 | `--campaign NAME` | names the files `AuAu_0_10_jet_NAME_0001.h5`, …; without it, the start time |
 | `OUTDIR` | the output directory: the argument after FIRST_SEED (default `./out`), **not** `--outdir`. One campaign per OUTDIR |
 | after OUTDIR | options for every job, e.g. `--write-particlize both`, `--pthat-bins …` |
-| `--dry-run` | prints every job's command and writes nothing (from v1.9) |
+| `--dry-run` | prints every job's command and writes nothing |
 
 - **Restarting:** run the same command again. Jobs whose `.json` says complete are skipped,
   unfinished ones are redone (in a seed-0 campaign with a new seed). The skip test looks only
@@ -261,7 +261,7 @@ next to it.
 | `--keep-bits-p B`, `--keep-bits-x B` | round momenta and positions to B mantissa bits: `12` and `8` store 58 % of the bytes with no visible effect on ensemble observables |
 | `--eta-max X`, `--charged`, `--no-x` | store only \|η\| < X (2: ~60 % of the bytes), charged hadrons, no positions |
 | `--tags` | a subset of `bulk_jet,bulk_bg,jet_frag` |
-| `--decay-level base\|legacy` | the jets' decay level (after v1.7): `base` (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or `legacy` (Pythia decays them, as up to v1.7); [Run](index.md), the box at the top |
+| `--decay-level base\|legacy` | the jets' decay level: `base` (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or `legacy` (Pythia decays them, as older productions did); [Run](index.md), the box at the top |
 | `--follow` | keep running next to a stage 1 that is still writing; stop when its campaign is finished |
 | `--dry-run` | show the plan only |
 | `--force` | redo complete files (e.g. with other settings) |

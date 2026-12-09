@@ -167,42 +167,8 @@ cons = cs.constituent_index(min_pt=10.0)                                 # indic
 - **The particles' mass.** `massless=True` sets E = \|p\| (section 2); `pion_mass=True` gives the
   charged particles the pion mass and the neutral ones none, every track a pion, as a detector
   analysis assumes; neither: the stored E.
-- **A whole file:** `jetscape.HadronArray.from_h5(path).to_awkward(by_unit=True)` gives units ×
+- **A whole file:** `pyglacier.HadronArray.from_h5(path).to_awkward(by_unit=True)` gives units ×
   samples × hadrons of every unit ([Hadrons](hadrons.md#the-pythonic-hadronarray)).
-
-!!! note "New in v1.6"
-    `r.hadron_array` and the `charged`, `massless` and `pion_mass` options of `to_awkward` are new
-    in v1.6 (pyjetscape 1.6, the `cu*-v1.6` containers, the xscape 1.6 Mac wheel), not in v1.5
-    (pyjetscape 1.5, the `cu*-v1.5` containers, the xscape 1.5 Mac wheel). With v1.5, read the samples of a
-    unit by hand:
-
-??? example "With v1.5: the samples by hand"
-    ```python
-    import awkward as ak, vector, fastjet as fj
-    from pyglacier.hadrons_h5 import HadronFile
-    vector.register_awkward()
-
-    def samples(path, unit, n=None):
-        """The samples of one unit as samples * var * Momentum4D (massless)."""
-        with HadronFile(path) as hf:
-            u = hf.unit_index(unit)
-            s0, s1 = int(hf.unit_offsets[u]), int(hf.unit_offsets[u + 1])
-            s1 = s1 if n is None else min(s1, s0 + n)
-            so = hf.sample_offsets[s0:s1 + 1]
-            p = hf.f["hadrons/p"][so[0]:so[-1]].astype(np.float64)
-            pid = hf.f["hadrons/pid"][so[0]:so[-1]]
-        rec = ak.zip({"px": p[:, 1], "py": p[:, 2], "pz": p[:, 3],
-                      "E": np.linalg.norm(p[:, 1:], axis=1),
-                      "charged": np.isin(np.abs(pid), CHARGED_PID)}, with_name="Momentum4D")
-        return ak.unflatten(rec, np.diff(so))
-
-    info = r.event_info(0)
-    ev = samples(f"{info.stem}_hadrons_jet_frag.h5", info.local_event)      # the jet hadrons alone
-    ev = ak.to_packed(ev[(abs(ev.eta) < 1.5) & (ev.pt > 0.15) & ev.charged])
-    cs = fj.ClusterSequence(ev, fj.JetDefinition(fj.antikt_algorithm, 0.4))  # all samples at once
-    jets = cs.inclusive_jets(min_pt=10.0)                                     # samples * jets
-    cons = cs.constituent_index(min_pt=10.0)                                  # indices into ev
-    ```
 
 | | supported |
 |---|---|
@@ -314,8 +280,8 @@ python mix.py --pbpb "$DATA/gpu*/*_hadrons_jet_frag.h5" --vacuum "$PP/*_hadrons_
     --pools $ANA/pools --hists '' --jobs 8 --outdir $ANA/figures --tag _c00   # all four steps
 ```
 
-`qa.py map`, `mix.py`, `wake_iso.py map` and `zjet_jets_map.py` take `--decay-to` (after
-v1.7; default `auto`, as every reader: [Analyse](index.md), the box at the top); `mix.py` and
+`qa.py map`, `mix.py`, `wake_iso.py map` and `zjet_jets_map.py` take `--decay-to` (default
+`auto`, as every reader: [Analyse](index.md), the box at the top); `mix.py` and
 `wake_iso.py` record the level with their pools and maps.
 
 One `mix.py` run writes the pools (once) and computes all four steps, the checks and the

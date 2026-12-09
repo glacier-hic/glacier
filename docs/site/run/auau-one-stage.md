@@ -6,11 +6,8 @@
     and compatible with the STAR and PHENIX data ([the validation](../analysis/auau-rhic.md)). The validation at the LHC (Pb+Pb) still has to
     be done. Model results, not vetted.
 
-    **Requires GLACIER** (or js-contrib 1.6 or later: release `v1.6`, its `cu*-v1.6` containers and
-    the xscape 1.6 Mac wheel) and X-SCAPE `contrib` with the hadronization fixes. js-contrib 1.5
-    and its container image and Mac wheel do not have the one-stage driver options or the
-    configuration file. The validation (`analysis/AuAu-RHIC` of
-    [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)) needs GLACIER (js-contrib 1.9: its tag `v1.9`).
+    The validation's analysis is `analysis/AuAu-RHIC` of
+    [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).
 
 `prod_AuAu_0_10_jet/run_prod_jet_single.py` runs central Au+Au collisions at 200 GeV with a jet in
 **one** MUSIC run per medium: the medium is made once, the jet's energy loss runs in it with recoils
@@ -60,7 +57,7 @@ choose windows, cuts, output and hadronization). It is the user XML of the Au+Au
 | | freeze-out | T<sub>fo</sub> = 0.15 GeV |
 | hard process | PythiaGun | Pythia 8, `HardQCD:all`, Pythia's ISR and MPI on, FSR off (`FSR_on` 0: MATTER does the final-state shower), `softMomentumCutoff` 2 GeV (Pythia's final partons below 2 GeV are dropped, as in 2204.01163), at a binary collision of the initial state; p̂<sub>T</sub> from the command line |
 | energy loss | JETSCAPE's **AA22** (2204.01163, Table II, Type 3) | MATTER above Q<sub>0</sub> = Q<sub>sw</sub> = 2 GeV: `QhatParametrizationType` 5 (q̂<sub>HTL</sub> with running coupling times f(Q²)), `qhatA` 10, `qhatB` 100, α<sub>s</sub><sup>fix</sup> 0.3, `vir_factor` 0.25 (initial virtuality ≤ p<sub>T</sub>²/4), recoils on; LBT below 2 GeV, α<sub>s</sub> 0.3 (running, `run_alphas` 1); `<mutex>` arbitrates the handover |
-| | start | `<Eloss><tStart>` = 0.6 fm/c, AA22's (MATTER at each point's own proper time, `tStart_at_point` 1; LBT at t<sub>Start</sub> cosh η<sub>s</sub>); up to v1.6 MUSIC's τ<sub>0</sub> = 0.40 fm/c replaced it (`<tStartFromHydro>` 1 restores that) |
+| | start | `<Eloss><tStart>` = 0.6 fm/c, AA22's (MATTER at each point's own proper time, `tStart_at_point` 1; LBT at t<sub>Start</sub> cosh η<sub>s</sub>); older productions (js-contrib up to 1.6): MUSIC's τ<sub>0</sub> = 0.40 fm/c replaced it (`<tStartFromHydro>` 1 restores that) |
 | | stop | no medium interaction below T = 160 MeV (`hydro_Tc` 0.16); time steps of 0.1 fm/c up to 20 fm/c |
 | jet hadronization | Colorless (`--hadronize-xml`, default `config/hadronize.xml`; glacier-analysis's `analysis/AuAu-RHIC/refs/hadronize_pp19_icdecays.xml` has the same block) | Lund strings in Pythia 8 without colour flow, recoils included (`take_recoil` 1), `eCMforHadronization` = the PythiaGun's eCM, the close-pair shift at its default 1; decays by Pythia with `tau0Max` 10 mm: π⁰, η, Σ⁰ and resonances decay, K⁰<sub>S</sub>, K⁰<sub>L</sub>, Λ, Σ<sup>±</sup>, Ξ, Ω do not; the holes hadronized separately (below) |
 | bulk hadrons | iSS (`--iss-xml`, default `config/hadronize.xml`) | on MUSIC's freeze-out surface, δf shear and bulk (Grad 22-moment), the SMASH list decayed by iSS (`decay_smash_list` 1) with π⁰, η, Σ⁰, K⁰ stable |
@@ -138,7 +135,7 @@ The full runs, the OSDF copy of the stored samples and the figures:
 | `--trigger Z`, `--trigger-ymax`, `--lepton-ptmin`, `--lepton-etamax` | | a Z + parton process with lepton cuts, as for the Z+jet production |
 | `--hadronize-xml FILE` | `config/hadronize.xml` | the Colorless settings |
 | `--n-frag F` | 1 | Colorless fragmentations of each event's partons (samples of the jet unit; sample 0 is the F = 1 fragmentation). Use several for hadron spectra: a bin that a few high-weight events carry scatters far more than its error with one |
-| `--decay-level base\|legacy` | `base` | the jets' decay level (after v1.7): π⁰, η, Σ⁰, K⁰ undecayed as in the bulk, decayed when read; `legacy` lets Pythia decay them as up to v1.7 ([Run](index.md), the box at the top) |
+| `--decay-level base\|legacy` | `base` | the jets' decay level: π⁰, η, Σ⁰, K⁰ undecayed as in the bulk, decayed when read; `legacy` lets Pythia decay them as older productions did ([Run](index.md), the box at the top) |
 | `--hadronize-seed S` | 1 | the base seed of the fragmentation; every event's seeds derive from it and the file identifier |
 | `--file-uuid UUID\|FILE` | a new identifier per job | take a stored file's identifier, so the fragmentation repeats (below); refuses to overwrite |
 | `--eta-max X`, `--charged`, `--no-x`, `--hadron-keep-bits-p/-x B` | all | what the jet file keeps: \|η\| < X, charged only, no positions, rounded momenta and positions |

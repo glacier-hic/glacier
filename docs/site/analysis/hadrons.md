@@ -29,7 +29,7 @@ print(r.decay_levels())                         # decay_to per file type ('auto'
 
 !!! note "The decay level: `decay_to`, default `auto`"
     Every reader on this page takes `decay_to`. The default `"auto"` decays files stored at the
-    base level (the productions' default after v1.7: π⁰, η, Σ⁰, K⁰ undecayed) to `standard`
+    base level (the productions' default: π⁰, η, Σ⁰, K⁰ undecayed) to `standard`
     (cτ > 10 mm stable) and says so in one info line; older files are read as stored. Other
     choices: `decay_to=None` (as stored), `"pi0_stable"`, a list of pids kept stable, or a dict
     per file type, e.g. `{"jet_frag": "standard", "bulk_jet": "base", "bulk_bg": "base"}` for
@@ -289,7 +289,7 @@ mid = abs(charged.eta) < 0.5
 
 It needs no X-SCAPE build and also reads file objects (e.g. a file streamed from the OSDF).
 
-**Decay levels** (after v1.7). `from_h5` takes `decay_to` as the readers above do, default
+**Decay levels**. `from_h5` takes `decay_to` as the readers above do, default
 `"auto"` ([above](#1-open-a-campaign)): a base-level file comes back at `standard`, with the
 same decays as every other reader and the HepMC3 files. A decayed array carries the history:
 `to_awkward()` adds each hadron's `parent`, and `decayed_array()` holds the hadrons that

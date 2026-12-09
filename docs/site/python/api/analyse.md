@@ -140,9 +140,6 @@ with HadronFileReader("/path/to/campaign") as r:
 `to_awkward` turns it into `vector` four-momenta, and FastJet's array interface clusters every
 sample in one call:
 
-!!! note "New in v1.6"
-    `hadron_array` and `to_awkward(charged=, massless=, pion_mass=)` are new in v1.6, not in
-    v1.5.
 
 
 ```python
@@ -285,7 +282,7 @@ with h5py.File(f"{stem}.h5", "r") as f:
 
 ::: pyglacier.showers
 
-## Decay levels and HepMC3 (after v1.7)
+## Decay levels and HepMC3
 
 The readers' `decay_to` (default `"auto"`) and the decays behind it, the HepMC3 converter and
 its graph checks: [Analyse](../../analysis/index.md) (the box at the top) and
@@ -315,8 +312,7 @@ its graph checks: [Analyse](../../analysis/index.md) (the box at the top) and
 
 ## The analyses' building blocks
 
-What the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) are made of (from
-js-contrib v1.9): the hadrons of a file's events as arrays at a decay level, their kinematics,
+What the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) are made of: the hadrons of a file's events as arrays at a decay level, their kinematics,
 jets with the medium's holes subtracted, and the weights and errors of pT&#770; windows. A worked
 example: [Writing an analysis](../../analysis/writing.md).
 
@@ -343,7 +339,7 @@ example: [Writing an analysis](../../analysis/writing.md).
 ## Surfaces without sampling
 
 A smooth Cooper–Frye integral over a stored freeze-out surface, without sampling noise, and the
-surface's volume and flow summaries (in the package from js-contrib v1.9; `wake_2d_smooth.py`,
+surface's volume and flow summaries (`wake_2d_smooth.py`,
 `music_cpu_gpu_hadrons.py` and the validation studies use them).
 
 ::: pyglacier.cooper_frye

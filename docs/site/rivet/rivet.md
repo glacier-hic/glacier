@@ -2,7 +2,7 @@
 
 [`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of glacier-analysis
 holds Rivet analyses for the converted files, the helpers to combine pT-hat windows and to form
-R<sub>AA</sub>, and a README with every detail. Requires GLACIER (or js-contrib after 1.7).
+R<sub>AA</sub>, and a README with every detail.
 
 !!! warning "Examples, not vetted analyses"
     `XSCAPE_HEPMC_TEST` and `XSCAPE_PI0_TRACE` check the files; `XSCAPE_AUAU_RAA` is the Au+Au

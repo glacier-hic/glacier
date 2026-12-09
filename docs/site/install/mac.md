@@ -219,9 +219,8 @@ of the jet's hadrons, with the holes subtracted ([the output of one event](../in
 Without git, download it instead:
 `curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/glacier-work && mv ~/glacier-work/glacier-analysis-main ~/glacier-work/glacier-analysis`.
 Run its scripts and notebooks from the clone, in this environment
-([Analysis](#analysis)); `git -C ~/glacier-work/glacier-analysis pull` updates it. glacier-analysis needs the
-GLACIER's readers: any GLACIER environment (with a js-contrib-era 1.9 one: glacier-analysis's tag
-`v1.9`).
+([Analysis](#analysis)); `git -C ~/glacier-work/glacier-analysis pull` updates it. glacier-analysis needs
+GLACIER's readers: any GLACIER environment.
 
 ## The rules
 

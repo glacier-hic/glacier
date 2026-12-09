@@ -10,10 +10,6 @@
     data: for those use the full 3+1D chain ([Au+Au jets (two stages)](../run/auau-jet.md): the real wake). Compared with 3D at RHIC only (Au+Au 200 GeV, 0–10 % and one
     20–30 % case). Model results, not vetted.
 
-!!! warning "Requires GLACIER (or js-contrib after 1.7)"
-    The production, `pyglacier.wake2d` and the comparison scripts are in the releases after v1.7;
-    v1.7 and its containers and Mac wheel do not have them.
-
 How good is the [wake approximation in 2+1D](../run/wake-2d.md)? Every event of a 2D job was
 **replayed in boost-invariant 3+1D hydro**: the same TRENTo + free-streaming medium (extruded in
 η<sub>s</sub>), the same showers and the same liquefier droplets, now deposited with the kernel's

@@ -6,7 +6,7 @@ decay level, their kinematics, jets with the medium's holes subtracted, and the 
 errors of a production in pT&#770; windows. With them, an analysis of your own is a short
 script; the one below computes a charged-hadron R<sub>AA</sub> in about 60 lines. They are in
 the analysis venv, the Mac wheel, the production container and a source build alike
-([Analysis environment](../install/analysis-env.md)), in GLACIER (and js-contrib from v1.9).
+([Analysis environment](../install/analysis-env.md)).
 
 | what | where | for |
 |---|---|---|

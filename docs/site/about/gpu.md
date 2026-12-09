@@ -173,7 +173,7 @@ setting per campaign**: the job XML records it. Every MUSIC run logs the share o
 
 ### Two more opt-in kernels: the strings' source and free streaming
 
-Since the release after v1.6, MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is
+MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is
 (the CPU code computes the same quantities in double precision).
 
 **The strings' source on the GPU** (3D chain: 3dMCGlauber strings). Before every step MUSIC fills the
@@ -444,7 +444,7 @@ side, with bit-identical output:
   re-running the early evolution (two-stage job −19 % wall time, on by default).
 - **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was
   repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core
-  (8.8 s with `--correlated`), against ~58 s before. Since the release after v1.6 the δf coefficient
+  (8.8 s with `--correlated`), against ~58 s before. The δf coefficient
   table is parsed once per process instead of once per
   sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with
   `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.

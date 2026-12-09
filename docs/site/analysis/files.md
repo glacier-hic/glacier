@@ -160,7 +160,7 @@ same selection, so jet − background stays complete inside it. They change only
 stored: the same seeds give the same hadrons, and `hadronize.py --force` without them recreates
 the full files from the particlize file. The attributes `eta_max`, `charged_only`,
 `positions` and each dataset's `keep_mantissa_bits` record them, and `decay_level` the decay
-level (after v1.7: `"base"`, the default, or absent for `legacy` and older files; the readers
+level (`"base"`, the default, or absent for `legacy` and older files; the readers
 decay `"base"` files when reading, [Analyse](index.md), the box at the top);
 `HadronFileReader.precision(i)`, `.eta_max()` and `.selection()` read them back. Full option
 list: [`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md).

@@ -144,7 +144,7 @@ Run it there:
     cd glacier/examples/pythonic && python my_first.py
     ```
 
-On a GB10 (v1.9, CUDA) it took a few seconds and printed
+On a GB10 (CUDA) it took a few seconds and printed
 `event 0: 8 final partons, leading parton pT 19.8 GeV, 87 jet hadrons`; another GPU gives
 slightly different numbers.
 

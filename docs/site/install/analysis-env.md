@@ -27,8 +27,7 @@ environment, in one of two ways: [below](#a-glacier-source-build).
 
 The scripts that also make their input files (`AuAu-RHIC/run_validation.sh`, the
 `make_data.sh` scripts, `OO-RHIC/oo_bias.py`, ...) run GLACIER's production drivers. They
-find them in `$JS_EXAMPLE` (a glacier checkout's `production/`; js-contrib's example
-folder up to v1.9), else through the installed `pyglacier` package,
+find them in `$JS_EXAMPLE` (a glacier checkout's `production/`), else through the installed `pyglacier` package,
 which knows its own drivers: in the venv the glacier clone the setup made, in the wheel and the
 image their own copy.
 
@@ -44,8 +43,8 @@ image their own copy.
 `pyglacier.HAS_CORE` is `False` in this venv. That is expected: every reader works without the
 compiled core.
 
-!!! note "Decays when reading and HepMC3 files (after v1.7)"
-    The readers decay files stored at the base level (the productions' default after v1.7)
+!!! note "Decays when reading and HepMC3 files"
+    The readers decay files stored at the base level (the productions' default)
     when reading ([Analyse](../analysis/index.md), the box at the top). That needs a decayer:
     the compiled one (`HadronDecayer` in `pyjetscape_core`) or, without the compiled core,
     Pythia's Python module, which the setup installs (not with `--no-pythia`). Where neither
@@ -86,8 +85,7 @@ The script
 1. creates the venv (default `~/.venvs/js_analysis`; give another directory as the first
    argument). Re-running it on an existing venv updates it;
 2. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default
-   `main`; `GLACIER_REF=v1.0.0` for a release), or takes your checkout with `--glacier DIR`
-   (for js-contrib v1.9: glacier-analysis's tag `v1.9`, whose script takes `--js-contrib DIR`);
+   `main`; `GLACIER_REF=v1.0.0` for a release), or takes your checkout with `--glacier DIR`;
 3. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis`
    (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia`
    (Pythia's Python module, where a wheel exists), plus glacier-analysis's own
@@ -133,7 +131,7 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--glacier DIR` | the glacier checkout whose readers (pyglacier, `python/`) are installed (default `$GLACIER`, else a clone at `$GLACIER_REF` in the venv) |
 | `--js-contrib DIR` | stops with a pointer: js-contrib up to v1.9 takes glacier-analysis's tag `v1.9` (`git checkout v1.9`), whose script installs that js-contrib's PyJetscape |
 | `--no-viz` | leave out pyvista/vtk/ffmpeg (about 0.6 GB of the 1.6 GB) |
-| `--no-pythia` | leave out Pythia's Python module (`pythia8mc`); the readers then cannot decay base-level files when reading (after v1.7) |
+| `--no-pythia` | leave out Pythia's Python module (`pythia8mc`); the readers then cannot decay base-level files when reading |
 | `--with-fasthydro` | also install [FastHydro](../python/fasthydro.md) (glacier-contrib, at the commit glacier's manifest pins), for FastHydro's own files and readers; **not needed for the production files**. Its solver also needs `pip install torch` |
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env ([ROOT](#root-next-to-it)); on an existing venv it switches this on |
 | `--with-gcs` | add Google Cloud Storage (`gcsfs`, `google-cloud-storage`, the `gcs` extra): `gs://` URLs for fsspec, h5py and uproot |
@@ -223,8 +221,7 @@ analyses that tree's drivers and build, with no `JS_EXAMPLE`. Two cautions:
   shell; `pip uninstall pyglacier` takes it out again.
 
 glacier-analysis needs GLACIER (the readers' `read_units`, `kinematics`, `jets` and `stitching`):
-with an older tree, `analysis/common` stops with a message that says so; for js-contrib v1.9 use
-its tag `v1.9`.
+with an older tree, `analysis/common` stops with a message that says so.
 
 ## ROOT next to it
 
@@ -338,9 +335,8 @@ works. If it fails on a machine without a display, run under `xvfb-run` (Linux,
 ## Without a checkout: the pyglacier wheel
 
 The `pyglacier` package (with the `jetscape` shim) and the same analysis packages also come as a
-pure-Python wheel, part of every [glacier release](https://github.com/glacier-hic/glacier/releases)
-(js-contrib's releases up to 1.9: the `pyjetscape` wheel on
-[xscape-macos](https://github.com/jhputschke/xscape-macos/releases)). It installs on any platform,
+pure-Python wheel, part of every [glacier release](https://github.com/glacier-hic/glacier/releases).
+It installs on any platform,
 in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash

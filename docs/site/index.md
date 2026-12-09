@@ -229,7 +229,7 @@ From there, the site follows the order you work in:
    [your own modules](python/modules.md), and the [live PyTorch FNO hydro](python/fno.md).
 5. **[Rivet / HepMC](rivet/index.md):** the hadron files as [HepMC3 files](rivet/hepmc.md) with
    the full decay history, analysed with [Rivet](rivet/rivet.md) in a conda environment of its
-   own (from v1.8).
+   own.
 
 ## What is in the box
 
@@ -271,23 +271,10 @@ simulations in a publication, cite the papers listed in
     are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.0.0` etc.
     See [Contribs and repositories](reference/contribs.md) for the full list of components.
 
-    - **v1.0.0** (GLACIER) gives the same production outputs as js-contrib v1.9 (checked file by
-      file on CUDA and Metal): js-contrib's PyJetscape is the package `pyglacier` (`import
-      jetscape` still works), its production drivers are glacier's `production/`, its tools
-      `tools/`; the images and the wheel are built from the manifest; PyFNOHydro is
-      glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`).
-    - **v1.9** (js-contrib's last release) gives the same production outputs as v1.8 (checked file by file). The analyses
-      moved to their own repository, [glacier-analysis](https://github.com/glacier-hic/glacier-analysis);
-      their building blocks and the drivers' shared code are in the package (now `pyglacier`)
-      ([Writing an analysis](analysis/writing.md)); the campaign runner behind `run_jobs.sh` is
-      `pyglacier.jobs` (also the command `glacier-run-jobs`), with a dry run; every driver checks
-      `--xml-set` the same way.
-    - **v1.8:** the decay levels, productions stored at the base level and decayed when read,
-      with the decay history ([Run](run/index.md) and [Analyse](analysis/index.md), the boxes at
-      the top), and the [Rivet / HepMC](rivet/index.md) route.
-    - **v1.7:** the 2+1D chain (TRENTo + free streaming + 2+1D MUSIC, with free streaming and the
-      strings' source optionally on the GPU), the energy loss starting at `<Eloss><tStart>`
-      (0.6 fm/c in the A+A configs), the faster iSS.
-
-    All changes: [Changes](reference/changes.md) and js-contrib's
-    [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md).
+    GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical
+    production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What
+    changed and when: [Changes](reference/changes.md), the
+    [CHANGELOG](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md) and js-contrib's
+    [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md);
+    the documentation of js-contrib v1.9 and earlier stays at
+    [jhputschke.github.io/js-contrib](https://jhputschke.github.io/js-contrib/).
