@@ -7,7 +7,7 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-09)
 
 The first GLACIER release: js-contrib v1.9's stack under one name, one manifest and one Python
 API. GLACIER starts its own numbering here; js-contrib's releases up to v1.9 (never published)
