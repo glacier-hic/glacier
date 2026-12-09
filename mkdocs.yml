@@ -232,7 +232,7 @@ plugins:
           - python/api/core.md: pyjetscape_core, the C++ bindings with every class and method, and the methods the Pythonic layer adds
         Rivet / HepMC:
           - rivet/index.md: the hadron files as HepMC3 with decay history and Rivet on them, a quick start, what the decay history gives (pi0 from the record, prompt photons)
-          - rivet/hepmc.md: hadrons_to_hepmc3.py, its options, what an event holds (statuses, holes, beams, weights, cross sections, heavy-ion record), sample 0 only, the decay level, the graph checks
+          - rivet/hepmc.md: glacier-to-hepmc3, its options, what an event holds (statuses, holes, beams, weights, cross sections, heavy-ion record), sample 0 only, the decay level, the graph checks
           - rivet/rivet.md: Rivet in a conda environment, the rivet_ana examples, merging pT-hat windows, centrality, the Au+Au R_AA with hole subtraction against auau_raa.py, the pi0 and photon checks, limits
         Tutorials:
           - tutorials/index.md: the step-by-step path through the notebooks

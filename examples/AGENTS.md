@@ -21,11 +21,11 @@ Ask the user if it is not clear; the commands differ.
 | **production container** (Linux, NVIDIA GPU) | `docker` or `apptainer` on the host, an image `ghcr.io/glacier-hic/glacier-prod:cuNNN` or a `.sif` file; `import pyglacier` fails on the host | inside the container only, see below |
 | **Mac wheel** (Apple Silicon) | `~/.venvs/glacier-VER`, commands `glacier-selftest`, `glacier-run` | `source ~/.venvs/glacier-VER/bin/activate`, then `python script.py` or `xscape-*` |
 | **source build** | a glacier checkout: `glacier.lock.toml` at its top, X-SCAPE in `external/xscape` | in the environment it was built in (often conda `js_fno`), build in `external/xscape/build_gpu` |
-| **analysis only** | no X-SCAPE; the analysis venv of a js-analysis clone (`~/.venvs/js_analysis`) | reads files; cannot run events or `hadronize.py` |
+| **analysis only** | no X-SCAPE; the analysis venv of a glacier-analysis clone (`~/.venvs/glacier_analysis`) | reads files; cannot run events or `hadronize.py` |
 
 The **analyses** of the production files are not here: they are in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis), a separate repository the user clones
-(section 6). This file is about running X-SCAPE; js-analysis has its own `AGENTS.md` for the
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis), a separate repository the user clones
+(section 6). This file is about running X-SCAPE; glacier-analysis has its own `AGENTS.md` for the
 analyses.
 
 **Container.** You run on the host, X-SCAPE runs in the image. Wrap every command. `WORK` is
@@ -73,7 +73,7 @@ python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir OUT/
 python run_hadronize.py OUT/out -j 4 --oversample 500 --n-frag 50                      # CPU
 ```
 
-The first event's analysis, from the user's js-analysis clone (section 6):
+The first event's analysis, from the user's glacier-analysis clone (section 6):
 `python analysis/tutorials/first_event.py OUT` prints its record, dN_ch/deta and the jets.
 
 On the Mac wheel, `glacier-selftest` checks the installation itself.
@@ -83,11 +83,14 @@ On the Mac wheel, `glacier-selftest` checks the installation itself.
 | path | what |
 |---|---|
 | `examples/pythonic/` | the Pythonic interface (`import pyglacier as js`): `oo_workflow.py`, its XML, notebooks |
-| `production/prod_hydro/` | Au+Au 0–10 % hydro only: `run_prod.py`, `run_jobs.sh` |
-| `production/prod_jet/` | Au+Au (and Pb+Pb, Z+jet) with a jet, two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`, `hadronize.py`, `run_hadronize.py`, `run_h5toROOT.py`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py` |
-| `production/prod_isr/` | O+O (and Ne+Ne) with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
-| `examples/analysis_root/` | a pointer: the analyses of the production files (Python, ROOT/C++, Rivet) are in [js-analysis](https://github.com/glacier-hic/glacier-analysis); clone it and run them from the clone |
-| (Rivet) | the Rivet analyses (on HepMC3 files made with `production/prod_jet/hadrons_to_hepmc3.py`) are in js-analysis's `rivet_ana/` |
+| `production/prod_hydro/` | hydro only (default Au+Au 0–10 %): `run_prod.py`, `run_jobs.sh` |
+| `production/prod_jet/` | any system with a jet (Au+Au, Pb+Pb, Z+jet, O+O, Ne+Ne; its `--user-xml`), two hydro legs per event: `run_prod_jet.py`, `run_jobs.sh`; one leg without the medium response (hydro reused): `run_prod_jet_single.py`; the p+p reference: `run_prod_vacuum.py`. Files are named by the XML's system (`AuAu_0_10_jet_…`, `PbPb_0_30_jet_…`) |
+| `production/prod_isr/` | O+O and p+p with initial-state radiation: `run_prod_oo_isr.py`, `run_jobs.sh` |
+| `production/common/` | what every production uses: the runner `run_jobs.sh`, stage 2 (`hadronize.py`, `run_hadronize.py`), `add_initiators.py`, the re-hadronization scripts (also `glacier-rehadronize`). The converters are commands: `glacier-to-root`, `glacier-to-hepmc3` |
+| `examples/analysis/`, `examples/validation/` | notebooks on one production's output (`jet_wake.ipynb`, `oo_isr_overview.ipynb`, `hydro_check_output.ipynb`) and validation studies |
+| old folder names | `prod_AuAu_0_10_jet`, `prod_AuAu_0_10`, `prod_OO_isr` (GLACIER 1.0.0) are links to the new ones until 2.0; GLACIER 1.0.0's images and copies have only the old names |
+| `examples/analysis_root/` | a pointer: the analyses of the production files (Python, ROOT/C++, Rivet) are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis); clone it and run them from the clone |
+| (Rivet) | the Rivet analyses (on HepMC3 files made with `glacier-to-hepmc3`) are in glacier-analysis's `rivet_ana/` |
 | `examples/python_modules/`, the scripts in `examples/` | X-SCAPE modules written in Python; single features of the bindings |
 | `production/config/` | user XMLs |
 
@@ -104,8 +107,9 @@ before you change a command line.
   test's. Put OUTDIR one level inside a writable directory (`/work/out`, not `/work`): the seed
   registry `seeds_used.tsv` is written to its parent. Finished jobs are skipped when the same
   command runs again. `--dry-run` prints every job's command and runs nothing: show it to the
-  user before a campaign. `run_jobs.sh` is a thin wrapper of the package's runner
-  `pyglacier.jobs` (also the command `glacier-run-jobs`), which runs the driver in `$PROD_SCRIPT`.
+  user before a campaign. `run_jobs.sh` is a thin wrapper of `production/common/run_jobs.sh`,
+  i.e. of the package's runner `pyglacier.jobs` (also the command `glacier-run-jobs`), which runs
+  the driver in `$PROD_SCRIPT`.
 - **Which files a campaign needs** depends on the analysis: the hadron-level analyses (the wake
   in hadrons, R<sub>AA</sub>, jets) need `--write-particlize both` and then stage 2, or
   `--hadrons-only` (hadrons made in the job); without either, a jet job writes only the hydro
@@ -134,7 +138,7 @@ before you change a command line.
 | `<stem>.h5` | the hydro pair: `arr` (jet leg), `arr_bg` (background), shape `(events, 4, nx, ny, neta, ntau)` | `h5py` |
 | `<stem>_particlize.h5` | freeze-out surfaces, final partons, event table | `pyglacier.particlize_h5.ParticlizeFile` |
 | `<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag,extra_frag}.h5` | hadrons: medium + wake, medium alone, jet fragments, fragments of extra hard scatterings | `pyglacier.hadrons_h5.HadronFileReader` |
-| `<stem>_hadrons.root`, `<campaign>_campaign.root` | the hadrons as ROOT files (`run_h5toROOT.py`) | uproot, js-analysis's `analysis_root/HadronFileReader.h` |
+| `<stem>_hadrons.root`, `<campaign>_campaign.root` | the hadrons as ROOT files (`glacier-to-root`) | uproot, glacier-analysis's `analysis_root/HadronFileReader.h` |
 | `<stem>.json`, `.xml`, `.log` | job summary, the exact XML, the log | |
 
 ```python
@@ -163,7 +167,7 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   files with plain `h5py` gets the stored, undecayed hadrons: use a reader, or decay with
   `pyglacier.hadrons_h5.decay_sample`. Tools that write or re-make files read with
   `decay_to=None`. Productions choose with `--decay-level base|legacy`.
-- **HepMC3 for Rivet:** `prod_jet/hadrons_to_hepmc3.py OUTDIR --out FILE.hepmc.gz
+- **HepMC3 for Rivet:** `glacier-to-hepmc3 OUTDIR --out FILE.hepmc.gz
   --beams Au,Au,200`. Always give the campaign's collision with `--beams` (best practice;
   without beams Rivet stops with `Could not identify beam particles`). Without it the converter
   takes the collision from the files (for `hadronize.py`'s hadron files: the particlize or pair
@@ -171,11 +175,11 @@ with HadronFileReader("/path/to/campaign") as r:            # a directory, a fil
   the beams as status 4.
 - The analyses need no X-SCAPE and no GPU; `hadronize.py` needs X-SCAPE, but no GPU.
 
-## 6. Analysing: js-analysis
+## 6. Analysing: glacier-analysis
 
 The physics analyses (R<sub>AA</sub>, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT
 readers, the Rivet analyses) and their notebooks are in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis). The user clones it; it runs in the
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis). The user clones it; it runs in the
 same environment as this directory:
 
 | installation | where the clone usually is | how its scripts run |

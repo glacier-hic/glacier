@@ -311,7 +311,7 @@ python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 5
   number of performance cores. Without `passive`, idle OpenMP threads spin and slow the other
   jobs down.
 - **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...`.
-- **ROOT output** (`run_h5toROOT.py` with ROOT) needs PyROOT, which this environment does not
+- **ROOT output** (`glacier-to-root` with ROOT) needs PyROOT, which this environment does not
   have; uproot writes and reads the ROOT files instead.
 
 - **The extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV**
@@ -397,7 +397,7 @@ Notebooks to start from:
 |---|---|---|
 | `pythonic/oo_workflow.ipynb` (sections 4–6) | your copy of the examples | the hadron files of your own run |
 | `pythonic/oo_analysis.ipynb` | your copy of the examples | the O+O hadron files streamed from the OSDF (pelicanfs is in the environment) |
-| `prod_jet/jet_wake.ipynb` | your copy of the examples | a pair file and its hadron files |
+| `examples/analysis/jet_wake.ipynb` | your copy of the examples | a pair file and its hadron files |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory |
 | `analysis/bulk/` (`bulk_obs.py`, notebooks) | your glacier-analysis clone | Nch, [pT] and vₙ of extras or minimum-bias files |
 
@@ -465,8 +465,8 @@ are not installed. `glacier-run` names what an XML needs of these and stops. For
 
 | | runs | does not run (why) |
 |---|---|---|
-| **productions** | `prod_hydro/run_prod.py`, `prod_jet/run_prod_jet.py` (also `--extra-hard`, `--hard none`, the 5.36 TeV O+O and Ne+Ne XMLs), `run_prod_vacuum.py`, `hadronize.py`, `run_hadronize.py`, `prod_isr/run_prod_oo_isr.py`, `run_jobs.sh` | `run_h5toROOT.py` with ROOT (PyROOT) |
-| **examples** | `pythonic/` (scripts and both notebooks), `python_modules/`, `per_event_loop.py`, `python_bulk_h5_writer.py`, `inspect_bulk_info.py`, `python_bulk_root_writer.py` (uproot); the analyses of [glacier-analysis](analysis-env.md#the-mac-wheel), cloned next to the examples | `python_fno_test.py` (PyTorch), `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, `prod_jet/music_cpu_gpu_hydro.py` (a CPU MUSIC), `prod_isr/hadro_compare/run_hadro_compare.sh` (two builds); of glacier-analysis: `analysis_root/` (ROOT), the movie step of `analysis/zjet/test/make_data.sh` (Visualization) |
+| **productions** | `prod_hydro/run_prod.py`, `prod_jet/run_prod_jet.py` (also `--extra-hard`, `--hard none`, the 5.36 TeV O+O and Ne+Ne XMLs), `run_prod_vacuum.py`, `hadronize.py`, `run_hadronize.py`, `prod_isr/run_prod_oo_isr.py`, `run_jobs.sh` | `glacier-to-root` with ROOT (PyROOT) |
+| **examples** | `pythonic/` (scripts and both notebooks), `python_modules/`, `per_event_loop.py`, `python_bulk_h5_writer.py`, `inspect_bulk_info.py`, `python_bulk_root_writer.py` (uproot); the analyses of [glacier-analysis](analysis-env.md#the-mac-wheel), cloned next to the examples | `python_fno_test.py` (PyTorch), `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, `examples/validation/music_cpu_gpu_hydro.py` (a CPU MUSIC), `examples/validation/hadro_compare/run_hadro_compare.sh` (two builds); of glacier-analysis: `analysis_root/` (ROOT), the movie step of `analysis/zjet/test/make_data.sh` (Visualization) |
 | **X-SCAPE's test XMLs** (installed `config/`) | `jetscape_user.xml`, `_MUSIC`, `_DIS`, `_photoproduction`, `_twostagehydro`, `_brick_hybrid_hadronization`, `_OO_ISR_MatterLBT_iColored`, `_FSFileTest` (TRENTo + free streaming + MUSIC) | the rest: the HepMC writer (`_rMatterLbt`, `_root_test`; `-f` runs them without it), ROOT writers (`BulkFastTest/`, `_dAu3d`), SMASH (`_AA_dukeTune`, `_sims` too), CLVisc, IPGlasma, test hydro files (`_HydroFile`, `_PbPb_hard_nPDF`; `_AA_dukeTune_InitialFromFile` reads `/data`), LHAPDF6 (`_nPDF_test`), automatic module setup off (`FVvsMUSIC/`, `_iMATTERMCGlauber*`, `_MUSICMainClockTest`, `_SMASH*`, `_test`); `_MCGlauberMUSIC` and `3D/` use a tag no main XML has (`<nEvents_MCGla>`) |
 
 ## Updating and removing

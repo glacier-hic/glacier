@@ -177,12 +177,12 @@ iSS for the medium's hadrons.
     ```bash
     git clone https://github.com/glacier-hic/glacier-analysis.git && cd glacier-analysis
     env/setup_analysis_env.sh
-    source ~/.venvs/js_analysis/bin/activate
+    source ~/.venvs/glacier_analysis/bin/activate
     python env/check_env.py
     python analysis/tutorials/first_event.py /path/to/out_auau
     ```
 
-    `setup_analysis_env.sh` makes the venv `~/.venvs/js_analysis`, `check_env.py` checks it, and
+    `setup_analysis_env.sh` makes the venv `~/.venvs/glacier_analysis`, `check_env.py` checks it, and
     `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including
     files on the [OSDF](run/osdf.md). See [Analysis environment](install/analysis-env.md).
 

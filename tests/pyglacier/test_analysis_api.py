@@ -7,7 +7,7 @@ rows_to_samples / mean_over_samples, pyglacier.kinematics, pyglacier.jets (anti-
 pyglacier.stitching, on synthetic files and arrays.  read_units against the readers (needs a
 decay backend, skipped without one); anti-kT needs FastJet (skipped without it).  The jet
 prescriptions (the hole subtraction, the leading track, quark/gluon) and their tests are
-js-analysis's analysis/common/jets.py and tests/test_common_jets.py (GLACIER step 5).
+glacier-analysis's analysis/common/jets.py and tests/test_common_jets.py (GLACIER step 5).
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def test_kinematics():
                        [((pt[ev == e] >= 0.5) & (pt[ev == e] < 4.0)).sum() for e in range(5)])
 
 
-# ── jets (the prescriptions are js-analysis's analysis/common/jets.py, with their tests) ──────────────────────────────────────────────────────────────────────────────────
+# ── jets (the prescriptions are glacier-analysis's analysis/common/jets.py, with their tests) ──────────────────────────────────────────────────────────────────────────────────
 def test_antikt_back_to_back():
     pytest.importorskip("fastjet")
     pytest.importorskip("awkward")

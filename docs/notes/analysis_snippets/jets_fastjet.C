@@ -1,4 +1,4 @@
-// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of run_h5toROOT.py
+// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of glacier-to-root
 #include "HadronFileReader.h"
 
 #include <fastjet/ClusterSequenceArea.hh>

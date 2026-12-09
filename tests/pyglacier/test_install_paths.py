@@ -203,7 +203,7 @@ def test_copy_examples_split_into_a_parent(monkeypatch, tmp_path):
     monkeypatch.setattr(paths, "production_dir", lambda: src / "production")
     monkeypatch.setattr(paths, "examples_dir", lambda: src / "examples")
     dest = tmp_path / "xscape"
-    (dest / "js-analysis").mkdir(parents=True)          # a clone next to the copies
+    (dest / "glacier-analysis").mkdir(parents=True)          # a clone next to the copies
     (dest / "CLAUDE.md").write_text("mine")
     assert copy_examples.main([str(dest)]) == 0
     assert (dest / "production" / "config" / "a.xml").is_file()

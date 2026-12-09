@@ -15,7 +15,7 @@ information only; the hydro stays in HDF5 (read it with h5py, also from PyROOT).
 
 | need | environment |
 |---|---|
-| converting (`run_h5toROOT.py`), reading with uproot | the analysis venv; it writes with uproot, or with ROOT when PyROOT imports |
+| converting (`glacier-to-root`), reading with uproot | the analysis venv; it writes with uproot, or with ROOT when PyROOT imports |
 | RDataFrame, the macros, `HadronFileReader.h`, PyROOT | ROOT **≥ 6.34** (RNTuple) next to the venv |
 | FastJet in C++ | conda-forge `fastjet-cxx` (FastJet, `fastjet-config`) and `fastjet-contrib` (fjcontrib) in the ROOT env |
 
@@ -25,25 +25,24 @@ conda gives ROOT and its Python, and the venv is made from that Python:
 conda create -n root -c conda-forge "root>=6.34"           # RNTuple needs ROOT >= 6.34
 conda activate root
 conda install -c conda-forge fastjet-cxx fastjet-contrib   # only for FastJet in C++
-cd ~/glacier-analysis && env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
+cd ~/glacier-analysis && env/setup_analysis_env.sh ~/.venvs/glacier_analysis_root --system-site-packages
 ```
 
-Then `source ~/.venvs/js_analysis_root/bin/activate` has PyROOT. For the `root` prompt and
+Then `source ~/.venvs/glacier_analysis_root/bin/activate` has PyROOT. For the `root` prompt and
 compiled macros, `conda activate root` first: without it ACLiC does not find the system headers
 (`'assert.h' file not found`). Details: [Analysis environment](../install/analysis-env.md).
 
-## 2. Convert a campaign: `run_h5toROOT.py`
+## 2. Convert a campaign: `glacier-to-root`
 
-[`run_h5toROOT.py`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/run_h5toROOT.py)
+[`glacier-to-root`](https://github.com/glacier-hic/glacier/blob/main/python/pyglacier/h5_to_root.py)
 turns every hadronized production file into one ROOT file, plus one campaign file:
 
 ```bash
-P=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_jet
-python $P/run_h5toROOT.py /path/to/campaign -j 4                        # RNTuple, next to the inputs
-python $P/run_h5toROOT.py /path/to/campaign -j 4 --format ttree         # TTree, for ROOT < 6.34
-python $P/run_h5toROOT.py /path/to/campaign -j 4 --out-dir root --no-x --charged --eta-max 1
-python $P/run_h5toROOT.py /path/to/campaign --dry-run                   # the plan only
-python $P/run_h5toROOT.py /data/c00/gpu0 /data/c00/gpu1 -j 8 --out-dir /data/root/c00   # several directories into one
+glacier-to-root /path/to/campaign -j 4                        # RNTuple, next to the inputs
+glacier-to-root /path/to/campaign -j 4 --format ttree         # TTree, for ROOT < 6.34
+glacier-to-root /path/to/campaign -j 4 --out-dir root --no-x --charged --eta-max 1
+glacier-to-root /path/to/campaign --dry-run                   # the plan only
+glacier-to-root /data/c00/gpu0 /data/c00/gpu1 -j 8 --out-dir /data/root/c00   # several directories into one
 ```
 
 | option | |
@@ -55,7 +54,7 @@ python $P/run_h5toROOT.py /data/c00/gpu0 /data/c00/gpu1 -j 8 --out-dir /data/roo
 | `--no-x`, `--charged`, `--eta-max X` | leave out positions (40 % of the bytes), neutral hadrons, \(|\eta| \ge X\) |
 | `--tags` | a subset of `bulk_jet,bulk_bg,jet_frag,extra_frag` (default: all a file has; `extra_frag` only with extra hard scatterings) |
 | `--campaign-file NAME` / `none` | the campaign file's name, or none |
-| `--decay-to LEVEL` | the decay level of the exported hadrons, as for the Python readers (default `auto`: files stored at the base level, with π⁰, η, Σ⁰ and K⁰ undecayed, are decayed to `standard`, cτ > 10 mm stable; older files as stored); `stored` keeps the stored hadrons; also `pi0_stable`, a pid list, or per file type. The ROOT files hold the final hadrons only, not the decay history (that is in the HepMC3 files of `hadrons_to_hepmc3.py`); the provenance records the level per tag (`decay_levels`) |
+| `--decay-to LEVEL` | the decay level of the exported hadrons, as for the Python readers (default `auto`: files stored at the base level, with π⁰, η, Σ⁰ and K⁰ undecayed, are decayed to `standard`, cτ > 10 mm stable; older files as stored); `stored` keeps the stored hadrons; also `pi0_stable`, a pid list, or per file type. The ROOT files hold the final hadrons only, not the decay history (that is in the HepMC3 files of `glacier-to-hepmc3`); the provenance records the level per tag (`decay_levels`) |
 | `--force` | redo files already converted |
 
 A file is converted once its particlize file and every tag's hadron file are complete (hadrons-only
@@ -66,7 +65,8 @@ interrupted pass and skips what is done. The 20-file test campaign took 2 min 40
 windows and the cross sections (exit 1 on a difference):
 
 ```bash
-python $P/root_export/check_h5_vs_root.py /path/to/campaign /path/to/root --campaign /path/to/root/c1_campaign.root
+python tools/root_export/check_h5_vs_root.py /path/to/campaign /path/to/root --campaign /path/to/root/c1_campaign.root
+                                    # GLACIER's tools/ (glacier-utils DIR copies them)
 ```
 
 ### What is in the files
@@ -91,11 +91,11 @@ oversamples, and one entry per hadron loses the event. One entry per oversample 
 event. Remember that the oversamples of an event are samplings of one fluid, not independent
 events ([What a production writes](files.md#what-an-event-is)).
 
-**One file at a time.** `root_export/hadrons_to_root.py <stem>_hadrons_<tag>.h5 -o out.root`
+**One file at a time.** `python -m pyglacier.root_out <stem>_hadrons_<tag>.h5 -o out.root`
 converts a single hadron file (the same `--format`, `--writer`, `--no-x`, `--eta-max`,
 `--charged` options); hadron files made in the job (O+O with ISR) are converted that way. The format
 study behind the defaults:
-[`root_export/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/root_export/README.md).
+[`root_export/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/root_export/README.md).
 
 ## 3. Reading without ROOT: uproot
 
@@ -229,7 +229,7 @@ FastJet. This macro clusters the whole jet event of every oversample with the co
 [Jets with FastJet](jets.md#2-conventions) and fills the raw and ρA-subtracted spectrum:
 
 ```cpp
-// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of run_h5toROOT.py
+// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of glacier-to-root
 #include "HadronFileReader.h"
 
 #include <fastjet/ClusterSequenceArea.hh>
@@ -336,10 +336,9 @@ for both:
 ```bash
 # DATA (the campaign), PP (the pp reference) and ANA (the outputs) as on the FastJet page
 cd ~/glacier-analysis/analysis_root/zjet && make     # root-config and fastjet-config on PATH
-P=$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_jet
-python $P/run_h5toROOT.py $DATA/gpu0 $DATA/gpu1 -j 8 --out-dir $ANA/root/pbpb \
+glacier-to-root $DATA/gpu0 $DATA/gpu1 -j 8 --out-dir $ANA/root/pbpb \
     --campaign-file $ANA/root/pbpb/zjet_c00_campaign.root
-python $P/run_h5toROOT.py $PP --out-dir $ANA/root/pp --campaign-file $ANA/root/pp/zjet_pp_campaign.root
+glacier-to-root $PP --out-dir $ANA/root/pp --campaign-file $ANA/root/pp/zjet_pp_campaign.root
 ./zjets $ANA/root/pbpb $ANA/jets_cxx/pbpb --files 0:13        # in slices, in parallel
 ./zjets $ANA/root/pp $ANA/jets_cxx/pp
 cd ../../analysis/zjet
@@ -369,7 +368,7 @@ FastJet, so both routes use the same FastJet. Options and details:
 | `fastjet/ClusterSequenceArea.hh: No such file` (ACLiC) | `gSystem->AddIncludePath("-I$CONDA_PREFIX/include")`, or install `fastjet-cxx` |
 | `Error: You can only make one query at a time` | `fastjet-config --cxxflags --libs`: call it twice |
 | ROOT's C++ notebook kernel dies at start | `pip install metakernel` in the env; deactivate other venvs first |
-| `run_h5toROOT.py`: `not ready (hadrons missing ...: bulk_jet)` | hadron files made in the job, as the O+O with ISR production writes them: `--tags bulk_bg,jet_frag` |
+| `glacier-to-root`: `not ready (hadrons missing ...: bulk_jet)` | hadron files made in the job, as the O+O with ISR production writes them: `--tags bulk_bg,jet_frag` |
 
 ## Next steps
 

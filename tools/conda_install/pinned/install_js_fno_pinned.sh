@@ -125,7 +125,7 @@ fi
 
 echo "==> Installing ROOT (conda-forge)"
 # 6.36.14, not the 6.32.2 of the PRC 113 014904 environment: conda-forge has no 6.32.2 for
-# macOS arm64, and ROOT >= 6.34 reads the RNTuple files of run_h5toROOT.py (< 6.38: see
+# macOS arm64, and ROOT >= 6.34 reads the RNTuple files of glacier-to-root (< 6.38: see
 # install_js_fno_minimal.sh).  Solves with this script's pins on Linux x86_64/aarch64 and
 # macOS arm64 (conda dry runs).
 ${SOLVER} install -n "${ENV_NAME}" \

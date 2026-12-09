@@ -1,5 +1,10 @@
 # prod_hydro — MUSIC hydro evolutions for FNO4d, straight to HDF5
 
+> **GLACIER 1.1.0.** Until 1.1.0 this folder was `prod_AuAu_0_10`; the old name is a link until
+> 2.0. The campaign runner every production uses is now [`../common/run_jobs.sh`](../common/run_jobs.sh)
+> (this folder's `run_jobs.sh` runs it with `run_prod.py`, and keeps a caller's `PROD_SCRIPT`);
+> the check notebook is [`examples/analysis/hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb).
+
 This folder produces 0–10% Au+Au 200 GeV hydro evolutions (3D MC-Glauber strings, then
 MUSIC on the GPU) and writes them directly to FNO4d training HDF5 files. There is no ROOT
 file, no framework copy of the evolution and no `root2hdf5` step.
@@ -19,7 +24,7 @@ and resamples it onto an output grid you choose in a YAML file (default: the FNO
 | `../config/grid_x10_eta2p5.yaml` | example: the same grid cut to \|η_s\| ≤ 2.5 (17 η cells, about half the storage) |
 | `run_prod.py` | one job: one seed, N events, one `.h5` file |
 | `run_jobs.sh` | runs many jobs on one GPU (`-j P` at a time), one seed per job, and can resume |
-| `check_output.ipynb` | checks the `.h5` output: sanity scan, ε and flow vs τ, freeze-out times, x–y viewer |
+| [`examples/analysis/hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb) (here until 1.1.0, `check_output.ipynb`) | checks the `.h5` output: sanity scan, ε and flow vs τ, freeze-out times, x–y viewer |
 
 ## Run
 
@@ -129,7 +134,8 @@ a separately made test set can be the training events themselves). So:
   `OUTDIR` (`--seed-registry PATH` to share one, `none` to turn it off). Files are numbered per
   campaign, `AuAu_0_10_<campaign>_NNNN.h5`, with `<campaign>` = `--campaign NAME` or the start
   time; `OUTDIR/run_jobs.campaign` keeps it, so a re-run resumes the campaign.
-- **The prefix** (`AuAu_0_10_seed`; the jet and O+O productions' `run_jobs.sh` set theirs) can be
+- **The prefix** follows the system of the `--user-xml` (`AuAu_0_10_seed` for the default XML,
+  `PbPb_0_10_seed` for a Pb+Pb one; 1.1.0); an `OUTDIR` keeps the one it has. It can be
   given as `TAG_PREFIX=<name>_seed`: files `<name>_seedNNNN.*`, or `<name>_<campaign>_…` with a
   campaign. One per `OUTDIR` (`OUTDIR/run_jobs.prefix`); every job gets its name as `--out`.
 - **The seed that ran is recorded** (`prod_seed`, `prod_seed_source`, `prod_campaign`,
@@ -140,7 +146,7 @@ a separately made test set can be the training events themselves). So:
   clock (Pythia in seconds) and records nothing; see `../prod_jet/README.md`,
   *Campaigns*.
 
-To check the output, open `check_output.ipynb` in Jupyter (it reads `out/AuAu_0_10_*.h5`;
+To check the output, open `examples/analysis/hydro_check_output.ipynb` in Jupyter (it reads this folder's `out/AuAu_0_10_*.h5`;
 set `FILES` in its first cell or `PROD_H5_GLOB` for another directory). It needs only
 `numpy`, `h5py`, `matplotlib`, `pandas` and `ipywidgets`, no X-SCAPE build.
 

@@ -106,7 +106,7 @@ glacier-analysis's `analysis/tutorials/first_event.py` reads it from there.
   `out/`, the seed registry, the notebooks' outputs), and you edit them (the XMLs, the scripts).
   In the image the tree is read-only; in the wheel the installed files belong to the
   environment, which an update replaces. Each release gets its own copy.
-- **A few notebooks among the examples read outputs too** (`prod_jet/jet_wake.ipynb`,
+- **A few notebooks among the examples read outputs too** (`examples/analysis/jet_wake.ipynb`,
   `pythonic/oo_workflow.ipynb`, ...):
   each checks the run of its own example or production; the physics analyses are glacier-analysis's.
 

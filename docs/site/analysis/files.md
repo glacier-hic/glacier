@@ -25,7 +25,7 @@ The Au+Au jet production (two hydro legs per event) writes, per job:
 | `<stem>_hadrons_bulk_bg.h5` | `hadronize.py` | iSS on the background's surface, once per background | as above | `HadronFileReader` |
 | `<stem>_hadrons_jet_frag.h5` | `hadronize.py` | the fragmented surviving partons, M fragmentations per event; with extra hard scatterings the trigger's alone | small | `HadronFileReader` |
 | `<stem>_hadrons_extra_frag.h5` | `hadronize.py`, only with `--extra-hard` | the fragments of the event's other hard scatterings, M fragmentations per event, with `scatterings/` | small | `HadronFileReader` |
-| `<stem>_hadrons.root`, `<campaign>_campaign.root` | `run_h5toROOT.py` | the three hadron tags as RNTuple or TTree, one entry per oversample; event table, cross sections, provenance | 0.9 × the HDF5 hadron files | uproot, RDataFrame, `HadronFileReader.h` |
+| `<stem>_hadrons.root`, `<campaign>_campaign.root` | `glacier-to-root` | the three hadron tags as RNTuple or TTree, one entry per oversample; event table, cross sections, provenance | 0.9 × the HDF5 hadron files | uproot, RDataFrame, `HadronFileReader.h` |
 | `<stem>.json`, `.xml`, `.log` | every job | the job summary (seed, events, droplets, edge hits), the exact job XML, the log | | `json`, an editor |
 
 The sizes are for the Au+Au campaign setting (three pT̂ windows, five jets per window and
@@ -127,7 +127,7 @@ with ParticlizeFile("AuAu_0_10_jet_c1_0001_particlize.h5") as pf:
 ```
 
 Particlize files from before the initiators were added have no `initiators/` group;
-`prod_jet/add_initiators.py` copies them in once from the pair files.
+`common/add_initiators.py` copies them in once from the pair files.
 
 ## 4. Hadron files
 

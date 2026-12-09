@@ -48,7 +48,7 @@ cd tools/remote_transfer
 
 ## What: `--what`
 
-The kinds go by file name, as `run_prod_jet.py`, `hadronize.py` and `run_h5toROOT.py` name
+The kinds go by file name, as `run_prod_jet.py`, `hadronize.py` and `glacier-to-root` name
 the files. `--what` takes one kind or a comma list (`pair,root`); the default is `all`.
 
 | `--what` | files |

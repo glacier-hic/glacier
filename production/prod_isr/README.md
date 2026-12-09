@@ -1,5 +1,13 @@
 # prod_isr — O+O with initial-state radiation and jet energy loss, straight to HDF5
 
+> **GLACIER 1.1.0.** Until 1.1.0 this folder was `prod_OO_isr`; the old name is a link until
+> 2.0. It is not O+O-specific: `config/` has ISR setups for O+O and p+p, and the files are
+> named by the system of the `--user-xml` (`OO_isr_…`, `pp_isr_…`). The re-hadronization
+> scripts are in [`../common/`](../common/) (linked from here; they work on any campaign's
+> jet files) and are also the command `glacier-rehadronize colorless|icolored|replay|negative`;
+> `oo_isr_overview.ipynb` is in [`examples/analysis/`](../../examples/analysis/), the studies
+> `hard_sub_compare/` and `hadro_compare/` in [`examples/validation/`](../../examples/validation/).
+
 This folder runs O+O 200 GeV events with X-SCAPE's initial-state radiation (ISR) workflow:
 the hard scattering's initial-state partons are showered backward in time by iMATTER, the
 3D MC-Glauber strings are made from what the hard scattering left, MUSIC (music4gpu) evolves
@@ -22,7 +30,7 @@ IS: 3dMCGlauber (O16, positions only)
  -> SoftParticlization: iSS             bulk hadrons, only with --bulk-hadrons
 ```
 
-> **Analysing the output:** [`docs/README_OO.md`](../../docs/notes/README_OO.md) (the per-event
+> **Analysing the output:** [`docs/notes/README_OO.md`](../../docs/notes/README_OO.md) (the per-event
 > record, cross-section and Ncoll weights, multiplicity, centrality, flow, jets, ROOT).
 
 The chain is what X-SCAPE's `examples/custom_examples/PythiaIsrMUSIC.cc` builds by hand.
@@ -51,12 +59,12 @@ the automatic task list to it.
 | `../config/pp200_isr_vacuum.xml` | user XML for `--vacuum`: p+p 200 GeV hard sector, ISR, Matter in vacuum, iColored ([Vacuum](#vacuum-the-pp-hard-reference-and-oo-without-a-medium)) |
 | `../config/grid_oo.yaml` | output grid of the hydro file: 64 × 64 × 32 at 0.3125 fm × 0.3125 fm × 0.3125 (x, y ±9.84 fm) |
 | `run_prod_oo_isr.py` | one job: one seed, N events |
-| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (wraps `../prod_hydro/run_jobs.sh`) |
-| `rehadronize_jets.py` | hadronize a `--store-hadronization-input` job's jets again from the stored Pythia input: `--check` against the job, or decays off / new seeds / other Pythia settings (`--line`), `--n-frag N` oversamples; a sample Pythia cannot fragment is retried with up to `--max-reseed` (5) other seeds and written empty if every seed fails (`units/reseeded`, `units/failed_samples`) ([Redoing the jet hadronization](#redoing-the-jet-hadronization)) |
-| `negative_hadrons.py` | the medium's holes plus copies of their colour partners hadronized as **negative hadrons** (pstat −1) into `<stem>_hadrons_jet_neg.h5`, for a job made with `--store-partons --store-hadronization-input`; an analysis subtracts them ([Holes and partners](#holes-and-partners-what-a-physics-run-must-store)). `--pairing random` (default since 2026-11-28; `farthest` a variation) puts the holes on strings at random: the earlier `nearest` (smallest angle) put nearby holes on low-mass strings that collapse into one hadron with both momenta, so the negative hadrons came out harder than the holes (central Au+Au: 4–16× more negative h± at 2–4 GeV than holes) |
-| `hard_sub_compare/` | two campaigns with and without the hard-momentum subtraction, and a notebook comparing their hadrons ([README](hard_sub_compare/README.md)) |
-| `hadro_compare/` | the iColored jet hadrons (Matter only) before vs after the colour fixes, and with the closures reconnect / thermal / fake: five paired campaigns and `compare_hadro.py` ([README](hadro_compare/README.md)) |
-| `oo_isr_overview.ipynb` | one job's output: the medium's energy density at three τ (with the freeze-out contour and the dijet), and η, φ, pT and Δφ-to-the-leading-parton distributions of the bulk and jet hadrons |
+| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (runs `../common/run_jobs.sh` with this folder's driver) |
+| `rehadronize_jets.py` (a link to `../common/`; `glacier-rehadronize replay`) | hadronize a `--store-hadronization-input` job's jets again from the stored Pythia input: `--check` against the job, or decays off / new seeds / other Pythia settings (`--line`), `--n-frag N` oversamples; a sample Pythia cannot fragment is retried with up to `--max-reseed` (5) other seeds and written empty if every seed fails (`units/reseeded`, `units/failed_samples`) ([Redoing the jet hadronization](#redoing-the-jet-hadronization)) |
+| `negative_hadrons.py` (a link to `../common/`; `glacier-rehadronize negative`) | the medium's holes plus copies of their colour partners hadronized as **negative hadrons** (pstat −1) into `<stem>_hadrons_jet_neg.h5`, for a job made with `--store-partons --store-hadronization-input`; an analysis subtracts them ([Holes and partners](#holes-and-partners-what-a-physics-run-must-store)). `--pairing random` (default since 2026-11-28; `farthest` a variation) puts the holes on strings at random: the earlier `nearest` (smallest angle) put nearby holes on low-mass strings that collapse into one hadron with both momenta, so the negative hadrons came out harder than the holes (central Au+Au: 4–16× more negative h± at 2–4 GeV than holes) |
+| [`examples/validation/hard_sub_compare/`](../../examples/validation/hard_sub_compare/README.md) (here until 1.1.0) | two campaigns with and without the hard-momentum subtraction, and a notebook comparing their hadrons ([README](../../examples/validation/hard_sub_compare/README.md)) |
+| [`examples/validation/hadro_compare/`](../../examples/validation/hadro_compare/README.md) (here until 1.1.0) | the iColored jet hadrons (Matter only) before vs after the colour fixes, and with the closures reconnect / thermal / fake: five paired campaigns and `compare_hadro.py` ([README](../../examples/validation/hadro_compare/README.md)) |
+| [`examples/analysis/oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) (here until 1.1.0) | one job's output: the medium's energy density at three τ (with the freeze-out contour and the dijet), and η, φ, pT and Δφ-to-the-leading-parton distributions of the bulk and jet hadrons |
 
 ## Run
 
@@ -79,13 +87,14 @@ python run_prod_oo_isr.py --events 30 --seed 1 --pthat-bins 10-20,20-30,30-40 --
                                                             # seeds 1..20, all hadrons made in the jobs
 ```
 
-**Look at a job:** [`oo_isr_overview.ipynb`](oo_isr_overview.ipynb) reads `<stem>.h5`,
+**Look at a job:** [`oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) reads `<stem>.h5`,
 `<stem>_hadrons_bulk_bg.h5` and `<stem>_hadrons_jet_frag.h5` (stem from `OO_STEM`, default
 `out/OO_isr_seed0001`); it is stored with the output of a 20-event job made with
 `--events 20 --seed 1 --bulk-hadrons 100 --no-particlize`.
 
 ```bash
-OO_STEM=out/OO_isr_seed0001 jupyter nbconvert --to notebook --execute --inplace oo_isr_overview.ipynb
+OO_STEM=$PWD/out/OO_isr_seed0001 jupyter nbconvert --to notebook --execute --inplace \
+    ../../examples/analysis/oo_isr_overview.ipynb
 ```
 
 **Events that fail are skipped, not the job.** A module that throws inside an event (seen:
@@ -142,7 +151,7 @@ numbers of `run_jobs.sh`. The same options and seed give the same files, bit for
 
 ## Containers
 
-The production image (`packaging/container/Dockerfile.prod`, [`docs/README_2stage.md`](../../docs/notes/README_2stage.md))
+The production image (`packaging/container/Dockerfile.prod`, [`docs/notes/README_2stage.md`](../../docs/notes/README_2stage.md))
 starts in `prod_jet`. For O+O, point its working directory at this folder, or call
 the scripts by their full path: they find their XML, grid and helpers next to themselves.
 
@@ -186,7 +195,7 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
 - **Output under the bound `/work`** (`/work/OO_a`): the default `./out` is inside the
   image, read-only under Apptainer. The seed registry goes next to OUTDIR, so `/work` too.
 - **The bulk afterwards** (setup C of [Hadronization](#hadronization-in-the-job-or-afterwards)): `hadronize.py` is in the Au+Au folder, e.g. with
-  `-w "$OO"`: `../prod_jet/run_hadronize.py /work/OO_a -j 8 --tags bulk_bg --oversample 100`
+  `-w "$OO"`: `../common/run_hadronize.py /work/OO_a -j 8 --tags bulk_bg --oversample 100`
   (no GPU needed).
 - **Nothing to set for iMATTER:** the image sets `PYTHIA8DATA`, and iMATTER finds Pythia's
   PDF tables next to it.
@@ -234,9 +243,9 @@ python run_prod_oo_isr.py --events 10 --seed 1 --bulk-hadrons 100 --no-particliz
 
 # C: the bulk afterwards, on CPUs, from the stored surfaces
 python run_prod_oo_isr.py --events 10 --seed 1
-python ../prod_jet/hadronize.py out/OO_isr_seed0001_particlize.h5 \
+python ../common/hadronize.py out/OO_isr_seed0001_particlize.h5 \
        --tags bulk_bg --oversample 100
-python ../prod_jet/run_hadronize.py out -j 4 --tags bulk_bg --oversample 100
+python ../common/run_hadronize.py out -j 4 --tags bulk_bg --oversample 100
                                                     # every particlize file in out/
 ```
 
@@ -463,7 +472,7 @@ python run_prod_oo_isr.py --vacuum --events 20 --seed 1 --pthat-bins 10-20,20-40
 - **Reading:** `HadronFileReader(OUTDIR)` reads vacuum campaigns, and every job without a
   particlize file: the jet file carries the event record as a `--hadrons-only` job's
   (attribute `hadrons_only`, `units/bg_unit` = the event's own unit), as
-  `pythonic/oo_workflow.py`'s does. Older jobs: `docs/README_OO.md` §2 adds the marker.
+  `pythonic/oo_workflow.py`'s does. Older jobs: `docs/notes/README_OO.md` §2 adds the marker.
 - `--flush-every N` (default 100 with `--vacuum`, else 1): the jet file is committed (unit
   offsets, per-event record, flush) every N events. A p+p event takes a few ms, and writing
   every event cost ~20 ms of HDF5 overhead per event; batched, the file is the same (checked
@@ -723,6 +732,14 @@ python run_prod_oo_isr.py --events 20 --seed 1 --outdir out_nosub --bulk-hadrons
 
 ## Re-hadronizing the stored partons with Colorless (`rehadronize_colorless.py`)
 
+> The re-hadronization tools are `glacier-rehadronize colorless|icolored|replay|negative`
+> (pyglacier.rehadronize; the scripts below, in `production/common/`, are the same with the same
+> options) and work on any campaign's jet files. `replay` also takes a file Colorless made
+> (`run_prod_jet_single.py`, `run_prod_vacuum.py`, `hadronize.py`): Colorless keeps no record of
+> its Pythia input, so `replay --check` hadronizes `partons/` again with the job's recorded
+> settings and seeds (`colorless --job`) and compares; `negative` is for iColored jobs only
+> (Colorless with `take_recoil` already writes the holes' hadrons, pstat −1).
+
 `rehadronize_colorless.py IN_hadrons_jet_frag.h5 --out OUT_hadrons_jet_frag.h5 [--hadronize-xml X]`
 hadronizes a job's stored final partons (`partons/`, needs `--store-partons`) again with
 ColorlessHadronization, offline on a CPU: the companion of `rehadronize_jets.py` (iColored from
@@ -740,8 +757,10 @@ of partons closer than 4 Λ<sub>QCD</sub> gets ±0.8 GeV in p<sub>z</sub>, not e
 `rehadronize_icolored.py IN_hadrons_jet_frag.h5 --out OUT_hadrons_jet_frag.h5 --colour-closure fake|reconnect|...
 [--beam-ends none|sqrts6] [--colour-duplicates fail|relabel]` hadronizes stored final partons with our
 iColored through its stored-parton path (no beam remnants, no `hadronization_input/` needed: e.g. the files of
-`run_prod_jet_single.py` with Colorless, or PP19 from `run_prod_vacuum.py`), with the O+O production's iColored
-settings. Without remnants the hard partons' beam-side colour lines are open: by default the closure ends them on
+`run_prod_jet_single.py` with Colorless, or PP19 from `run_prod_vacuum.py`). iColored's settings are the file's
+own `<JetHadronization>` when it records an iColored one (`jet_hadronization_xml`), else the O+O user XML's
+(`config/OO_MCGlauber_MUSIC_isr.xml`; X-SCAPE's main XML supplies the rest, as in the job), or
+`--hadronization-xml FILE`'s; the output records which (`icolored_settings_from`). Without remnants the hard partons' beam-side colour lines are open: by default the closure ends them on
 iColored's 1 GeV fake quarks, which makes ≈ 6 GeV strings and too hard a vacuum fragmentation;
 **`--beam-ends sqrts6` ends each on its own quark at p<sub>z</sub> = ±√s/6** (as Colorless and `colored`) first,
 leaving only the holes' lines to the closure (PP19 then agrees with PP19 Colorless within 5–10 %). Holes are

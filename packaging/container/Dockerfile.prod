@@ -119,7 +119,7 @@ ARG ACT=". /opt/miniforge3/etc/profile.d/conda.sh && conda activate xscape"
 # The glacier repository, then every component the image needs at its manifest commit with
 # its data (MUSIC's hotQCD EoS tables, iSS's HRG and delta-f tables, 3dMCGlauber's LHAPDF,
 # compiled here, and the CT10nnlo PDF set, the LBT tables, 1.2 GB unpacked); not the analyses
-# (js-analysis: users clone it).  The data are checked against data/checksums.toml.
+# (glacier-analysis: users clone it).  The data are checked against data/checksums.toml.
 RUN eval "$ACT" \
   && git clone -q "$GLACIER_REPO" /opt/glacier && cd /opt/glacier \
   && git checkout -q "$GLACIER_REF" && git log --oneline -1 \
@@ -214,7 +214,7 @@ RUN /opt/miniforge3/bin/conda create -n xscape -y --file /tmp/conda-runtime.txt 
 
 # ── The Python package lists ─────────────────────────────────────────────────────────
 # The extras of pyglacier (glacier's python/pyproject.toml): pelican (always), analysis, viz
-# and gcs, the same lists the analysis venv (js-analysis) and the Mac wheel install. Only the
+# and gcs, the same lists the analysis venv (glacier-analysis) and the Mac wheel install. Only the
 # pyproject comes over from the build, so a new X-SCAPE build reuses the package layers below
 # as long as the lists stay the same.
 COPY --from=build /opt/glacier/python/pyproject.toml /tmp/pyjetscape-pyproject.toml
@@ -286,7 +286,7 @@ RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
 # PYTHONPATH: `import pyglacier` (and `import jetscape`, its shim), glacier-contrib's
 # FastHydro and PyFNOHydro from anywhere; the production scripts put pyglacier first on
 # sys.path themselves.  MUSIC_EOS_TABLE: e -> T for the analysis of pair files (as
-# js-analysis's env sets it).
+# glacier-analysis's env sets it).
 ENV CONDA_ENV=/opt/miniforge3/envs/xscape \
     PATH=/opt/miniforge3/envs/xscape/bin:/opt/miniforge3/bin:$PATH \
     LD_LIBRARY_PATH=/opt/miniforge3/envs/xscape/lib:$LD_LIBRARY_PATH \

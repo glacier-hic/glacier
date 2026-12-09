@@ -420,7 +420,7 @@ settings (`config/AuAu_JS_tune_AA22_3d.xml`), options, outputs and costs.
   `--what pair` for FNO training: [Data on the OSDF](osdf.md).
 - **Analyse:** [Hadrons](../analysis/hadrons.md) ([`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader], cross-section weights,
   jet − background), [Jets with FastJet](../analysis/jets.md),
-  [ROOT and C++](../analysis/root.md) (`run_h5toROOT.py`), [Bulk and flow](../analysis/bulk.md)
+  [ROOT and C++](../analysis/root.md) (`glacier-to-root`), [Bulk and flow](../analysis/bulk.md)
   (Nch, [pT], vₙ{2}).
 
 Full details, every option and the measurements:

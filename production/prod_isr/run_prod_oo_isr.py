@@ -27,7 +27,7 @@ One call = one job = one seed.  Each job writes, next to each other:
                                  sigma, Glauber Npart/Ncoll/Nstrings/b ...
     <stem>_particlize.h5         MUSIC's freeze-out surface (surface/bg) + the final partons
                                  + the shower initiators (pyglacier.particlize_h5): iSS
-                                 offline with ../prod_jet/hadronize.py --tags bulk_bg
+                                 offline with ../common/hadronize.py --tags bulk_bg
                                  (--no-particlize: not written)
     <stem>_hadrons_bulk_bg.h5    with --bulk-hadrons N: the bulk hadrons, iSS on MUSIC's
                                  surface in the job, N oversamples per event, the settings of
@@ -1446,7 +1446,7 @@ def main() -> int:
             verbose=True)
         pwriter.attach(jetscape, bg=hydro, manager=mgr)   # reads ./music_input: the job's
     from pyglacier.hadrons_h5 import HadronH5Writer
-    # the link the readers check (HadronFileReader, run_h5toROOT.py): every hadron file names
+    # the link the readers check (HadronFileReader, glacier-to-root): every hadron file names
     # the file_uuid of its job's particlize file, as run_prod_jet.py's do
     uuid_attr = ({"source_uuid": str(pwriter.attrs["file_uuid"])}
                  if pwriter is not None else {})

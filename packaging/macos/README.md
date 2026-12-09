@@ -58,7 +58,7 @@ creates the environment `~/.venvs/glacier-VER` from the release's lock file, fet
 tables and runs `glacier-selftest`. It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded), checks the Mac
 first (Apple Silicon, macOS 26, 3 GB free) and ends with `GLACIER VER is installed in ...`
 and the line that activates the environment. Then, line by line, the analyses
-([js-analysis](https://github.com/glacier-hic/glacier-analysis)), your first event (step 5) and its
+([glacier-analysis](https://github.com/glacier-hic/glacier-analysis)), your first event (step 5) and its
 analysis:
 
 ```bash
@@ -167,7 +167,7 @@ python oo_workflow.py --events 1 --outdir ~/glacier-work/out_oo
 ```
 
 **Step 6: the analyses and the event's analysis.** The physics analyses are in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) (§3); clone it next to the examples:
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) (§3); clone it next to the examples:
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
@@ -246,7 +246,7 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_o
   `OMP_WAIT_POLICY=passive` gave the most events per hour (`-j` × threads ≈ the
   performance cores). Without `passive`, idle OpenMP threads spin and slow the other jobs.
 - **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...`.
-- **ROOT output** (`run_h5toROOT.py`) needs PyROOT, which this environment does not have;
+- **ROOT output** (`glacier-to-root`) needs PyROOT, which this environment does not have;
   uproot (included) reads ROOT files.
 - **The event's other hard scatterings** (from 0.2.0; [`README_extra_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_extra_hard.md)):
   `--extra-hard` adds them to the triggering one, `--hard none --extra-hard` makes minimum-bias
@@ -261,7 +261,7 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_o
   TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 4 30 1 ~/glacier-work/prod/oo_mb \
       --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
       --hard none --extra-hard --hadrons-only
-  python ~/glacier-work/glacier-analysis/analysis/bulk/bulk_obs.py ~/glacier-work/prod/oo_mb   # Nch, [pT], v_n{2} (js-analysis, §3)
+  python ~/glacier-work/glacier-analysis/analysis/bulk/bulk_obs.py ~/glacier-work/prod/oo_mb   # Nch, [pT], v_n{2} (glacier-analysis, §3)
   ```
 
   These XMLs need X-SCAPE's `<extraHard>` (0.2.0 or later). In an older environment
@@ -276,8 +276,8 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_o
 `glacier-examples DEST` copies GLACIER's production drivers into `DEST/production` (the
 production scripts and notebooks, the user XMLs in `config/`) and its examples into
 `DEST/examples` (the Pythonic examples in `pythonic/`, the toy modules in `python_modules/`).
-`DEST` may already hold other things (your js-analysis clone); `DEST/production` and
-`DEST/examples` must be new. It never overwrites. The analyses are not among them: they are in js-analysis ([§3](#3-analysis)).
+`DEST` may already hold other things (your glacier-analysis clone); `DEST/production` and
+`DEST/examples` must be new. It never overwrites. The analyses are not among them: they are in glacier-analysis ([§3](#3-analysis)).
 
 ```bash
 glacier-examples ~/glacier-work          # once (done in Get started)
@@ -391,7 +391,7 @@ environment runs ([rule 4](#the-rules)).
 
 The same environment is the analysis environment; no GPU is needed. The physics analyses
 (R_AA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the Rivet analyses) live in their own
-repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis). They only read
+repository, [glacier-analysis](https://github.com/glacier-hic/glacier-analysis). They only read
 production files and this environment has everything they need: clone it next to the examples
 and run them from the clone.
 
@@ -407,7 +407,7 @@ Without git (macOS offers it with the Command Line Tools on first use):
 `curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/glacier-work && mv ~/glacier-work/js-analysis-main ~/glacier-work/glacier-analysis`.
 The installed `pyglacier` points the analyses at this environment's drivers, so the scripts that
 make their own input files run the wheel's X-SCAPE on the GPU, with no `JS_EXAMPLE` to set.
-js-analysis needs the readers of 1.9 or later: any GLACIER release.
+glacier-analysis needs the readers of 1.9 or later: any GLACIER release.
 
 A script of your own reads the files with the same readers:
 
@@ -429,10 +429,10 @@ Notebooks to start from:
 |---|---|---|
 | `pythonic/oo_workflow.ipynb` (sections 4-6) | your copy of the examples | the hadron files of your own run |
 | `pythonic/oo_analysis.ipynb` | your copy of the examples | the O+O hadron files streamed from the OSDF (pelicanfs is in the environment from 0.2.0) |
-| `prod_jet/jet_wake.ipynb` | your copy of the examples | a pair file and its hadron files |
-| `prod_isr/oo_isr_overview.ipynb` | your copy of the examples | an O+O production |
-| `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your js-analysis clone | a production directory |
-| `analysis/bulk/extra_hard_bulk_jets.ipynb`, `bulk_obs.py` | your js-analysis clone | a minimum-bias or extras campaign (`--extra-hard`) |
+| `examples/analysis/jet_wake.ipynb` | your copy of the examples | a pair file and its hadron files |
+| `examples/analysis/oo_isr_overview.ipynb` | your copy of the examples | an O+O production |
+| `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory |
+| `analysis/bulk/extra_hard_bulk_jets.ipynb`, `bulk_obs.py` | your glacier-analysis clone | a minimum-bias or extras campaign (`--extra-hard`) |
 
 **Analysis on another computer** (Linux, an Intel Mac, a cluster) needs only the Python
 package, not X-SCAPE: in any Python 3.10+ environment,
@@ -541,10 +541,10 @@ production container.
 | example | needs |
 |---|---|
 | `python_fno_test.py` | torch, the FNO hydro |
-| `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, js-analysis's `analysis_root/` | ROOT (PyROOT); `run_h5toROOT.py` writes the ROOT files with uproot instead |
+| `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, glacier-analysis's `analysis_root/` | ROOT (PyROOT); `glacier-to-root` writes the ROOT files with uproot instead |
 | `music_cpu_gpu_hydro.py` | a CPU MUSIC build next to the GPU one |
 | `hadro_compare/run_hadro_compare.sh` | two builds |
-| the movie step of js-analysis's `analysis/zjet/test/make_data.sh` | glacier-contrib's Visualization |
+| the movie step of glacier-analysis's `analysis/zjet/test/make_data.sh` | glacier-contrib's Visualization |
 
 The analysis notebooks and scripts need production output: yours, or files from the OSDF.
 

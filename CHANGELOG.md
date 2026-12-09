@@ -7,6 +7,60 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
+## 1.1.0 (release candidate, branch glacier-1.1.0-RC)
+
+Layout and names, no physics change: the production files are meant to be 1.0.0's (the gate
+against v1.9's reference), apart from one provenance attribute (`prod`, below). The old paths
+keep working until 2.0: the folders' and scripts' old names are links, the converters' old
+scripts forward to the new commands.
+
+### Where things went
+
+| GLACIER 1.0.0 | GLACIER 1.1.0 |
+|---|---|
+| `production/prod_AuAu_0_10_jet` | `production/prod_jet` (every system; the old name is a link until 2.0) |
+| `production/prod_AuAu_0_10` | `production/prod_hydro` (link until 2.0) |
+| `production/prod_OO_isr` | `production/prod_isr` (O+O and p+p ISR setups; link until 2.0) |
+| `prod_AuAu_0_10/run_jobs.sh` (the runner the others wrapped) | `production/common/run_jobs.sh`; every folder's `run_jobs.sh` runs it |
+| `prod_AuAu_0_10_jet/hadronize.py`, `run_hadronize.py`, `add_initiators.py` | `production/common/` (links in `prod_jet` until 2.0) |
+| `prod_OO_isr/rehadronize_colorless.py`, `rehadronize_icolored.py`, `rehadronize_jets.py`, `negative_hadrons.py` | `pyglacier.rehadronize` (`colorless`, `icolored`, `replay`, `negative`), the command `glacier-rehadronize`, the scripts in `production/common/` (links in `prod_isr` until 2.0) |
+| `prod_AuAu_0_10_jet/run_h5toROOT.py` | the command `glacier-to-root` (`pyglacier.h5_to_root`); the script forwards until 2.0 |
+| `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py` | the command `glacier-to-hepmc3` (`pyglacier.hepmc3_out`); the script forwards until 2.0 |
+| `prod_AuAu_0_10_jet/root_export/hadrons_to_root.py` | `python -m pyglacier.root_out`; the script forwards until 2.0 |
+| `prod_AuAu_0_10_jet/root_export/` (checks, benchmark, README) | `tools/root_export/` |
+| `prod_AuAu_0_10_jet/jet_wake.ipynb`, `prod_OO_isr/oo_isr_overview.ipynb`, `prod_AuAu_0_10/check_output.ipynb`, `wake_2d_smooth.py` | `examples/analysis/` (the hydro check as `hydro_check_output.ipynb`) |
+| `music_cpu_gpu_hydro.py`, `music_cpu_gpu_hadrons.py`, `paired_noise.py`, `wake_grid_compare.py`, `prod_OO_isr/hadro_compare/`, `hard_sub_compare/` | `examples/validation/` |
+| glacier-analysis's venv `~/.venvs/js_analysis` (conda env, kernel `js_analysis`) | `~/.venvs/glacier_analysis`, `glacier_analysis`; an existing `js_analysis` venv is updated in place |
+
+### New
+
+- `pyglacier.pair_file`: `PairFile` and `PairFileReader` read the hydro pair files (grid,
+  frames of either leg, the difference, the live frames in either freeze-out convention,
+  droplets, diag, showers, e → T with the file's EoS); `HadronFileReader.event_info(g).pair()`
+  leads from a hadron-level event to its pair file. The website's Hydro and hadrons page uses
+  them.
+- `glacier-rehadronize replay` replays a file Colorless made (no `hadronization_input/`) from its
+  `partons/` with the job's settings and seeds (`colorless --job`), `--check` included;
+  `negative` refuses such files (Colorless already writes the holes' hadrons).
+- `rehadronize icolored` takes iColored's settings from the file's `jet_hadronization_xml`, else
+  from the O+O user XML, or `--hadronization-xml` (it had a copy of an O+O job's block).
+
+### Changes
+
+- File names follow the system of the `--user-xml` (`PbPb_0_30_jet_…`, `NeNe_0_10_jet_…`,
+  `pp_isr_…`); the default XMLs give 1.0.0's names. `TAG_PREFIX` and `--out` still choose; an
+  OUTDIR keeps the prefix it holds, so a campaign begun with 1.0.0 resumes under its names.
+- `glacier-examples` keeps links in a copy and makes the old folder names there (a wheel cannot
+  hold links); the launchers and SLURM scripts also run 1.0.0's images.
+- `production/config/*.xml` and `*.yaml` are unchanged, comments and `<outputFilename>`
+  included: every output stores their text.
+
+### Output
+
+- `prod`, which said `PyJetscape/example/prod_AuAu_0_10_jet`, names the driver
+  (`production/prod_jet/run_prod_jet.py`, ...); the ROOT files' provenance names
+  `glacier-to-root`. The gate treats `prod` as provenance, like `producer`.
+
 ## 1.0.0 (2026-12-09)
 
 The first GLACIER release: js-contrib v1.9's stack under one name, one manifest and one Python

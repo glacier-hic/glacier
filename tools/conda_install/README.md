@@ -116,6 +116,6 @@ It replaces PyPI `neuraloperator` with FNO4d's 4D fork (needed for `H1Loss(d=4)`
 
 ## Related
 
-- js-analysis's [`env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md): a plain venv to analyse production
+- glacier-analysis's [`env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md): a plain venv to analyse production
   files without X-SCAPE, conda or ROOT.
 - [Troubleshooting](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/README.md#troubleshooting) in `contribs/README.md`.

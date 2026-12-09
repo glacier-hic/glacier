@@ -130,7 +130,7 @@ fi
 # CMakeLists.txt required: Boost, ZLIB, Pythia8, HDF5
 # CMakeLists.txt optional: HepMC3, FastJet, GSL, OpenMPI, ROOT, cmake
 # fastjet is scikit-hep's conda package: the FastJet C++ library and its Python API
-# (js-analysis analysis/tutorials/jet_fastjet*.ipynb)
+# (glacier-analysis analysis/tutorials/jet_fastjet*.ipynb)
 # ---------------------------------------------------------------------------
 echo "==> Installing JETSCAPE C++ build dependencies (conda-forge)"
 ${SOLVER} install -n "${ENV_NAME}" \
@@ -150,7 +150,7 @@ ${SOLVER} install -n "${ENV_NAME}" \
 # ---------------------------------------------------------------------------
 # ROOT — install before PyTorch so the solver sees all constraints at once
 # 6.36.14, not the 6.32.2 of the PRC 113 014904 environment: conda-forge has no 6.32.2 for
-# macOS arm64, and ROOT >= 6.34 reads the RNTuple files of run_h5toROOT.py (< 6.38: see
+# macOS arm64, and ROOT >= 6.34 reads the RNTuple files of glacier-to-root (< 6.38: see
 # install_js_fno_build_minimal.sh).  Solves with this script's pins on Linux x86_64/aarch64
 # and macOS arm64 (conda dry runs).
 # ---------------------------------------------------------------------------

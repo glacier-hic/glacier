@@ -72,9 +72,9 @@ apptainer exec --nv glacier_prod.sif nvidia-smi
 `image_check.py` ends with `image_check: all ok` (it also runs when the image is built).
 
 **Your first event, analysed**, line by line: a clone of
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) (the analyses, not in the image) in
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) (the analyses, not in the image) in
 `./work/`, one O+O event through the whole chain (under a minute on a GPU, the hadron files in
-`./work/out_oo/`), and its analysis with js-analysis's `analysis/tutorials/first_event.py`:
+`./work/out_oo/`), and its analysis with glacier-analysis's `analysis/tutorials/first_event.py`:
 
 ```bash
 mkdir -p work
@@ -183,7 +183,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-
 `work/production/` now holds the production scripts, their notebooks and the user XMLs
 (`config/`), `work/examples/` the Pythonic examples (`pythonic/`) and the toy modules
 (`python_modules/`), editable on the host with your own editor. The analyses
-are in js-analysis, cloned into `work/glacier-analysis` ([§3](#3-analysis-only)). `glacier-examples`
+are in glacier-analysis, cloned into `work/glacier-analysis` ([§3](#3-analysis-only)). `glacier-examples`
 never overwrites: for a fresh copy give a new directory.
 
 Run one, here the O+O workflow as a script ([`oo_workflow.py`](../../examples/pythonic/oo_workflow.py):
@@ -279,7 +279,7 @@ No GPU and no simulation: the image is the analysis environment. Leave out `--gp
 
 The physics analyses (R_AA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT readers,
 the Rivet analyses) are not in the image: they live in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis). Clone it once on the host into the
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis). Clone it once on the host into the
 directory you mount at `/work`, so that it is at `/work/glacier-analysis`, editable on the host, and
 the results land in your clone; mount the production files next to it:
 
@@ -316,14 +316,14 @@ the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
 |---|---|---|
 | `pythonic/oo_analysis.ipynb` | `glacier-examples`' copy | the O+O hadron files **streamed from the OSDF** (public, nothing to download) |
 | `pythonic/oo_workflow.ipynb` (sections 4-6) | `glacier-examples`' copy | the hadron files of your own run |
-| `prod_jet/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
-| `prod_isr/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
-| `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your js-analysis clone | a production directory |
-| `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your js-analysis clone | the outputs of `wake_hadrons.py`, `wake_observables.py` |
+| `examples/analysis/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
+| `examples/analysis/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
+| `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory |
+| `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your glacier-analysis clone | the outputs of `wake_hadrons.py`, `wake_observables.py` |
 
 Remote files: pelicanfs reads `osdf://` paths in place (public namespaces need no token; a
 protected one: `-e BEARER_TOKEN_FILE=/work/token`); the `-gcs` images read `gs://`.
-Without a container, the same packages come as a venv: [js-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md).
+Without a container, the same packages come as a venv: [glacier-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md).
 
 ---
 
@@ -377,7 +377,7 @@ apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
 apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work glacier_prod.sif \
   python oo_workflow.py --events 3 --outdir /work/out_oo
 
-# 3 analysis, no GPU: js-analysis cloned into $W, then your own scripts
+# 3 analysis, no GPU: glacier-analysis cloned into $W, then your own scripts
 git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # once
 apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_oo

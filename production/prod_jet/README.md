@@ -1,5 +1,14 @@
 # prod_jet — background/jet hydro pairs for FNO4d, straight to HDF5
 
+> **GLACIER 1.1.0.** Until 1.1.0 this folder was `prod_AuAu_0_10_jet`; the old name is a link
+> until 2.0. It runs every system its `--user-xml` describes (Au+Au, Pb+Pb, O+O, Ne+Ne, and p+p
+> with `run_prod_vacuum.py`), and the files are named by that system (`AuAu_0_10_jet_…`,
+> `PbPb_0_30_jet_…`; `TAG_PREFIX` or `--out` still choose another name). The shared scripts
+> (`hadronize.py`, `run_hadronize.py`, `add_initiators.py`, the runner) are in
+> [`../common/`](../common/), linked from here; the converters are the commands
+> `glacier-to-root` and `glacier-to-hepmc3`; `jet_wake.ipynb` and the validation studies are in
+> [`examples/`](../../examples/README.md).
+
 This folder is [`../prod_hydro`](../prod_hydro/README.md) with a jet. It runs the
 same 0–10% Au+Au 200 GeV medium (3D MC-Glauber strings, MUSIC) through the X-SCAPE
 **two-stage hydro** and writes each event as a **pair** in FastHydro's layout:
@@ -12,7 +21,7 @@ IS (3dMCGlauber) -> Hard (PythiaGun | PGun) -> NullPreDynamics
 ```
 
 > **Running it with the containers** (Docker, Apptainer, SLURM), hadronizing on CPUs with the
-> same image, and analysing in a local venv or in ROOT: [`docs/README_2stage.md`](../../docs/notes/README_2stage.md).
+> same image, and analysing in a local venv or in ROOT: [`docs/notes/README_2stage.md`](../../docs/notes/README_2stage.md).
 
 `arr - arr_bg` is the jet's effect on the medium and nothing else: both legs start from the
 same initial condition, and before the first droplet deposits they are bit-identical.
@@ -50,15 +59,16 @@ same initial condition, and before the first droplet deposits they are bit-ident
 |---|---|
 | `../config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` | user XML: the prod physics plus `Hard`, `Liquefier`, `Eloss` and a second `Hydro` (MUSIC_2) |
 | `run_prod_jet.py` | one job: one seed, N events, one `.h5` file |
-| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (wraps `../prod_hydro/run_jobs.sh`) |
+| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (runs `../common/run_jobs.sh` with this folder's driver) |
 | `run_prod_vacuum.py` | the pp (vacuum) reference: the user XML's PythiaGun (windows, cuts, trigger) and Matter in vacuum, no medium; Colorless `--n-frag` times per event → a `--hadrons-only`-style `jet_frag` file (eCMforHadronization from the PythiaGun's eCM) |
 | `run_prod_jet_single.py` | **one hydro leg**: the user XML's initial state and first MUSIC block (the background leg) as the medium, reused for `--reuse N` jets; Matter + LBT in it with recoils and holes; no liquefier, no jet leg; Colorless in the job, and by default the medium's bulk hadrons (iSS in the job; `--no-bulk-hadrons` for jets only) → a `jet_frag` file with the holes in `partons/` (pstat −1). For jet and hadron suppression without the medium's hydrodynamic response (JETSCAPE's recoil + hole picture). See [One hydro leg](#one-hydro-leg-run_prod_jet_singlepy) |
-| `hadronize.py` | offline: iSS on the stored surfaces, Colorless on the stored partons → hadron files |
-| `run_hadronize.py` | `hadronize.py` over a whole campaign, `-j P` at a time; `--follow` runs it alongside `run_jobs.sh` |
-| `add_initiators.py` | makes older particlize files (before 2026-10-01) self-contained: copies the shower initiators in from their pair files |
-| `paired_noise.py` | noise of jet − background per oversample, independent vs correlated legs (`--correlated`), and each leg's physics in both modes ([`PLAN_iSS_optim.md`](../../docs/notes/Plans/PLAN_iSS_optim.md), Part B) |
+| `hadronize.py` | offline: iSS on the stored surfaces, Colorless on the stored partons → hadron files (a link to `../common/`) |
+| `run_hadronize.py` | `hadronize.py` over a whole campaign, `-j P` at a time; `--follow` runs it alongside `run_jobs.sh` (a link to `../common/`) |
+| `add_initiators.py` | makes older particlize files (before 2026-10-01) self-contained: copies the shower initiators in from their pair files (a link to `../common/`) |
+| `run_h5toROOT.py`, `hadrons_to_hepmc3.py`, `root_export/hadrons_to_root.py` | until 2.0: the converters' old paths, with their options; they are the commands `glacier-to-root`, `glacier-to-hepmc3` and `python -m pyglacier.root_out` |
 | `../config/hadronize.xml` | the iSS and jet-hadronization settings of every system (used by `hadronize.py`, `--hadrons-only`, `--validate-inline` and `run_prod_vacuum.py`; `eCMforHadronization` is always set to the job's collision energy) |
-| `jet_wake.ipynb` | one pair, from the energy density (§1–9) to hadrons (§10) |
+| [`../../examples/analysis/jet_wake.ipynb`](../../examples/analysis/jet_wake.ipynb) | one pair, from the energy density (§1–9) to hadrons (§10); until 1.1.0 in this folder |
+| [`../../examples/validation/`](../../examples/validation/) | the studies that were here until 1.1.0: `paired_noise.py` (noise of jet − background, independent vs correlated legs), `wake_grid_compare.py`, `music_cpu_gpu_hydro.py`, `music_cpu_gpu_hadrons.py` |
 
 ## One hydro leg (`run_prod_jet_single.py`)
 
@@ -164,7 +174,7 @@ the same YAML have the same spatial grid.
 ## Run
 
 > **Only analysing the files?** No X-SCAPE is needed: glacier-analysis's [`env/setup_analysis_env.sh`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md)
-> makes a Python venv for the HDF5 and ROOT files, `run_h5toROOT.py`, the notebooks and the
+> makes a Python venv for the HDF5 and ROOT files, `glacier-to-root`, the notebooks and the
 > Visualization scripts.
 
 ```bash
@@ -210,23 +220,23 @@ python run_hadronize.py out -j 4 --oversample 500 --n-frag 50 \
                                                              # hadronization input only, no pair file
 
 # a discrete GPU with ~12 cores of its own (RTX 3090 class): 10 jobs, 3 threads each, blocking
-# CUDA sync, LBT's tables shared, staggered start (docs/README_2stage.md, Launch settings)
+# CUDA sync, LBT's tables shared, staggered start (docs/notes/README_2stage.md, Launch settings)
 mkdir -p /scratch/lbt_cache
 OMP_NUM_THREADS=3 MUSIC_CUDA_SYNC=block LBT_TABLE_CACHE=/scratch/lbt_cache/lbt_tables_v1.bin \
   ./run_jobs.sh -j 10 --mps --stagger 12 60 45 0 out_c --pthat-bins 10-20,20-30,30-40 \
   --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
 
-# GB10 (CUDA): 4 jobs sharing the GPU through MPS, the cores split between them (../../../../docs/BENCHMARK_GB10.md)
+# GB10 (CUDA): 4 jobs sharing the GPU through MPS, the cores split between them (../../docs/notes/BENCHMARK_GB10.md)
 OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 0
 OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 0 --campaign pth50     # named campaign
 OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 1                      # seeds 1..20
 
 # Several GPUs: one campaign per GPU, without --mps (all jobs of one campaign run on GPU 0;
-# see ../prod_hydro/README.md and docs/README_2stage.md)
+# see ../prod_hydro/README.md and docs/notes/README_2stage.md)
 CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 4 --campaign gpu0 20 25 0 out_gpu0 &
 CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 4 --campaign gpu1 20 25 0 out_gpu1 &
 
-# macOS (Metal): split the cores between the jobs, or -j 3 gains nothing (../../../../docs/BENCHMARK_M3MAX.md)
+# macOS (Metal): split the cores between the jobs, or -j 3 gains nothing (../../docs/notes/BENCHMARK_M3MAX.md)
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 20 25 0
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 20 25 0 --campaign pth50
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 20 25 1
@@ -257,10 +267,14 @@ OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 20 
   name is kept in `out/run_jobs.campaign`, so re-running the same command resumes the
   campaign; give each campaign its own `OUTDIR` (a second name in the same one is refused).
   See [Campaigns with `run_jobs.sh`](#campaigns-with-run_jobssh) for the details.
-- **`TAG_PREFIX` replaces `AuAu_0_10_jet`** for jobs of another system:
-  `TAG_PREFIX=PbPb_0_30_seed ./run_jobs.sh --campaign zjet_c00 100 96 1 … --user-xml
-  ../config/PbPb_0_30_ZJet.xml …` writes `PbPb_0_30_zjet_c00_seed0001.*` (without
-  `--campaign`: `PbPb_0_30_seed0001.*`). Letters, digits, `.`, `_`, `-`, ending in `_seed`;
+- **The files are named by the system** of the `--user-xml` (1.1.0; before, every XML gave
+  `AuAu_0_10_jet`): its `<IS><MCGlauber>` nuclei and centrality label (`cenMin`, `cenMax`), so
+  `./run_jobs.sh --campaign zjet_c00 100 96 1 … --user-xml ../config/PbPb_0_30_ZJet.xml …`
+  writes `PbPb_0_30_jet_zjet_c00_seed0001.*`. An `OUTDIR` that already holds a campaign keeps
+  its prefix (`OUTDIR/run_jobs.prefix`), so a campaign begun before 1.1.0 resumes under its names.
+- **`TAG_PREFIX` sets another name:** `TAG_PREFIX=PbPb_0_30_seed ./run_jobs.sh --campaign
+  zjet_c00 …` writes `PbPb_0_30_zjet_c00_seed0001.*` (without `--campaign`:
+  `PbPb_0_30_seed0001.*`). Letters, digits, `.`, `_`, `-`, ending in `_seed`;
   one per `OUTDIR` (`OUTDIR/run_jobs.prefix`, a different one is refused). `run_jobs.sh` passes
   every job its name as `--out`, so all the driver's files carry it. `launch_2gpu.sh` and
   `slurm_prod_array.sh` pass `TAG_PREFIX` into the container (`tools/README_launch.md`).
@@ -277,7 +291,7 @@ the scripts). The campaign setting is `--pthat-bins 10-20,20-30,30-40 --jets-per
 | GB10 | 2026-10-03 | `OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps …`; a new background every event, no particlize | ~190 | ~29 GB | [BENCHMARK_GB10.md](../../docs/notes/BENCHMARK_GB10.md) |
 | Apple M3 Max (Metal, 16 cores, 64 GB) | A1–A8 + `cuda_blocking_sync` (2026-10-10) | `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 …`; a new background every event, no particlize | 263 by makespan (284 from the per-event times; 213 before A1) | ~34 GB | [BENCHMARK_M3MAX.md](../../docs/notes/BENCHMARK_M3MAX.md) |
 
-Cluster GPUs (V100, A40, A100, L40S), extrapolated: [`docs/README_2stage.md`](../../docs/notes/README_2stage.md) §1.
+Cluster GPUs (V100, A40, A100, L40S), extrapolated: [`docs/notes/README_2stage.md`](../../docs/notes/README_2stage.md) §1.
 
 - **With `final_optim` the host is the limit** on the 3090 box (GPUs 63 % busy, ~35 core-s per
   event): a job keeps ~1 core busy on average and wants 2–3 OpenMP threads. Size the number
@@ -299,7 +313,8 @@ Cluster GPUs (V100, A40, A100, L40S), extrapolated: [`docs/README_2stage.md`](..
 
 Each job writes the following, next to each other. The stem is `AuAu_0_10_jet_seedNNNN` for
 an explicit `--seed` (`AuAu_0_10_jet_<campaign>_seedNNNN` with `--campaign`), and
-`AuAu_0_10_jet_<campaign>_NNNN`, NNNN the job number, for `--seed 0` (see the next section):
+`AuAu_0_10_jet_<campaign>_NNNN`, NNNN the job number, for `--seed 0` (see the next section);
+`AuAu_0_10_jet` is the default XML's system, another XML gives its own (`PbPb_0_30_jet_…`):
 - `<stem>.h5`: the data (not with `--particlize-only`).
 - `<stem>_particlize.h5`: with `--write-particlize` only, the input for
   `hadronize.py` (see [Hadron level](#hadron-level-surfaces-partons-hadronizepy)).
@@ -419,7 +434,7 @@ is for validation jobs only: it changes the jet sample of a seed (see *Seeds*).
 
 **Hadronization input only: `--particlize-only`.** When the evolutions are not wanted (no FNO
 training), add `--particlize-only`: the job writes `<stem>_particlize.h5` and the `.json`, no
-pair file. The particlize file holds everything `hadronize.py` and `run_h5toROOT.py` need
+pair file. The particlize file holds everything `hadronize.py` and `glacier-to-root` need
 (surfaces, final partons, shower initiators), so nothing downstream changes. MUSIC still runs
 both legs (MUSIC_2 builds the jet surface, Matter/LBT read MUSIC_1's evolution). The pair
 writer still reads the background, whose hash recognises a reused one (`bg_id`, `bg_key`),
@@ -629,7 +644,7 @@ to 0.39, and the options combine.
 - **Without positions** the files have no `hadrons/x` dataset. Readers (`Hadrons`,
   `HadronFile`, `JetEvents`, `HadronFileReader`) give `x` as an empty `(N, 0)` array: code
   that needs positions fails at once instead of reading zeros. `--keep-bits-x` is then
-  ignored. `run_h5toROOT.py` writes such files without `t, x, y, z`.
+  ignored. `glacier-to-root` writes such files without `t, x, y, z`.
 - **What they rule out.** `--charged`: neutral hadrons, photons from decays, and the total
   energy balance (neutral hadrons carry 44% of the bulk energy and 43% of the fragments'
   on c1 file 0001). `--no-x`: space-time observables
@@ -702,9 +717,9 @@ Charged hadrons alone give the same fractions to within 1%.
    only right for what all of them hold.
 4. To change the selection later, redo the files with `--force` or into a new `--out-dir`.
 
-#### Export to ROOT (`run_h5toROOT.py`)
+#### Export to ROOT (`glacier-to-root`)
 
-For analyses in ROOT, `run_h5toROOT.py` converts a hadronized campaign, `-j` files at a
+For analyses in ROOT, `glacier-to-root` converts a hadronized campaign, `-j` files at a
 time. Each production file becomes one ROOT file. It holds its hadrons (`bulk_jet`,
 `bulk_bg`, `jet_frag`: one entry per oversample), an `events` table (the particlize file's
 event columns, window, cross section, samples, seeds, shower initiators), a `windows`
@@ -712,10 +727,10 @@ table and the full provenance. A campaign file adds the cross section and the we
 event of every pT̂ window over all files:
 
 ```bash
-python run_h5toROOT.py out_had -j 4                       # RNTuple (ROOT >= 6.34), next to the inputs
-python run_h5toROOT.py out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
-python run_h5toROOT.py out_had -j 4 --format ttree        # for older ROOT
-python run_h5toROOT.py out_had -j 4 --decay-to stored     # base-level files as stored (default: decayed to standard)
+glacier-to-root out_had -j 4                       # RNTuple (ROOT >= 6.34), next to the inputs
+glacier-to-root out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
+glacier-to-root out_had -j 4 --format ttree        # for older ROOT
+glacier-to-root out_had -j 4 --decay-to stored     # base-level files as stored (default: decayed to standard)
 ```
 
 The hadrons are exported at the Python readers' decay level (`--decay-to`, default `auto`): files
@@ -727,7 +742,7 @@ warning.
 It needs uproot. PyROOT gives ~20% smaller files but isn't required. Converted files are
 skipped on a re-run. The file layout, the format study (RNTuple is 0.9× the HDF5 size and
 reads ~1.8× faster than a TTree) and how to weight and pair events are in
-[`root_export/README.md`](root_export/README.md). The 20-file `gridnorm` campaign took
+[`root_export/README.md`](../../tools/root_export/README.md). The 20-file `gridnorm` campaign took
 2 min 40 s with `-j 4`.
 
 ### C. Analysing a campaign: `HadronFileReader`
@@ -858,7 +873,7 @@ python run_prod_jet.py --events 30 --seed 1 --pthat-bins 20-40,50-70,70-90 --jet
   MUSIC_1 and MUSIC_2 cost about the same, down to half for many windows. Campaign
   throughput with `-j 4 --mps`: 336 events/h for K·M = 15 with `--parton-ymax 0.6`
   (campaign `pth10-40_eta06_c1`, against ~190 with a new background every event;
-  [`docs/README_2stage.md`](../../docs/notes/README_2stage.md) §4). With `--write-particlize both`,
+  [`docs/notes/README_2stage.md`](../../docs/notes/README_2stage.md) §4). With `--write-particlize both`,
   the background surface is also stored (and `hadronize.py` samples it) once per K·M events.
 - **Memory (measured, GB10, seed 1: `--reuse 1` over 2 events against 3 windows over 6
   events, the same two backgrounds).** The same: peak RSS (`ru_maxrss`) 20.1 vs 20.5 GB,
@@ -1114,7 +1129,7 @@ loop. Checked (4 events, `--reuse 2`, 3 samples, 2 fragmentations, GB10): every 
 all five hadron files equals `hadronize.py --seed-uuid <the job's source_uuid> --oversample 3
 --oversample-bg auto --n-frag 2 --keep-primaries 1000` on a `--particlize-only` run of the
 same seed; `HadronFileReader` gives the same events, histograms and jet − background, and
-`run_h5toROOT.py` the same ROOT files (`wall_s` aside).
+`glacier-to-root` the same ROOT files (`wall_s` aside).
 
 **The jet sample of a seed is unchanged** (unlike `--validate-inline`): a task's ID fixes
 its random seed, and every task made shifts the IDs of all later ones, the per-event
@@ -1133,12 +1148,12 @@ samples). Disk: 0.64 MB per event at the defaults, 5.4 MB at 10 samples, against
 (particlize + stage-2 hadrons) in two stages; ~0.24 MB per sample and leg at full precision,
 primaries ~0.7 of that.
 
-**Reading.** `HadronFileReader` and `run_h5toROOT.py` take a directory of hadrons-only jobs
+**Reading.** `HadronFileReader` and `glacier-to-root` take a directory of hadrons-only jobs
 as they take hadronized campaigns; there is no particlize file to pass.
 
 ### G. The event's other hard scatterings (`--extra-hard`), minimum bias (`--hard none`)
 
-The full guide: [`docs/README_extra_hard.md`](../../docs/notes/README_extra_hard.md).
+The full guide: [`docs/notes/README_extra_hard.md`](../../docs/notes/README_extra_hard.md).
 
 A nucleus–nucleus collision has N_coll × σ(p̂T > p₀)/σ_NN hard scatterings, not one.
 `--extra-hard` adds them on top of the triggering one: per jet event N ~ Poisson(N_coll σ/σ_NN)
@@ -1159,8 +1174,9 @@ python run_prod_jet.py --events 30 --seed 1 --user-xml ../config/OO_5360_jet.xml
        --out OO_5360_mb_seed0001.h5                                     # minimum bias
 ```
 
-The default file name is `AuAu_0_10_jet_*` for every XML: name O+O, Ne+Ne and Pb+Pb jobs with
-`--out` (one job) or `TAG_PREFIX=OO_5360_seed ./run_jobs.sh ...` (a campaign).
+The default file name follows the XML's system (1.1.0): `OO_0_10_jet_*`, `NeNe_0_10_jet_*`,
+`PbPb_0_10_jet_*`; `--out` (one job) or `TAG_PREFIX=OO_5360_seed ./run_jobs.sh ...` (a campaign)
+choose another.
 
 | option | |
 |---|---|
@@ -1929,7 +1945,7 @@ in-job hadrons it compares against are full precision.
    events_written` (in its `.json`) is below half the campaign median lost its jets' energy
    for an unknown reason (seen once in ~250 jobs, not reproducible). Redo it.
    [`tools/check_deposition.py`](../../tools/check_deposition.py) `OUTDIR` finds such
-   jobs ([`docs/README_2stage.md`](../../docs/notes/README_2stage.md#checking-a-run)).
+   jobs ([`docs/notes/README_2stage.md`](../../docs/notes/README_2stage.md#checking-a-run)).
 
 ## Potential next steps
 

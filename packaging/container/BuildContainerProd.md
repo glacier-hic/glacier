@@ -146,7 +146,7 @@ Sources at **pinned commits** (build arguments, recorded in the image, see
 | glacier | `git clone $GLACIER_REPO`, checkout `$GLACIER_REF` (a branch, a tag or a full commit hash; the workflow passes the commit) | the release's tag, or `main` |
 | X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib, the LBT tables | `python tools/glacier fetch --only ...` in the glacier checkout, with their data (MUSIC's hotQCD EoS, iSS's HRG and δf tables, 3dMCGlauber's LHAPDF, the LBT tables); `packaging/fetch_iss_deltaf.sh` refetches iSS's δf tables when Dropbox served its preview page; `tools/glacier verify-data` checks them all against `data/checksums.toml` | the commits of `glacier.lock.toml` |
 
-js-analysis is not fetched: the image carries the analysis packages, not the analyses.
+glacier-analysis is not fetched: the image carries the analysis packages, not the analyses.
 
 Configure and build, into a tree called `build_gpu` so the production scripts' default
 `--build` works unchanged:
@@ -758,7 +758,7 @@ Copy `OUTDIR` to Google Cloud Storage or a Pelican/OSDF namespace.
 - **From the host,** where `OUTDIR` is bind-mounted: with the command-line tools
   (`gcloud storage cp -r`, `pelican object put`) or the Python interfaces of the analysis
   environment
-  ([js-analysis `env/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md#remote-files-google-cloud-storage-and-pelicanosdf)).
+  ([glacier-analysis `env/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md#remote-files-google-cloud-storage-and-pelicanosdf)).
 - **From inside the container,** where the host has no tools, e.g. an OSPool job. On the
   OSPool, HTCondor can also do the transfer itself, with `osdf://` URLs in the submit file.
 

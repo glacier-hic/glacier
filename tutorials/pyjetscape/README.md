@@ -66,10 +66,10 @@ The wheel runs the hydro (MUSIC) on the Apple Silicon GPU through Metal, by defa
 natively in Terminal: inside a virtual machine or a container there is no Metal GPU, and
 MUSIC falls back to the CPU.
 
-**Analysis environment** (js-analysis's `env/setup_analysis_env.sh`, or the pyjetscape wheel):
+**Analysis environment** (glacier-analysis's `env/setup_analysis_env.sh`, or the pyjetscape wheel):
 
 ```bash
-source ~/.venvs/js_analysis/bin/activate
+source ~/.venvs/glacier_analysis/bin/activate
 jupyter lab pyjetscape-tutorials
 ```
 

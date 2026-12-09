@@ -32,11 +32,11 @@ dependencies = [
 # (PyFNOHydro, the one user of torch, is glacier-contrib's since GLACIER 1.0:
 #  pip install -e ".[fno]" in a glacier-contrib clone)
 # bulk_root_writer.py / fast_root_bulk.py (read ROOT bulk files without ROOT), and
-# jetscape.root_out / h5_to_root's uproot writer (run_h5toROOT.py without PyROOT)
+# jetscape.root_out / h5_to_root's uproot writer (glacier-to-root without PyROOT)
 root = ["uproot>=5.7", "awkward>=2"]
-# jetscape.hepmc3_out (hadrons_to_hepmc3.py)
+# jetscape.hepmc3_out (glacier-to-hepmc3)
 hepmc3 = ["pyhepmc>=2.16"]
-# The Python package lists, one place for all: js-analysis's analysis venv
+# The Python package lists, one place for all: glacier-analysis's analysis venv
 # (env/setup_analysis_env.sh: pyjetscape[analysis] plus viz/gcs/pythia on request), the
 # production image (utils/Dockerfile.prod: pelican always, analysis, viz and gcs by build
 # argument) and the Mac wheel (xscape requires pyjetscape[analysis]).

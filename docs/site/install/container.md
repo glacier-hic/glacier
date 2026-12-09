@@ -316,7 +316,7 @@ takes `-e BEARER_TOKEN_FILE=/work/token`. Notebooks to start from:
 |---|---|---|
 | `pythonic/oo_analysis.ipynb` | the `glacier-examples` copy | the O+O hadron files, streamed from the OSDF |
 | `pythonic/oo_workflow.ipynb` (sections 4–6) | the `glacier-examples` copy | the hadron files of your own run |
-| `prod_jet/jet_wake.ipynb` | the `glacier-examples` copy | a pair file and its hadron files |
+| `examples/analysis/jet_wake.ipynb` | the `glacier-examples` copy | a pair file and its hadron files |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory |
 | `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your glacier-analysis clone | the outputs of `wake_hadrons.py` and `wake_observables.py` |
 

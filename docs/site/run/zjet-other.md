@@ -37,7 +37,7 @@ background), the Z's leptons inside the detector acceptance, and hadron files ma
 | `--lepton-ptmin 20 --lepton-etamax 2.5` | both leptons p_T > 20 GeV, \|η\| < 2.5 (the CMS and ATLAS Z–hadron cuts); failing events are regenerated before any hydro, and the cross sections corrected |
 | `--hadrons-only --oversample 40 --n-frag 40 --correlated` | hadron files only, 40 correlated samples per jet event |
 | `--eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0` | all final particles at \|η\| < 2.6, no positions, rounded |
-| `TAG_PREFIX=PbPb_0_30_seed` (environment) | names the files `PbPb_0_30_<campaign>_…` instead of `AuAu_0_10_jet_…` |
+| `TAG_PREFIX=PbPb_0_30_seed` (environment) | names the files `PbPb_0_30_<campaign>_…`; without it they follow the XML's system, `PbPb_0_30_jet_<campaign>_…` (GLACIER 1.1.0; before, `AuAu_0_10_jet_…` for every XML) |
 
 `--trigger Z` comes from the XML; `--trigger-ymax Y` would add a Z rapidity cut (the
 campaigns apply \|y_Z\| offline). There is no cut on the recoiling parton.
@@ -206,8 +206,9 @@ or writers (the hadrons come from stage 2); an output grid inside MUSIC's grid.
 - **The output grid.** The default grid (±12.2 fm) fits, but the jet leg can reach its edge:
   `grid_PbPb.yaml` is larger with the same cells (files of different grids don't go into one
   training set).
-- **Names.** `TAG_PREFIX=PbPb_0_10_seed` names the files `PbPb_0_10_…` (letters, digits,
-  `.`, `_`, `-`, ending in `_seed`; one per OUTDIR), or put the system into the campaign name.
+- **Names.** The files follow the XML's system, `PbPb_0_10_jet_…` (GLACIER 1.1.0);
+  `TAG_PREFIX=PbPb_0_10_seed` names them `PbPb_0_10_…` (letters, digits, `.`, `_`, `-`, ending
+  in `_seed`; one per OUTDIR).
 
 ### 2. Your XML from outside the container
 

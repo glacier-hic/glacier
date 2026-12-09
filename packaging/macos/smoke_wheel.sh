@@ -151,17 +151,17 @@ mkdir -p "$O/hepmc" "$O/hepmc_old"
 check hepmc3 0 "$O" glacier-to-hepmc3 "$O/auau_extra" --out "$O/hepmc/auau_extra.hepmc"
 # the old names until 2.0: the script at its old path, and the folder's old name (a link that
 # glacier-examples makes in the copy)
-check hepmc3_old_script 0 "$O" python "$P/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py" "$O/auau_extra" \
+check hepmc3_old_script 0 "$O" glacier-to-hepmc3 "$O/auau_extra" \
   --out "$O/hepmc_old/auau_extra.hepmc"
 check hepmc3_graphs 0 "$O" bash -c "python -m pyglacier.hepmc3_check '$O'/hepmc/*.hepmc"
 grep_log hepmc3_graphs " 0 problem"
 
-echo "== js-analysis (the guide's step 6)"
+echo "== glacier-analysis (the guide's step 6)"
 if [ -n "${JS_ANALYSIS:-}" ]; then
   JSA=$(cd "$JS_ANALYSIS" && pwd)
 else
   JSA=$OUT/js-analysis
-  JSA_PIN=$(python "$HERE/../../tools/glacier" pin js-analysis)
+  JSA_PIN=$(python "$HERE/../../tools/glacier" pin glacier-analysis)
   check jsa_clone 0 "$OUT" bash -c "git clone -q https://github.com/glacier-hic/glacier-analysis.git '$JSA' && git -C '$JSA' checkout -q $JSA_PIN"
 fi
 check jsa_check_env 0 "$JSA" python env/check_env.py

@@ -205,10 +205,11 @@ initial-state radiation at 200 GeV (`prod_isr`, in development): no initial-stat
 module, the two-leg pair, and the Au+Au jet production's files.
 
 !!! tip "Name the files"
-    The driver's default name is `AuAu_0_10_jet[_<campaign>]_seed<NNNN>`, whatever the XML, so
-    without a name the O+O, Ne+Ne and Pb+Pb runs above are all written as `AuAu_0_10_jet_*`.
-    Use `--out` for a single job and `TAG_PREFIX` for a campaign through `run_jobs.sh` (it must
-    end in `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass
+    Since GLACIER 1.1.0 the default name follows the XML's system, `<system>_jet[_<campaign>]_seed<NNNN>`
+    (`OO_0_10_jet_…`, `NeNe_0_10_jet_…`, `PbPb_0_10_jet_…`, from `<IS><MCGlauber>`'s nuclei and
+    centrality label); 1.0.0 wrote `AuAu_0_10_jet_*` whatever the XML. Use `--out` for a single
+    job and `TAG_PREFIX` for a campaign through `run_jobs.sh` to choose another (it must end in
+    `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass
     `TAG_PREFIX` into the container.
 
 ## What the files hold

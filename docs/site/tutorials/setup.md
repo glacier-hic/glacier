@@ -81,12 +81,12 @@ the wheel will also carry the tutorials.
 === "Analysis environment"
 
     ```bash
-    source ~/.venvs/js_analysis/bin/activate
+    source ~/.venvs/glacier_analysis/bin/activate
     jupyter lab pyjetscape-tutorials
     ```
 
     For VS Code or a JupyterLab of another environment, register the environment as a
-    kernel (`env/setup_analysis_env.sh --kernel js_analysis`, in your glacier-analysis clone) and choose it in the notebook.
+    kernel (`env/setup_analysis_env.sh --kernel glacier_analysis`, in your glacier-analysis clone) and choose it in the notebook.
 
 === "Google Colab"
 

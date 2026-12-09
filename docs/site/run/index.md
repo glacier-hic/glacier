@@ -18,7 +18,7 @@ surrogates. This section shows how to run them, from the fastest to the most com
   and holes, no liquefier: JETSCAPE's picture of jet and hadron suppression;
 - [Au+Au jets in two stages](auau-jet.md): the real wake, a background/jet pair of 3D hydro
   evolutions with the causal liquefier, hadronized on GPU-free nodes afterwards;
-- [hydro only](#hydro-only-prod_auau_0_10): the 3D medium without a jet, for training the ML
+- [hydro only](#hydro-only-prod_hydro): the 3D medium without a jet, for training the ML
   hydro;
 - [Z+jet and other systems](zjet-other.md): Pb+Pb with a Z trigger, or your own collision
   system;
@@ -48,7 +48,7 @@ or a [source build](../install/source.md).
     |---|---|---|
     | **in the production job** | `run_prod_jet.py --hadrons-only`, `run_prod_jet_single.py`, `run_prod_vacuum.py`, `run_prod_wake_2d.py`, `run_prod_oo_isr.py` (jets; the bulk with `--bulk-hadrons`) | the event itself, in the GPU job: the level is fixed with the job |
     | **afterwards, from the stored surfaces** (stage 2) | `run_hadronize.py OUT --decay-level ...` (passed on to `hadronize.py`) | the surfaces and partons of a two-stage job, which have no decay level: hadronize them again at another level at any time, on CPUs |
-    | **afterwards, from the stored partons** | `rehadronize_colorless.py`, `rehadronize_icolored.py`; `rehadronize_jets.py` (`--check` replays at the file's own level, `--decays off` writes the primary hadrons) | the jet partons a hadron file stores (`partons/`, or O+O's `hadronization_input/`): also for jets made in the job |
+    | **afterwards, from the stored partons** | `glacier-rehadronize colorless` / `icolored` / `replay` (the scripts `rehadronize_colorless.py`, `rehadronize_icolored.py`, `rehadronize_jets.py` in `production/common/`; `replay --check` redoes the job at the file's own level, `--decays off` writes the primary hadrons) | the jet partons a hadron file stores (`partons/`, or O+O's `hadronization_input/`): also for jets made in the job, of any campaign |
 
     **Why base: flexibility, and no reruns on GPU nodes.** A decay cannot be undone, but it can
     always be done later. Files at the base level keep the decay choice open: the same files give
@@ -119,7 +119,7 @@ for campaigns. In the container they are under
 
 | production | physics | writes | page |
 |---|---|---|---|
-| `prod_hydro` | 0–10 % Au+Au at 200 GeV: 3D MC-Glauber strings, MUSIC on the GPU, no jet | hydro evolutions on a chosen output grid, in the FNO4d training format (`run_prod.py`) | [below](#hydro-only-prod_auau_0_10) |
+| `prod_hydro` | 0–10 % Au+Au at 200 GeV: 3D MC-Glauber strings, MUSIC on the GPU, no jet | hydro evolutions on a chosen output grid, in the FNO4d training format (`run_prod.py`) | [below](#hydro-only-prod_hydro) |
 | `prod_jet` | the same medium with a jet: PythiaGun, Matter + LBT, the causal liquefier feeding the energy lost back into a second MUSIC run | a background/jet **pair** of hydro evolutions per event, the freeze-out surfaces and final partons, and (in stage 2) the hadron files | [Au+Au jets](auau-jet.md) |
 | `prod_jet`, one hydro leg (`run_prod_jet_single.py`) | Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for `--reuse N` jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression | the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (`--no-bulk-hadrons`: jets only); no hydro files | [Au+Au jets in one stage](auau-one-stage.md) |
 | `prod_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |

@@ -6,7 +6,7 @@ files, two windows): one ROOT file per production file with the hadron ntuples, 
 and window tables and the provenance, and the campaign file with the combined cross
 sections.  Read back with uproot; the ROOT writer is skipped without PyROOT.  With extra hard
 scatterings (extras_campaign.py): the extra_frag ntuple and the events' scatterings and
-extras' initiators, checked by root_export/check_h5_vs_root.py; a minimum-bias job without
+extras' initiators, checked by tools/root_export/check_h5_vs_root.py; a minimum-bias job without
 jet_frag.
 
     pytest tests/test_run_h5toROOT.py -q

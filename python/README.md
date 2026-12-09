@@ -96,7 +96,7 @@ Original development repository:
 | h5py | ≥ 3 | HDF5 writers and readers (`fno_h5_writer.py`, `fast_h5_bulk.py`, `pair_h5.py`); sets `pyglacier.HAS_H5PY` |
 | hdf5plugin | | Blosc filter of the default compression ([README_h5_optim.md](../docs/notes/README_h5_optim.md)). Without it the writers fall back to lzf with a warning and Blosc files cannot be read; `import pyglacier` registers the filter |
 | pyyaml | ≥ 6.0 | Grid YAML of the `prod_hydro*` scripts (`run_prod.py`, `run_prod_jet.py`) |
-| matplotlib, scipy, pandas, ipywidgets, ipykernel, notebook | | The example notebooks (`check_output.ipynb`, `jet_wake.ipynb`); they need no X-SCAPE build |
+| matplotlib, scipy, pandas, ipywidgets, ipykernel, notebook | | The example notebooks (`hydro_check_output.ipynb`, `jet_wake.ipynb`); they need no X-SCAPE build |
 | — | — | All of the above are installed by `pip install -e python` (in the glacier checkout). `pyglacier.HAS_CORE` reports whether the compiled extension is importable. The HDF5 tooling (`FnoH5Writer`, `grid_attrs`, `repad_to`, `read_fast_h5_bulk`) stays usable without an X-SCAPE build; `H5BulkWriter` is a framework module and raises a clear error without one. |
 | PyTorch | ≥ 2.0 | Not needed: `PyFNOHydro`, which needs it, is glacier-contrib's (`pip install -e ".[fno]"` in a glacier-contrib clone); `pyjetscape_core` does not link libtorch |
 | uproot | ≥ 5 | Optional (`[root]`): only `bulk_root_writer.py` and `fast_root_bulk.py` |
@@ -1370,7 +1370,7 @@ the samples of the selected units with compound-Poisson errors.
 - Particlize files of format version 2 (since 2026-10-01) carry them in their own
   `initiators/` (`ParticlizeFile.initiators()`, `particlize_initiators()`), so they are
   self-contained. Older ones get them from their pair file once, with
-  `production/prod_jet/add_initiators.py` (`add_initiators_from_pair()`).
+  `production/common/add_initiators.py` (`add_initiators_from_pair()`).
 - `HadronH5Writer(..., initiators=True)` (bulk_jet, jet_frag) stores them per unit in the
   hadron files (`append_unit(..., initiators=...)`). `hadronize.py` takes them from the
   particlize file, else from the pair file's `shower/initiators`.
@@ -1414,9 +1414,9 @@ and their cross sections. Correlated jet/background sampling (`hadronize.py
 `production/prod_jet/README.md`, *C. Analysing a campaign*. Tests:
 `tests/test_particlize_h5.py`.
 
-**ROOT:** `production/prod_jet/run_h5toROOT.py` converts a hadronized campaign to
-ROOT files (layout in `production/prod_jet/root_export/README.md`), and
-js-analysis's [`analysis_root/HadronFileReader.h`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/HadronFileReader.h) reads them in C++.
+**ROOT:** `glacier-to-root` converts a hadronized campaign to
+ROOT files (layout in `tools/root_export/README.md`), and
+glacier-analysis's [`analysis_root/HadronFileReader.h`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/HadronFileReader.h) reads them in C++.
 
 ### Jet hadronization with colour (iColoredHadronization)
 

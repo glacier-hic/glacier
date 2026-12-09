@@ -3,7 +3,7 @@ tests/test_shim.py
 
 The package's former name: ``jetscape`` (PyJetscape of js-contrib up to v1.9) is pyglacier,
 through the shim python/jetscape -- the same module objects, not copies, so code written for
-js-contrib (the examples, FastHydro, js-analysis) runs unchanged. Since GLACIER step 6.9 the
+js-contrib (the examples, FastHydro, glacier-analysis) runs unchanged. Since GLACIER step 6.9 the
 first import of the old name warns (DeprecationWarning, at the importing line).
 """
 from __future__ import annotations

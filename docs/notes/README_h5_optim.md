@@ -265,7 +265,7 @@ python run_prod_jet.py --events 10 --seed 1 --compression lzf   # the old files
   - FNO4d `read_3d_hdf5` (all training reads go through it), `downsample`,
     `repad_h5`, `h5_inspect`, `root2hdf5/inspect_file.py`
   - `Visualization/wake_pyvista.py`
-  - the notebooks: `prod_hydro/check_output.ipynb` and `prod_jet/jet_wake.ipynb`
+  - the notebooks: `examples/analysis/hydro_check_output.ipynb` and `examples/analysis/jet_wake.ipynb`
     import `hdf5plugin` in their first cell. FastHydro's `notebooks/jet_wake.ipynb` reads
     through `PairBrowser`, which imports `fast_data`. The two `hadron_*` notebooks read
     no HDF5.

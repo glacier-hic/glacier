@@ -212,7 +212,7 @@ R = 0.4 and 70 % inside 1.5. Details:
 
 ## 5. One event, end to end: `jet_wake.ipynb`
 
-[`prod_jet/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/jet_wake.ipynb)
+[`examples/analysis/jet_wake.ipynb`](https://github.com/glacier-hic/glacier/blob/main/examples/analysis/jet_wake.ipynb)
 follows one pair from the energy density to the hadrons. It needs only numpy, h5py, matplotlib
 and scipy (and `pyglacier` for the hadron section):
 
@@ -226,12 +226,13 @@ and scipy (and `pyglacier` for the hadron section):
 | 11 | the energy balance: initial partons = surviving partons + deposited energy |
 
 ```bash
-cd prod_jet   # in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);
-                        # in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_jet"
+cd examples/analysis   # in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);
+                       # in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/analysis"
 WAKE_H5=/path/to/AuAu_0_10_jet_seed0001.h5 jupyter lab jet_wake.ipynb
 ```
 
-`WAKE_H5` names the pair file; the hadron section looks for `<stem>_particlize.h5` and the three
+`WAKE_H5` names the pair file (default: `../../production/prod_jet/out/AuAu_0_10_jet_seed0001.h5`,
+a job of `run_prod_jet.py --seed 1` in the copy); the hadron section looks for `<stem>_particlize.h5` and the three
 hadron files next to it and prints the commands that make them if they are missing.
 `MUSIC_EOS_TABLE` gives the EoS for c_s². The shipped example (seed 1) shows a Mach-cone-like
 pattern behind the source, a wake whose hadrons return the deposited energy within errors
