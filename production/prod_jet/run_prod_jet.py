@@ -1311,7 +1311,7 @@ def main() -> int:
     a.restart_on, a.restart_why = restart_plan(a)
 
     provenance = {
-        "prod": "PyJetscape/example/prod_AuAu_0_10_jet",
+        "prod": "production/prod_jet/run_prod_jet.py",
         **jswd.seed_provenance(a),
         "prod_host": socket.gethostname(),
         "prod_platform": platform.platform(),

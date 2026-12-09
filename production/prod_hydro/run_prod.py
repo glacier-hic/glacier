@@ -191,7 +191,7 @@ def main() -> int:
     from pyglacier.fast_h5_bulk import H5BulkWriter
 
     provenance = {
-        "prod": "PyJetscape/example/prod_AuAu_0_10",
+        "prod": "production/prod_hydro/run_prod.py",
         **seed_provenance(a),
         "prod_host": socket.gethostname(),
         "prod_platform": platform.platform(),

@@ -242,7 +242,7 @@ def main() -> int:
         sys.exit("run_prod_vacuum.py: trigger Z needs X-SCAPE's PythiaGun with <trigger> "
                  "(branch zjet) and PyJetscape built against it")
     provenance = {
-        "prod": "PyJetscape/example/prod_AuAu_0_10_jet/run_prod_vacuum.py",
+        "prod": "production/prod_jet/run_prod_vacuum.py",
         **uuid_reuse,
         **jswd.seed_provenance(a),
         "prod_host": socket.gethostname(),

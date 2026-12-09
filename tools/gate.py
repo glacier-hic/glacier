@@ -448,8 +448,9 @@ def root_equal(a: Path, b: Path, sa: "Side", sb: "Side") -> tuple[bool, str]:
 # hadronization XML): compared after the paths are replaced by placeholders
 PATH_ATTRS = ("prod_build", "prod_template_xml", "hadronize_xml")
 # provenance that names the code, not the data: GLACIER renamed it (1.0: GLACIER, pyglacier.*;
-# the reference v1.9 says js-contrib, jetscape.*)
-PROVENANCE_ATTRS = ("producer", "xscape_writer")
+# the reference v1.9 says js-contrib, jetscape.*; 1.1.0: prod, the driver's path, which until
+# then said PyJetscape/example/prod_AuAu_0_10_jet)
+PROVENANCE_ATTRS = ("producer", "xscape_writer", "prod")
 PROVENANCE_PATHS = ("*initiators@source",)          # "... (pyglacier.showers)"
 # run times beyond what h5_compare's --ignore-stamps skips
 TIMING_ATTRS = ("prod_hadronize_s_total",)

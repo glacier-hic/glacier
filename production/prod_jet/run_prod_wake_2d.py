@@ -599,7 +599,7 @@ def main(argv=None) -> int:
                  "(MpiMusic.set_droplet_weight: X-SCAPE contrib from e2776513 on)")
 
     provenance = {
-        "prod": "PyJetscape/example/prod_AuAu_0_10_jet/run_prod_wake_2d.py",
+        "prod": "production/prod_jet/run_prod_wake_2d.py",
         **uuid_reuse, **jswd.seed_provenance(a),
         "prod_host": socket.gethostname(), "prod_platform": platform.platform(),
         "prod_build": a.build, "prod_user_xml": open(xml).read(),

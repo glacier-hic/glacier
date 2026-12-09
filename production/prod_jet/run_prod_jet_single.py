@@ -483,7 +483,7 @@ def main() -> int:
     from pyglacier.showers import initiators_from_manager
 
     provenance = {
-        "prod": "PyJetscape/example/prod_AuAu_0_10_jet/run_prod_jet_single.py",
+        "prod": "production/prod_jet/run_prod_jet_single.py",
         **uuid_reuse,
         **jswd.seed_provenance(a),
         "prod_host": socket.gethostname(),
