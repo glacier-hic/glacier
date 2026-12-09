@@ -27,7 +27,7 @@ same files as v1.9's.
 | `utils/` | `tools/`; the container files in `packaging/container/` |
 | `website/` (the site) and `docs/` | `docs/site/` and `docs/notes/` |
 | `tutorials/` | `tutorials/` |
-| `jetscape.fno_hydro`, the FNO's tensor helpers in `jetscape.utils` | glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`); the old names forward with a DeprecationWarning |
+| `jetscape.fno_hydro`, the FNO's tensor helpers in `jetscape.utils` | glacier-contrib's `pyfnohydro` (`pip install -e ".[fno]"` in a glacier-contrib clone); the old names forward with a DeprecationWarning |
 | `jetscape.jets`' prescriptions (`subtract_negatives`, `has_leading_track`, ...) | glacier-analysis's `analysis/common/jets.py`; `pyglacier.jets` keeps `antikt` |
 | the validation studies `liquefier_frame_test`, `liquefier_in_2d`, `hydro_hist_vs_surface` | glacier-analysis's `validation/` |
 | js-contrib (FastHydro, FnoHydro, Visualization) | glacier-contrib (js-contrib's repository, branch `glacier`), one distribution `glacier-contrib` |

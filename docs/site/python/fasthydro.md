@@ -20,8 +20,8 @@ The solver and the initial state are FNO4d's `fast_data`, vendored unchanged und
   `external/xscape/external_packages/js-contrib/contribs/FastHydro`. It is pure Python: it compiles
   nothing and needs no CMake option of its own.
 - **The Python that [`pyjetscape_core`][pyglacier.pyjetscape_core] was built with**, with numpy, scipy, h5py, hdf5plugin,
-  pyyaml, and PyTorch ≥ 2.0 for the solver. The `js_fno` conda environment has all of them and
-  installs glacier-contrib (FastHydro, PyFNOHydro) as an editable package. PyTorch is not in the
+  pyyaml, and PyTorch ≥ 2.0 for the solver. The `js_fno` conda environment has all of them; glacier-contrib (FastHydro, PyFNOHydro)
+  goes in as an editable package with the line below ([Installing glacier-contrib](../reference/contribs.md#installing-glacier-contrib)). PyTorch is not in the
   production container.
 
 ```bash

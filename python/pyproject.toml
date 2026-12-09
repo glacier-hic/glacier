@@ -29,8 +29,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# (PyFNOHydro, the one user of torch, is glacier-contrib's since GLACIER step 6.7:
-#  pip install glacier-contrib[fno])
+# (PyFNOHydro, the one user of torch, is glacier-contrib's since GLACIER 1.0:
+#  pip install -e ".[fno]" in a glacier-contrib clone)
 # bulk_root_writer.py / fast_root_bulk.py (read ROOT bulk files without ROOT), and
 # jetscape.root_out / h5_to_root's uproot writer (run_h5toROOT.py without PyROOT)
 root = ["uproot>=5.7", "awkward>=2"]

@@ -59,7 +59,7 @@ listed under `EvolutionHistory` on [C++ bindings](core.md).
 
 `PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro`
 ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro),
-`pip install glacier-contrib[fno]`); `pyglacier.fno_hydro` forwards to it with a
+`pip install -e ".[fno]"` in a glacier-contrib clone); `pyglacier.fno_hydro` forwards to it with a
 DeprecationWarning. The guide: [Live PyTorch FNO hydro](../fno.md).
 
 ## Conversions
