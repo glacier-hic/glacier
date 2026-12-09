@@ -90,7 +90,7 @@ More on the Pythonic notebooks: [The Pythonic interface](https://glacier-hic.git
 
 ## FastHydro
 
-FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in [`contribs/FastHydro/notebooks/`](https://github.com/glacier-hic/glacier-contrib/tree/main/contribs/FastHydro/notebooks); see [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
+FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in [`contribs/FastHydro/notebooks/`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FastHydro/notebooks); see [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
 
 ## Next steps
 

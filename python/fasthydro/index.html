@@ -3339,8 +3339,8 @@ at freeze-out). For production-grade pairs with MUSIC itself, use the
   <code>external/xscape/external_packages/js-contrib/contribs/FastHydro</code>. It is pure Python: it compiles
   nothing and needs no CMake option of its own.</li>
 <li><strong>The Python that <a class="autorefs autorefs-internal" title="            pyglacier.pyjetscape_core" href="../api/core/#pyglacier.pyjetscape_core"><code>pyjetscape_core</code></a> was built with</strong>, with numpy, scipy, h5py, hdf5plugin,
-  pyyaml, and PyTorch ≥ 2.0 for the solver. The <code>js_fno</code> conda environment has all of them and
-  installs glacier-contrib (FastHydro, PyFNOHydro) as an editable package. PyTorch is not in the
+  pyyaml, and PyTorch ≥ 2.0 for the solver. The <code>js_fno</code> conda environment has all of them; glacier-contrib (FastHydro, PyFNOHydro)
+  goes in as an editable package with the line below (<a href="../../reference/contribs/#installing-glacier-contrib">Installing glacier-contrib</a>). PyTorch is not in the
   production container.</li>
 </ul>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">"external/xscape/external_packages/js-contrib[fno]"</span><span class="w">      </span><span class="c1"># glacier-contrib, from the glacier checkout</span>

@@ -91,16 +91,22 @@ python tools/glacier verify-data      # the downloaded data against data/checksu
 
 `fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`, the other components in its `external_packages/` (glacier-contrib as `external_packages/js-contrib`), glacier-analysis in `external/js-analysis`.
 
-| component                                         | in                                       | used for                                                 |
-| ------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------- |
-| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape`                        | the framework                                            |
-| MUSIC4GPU                                         | `.../external_packages/music4gpu`        | MUSIC on the GPU (CUDA, Metal) or the CPU                |
-| iSS                                               | `.../external_packages/iSS`              | particlization, the hadronization of stored surfaces     |
-| 3dMCGlauber                                       | `.../external_packages/3dMCGlauber`      | the initial state (also needed for iColored and iMATTER) |
-| freestream-milne                                  | `.../external_packages/freestream-milne` | the 2+1D chain's free streaming                          |
-| glacier-contrib                                   | `.../external_packages/js-contrib`       | FastHydro, FnoHydro, PyFNOHydro, Visualization           |
-| the LBT tables                                    | `.../external_packages/LBT-tables`       | LBT's scattering tables, needed at run time              |
-| glacier-analysis                                  | `external/js-analysis`                   | the analyses at the commit this release was tested with  |
+| component                                         | in                                                                 | used for                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape`                                                  | the framework                                                                  |
+| MUSIC4GPU                                         | `.../external_packages/music4gpu`                                  | MUSIC on the GPU (CUDA, Metal) or the CPU                                      |
+| iSS                                               | `.../external_packages/iSS`                                        | particlization, the hadronization of stored surfaces                           |
+| 3dMCGlauber                                       | `.../external_packages/3dMCGlauber`                                | the initial state (also needed for iColored and iMATTER)                       |
+| freestream-milne                                  | `.../external_packages/freestream-milne`                           | the 2+1D chain's free streaming                                                |
+| glacier-contrib                                   | `.../external_packages/js-contrib` (X-SCAPE's name for the folder) | FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions |
+| the LBT tables                                    | `.../external_packages/LBT-tables`                                 | LBT's scattering tables, needed at run time                                    |
+| glacier-analysis                                  | `external/js-analysis`                                             | the analyses at the commit this release was tested with                        |
+
+glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch has run. The script of step 2 installs them only when the fetch ran before it, so in this order install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib)):
+
+```bash
+pip install -e "external/xscape/external_packages/js-contrib[fno]"
+```
 
 After `git pull` of glacier
 
@@ -128,17 +134,16 @@ The flags behind the presets:
 | `-DUSE_3DGlauber=ON`                        | 3dMCGlauber; **required** for the bindings: without it iColoredHadronization and iMATTER are not compiled and pyjetscape_core fails to load (`undefined symbol ... iColoredHadronization`) |
 | `-DUSE_FREESTREAM=ON`                       | free streaming, for the 2+1D chain                                                                                                                                                         |
 | `-DPYGLACIER_SOURCE_DIR=<glacier>/python`   | pyglacier's bindings `pyjetscape_core`, written into `python/pyglacier/`                                                                                                                   |
-| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); not in the presets, see below                                                                                 |
+| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); the preset `cuda-fno`, see below                                                                              |
 | ROOT                                        | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False`                        |
 
 After a change to the bindings only, rebuild just them: `cmake --build external/xscape/build_gpu --target pyjetscape_core`.
 
-**FnoHydro (C++ FNO hydro).** Configure the build tree again with glacier-contrib's FnoHydro and PyTorch's CMake files on the prefix path:
+**FnoHydro (C++ FNO hydro).** The preset `cuda-fno` builds X-SCAPE with glacier-contrib's FnoHydro, in a tree of its own (`external/xscape/build_fno`, so `build_gpu` stays as it is), with PyTorch's CMake files from `TORCH_CMAKE`:
 
 ```bash
-cmake -S external/xscape -B external/xscape/build_gpu -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
-  -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')"
-cmake --build external/xscape/build_gpu -j
+export TORCH_CMAKE=$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')
+python tools/glacier build --preset cuda-fno
 ```
 
 The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment, which `js_fno` has: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).

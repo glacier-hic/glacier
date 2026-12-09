@@ -620,7 +620,7 @@ This is the h5-to-h5 counterpart of `root2hdf5/root_to_hdf5.py --global-ntau`. I
 
 ## The PyTorch hydro module
 
-`PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro` ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), `pip install glacier-contrib[fno]`); `pyglacier.fno_hydro` forwards to it with a DeprecationWarning. The guide: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
+`PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro` ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), `pip install -e ".[fno]"` in a glacier-contrib clone); `pyglacier.fno_hydro` forwards to it with a DeprecationWarning. The guide: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
 
 ## Conversions
 

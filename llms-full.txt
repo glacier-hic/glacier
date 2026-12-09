@@ -1679,16 +1679,22 @@ python tools/glacier verify-data      # the downloaded data against data/checksu
 
 `fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`, the other components in its `external_packages/` (glacier-contrib as `external_packages/js-contrib`), glacier-analysis in `external/js-analysis`.
 
-| component                                         | in                                       | used for                                                 |
-| ------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------- |
-| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape`                        | the framework                                            |
-| MUSIC4GPU                                         | `.../external_packages/music4gpu`        | MUSIC on the GPU (CUDA, Metal) or the CPU                |
-| iSS                                               | `.../external_packages/iSS`              | particlization, the hadronization of stored surfaces     |
-| 3dMCGlauber                                       | `.../external_packages/3dMCGlauber`      | the initial state (also needed for iColored and iMATTER) |
-| freestream-milne                                  | `.../external_packages/freestream-milne` | the 2+1D chain's free streaming                          |
-| glacier-contrib                                   | `.../external_packages/js-contrib`       | FastHydro, FnoHydro, PyFNOHydro, Visualization           |
-| the LBT tables                                    | `.../external_packages/LBT-tables`       | LBT's scattering tables, needed at run time              |
-| glacier-analysis                                  | `external/js-analysis`                   | the analyses at the commit this release was tested with  |
+| component                                         | in                                                                 | used for                                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape`                                                  | the framework                                                                  |
+| MUSIC4GPU                                         | `.../external_packages/music4gpu`                                  | MUSIC on the GPU (CUDA, Metal) or the CPU                                      |
+| iSS                                               | `.../external_packages/iSS`                                        | particlization, the hadronization of stored surfaces                           |
+| 3dMCGlauber                                       | `.../external_packages/3dMCGlauber`                                | the initial state (also needed for iColored and iMATTER)                       |
+| freestream-milne                                  | `.../external_packages/freestream-milne`                           | the 2+1D chain's free streaming                                                |
+| glacier-contrib                                   | `.../external_packages/js-contrib` (X-SCAPE's name for the folder) | FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions |
+| the LBT tables                                    | `.../external_packages/LBT-tables`                                 | LBT's scattering tables, needed at run time                                    |
+| glacier-analysis                                  | `external/js-analysis`                                             | the analyses at the commit this release was tested with                        |
+
+glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch has run. The script of step 2 installs them only when the fetch ran before it, so in this order install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib)):
+
+```bash
+pip install -e "external/xscape/external_packages/js-contrib[fno]"
+```
 
 After `git pull` of glacier
 
@@ -1716,17 +1722,16 @@ The flags behind the presets:
 | `-DUSE_3DGlauber=ON`                        | 3dMCGlauber; **required** for the bindings: without it iColoredHadronization and iMATTER are not compiled and pyjetscape_core fails to load (`undefined symbol ... iColoredHadronization`) |
 | `-DUSE_FREESTREAM=ON`                       | free streaming, for the 2+1D chain                                                                                                                                                         |
 | `-DPYGLACIER_SOURCE_DIR=<glacier>/python`   | pyglacier's bindings `pyjetscape_core`, written into `python/pyglacier/`                                                                                                                   |
-| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); not in the presets, see below                                                                                 |
+| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); the preset `cuda-fno`, see below                                                                              |
 | ROOT                                        | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False`                        |
 
 After a change to the bindings only, rebuild just them: `cmake --build external/xscape/build_gpu --target pyjetscape_core`.
 
-**FnoHydro (C++ FNO hydro).** Configure the build tree again with glacier-contrib's FnoHydro and PyTorch's CMake files on the prefix path:
+**FnoHydro (C++ FNO hydro).** The preset `cuda-fno` builds X-SCAPE with glacier-contrib's FnoHydro, in a tree of its own (`external/xscape/build_fno`, so `build_gpu` stays as it is), with PyTorch's CMake files from `TORCH_CMAKE`:
 
 ```bash
-cmake -S external/xscape -B external/xscape/build_gpu -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
-  -DCMAKE_PREFIX_PATH="$CONDA_PREFIX;$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')"
-cmake --build external/xscape/build_gpu -j
+export TORCH_CMAKE=$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')
+python tools/glacier build --preset cuda-fno
 ```
 
 The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment, which `js_fno` has: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
@@ -5609,7 +5614,7 @@ More on the Pythonic notebooks: [The Pythonic interface](https://glacier-hic.git
 
 ## FastHydro
 
-FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in [`contribs/FastHydro/notebooks/`](https://github.com/glacier-hic/glacier-contrib/tree/main/contribs/FastHydro/notebooks); see [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
+FastHydro's notebooks (`jet_wake`, `hadron_wake`, `bulk_vs_music`) are in [`contribs/FastHydro/notebooks/`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FastHydro/notebooks); see [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
 
 ## Next steps
 
@@ -5635,7 +5640,7 @@ flowchart TB
 - **pyjetscape_core** is the compiled extension: pybind11 bindings of X-SCAPE's classes (`JetScape`, `JetScapePerEvent`, `Parton`, `FourVector`, `PartonShower`, the module base classes, MUSIC, iSS access, ...) with their C++ names and argument order, so C++ code ports line by line. Every module base class has a *trampoline*: a Python subclass runs as a real JETSCAPE module.
 - **The `pyglacier` package** is pure Python around it: event-loop drivers (pyglacier.run_jetscape), the shared code of the production drivers (pyglacier.prod) and their campaign runner (pyglacier.jobs), the HDF5 writers and readers of the productions, the analyses' building blocks ([Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md)), conversion helpers (pyglacier.utils), and pyglacier.paths / JobDir, which find the X-SCAPE tree and give each run a working directory. The HDF5 readers work without the compiled extension; `pyglacier.HAS_CORE` says whether it is there. `import jetscape` gives the same package (its name up to js-contrib v1.9), with a `DeprecationWarning`.
 - **The Pythonic layer** is installed onto the bound classes by `import pyglacier`: numpy record arrays instead of column indices, hadrons as one array per field, awkward views with `vector` kinematics, an event loop that is a context manager, and modules that declare their XML parameters. It only adds names, so code written against the bare bindings keeps working.
-- **glacier-contrib's Python modules** build on the package: [PyFNOHydro](https://glacier-hic.github.io/glacier/python/fno/index.md) (`pyfnohydro`, the live PyTorch FNO hydro, `pip install glacier-contrib[fno]`) and [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
+- **glacier-contrib's Python modules** build on the package: [PyFNOHydro](https://glacier-hic.github.io/glacier/python/fno/index.md) (`pyfnohydro`, the live PyTorch FNO hydro, `pip install -e ".[fno]"` in a glacier-contrib clone) and [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
 
 In code, `import pyglacier as js` gives the package and the Pythonic layer; the bound classes themselves are in `pyglacier.pyjetscape_core`:
 
@@ -6476,7 +6481,7 @@ evo = bulk_info_to_numpy(hydro.get_bulk_info(), n_features=4)  # (ntau+1, nx, ny
 surface = hydro.get_surface_cells()                             # what iSS samples
 ```
 
-Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](https://glacier-hic.github.io/glacier/python/pythonic/#running-events)): TrentoInitial and the other C++ modules read their tables from there. run_manual takes a pipeline built in Python; the user XML must set `<enableAutomaticTaskListDetermination>false</enableAutomaticTaskListDetermination>`. FnoHydro's [`config/jetscape_user_root_bulk_test.xml`](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml) is such a file, with a Trento initial state and a `<Hydro><FNO>` block. For jet energy loss and hadronization on the predicted medium, add the managers by hand as on [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/#a-worked-example-an-energy-loss-module), with `create_module("Matter")` and `create_module("ColorlessHadronization")` inside them, or use `js.per_event(..., tasks=[...])` to read each event's results.
+Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](https://glacier-hic.github.io/glacier/python/pythonic/#running-events)): TrentoInitial and the other C++ modules read their tables from there. run_manual takes a pipeline built in Python; the user XML must set `<enableAutomaticTaskListDetermination>false</enableAutomaticTaskListDetermination>`. FnoHydro's [`config/jetscape_user_root_bulk_test.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml) is such a file, with a Trento initial state and a `<Hydro><FNO>` block. For jet energy loss and hadronization on the predicted medium, add the managers by hand as on [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/#a-worked-example-an-energy-loss-module), with `create_module("Matter")` and `create_module("ColorlessHadronization")` inside them, or use `js.per_event(..., tasks=[...])` to read each event's results.
 
 Pitfalls of the live model
 
@@ -6541,7 +6546,7 @@ python ../external_packages/js-contrib/contribs/PyFNOHydro/example/python_fno_te
 
 `--config-source dict|python-xml|jetscape-xml` picks one of the three configuration routes above, `--user` another user XML (default: FnoHydro's `config/jetscape_user_root_bulk_test.xml`), `--no-plots` skips matplotlib.
 
-PyTorch is not part of the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) environment: `pip install glacier-contrib[fno]` adds PyFNOHydro and PyTorch, or use the `js_fno` conda environment of a [source build](https://glacier-hic.github.io/glacier/install/source/index.md), which has both (its install script installs glacier-contrib).
+PyTorch is not part of the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) environment: glacier-contrib's `fno` extra adds PyFNOHydro and PyTorch ([Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib); it is not on PyPI), or use the `js_fno` conda environment of a [source build](https://glacier-hic.github.io/glacier/install/source/index.md), which has both (its install script installs glacier-contrib).
 
 ## Utilities: the evolution as arrays and tensors
 
@@ -6564,7 +6569,7 @@ bulk_info_to_numpy reads the transverse slice (2+1D). For a 3+1D evolution, e.g.
 
 ## The C++ FnoHydro (LibTorch)
 
-For runs without Python in the loop, the [FnoHydro contrib](https://github.com/glacier-hic/glacier-contrib/tree/main/contribs/FnoHydro) is the same idea in C++: a `FluidDynamics` module registered as `FnoHydro` that loads a traced TorchScript model with LibTorch and runs it on the pre-equilibrium output. It reads the model file and the grid from the same `<Hydro><FNO>` block (`<model_file>`, `nx`, `ny`, `ntau`, ...), so a traced model and its XML work in both; the freeze-out temperature it takes from `<Hydro><MUSIC><freezeout_temperature>`. It needs LibTorch (about 2 GB) and ROOT at build time:
+For runs without Python in the loop, the [FnoHydro contrib](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FnoHydro) is the same idea in C++: a `FluidDynamics` module registered as `FnoHydro` that loads a traced TorchScript model with LibTorch and runs it on the pre-equilibrium output. It reads the model file and the grid from the same `<Hydro><FNO>` block (`<model_file>`, `nx`, `ny`, `ntau`, ...), so a traced model and its XML work in both; the freeze-out temperature it takes from `<Hydro><MUSIC><freezeout_temperature>`. It needs LibTorch (about 2 GB) and ROOT at build time:
 
 ```bash
 cmake .. -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
@@ -6572,7 +6577,7 @@ cmake .. -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
 make -j FnoModule
 ```
 
-It is not built in the container or the Mac wheel. The contrib also holds `FnoRooIn` (replays a stored evolution from ROOT) and the ROOT bulk writers of the original training pipeline; see its [README](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md).
+It is not built in the container or the Mac wheel. The contrib also holds `FnoRooIn` (replays a stored evolution from ROOT) and the ROOT bulk writers of the original training pipeline; see its [README](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/README.md).
 
 ## Where the models come from
 
@@ -6617,7 +6622,7 @@ The solver and the initial state are FNO4d's `fast_data`, vendored unchanged und
 ## Requirements
 
 - A GLACIER build with pyglacier's bindings ([source build](https://glacier-hic.github.io/glacier/install/source/index.md)); FastHydro is glacier-contrib's, fetched with the other components into `external/xscape/external_packages/js-contrib/contribs/FastHydro`. It is pure Python: it compiles nothing and needs no CMake option of its own.
-- **The Python that pyjetscape_core was built with**, with numpy, scipy, h5py, hdf5plugin, pyyaml, and PyTorch ≥ 2.0 for the solver. The `js_fno` conda environment has all of them and installs glacier-contrib (FastHydro, PyFNOHydro) as an editable package. PyTorch is not in the production container.
+- **The Python that pyjetscape_core was built with**, with numpy, scipy, h5py, hdf5plugin, pyyaml, and PyTorch ≥ 2.0 for the solver. The `js_fno` conda environment has all of them; glacier-contrib (FastHydro, PyFNOHydro) goes in as an editable package with the line below ([Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib)). PyTorch is not in the production container.
 
 ```bash
 pip install -e "external/xscape/external_packages/js-contrib[fno]"      # glacier-contrib, from the glacier checkout
@@ -7048,7 +7053,7 @@ python full_event_pyvista.py --file <out>/AuAu_0_10_jet_seed0003.h5 --color-by p
 - **`--color-by pt`**: every hadron and parton on one logarithmic pT scale; jet hadrons are the larger points.
 - **`--wake-inset`** (opt-in): a small view in the lower right with the jet wake Δe = e(MUSIC_2) − e(MUSIC_1) and the partons during the hydro phase.
 
-The full documentation, with the reasoning behind every visual choice: [`contribs/Visualization/README.md`](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/Visualization/README.md).
+The full documentation, with the reasoning behind every visual choice: [`contribs/Visualization/README.md`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/Visualization/README.md).
 
 ## Next steps
 
@@ -10511,7 +10516,7 @@ This is the h5-to-h5 counterpart of `root2hdf5/root_to_hdf5.py --global-ntau`. I
 
 ## The PyTorch hydro module
 
-`PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro` ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), `pip install glacier-contrib[fno]`); `pyglacier.fno_hydro` forwards to it with a DeprecationWarning. The guide: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
+`PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro` ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), `pip install -e ".[fno]"` in a glacier-contrib clone); `pyglacier.fno_hydro` forwards to it with a DeprecationWarning. The guide: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
 
 ## Conversions
 
@@ -21963,16 +21968,35 @@ The design notes, benchmark reports and production-readiness summaries that the 
 
 GLACIER is a distribution: the [glacier repository](https://github.com/glacier-hic/glacier) holds the Python package `pyglacier` (the bindings and the Pythonic layer), the production drivers, the examples, the tools, the packaging (images, Mac wheel) and this site, and its manifest `glacier.lock.toml` pins the commit of every other component. The contribs that ride on it live in **glacier-contrib** (js-contrib's repository until its move), organised like fastjet-contrib: each contrib in its own folder under [`contribs/`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs), switched on separately.
 
-| Part                                                                                                                  | What it is                                                                                                                                                                                                   | Build                                                                                                                 | Extra dependencies                                         | Docs on this site                                                                       |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [pyglacier](https://github.com/glacier-hic/glacier/tree/main/python) (glacier)                                        | pybind11 bindings (pyjetscape_core), the `pyglacier` package with the Pythonic layer, the readers and converters, Python modules; `import jetscape` is the same package (js-contrib's PyJetscape up to v1.9) | C++ through X-SCAPE (`PYGLACIER_SOURCE_DIR`, `tools/glacier build`); already built in the container and the Mac wheel | pybind11; h5py, hdf5plugin, pyyaml                         | [Python](https://glacier-hic.github.io/glacier/python/index.md)                         |
-| [production/, examples/](https://github.com/glacier-hic/glacier/tree/main/production) (glacier)                       | the production drivers and their configs, the Pythonic examples and Python modules                                                                                                                           | none                                                                                                                  |                                                            | [Run](https://glacier-hic.github.io/glacier/run/index.md)                               |
-| [PyFNOHydro](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib)       | a hydro module in Python backed by a PyTorch FNO, and the FNO's tensor helpers (`pyfnohydro`; `pyglacier.fno_hydro` forwards to it)                                                                          | pure Python, on pyglacier                                                                                             | PyTorch (`pip install glacier-contrib[fno]`)               | [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md)     |
-| [FnoHydro](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FnoHydro) (glacier-contrib)           | Fourier-neural-operator hydrodynamics as a C++ module through LibTorch, plus the bulk ROOT I/O library                                                                                                       | C++ (`-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON`)                                                                     | libtorch (~2 GB), ROOT                                     | [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md)     |
-| [FastHydro](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FastHydro) (glacier-contrib)         | MC-Glauber initial state and a fast 3+1D Milne finite-volume hydro solver, with the MATTER + LBT → CausalLiquefier jet-deposition workflow and paired background/jet evolutions                              | pure Python, on pyglacier                                                                                             | PyTorch, scipy, h5py, pyyaml                               | [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md)            |
-| [Visualization](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/Visualization) (glacier-contrib) | 3D PyVista rendering of the hydro evolution, resampled from Milne to Cartesian coordinates, with a jet parton-shower overlay                                                                                 | pure Python, on pyglacier                                                                                             | pyvista, scipy, vtk, imageio (`imageio-ffmpeg` for `.mp4`) | [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md) |
+| Part                                                                                                                  | What it is                                                                                                                                                                                                   | Build                                                                                                                 | Extra dependencies                                             | Docs on this site                                                                       |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [pyglacier](https://github.com/glacier-hic/glacier/tree/main/python) (glacier)                                        | pybind11 bindings (pyjetscape_core), the `pyglacier` package with the Pythonic layer, the readers and converters, Python modules; `import jetscape` is the same package (js-contrib's PyJetscape up to v1.9) | C++ through X-SCAPE (`PYGLACIER_SOURCE_DIR`, `tools/glacier build`); already built in the container and the Mac wheel | pybind11; h5py, hdf5plugin, pyyaml                             | [Python](https://glacier-hic.github.io/glacier/python/index.md)                         |
+| [production/, examples/](https://github.com/glacier-hic/glacier/tree/main/production) (glacier)                       | the production drivers and their configs, the Pythonic examples and Python modules                                                                                                                           | none                                                                                                                  |                                                                | [Run](https://glacier-hic.github.io/glacier/run/index.md)                               |
+| [PyFNOHydro](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib)       | a hydro module in Python backed by a PyTorch FNO, and the FNO's tensor helpers (`pyfnohydro`; `pyglacier.fno_hydro` forwards to it)                                                                          | pure Python, on pyglacier                                                                                             | PyTorch (`pip install -e ".[fno]"` in a glacier-contrib clone) | [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md)     |
+| [FnoHydro](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FnoHydro) (glacier-contrib)           | Fourier-neural-operator hydrodynamics as a C++ module through LibTorch, plus the bulk ROOT I/O library                                                                                                       | C++ (`-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON`)                                                                     | libtorch (~2 GB), ROOT                                         | [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md)     |
+| [FastHydro](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FastHydro) (glacier-contrib)         | MC-Glauber initial state and a fast 3+1D Milne finite-volume hydro solver, with the MATTER + LBT → CausalLiquefier jet-deposition workflow and paired background/jet evolutions                              | pure Python, on pyglacier                                                                                             | PyTorch, scipy, h5py, pyyaml                                   | [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md)            |
+| [Visualization](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/Visualization) (glacier-contrib) | 3D PyVista rendering of the hydro evolution, resampled from Milne to Cartesian coordinates, with a jet parton-shower overlay                                                                                 | pure Python, on pyglacier                                                                                             | pyvista, scipy, vtk, imageio (`imageio-ffmpeg` for `.mp4`)     | [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md) |
 
 FastHydro, PyFNOHydro and Visualization have no CMake build of their own. They read the framework through pyglacier's bindings and so need a current `pyjetscape_core`. glacier-contrib installs as one Python distribution, `glacier-contrib` (FastHydro and PyFNOHydro; `[fno]` adds PyTorch).
+
+### Installing glacier-contrib
+
+**The productions don't need glacier-contrib.** The build presets compile X-SCAPE without it (`USE_JS_CONTRIB=OFF`), and no production driver imports it. It is needed only for FastHydro, PyFNOHydro (the live PyTorch FNO hydro), the C++ FnoHydro and the Visualization scripts.
+
+| setup                                                                                                                      | glacier-contrib                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [production image](https://glacier-hic.github.io/glacier/install/container/index.md)                                       | included: FastHydro and PyFNOHydro on `PYTHONPATH` (the image has no PyTorch)                                                                                                                                                                                                                                                                                                                           |
+| [analysis venv](https://glacier-hic.github.io/glacier/install/analysis-env/index.md)                                       | the Visualization scripts, cloned into the venv's glacier checkout; FastHydro with `--with-fasthydro`                                                                                                                                                                                                                                                                                                   |
+| [source build](https://glacier-hic.github.io/glacier/install/source/index.md) (the conda environment, `js_fno` by default) | `tools/glacier fetch` puts it in `external/xscape/external_packages/js-contrib` (X-SCAPE's name for the folder; its CMake option `USE_JS_CONTRIB`, the preset `cuda-fno`, builds FnoHydro from there). The environment's install script installs it only if the fetch ran first; in the guide's order, install it after the fetch: `pip install -e "external/xscape/external_packages/js-contrib[fno]"` |
+| [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md)                                                    | not included: clone glacier-contrib and install it into the wheel's environment, as below                                                                                                                                                                                                                                                                                                               |
+
+glacier-contrib is not on PyPI. From a clone (branch `glacier`), into an environment that has `pyglacier` (a source build, the Mac wheel or the image):
+
+```bash
+git clone -b glacier https://github.com/glacier-hic/glacier-contrib.git && cd glacier-contrib
+pip install -e .            # FastHydro, PyFNOHydro's config and rebinning helpers
+pip install -e ".[fno]"     # + PyTorch: PyFNOHydro, FastHydro's torch solver
+```
 
 ## The pieces of a working setup
 
@@ -21989,7 +22013,7 @@ FastHydro, PyFNOHydro and Visualization have no CMake build of their own. They r
 | glacier-analysis   | [glacier-hic/glacier-analysis](https://github.com/glacier-hic/glacier-analysis)                                                                                                   | the physics analyses, their notebooks, the ROOT readers and the Rivet analyses; the manifest names the commit each release was tested with                    |
 | Production images  | `ghcr.io/glacier-hic/glacier-prod`                                                                                                                                                | everything above, built, for Linux with NVIDIA GPUs (amd64 and arm64)                                                                                         |
 | Development images | `ghcr.io/glacier-hic/glacier-dev`                                                                                                                                                 | the build environment without sources, for a source build on Linux with NVIDIA GPUs                                                                           |
-| Mac wheel          | the [glacier releases](https://github.com/glacier-hic/glacier/releases)                                                                                                           | everything above, built for Apple Silicon with Metal, installed with uv                                                                                       |
+| Mac wheel          | the [glacier releases](https://github.com/glacier-hic/glacier/releases)                                                                                                           | everything above except glacier-contrib, built for Apple Silicon with Metal, installed with uv                                                                |
 | FNO models         | [Zenodo record 16647726](https://doi.org/10.5281/zenodo.16647726)                                                                                                                 | the trained FNO hydro models and their training data ([Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/#where-the-models-come-from)) |
 
 `tools/glacier fetch` puts every component at its manifest commit; `tools/glacier status` shows what differs. See [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).

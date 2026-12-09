@@ -3119,7 +3119,7 @@ module without touching C++. Why this matters for ML is on
   kinematics, an event loop that is a context manager, and modules that declare their XML
   parameters. It only adds names, so code written against the bare bindings keeps working.</li>
 <li><strong>glacier-contrib's Python modules</strong> build on the package: <a href="fno/">PyFNOHydro</a> (<code>pyfnohydro</code>,
-  the live PyTorch FNO hydro, <code>pip install glacier-contrib[fno]</code>) and <a href="fasthydro/">FastHydro</a>.</li>
+  the live PyTorch FNO hydro, <code>pip install -e ".[fno]"</code> in a glacier-contrib clone) and <a href="fasthydro/">FastHydro</a>.</li>
 </ul>
 <p>In code, <code>import pyglacier as js</code> gives the package and the Pythonic layer; the bound classes
 themselves are in <code>pyglacier.pyjetscape_core</code>:</p>

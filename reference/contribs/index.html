@@ -2905,6 +2905,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What GLACIER is made of">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#installing-glacier-contrib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing glacier-contrib
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3092,6 +3109,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What GLACIER is made of">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#installing-glacier-contrib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing glacier-contrib
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3180,7 +3214,7 @@ separately.</p>
 <td><a href="https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro">PyFNOHydro</a> (glacier-contrib)</td>
 <td>a hydro module in Python backed by a PyTorch FNO, and the FNO's tensor helpers (<code>pyfnohydro</code>; <code>pyglacier.fno_hydro</code> forwards to it)</td>
 <td>pure Python, on pyglacier</td>
-<td>PyTorch (<code>pip install glacier-contrib[fno]</code>)</td>
+<td>PyTorch (<code>pip install -e ".[fno]"</code> in a glacier-contrib clone)</td>
 <td><a href="../../python/fno/">Live PyTorch FNO hydro</a></td>
 </tr>
 <tr>
@@ -3210,6 +3244,42 @@ separately.</p>
 framework through pyglacier's bindings and so need a current <code>pyjetscape_core</code>. glacier-contrib
 installs as one Python distribution, <code>glacier-contrib</code> (FastHydro and PyFNOHydro; <code>[fno]</code> adds
 PyTorch).</p>
+<h3 id="installing-glacier-contrib">Installing glacier-contrib<a class="headerlink" href="#installing-glacier-contrib" title="Permanent link">¶</a></h3>
+<p><strong>The productions don't need glacier-contrib.</strong> The build presets compile X-SCAPE without it
+(<code>USE_JS_CONTRIB=OFF</code>), and no production driver imports it. It is needed only for FastHydro,
+PyFNOHydro (the live PyTorch FNO hydro), the C++ FnoHydro and the Visualization scripts.</p>
+<table>
+<thead>
+<tr>
+<th>setup</th>
+<th>glacier-contrib</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../install/container/">production image</a></td>
+<td>included: FastHydro and PyFNOHydro on <code>PYTHONPATH</code> (the image has no PyTorch)</td>
+</tr>
+<tr>
+<td><a href="../../install/analysis-env/">analysis venv</a></td>
+<td>the Visualization scripts, cloned into the venv's glacier checkout; FastHydro with <code>--with-fasthydro</code></td>
+</tr>
+<tr>
+<td><a href="../../install/source/">source build</a> (the conda environment, <code>js_fno</code> by default)</td>
+<td><code>tools/glacier fetch</code> puts it in <code>external/xscape/external_packages/js-contrib</code> (X-SCAPE's name for the folder; its CMake option <code>USE_JS_CONTRIB</code>, the preset <code>cuda-fno</code>, builds FnoHydro from there). The environment's install script installs it only if the fetch ran first; in the guide's order, install it after the fetch: <code>pip install -e "external/xscape/external_packages/js-contrib[fno]"</code></td>
+</tr>
+<tr>
+<td><a href="../../install/mac/">Mac wheel</a></td>
+<td>not included: clone glacier-contrib and install it into the wheel's environment, as below</td>
+</tr>
+</tbody>
+</table>
+<p>glacier-contrib is not on PyPI. From a clone (branch <code>glacier</code>), into an environment that has
+<code>pyglacier</code> (a source build, the Mac wheel or the image):</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>glacier<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>glacier-contrib
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.<span class="w">            </span><span class="c1"># FastHydro, PyFNOHydro's config and rebinning helpers</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[fno]"</span><span class="w">     </span><span class="c1"># + PyTorch: PyFNOHydro, FastHydro's torch solver</span>
+</code></pre></div>
 <h2 id="the-pieces-of-a-working-setup">The pieces of a working setup<a class="headerlink" href="#the-pieces-of-a-working-setup" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -3278,7 +3348,7 @@ PyTorch).</p>
 <tr>
 <td>Mac wheel</td>
 <td>the <a href="https://github.com/glacier-hic/glacier/releases">glacier releases</a></td>
-<td>everything above, built for Apple Silicon with Metal, installed with uv</td>
+<td>everything above except glacier-contrib, built for Apple Silicon with Metal, installed with uv</td>
 </tr>
 <tr>
 <td>FNO models</td>

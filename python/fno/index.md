@@ -64,7 +64,7 @@ evo = bulk_info_to_numpy(hydro.get_bulk_info(), n_features=4)  # (ntau+1, nx, ny
 surface = hydro.get_surface_cells()                             # what iSS samples
 ```
 
-Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](https://glacier-hic.github.io/glacier/python/pythonic/#running-events)): TrentoInitial and the other C++ modules read their tables from there. run_manual takes a pipeline built in Python; the user XML must set `<enableAutomaticTaskListDetermination>false</enableAutomaticTaskListDetermination>`. FnoHydro's [`config/jetscape_user_root_bulk_test.xml`](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml) is such a file, with a Trento initial state and a `<Hydro><FNO>` block. For jet energy loss and hadronization on the predicted medium, add the managers by hand as on [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/#a-worked-example-an-energy-loss-module), with `create_module("Matter")` and `create_module("ColorlessHadronization")` inside them, or use `js.per_event(..., tasks=[...])` to read each event's results.
+Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](https://glacier-hic.github.io/glacier/python/pythonic/#running-events)): TrentoInitial and the other C++ modules read their tables from there. run_manual takes a pipeline built in Python; the user XML must set `<enableAutomaticTaskListDetermination>false</enableAutomaticTaskListDetermination>`. FnoHydro's [`config/jetscape_user_root_bulk_test.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml) is such a file, with a Trento initial state and a `<Hydro><FNO>` block. For jet energy loss and hadronization on the predicted medium, add the managers by hand as on [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/#a-worked-example-an-energy-loss-module), with `create_module("Matter")` and `create_module("ColorlessHadronization")` inside them, or use `js.per_event(..., tasks=[...])` to read each event's results.
 
 Pitfalls of the live model
 
@@ -129,7 +129,7 @@ python ../external_packages/js-contrib/contribs/PyFNOHydro/example/python_fno_te
 
 `--config-source dict|python-xml|jetscape-xml` picks one of the three configuration routes above, `--user` another user XML (default: FnoHydro's `config/jetscape_user_root_bulk_test.xml`), `--no-plots` skips matplotlib.
 
-PyTorch is not part of the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) environment: `pip install glacier-contrib[fno]` adds PyFNOHydro and PyTorch, or use the `js_fno` conda environment of a [source build](https://glacier-hic.github.io/glacier/install/source/index.md), which has both (its install script installs glacier-contrib).
+PyTorch is not part of the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) environment: glacier-contrib's `fno` extra adds PyFNOHydro and PyTorch ([Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib); it is not on PyPI), or use the `js_fno` conda environment of a [source build](https://glacier-hic.github.io/glacier/install/source/index.md), which has both (its install script installs glacier-contrib).
 
 ## Utilities: the evolution as arrays and tensors
 
@@ -152,7 +152,7 @@ bulk_info_to_numpy reads the transverse slice (2+1D). For a 3+1D evolution, e.g.
 
 ## The C++ FnoHydro (LibTorch)
 
-For runs without Python in the loop, the [FnoHydro contrib](https://github.com/glacier-hic/glacier-contrib/tree/main/contribs/FnoHydro) is the same idea in C++: a `FluidDynamics` module registered as `FnoHydro` that loads a traced TorchScript model with LibTorch and runs it on the pre-equilibrium output. It reads the model file and the grid from the same `<Hydro><FNO>` block (`<model_file>`, `nx`, `ny`, `ntau`, ...), so a traced model and its XML work in both; the freeze-out temperature it takes from `<Hydro><MUSIC><freezeout_temperature>`. It needs LibTorch (about 2 GB) and ROOT at build time:
+For runs without Python in the loop, the [FnoHydro contrib](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FnoHydro) is the same idea in C++: a `FluidDynamics` module registered as `FnoHydro` that loads a traced TorchScript model with LibTorch and runs it on the pre-equilibrium output. It reads the model file and the grid from the same `<Hydro><FNO>` block (`<model_file>`, `nx`, `ny`, `ntau`, ...), so a traced model and its XML work in both; the freeze-out temperature it takes from `<Hydro><MUSIC><freezeout_temperature>`. It needs LibTorch (about 2 GB) and ROOT at build time:
 
 ```bash
 cmake .. -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
@@ -160,7 +160,7 @@ cmake .. -DUSE_MUSIC=ON -DUSE_ISS=ON -DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON \
 make -j FnoModule
 ```
 
-It is not built in the container or the Mac wheel. The contrib also holds `FnoRooIn` (replays a stored evolution from ROOT) and the ROOT bulk writers of the original training pipeline; see its [README](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md).
+It is not built in the container or the Mac wheel. The contrib also holds `FnoRooIn` (replays a stored evolution from ROOT) and the ROOT bulk writers of the original training pipeline; see its [README](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/README.md).
 
 ## Where the models come from
 

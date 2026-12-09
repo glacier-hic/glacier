@@ -3557,8 +3557,8 @@ the other components in its <code>external_packages/</code> (glacier-contrib as
 </tr>
 <tr>
 <td>glacier-contrib</td>
-<td><code>.../external_packages/js-contrib</code></td>
-<td>FastHydro, FnoHydro, PyFNOHydro, Visualization</td>
+<td><code>.../external_packages/js-contrib</code> (X-SCAPE's name for the folder)</td>
+<td>FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions</td>
 </tr>
 <tr>
 <td>the LBT tables</td>
@@ -3572,6 +3572,11 @@ the other components in its <code>external_packages/</code> (glacier-contrib as
 </tr>
 </tbody>
 </table>
+<p>glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch
+has run. The script of step 2 installs them only when the fetch ran before it, so in this order
+install them now (editable, with PyTorch for PyFNOHydro; <a href="../../reference/contribs/#installing-glacier-contrib">Installing glacier-contrib</a>):</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">"external/xscape/external_packages/js-contrib[fno]"</span>
+</code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">After <code>git pull</code> of glacier</p>
 <p>A pull can move pins in <code>glacier.lock.toml</code>: <code>python tools/glacier status</code> shows <code>DRIFT</code> for
@@ -3580,9 +3585,9 @@ To try another commit of one component inside the pinned stack:
 <code>python tools/glacier fetch --only music4gpu --override music4gpu=&lt;commit&gt;</code>.</p>
 </div>
 <h2 id="4-build">4. Build<a class="headerlink" href="#4-build" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cuda<span class="w">     </span><span class="c1"># Linux, NVIDIA GPU (build_gpu)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>metal<span class="w">    </span><span class="c1"># macOS, Metal (build_gpu)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cpu<span class="w">      </span><span class="c1"># CPU only (build_cpu)</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cuda<span class="w">     </span><span class="c1"># Linux, NVIDIA GPU (build_gpu)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>metal<span class="w">    </span><span class="c1"># macOS, Metal (build_gpu)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cpu<span class="w">      </span><span class="c1"># CPU only (build_cpu)</span>
 </code></pre></div>
 <p>The presets (<code>tools/presets.toml</code>) hold the flags of the tested production builds: MUSIC (on
 the GPU with <code>cuda</code>/<code>metal</code>), iSS, 3dMCGlauber, free streaming, ROOT, and pyglacier's bindings
@@ -3633,7 +3638,7 @@ systematically from the GPU path, so don't mix CPU and GPU events in one campaig
 </tr>
 <tr>
 <td><code>-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON</code></td>
-<td>the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); not in the presets, see below</td>
+<td>the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); the preset <code>cuda-fno</code>, see below</td>
 </tr>
 <tr>
 <td>ROOT</td>
@@ -3643,11 +3648,11 @@ systematically from the GPU path, so don't mix CPU and GPU events in one campaig
 </table>
 <p>After a change to the bindings only, rebuild just them:
 <code>cmake --build external/xscape/build_gpu --target pyjetscape_core</code>.</p>
-<p><strong>FnoHydro (C++ FNO hydro).</strong> Configure the build tree again with glacier-contrib's FnoHydro
-and PyTorch's CMake files on the prefix path:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>cmake<span class="w"> </span>-S<span class="w"> </span>external/xscape<span class="w"> </span>-B<span class="w"> </span>external/xscape/build_gpu<span class="w"> </span>-DUSE_JS_CONTRIB<span class="o">=</span>ON<span class="w"> </span>-DUSE_JS_FNO_HYDRO<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-DCMAKE_PREFIX_PATH<span class="o">=</span><span class="s2">"</span><span class="nv">$CONDA_PREFIX</span><span class="s2">;</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import torch; print(torch.utils.cmake_prefix_path)'</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>external/xscape/build_gpu<span class="w"> </span>-j
+<p><strong>FnoHydro (C++ FNO hydro).</strong> The preset <code>cuda-fno</code> builds X-SCAPE with glacier-contrib's
+FnoHydro, in a tree of its own (<code>external/xscape/build_fno</code>, so <code>build_gpu</code> stays as it is), with
+PyTorch's CMake files from <code>TORCH_CMAKE</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TORCH_CMAKE</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import torch; print(torch.utils.cmake_prefix_path)'</span><span class="k">)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cuda-fno
 </code></pre></div>
 <p>The live PyTorch FNO hydro (<a href="https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro"><code>PyFNOHydro</code></a>,
 glacier-contrib's <code>pyfnohydro</code>) needs no extra flag, only PyTorch in the Python environment,
@@ -3656,17 +3661,17 @@ which <code>js_fno</code> has: <a href="../../python/fno/">Live PyTorch FNO hydr
 <p>The build writes the compiled extension <code>pyjetscape_core*.so</code> into <code>python/pyglacier/</code>. The
 install script of step 2 installed that package in editable mode, so with <code>conda activate js_fno</code>
 it imports from anywhere:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># -&gt; True music4gpu-cuda      (Linux)    or    True music4gpu-metal   (macOS)</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_BACKEND)"</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># -&gt; True music4gpu-cuda      (Linux)    or    True music4gpu-metal   (macOS)</span>
 </code></pre></div>
 <p><code>HAS_CORE</code> is <code>True</code> once the compiled extension loads; <code>MUSIC_BACKEND</code> names the MUSIC it was
 built against. <code>import jetscape</code> gives the same package (the name up to js-contrib v1.9), so
 older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. In another environment, make the package importable in one of two
 ways:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># editable install (recommended, e.g. for Jupyter)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>python
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># or, without installing</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/python:</span><span class="nv">$PYTHONPATH</span><span class="s2">"</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># editable install (recommended, e.g. for Jupyter)</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>python
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># or, without installing</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/python:</span><span class="nv">$PYTHONPATH</span><span class="s2">"</span>
 </code></pre></div>
 <p>The compiled core must match that environment's Python version (the one it was built with).</p>
 <ul>
@@ -3678,7 +3683,7 @@ ways:</p>
   segfault at import, check the order first.</li>
 </ul>
 <h2 id="6-run-the-tests">6. Run the tests<a class="headerlink" href="#6-run-the-tests" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pytest<span class="w"> </span>tests/pyglacier<span class="w"> </span>-q
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>pytest<span class="w"> </span>tests/pyglacier<span class="w"> </span>-q
 </code></pre></div>
 <p>Most of the Python tooling is tested without a build; the tests that need the compiled core
 are skipped when it doesn't load. glacier-contrib's FastHydro, PyFNOHydro and Visualization have
@@ -3689,11 +3694,11 @@ productions and the analyses against a reference run: the check every change to 
 <p>The physics analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>, not in
 glacier. <code>tools/glacier fetch</code> puts the tested commit in <code>external/js-analysis</code>; for your own work,
 clone it anywhere and point a shell at the checkout with its <code>env/use_tree.sh</code>:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>/path/to/glacier<span class="w">        </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau<span class="w">   </span><span class="c1"># the first event</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5<span class="w">          </span><span class="c1"># a jet production</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>/path/to/glacier<span class="w">        </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau<span class="w">   </span><span class="c1"># the first event</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5<span class="w">          </span><span class="c1"># a jet production</span>
 </code></pre></div>
 <p><code>use_tree.sh</code> sets <code>PYTHONPATH</code>, <code>JS_EXAMPLE</code> (the checkout's drivers, for the scripts that make
 their own input files) and <code>JETSCAPE_BUILD</code> for this shell, and installs nothing; source it
@@ -3722,10 +3727,10 @@ components fetched, step 3) and build inside it with step 4.</p>
 </tr>
 </tbody>
 </table>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/glacier-hic/glacier-dev:cu126
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/glacier:/workspace/glacier"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>ghcr.io/glacier-hic/glacier-dev:cu126
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># inside: cd /workspace/glacier, then step 4</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/glacier-hic/glacier-dev:cu126
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/glacier:/workspace/glacier"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>ghcr.io/glacier-hic/glacier-dev:cu126
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># inside: cd /workspace/glacier, then step 4</span>
 </code></pre></div>
 <p>The image starts in <code>/workspace</code> and sets <code>CUDAHOSTCXX</code> for nvcc. It is published for amd64
 and arm64, but has not been tested on aarch64 yet; there, use the conda environment. Image
