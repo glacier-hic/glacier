@@ -200,19 +200,21 @@ The columns are `SURFACE_COLUMNS` and `FINAL_PARTON_COLUMNS` (below).
 ### The hydro pair
 
 The jet leg `arr` and its background `arr_bg`, shape `(events, 4, nx, ny, neta, ntau)` with the
-channels energy density, vx, vy, vz. Read frame by frame, and compare only frames both legs have:
+channels energy density, vx, vy, vz. `PairFile` reads them frame by frame and compares only
+frames both legs have:
 
 ```python
-import h5py
-import hdf5plugin  # noqa: F401  (the files are Blosc-compressed)
+from pyglacier.pair_h5 import PairFile
 
-with h5py.File(f"{stem}.h5", "r") as f:
-    n = min(f["ntau_freezeout"][0], f["ntau_freezeout_bg"][0])    # frames of event 0 in both legs
-    de = f["arr"][0, 0, ..., n // 2] - f["arr_bg"][0, 0, ..., n // 2]   # energy density, jet - bg
-    x = f.attrs["x_min"] + f.attrs["dx"] * np.arange(f.attrs["nx"])    # cell centres [fm]
-    o = f["source/offsets"]
-    droplets = f["source/droplets"][o[0]:o[1]]                     # tau, x, y, eta, E, px, py, pz
+with PairFile(f"{stem}.h5") as p:
+    n = p.live(0)                              # frames of event 0 in both legs
+    de = p.diff(0, n // 2)                     # energy density, jet - bg, (nx, ny, neta)
+    x, y, eta, tau = p.grid()                  # cell centres [fm], frame times [fm/c]
+    droplets = p.droplets(0)                   # tau, x, y, eta, E, px, py, pz
+    T = p.temperature(p.frame(0, n // 2)[0])   # e -> T with the file's EoS
 ```
+
+From a hadron-level event: `HadronFileReader.event_info(g).pair()` (below).
 
 ## Hadron file readers
 
@@ -277,6 +279,20 @@ with h5py.File(f"{stem}.h5", "r") as f:
 ::: pyglacier.records
 
 ::: pyglacier.particles
+
+## Pair file reader
+
+::: pyglacier.pair_file
+    options:
+      members: false
+
+::: pyglacier.pair_file.PairFile
+
+::: pyglacier.pair_file.PairFileReader
+
+::: pyglacier.pair_file.find_eos_table
+
+::: pyglacier.pair_file.EOS_TABLES
 
 ## Shower graphs
 

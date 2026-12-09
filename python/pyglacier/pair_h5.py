@@ -59,6 +59,9 @@ Layout (on top of :class:`pyglacier.fno_h5_writer.FnoH5Writer`)
   ``arr_bg_is``, ``source_model``, ``liquefier_*`` ...), so ``fasthydro.browse.PairBrowser``,
   the wake notebook and ``wake_pyvista.py`` read the file unchanged.
 
+Reading them: :class:`PairFile` (one file) and :class:`PairFileReader` (a campaign), from
+:mod:`pyglacier.pair_file` (GLACIER 1.1.0), re-exported here.
+
 With ``store_evolution=False`` no file is written at all: both legs are still read,
 resampled and hashed exactly as above (a reused background once), so ``last_event_diag``, ``last_bg_key`` and the
 event count are what a full run gives, for a
@@ -110,7 +113,10 @@ from .showers import (FATES, INITIATOR_COLUMNS, PARTON_COLUMNS, VERTEX_COLUMNS,
                       showers_from_manager)
 from .version import version as _glacier_version
 
-__all__ = ["PairH5Writer", "shower_group_attrs"]
+# the reader of these files (pyglacier.pair_file), importable from here too
+from .pair_file import PairFile, PairFileReader  # noqa: E402,F401
+
+__all__ = ["PairH5Writer", "shower_group_attrs", "PairFile", "PairFileReader"]
 
 #: relative tolerance for "the two legs are on the same grid"; bulk_info is float32
 _GRID_RTOL = 1e-5

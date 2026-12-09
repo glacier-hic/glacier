@@ -1613,6 +1613,18 @@ class EventInfo:
         the extras' are in the extra_frag file."""
         return self._reader._initiators(self.file_index, self.local_event)
 
+    def pair(self):
+        """The pair file of this event's job, as a :class:`pyglacier.pair_file.PairFile`
+        (the fluid: ``arr`` with the jet, ``arr_bg`` without); this event is
+        ``self.local_event`` in it.  The reader keeps it open until the next job's is asked
+        for, or until the reader is closed.  FileNotFoundError without the pair file."""
+        return self._reader._pair(self.file_index)
+
+    def pair_path(self):
+        """The path of this event's pair file (from the particlize file's ``pair_file``
+        attribute, else ``<stem>.h5``); it need not exist."""
+        return self._reader._pair_path(self.file_index)
+
     def scatterings(self):
         """This event's hard scatterings, (S, 8) in particlize_h5.SCATTER_COLUMNS order
         (the trigger's first, scatter 0); None without extra hard scatterings."""
@@ -1758,6 +1770,7 @@ class HadronFileReader:
         self._samples = {}              # (file index, tag) -> {unit id: n_samples}
         self._init_cache = {}
         self._je = (None, None)         # (file index, JetEvents) of the last lookup
+        self._pf = (None, None)         # (file index, PairFile) of the last EventInfo.pair()
         self._loaded = (None, None, None, None)   # (file, tag, unit positions, Hadrons)
 
     # ── discovery ───────────────────────────────────────────────────────────────
@@ -2062,6 +2075,25 @@ class HadronFileReader:
                 "adds them to the particlize file, hadronize.py --add-initiators to the "
                 "hadron files; both need the pair file once)")
         return found[0], found[1], None
+
+    def _pair_path(self, i):
+        from .pair_file import pair_path_of
+        f = self._files[i]
+        return pair_path_of(f["stem"], f.get("pair_file"))
+
+    def _pair(self, i):
+        from .pair_file import PairFile
+        if self._pf[0] != i:
+            if self._pf[1] is not None:
+                self._pf[1].close()
+            self._pf = (None, None)
+            path = self._pair_path(i)
+            if not os.path.exists(path):
+                raise FileNotFoundError(f"{self._files[i]['stem']}: pair file {path} not found "
+                                        "(the hadron side needs only the particlize and hadron "
+                                        "files; the fluid needs the pair file)")
+            self._pf = (i, PairFile(path))
+        return self._pf[1]
 
     def _scatterings(self, i, local):
         path = self._files[i]["tags"].get("extra_frag")
@@ -2489,6 +2521,9 @@ class HadronFileReader:
         if self._je[1] is not None:
             self._je[1].close()
         self._je = (None, None)
+        if self._pf[1] is not None:
+            self._pf[1].close()
+        self._pf = (None, None)
         self._loaded = (None, None, None, None)
 
     def __enter__(self):

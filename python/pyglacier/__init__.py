@@ -135,6 +135,7 @@ if HAS_H5PY:
     from .fno_h5_writer import FnoH5Writer, grid_attrs, repad_to  # noqa: F401
     from .fast_h5_bulk import H5BulkWriter, read_fast_h5_bulk  # noqa: F401
     from .pair_h5 import PairH5Writer  # noqa: F401
+    from .pair_file import PairFile, PairFileReader  # noqa: F401  (1.1.0: the reader)
     # hadron level: stored surfaces + final partons, and hadron files (PLAN_particlize_h5.md)
     from .particlize_h5 import ParticlizeFile, ParticlizeH5Writer  # noqa: F401
     from .hadrons_h5 import (HadronFile, HadronFileReader, HadronH5Writer,  # noqa: F401

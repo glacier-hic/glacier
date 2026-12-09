@@ -41,41 +41,38 @@ Two things to keep in mind:
 
 ## 2. Reading a pair
 
+[`PairFile`][pyglacier.pair_file.PairFile] reads one pair file, frame by frame, and knows its
+conventions (which frames are live, where the EoS is):
+
 ```python
-import os
-import h5py, hdf5plugin, numpy as np            # hdf5plugin: without it Blosc data won't read
+from pyglacier.pair_h5 import PairFile
 
-with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
-    A = f.attrs
-    x   = A["x_min"]   + A["dx"]   * np.arange(A["nx"])      # cell centres [fm]
-    y   = A["y_min"]   + A["dy"]   * np.arange(A["ny"])
-    eta = A["eta_min"] + A["deta"] * np.arange(A["neta"])
-    tau = A["tau_min"] + A["dtau"] * np.arange(f["arr"].shape[-1])   # 0.5, 0.6, ... fm/c
-
-    i, k = 0, 40                                   # event 0, frame tau = 4.5 fm/c
-    jet = f["arr"][i, :, :, :, :, k]               # (4, nx, ny, neta): e, vx, vy, vz
-    bg  = f["arr_bg"][i, :, :, :, :, k]            # the same collision without the jet
-    de  = jet[0] - bg[0]                           # the wake in e [GeV/fm^3]
-    live = min(f["ntau_freezeout"][i], f["ntau_freezeout_bg"][i])   # frames where both legs live
-
-    o = f["source/offsets"]
-    droplets = f["source/droplets"][o[i]:o[i + 1]]   # tau, x, y, eta, E, px, py, pz
-    E_dep = droplets[:, 4].sum()                   # = diag/E_droplets[i]
-
-    # e -> T with the file's MUSIC hotQCD table (columns e, P, s, T): EOS 9 or 91 (the current
-    # productions); the analysis venv sets MUSIC_EOS_TABLE, a source build has the build's EOS/
-    eos = str(A.get("eos", "9"))
-    name = {"9": "hrg_hotqcd_eos_binary.dat", "91": "hrg_hotqcd_eos_SMASH_binary.dat"}[eos]
-    d = os.path.dirname(os.environ.get("MUSIC_EOS_TABLE", "") or f"{os.environ['JETSCAPE_BUILD']}/EOS/hotQCD/x")
-    tab = np.fromfile(os.path.join(d, name), dtype="<f8").reshape(-1, 4)
-    tab = tab[np.argsort(tab[:, 0])]
-    T = np.interp(jet[0], tab[:, 0], tab[:, 3])    # GeV; T_fo = 0.15 at e = 0.234 (EOS 9), 0.243 (EOS 91)
+with PairFile("AuAu_0_10_jet_c1_0001.h5") as p:
+    x, y, eta, tau = p.grid()                    # cell centres [fm]; tau = 0.5, 0.6, ... fm/c
+    i, k = 0, 40                                 # event 0, frame tau = 4.5 fm/c
+    jet = p.frame(i, k)                          # (4, nx, ny, neta): e, vx, vy, vz
+    bg  = p.frame(i, k, leg="bg")                # the same collision without the jet
+    de  = p.diff(i, k)                           # the wake in e [GeV/fm^3], jet - bg
+    live = p.live(i)                             # frames where both legs live
+    droplets = p.droplets(i)                     # tau, x, y, eta, E, px, py, pz
+    E_dep = p.deposited_energy(i)                # = p.diag("E_droplets")[i]
+    T = p.temperature(jet[0])                    # GeV, with the file's EoS (MUSIC EOS 9 or 91)
 ```
 
+- **The EoS** is MUSIC's hotQCD table of the file's `eos` attribute (9 or 91, columns e, P, s,
+  T): T_fo = 0.15 GeV at e = 0.234 (EOS 9), 0.243 GeV/fm³ (EOS 91). `PairFile` finds it through
+  `MUSIC_EOS_TABLE` (the analysis venv sets it; a table or its directory), the production's
+  build, or `eos_table=`. A FastHydro pair carries its EoS in the file (`eos/`).
+- **A campaign:** [`PairFileReader`][pyglacier.pair_file.PairFileReader]`("/path/to/campaign")`
+  numbers the events of all pair files (`r.pair(g)` → the file and the event in it).
+- **Without pyglacier,** with h5py: `arr[i, c, ix, iy, ieta, k]` is the jet leg (channel c: e,
+  vx, vy, vz), `arr_bg` the background; the grid is in the attributes (`x_min`, `dx`, ...,
+  `tau_min`, `dtau`); `ntau_freezeout[_bg]` counts the frames written; the droplets of event i
+  are rows `source/offsets[i]:source/offsets[i+1]` of `source/droplets`.
 - **Read frame by frame.** Each chunk is one event and one τ frame; a frame is ~2 MB.
 - **The grid** (cell centres, steps) is in the attributes; the production grid is 64 × 64 × 32,
   ±12.2 fm in x and y, ±4.84 in η_s, every 0.1 fm/c from τ = 0.5 fm/c.
-- **The showers** that made the droplets are in `shower/`, read with [`pyglacier.showers`][pyglacier.showers]
+- **The showers** that made the droplets: `p.showers(i)` (`shower/`: partons, vertices, initiators), with [`pyglacier.showers`][pyglacier.showers]
   (`fates`, `segments`, `to_milne`).
 - **A campaign to one τ length:** `python -m pyglacier.repad_h5 FILES`
   grows `arr` and `arr_bg` in place (a metadata resize), for loaders that need equal shapes.
@@ -84,8 +81,9 @@ with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
 
 ### FastHydro's `PairBrowser` (optional)
 
-With FastHydro's readers installed (`setup_analysis_env.sh --with-fasthydro`), a pair file opens
-in a browser that checks the premise and answers the common questions:
+With FastHydro's readers installed (`setup_analysis_env.sh --with-fasthydro`), a pair file also
+opens in FastHydro's browser, which adds the wake's geometry (the source track, the Mach angle)
+and a summary that checks the premise:
 
 ```python
 from fasthydro.browse import PairBrowser
@@ -143,26 +141,26 @@ not the events'). In the pair file `arr_bg[i]` already resolves a shared backgro
 job and the local event:
 
 ```python
-import h5py, hdf5plugin, numpy as np
+import numpy as np
 from pyglacier.hadrons_h5 import HadronFileReader
-from pyglacier.particlize_h5 import ParticlizeFile
 
 with HadronFileReader("/path/to/campaign") as r:
     for g in r.events():
-        info = r.event_info(g)                         # the job (stem) and the event in it
-        i = info.local_event
-        with h5py.File(f"{info.stem}.h5", "r") as f:   # the pair file of the same job
-            live = min(f["ntau_freezeout"][i], f["ntau_freezeout_bg"][i])
-            E_dep = f["diag/E_droplets"][i]            # energy handed to MUSIC_2 [GeV]
-            k = live - 1                               # the last frame where both legs live
-            de = f["arr"][i, 0, ..., k] - f["arr_bg"][i, 0, ..., k]
-        with ParticlizeFile(f"{info.stem}_particlize.h5") as pf:
-            cells = pf.events("n_cells_bg")[i] / pf.events("n_cells_jet")[i]   # ~1, else a bad leg
+        info = r.event_info(g)                     # the job (stem) and the event in it
+        p, i = info.pair(), info.local_event       # the job's pair file, and this event in it
+        k = p.live(i) - 1                          # the last frame where both legs live
+        de = p.diff(i, k)                          # the wake in the fluid
+        E_dep = p.diag("E_droplets")[i]            # energy handed to MUSIC_2 [GeV]
         # the same event at hadron level: the wake's energy at |eta| < 1
         dE, dE_err = r.jet_minus_background(None, None, mask=lambda ev, inf: np.abs(ev.eta) < 1,
                                             weights="E", events=[g])
         print(f"event {g}: {E_dep:.1f} GeV deposited, wake in hadrons {dE[0]:.1f} +- {dE_err[0]:.1f} GeV")
 ```
+
+`info.pair()` opens the pair file the particlize file names (`pair_file`, next to it) and keeps
+it open while the events of that job come; the hadron side needs no pair file. A leg that went
+wrong shows in the particlize file: `ParticlizeFile(f"{info.stem}_particlize.h5")`, events
+`n_cells_bg` / `n_cells_jet` far from 1.
 
 ### Jet minus background, in hadrons
 
