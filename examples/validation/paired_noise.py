@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/paired_noise.py
+examples/validation/paired_noise.py (until 1.0.0 in production/prod_AuAu_0_10_jet/)
 
 How noisy is jet - background, sample by sample, and is each leg still the same physics?
 Compares two hadronize.py outputs of the same particlize file: one with independent seeds

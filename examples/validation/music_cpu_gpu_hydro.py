@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py
+examples/validation/music_cpu_gpu_hydro.py (until 1.0.0 in production/prod_AuAu_0_10_jet/)
 
 MUSIC on the CPU (double precision) against MUSIC4GPU (single precision, vacuum cells put at
-rest): the same events, both written on MUSIC's grid.  See docs/MUSIC_CPU_vs_GPU.md.
+rest): the same events, both written on MUSIC's grid.  See docs/notes/MUSIC_CPU_vs_GPU.md.
 
-    python run_prod_jet.py --native --events 6 --reuse 2 --seed 11 --write-particlize both \\
+    python ../../production/prod_AuAu_0_10_jet/run_prod_jet.py --native --events 6 --reuse 2 --seed 11 --write-particlize both \\
         --outdir OUT/gpu --seed-registry none
-    MUSIC_FORCE_CPU=1 python run_prod_jet.py ... --outdir OUT/cpu ...      # the same options
+    MUSIC_FORCE_CPU=1 python ../../production/prod_AuAu_0_10_jet/run_prod_jet.py ... --outdir OUT/cpu ...      # the same options
     python music_cpu_gpu_hydro.py OUT/gpu/AuAu_0_10_jet_seed0011.h5 OUT/cpu/AuAu_0_10_jet_seed0011.h5
 
 Backgrounds start from identical initial conditions on both paths and compare cell by cell.
@@ -39,7 +39,7 @@ import h5py
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-XSCAPE = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "..", ".."))
+XSCAPE = os.path.abspath(os.path.join(HERE, "..", "..", "external", "xscape"))   # the checkout's
 #: MUSIC's hotQCD tables per <EOS> (music/src/eos_hotQCD.cpp)
 EOS_TABLES = {"9": "hrg_hotqcd_eos_binary.dat", "91": "hrg_hotqcd_eos_SMASH_binary.dat"}
 

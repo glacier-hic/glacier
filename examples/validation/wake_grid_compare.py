@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/wake_grid_compare.py
+examples/validation/wake_grid_compare.py (until 1.0.0 in production/prod_AuAu_0_10_jet/)
 
 How much of the jet's wake survives the output grid: a pair file written on MUSIC's own grid
 (``run_prod_jet.py --native``) is resampled offline onto other grids with the same
 :func:`pyglacier.bulk_sources.resample` that ``PairH5Writer`` uses, so the hydro is identical
-and only the sampling differs.  See docs/Wake_grid_comparison.md for the method and results.
+and only the sampling differs.  See docs/notes/Wake_grid_comparison.md for the method and results.
 
-    python run_prod_jet.py --native --events 6 --reuse 2 --seed 7 --outdir OUT --seed-registry none
+    python ../../production/prod_AuAu_0_10_jet/run_prod_jet.py --native --events 6 --reuse 2 --seed 7 --outdir OUT --seed-registry none
     python wake_grid_compare.py OUT/AuAu_0_10_jet_seed0007.h5 [--per-event]
 
 Per frame with both legs alive, for the wake de = e_jet - e_bg:

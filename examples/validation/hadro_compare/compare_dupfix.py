@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_OO_isr/hadro_compare/compare_dupfix.py
+examples/validation/hadro_compare/compare_dupfix.py (until 1.0.0 in production/prod_OO_isr/)
 
 The duplicate-colour-tag fix on its own: run_hadro_compare.sh's before/ and after/ campaigns
 (O+O 200 GeV, Matter only without recoils, iColoredHadronization).  The two share their

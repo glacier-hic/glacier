@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-production/prod_AuAu_0_10_jet/music_cpu_gpu_hadrons.py
+examples/validation/music_cpu_gpu_hadrons.py (until 1.0.0 in production/prod_AuAu_0_10_jet/)
 
 Freeze-out surfaces and iSS hadrons of MUSIC on the CPU against MUSIC4GPU, for the same
 events (the two run_prod_jet.py --write-particlize jobs of music_cpu_gpu_hydro.py).  See
-docs/MUSIC_CPU_vs_GPU.md.
+docs/notes/MUSIC_CPU_vs_GPU.md.
 
     # 1. give the CPU particlize file the GPU file's file_uuid: hadronize.py derives every
     #    unit's iSS seed from it, so both paths then draw the same random numbers
     python music_cpu_gpu_hadrons.py --match-seeds OUT/gpu OUT/cpu
     # 2. hadronize both the same way; --correlated addresses iSS's random numbers by the cell,
     #    so the two give the same hadrons wherever their surfaces agree
-    python hadronize.py OUT/gpu/<stem>_particlize.h5 --tags bulk_jet,bulk_bg --oversample 200 --correlated
-    python hadronize.py OUT/cpu/<stem>_particlize.h5 --tags bulk_jet,bulk_bg --oversample 200 --correlated
+    python ../../production/common/hadronize.py OUT/gpu/<stem>_particlize.h5 --tags bulk_jet,bulk_bg --oversample 200 --correlated
+    python ../../production/common/hadronize.py OUT/cpu/<stem>_particlize.h5 --tags bulk_jet,bulk_bg --oversample 200 --correlated
     # 3. compare
     python music_cpu_gpu_hadrons.py OUT/gpu OUT/cpu
 

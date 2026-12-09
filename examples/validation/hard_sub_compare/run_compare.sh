@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# production/prod_OO_isr/hard_sub_compare/run_compare.sh
+# examples/validation/hard_sub_compare/run_compare.sh (until 1.0.0 in production/prod_OO_isr/)
 #
 # Two O+O ISR campaigns that differ only in the hard-momentum subtraction:
 #   sub/     the hard partons' momentum is taken from the colliding nucleons (default)
@@ -42,7 +42,7 @@ BLOCK=${BLOCK:-16}
 n=0
 while [ "$n" -lt "$NJOBS" ]; do
   n=$(( n + BLOCK < NJOBS ? n + BLOCK : NJOBS ))
-  "$HERE/../run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/sub" "${common[@]}"
-  "$HERE/../run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/nosub" "${common[@]}" \
+  "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/sub" "${common[@]}"
+  "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$HERE/nosub" "${common[@]}" \
     --no-subtraction
 done

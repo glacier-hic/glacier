@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# production/prod_OO_isr/hadro_compare/run_hadro_compare.sh
+# examples/validation/hadro_compare/run_hadro_compare.sh (until 1.0.0 in production/prod_OO_isr/)
 #
 # O+O 200 GeV, Matter only, jets hadronized with iColoredHadronization: five campaigns with
 # the same seeds, so the same Pythia hard events, the same geometry and the same Pythia
@@ -44,7 +44,7 @@ fi
 
 # Matter with recoils, no LBT: the O+O template without <Lbt> (recoil_on 1 stays)
 mkdir -p "$HERE/xml"
-python3 - "$HERE/../../config/OO_MCGlauber_MUSIC_isr.xml" "$HERE/xml/OO_matter_recoil.xml" <<'PY'
+python3 - "$HERE/../../../production/config/OO_MCGlauber_MUSIC_isr.xml" "$HERE/xml/OO_matter_recoil.xml" <<'PY'
 import sys, xml.etree.ElementTree as ET
 tree = ET.parse(sys.argv[1]); eloss = tree.getroot().find("Eloss")
 if eloss.find("Lbt") is not None:
@@ -61,10 +61,10 @@ while [ "$n" -lt "$NJOBS" ]; do
   n=$(( n + BLOCK < NJOBS ? n + BLOCK : NJOBS ))
   "$BASE_JOBS" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/before" "${common[@]}" \
     --build "$BASE_BUILD"
-  "$HERE/../run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/after" \
+  "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/after" \
     "${common[@]}" --matter-only
   for mode in reconnect thermal fake; do
-    "$HERE/../run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/$mode" \
+    "$HERE/../../../production/prod_OO_isr/run_jobs.sh" -j "$P" --mps "$n" "$EVENTS" "$SEED0" "$OUTROOT/$mode" \
       "${common[@]}" --user-xml "$HERE/xml/OO_matter_recoil.xml" --colour-closure "$mode"
   done
 done

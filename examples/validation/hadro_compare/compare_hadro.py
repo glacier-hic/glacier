@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-production/prod_OO_isr/hadro_compare/compare_hadro.py
+examples/validation/hadro_compare/compare_hadro.py (until 1.0.0 in production/prod_OO_isr/)
 
 The jet hadrons of run_hadro_compare.sh's five campaigns (O+O 200 GeV, Matter only,
 iColoredHadronization), compared in pairs that share their partons event by event:

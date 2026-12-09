@@ -19,7 +19,7 @@ dependencies = [
     # writers fall back to lzf with a warning and Blosc files cannot be read
     "hdf5plugin",
     "pyyaml>=6.0",        # grid YAML of run_prod.py / run_prod_jet.py
-    # notebooks: check_output.ipynb (pandas, ipywidgets), jet_wake.ipynb (scipy)
+    # notebooks (examples/analysis): hydro_check_output.ipynb (pandas, ipywidgets), jet_wake.ipynb (scipy)
     "matplotlib>=3.5",
     "scipy>=1.9",
     "pandas",

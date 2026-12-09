@@ -2,7 +2,7 @@
 pyglacier.cooper_frye -- hadron spectra without sampling noise: a smooth Cooper-Frye integral over a
 freeze-out surface (until js-contrib v1.9 example/liquefier_frame_test/smooth_cf.py, which keeps
 its command line for the frame study and imports this module; the 2+1D wake's
-prod_AuAu_0_10_jet/wake_2d_smooth.py uses it too).
+examples/analysis/wake_2d_smooth.py uses it too).
 
 spectra(cells, yc): per species (direct pi+, K+, p), dN/(dy pT dpT) on PT_GRID within
 |y - y_c| < y_half (default Y_HALF) of one surface's cells within |eta - y_c| < eta_cut (default
