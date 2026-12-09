@@ -9,8 +9,9 @@ stack was js-contrib's: its release notes are in
 
 ## 1.1.0 (release candidate, branch glacier-1.1.0-RC)
 
-Layout and names, no physics change: the production files are meant to be 1.0.0's (the gate
-against v1.9's reference), apart from one provenance attribute (`prod`, below). The old paths
+Layout and names, no physics change: the short productions of the gate are identical to v1.9's
+reference, as 1.0.0's were (CUDA on a GB10, 2026-12-09), apart from one provenance attribute
+(`prod`, below). The old paths
 keep working until 2.0: the folders' and scripts' old names are links, the converters' old
 scripts forward to the new commands.
 
