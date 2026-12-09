@@ -1,10 +1,13 @@
 # About GLACIER
 
-GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a distribution
-of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
-[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) heavy-ion event generator (and meant for C-SCAPE,
-which is in development): not a fork of the framework, but a tested combination of its
-components, pinned in one manifest. The framework and its physics modules stay in X-SCAPE.
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on the
+[JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
+[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) heavy-ion event generator (new feature releases
+will be included; it is meant for C-SCAPE, which is in development, too) with significant
+improvements: the hydrodynamics and liquefier on the GPU (CUDA, Metal), much faster
+particlization, and the production machinery, much of it contributed back to the upcoming X-SCAPE
+3.0 release. It packages tested, pinned combinations of these components in one manifest. The
+framework and its physics modules stay in X-SCAPE.
 GLACIER adds what is needed to run them at scale and to use the results: GPU hydrodynamics,
 Python bindings and a Python layer, HDF5 writers and the readers that analyse their files (the
 `pyglacier` package), the production scripts, containers and a Mac wheel, and data sharing on

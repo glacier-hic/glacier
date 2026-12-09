@@ -5,20 +5,25 @@ hide:
 
 # GLACIER { .glacier-title }
 
-![GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines](assets/logo/glacier-logo-light.png#only-light){ .glacier-banner }
-![GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines](assets/logo/glacier-logo-dark.png#only-dark){ .glacier-banner }
+![GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines](assets/logo/glacier-logo-light.png){ .glacier-banner .glacier-banner--light .skip-lightbox }
+![GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines](assets/logo/glacier-logo-dark.png){ .glacier-banner .glacier-banner--dark .skip-lightbox }
 
 **GPU-accelerated X-SCAPE heavy-ion simulations, driven from Python, with the data out in the open.**
 
-GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
-distribution of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
-[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) event generator: not a fork of the framework,
-but a tested combination of its components with GPU builds, a Python layer (`pyglacier`),
-ready-made productions, containers and a Mac wheel. It takes the full multistage simulation
-(3+1D viscous hydrodynamics, MATTER + LBT jets with the medium response, Cooper–Frye
-particlization and hadronization) and makes it fast enough, scriptable enough and portable
-enough to produce large event samples. Those samples are used for physics analyses and as
-training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on the
+[JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
+[X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) framework (new feature releases will be included)
+with significant improvements: the hydrodynamics and liquefier on the GPU (CUDA, Metal), much
+faster particlization, and the production machinery (much of it contributed back to the upcoming
+X-SCAPE 3.0 release). It packages tested, pinned combinations of these components and adds GPU
+builds, Python bindings of the whole framework, machine-learning integration (a live PyTorch FNO
+hydro, training data from the productions), ready-made productions, containers and a Mac wheel,
+as well as analysis examples, Rivet integration and documentation including tutorials.
+
+It takes the full multistage simulation (3+1D viscous hydrodynamics, MATTER + LBT jets with the
+medium response, Cooper–Frye particlization and hadronization) and makes it fast enough,
+scriptable enough and portable enough to produce large event samples, for physics analyses and
+as training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the
 contrib package of X-SCAPE; GLACIER 1.0 is the same stack under one name, one manifest and
 one Python API, with output identical to v1.9.
 

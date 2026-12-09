@@ -108,7 +108,7 @@ just to analyse it. See [Data on the OSDF](../run/osdf.md).
   `contrib` branch.
 - **C-SCAPE** is in development; GLACIER is meant to serve it too.
 
-GLACIER is a distribution on top of X-SCAPE, not a fork: its manifest pins a tested commit of
+GLACIER builds on X-SCAPE and follows its releases: its manifest pins a tested commit of
 X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS),
 the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch`
 puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs
