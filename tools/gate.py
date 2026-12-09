@@ -200,7 +200,7 @@ def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
         suites["js-analysis"] = tree.analysis / "tests"
     if (ROOT / "tools" / "remote_transfer" / "test").is_dir():    # GLACIER's tools (step 6.4)
         suites["tools"] = ROOT / "tools" / "remote_transfer" / "test"
-    if (tree.jsc / "contribs" / "PyFNOHydro" / "tests").is_dir():  # glacier-contrib (step 6.7)
+    if (tree.jsc / "contribs" / "PyFNOHydro" / "tests").is_dir():  # glacier-contrib (GLACIER 1.0)
         suites["pyfnohydro"] = tree.jsc / "contribs" / "PyFNOHydro" / "tests"
     summary = {}
     for name, path in suites.items():

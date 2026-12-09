@@ -21,7 +21,7 @@ shower_to_networkx(ps)
     vertices and edges are partons.
 
 The FNO's helpers bulk_info_to_tensor, tensor_to_bulk_info and rebin_preeq_to_fno_grid moved
-to glacier-contrib's pyfnohydro (pip install glacier-contrib[fno]) in GLACIER step 6.7; the
+to glacier-contrib's pyfnohydro (pip install -e ".[fno]" in a glacier-contrib clone) in GLACIER 1.0; the
 old names here forward there, with a DeprecationWarning.
 """
 
@@ -233,7 +233,7 @@ def shower_to_networkx(ps):
     return G
 
 
-#: moved to glacier-contrib's pyfnohydro.tensors (GLACIER step 6.7)
+#: moved to glacier-contrib's pyfnohydro.tensors (GLACIER 1.0)
 _MOVED = frozenset({"bulk_info_to_tensor", "tensor_to_bulk_info", "rebin_preeq_to_fno_grid"})
 
 

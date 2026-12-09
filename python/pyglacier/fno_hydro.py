@@ -1,8 +1,8 @@
 """
 python/pyglacier/fno_hydro.py
 
-Moved: PyFNOHydro is glacier-contrib's pyfnohydro (`pip install glacier-contrib[fno]`), since
-GLACIER step 6.7.  This module forwards there, with a DeprecationWarning, for one or two
+Moved: PyFNOHydro is glacier-contrib's pyfnohydro (`pip install -e ".[fno]"` in a glacier-contrib clone), since
+GLACIER 1.0.  This module forwards there, with a DeprecationWarning, for one or two
 releases:
 
     from pyfnohydro import PyFNOHydro, fno_config_from_xml       # the new names

@@ -394,7 +394,7 @@ def plot_torch_tensor_summary(bulk_info, n_features: int, outdir: str, plt) -> N
         import torch
         from pyfnohydro import bulk_info_to_tensor     # glacier-contrib[fno]
     except ImportError:
-        print("  [!] PyTorch or pyfnohydro (pip install glacier-contrib[fno]) not available "
+        print("  [!] PyTorch or pyfnohydro (pip install -e '.[fno]' in a glacier-contrib clone) not available "
               "— skipping tensor summary.")
         return
 

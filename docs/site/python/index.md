@@ -36,7 +36,7 @@ flowchart TB
   kinematics, an event loop that is a context manager, and modules that declare their XML
   parameters. It only adds names, so code written against the bare bindings keeps working.
 - **glacier-contrib's Python modules** build on the package: [PyFNOHydro](fno.md) (`pyfnohydro`,
-  the live PyTorch FNO hydro, `pip install glacier-contrib[fno]`) and [FastHydro](fasthydro.md).
+  the live PyTorch FNO hydro, `pip install -e ".[fno]"` in a glacier-contrib clone) and [FastHydro](fasthydro.md).
 
 In code, `import pyglacier as js` gives the package and the Pythonic layer; the bound classes
 themselves are in `pyglacier.pyjetscape_core`:

@@ -152,7 +152,7 @@ _CORE_NAMES = frozenset({
 })
 
 
-#: moved to glacier-contrib's pyfnohydro (GLACIER step 6.7): forwarded, with a warning
+#: moved to glacier-contrib's pyfnohydro (GLACIER 1.0): forwarded, with a warning
 _MOVED_TO_PYFNOHYDRO = frozenset({"PyFNOHydro", "fno_config_from_xml"})
 
 

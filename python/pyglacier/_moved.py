@@ -1,8 +1,7 @@
 """
 python/pyglacier/_moved.py
 
-PyFNOHydro and the FNO's tensor helpers moved out of pyglacier into glacier-contrib (GLACIER
-step 6.7): the package pyfnohydro, `pip install glacier-contrib[fno]`.  The old names --
+PyFNOHydro and the FNO's tensor helpers moved out of pyglacier into glacier-contrib (GLACIER 1.0): the package pyfnohydro, `pip install -e ".[fno]"` in a glacier-contrib clone.  The old names --
 pyglacier.fno_hydro, pyglacier.PyFNOHydro / fno_config_from_xml, pyglacier.utils'
 bulk_info_to_tensor, tensor_to_bulk_info and rebin_preeq_to_fno_grid, and their jetscape.*
 twins -- forward there for one or two releases, with a DeprecationWarning.
@@ -19,7 +18,7 @@ import sys
 import warnings
 from pathlib import Path
 
-HOW = "pip install glacier-contrib[fno]"
+HOW = 'pip install -e ".[fno]" in a glacier-contrib clone (github.com/glacier-hic/glacier-contrib; not on PyPI)'
 
 
 def _candidates():

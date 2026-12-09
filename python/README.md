@@ -14,7 +14,7 @@ bindings for the JETSCAPE C++ framework, enabling:
   [Writing modules in Python](#writing-modules-in-python)).
 - `PyFNOHydro` — a ready-to-use Python hydro module backed by a PyTorch FNO
   model, now glacier-contrib's `pyfnohydro` (see
-  [FnoHydro](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md) for
+  [FnoHydro](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/README.md) for
   the C++ counterpart and the trained model files).
 - Helper utilities for converting JETSCAPE bulk-info objects to NumPy/PyTorch
   tensors and writing ROOT output from Python with
@@ -52,7 +52,7 @@ Original development repository:
 | `src/bind_root_bulk_writer.cc` | Binding for the C++ `FastRootBulkWriter` (ROOT builds only, see `HAS_ROOT`) |
 | `src/bind_signal_manager.cc` | Bindings for `JetScapeSignalManager` |
 | `pyglacier/__init__.py` | Package entry point; re-exports key symbols from `pyjetscape_core` and the HDF5 tooling; `HAS_CORE`, `HAS_H5PY`, `HAS_ROOT` |
-| `pyglacier/fno_hydro.py` | forwards to glacier-contrib's `pyfnohydro` (`PyFNOHydro`, a Python FluidDynamics backed by a PyTorch FNO model; `pip install glacier-contrib[fno]`), with a DeprecationWarning |
+| `pyglacier/fno_hydro.py` | forwards to glacier-contrib's `pyfnohydro` (`PyFNOHydro`, a Python FluidDynamics backed by a PyTorch FNO model; `pip install -e ".[fno]"` in a glacier-contrib clone), with a DeprecationWarning |
 | `pyglacier/utils.py` | NumPy/PyTorch ↔ JETSCAPE bulk-info conversion helpers |
 | `pyglacier/run_jetscape.py` | High-level simulation drivers: `run_automatic()` (Mode A), `run_manual()` (Mode B), `per_event_loop()` / `run_per_event()` (Mode C) |
 | `examples/python_modules/` | One toy Python module per stage (templates) and the same all-Python pipeline from the XML and by hand |
@@ -98,7 +98,7 @@ Original development repository:
 | pyyaml | ≥ 6.0 | Grid YAML of the `prod_AuAu_0_10*` scripts (`run_prod.py`, `run_prod_jet.py`) |
 | matplotlib, scipy, pandas, ipywidgets, ipykernel, notebook | | The example notebooks (`check_output.ipynb`, `jet_wake.ipynb`); they need no X-SCAPE build |
 | — | — | All of the above are installed by `pip install -e python` (in the glacier checkout). `pyglacier.HAS_CORE` reports whether the compiled extension is importable. The HDF5 tooling (`FnoH5Writer`, `grid_attrs`, `repad_to`, `read_fast_h5_bulk`) stays usable without an X-SCAPE build; `H5BulkWriter` is a framework module and raises a clear error without one. |
-| PyTorch | ≥ 2.0 | Not needed: `PyFNOHydro`, which needs it, is glacier-contrib's (`pip install glacier-contrib[fno]`); `pyjetscape_core` does not link libtorch |
+| PyTorch | ≥ 2.0 | Not needed: `PyFNOHydro`, which needs it, is glacier-contrib's (`pip install -e ".[fno]"` in a glacier-contrib clone); `pyjetscape_core` does not link libtorch |
 | uproot | ≥ 5 | Optional (`[root]`): only `bulk_root_writer.py` and `fast_root_bulk.py` |
 | networkx | | Optional: only `pyglacier.utils.shower_to_networkx` |
 
@@ -143,7 +143,7 @@ After a change to the bindings only: `cmake --build external/xscape/build_gpu --
 - `-DUSE_ISS=ON` is needed for the hadron-level tools (`hadronize.py`).
 - With ROOT in the environment the `FastRootBulkWriter` binding is built (`pyglacier.HAS_ROOT`).
 - pyglacier doesn't link libtorch. PyFNOHydro, the one user of PyTorch, is glacier-contrib's
-  `pyfnohydro` (`pip install glacier-contrib[fno]`).
+  `pyfnohydro` (`pip install -e ".[fno]"` in a glacier-contrib clone).
 
 The presets (`tools/presets.toml`) set all of these. Up to js-contrib v1.9 the bindings were
 built from js-contrib's `contribs/PyJetscape` (`-DUSE_JS_CONTRIB=ON -DUSE_JS_PYJETSCAPE=ON`).
@@ -501,7 +501,7 @@ them after a build.
 
 ## `PyFNOHydro` — Python FNO Hydro Module (glacier-contrib)
 
-PyFNOHydro moved to glacier-contrib's `pyfnohydro` (`pip install glacier-contrib[fno]`) with
+PyFNOHydro moved to glacier-contrib's `pyfnohydro` (`pip install -e ".[fno]"` in a glacier-contrib clone) with
 GLACIER; `pyglacier.fno_hydro` and `pyglacier.fno_config_from_xml` forward to it with a
 DeprecationWarning. Import it as `from pyfnohydro import PyFNOHydro, fno_config_from_xml`.
 
@@ -550,7 +550,7 @@ config = fno_config_from_xml("jetscape_user_fno.xml", device="cpu")
 ```
 
 > For pre-trained model files see the
-> [FnoHydro README](https://github.com/glacier-hic/glacier-contrib/blob/main/contribs/FnoHydro/README.md#obtaining-pre-trained-model-files)
+> [FnoHydro README](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/README.md#obtaining-pre-trained-model-files)
 > and https://zenodo.org/records/16647726.
 
 ---
@@ -1574,7 +1574,7 @@ directory. Or set `pybind11_DIR` to the directory with `pybind11Config.cmake`.
 
 **`No module named 'torch'`** from `PyFNOHydro`
 : Only `PyFNOHydro` needs PyTorch: it is glacier-contrib's `pyfnohydro`,
-`pip install glacier-contrib[fno]`, or the `js_fno` env. `pyjetscape_core` itself doesn't link
+`pip install -e ".[fno]"` in a glacier-contrib clone, or the `js_fno` env. `pyjetscape_core` itself doesn't link
 libtorch.
 
 ---

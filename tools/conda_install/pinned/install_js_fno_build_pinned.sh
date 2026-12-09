@@ -232,7 +232,7 @@ fi
 # The Python packages, editable, when the script runs from a glacier checkout: pyglacier
 # (python/; pyjetscape_core is built later, with X-SCAPE; `import pyglacier` works before,
 # with HAS_CORE False) and, once `tools/glacier fetch` has run, glacier-contrib (FastHydro,
-# PyFNOHydro; js-contrib's FastHydro alone before step 6.7)
+# PyFNOHydro; an older js-contrib: FastHydro alone)
 # ---------------------------------------------------------------------------
 _GLACIER="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 _CONTRIB="${_GLACIER}/external/xscape/external_packages/js-contrib"
