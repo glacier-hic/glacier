@@ -447,6 +447,10 @@ def root_equal(a: Path, b: Path, sa: "Side", sb: "Side") -> tuple[bool, str]:
 # HDF5 attributes that hold the tree's or the run's path (the build, the template XML, the
 # hadronization XML): compared after the paths are replaced by placeholders
 PATH_ATTRS = ("prod_build", "prod_template_xml", "hadronize_xml")
+# provenance that names the code, not the data: GLACIER renamed it (1.0: GLACIER, pyglacier.*;
+# the reference v1.9 says js-contrib, jetscape.*)
+PROVENANCE_ATTRS = ("producer", "xscape_writer")
+PROVENANCE_PATHS = ("*initiators@source",)          # "... (pyglacier.showers)"
 # run times beyond what h5_compare's --ignore-stamps skips
 TIMING_ATTRS = ("prod_hadronize_s_total",)
 # run times and file UUIDs (stamps, as h5_compare --ignore-stamps treats them)
@@ -488,7 +492,8 @@ class Side:
 
 
 def h5_same(a: Path, b: Path, sa: Side, sb: Side, h5_compare: Path) -> tuple[bool, str]:
-    ignore = [f"--ignore=*@{n}" for n in PATH_ATTRS + TIMING_ATTRS] + \
+    ignore = [f"--ignore=*@{n}" for n in PATH_ATTRS + TIMING_ATTRS + PROVENANCE_ATTRS] + \
+             [f"--ignore={n}" for n in PROVENANCE_PATHS] + \
              [f"--ignore={d}" for d in NEAR]
     cmd = [sys.executable, str(h5_compare), str(a), str(b), "--ignore-stamps", *ignore]
     if subprocess.run(cmd + ["-q"], capture_output=True).returncode != 0:
