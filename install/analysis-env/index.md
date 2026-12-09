@@ -50,7 +50,7 @@ python -m pytest -q tests/pyglacier/test_decays.py tests/pyglacier/test_read_dec
 ## 1. Make the venv
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git
+git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis
 cd js-analysis
 env/setup_analysis_env.sh
 ```

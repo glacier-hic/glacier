@@ -115,7 +115,7 @@ In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), 
 **Any computer (analysis only):**
 
 ```bash
-git clone https://github.com/glacier-hic/glacier-analysis.git && cd js-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis && cd js-analysis
 env/setup_analysis_env.sh
 source ~/.venvs/js_analysis/bin/activate
 python env/check_env.py
