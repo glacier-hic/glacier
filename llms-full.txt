@@ -2,9 +2,10 @@
 
 > GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch: install, run the productions, analyse the files, write your own modules.
 
-GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
-distribution of the X-SCAPE (JETSCAPE) heavy-ion event generator (js-contrib up to its
-v1.9): MUSIC hydrodynamics on the GPU (CUDA, Apple Metal), Python bindings down to the
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on
+the X-SCAPE (JETSCAPE) heavy-ion event generator (js-contrib up to its v1.9) with the
+hydrodynamics and liquefier on the GPU (CUDA, Apple Metal), much faster particlization,
+tested pinned combinations of the components, Python bindings down to the
 module level (the package `pyglacier`; `import jetscape` is the same package),
 ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write HDF5 files,
 readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
@@ -26,7 +27,9 @@ examples, not vetted physics results.
 
 **GPU-accelerated X-SCAPE heavy-ion simulations, driven from Python, with the data out in the open.**
 
-GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a distribution of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) / [X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) event generator: not a fork of the framework, but a tested combination of its components with GPU builds, a Python layer (`pyglacier`), ready-made productions, containers and a Mac wheel. It takes the full multistage simulation (3+1D viscous hydrodynamics, MATTER + LBT jets with the medium response, Cooper–Frye particlization and hadronization) and makes it fast enough, scriptable enough and portable enough to produce large event samples. Those samples are used for physics analyses and as training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the contrib package of X-SCAPE; GLACIER 1.0 is the same stack under one name, one manifest and one Python API, with output identical to v1.9.
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) / [X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) framework (new feature releases will be included) with significant improvements: the hydrodynamics and liquefier on the GPU (CUDA, Metal), much faster particlization, and the production machinery (much of it contributed back to the upcoming X-SCAPE 3.0 release). It packages tested, pinned combinations of these components and adds GPU builds, Python bindings of the whole framework, machine-learning integration (a live PyTorch FNO hydro, training data from the productions), ready-made productions, containers and a Mac wheel, as well as analysis examples, Rivet integration and documentation including tutorials.
+
+It takes the full multistage simulation (3+1D viscous hydrodynamics, MATTER + LBT jets with the medium response, Cooper–Frye particlization and hadronization) and makes it fast enough, scriptable enough and portable enough to produce large event samples, for physics analyses and as training data for machine-learned surrogates. Up to its release v1.9 this was js-contrib, the contrib package of X-SCAPE; GLACIER 1.0 is the same stack under one name, one manifest and one Python API, with output identical to v1.9.
 
 GLACIER is the side that **produces the files**: the simulation, the productions and their campaigns, and the readers and converters for what they write. The **analyses of those files** live in their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis): the physics analyses (RAA, the jet wake, Z+jet, bulk and flow, Pb+Pb), their notebooks, the ROOT readers and the Rivet analyses, as worked examples of how to use the output. Both work in every setup; see [the two folders](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses) and [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md).
 
@@ -21015,7 +21018,7 @@ All checks pass.
 
 # About GLACIER
 
-GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a distribution of the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) / [X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) heavy-ion event generator (and meant for C-SCAPE, which is in development): not a fork of the framework, but a tested combination of its components, pinned in one manifest. The framework and its physics modules stay in X-SCAPE. GLACIER adds what is needed to run them at scale and to use the results: GPU hydrodynamics, Python bindings and a Python layer, HDF5 writers and the readers that analyse their files (the `pyglacier` package), the production scripts, containers and a Mac wheel, and data sharing on the Open Science Data Federation (OSDF). Machine-learning hydro modules and the other contribs live in glacier-contrib, which plays the role for it that [fastjet-contrib](https://fastjet.hepforge.org/contrib/) does for FastJet. Up to its release v1.9 all of this was js-contrib, the contrib package of X-SCAPE. The physics analyses built on these readers, and the analysis environment, are in their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis).
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on the [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) / [X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) heavy-ion event generator (new feature releases will be included; it is meant for C-SCAPE, which is in development, too) with significant improvements: the hydrodynamics and liquefier on the GPU (CUDA, Metal), much faster particlization, and the production machinery, much of it contributed back to the upcoming X-SCAPE 3.0 release. It packages tested, pinned combinations of these components in one manifest. The framework and its physics modules stay in X-SCAPE. GLACIER adds what is needed to run them at scale and to use the results: GPU hydrodynamics, Python bindings and a Python layer, HDF5 writers and the readers that analyse their files (the `pyglacier` package), the production scripts, containers and a Mac wheel, and data sharing on the Open Science Data Federation (OSDF). Machine-learning hydro modules and the other contribs live in glacier-contrib, which plays the role for it that [fastjet-contrib](https://fastjet.hepforge.org/contrib/) does for FastJet. Up to its release v1.9 all of this was js-contrib, the contrib package of X-SCAPE. The physics analyses built on these readers, and the analysis environment, are in their own repository, [js-analysis](https://github.com/glacier-hic/glacier-analysis).
 
 The physics is the standard X-SCAPE multistage chain: a 3D Monte Carlo Glauber initial state with dynamical strings, PYTHIA 8 hard scatterings, MATTER + LBT jet energy loss with recoils, energy–momentum deposition of the jet into the fluid, 3+1D viscous MUSIC hydrodynamics, Cooper–Frye particlization with iSS and string hadronization of the jets. GLACIER's productions run this chain on the GPU for large event samples: Au+Au with a jet and its medium response, O+O with initial-state radiation, and Pb+Pb Z+jet.
 
@@ -21116,7 +21119,7 @@ Productions are shared on the Open Science Data Federation (OSDF) in the Pelican
 - **X-SCAPE** extends it, among other things, to small systems: the 3D MC-Glauber initial state with strings, initial-state radiation with iMATTER, and exact four-momentum conservation between the hard and soft sectors ([arXiv:2308.02650](https://arxiv.org/abs/2308.02650), [arXiv:2407.17443](https://arxiv.org/abs/2407.17443)). GLACIER follows X-SCAPE's `contrib` branch.
 - **C-SCAPE** is in development; GLACIER is meant to serve it too.
 
-GLACIER is a distribution on top of X-SCAPE, not a fork: its manifest pins a tested commit of X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS), the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch` puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs (FastHydro, FnoHydro, PyFNOHydro, Visualization) live in glacier-contrib, to X-SCAPE what fastjet-contrib is to FastJet: contributions in their own repository that plug into the framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md).
+GLACIER builds on X-SCAPE and follows its releases: its manifest pins a tested commit of X-SCAPE and of every package around it, the hydro (MUSIC4GPU), the Cooper–Frye sampler (iSS), the initial state (3dMCGlauber), free streaming and the contribs, and `tools/glacier fetch` puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The contribs (FastHydro, FnoHydro, PyFNOHydro, Visualization) live in glacier-contrib, to X-SCAPE what fastjet-contrib is to FastJet: contributions in their own repository that plug into the framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md).
 
 ```mermaid
 flowchart TB
@@ -21863,7 +21866,7 @@ GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Unt
 ```bibtex
 @misc{glacier,
   author       = {Putschke, Joern and others},
-  title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, a distribution of the {JETSCAPE}/{X-SCAPE} framework},
+  title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, built on the {JETSCAPE}/{X-SCAPE} framework},
   howpublished = {\url{https://github.com/glacier-hic/glacier}},
   year         = {2026}
 }

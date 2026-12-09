@@ -13,7 +13,7 @@ GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Unt
 ```bibtex
 @misc{glacier,
   author       = {Putschke, Joern and others},
-  title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, a distribution of the {JETSCAPE}/{X-SCAPE} framework},
+  title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, built on the {JETSCAPE}/{X-SCAPE} framework},
   howpublished = {\url{https://github.com/glacier-hic/glacier}},
   year         = {2026}
 }

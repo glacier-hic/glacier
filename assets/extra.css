@@ -103,17 +103,23 @@
 }
 /* GLACIER's mark (overrides/partials/logo.html): wide, so a little lower; one per scheme */
 .md-header__button.md-logo img.glacier-mark { height: 2.4rem; }
-.md-logo img.glacier-mark--dark { display: none; }
-[data-md-color-scheme="slate"] .md-logo img.glacier-mark--light { display: none; }
-[data-md-color-scheme="slate"] .md-logo img.glacier-mark--dark { display: block; }
+/* !important: Material's drawer rule (.md-nav__title .md-nav__button.md-logo img, shown below
+   ~1220 px instead of the header logo) is more specific and would show both marks */
+.md-logo img.glacier-mark--dark { display: none !important; }
+[data-md-color-scheme="slate"] .md-logo img.glacier-mark--light { display: none !important; }
+[data-md-color-scheme="slate"] .md-logo img.glacier-mark--dark { display: block !important; }
 
 /* ── The home page's banner (index.md): the logo, light or dark with the scheme ────────── */
 .md-typeset img.glacier-banner {
   width: 100%;
-  max-width: 36rem;
+  max-width: 20rem;
   border-radius: 0.6rem;
 }
 .md-typeset p:has(> img.glacier-banner) { text-align: center; margin: 0 0 1.2rem; }
+/* light or dark with the scheme (the page's own toggle as well as the system's) */
+.md-typeset img.glacier-banner--dark { display: none !important; }
+[data-md-color-scheme="slate"] .md-typeset img.glacier-banner--light { display: none !important; }
+[data-md-color-scheme="slate"] .md-typeset img.glacier-banner--dark { display: inline !important; }
 /* the page's title stays for screen readers and search, hidden: the banner shows the name */
 .md-typeset h1.glacier-title {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;

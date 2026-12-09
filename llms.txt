@@ -2,9 +2,10 @@
 
 > GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch: install, run the productions, analyse the files, write your own modules.
 
-GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) is a
-distribution of the X-SCAPE (JETSCAPE) heavy-ion event generator (js-contrib up to its
-v1.9): MUSIC hydrodynamics on the GPU (CUDA, Apple Metal), Python bindings down to the
+GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on
+the X-SCAPE (JETSCAPE) heavy-ion event generator (js-contrib up to its v1.9) with the
+hydrodynamics and liquefier on the GPU (CUDA, Apple Metal), much faster particlization,
+tested pinned combinations of the components, Python bindings down to the
 module level (the package `pyglacier`; `import jetscape` is the same package),
 ready-made productions (Au+Au and Pb+Pb with jets and Z+jet) that write HDF5 files,
 readers for those files, and PyTorch surrogates of the hydro (glacier-contrib). A
