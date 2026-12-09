@@ -185,9 +185,9 @@ same environment as this directory:
 | source build | anywhere, e.g. `~/js-analysis` | in the build's environment, after `source <clone>/env/use_tree.sh <X-SCAPE tree>` |
 
 If there is no clone, ask before cloning it:
-`git clone https://github.com/glacier-hic/glacier-analysis.git` into the place above. For analysis
-work, read its `AGENTS.md` (at the clone's top) before anything else. It needs GLACIER (or
-js-contrib v1.9); an older installation fails there with `AttributeError: ... parse_decay_to` or a
+`git clone https://github.com/glacier-hic/glacier-analysis.git js-analysis` into the place above. For analysis
+work, read its `AGENTS.md` (at the clone's top) before anything else. It needs GLACIER (for
+js-contrib v1.9: its tag `v1.9`); an older installation fails there with `AttributeError: ... parse_decay_to` or a
 message from `analysis/common`.
 
 ## 7. Rules
