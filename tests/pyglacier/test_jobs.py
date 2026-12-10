@@ -376,3 +376,86 @@ def test_console_keeps_paths_that_exist_here(tmp_path):
     assert "--user-xml ../config/PbPb_0_30_ZJet.xml" in r.stdout and "not found here" not in r.stdout
     assert f"--outdir {here / 'OUT'}" in r.stdout
 
+
+# ───────────────────────────────────────────── glacier-prod: one job from any folder
+ECHO = r'''#!/usr/bin/env python3
+import json, sys
+print("ECHO " + json.dumps(sys.argv))
+'''
+
+
+def _prod(cwd, args):
+    e = {k: v for k, v in os.environ.items() if k not in ("PROD_SCRIPT", "PROD_OUTDIR")}
+    e["PYTHONPATH"] = str(ROOT / "python")
+    return subprocess.run([sys.executable, "-m", "pyglacier.glacier_prod", *args],
+                          capture_output=True, text=True, env=e, cwd=cwd)
+
+
+def _echoed(r):
+    import json
+    line = next(ln for ln in r.stdout.splitlines() if ln.startswith("ECHO "))
+    return json.loads(line[5:])
+
+
+def _copy_tree(tmp_path, names=("run_prod_jet.py", "run_prod_jet_single.py")):
+    """A production copy (as glacier-examples makes) whose drivers echo their arguments."""
+    jet = tmp_path / "work" / "production" / "prod_jet"
+    jet.mkdir(parents=True)
+    (tmp_path / "work" / "production" / "config").mkdir()
+    (tmp_path / "work" / "production" / "config" / "mine.xml").write_text("<jetscape/>")
+    for n in names:
+        (jet / n).write_text(ECHO)
+    return jet
+
+
+def test_prod_runs_the_current_trees_driver(tmp_path):
+    """cd copy/prod_jet && glacier-prod jet: the copy's run_prod_jet_single.py, ./out, the
+    arguments as given (../config/mine.xml exists from here: kept)."""
+    jet = _copy_tree(tmp_path)
+    r = _prod(jet, ["jet", "--events", "2", "--seed", "1", "--user-xml", "../config/mine.xml"])
+    assert r.returncode == 0, r.stderr
+    argv = _echoed(r)
+    assert argv[0] == str(jet / "run_prod_jet_single.py")
+    assert argv[1:] == ["--events", "2", "--seed", "1", "--user-xml", "../config/mine.xml",
+                        "--outdir", str(jet / "out")]
+    assert "glacier-prod: " in r.stderr
+
+
+def test_prod_from_any_folder(tmp_path, monkeypatch):
+    """From an unrelated folder: pyglacier's driver, ../config from the driver's folder, ./out;
+    --outdir given (either form) is kept; --help passes through without --outdir."""
+    from pyglacier.jobs import DRIVERS
+    import pyglacier.glacier_prod as gp
+    here = tmp_path / "anywhere"
+    here.mkdir()
+    monkeypatch.chdir(here)
+    monkeypatch.delenv("PWD", raising=False)
+    cmd = gp.command(["jet-wake", "--events", "1", "--user-xml", "../config/PbPb_0_30_ZJet.xml"])
+    assert cmd[1] == str(EXAMPLE / DRIVERS["jet-wake"])
+    assert cmd[2:] == ["--events", "1", "--user-xml", str(CONFIG / "PbPb_0_30_ZJet.xml"),
+                       "--outdir", str(here / "out")]
+    assert gp.command(["jet", "--outdir=/x/y"])[2:] == ["--outdir=/x/y"]
+    assert gp.command(["jet", "--outdir", "o"])[2:] == ["--outdir", "o"]
+    assert gp.command(["vacuum", "--help"])[2:] == ["--help"]
+
+
+def test_prod_list_and_refusals(tmp_path):
+    jet = _copy_tree(tmp_path, names=("run_prod_jet.py",))
+    r = _prod(jet, ["--list"])
+    assert r.returncode == 0, r.stderr
+    rows = dict(ln.split(None, 1) for ln in r.stdout.splitlines())
+    assert rows["jet-wake"] == str(jet / "run_prod_jet.py")                  # the copy's
+    assert rows["jet"] == str(EXAMPLE / "prod_jet" / "run_prod_jet_single.py")  # not in the copy
+    r = _prod(tmp_path, ["nope", "--events", "1"])
+    assert r.returncode == 2 and "glacier-prod nope: one of hydro, jet-wake" in r.stderr
+    r = _prod(tmp_path, [])
+    assert r.returncode == 2 and "glacier-prod DRIVER" in r.stdout
+
+
+@needs_bash
+def test_runner_uses_the_current_trees_driver(tmp_path):
+    """glacier-run-jobs --driver jet from inside a copy: the copy's driver (edited ones too)."""
+    jet = _copy_tree(tmp_path)
+    r = _console(jet, ["--driver", "jet", "--dry-run", "1", "5", "3", "OUT"])
+    assert r.returncode == 0, r.stderr
+    assert str(jet / "run_prod_jet_single.py") in r.stdout, r.stdout

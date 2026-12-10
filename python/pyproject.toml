@@ -83,6 +83,8 @@ pythia = ["pythia8mc==8.312.1; sys_platform != 'darwin'",
 glacier-examples = "pyglacier.copy_examples:main"
 # a writable copy of GLACIER's tools/ (jobmon, prodwizard, h5_inspect, remote_transfer)
 glacier-utils = "pyglacier.copy_examples:utils_main"
+# one production job from any folder: glacier-prod DRIVER [options] (jet-wake, jet, hydro, ...)
+glacier-prod = "pyglacier.glacier_prod:main"
 # the campaign runner (what the productions' run_jobs.sh run)
 glacier-run-jobs = "pyglacier.jobs:main"
 # hadronize particlize files: a campaign, P at a time (production/common/run_hadronize.py)

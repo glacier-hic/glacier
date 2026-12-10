@@ -17,8 +17,8 @@
 #   examples   one event of each example script that runs X-SCAPE, from the glacier-examples copy,
 #              including the multi_hard ones (Au+Au with extras, Ne+Ne 5.36 TeV with a trigger,
 #              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by glacier-jobmon);
-#              glacier-run-jobs --dry-run; the Au+Au event as HepMC3 (glacier-to-hepmc3), its
-#              graphs checked
+#              glacier-run-jobs --dry-run (also --driver), glacier-prod --list and a driver's
+#              --help; the Au+Au event as HepMC3 (glacier-to-hepmc3), its graphs checked
 #   js-analysis  the guide's step 6: a clone (JS_ANALYSIS=DIR: yours; else a fresh clone at the
 #              commit of glacier.lock.toml) in the environment: env/check_env.py,
 #              analysis/tutorials/first_event.py on oo_workflow's event (the first event),
@@ -146,6 +146,13 @@ check check_deposition 0 "$OUT" glacier-check-deposition "$O/auau_extra"
 check run_jobs_dry 0 "$OUT" glacier-run-jobs --dry-run 2 1 1 "$O/dry"
 grep_log run_jobs_dry "seed 2 \\(to run\\): .*run_prod.py --events 1 --seed 2"
 [ ! -e "$O/dry" ] || { printf 'run_jobs_dry: wrote files\t-\t-\t-\tFAIL\n' | tee -a "$R"; FAILED=1; }
+# --driver, and one job from any folder (glacier-prod): the wheel's drivers, the driver's own --help
+check run_jobs_driver 0 "$OUT" glacier-run-jobs --driver jet --dry-run 1 1 1 "$O/dry"
+grep_log run_jobs_driver "run_prod_jet_single.py --events 1 --seed 1"
+check prod_list 0 "$OUT" glacier-prod --list
+grep_log prod_list "jet-wake +/.*/prod_jet/run_prod_jet.py"
+check prod_help 0 "$OUT" glacier-prod jet --help
+grep_log prod_help "usage: run_prod_jet_single.py"
 # the event as HepMC3 for Rivet (pyhepmc), with the decay history and the beams
 mkdir -p "$O/hepmc" "$O/hepmc_old"
 check hepmc3 0 "$O" glacier-to-hepmc3 "$O/auau_extra" --out "$O/hepmc/auau_extra.hepmc"
