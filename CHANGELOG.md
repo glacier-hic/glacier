@@ -9,9 +9,11 @@ stack was js-contrib's: its release notes are in
 
 ## 1.1.0 (release candidate, branch glacier-1.1.0-RC)
 
-Layout and names, no physics change: the short productions of the gate are identical to v1.9's
-reference, as 1.0.0's were (CUDA on a GB10, 2026-12-09), apart from one provenance attribute
-(`prod`, below). The old paths
+Layout and names, no physics change: the files of the gate's eleven short productions (Au+Au
+two-stage, particlize-only and hadrons-only, O+O, Pb+Pb Z+jet and its vacuum reference, the
+one-stage 2+1D and 3D cases) are identical to v1.9's reference, as 1.0.0's were, apart from one
+provenance attribute (`prod`, below); the two HepMC files the converter writes differ from v1.9's
+as they did for 1.0.0 (CUDA on a GB10, 2026-12-10, X-SCAPE `80741eeb` with GLACIER's banner). The old paths
 keep working until 2.0: the folders' and scripts' old names are links, the converters' old
 scripts forward to the new commands.
 
