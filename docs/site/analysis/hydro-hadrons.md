@@ -42,12 +42,28 @@ Two things to keep in mind:
 ## 2. Reading a pair
 
 [`PairFile`][pyglacier.pair_file.PairFile] reads one pair file, frame by frame, and knows its
-conventions (which frames are live, where the EoS is):
+conventions (which frames are live, where the EoS is).
+
+**A file to try it on:** two events of the two-stage driver, sharing one background (17 s on
+the GB10's GPU), in `prod_jet/` of your copy of the production (`glacier-examples`) or of a
+checkout:
+
+```bash
+glacier-prod jet-wake --events 2 --seed 1 --reuse 2 --out AuAu_0_10_2stage_test_0001.h5 \
+    --outdir out_test --seed-registry none   # from any folder; in prod_jet/: python run_prod_jet.py ...
+cd out_test                                  # AuAu_0_10_2stage_test_0001.h5 (+ .json, .xml)
+```
+
+Only the two-stage `run_prod_jet.py` writes pair files. The one-stage `run_prod_jet_single.py`
+of [Your first event, section 1](../run/first-event.md#1-one-auau-event-one-stage) runs one
+MUSIC per event, with no background leg, so it has none. Section 2 there,
+[Two Au+Au jet events](../run/first-event.md#2-two-auau-jet-events), makes the same kind of file
+(`AuAu_0_10_jet_seed0001.h5`, with the particlize file for section 4 below).
 
 ```python
 from pyglacier.pair_h5 import PairFile
 
-with PairFile("AuAu_0_10_jet_c1_0001.h5") as p:
+with PairFile("AuAu_0_10_2stage_test_0001.h5") as p:
     x, y, eta, tau = p.grid()                    # cell centres [fm]; tau = 0.5, 0.6, ... fm/c
     i, k = 0, 40                                 # event 0, frame tau = 4.5 fm/c
     jet = p.frame(i, k)                          # (4, nx, ny, neta): e, vx, vy, vz
@@ -70,7 +86,7 @@ with PairFile("AuAu_0_10_jet_c1_0001.h5") as p:
     import os
     import h5py, hdf5plugin, numpy as np            # hdf5plugin: without it Blosc data won't read
 
-    with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
+    with h5py.File("AuAu_0_10_2stage_test_0001.h5", "r") as f:
         A = f.attrs
         x   = A["x_min"]   + A["dx"]   * np.arange(A["nx"])      # cell centres [fm]
         y   = A["y_min"]   + A["dy"]   * np.arange(A["ny"])
