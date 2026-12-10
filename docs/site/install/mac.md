@@ -30,15 +30,15 @@ download.
 !!! info "Releases"
     The wheels are attached to the
     [glacier releases](https://github.com/glacier-hic/glacier/releases).
-    The current release is **v1.0.0**; check that page for the latest. Each release carries
+    The current release is **v1.1.0**; check that page for the latest. Each release carries
     three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 175 MB), the `pyglacier` wheel (the
     Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every
     package of the environment with its exact version and checksum. You install from the lock
     file, so every Mac gets exactly the same software.
 
-    **Version numbers:** a release has GLACIER's number (glacier-macos 1.0.0 = glacier `v1.0.0` =
-    pyglacier 1.0.0), the same number as the production containers of that release
-    (`cu126-v1.0.0`, `cu130-v1.0.0`, `cu124-v1.0.0`), which are built from the same manifest.
+    **Version numbers:** a release has GLACIER's number (glacier-macos 1.1.0 = glacier `v1.1.0` =
+    pyglacier 1.1.0), the same number as the production containers of that release
+    (`cu126-v1.1.0`, `cu130-v1.1.0`, `cu124-v1.1.0`), which are built from the same manifest.
     GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape`
     and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases)
     (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
@@ -77,7 +77,7 @@ the line that activates the environment. Then, line by line, the analyses, your 
 and its analysis (steps 5 and 6):
 
 ```bash
-source ~/.venvs/glacier-1.0.0/bin/activate
+source ~/.venvs/glacier-1.1.0/bin/activate
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
@@ -87,7 +87,7 @@ The `source` line is the one the script printed; it is needed in every new Termi
 clone of the analyses is needed once.
 
 Options go after `sh -s --`, for example
-`... | sh -s -- --version 1.0.0 --examples ~/glacier-work`:
+`... | sh -s -- --version 1.1.0 --examples ~/glacier-work`:
 
 | option | does |
 |---|---|
@@ -120,7 +120,7 @@ Homebrew, `brew install uv` works too.
 `VER` is the latest release on the [Releases page](https://github.com/glacier-hic/glacier/releases).
 
 ```bash
-VER=1.0.0
+VER=1.1.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -135,7 +135,7 @@ depending on the connection.
   that happens to be installed, so nothing outside the environment is used.
 - `uv pip sync` installs exactly what the lock lists, hash-checked, and removes anything else.
 - `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where
-  you use X-SCAPE. Your prompt then starts with `(glacier-1.0.0)`.
+  you use X-SCAPE. Your prompt then starts with `(glacier-1.1.0)`.
 
 ## Step 3: fetch the LBT tables
 

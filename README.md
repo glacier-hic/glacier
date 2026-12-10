@@ -33,8 +33,9 @@ as training data for machine-learned surrogates.
 
 Up to its release v1.9 this was js-contrib, the contrib package of X-SCAPE. **GLACIER 1.0** is the
 same stack under one name, one manifest and one Python API, with production files identical to
-v1.9's; the [changelog](CHANGELOG.md) lists where everything went. 1.0.0 is being prepared: its
-images, Mac wheel and tag follow.
+v1.9's; the [changelog](CHANGELOG.md) lists where everything went. **GLACIER 1.1** renames the
+production folders (`prod_jet`, `prod_hydro`, `prod_isr`) and adds the commands (`glacier-prod`,
+`glacier-run-jobs --driver`, `glacier-hadronize`, ...), with identical production files.
 
 ## Getting started
 

@@ -48,7 +48,7 @@ to expect between `cu124` and `cu126`.
 
 !!! tip "For a campaign, pin the image"
     `cu126` is a **moving** tag: it always points at the latest build. For a production
-    campaign take a fixed tag: a release's, `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`; the
+    campaign take a fixed tag: a release's, `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`; the
     number is GLACIER's release, the same as the Mac wheel's), a dated one,
     `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images
     of different builds in one campaign, and record which image you used: the output files

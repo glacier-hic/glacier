@@ -69,7 +69,7 @@ the wheel will also carry the tutorials.
 === "Mac (wheel)"
 
     ```bash
-    source ~/.venvs/glacier-1.0.0/bin/activate        # the line install.sh printed
+    source ~/.venvs/glacier-1.1.0/bin/activate        # the line install.sh printed
     jupyter lab pyjetscape-tutorials
     ```
 
