@@ -12,11 +12,13 @@
 #   1. CMake: USE_METAL, USE_ROOT=OFF, USE_FREESTREAM (2+1D: TRENTo + free streaming + MUSIC),
 #      macOS $MACOSX_DEPLOYMENT_TARGET, pyglacier's core (glacier's python/, built in the tree)
 #   2. cmake --install --component xscape_runtime into build/stage/xscape
-#   3. the xscape package, freestream_input, Pythia's xmldoc + pdfdata, glacier's production/,
-#      examples/ and tools/ (as utils/), BUILD_INFO.txt,
+#   3. the xscape package, freestream_input, Pythia's xmldoc + pdfdata, BUILD_INFO.txt,
 #      the LBT tables' checksums
-#   4. wheel pack, then delocate-wheel (the Homebrew libraries into the wheel)
-#   5. the pyglacier wheel (pure Python, from glacier's python/)
+#   4. wheel pack, then delocate-wheel (the Homebrew libraries into the wheel); its
+#      Requires-Dist takes every pyglacier of the same X.Y, so a Python-only X.Y.Z release
+#      (release.sh --pyglacier-only) needs no new glacier-macos wheel
+#   5. the pyglacier wheel: build_pyglacier.sh (pure Python: glacier's python/ with the
+#      production drivers, examples and tools as pyglacier/_tree, from 1.1.0)
 #   6. a hashed lock: uv pip compile
 # Tools: python3 $PYTHON_VERSION with pybind11 >= 3 (PYTHON_BIN), uv, delocate-wheel and
 # the wheel package (TOOLS_BIN: a venv's bin with them).  Homebrew: gsl, boost, hdf5,
@@ -65,6 +67,10 @@ fi
 pv=${PYGLACIER_VERSION//./\\.}
 echo "$XSCAPE_VERSION" | grep -Eq "^${pv}(\.post[0-9]+|\.dev[0-9]+|rc[0-9]+)?$" \
   || { echo "XSCAPE_VERSION $XSCAPE_VERSION is not GLACIER's release $PYGLACIER_VERSION (+ .postN/.devN/rcN)" >&2; exit 1; }
+# glacier-macos X.Y.* requires pyglacier >= this release, < X.(Y+1): a Python-only X.Y.Z
+# release installs on top of it; anything that needs new compiled code is a new glacier-macos
+# wheel (release.sh --pyglacier-only refuses then: needs_full_build.sh)
+PYG_NEXT=$(echo "$PYGLACIER_VERSION" | sed -E 's/^([0-9]+)\.([0-9]+).*/\1 \2/' | awk '{print $1"."$2+1}')
 
 say "1. configure and build ($BUILD)"
 mkdir -p "$HERE/build"
@@ -106,7 +112,7 @@ if [ ! -s "$TREE/freestream_input" ]; then
   cp "$XSCAPE_SRC/examples/test_freestream_files/freestream_input" "$TREE/freestream_input"
 fi
 
-say "3. package, Pythia data, production, examples, utils, BUILD_INFO.txt"
+say "3. package, Pythia data, BUILD_INFO.txt"
 cp "$HERE"/src/xscape/*.py "$PKG/"
 printf 'VERSION = "%s"\nLBT_TABLES_COMMIT = "%s"\n' "$XSCAPE_VERSION" "$LBT_TABLES_COMMIT" > "$PKG/_build.py"
 PYTHIA=$(brew --prefix pythia)
@@ -116,22 +122,9 @@ case "$pythia_brew" in "$pythia_lib"*) ;; *)
   echo "Pythia xmldoc $pythia_lib does not match Homebrew pythia $pythia_brew" >&2; exit 1 ;; esac
 mkdir -p "$TREE/Pythia8"
 cp -R "$PYTHIA/share/Pythia8/xmldoc" "$PYTHIA/share/Pythia8/pdfdata" "$TREE/Pythia8/"
-# glacier's production/ and examples/ (glacier-examples copies both, side by side) and its
-# tools/ as utils/ (the xscape-* tool commands run these; glacier-utils copies them) without
-# glacier's own (fetch, build, the gate): the tracked files only, so nothing local (a
-# credentials file in remote_transfer/) comes along
-mkdir -p "$TREE/production" "$TREE/examples" "$TREE/utils"
-(cd "$GLACIER_ROOT/production" && git ls-files -z . | tar --null -T - -cf -) | tar -C "$TREE/production" -xf -
-(cd "$GLACIER_ROOT/examples" && git ls-files -z . | tar --null -T - -cf -) | tar -C "$TREE/examples" -xf -
-(cd "$GLACIER_ROOT/tools" && git ls-files -z . ':!glacier' ':!gate.py' ':!presets.toml' \
-   ':!build_reference.sh' ':!check_docs.py' | tar --null -T - -cf -) | tar -C "$TREE/utils" -xf -
-# glacier-selftest runs the image's check (packaging/container/image_check.py) where the wheels
-# up to 1.9 had it, utils/container/
-mkdir -p "$TREE/utils/container"
-cp "$GLACIER_ROOT/packaging/container/image_check.py" "$TREE/utils/container/"
-if grep -rlE '"private_key"|BEGIN [A-Z ]*PRIVATE KEY' "$TREE/production" "$TREE/examples" "$TREE/utils"; then
-  echo "a file above holds a private key: not shipped" >&2; exit 1
-fi
+# glacier's production/, examples/ and tools/ are not here (up to 1.0.0 they were, in
+# share/xscape): from 1.1.0 the pyglacier wheel carries them (step 5), so they change with a
+# Python-only release
 {
   echo "# xscape $XSCAPE_VERSION, built $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(hostname -s)"
   echo "glacier $(git -C "$GLACIER_ROOT" rev-parse HEAD) $(git -C "$GLACIER_ROOT" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
@@ -160,7 +153,7 @@ Version: $XSCAPE_VERSION
 Summary: X-SCAPE with MUSIC on the Metal GPU, for Apple Silicon Macs
 License: GPL-3.0-or-later
 Requires-Python: ==$PYTHON_VERSION.*
-Requires-Dist: pyglacier[analysis]==$PYGLACIER_VERSION
+Requires-Dist: pyglacier[analysis]>=$PYGLACIER_VERSION,<$PYG_NEXT
 Requires-Dist: pelicanfs>=1.4
 Requires-Dist: google-crc32c>=1.5
 EOF
@@ -203,22 +196,8 @@ rm -rf "$DIST"; mkdir -p "$DIST/raw"
 left=$("$LISTDEPS" --all "$DIST"/glacier_macos-*.whl | grep -E '^/(opt|usr/local)/' || true)
 [ -z "$left" ] || { echo "libraries outside the wheel left: $left" >&2; exit 1; }
 
-say "5. pyglacier wheel"
-# from the tracked files only: no in-tree core, and setuptools' build/ and egg-info stay out
-# of the checkout
-rm -rf "$HERE/build/pyglacier_src"; mkdir -p "$HERE/build/pyglacier_src"
-(cd "$PYG" && git ls-files -z . | tar --null -T - -cf -) | tar -C "$HERE/build/pyglacier_src" -xf -
-# the copy sits inside this repository (setuptools-scm would read its state): fix the version
-SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYGLACIER=$PYGLACIER_VERSION \
-  "$UV" build --wheel --out-dir "$DIST" "$HERE/build/pyglacier_src" > "$HERE/build/pyglacier_build.log" 2>&1
-unzip -Z1 "$DIST"/pyglacier-*.whl | grep "^pyglacier-$PYGLACIER_VERSION.dist-info/" > /dev/null \
-  || { echo "the pyglacier wheel is not version $PYGLACIER_VERSION: $(ls "$DIST"/pyglacier-*.whl)" >&2; exit 1; }
-# the jetscape shim comes with it; the type stub pyjetscape_core.pyi too, a compiled module not
-unzip -Z1 "$DIST"/pyglacier-*.whl | grep -q '^jetscape/__init__.py$' \
-  || { echo "the pyglacier wheel has no jetscape shim" >&2; exit 1; }
-if unzip -Z1 "$DIST"/pyglacier-*.whl | grep -E '\.(so|dylib)$' > /dev/null; then
-  echo "the pyglacier wheel contains a compiled core" >&2; exit 1
-fi
+say "5. pyglacier wheel (build_pyglacier.sh)"
+DIST=$DIST TOOLS_BIN=$TOOLS_BIN PYTHON_BIN=$PYTHON_BIN "$HERE/build_pyglacier.sh"
 
 say "6. lock"
 # uv takes the target macOS from MACOSX_DEPLOYMENT_TARGET (default 13.0 for arm64)

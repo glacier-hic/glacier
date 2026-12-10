@@ -53,3 +53,5 @@ nbproject/
 ._*
 Thumbs.db
 desktop.ini
+# the drivers, examples and tools a pyglacier wheel carries: staged into a copy of python/ only
+python/pyglacier/_tree/

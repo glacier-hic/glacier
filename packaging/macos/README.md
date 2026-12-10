@@ -575,6 +575,19 @@ glacier-examples ~/glacier-work-$VER   # the examples of this release
 glacier-utils ~/glacier-work/utils-$VER         # its tools, to read (optional)
 ```
 
+**A patch release** (X.Y.Z, from 1.1.1) that changes only Python has just a new pyglacier wheel,
+with the production drivers, examples and tools; the large glacier-macos wheel stays the X.Y
+one. Install it as above, or update an X.Y environment in place (not while a campaign runs in
+it), then copy the new drivers next to your old copy, which is never overwritten:
+
+```bash
+VER=<patch version>
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
+uv pip sync glacier-$VER-cp313.lock.txt   # in the X.Y environment: replaces pyglacier only
+glacier-selftest
+glacier-examples ~/glacier-work-$VER
+```
+
 **Removing:** `rm -rf ~/.venvs/glacier-VER` (one environment),
 `rm -rf ~/Library/Caches/xscape` (the LBT tables), `uv cache clean` (uv's downloads).
 uv itself: `rm ~/.local/bin/uv ~/.local/bin/uvx`.

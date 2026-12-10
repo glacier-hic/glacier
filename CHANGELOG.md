@@ -55,6 +55,15 @@ scripts forward to the new commands.
   checks that they run.
 - Website: Run → Hadronization, every way to make the hadrons (bulk and jets, in the job or
   afterwards), what each production stores for it, where the scripts are, and the checks.
+- Mac: Python-only patch releases. The pyglacier wheel carries the production drivers, examples
+  and tools (`pyglacier/_tree`; `packaging/stage_pyglacier_tree.py`), which until 1.0.0 were in
+  the glacier-macos wheel; glacier-macos X.Y requires `pyglacier>=X.Y.Z,<X.(Y+1)` instead of one
+  version. A 1.1.Z that changes no compiled code is a new pyglacier wheel and lock only
+  (`packaging/macos/build_pyglacier.sh`, `release.sh --pyglacier-only`, on any OS), and an
+  installed 1.1 environment updates with `uv pip sync`. `check_python_only.sh` decides: it
+  stops such a release when the manifest, `data/`, the bindings (`python/src/`) or the wheel's
+  own build changed since `v$XSCAPE_VERSION`. `pyglacier.paths` looks in the checkout, then the
+  wheel's `_tree`, then a 1.0 wheel's tree; `glacier-selftest` names the pyglacier version.
 
 ### Changes
 

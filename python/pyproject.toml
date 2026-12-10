@@ -100,6 +100,14 @@ xscape-run-jobs = "pyglacier._old_commands:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["pyglacier*", "jetscape*"]
+exclude = ["pyglacier._tree*"]
+
+# The production drivers, examples and tools the wheel carries (from 1.1.0): the build of a
+# release stages them into a copy of python/ as pyglacier/_tree (packaging/stage_pyglacier_tree.py,
+# packaging/macos/build_pyglacier.sh); a checkout and an editable install have none and use
+# the checkout's folders (pyglacier.paths).
+[tool.setuptools.package-data]
+pyglacier = ["_tree/**/*", "_tree/**/.*"]
 
 # The version comes from the glacier repository's git tags v<X.Y.Z> (other tags are ignored):
 # at a tag it is X.Y.Z, after it the next version's .devN+g<commit> (+.d<date> with uncommitted

@@ -1,7 +1,16 @@
 #!/bin/bash
-# release.sh [--upload] -- the Mac wheels of a GLACIER release (glacier-macos, pyglacier) from fresh clones.
+# release.sh [--pyglacier-only] [--upload] -- the Mac wheels of a GLACIER release (glacier-macos,
+# pyglacier) from fresh clones.
 #
 #   PYTHON_BIN=<python 3.13 with pybind11 >= 3> TOOLS_BIN=<venv>/bin ./release.sh [--upload]
+#   TOOLS_BIN=<venv>/bin ./release.sh --pyglacier-only [--upload]
+#
+# --pyglacier-only (from 1.1.0): a Python-only X.Y.Z release, on any OS. check_python_only.sh
+# first: it stops when anything compiled changed since v$XSCAPE_VERSION (then: a full release).
+# Then build_pyglacier.sh --lock: pyglacier $PYGLACIER_VERSION and a lock with the released
+# glacier-macos $XSCAPE_VERSION; --upload makes GitHub release v$PYGLACIER_VERSION with the
+# pyglacier wheel and a lock naming both wheels by URL (glacier-macos from v$XSCAPE_VERSION).
+# The full release below:
 #
 # 1. refuses a modified glacier repository (this one)
 # 2. a fresh clone of this repository's committed state into build/src/glacier and
@@ -22,7 +31,14 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 GLACIER_ROOT=$(cd "$HERE/../.." && pwd)
 . "$HERE/versions.env"
-UPLOAD=0; [ "${1:-}" = "--upload" ] && UPLOAD=1
+UPLOAD=0; PYONLY=0
+for a in "$@"; do
+  case $a in
+    --upload) UPLOAD=1 ;;
+    --pyglacier-only) PYONLY=1 ;;
+    *) echo "release.sh: unknown option $a" >&2; exit 2 ;;
+  esac
+done
 TOOLS_BIN=${TOOLS_BIN:-}
 UV=${TOOLS_BIN:+$TOOLS_BIN/}uv
 PYTHON_BIN=${PYTHON_BIN:-python3}
@@ -40,6 +56,48 @@ glacier() { "$PYTHON_BIN" "$G/tools/glacier" "$@"; }
 if [ -n "$(git -C "$GLACIER_ROOT" status --porcelain)" ] && [ -z "${ALLOW_DIRTY:-}" ]; then
   echo "the glacier repository has changes: commit them first (ALLOW_DIRTY=1 to test)" >&2
   exit 1
+fi
+
+if [ "$PYONLY" = 1 ]; then
+  say "Python-only release: pyglacier $PYGLACIER_VERSION on glacier-macos $XSCAPE_VERSION"
+  "$HERE/check_python_only.sh" "v$XSCAPE_VERSION" HEAD \
+    || { echo "release.sh: a full release is needed (release.sh without --pyglacier-only)" >&2; exit 1; }
+  [ "$PYGLACIER_VERSION" != "$XSCAPE_VERSION" ] \
+    || { echo "release.sh: PYGLACIER_VERSION is still $XSCAPE_VERSION: set the patch release's in versions.env" >&2; exit 1; }
+  rm -rf "$HERE/dist"
+  TOOLS_BIN=$TOOLS_BIN PYTHON_BIN=$PYTHON_BIN "$HERE/build_pyglacier.sh" --lock
+  [ "$UPLOAD" = 1 ] || exit 0
+  PTAG=v$PYGLACIER_VERSION
+  PWHL=$(cd "$HERE/dist" && ls pyglacier-*.whl)
+  XWHL=glacier_macos-$XSCAPE_VERSION-$PYTAG-$PYTAG-macosx_${MACOSX_DEPLOYMENT_TARGET/./_}_arm64.whl
+  case "$PYGLACIER_VERSION" in
+    *dev*|*rc*|*a[0-9]*|*b[0-9]*) PRE=--prerelease; TITLE="GLACIER $PYGLACIER_VERSION (test)" ;;
+    *) PRE=--latest; TITLE="GLACIER $PYGLACIER_VERSION" ;;
+  esac
+  {
+    echo "A Python-only release: pyglacier $PYGLACIER_VERSION (with the production drivers, examples and tools) on the glacier-macos $XSCAPE_VERSION wheel of [v$XSCAPE_VERSION](https://github.com/$REPO/releases/tag/v$XSCAPE_VERSION), unchanged (nothing compiled changed: check_python_only.sh)."
+    echo
+    [ -f "$HERE/release_notes/$PYGLACIER_VERSION.md" ] && { cat "$HERE/release_notes/$PYGLACIER_VERSION.md"; echo; }
+    echo "An installed $XSCAPE_VERSION environment updates in place:"
+    echo '```bash'
+    echo "curl -LO https://github.com/$REPO/releases/download/$PTAG/glacier-$PYGLACIER_VERSION-$PYTAG.lock.txt"
+    echo "uv pip sync glacier-$PYGLACIER_VERSION-$PYTAG.lock.txt"
+    echo "glacier-selftest"
+    echo '```'
+    echo "Then a new copy of the drivers: glacier-examples ~/glacier-work-$PYGLACIER_VERSION (an existing copy is never overwritten)."
+  } > "$HERE/build/release_notes.md"
+  gh release create "$PTAG" --repo "$REPO" $PRE --title "$TITLE" \
+    --notes-file "$HERE/build/release_notes.md" "$HERE/dist/$PWHL"
+  LOCK=$HERE/dist/release/glacier-$PYGLACIER_VERSION-$PYTAG.lock.txt
+  mkdir -p "$HERE/dist/release"
+  printf 'glacier-macos @ %s/%s\npyglacier @ %s/%s\n' \
+      "https://github.com/$REPO/releases/download/v$XSCAPE_VERSION" "$XWHL" \
+      "https://github.com/$REPO/releases/download/$PTAG" "$PWHL" \
+    | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --generate-hashes \
+        --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin -o "$LOCK" -q
+  gh release upload "$PTAG" --repo "$REPO" "$LOCK"
+  echo "released: https://github.com/$REPO/releases/tag/$PTAG"
+  exit 0
 fi
 
 if [ -n "${REUSE_SRC:-}" ] && [ -d "$X" ]; then

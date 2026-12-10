@@ -17,6 +17,11 @@ Paths are absolute but not resolved (symlinks kept), as the production scripts m
 
 The installed tree of the wheel (``cmake --install`` of X-SCAPE) has config/ and the data of
 a build tree side by side, so it serves as both XSCAPE and the build.
+
+The production drivers, the examples and the tools come, outside a checkout, with the
+pyglacier wheel itself (from 1.1.0: pyglacier/_tree/production, examples, utils, staged by
+packaging/stage_pyglacier_tree.py), so a Python-only release changes them without a new
+glacier-macos wheel; the Mac wheels up to 1.0.0 had them in their installed tree.
 """
 
 from __future__ import annotations
@@ -26,7 +31,7 @@ import os
 from pathlib import Path
 
 __all__ = ["pyjetscape_dir", "production_dir", "examples_dir", "utils_dir", "xscape_root",
-           "build_dir", "main_xml", "installed_package", "installed_tree"]
+           "build_dir", "main_xml", "installed_package", "installed_tree", "package_tree"]
 
 
 def pyjetscape_dir() -> Path:
@@ -39,6 +44,19 @@ def _glacier_root() -> Path | None:
     """The glacier checkout this package sits in (pyjetscape_dir() is its python/), or None."""
     root = pyjetscape_dir().parent
     return root if (root / "glacier.lock.toml").is_file() else None
+
+
+def package_tree() -> Path | None:
+    """The production drivers, examples and tools the pyglacier wheel carries
+    (site-packages/pyglacier/_tree: production/, examples/, utils/), or None: a checkout,
+    an editable install, or a pyglacier wheel before 1.1.0."""
+    tree = Path(os.path.abspath(__file__)).parent / "_tree"
+    return tree if tree.is_dir() else None
+
+
+def _packaged(name: str) -> Path | None:
+    tree = package_tree()
+    return tree / name if tree is not None and (tree / name).is_dir() else None
 
 
 def installed_package() -> Path | None:
@@ -75,29 +93,30 @@ def _installed(name: str) -> Path | None:
 
 def production_dir() -> Path:
     """The production drivers (prod_hydro, prod_jet, prod_isr) and their
-    config/: a glacier checkout's production/, else the installed tree's (its production/, or
-    the examples/ of a tree that keeps both in one folder, as js-contrib up to v1.9 did)."""
+    config/: a glacier checkout's production/, else the pyglacier wheel's (1.1.0 on), else the
+    installed tree's (its production/, or the examples/ of a tree that keeps both in one
+    folder, as js-contrib up to v1.9 did)."""
     glacier = _glacier_root()
     if glacier is not None and (glacier / "production").is_dir():
         return glacier / "production"
-    return (_installed("production") or _installed("examples")
+    return (_packaged("production") or _installed("production") or _installed("examples")
             or (glacier or pyjetscape_dir().parent) / "production")
 
 
 def examples_dir() -> Path:
     """The examples (pythonic/, python_modules/, the example scripts and notebooks): a glacier
-    checkout's examples/, else the installed tree's examples/."""
+    checkout's examples/, else the pyglacier wheel's (1.1.0 on), else the installed tree's."""
     glacier = _glacier_root()
     if glacier is not None and (glacier / "examples").is_dir():
         return glacier / "examples"
-    return _installed("examples") or (glacier or pyjetscape_dir().parent) / "examples"
+    return _packaged("examples") or _installed("examples") or (glacier or pyjetscape_dir().parent) / "examples"
 
 
 def utils_dir() -> Path:
     """The tools (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...; js-contrib's
     utils/ up to v1.9): in a glacier checkout its tools/, else the one in $XSCAPE's js-contrib
-    (the v1.9 production image), else the copy in the Mac wheel's installed tree
-    (share/xscape/utils)."""
+    (the v1.9 production image), else the pyglacier wheel's copy (1.1.0 on), else the copy in
+    the Mac wheel's installed tree (share/xscape/utils, up to 1.0.0)."""
     glacier = _glacier_root()
     local = (glacier or pyjetscape_dir().parent) / "tools"
     if glacier is not None and (glacier / "tools" / "jobmon.py").is_file():
@@ -107,6 +126,9 @@ def utils_dir() -> Path:
         cand = Path(os.path.abspath(env)) / "external_packages" / "js-contrib" / "utils"
         if cand.is_dir():
             return cand
+    packaged = _packaged("utils")
+    if packaged is not None:
+        return packaged
     tree = installed_tree()
     if tree is not None and (tree / "utils").is_dir():
         return tree / "utils"
