@@ -20,6 +20,10 @@
 #                                                      # only the _particlize.h5, no pair file
 #   OMP_NUM_THREADS=5 ./run_jobs.sh -j 4 --mps 20 25 0 out_par --eloss-threads -1
 #                                                    # showers in parallel, 5 threads per job
+#   (this folder's driver is --driver jet-wake, run_prod_jet.py; its other drivers:)
+#   ./run_jobs.sh --driver jet 20 40 0 out_single --reuse 10          # one leg, no wake
+#   ./run_jobs.sh --driver jet-wake-2d -j 4 100 100 0 out_wake --fs-gpu
+#   ./run_jobs.sh --driver vacuum -j 8 20 500 0 out_pp --user-xml ../config/pp19_200.xml
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PROD_SCRIPT="$HERE/run_prod_jet.py"
 export TAG_PREFIX="${TAG_PREFIX:-}"   # the caller's; empty: from the --user-xml's system (PbPb_0_30_jet_seed, ...)

@@ -262,8 +262,14 @@ def test_default_prefix(tmp_path):
     isr = str(EXAMPLE / "prod_isr" / "run_prod_oo_isr.py")
     assert default_prefix(isr, ["--user-xml", str(CONFIG / "pp200_isr_rhictune.xml")],
                           str(tmp_path)) == "pp_isr_seed"
-    single = str(EXAMPLE / "prod_jet" / "run_prod_jet_single.py")       # not system-named
-    assert default_prefix(single, ["--user-xml", xml], str(tmp_path)) == "AuAu_0_10_seed"
+    single = str(EXAMPLE / "prod_jet" / "run_prod_jet_single.py")
+    assert default_prefix(single, ["--user-xml", xml], str(tmp_path)) == "PbPb_0_30_single_jet_seed"
+    assert default_prefix(single, ["--user-xml", str(CONFIG / "AuAu_SIMS_2d_AA22.xml")],
+                          str(tmp_path)) == "single_jet_seed"             # Trento: no nuclei
+    vacuum = str(EXAMPLE / "prod_jet" / "run_prod_vacuum.py")           # p+p, whatever the XML
+    assert default_prefix(vacuum, ["--user-xml", xml], str(tmp_path)) == "pp_vacuum_seed"
+    wake = str(EXAMPLE / "prod_jet" / "run_prod_wake_2d.py")
+    assert default_prefix(wake, [], str(tmp_path)) == "wake_2d_seed"
     # a campaign already in OUTDIR keeps its prefix (made before 1.1.0 with the Au+Au name)
     (tmp_path / "run_jobs.prefix").write_text("AuAu_0_10_jet_seed\n")
     assert default_prefix(jet, ["--user-xml", xml], str(tmp_path)) == "AuAu_0_10_jet_seed"
@@ -279,3 +285,94 @@ def test_jet_runner_names_files_by_the_system(tmp_path):
                 ["--dry-run", "1", "2", "3", "OUT", "--user-xml", str(CONFIG / "PbPb_0_30_ZJet.xml")])
     assert r.returncode == 0, r.stderr
     assert "PbPb_0_30_jet_seed0003" in r.stdout, r.stdout
+
+
+def test_drivers_exist():
+    from pyglacier.jobs import DEFAULT_PREFIX, DRIVERS
+    for rel in DRIVERS.values():
+        assert (EXAMPLE / rel).is_file(), rel
+        assert Path(rel).name in DEFAULT_PREFIX, rel
+
+
+@needs_bash
+@pytest.mark.parametrize("args", [["--driver", "vacuum", "--dry-run", "2", "5", "0"],
+                                  ["--dry-run", "2", "5", "0", "--driver=vacuum"]])
+def test_driver_option(tmp_path, args):
+    """prod_jet/run_jobs.sh --driver vacuum: run_prod_vacuum.py of the same folder, its p+p
+    names and prod_jet/out (not the wrapper's PROD_OUTDIR); before or after the numbers."""
+    xml = str(CONFIG / "PbPb_0_30_ZJet.xml")
+    r = _runner(EXAMPLE / "prod_jet" / "run_jobs.sh", tmp_path, {"TAG_PREFIX": ""},
+                [*args, "--user-xml", xml])
+    assert r.returncode == 0, r.stderr
+    assert str(EXAMPLE / "prod_jet" / "run_prod_vacuum.py") in r.stdout, r.stdout
+    assert "pp_vacuum_" in r.stdout and "--driver" not in r.stdout.split("run_prod_vacuum.py", 1)[1]
+    assert f"--outdir {EXAMPLE / 'prod_jet' / 'out'}" in r.stdout, r.stdout
+
+
+@needs_bash
+def test_driver_from_the_wrappers_tree(tmp_path):
+    """A copy of production/ (glacier-examples) runs its own drivers: --driver looks next to the
+    wrapper's PROD_SCRIPT first.  (--driver jet is run_prod_jet_single.py; jet-wake run_prod_jet.py.)"""
+    copy = tmp_path / "work" / "production" / "prod_jet"
+    copy.mkdir(parents=True)
+    for name in ("run_prod_jet.py", "run_prod_jet_single.py"):
+        (copy / name).write_text(STUB)
+    env = {"PROD_SCRIPT": str(copy / "run_prod_jet.py"), "TAG_PREFIX": ""}
+    r = _runner(COMMON, tmp_path, env, ["--driver", "jet", "--dry-run", "1", "5", "3", "OUT"])
+    assert r.returncode == 0, r.stderr
+    assert str(copy / "run_prod_jet_single.py") in r.stdout and "single_jet_seed0003" in r.stdout
+
+
+@needs_bash
+@pytest.mark.parametrize("args,msg", [
+    (["--driver", "nope", "1", "5", "1"], "one of hydro, jet-wake, jet,"),
+    (["--driver", "missing.py", "1", "5", "1"], "no such file"),
+    (["--driver", "jet", "1", "5", "1", "OUT", "--driver", "jet-wake"], "given as 'jet' and 'jet-wake'"),
+])
+def test_driver_refusals(tmp_path, args, msg):
+    r = _runner(NEW, tmp_path, {}, ["--dry-run", *args])
+    assert r.returncode != 0 and msg in r.stderr, (r.stdout, r.stderr)
+
+
+def test_driver_names():
+    """jet-wake: the two-leg driver; jet: one leg, no wake; jet-wake-2d: the 2+1D approximation."""
+    from pyglacier.jobs import DRIVERS
+    assert DRIVERS["jet-wake"].endswith("/run_prod_jet.py")
+    assert DRIVERS["jet"].endswith("/run_prod_jet_single.py")
+    assert DRIVERS["jet-wake-2d"].endswith("/run_prod_wake_2d.py")
+    assert DRIVERS["hydro"].endswith("/run_prod.py")
+
+
+def _console(cwd, args, env=None):
+    """glacier-run-jobs as the console command runs it (the package's main, no wrapper)."""
+    e = {k: v for k, v in os.environ.items() if k not in ("PROD_SCRIPT", "PROD_OUTDIR", "TAG_PREFIX")}
+    e.update(PYTHONPATH=str(ROOT / "python"), **(env or {}))
+    return subprocess.run([sys.executable, "-m", "pyglacier.jobs", *args], capture_output=True,
+                          text=True, env=e, cwd=cwd)
+
+
+def test_console_from_any_folder(tmp_path):
+    """glacier-run-jobs --driver jet-wake with run_jobs.sh's arguments, from an unrelated folder:
+    ../config/X.xml is the driver's, the files follow its system, OUTDIR is ./out."""
+    r = _console(tmp_path, ["--driver", "jet-wake", "--dry-run", "1", "5", "3",
+                            "--user-xml", "../config/PbPb_0_30_ZJet.xml", "--grid=../config/grid_fno.yaml"])
+    assert r.returncode == 0, r.stderr
+    assert str(EXAMPLE / "prod_jet" / "run_prod_jet.py") in r.stdout
+    assert f"--user-xml {CONFIG / 'PbPb_0_30_ZJet.xml'}" in r.stdout, r.stdout
+    assert f"--grid={CONFIG / 'grid_fno.yaml'}" in r.stdout, r.stdout
+    assert f"--outdir {tmp_path / 'out'}" in r.stdout and "PbPb_0_30_jet_seed0003" in r.stdout
+    assert "not found here, the driver's" in r.stdout
+
+
+def test_console_keeps_paths_that_exist_here(tmp_path):
+    """A ../config/X.xml that exists from the current folder is the user's: kept as given."""
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "PbPb_0_30_ZJet.xml").write_text("<jetscape/>")
+    here = tmp_path / "run"
+    here.mkdir()
+    r = _console(here, ["--driver", "jet", "--dry-run", "1", "5", "3", "OUT",
+                        "--user-xml", "../config/PbPb_0_30_ZJet.xml"])
+    assert r.returncode == 0, r.stderr
+    assert "--user-xml ../config/PbPb_0_30_ZJet.xml" in r.stdout and "not found here" not in r.stdout
+    assert f"--outdir {here / 'OUT'}" in r.stdout
+
