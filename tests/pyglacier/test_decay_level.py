@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from pyglacier import hadronizer as hz  # noqa: E402
 
-EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
+EXAMPLE = ROOT / "production" / "prod_jet"
 HADRONIZE_XML = ROOT / "production" / "config" / "hadronize.xml"
 
 
@@ -206,7 +206,7 @@ def test_readers_decay_base_level_files_by_default(tmp_path):
 
 
 # ── every production driver ─────────────────────────────────────────────────────────
-OO = ROOT / "production" / "prod_OO_isr"
+OO = ROOT / "production" / "prod_isr"
 
 
 def _load_from(folder, name):

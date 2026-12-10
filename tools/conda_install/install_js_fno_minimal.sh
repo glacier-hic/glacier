@@ -126,7 +126,7 @@ if [[ ! -x "${ENV_PY}" ]]; then
 fi
 
 echo "==> Installing ROOT (conda-forge) — do this before PyTorch to let the solver run first"
-# ROOT >= 6.34 reads the RNTuple files of run_h5toROOT.py.  < 6.38: ROOT 6.38 titles a
+# ROOT >= 6.34 reads the RNTuple files of glacier-to-root.  < 6.38: ROOT 6.38 titles a
 # truncated-float TTree leaf with the whole leaf list ('x[n]/f[0,0,12]'), which uproot
 # can't parse (UnboundLocalError), so --format ttree --bits-p files become unreadable
 # with uproot.  Lift the cap once uproot handles it.

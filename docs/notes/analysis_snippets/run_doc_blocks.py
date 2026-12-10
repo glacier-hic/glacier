@@ -10,7 +10,7 @@ use what earlier ones defined), with the guide's placeholder paths replaced by r
     python docs/analysis_snippets/run_doc_blocks.py docs/README_OO.md --tested \\
         --sub /path/to/OO_c1=/scratch/oo_copy
 
-    # README_analysis.md on the seed-1 files of prod_AuAu_0_10_jet/out
+    # README_analysis.md on the seed-1 files of prod_jet/out
     O=contribs/PyJetscape/example/prod_AuAu_0_10_jet/out
     python docs/analysis_snippets/run_doc_blocks.py docs/README_analysis.md --tested \\
         --sub /path/to/campaign=$O --sub AuAu_0_10_jet_c1_0001=$O/AuAu_0_10_jet_seed0001 \\

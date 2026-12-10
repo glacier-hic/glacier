@@ -26,7 +26,7 @@ command glacier-gcs (with its own environment, as here).
     ./js_gcs.py setup --reinstall | --remove           # remake / delete the environment
 
 What (``--what``, a comma list; default all) -- by file name, as run_prod_jet.py,
-hadronize.py and run_h5toROOT.py name them:
+hadronize.py and glacier-to-root name them:
 
     pair    <stem>.h5, the hydro pair file, with its <stem>.json, .xml, .log
     h5      <stem>_particlize.h5, <stem>_hadrons_{bulk_jet,bulk_bg,jet_frag}.h5,

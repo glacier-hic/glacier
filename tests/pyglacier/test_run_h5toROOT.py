@@ -1,12 +1,12 @@
 """
 tests/test_run_h5toROOT.py
 
-example/prod_AuAu_0_10_jet/run_h5toROOT.py on a small --pthat-bins campaign (two production
+example/prod_jet/run_h5toROOT.py on a small --pthat-bins campaign (two production
 files, two windows): one ROOT file per production file with the hadron ntuples, the event
 and window tables and the provenance, and the campaign file with the combined cross
 sections.  Read back with uproot; the ROOT writer is skipped without PyROOT.  With extra hard
 scatterings (extras_campaign.py): the extra_frag ntuple and the events' scatterings and
-extras' initiators, checked by root_export/check_h5_vs_root.py; a minimum-bias job without
+extras' initiators, checked by tools/root_export/check_h5_vs_root.py; a minimum-bias job without
 jet_frag.
 
     pytest tests/test_run_h5toROOT.py -q
@@ -25,7 +25,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "python"))
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parents[1] / "production" / "prod_AuAu_0_10_jet"))
+sys.path.insert(0, str(HERE.parents[1] / "production" / "prod_jet"))
 
 h5py = pytest.importorskip("h5py")
 uproot = pytest.importorskip("uproot")
@@ -35,7 +35,7 @@ import run_h5toROOT as r2r  # noqa: E402
 from extras_campaign import SCAT, zjet_files  # noqa: E402
 from test_particlize_h5 import PHI_JET, _seed_files  # noqa: E402
 
-CHECK = HERE.parents[1] / "production" / "prod_AuAu_0_10_jet" / "root_export" / "check_h5_vs_root.py"
+CHECK = HERE.parents[1] / "tools" / "root_export" / "check_h5_vs_root.py"
 
 BINS = np.array([[20.0, 40.0], [50.0, 70.0]])
 SIGMA = {"A": [2.0, 0.2], "B": [4.0, 0.4]}

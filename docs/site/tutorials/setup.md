@@ -69,7 +69,7 @@ the wheel will also carry the tutorials.
 === "Mac (wheel)"
 
     ```bash
-    source ~/.venvs/glacier-1.0.0/bin/activate        # the line install.sh printed
+    source ~/.venvs/glacier-1.1.0/bin/activate        # the line install.sh printed
     jupyter lab pyjetscape-tutorials
     ```
 
@@ -81,12 +81,12 @@ the wheel will also carry the tutorials.
 === "Analysis environment"
 
     ```bash
-    source ~/.venvs/js_analysis/bin/activate
+    source ~/.venvs/glacier_analysis/bin/activate
     jupyter lab pyjetscape-tutorials
     ```
 
     For VS Code or a JupyterLab of another environment, register the environment as a
-    kernel (`env/setup_analysis_env.sh --kernel js_analysis`, in your glacier-analysis clone) and choose it in the notebook.
+    kernel (`env/setup_analysis_env.sh --kernel glacier_analysis`, in your glacier-analysis clone) and choose it in the notebook.
 
 === "Google Colab"
 
@@ -139,6 +139,8 @@ overwritten, so a tutorial release and its data stay together.
 
 ## Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | problem | cause and fix |
 |---|---|
 | `OSError: Can't synchronously read data (can't open directory .../hdf5/lib/plugin)` | the files are compressed with Blosc and h5py has no filter for it: `import hdf5plugin` before reading. The tutorials' first cell does this (`te.setup()`). |
@@ -147,3 +149,6 @@ overwritten, so a tutorial release and its data stay together.
 | `ModuleNotFoundError: _common` | the notebook was started outside its folder. Start Jupyter in the tutorial folder, or open the notebook from there. |
 | the container's Jupyter page does not load | Docker: `-p 8888:8888` is missing. Apptainer: tunnel to the compute node, not the login node. |
 | MUSIC prints `Metal init failed, falling back to CPU` | the Mac wheel runs in a virtual machine or a container: run it natively in Terminal. |
+
+
+</div>

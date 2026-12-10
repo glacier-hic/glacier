@@ -28,9 +28,9 @@ The output is a GIF or MP4 movie, a ParaView time series, or an interactive wind
 
     ```bash
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # if not there yet
-    ~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/js_analysis
-    source ~/.venvs/js_analysis/bin/activate
-    cd ~/.venvs/js_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization   # the scripts
+    ~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/glacier_analysis
+    source ~/.venvs/glacier_analysis/bin/activate
+    cd ~/.venvs/glacier_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization   # the scripts
     ```
 
     macOS's own `python3` is 3.9, and the script needs 3.10 or later: pass a newer one with

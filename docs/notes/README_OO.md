@@ -1,7 +1,7 @@
-# Analysing the O+O productions (`prod_OO_isr`)
+# Analysing the O+O productions (`prod_isr`)
 
 This guide is for the analysis of O+O 200 GeV events with initial-state radiation from
-[`prod_OO_isr`](../../production/prod_OO_isr/README.md): what an event is, what
+[`prod_isr`](../../production/prod_isr/README.md): what an event is, what
 the files hold, how to read and weight them, and recipes for the bulk, flow and jets, in Python
 and in ROOT. Running the production is in the folder's README and
 [`README_2stage.md`](README_2stage.md) §8; the environments, threads and FastJet installation
@@ -27,7 +27,7 @@ are in [`README_analysis.md`](README_analysis.md) §2.
 12. [Troubleshooting](#12-troubleshooting)
 
 The code blocks marked *(tested)* ran on 2026-10-13 in `js_fno` on the campaign
-`prod_OO_isr/hard_sub_compare/sub/`: 40 jobs × 75 events = 2,991 events in three pT̂ windows,
+`examples/validation/hard_sub_compare/sub/`: 40 jobs × 75 events = 2,991 events in three pT̂ windows,
 b < 5.6 fm, hadron files only, 10 bulk oversamples, no positions. The scripts behind them,
 and `run_doc_blocks.py` to re-run them, are in [`analysis_snippets/`](analysis_snippets/README.md).
 
@@ -57,7 +57,7 @@ Differences from the Au+Au jet production that matter for an analysis:
 - **The hard partons' momentum is taken from the strings** (`Subtract_hard_momentum` 1, the
   default): the bulk loses what the hard pair and its remnants carry. That biases a
   multiplicity-based centrality towards peripheral, more so at small Npart
-  ([`hard_sub_compare`](../../production/prod_OO_isr/hard_sub_compare/README.md)).
+  ([`hard_sub_compare`](../../examples/validation/hard_sub_compare/README.md)).
 - **The jet hadrons are the whole hard nucleon pair:** the dijet showered by Matter, the ISR
   emissions, Pythia's MPI partons and the pair's beam remnants, hadronized together by
   iColored. Their pstat is mostly 1000 (PythiaIsrGun's mark, which Matter's daughters keep);
@@ -69,7 +69,7 @@ Differences from the Au+Au jet production that matter for an analysis:
   hadronized, and iColored closes the colour lines that end in the medium
   (`<colour_closure>`, default `reconnect`); the jet file's `units/colour_*` and the job
   summary's `jet_colour_totals` record it per event and per job
-  ([`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md), "Jet
+  ([`prod_isr/README.md`](../../production/prod_isr/README.md), "Jet
   hadronization colour checks"; X-SCAPE `README_ColourFlow.md`).
 - **Events without a medium:** when the hard collision is the only one, the pair makes no
   string. There is no evolution, Matter showers in vacuum, the bulk unit is empty
@@ -118,7 +118,7 @@ for p in glob.glob("OUTDIR/*_hadrons_jet_frag.h5"):     # jobs without a particl
             f["units"].create_dataset("bg_unit", data=np.arange(n, dtype=np.int64))
 ```
 
-`run_h5toROOT.py` (made for the Au+Au pairs) still does not read them; §5 and §10 have the
+`glacier-to-root` (made for the Au+Au pairs) still does not read them; §5 and §10 have the
 O+O readers, which work on every O+O file.
 
 ## 3. The per-event record
@@ -396,7 +396,7 @@ gives each event's hadrons.)
   E, x, y, z, t`; the two hardest hard-process partons after the ISR are also in
   `parton_{y,pt}_{lead,sub}`.
 - **A p+p reference** with the same chain (ISR, Matter in vacuum, iColored):
-  `run_prod_oo_isr.py --vacuum --user-xml ../config/pp200_isr_vacuum.xml` (prod_OO_isr README,
+  `run_prod_oo_isr.py --vacuum --user-xml ../config/pp200_isr_vacuum.xml` (prod_isr README,
   "Vacuum"). Its jet file has this layout and per-window cross sections: read and weight it as
   here, without `glauber_ncoll`. `--vacuum` with the O+O XML gives O+O without a medium.
 
@@ -415,7 +415,7 @@ With the default outputs (`--bulk-hadrons` optional, no `--no-hydro-file`):
 
 ```bash
 # in the container or an X-SCAPE build; the jet hadrons were made in the job
-../prod_AuAu_0_10_jet/run_hadronize.py /work/OO_c1 -j 8 --tags bulk_bg --oversample 100
+../common/run_hadronize.py /work/OO_c1 -j 8 --tags bulk_bg --oversample 100
 # SLURM, one CPU task per stage-1 task directory
 SIF=$PWD/xscape_prod.sif PROD=oo CAMPAIGN=OO_c1 sbatch --array=0-19 utils/slurm_hadronize.sh
 ```
@@ -425,7 +425,7 @@ SIF=$PWD/xscape_prod.sif PROD=oo CAMPAIGN=OO_c1 sbatch --array=0-19 utils/slurm_
 
 ## 10. ROOT
 
-`run_h5toROOT.py` and `HadronFileReader.h` expect the Au+Au pair layout (it stops on O+O with
+`glacier-to-root` and `HadronFileReader.h` expect the Au+Au pair layout (it stops on O+O with
 `KeyError: 'seed'`). For O+O, convert each tag with the single-file converter and write the
 event record next to it *(tested)*:
 
@@ -507,9 +507,9 @@ events. FastJet in C++ takes the hadrons of an entry as in [`README_analysis.md`
 
 | | what |
 |---|---|
-| [`prod_OO_isr/oo_isr_overview.ipynb`](../../production/prod_OO_isr/oo_isr_overview.ipynb) | one job: the medium at three τ with the freeze-out contour and the dijet; η, φ, pT and Δφ-to-the-leading-parton of bulk and jet hadrons (`OO_STEM`, `XSCAPE_BUILD` for the EoS) |
-| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../../production/prod_OO_isr/hard_sub_compare/README.md) | two campaigns with and without the hard-momentum subtraction: the centrality bias from a multiplicity estimator, bulk and jet-hadron dN/dη, dE/dη and spectra, the energy vs the parton pT, a table per window; Ncoll-weighted (`HSC_DIR`) |
-| [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md) | running it, the options, the outputs, physics notes and limits |
+| [`examples/analysis/oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) | one job: the medium at three τ with the freeze-out contour and the dijet; η, φ, pT and Δφ-to-the-leading-parton of bulk and jet hadrons (`OO_STEM`, `XSCAPE_BUILD` for the EoS) |
+| [`examples/validation/hard_sub_compare/hard_sub_compare.ipynb`](../../examples/validation/hard_sub_compare/README.md) | two campaigns with and without the hard-momentum subtraction: the centrality bias from a multiplicity estimator, bulk and jet-hadron dN/dη, dE/dη and spectra, the energy vs the parton pT, a table per window; Ncoll-weighted (`HSC_DIR`) |
+| [`prod_isr/README.md`](../../production/prod_isr/README.md) | running it, the options, the outputs, physics notes and limits |
 | [`README_2stage.md`](README_2stage.md) §8 | the container, the launch settings, SLURM (`PROD=oo`) |
 | [`REPORT_FINAL_OPTIM.md`](REPORT_FINAL_OPTIM.md) §5 | the O+O check of the late time step and the solver stall break (720 events) |
 | [`REPORT_SUMMARY_CLUSTER.md`](REPORT_SUMMARY_CLUSTER.md) | O+O throughput per machine and per cluster GPU |
@@ -519,7 +519,7 @@ events. FastJet in C++ takes the hadrons of an entry as in [`README_analysis.md`
 | symptom | cause and fix |
 |---|---|
 | `HadronFileReader`: `… was made from particlize file uuid '' …` or `no *_particlize.h5 …` | in-job hadron files of a job before 2026-11-22: add the `hadrons_only` marker (§2), or read them as in §5 |
-| `run_h5toROOT.py`: `KeyError: 'seed'` | it is for the Au+Au pairs: §10 |
+| `glacier-to-root`: `KeyError: 'seed'` | it is for the Au+Au pairs: §10 |
 | `hadronize.py` refuses `jet_frag` | the O+O jet hadrons are made in the job: `--tags bulk_bg` |
 | NaN in `strings_E_total` | an event without a medium (`has_medium` 0) |
 | empty bulk unit (`n_samples` 0) | an event without a medium: keep it, its bulk is empty |

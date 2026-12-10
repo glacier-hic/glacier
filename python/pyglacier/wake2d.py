@@ -158,7 +158,7 @@ def replicate_2d_surface(cells, tag, eta_c, eta_var, sigma_r=SIGMA_R_DEFAULT, n_
     eta_s-resolved one: its cells at n_eta values of eta_s in eta_c +- n_sigma sigma, each
     with d sigma_mu times leg_weight(tag, eta_s) d eta_s (the Milne components of u and d
     sigma do not depend on eta_s on a boost-invariant surface).  A smooth Cooper-Frye
-    integral over it (e.g. js-analysis's validation/liquefier_frame_test/smooth_cf.py) is the leg's part of the
+    integral over it (e.g. glacier-analysis's validation/liquefier_frame_test/smooth_cf.py) is the leg's part of the
     rebuilt wake without sampling noise; the sum over the legs and the background is the
     wake.  Each part holds the whole bulk (~40 times the wake), so the weights' moments must
     vanish to ~1e-5 on the grid for the bulk to cancel: hence the wide default range (8

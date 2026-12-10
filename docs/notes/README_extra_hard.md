@@ -3,7 +3,7 @@
 This guide covers the production option `--extra-hard` (each event's other hard
 scatterings), its minimum-bias mode, the O+O and Ne+Ne inputs at 5.36 TeV, the files, how
 analyses read the extras, and the bulk and flow tools in
-[js-analysis `analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md). The
+[glacier-analysis `analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md). The
 design decisions and the full validation are in
 [`Plans/PLAN_multi_hard.md`](Plans/PLAN_multi_hard.md). Running productions in general is in
 [`README_2stage.md`](README_2stage.md), reading the files in
@@ -77,7 +77,7 @@ would have to come out of the strings, are a later stage.
 
 ## 2. Running it
 
-The options of `run_prod_jet.py` (`example/prod_AuAu_0_10_jet/`):
+The options of `run_prod_jet.py` (`production/prod_jet/`):
 
 | option | |
 |---|---|
@@ -94,7 +94,7 @@ launchers. `run_prod_vacuum.py` (pp) ignores `<extraHard>`: pp has one collision
 own MPI.
 
 ```bash
-cd example/prod_AuAu_0_10_jet
+cd production/prod_jet
 # Au+Au 0-10 % with extras above 10 GeV (the XML's)
 python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only
 
@@ -123,7 +123,7 @@ The job prints the extras' settings once, and their number per event:
 
 ```
   extras   pTHat > 15 GeV: sigma = 0.524 +- 0.002 mb (20000 warm-up events, Pythia seed 234669607), sigma_NN 67.57 mb, N ~ Poisson(N_coll sigma/sigma_NN)
-prod_AuAu_0_10_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
+prod_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
 ```
 
 The energy in that line, `extra_E`, includes the extras' forward ISR partons, which carry
@@ -262,7 +262,7 @@ the extras out. A campaign without `extra_frag` reads exactly as before.
 | Python `HadronFileReader` / `JetEvents` | `jet_event(e, k)` (`origin` 0 bulk, 1 jet_frag, 2 extra_frag); `jet_minus_background(..., fragments=True)`; `EventInfo.scatterings()`; `has_extras()` | `extras=False` |
 | `hist("extra_frag", ...)` | the extras' fragments alone | |
 | C++ `HadronFileReader.h` | `jet_event`, `bkg_dep_frag` add them; `extra(e, j)`; `bkg_extra(e, k)` = B; `info(e).scatterings`, `extra_initiators`, `n_extra` | `set_extras(false)`, or `bkg_dep_frag(e, k, j, false)` |
-| `run_h5toROOT.py` | converts `extra_frag` when present; events columns `n_samples_extra`, `seed_extra`, `scat_*`, `xini_*` | |
+| `glacier-to-root` | converts `extra_frag` when present; events columns `n_samples_extra`, `seed_extra`, `scat_*`, `xini_*` | |
 | Z+jet map step `zjet_jets_map.py` / `zjets` | S = bulk_jet + jet_frag + extra_frag; B per event = bulk_bg + extra_frag (collection `bgx`) | `--no-extras` / `--extras 0` |
 | Z–hadron pools `zjet_mixing.py`, `mix.py` / `zhadron_pools` | the full-event contents with the extras; B = bulk_bg + extra_frag (`R_extra`) | `--no-extras` / `--extras 0` |
 | QA `qa.py map` / `zqa` | `extra_frag` histograms, `nch*_extra`, `n_extra` | `--no-extras` / `--extras 0` |
@@ -297,7 +297,7 @@ trig, err = r.jet_minus_background("pt", bins, mask="charged", fragments=True, e
 
 ## 7. The bulk and flow analysis
 
-[js-analysis `analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md): per event
+[glacier-analysis `analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md): per event
 Nch, [pT] and two-particle vₙ with an η gap, for the full event, its parts and the paired
 difference to the jet-free background; class averages with jackknife errors. It works on
 every production with hadron files: Au+Au, Pb+Pb, O+O, Ne+Ne, with or without a trigger,
@@ -382,7 +382,7 @@ Each event also records N_coll, the number of extras and their summed E and pT (
 ### Command line
 
 ```bash
-cd analysis/bulk                                             # in the js-analysis clone
+cd analysis/bulk                                             # in the glacier-analysis clone
 python bulk_obs.py out_had/                                  # every production file in it
 python bulk_obs.py "OUTBASE/gpu*/*_hadrons_bulk_jet.h5" --ncoll-classes 0 10 30 50 100 \
        --out bulk.json --table bulk_events.npz
@@ -456,12 +456,12 @@ fluid's vₙ without decay non-flow), event weights, and a C++ twin for the ROOT
 then the paired differences per N_coll class:
 
 ```bash
-cd example/prod_AuAu_0_10_jet
+cd production/prod_jet
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated
 cd ../analysis/bulk
-python bulk_obs.py ../../prod_AuAu_0_10_jet/out_mb_x --ncoll-classes 0 50 100 --out mb_x.json
+python bulk_obs.py ../../prod_jet/out_mb_x --ncoll-classes 0 50 100 --out mb_x.json
 # delta_bulk_jet/dc2, dpt, rdnch: the extras' wakes;  delta_full: + their fragments
 ```
 

@@ -8,8 +8,8 @@ motivation, benchmarks, validation, physics tests, open points.
 The user documentation is in the contrib READMEs ([`contribs/`](https://github.com/jhputschke/js-contrib/blob/main/contribs/README.md),
 [PyJetscape](../../python/README.md), [FastHydro](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md))
 and the production READMEs
-([`prod_AuAu_0_10`](../../production/prod_AuAu_0_10/README.md),
-[`prod_AuAu_0_10_jet`](../../production/prod_AuAu_0_10_jet/README.md)).
+([`prod_hydro`](../../production/prod_hydro/README.md),
+[`prod_jet`](../../production/prod_jet/README.md)).
 
 **v1.9** (the analyses in [js-analysis](https://github.com/jhputschke/js-analysis), the
 analyses' building blocks and the drivers' shared code in the `jetscape` package, what to
@@ -35,12 +35,12 @@ the HDF5 study and the benchmarks stay here.
 | file | contents |
 |---|---|
 | [`PLAN_consolidate_h5_writer.md`](Plans/PLAN_consolidate_h5_writer.md) | one FNO4d HDF5 writer shared by `fast_data`, FastHydro and PyJetscape (decisions, phases 0–5) |
-| [`PLAN_pair_h5_music.md`](Plans/PLAN_pair_h5_music.md) | background/jet MUSIC pairs → pair files (`pair_h5.py`, `prod_AuAu_0_10_jet`) |
+| [`PLAN_pair_h5_music.md`](Plans/PLAN_pair_h5_music.md) | background/jet MUSIC pairs → pair files (`pair_h5.py`, `prod_jet`) |
 | [`PLAN_particlize_h5.md`](Plans/PLAN_particlize_h5.md) | hadron level: stored surfaces and partons, `hadronize.py`, validation |
 | [`PLAN_iSS_optim.md`](Plans/PLAN_iSS_optim.md) | faster iSS (Parts A and C, bit-identical) and correlated jet/background sampling (Part B) |
 | [`Final_Optims.md`](Plans/Final_Optims.md) | what is left to speed up the O+O and Au+Au jet productions (2026-10-12): the first kernel profile at the production grid (`delta_qi` 52 %), less GPU work per event (late Δτ, active region, `delta_qi` restructure), host → GPU moves, and which side limits the rate on WSU Grid / ACCESS GPU nodes |
-| [`PLAN_OO_root_reader.md`](Plans/PLAN_OO_root_reader.md) | O+O hadrons in `HadronFileReader` and `run_h5toROOT.py` (a `single_leg` layout, streaming, weights), a flat ROOT ntuple with the event record and weights per sample (not started) |
-| [`PLAN_analysis_decays.md`](Plans/PLAN_analysis_decays.md) | π⁰ and weak decays of the hadron files at the analysis level (`jetscape.decays`, `run_h5toROOT.py --decays`; not started) |
+| [`PLAN_OO_root_reader.md`](Plans/PLAN_OO_root_reader.md) | O+O hadrons in `HadronFileReader` and `glacier-to-root` (a `single_leg` layout, streaming, weights), a flat ROOT ntuple with the event record and weights per sample (not started) |
+| [`PLAN_analysis_decays.md`](Plans/PLAN_analysis_decays.md) | π⁰ and weak decays of the hadron files at the analysis level (`jetscape.decays`, `glacier-to-root --decays`; not started) |
 | [`PLAN_smash_ready_hadrons.md`](Plans/PLAN_smash_ready_hadrons.md) | EOS 91 with iSS decaying the SMASH list, undecayed bulk and jet primaries for a later SMASH run, space-time positions for the jet hadrons, and SMASH as a separate CPU step on the primaries (Au+Au and O+O; Part 1 and the O+O jet-input record done on `smash_ready`, 2026-10-15) |
 | [`PLAN_AuAu_hadrons_only.md`](Plans/PLAN_AuAu_hadrons_only.md) | Au+Au jet jobs that write hadron files only, in one job like O+O: `hadronize.py`'s per-unit work on the particlize writer's in-memory data, one iSS called on given cells (a small X-SCAPE wrapper method), little or no oversampling, primaries and partons kept for SMASH and a later jet hadronization (`run_prod_jet.py --hadrons-only`, implemented on `auau_hadrons_only` and bit-identical to two stages, 2026-10-15) |
 | [`PLAN_slim_bulk_info.md`](Plans/PLAN_slim_bulk_info.md) | the jet job's memory: three fixes and a 6-field background copy (`bulk_info`, `--bulk-info slim`): ~20 → 8.7 GB peak per job, bit-identical; `-j 4` in 29 GB instead of 66–69 (done) |

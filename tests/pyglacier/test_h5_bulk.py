@@ -617,6 +617,10 @@ def test_h5_tooling_imports_without_the_compiled_extension(tmp_path):
 
     Run in a subprocess against a copy of the package with the extension removed -- the
     package __init__ used to hard-import it, which defeated the point.
+
+    An editable install of pyglacier (``pip install -e python/``) adds a finder that
+    resolves ``pyglacier.*`` from the checkout, so the copy would still find the checkout's
+    extension: the subprocess drops those finders first.
     """
     import shutil
     import subprocess
@@ -626,6 +630,9 @@ def test_h5_tooling_imports_without_the_compiled_extension(tmp_path):
     shutil.copytree(pkg, dst, ignore=shutil.ignore_patterns("__pycache__", "*.so"))
 
     code = (
+        "import sys;"
+        "sys.meta_path[:] = [f for f in sys.meta_path"
+        " if not str(getattr(f, '__module__', '')).startswith('__editable__')];"
         "import pyglacier as js;"
         "assert js.HAS_CORE is False, js.HAS_CORE;"
         "assert js.HAS_H5PY is True;"

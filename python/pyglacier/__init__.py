@@ -3,12 +3,16 @@ python/pyglacier/__init__.py
 
 Convenience re-exports so user code can write:
 
-    import pyjetscape
-    js = pyjetscape.JetScape()
+    import pyglacier as pg
+    js = pg.JetScape()
 
 instead of:
 
-    from python.jetscape import pyjetscape_core as pyjetscape
+    from pyglacier import pyjetscape_core
+    js = pyjetscape_core.JetScape()
+
+The compiled bindings are pyglacier.pyjetscape_core (built into this folder, or the Mac
+wheel's xscape.pyjetscape_core); the former name jetscape is a shim for pyglacier until 2.0.
 """
 
 import os as _os
@@ -135,6 +139,7 @@ if HAS_H5PY:
     from .fno_h5_writer import FnoH5Writer, grid_attrs, repad_to  # noqa: F401
     from .fast_h5_bulk import H5BulkWriter, read_fast_h5_bulk  # noqa: F401
     from .pair_h5 import PairH5Writer  # noqa: F401
+    from .pair_file import PairFile, PairFileReader  # noqa: F401  (1.1.0: the reader)
     # hadron level: stored surfaces + final partons, and hadron files (PLAN_particlize_h5.md)
     from .particlize_h5 import ParticlizeFile, ParticlizeH5Writer  # noqa: F401
     from .hadrons_h5 import (HadronFile, HadronFileReader, HadronH5Writer,  # noqa: F401

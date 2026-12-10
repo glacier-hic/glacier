@@ -1,7 +1,7 @@
 # Dockerfile.prod — the GLACIER production image: X-SCAPE + MUSIC4GPU + iSS + 3dMCGlauber +
 # pyglacier + glacier-contrib, from the glacier repository at GLACIER_REF with every component
 # at its glacier.lock.toml commit (tools/glacier fetch), built in and ready to run the
-# production drivers (production/prod_AuAu_0_10_jet, prod_OO_isr, ...).
+# production drivers (production/prod_jet, prod_isr, ...).
 #
 # Layout: /opt/glacier (the repository: production/, examples/, tools/, python/ with the
 # compiled core), its X-SCAPE in /opt/glacier/external/xscape, also reachable as /opt/X-SCAPE.
@@ -119,7 +119,7 @@ ARG ACT=". /opt/miniforge3/etc/profile.d/conda.sh && conda activate xscape"
 # The glacier repository, then every component the image needs at its manifest commit with
 # its data (MUSIC's hotQCD EoS tables, iSS's HRG and delta-f tables, 3dMCGlauber's LHAPDF,
 # compiled here, and the CT10nnlo PDF set, the LBT tables, 1.2 GB unpacked); not the analyses
-# (js-analysis: users clone it).  The data are checked against data/checksums.toml.
+# (glacier-analysis: users clone it).  The data are checked against data/checksums.toml.
 RUN eval "$ACT" \
   && git clone -q "$GLACIER_REPO" /opt/glacier && cd /opt/glacier \
   && git checkout -q "$GLACIER_REF" && git log --oneline -1 \
@@ -214,7 +214,7 @@ RUN /opt/miniforge3/bin/conda create -n xscape -y --file /tmp/conda-runtime.txt 
 
 # ── The Python package lists ─────────────────────────────────────────────────────────
 # The extras of pyglacier (glacier's python/pyproject.toml): pelican (always), analysis, viz
-# and gcs, the same lists the analysis venv (js-analysis) and the Mac wheel install. Only the
+# and gcs, the same lists the analysis venv (glacier-analysis) and the Mac wheel install. Only the
 # pyproject comes over from the build, so a new X-SCAPE build reuses the package layers below
 # as long as the lists stay the same.
 COPY --from=build /opt/glacier/python/pyproject.toml /tmp/pyjetscape-pyproject.toml
@@ -279,14 +279,18 @@ RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
   && for s in glacier-entry glacier-examples glacier-utils glacier-jupyter; do \
       chmod 755 "/opt/glacier/packaging/container/$s" \
       && ln -s "/opt/glacier/packaging/container/$s" /usr/local/bin/ \
-      && ln -s "/opt/glacier/packaging/container/$s" "/usr/local/bin/xscape-${s#glacier-}" ; done
+      && ln -s "/opt/glacier/packaging/container/$s" "/usr/local/bin/xscape-${s#glacier-}" ; done \
+  && /opt/miniforge3/envs/xscape/bin/python /opt/glacier/packaging/container/make_commands.py
 # (xscape-entry, xscape-examples, xscape-utils, xscape-jupyter: the names up to js-contrib v1.9,
 #  until GLACIER 2.0)
+# make_commands.py: pyglacier's other commands ([project.scripts]: glacier-hadronize, glacier-to-root,
+# glacier-to-hepmc3, glacier-rehadronize, glacier-run-jobs), which pip would write if pyglacier
+# were pip-installed here (it is on PYTHONPATH)
 
 # PYTHONPATH: `import pyglacier` (and `import jetscape`, its shim), glacier-contrib's
 # FastHydro and PyFNOHydro from anywhere; the production scripts put pyglacier first on
 # sys.path themselves.  MUSIC_EOS_TABLE: e -> T for the analysis of pair files (as
-# js-analysis's env sets it).
+# glacier-analysis's env sets it).
 ENV CONDA_ENV=/opt/miniforge3/envs/xscape \
     PATH=/opt/miniforge3/envs/xscape/bin:/opt/miniforge3/bin:$PATH \
     LD_LIBRARY_PATH=/opt/miniforge3/envs/xscape/lib:$LD_LIBRARY_PATH \
@@ -304,6 +308,8 @@ RUN missing=$(ldd /opt/glacier/python/pyglacier/pyjetscape_core*.so \
   && cd /tmp && python /opt/glacier/packaging/container/image_check.py \
        $([ "$WITH_ANALYSIS" = 1 ] && echo --analysis) $([ "$WITH_VIZ" = 1 ] && echo --viz) \
   && if [ "$WITH_GCS" = 1 ]; then python -c "import gcsfs, google.cloud.storage; print('gcsfs', gcsfs.__version__)"; fi \
+  && glacier-hadronize --help > /dev/null && glacier-to-root --help > /dev/null && glacier-to-hepmc3 --help > /dev/null \
+  && glacier-rehadronize replay --help > /dev/null && glacier-run-jobs --help > /dev/null \
   && pelican --version | head -1 \
   && { echo "pelican CLI $PELICAN_VERSION, pelicanfs $(pip show pelicanfs | sed -n 's/^Version: //p')"; \
        echo "WITH_GCS=$WITH_GCS, WITH_ANALYSIS=$WITH_ANALYSIS, WITH_VIZ=$WITH_VIZ"; } \
@@ -337,7 +343,7 @@ LABEL org.opencontainers.image.title="glacier-prod" \
       xscape.with_viz="${WITH_VIZ}" \
       xscape.pelican="${PELICAN_VERSION}"
 
-WORKDIR /opt/glacier/production/prod_AuAu_0_10_jet
+WORKDIR /opt/glacier/production/prod_jet
 EXPOSE 8888
 ENTRYPOINT ["/usr/local/bin/glacier-entry"]
 CMD ["bash"]

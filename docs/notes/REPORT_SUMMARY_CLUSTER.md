@@ -1,10 +1,10 @@
 # Throughput summary (GB10, M3 Max, 2 × RTX 3090) and cluster GPU sizing (updated 2026-10-13)
 
 Two productions:
-- **Au+Au two-stage** (`prod_AuAu_0_10_jet`: MUSIC_1 hydro, then MUSIC_2 with jet deposition) at the
+- **Au+Au two-stage** (`prod_jet`: MUSIC_1 hydro, then MUSIC_2 with jet deposition) at the
   campaign setting: `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6`, one
   background per 15 jet events.
-- **O+O hadron files only** (`prod_OO_isr --bulk-hadrons 10 --no-particlize --no-hydro-file`).
+- **O+O hadron files only** (`prod_isr --bulk-hadrons 10 --no-particlize --no-hydro-file`).
 
 Part 1 is measured. Part 2 is an extrapolation: none of the cluster GPUs has been run.
 
@@ -28,7 +28,7 @@ On the 3090 box it gives **Au+Au +70 % (1,271 → 2,160 events/h)** and **O+O ha
 events/h by makespan; the per-event rate is in parentheses. Memory is the machine-wide peak of
 used memory (idle included), and per job the VmHWM mean [max]. Sources:
 [REPORT_FINAL_OPTIM.md](REPORT_FINAL_OPTIM.md), [BENCHMARK_2x3090.md](BENCHMARK_2x3090.md),
-`BENCHMARK_GB10.md`, `BENCHMARK_M3MAX.md`, `prod_OO_isr/README.md`, `REPORT_OO.md` (not in the repository).
+`BENCHMARK_GB10.md`, `BENCHMARK_M3MAX.md`, `prod_isr/README.md`, `REPORT_OO.md` (not in the repository).
 
 ### Au+Au two-stage
 

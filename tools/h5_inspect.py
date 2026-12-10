@@ -6,7 +6,7 @@ Works on any HDF5 file.  The files js-contrib writes also get a summary section 
 decodes their conventions:
 
 * ``xscape/hydro_evolution`` -- PyJetscape ``H5BulkWriter`` (fast_h5_bulk), ``FnoH5Writer``
-  and the ``PairH5Writer`` background/jet pairs (``prod_AuAu_0_10``, ``prod_AuAu_0_10_jet``).
+  and the ``PairH5Writer`` background/jet pairs (``prod_hydro``, ``prod_jet``).
 * ``fast_data/hydro_evolution`` -- FastHydro / fast_data files, with ``source/S`` and the
   ``arr_bg`` wake pairs.
 * legacy FNO4d files without a ``format`` attribute (``arr`` of shape

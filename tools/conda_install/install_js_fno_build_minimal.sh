@@ -132,7 +132,7 @@ fi
 # CMakeLists.txt required: Boost, ZLIB, Pythia8, HDF5
 # CMakeLists.txt optional: HepMC3, FastJet, GSL, OpenMPI, ROOT, cmake
 # fastjet is scikit-hep's conda package: the FastJet C++ library and its Python API
-# (js-analysis analysis/tutorials/jet_fastjet*.ipynb)
+# (glacier-analysis analysis/tutorials/jet_fastjet*.ipynb)
 # ---------------------------------------------------------------------------
 echo "==> Installing JETSCAPE C++ build dependencies (conda-forge)"
 ${SOLVER} install -n "${ENV_NAME}" \
@@ -152,7 +152,7 @@ ${SOLVER} install -n "${ENV_NAME}" \
 # ROOT — install before PyTorch so the solver sees all constraints at once
 # ---------------------------------------------------------------------------
 echo "==> Installing ROOT (conda-forge)"
-# ROOT >= 6.34 reads the RNTuple files of run_h5toROOT.py.  < 6.38: ROOT 6.38 titles a
+# ROOT >= 6.34 reads the RNTuple files of glacier-to-root.  < 6.38: ROOT 6.38 titles a
 # truncated-float TTree leaf with the whole leaf list ('x[n]/f[0,0,12]'), which uproot
 # can't parse (UnboundLocalError), so --format ttree --bits-p files become unreadable
 # with uproot.  Lift the cap once uproot handles it.

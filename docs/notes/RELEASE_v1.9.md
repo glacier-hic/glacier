@@ -5,30 +5,30 @@
 
 v1.9 is the last feature release of js-contrib and the content of GLACIER's first release.
 After it, js-contrib takes bug fixes only; the analyses keep changing in
-[js-analysis](https://github.com/jhputschke/js-analysis).
+[glacier-analysis](https://github.com/jhputschke/js-analysis).
 
 **Validation.** Every part was merged only when GLACIER's gate gave results identical to
 the tag `glacier-transition` (js-contrib 1d59d50) on the GB10 (CUDA) and the M3 (Metal):
 level 0 (inputs), level 1 (all tests), level 2 (short productions of every driver,
-bit-identical files) and level A (every analysis of js-analysis on fixed inputs). The intended
+bit-identical files) and level A (every analysis of glacier-analysis on fixed inputs). The intended
 output changes are listed under *Changed results*.
 
 ## The analyses in their own repository
 
 - `example/analysis/`, `example/analysis_root/`, `example/rivet_ana/` and `utils/analysis_env/`
-  (as `env/`) moved to [js-analysis](https://github.com/jhputschke/js-analysis) with their
+  (as `env/`) moved to [glacier-analysis](https://github.com/jhputschke/js-analysis) with their
   history (#100). The old places hold a pointer README. `analysis_root/` keeps frozen copies
   of `HadronFileReader.h`, `read_hadrons.C` and `hadron_distributions.C` (as of 1.8) for the
-  published tutorials; the current versions are in js-analysis.
-- The analysis venv is made by js-analysis's `env/setup_analysis_env.sh`; it clones js-contrib
+  published tutorials; the current versions are in glacier-analysis.
+- The analysis venv is made by glacier-analysis's `env/setup_analysis_env.sh`; it clones js-contrib
   into the venv (`JS_CONTRIB_REF`, default `main`) or takes yours (`--js-contrib DIR`).
 - One package list (#101): PyJetscape's extras (`analysis`, `pelican`, `viz`, `gcs`, `pythia`,
   `root`, `hepmc3`) are what the analysis venv, the production image and the Mac wheel install.
-  The image no longer contains the analyses: clone js-analysis and mount it.
+  The image no longer contains the analyses: clone glacier-analysis and mount it.
 
 ## The analyses' building blocks in the `jetscape` package (#103)
 
-What the analyses of js-analysis did in their own copies is now in the package, tested against
+What the analyses of glacier-analysis did in their own copies is now in the package, tested against
 the old code:
 
 | module | for |
@@ -58,7 +58,7 @@ lines with them (it reproduces `auau_raa.py`'s values).
   command `xscape-run-jobs`), with the same options, messages, files and exit codes; the three
   `run_jobs.sh` are thin wrappers, `--dry-run` prints every job's command. `run_commands()`
   runs any list of commands the same way (P at a time, CUDA MPS, stagger, Ctrl-C);
-  js-analysis's `oo_bias.py` launches through it. The launchers (`launch_2gpu.sh`,
+  glacier-analysis's `oo_bias.py` launches through it. The launchers (`launch_2gpu.sh`,
   `launch_2gpu_oo.sh`, `slurm_prod_array.sh`, the Z+jet campaign scripts) keep their command
   lines and get a dry run (`--dry-run`, `DRY_RUN=1`).
 
@@ -66,7 +66,7 @@ lines with them (it reproduces `auau_raa.py`'s values).
 
 The PyJetscape tutorials are still the ones written for js-contrib 1.5; updated tutorials are
 in preparation (see the note on the [Tutorials](https://jhputschke.github.io/js-contrib/tutorials/)
-page). Tutorials 05–07 now point to the analyses in js-analysis and to *Writing an analysis*.
+page). Tutorials 05–07 now point to the analyses in glacier-analysis and to *Writing an analysis*.
 Two notebooks give other numbers with v1.9 than the ones shown, and say so at their top: 03
 (the production job's droplets, their energy and the hadrons per sample; its job no longer
 matches the first events of `auau_pair_mini`) and 12 (on Linux ARM some events get another
@@ -79,13 +79,13 @@ v1.9; they move to js-analysis `validation/` later.
 
 ## Other changes since v1.8
 
-- Pb+Pb 5.02 TeV on the 2+1D AA22 chain: `analysis/PbPb-LHC/` (now in js-analysis),
+- Pb+Pb 5.02 TeV on the 2+1D AA22 chain: `analysis/PbPb-LHC/` (now in glacier-analysis),
   `config/PbPb_SIMS_2d_AA22.xml`, `rehadronize_colorless.py --ecm-hadronization`, the hole
   subtraction vectorised (150–320× faster, identical results) (#99).
 
 ## Known issues
 
-- `analysis/tutorials/jet_fastjet_awkward.ipynb` (js-analysis) stops on a campaign with an event
+- `analysis/tutorials/jet_fastjet_awkward.ipynb` (glacier-analysis) stops on a campaign with an event
   without jets (`auau_stats` of the tutorial data); it runs on `auau_pair_mini`. Older than the split.
 
 ## Changed results
@@ -106,12 +106,12 @@ v1.9; they move to js-analysis `validation/` later.
 
 | you used | now |
 |---|---|
-| `contribs/PyJetscape/example/analysis/...`, `analysis_root/`, `rivet_ana/` | the same paths in a clone of js-analysis (`analysis/`, `analysis_root/`, `rivet_ana/`) |
-| js-contrib's `utils/analysis_env` (its setup and check scripts) | js-analysis `env/setup_analysis_env.sh`, `env/check_env.py` |
+| `contribs/PyJetscape/example/analysis/...`, `analysis_root/`, `rivet_ana/` | the same paths in a clone of glacier-analysis (`analysis/`, `analysis_root/`, `rivet_ana/`) |
+| js-contrib's `utils/analysis_env` (its setup and check scripts) | glacier-analysis `env/setup_analysis_env.sh`, `env/check_env.py` |
 | your own copies of the analyses' reading, jet or window code | `jetscape.hadrons_h5`, `kinematics`, `jets`, `stitching` |
 | `importlib` / `spec_from_file_location` of a driver or `hadronize.py` | `jetscape.prod`, `jetscape.hadronize` |
 | your own job loop around the drivers | `jetscape.jobs.run_commands` (P at a time, MPS, stagger, Ctrl-C), or `run_jobs.sh --dry-run` to see the commands |
 | `--xml-set` values that were silently dropped | a message at the job's start: name the element (with `[i]` where a tag repeats) or leave the setting out |
-| the analyses inside the production image | clone js-analysis into the directory you mount: `work/js-analysis` with `-v "$PWD/work:/work"` is `/work/js-analysis` in the container |
+| the analyses inside the production image | clone glacier-analysis into the directory you mount: `work/js-analysis` with `-v "$PWD/work:/work"` is `/work/js-analysis` in the container |
 
 **Full Changelog**: https://github.com/jhputschke/js-contrib/compare/v1.8...v1.9

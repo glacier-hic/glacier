@@ -9,13 +9,13 @@ guides after a change, not production tools.
 | file | what | data it ran on |
 |---|---|---|
 | [`run_doc_blocks.py`](run_doc_blocks.py) | runs the ```` ```python ```` blocks of a guide in one namespace, with the guide's placeholder paths replaced (`--sub OLD=NEW`), all of them or only the *(tested)* ones (`--tested`); `--list` shows them | both guides (below) |
-| [`test_prov.py`](test_prov.py) | the production settings of every file of a campaign (late time step, grid, reuse) | `prod_AuAu_0_10_jet/out` |
+| [`test_prov.py`](test_prov.py) | the production settings of every file of a campaign (late time step, grid, reuse) | `prod_jet/out` |
 | [`test_hydro.py`](test_hydro.py) | a pair file: grid axes, the wake Δe, the droplets, e → T with MUSIC's table; a particlize file | the seed-1 pair and particlize files |
 | [`test_had.py`](test_had.py) | `HadronFileReader`: `hist`, `total`, `jet_minus_background` relative to the leading initiator, single events, precision and selection | the seed-1 hadron files |
 | [`test_fj.py`](test_fj.py) | FastJet in Python: classic interface with areas and ρA, and the array (awkward) interface | the seed-1 hadron files |
-| [`jets_fastjet.C`](jets_fastjet.C), [`jets_main.cxx`](jets_main.cxx) | FastJet in C++ on the ROOT files through `HadronFileReader.h`: anti-kT jets, raw and ρA-subtracted spectra (README_analysis §9) | `*_hadrons.root` of `run_h5toROOT.py` |
+| [`jets_fastjet.C`](jets_fastjet.C), [`jets_main.cxx`](jets_main.cxx) | FastJet in C++ on the ROOT files through `HadronFileReader.h`: anti-kT jets, raw and ρA-subtracted spectra (README_analysis §9) | `*_hadrons.root` of `glacier-to-root` |
 | [`contrib_test.cxx`](contrib_test.cxx) | that fjcontrib links (SoftDrop, ConstituentSubtractor) from conda-forge's `fastjet-contrib` | none |
-| [`test_oo.py`](test_oo.py) | O+O: the campaign loader, cross-section and Ncoll weights, the bookkeeping check, dN_ch/dη, v₂{2} from different oversamples, jets, the initiators | `prod_OO_isr/hard_sub_compare/sub` |
+| [`test_oo.py`](test_oo.py) | O+O: the campaign loader, cross-section and Ncoll weights, the bookkeeping check, dN_ch/dη, v₂{2} from different oversamples, jets, the initiators | `examples/validation/hard_sub_compare/sub` |
 | [`test_oo_root.py`](test_oo_root.py) | O+O to ROOT: `hadrons_to_root.py` per tag and the `events` table (writes next to the inputs: use a copy) | a copy of `sub/` |
 | [`oo_dndeta.C`](oo_dndeta.C) | RDataFrame on those files: the Ncoll-weighted bulk dN_ch/dη, each event the mean over its oversamples (22.54 at η = 0.1 for `OO_isr_seed0101`, the same as from the HDF5 file) | the output of `test_oo_root.py` |
 

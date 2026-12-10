@@ -127,7 +127,7 @@ The MUSIC4GPU README called the backends EXPERIMENTAL until a comparison of fina
 | change | motivation | validation / numbers |
 |---|---|---|
 | **Jet source slot** (MUSIC update X#138; M `b9cc8be`) | MUSIC_2 has to receive the liquefier's droplets on top of the string source. | Null test: jet leg = background in all 95 frames. |
-| **`PairH5Writer` + `prod_AuAu_0_10_jet`** (J#7) | One FNO4d-schema file per job with both legs, droplets, showers and diagnostics. A bad leg skips the event instead of writing half a pair. | Null test passes. CPU vs GPU wake: correlation ≥ 0.99999. Hydro-only production reproduced bit for bit. |
+| **`PairH5Writer` + `prod_jet`** (J#7) | One FNO4d-schema file per job with both legs, droplets, showers and diagnostics. A bad leg skips the event instead of writing half a pair. | Null test passes. CPU vs GPU wake: correlation ≥ 0.99999. Hydro-only production reproduced bit for bit. |
 | **Grid-boundary flag reset per event** (X#141) | After one hit at MUSIC's grid edge, every later event of that instance stopped at its first freeze-out check. | Flag now per event (`diag/{bg,jet}_hit_boundary`), with a warning. |
 | **`EOS_to_use` written before MUSIC is constructed** (X `a1753327`) | The first instance ran with a stale EOS (91 instead of 9): e_fo 0.243 vs 0.234, and the null test failed. | All 100 frames bit-identical after the fix. |
 | **`set_hydro_dtau` for every initial condition** (X#146) | String ICs skipped it, so the jet source's time step was 0.1 instead of 0.02 fm/c (pruning window 5× too wide). | Byte-identical; 30.9/38.0 → 29.5/35.6 s. |
@@ -335,7 +335,7 @@ The GPU saturates at ~86% busy on the GB10, with a ceiling of ~225 events/h with
 | topic | document |
 |---|---|
 | running a production (containers, SLURM, stage 2, analysis) | [`README_2stage.md`](README_2stage.md) |
-| the jet production, every option, file layouts | [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md) |
+| the jet production, every option, file layouts | [`prod_jet/README.md`](../../production/prod_jet/README.md) |
 | pair files, particlize files | [`PLAN_pair_h5_music.md`](Plans/PLAN_pair_h5_music.md), [`PLAN_particlize_h5.md`](Plans/PLAN_particlize_h5.md) |
 | iSS speed and correlated sampling | [`PLAN_iSS_optim.md`](Plans/PLAN_iSS_optim.md) |
 | memory | [`PLAN_slim_bulk_info.md`](Plans/PLAN_slim_bulk_info.md) |

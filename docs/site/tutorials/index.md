@@ -57,7 +57,7 @@ match the ones shown. Where it runs X-SCAPE, they can differ slightly from setup
 | 07 | [**The hadron pair**](pyjetscape/07_hadron_pair.ipynb): `bulk_jet − bulk_bg (+ jet_frag)` with correlated sampling; the wake around the jets, its energy, spectrum and chemistry | analysis | ready |
 | 08 | [Jets with FastJet](pyjetscape/08_jets_fastjet.ipynb): ρA subtraction, random cones and embedding, fake jets, Au+Au against the p+p reference, SoftDrop z<sub>g</sub>, the medium response in the jet cone | analysis | ready |
 | **ROOT** ||||
-| 09 | [ROOT files from Python](pyjetscape/09_root_from_python.ipynb): what `run_h5toROOT.py` writes, uproot (also streamed), the campaign's cross sections, weighted spectra; RDataFrame for PyROOT users | analysis | ready |
+| 09 | [ROOT files from Python](pyjetscape/09_root_from_python.ipynb): what `glacier-to-root` writes, uproot (also streamed), the campaign's cross sections, weighted spectra; RDataFrame for PyROOT users | analysis | ready |
 | 10 | [ROOT C++ macros](pyjetscape/10_root_cpp_macros.ipynb): `HadronFileReader.h` with ACLiC, normalised spectra, RDataFrame on RNTuples, anti-k<sub>T</sub> jets with FastJet in C++ | ROOT | ready |
 | **Extending** ||||
 | 11 | [Write an energy-loss module in Python](pyjetscape/11_python_module.ipynb): how X-SCAPE calls a module, a temperature-dependent energy loss in a brick, named in the XML, compared with LBT and MATTER + LBT; cost and pitfalls | X-SCAPE | ready |

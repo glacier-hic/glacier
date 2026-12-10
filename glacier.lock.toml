@@ -16,7 +16,7 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
-commit = "30ac3d7d780447eb43aaf73536add3aa14a3bc6a"
+commit = "80741eebe205420f8e7e39d95e473ea4e855e99d"
 path = "external/xscape"
 
 [components.music4gpu]
@@ -74,5 +74,5 @@ data = ["../LBT-tables/*"]
 # the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
 repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
-commit = "c5c6939a946e471d0dd96623b22b0d1d9a2017e1"
+commit = "44c8a89aa22b19d87e749d3a20fd6338948918d3"
 path = "external/js-analysis"

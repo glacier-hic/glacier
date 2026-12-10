@@ -885,7 +885,7 @@ def test_reader_weighs_every_event_the_same(tmp_path):
 # ───────────────────────────────────────────── hadronize.py / run_hadronize.py helpers
 def _load_example(name):
     import importlib.util
-    path = Path(__file__).resolve().parents[2] / "production" / "prod_AuAu_0_10_jet" / name
+    path = Path(__file__).resolve().parents[2] / "production" / "prod_jet" / name
     spec = importlib.util.spec_from_file_location(name[:-3], path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -1319,7 +1319,7 @@ def test_root_export_takes_initiators_from_the_particlize_file(tmp_path):
     from pyglacier.showers import INITIATOR_COLUMNS
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "production"
-                           / "prod_AuAu_0_10_jet"))
+                           / "prod_jet"))
     import run_h5toROOT as r2r
 
     a, _ = _two_seeds(tmp_path)
@@ -1457,3 +1457,28 @@ def test_hadronize_check_takes_the_files_settings_and_compares(tmp_path, capsys)
     assert hz.compare_jet_frag(str(ref), str(other), [0, 1]) == 1
     out = capsys.readouterr().out
     assert "event 1: DIFFERENT -- fragmentation 1" in out
+
+
+def test_glacier_hadronize_is_run_hadronize(tmp_path, capsys):
+    """GLACIER 1.1.0: the code is pyglacier.run_hadronize, the command glacier-hadronize; the
+    script keeps its name, its config/ and its own hadronize.py per file, the command runs
+    ``python -m pyglacier.hadronize`` with the production's hadronize.xml."""
+    import sys as _sys
+    from pyglacier import run_hadronize as mod
+    rh = _load_example("run_hadronize.py")
+    p = str(tmp_path / "s_particlize.h5")
+    _particlize_with_backgrounds(p, (0, 1))
+    capsys.readouterr()
+    assert rh.main([str(tmp_path), "--dry-run", "--tags", "jet_frag"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("run_hadronize.py (dry run): 1 particlize file(s): 1 queued")
+    assert f"{_sys.executable} {rh.HADRONIZE} <particlize>" in out
+    assert Path(rh.HADRONIZE).resolve().parent.name == "common"            # via prod_jet/
+    assert mod.main([p, "--dry-run", "--tags", "jet_frag"]) == 0          # one file: a campaign of one
+    out = capsys.readouterr().out
+    assert out.startswith("glacier-hadronize (dry run): 1 particlize file(s): 1 queued")
+    assert f"{_sys.executable} -m pyglacier.hadronize <particlize>" in out
+    # the same default settings: production/config/hadronize.xml either way
+    assert rh.Plan([]).h.hadronize_xml == mod.Plan([]).h.hadronize_xml
+    assert set(vars(mod)) - {"__builtins__", "__cached__", "__file__", "__loader__", "__name__",
+                             "__package__", "__spec__", "__doc__", "annotations"} <= set(vars(rh))

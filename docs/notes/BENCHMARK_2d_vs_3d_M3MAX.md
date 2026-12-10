@@ -2,7 +2,7 @@
 
 Measured 2026-12-02 on an Apple M3 Max (16 cores: 12 P + 4 E, 64 GB, macOS 26.2), MUSIC on Metal.
 What one jet event costs, and how many fit in an hour with several jobs at once, for the two media
-of the one-leg jet driver (`prod_AuAu_0_10_jet/run_prod_jet_single.py`'s chain):
+of the one-leg jet driver (`prod_jet/run_prod_jet_single.py`'s chain):
 
 * **3D**: 3dMCGlauber strings + 3+1D MUSIC, the RHIC bulk tune of the one-stage Au+Au validation
   (`config/AuAu_JS_tune_AA22_3d.xml`, grid 87 x 87 x 60 cells, 0.3 fm, eta +-6);
@@ -210,7 +210,7 @@ streaming on CUDA in every job, `free_streaming_history_bad` 0 everywhere.
   fresh build has none, so every job made TRENTo's centrality table again (~25 s) in its own
   directory and threw it away. With an (empty) `BUILD/trento_data` the first job writes the table
   there and all later jobs read it.
-* `LBT_TABLE_CACHE=<file>` (above, `prod_AuAu_0_10_jet/README.md`): ~15 s and 0.6 GB per job less.
+* `LBT_TABLE_CACHE=<file>` (above, `prod_jet/README.md`): ~15 s and 0.6 GB per job less.
   The rows below use both.
 
 **Jet events per hour** (3 threads per job, no MPS unless noted):

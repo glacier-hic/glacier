@@ -21,7 +21,7 @@ DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, pyt
 the example scripts) to DEST/examples, side by side as in the glacier repository, so their links
 to each other (examples -> ../../production/config) keep working; AGENTS.md and CLAUDE.md (the
 notes for coding assistants) also to DEST, unless it has them.  DEST may exist and hold other
-things (a js-analysis clone, the tools' copy); DEST/production and DEST/examples must be new or
+things (a glacier-analysis clone, the tools' copy); DEST/production and DEST/examples must be new or
 empty.  An installed tree that keeps both in one folder (up to js-contrib v1.9) is copied as it
 is, into a new or empty DEST.  Without outputs (out/, out_*/, *.h5, *.root) and caches; in a
 git checkout, the tracked files only.  Never overwrites.  The copies find the X-SCAPE tree and
@@ -37,6 +37,8 @@ import os
 import shutil
 import subprocess
 import sys
+
+from pathlib import Path
 
 from . import paths
 
@@ -57,9 +59,23 @@ def _in_git_checkout(path: str) -> bool:
         path = parent
 
 
+def _in_package_tree(src: str) -> bool:
+    """``src`` is in pyglacier's packaged tree (pyglacier/_tree of an installed wheel)."""
+    tree = paths.package_tree()
+    if tree is None:
+        return False
+    try:
+        return Path(os.path.realpath(src)).is_relative_to(os.path.realpath(tree))
+    except (OSError, ValueError):
+        return False
+
+
 def _tracked_files(src: str) -> list[str] | None:
-    """The files git tracks under ``src`` (relative paths), or None outside a checkout."""
-    if not _in_git_checkout(src):
+    """The files git tracks under ``src`` (relative paths), or None: outside a checkout, in
+    pyglacier's packaged tree, or where git tracks nothing (an installed package in a venv that
+    sits inside some other git repository: there git lists nothing, and the copy must not come
+    out empty)."""
+    if _in_package_tree(src) or not _in_git_checkout(src):
         return None
     try:
         r = subprocess.run(["git", "-C", src, "ls-files", "-z", "."], capture_output=True,
@@ -68,7 +84,7 @@ def _tracked_files(src: str) -> list[str] | None:
         return None
     if r.returncode != 0:
         return None
-    return [f for f in r.stdout.decode().split("\0") if f]
+    return [f for f in r.stdout.decode().split("\0") if f] or None
 
 
 def copy_tree(src: str, dest: str, prog: str = "glacier-examples", skip=()) -> str:
@@ -88,14 +104,36 @@ def copy_tree(src: str, dest: str, prog: str = "glacier-examples", skip=()) -> s
                 continue
             target = os.path.join(dest, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            shutil.copy2(os.path.join(src, rel), target)
+            source = os.path.join(src, rel)
+            if os.path.islink(source):        # a link stays a link (the old folder names, 1.1.0)
+                os.symlink(os.readlink(source), target)
+            else:
+                shutil.copy2(source, target)
     else:
         def ignore(_dir, names):
             top = os.path.realpath(_dir) == os.path.realpath(src)
             return {n for n in names if any(fnmatch.fnmatch(n, p) for p in _EXCLUDE)
                     or (top and n in skip)}
-        shutil.copytree(src, dest, ignore=ignore, dirs_exist_ok=True)
+        shutil.copytree(src, dest, ignore=ignore, dirs_exist_ok=True, symlinks=True)
     return src
+
+
+#: the production folders' names until 1.0.0 -> their names from 1.1.0: links in every copy,
+#: until 2.0 (a wheel cannot hold links, so the copy makes them, whatever it was copied from)
+OLD_FOLDERS = {"prod_AuAu_0_10_jet": "prod_jet", "prod_AuAu_0_10": "prod_hydro",
+               "prod_OO_isr": "prod_isr"}
+
+
+def link_old_folders(production: str) -> list[str]:
+    """In a copy of production/: a link per old folder name whose new folder is there and
+    whose old name is free -> the links made."""
+    made = []
+    for old, new in OLD_FOLDERS.items():
+        link = os.path.join(production, old)
+        if os.path.isdir(os.path.join(production, new)) and not os.path.lexists(link):
+            os.symlink(new, link)
+            made.append(old)
+    return made
 
 
 def copy_examples(dest: str) -> str:
@@ -111,6 +149,7 @@ def copy_examples(dest: str) -> str:
             raise FileExistsError(f"glacier-examples: {t} exists and is not empty; give another "
                                   "DEST (nothing is overwritten)")
     copy_tree(str(prod), targets[0], "glacier-examples")
+    link_old_folders(targets[0])
     copy_tree(str(ex), targets[1], "glacier-examples")
     for name in ("AGENTS.md", "CLAUDE.md"):            # for an assistant opened in DEST
         src, to = os.path.join(ex, name), os.path.join(dest, name)

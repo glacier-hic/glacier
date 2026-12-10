@@ -7,14 +7,116 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
-## Unreleased
+## 1.1.0 (2026-12-10)
 
-### Changed
+Layout and names, no physics change: the files of the gate's eleven short productions (Au+Au
+two-stage, particlize-only and hadrons-only, O+O, Pb+Pb Z+jet and its vacuum reference, the
+one-stage 2+1D and 3D cases) are identical to v1.9's reference, as 1.0.0's were, apart from one
+provenance attribute (`prod`, below); the two HepMC files the converter writes differ from v1.9's
+as they did for 1.0.0 (CUDA on a GB10, 2026-12-10, X-SCAPE `80741eeb` with GLACIER's banner). The old paths
+keep working until 2.0: the folders' and scripts' old names are links, the converters' old
+scripts forward to the new commands.
+
+### Where things went
+
+| GLACIER 1.0.0 | GLACIER 1.1.0 |
+|---|---|
+| `production/prod_AuAu_0_10_jet` | `production/prod_jet` (every system; the old name is a link until 2.0) |
+| `production/prod_AuAu_0_10` | `production/prod_hydro` (link until 2.0) |
+| `production/prod_OO_isr` | `production/prod_isr` (O+O and p+p ISR setups; link until 2.0) |
+| `prod_AuAu_0_10/run_jobs.sh` (the runner the others wrapped) | `production/common/run_jobs.sh`; every folder's `run_jobs.sh` runs it |
+| `prod_AuAu_0_10_jet/hadronize.py`, `run_hadronize.py`, `add_initiators.py` | `production/common/` (links in `prod_jet` until 2.0) |
+| `prod_OO_isr/rehadronize_colorless.py`, `rehadronize_icolored.py`, `rehadronize_jets.py`, `negative_hadrons.py` | `pyglacier.rehadronize` (`colorless`, `icolored`, `replay`, `negative`), the command `glacier-rehadronize`, the scripts in `production/common/` (links in `prod_isr` until 2.0) |
+| `prod_AuAu_0_10_jet/run_h5toROOT.py` | the command `glacier-to-root` (`pyglacier.h5_to_root`); the script forwards until 2.0 |
+| `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py` | the command `glacier-to-hepmc3` (`pyglacier.hepmc3_out`); the script forwards until 2.0 |
+| `prod_AuAu_0_10_jet/root_export/hadrons_to_root.py` | `python -m pyglacier.root_out`; the script forwards until 2.0 |
+| `prod_AuAu_0_10_jet/root_export/` (checks, benchmark, README) | `tools/root_export/` |
+| `prod_AuAu_0_10_jet/jet_wake.ipynb`, `prod_OO_isr/oo_isr_overview.ipynb`, `prod_AuAu_0_10/check_output.ipynb`, `wake_2d_smooth.py` | `examples/analysis/` (the hydro check as `hydro_check_output.ipynb`) |
+| `music_cpu_gpu_hydro.py`, `music_cpu_gpu_hadrons.py`, `paired_noise.py`, `wake_grid_compare.py`, `prod_OO_isr/hadro_compare/`, `hard_sub_compare/` | `examples/validation/` |
+| glacier-analysis's venv `~/.venvs/js_analysis` (conda env, kernel `js_analysis`) | `~/.venvs/glacier_analysis`, `glacier_analysis`; an existing `js_analysis` venv is updated in place |
+
+### New
+
+- `glacier-prod NAME [options]`: one production job from any folder, its output on the
+  terminal: `glacier-prod jet --events 1 --seed 1 ...` runs `run_prod_jet_single.py` (names:
+  `hydro`, `jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `isr`, as `--driver`; `--list`). Inside a
+  production tree it runs that tree's driver, elsewhere pyglacier's; `--outdir` defaults to
+  `./out`. Your first event uses it, so the commands are the same in the container, on a Mac
+  and in a source build, with no `glacier-examples` copy first. `glacier-run-jobs --driver` now
+  also prefers the current folder's production tree.
+- `run_jobs.sh --driver NAME` (and `glacier-run-jobs --driver`): any production driver from a
+  production folder's runner, e.g. `prod_jet/run_jobs.sh --driver jet|jet-wake-2d|vacuum`
+  (`run_prod_jet_single.py`, `run_prod_wake_2d.py`, `run_prod_vacuum.py`; `jet-wake` is
+  `run_prod_jet.py`, `hydro` `run_prod.py`), instead of `PROD_SCRIPT=… ../prod_hydro/run_jobs.sh`; their files are named `single_jet_…` (or
+  `<system>_single_jet_…`), `pp_vacuum_…` and `wake_2d_…` without `TAG_PREFIX` (before:
+  `AuAu_0_10_…` for every one of them). `glacier-run-jobs --driver D` takes any `./run_jobs.sh` example's
+  arguments from any folder: OUTDIR defaults to `./out` there (no longer the driver's folder,
+  inside the package when installed), and a relative `../config/X.xml` that does not exist from
+  there is the driver's. The website's `run_jobs.sh` examples show the command next to them.
+- `pyglacier.pair_file`: `PairFile` and `PairFileReader` read the hydro pair files (grid,
+  frames of either leg, the difference, the live frames in either freeze-out convention,
+  droplets, diag, showers, e → T with the file's EoS); `HadronFileReader.event_info(g).pair()`
+  leads from a hadron-level event to its pair file. The website's Hydro and hadrons page uses
+  them.
+- `glacier-rehadronize replay` replays a file Colorless made (no `hadronization_input/`) from its
+  `partons/` with the job's settings and seeds (`colorless --job`), `--check` included;
+  `negative` refuses such files (Colorless already writes the holes' hadrons).
+- `rehadronize icolored` takes iColored's settings from the file's `jet_hadronization_xml`, else
+  from the O+O user XML, or `--hadronization-xml` (it had a copy of an O+O job's block).
+- `glacier-hadronize`: stage 2 as a command, from any directory (`pyglacier.run_hadronize`, the
+  code of `run_hadronize.py`, which stays with its options and its own `hadronize.py`). It runs
+  `python -m pyglacier.hadronize` per file; the hadrons are the same, dataset for dataset (checked
+  on the gate's Au+Au two-stage files).
+- The production image has pyglacier's commands (`glacier-hadronize`, `glacier-to-root`,
+  `glacier-to-hepmc3`, `glacier-rehadronize`, `glacier-run-jobs`): pyglacier is on `PYTHONPATH` there, not
+  pip-installed, so `packaging/container/make_commands.py` writes them as pip would; the build
+  checks that they run.
+- Website: Run → Hadronization, every way to make the hadrons (bulk and jets, in the job or
+  afterwards), what each production stores for it, where the scripts are, and the checks.
+- Mac: Python-only patch releases. The pyglacier wheel carries the production drivers, examples
+  and tools (`pyglacier/_tree`; `packaging/stage_pyglacier_tree.py`), which until 1.0.0 were in
+  the glacier-macos wheel; glacier-macos X.Y requires `pyglacier>=X.Y.Z,<X.(Y+1)` instead of one
+  version. A 1.1.Z that changes no compiled code is a new pyglacier wheel and lock only
+  (`packaging/macos/build_pyglacier.sh`, `release.sh --pyglacier-only`, on any OS), and an
+  installed 1.1 environment updates with `uv pip sync`. `check_python_only.sh` decides: it
+  stops such a release when the manifest, `data/`, the bindings (`python/src/`) or the wheel's
+  own build changed since `v$XSCAPE_VERSION`. `pyglacier.paths` looks in the checkout, then the
+  wheel's `_tree`, then a 1.0 wheel's tree; `glacier-selftest` names the pyglacier version.
+
+### Changes
 
 - The start-up banner is GLACIER's (X-SCAPE `glacier`
   [#1](https://github.com/glacier-hic/X-SCAPE/pull/1)): the GLACIER logo (colored on a terminal),
   `GLACIER version = X.Y.Z`, and `based on X-SCAPE 3.0 RC (includes JETSCAPE 4.0.2)` with the
   JETSCAPE citation. Output files are unchanged.
+- File names follow the system of the `--user-xml` (`PbPb_0_30_jet_…`, `NeNe_0_10_jet_…`,
+  `pp_isr_…`); the default XMLs give 1.0.0's names. `TAG_PREFIX` and `--out` still choose; an
+  OUTDIR keeps the prefix it holds, so a campaign begun with 1.0.0 resumes under its names.
+- `glacier-examples` keeps links in a copy and makes the old folder names there (a wheel cannot
+  hold links); the launchers and SLURM scripts also run 1.0.0's images.
+- `production/config/*.xml` and `*.yaml` are unchanged, comments and `<outputFilename>`
+  included: every output stores their text.
+- `glacier-rehadronize` on a jet file `hadronize.py` made (its partons are in the particlize
+  file) points at `hadronize.py --tags jet_frag` / `--check` instead of asking for
+  `--store-partons`; `icolored` warns about partons without colour tags (LBT in the in-medium
+  jet drivers), from which it makes no hadrons.
+- `.gitignore` (here and in glacier-analysis) leaves out editors' and IDEs' own files: VS Code
+  (`.vscode/`), JetBrains (`.idea/`), Visual Studio, Zed, Fleet, Eclipse, Sublime, Spyder,
+  Vim/Emacs backups, `.claude/settings.local.json`, `.DS_Store`.
+- `test_h5_tooling_imports_without_the_compiled_extension` passes with an editable install of
+  pyglacier (`pip install -e python/`), whose finder had loaded the checkout's compiled core
+  into the test's copy without it.
+- `glacier-examples` and `glacier-utils` copy everything from an installed package that sits in a
+  venv inside some other git repository (a project's `.venv`): they asked git for the tracked
+  files, git listed none, and the copy came out empty without an error (also in 1.0.0; found by
+  the 1.1.0 Mac wheel test). They now copy the packaged tree whole and use git only where it
+  tracks the files.
+
+### Output
+
+- `prod`, which said `PyJetscape/example/prod_AuAu_0_10_jet`, names the driver
+  (`production/prod_jet/run_prod_jet.py`, ...); the ROOT files' provenance names
+  `glacier-to-root`. The gate treats `prod` as provenance, like `producer`.
 
 ## 1.0.0 (2026-12-09)
 

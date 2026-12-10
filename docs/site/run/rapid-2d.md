@@ -35,33 +35,60 @@ for dN/dη from it).
 
 ## Running
 
-From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on
-[the container page](../install/container.md); on a Mac: in the wheel's environment, in the copy
-`glacier-examples` makes). Every job runs in its own working directory, so several can run at once:
+`glacier-prod jet` runs the driver from any folder (first tab; in the container inside the image,
+as on [the container page](../install/container.md)); `python run_prod_jet_single.py` is the same
+in `prod_jet/` of the examples (second tab). Every job runs in its own working directory, so several can run at once:
 
-```bash
-# one job: 10 jet events, a new medium every event, free streaming on the GPU
-python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
-    --events 10 --seed 1 --outdir OUT/test2d
+=== "From any folder"
 
-# the campaign setting: one medium for 20 jets, ten pTHat windows, jets only (no bulk hadrons)
-python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
-    --events 200 --reuse 20 --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
-    --parton-ymax 1 --parton-y-mode any --no-bulk-hadrons --seed 2 --outdir OUT/jets2d
+    ```bash
+    # one job: 10 jet events, a new medium every event, free streaming on the GPU
+    glacier-prod jet --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --events 10 --seed 1 --outdir OUT/test2d
 
-# the medium alone: bulk hadrons only, 100 media, 5 iSS samples each
-python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
-    --bulk-only --bulk-oversample 5 --events 100 --seed 3 --outdir OUT/bulk2d
-```
+    # the campaign setting: one medium for 20 jets, ten pTHat windows, jets only (no bulk hadrons)
+    glacier-prod jet --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --events 200 --reuse 20 --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
+        --parton-ymax 1 --parton-y-mode any --no-bulk-hadrons --seed 2 --outdir OUT/jets2d
+
+    # the medium alone: bulk hadrons only, 100 media, 5 iSS samples each
+    glacier-prod jet --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --bulk-only --bulk-oversample 5 --events 100 --seed 3 --outdir OUT/bulk2d
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    # one job: 10 jet events, a new medium every event, free streaming on the GPU
+    python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --events 10 --seed 1 --outdir OUT/test2d
+
+    # the campaign setting: one medium for 20 jets, ten pTHat windows, jets only (no bulk hadrons)
+    python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --events 200 --reuse 20 --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
+        --parton-ymax 1 --parton-y-mode any --no-bulk-hadrons --seed 2 --outdir OUT/jets2d
+
+    # the medium alone: bulk hadrons only, 100 media, 5 iSS samples each
+    python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --bulk-only --bulk-oversample 5 --events 100 --seed 3 --outdir OUT/bulk2d
+    ```
 
 A campaign of many jobs, 10 at a time (`run_jobs.sh`: N jobs of E events, new seeds, finished jobs skipped
 when the command is run again; on one NVIDIA GPU add `--mps`):
 
-```bash
-PROD_SCRIPT=$PWD/run_prod_jet_single.py TAG_PREFIX=single_jet_seed \
-  ../prod_AuAu_0_10/run_jobs.sh -j 10 100 200 0 OUT/campaign2d \
-  --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --reuse 20 --no-bulk-hadrons
-```
+=== "From any folder"
+
+    ```bash
+    glacier-run-jobs --driver jet -j 10 100 200 0 OUT/campaign2d \
+      --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --reuse 20 --no-bulk-hadrons
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    ./run_jobs.sh --driver jet -j 10 100 200 0 OUT/campaign2d \
+      --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --reuse 20 --no-bulk-hadrons
+    ```
 
 ### Bulk hadrons
 
@@ -79,11 +106,21 @@ and every jet event gets its own sample of the unmodified medium (the medium doe
 | `--bulk-eta-max X`, `--bulk-charged` | keep only hadrons with \|η\| < X (default: the jet file's `--eta-max`), only charged ones |
 | `--bulk-2d-ymax Y` | 2+1D media: the bulk file is a complete boost-invariant event at \|η\| < Y (default 1; 0: one unit of η<sub>s</sub>, as the earlier files) |
 
-```bash
-# jets with 5 bulk samples per jet event
-python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
-    --events 200 --reuse 20 --bulk-oversample 5 --seed 4 --outdir OUT/jets_bulk2d
-```
+=== "From any folder"
+
+    ```bash
+    # jets with 5 bulk samples per jet event
+    glacier-prod jet --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --events 200 --reuse 20 --bulk-oversample 5 --seed 4 --outdir OUT/jets_bulk2d
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    # jets with 5 bulk samples per jet event
+    python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu \
+        --events 200 --reuse 20 --bulk-oversample 5 --seed 4 --outdir OUT/jets_bulk2d
+    ```
 
 - **Cost:** one bulk sample adds about 0.1 s per jet event on an M3 Max; with `--bulk-oversample 5` a
   2+1D jet event takes about 1.1 s (a new medium every event), 1.2 s on the GB10.

@@ -72,9 +72,9 @@ apptainer exec --nv glacier_prod.sif nvidia-smi
 `image_check.py` ends with `image_check: all ok` (it also runs when the image is built).
 
 **Your first event, analysed**, line by line: a clone of
-[js-analysis](https://github.com/glacier-hic/glacier-analysis) (the analyses, not in the image) in
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis) (the analyses, not in the image) in
 `./work/`, one O+O event through the whole chain (under a minute on a GPU, the hadron files in
-`./work/out_oo/`), and its analysis with js-analysis's `analysis/tutorials/first_event.py`:
+`./work/out_oo/`), and its analysis with glacier-analysis's `analysis/tutorials/first_event.py`:
 
 ```bash
 mkdir -p work
@@ -115,7 +115,7 @@ Where things are:
 | X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
 | glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
 | the examples and production scripts | `/opt/glacier/production` and `/opt/glacier/examples` (`$EX` below: the production) |
-| Docker's start directory | `$EX/prod_AuAu_0_10_jet` (Apptainer: the directory you start it from) |
+| Docker's start directory | `$EX/prod_jet` (Apptainer: the directory you start it from) |
 | your files | `/work` (you mount it) |
 
 ```bash
@@ -127,8 +127,8 @@ EX=/opt/glacier/production
 ## 1 The production scripts
 
 The productions run from the image's scripts, with their outputs in `/work`. Their full
-documentation: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md)
-(Au+Au with jets), [`prod_OO_isr/README.md`](../../production/prod_OO_isr/README.md)
+documentation: [`prod_jet/README.md`](../../production/prod_jet/README.md)
+(Au+Au with jets), [`prod_isr/README.md`](../../production/prod_isr/README.md)
 (O+O with ISR), [`README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md) (the two stages);
 for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildContainerProd.md#running-the-image).
 
@@ -136,7 +136,7 @@ for clusters, SLURM arrays and several GPUs: [`BuildContainerProd.md`](BuildCont
 IMG=ghcr.io/glacier-hic/glacier-prod:cu126
 mkdir -p prod
 
-# Au+Au 0-10 % with a jet: 2 events (Docker starts in prod_AuAu_0_10_jet)
+# Au+Au 0-10 % with a jet: 2 events (Docker starts in prod_jet)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
 
@@ -146,7 +146,7 @@ docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG 
 
 # O+O with initial-state radiation (another directory: -w)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" \
-  -w /opt/glacier/production/prod_OO_isr $IMG \
+  -w /opt/glacier/production/prod_isr $IMG \
   python run_prod_oo_isr.py --events 2 --seed 5 --outdir /work/out_oo
 
 # stage 2 (hadronization) needs no GPU
@@ -183,7 +183,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-
 `work/production/` now holds the production scripts, their notebooks and the user XMLs
 (`config/`), `work/examples/` the Pythonic examples (`pythonic/`) and the toy modules
 (`python_modules/`), editable on the host with your own editor. The analyses
-are in js-analysis, cloned into `work/glacier-analysis` ([§3](#3-analysis-only)). `glacier-examples`
+are in glacier-analysis, cloned into `work/glacier-analysis` ([§3](#3-analysis-only)). `glacier-examples`
 never overwrites: for a fresh copy give a new directory.
 
 Run one, here the O+O workflow as a script ([`oo_workflow.py`](../../examples/pythonic/oo_workflow.py):
@@ -279,7 +279,7 @@ No GPU and no simulation: the image is the analysis environment. Leave out `--gp
 
 The physics analyses (R_AA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT readers,
 the Rivet analyses) are not in the image: they live in
-[js-analysis](https://github.com/glacier-hic/glacier-analysis). Clone it once on the host into the
+[glacier-analysis](https://github.com/glacier-hic/glacier-analysis). Clone it once on the host into the
 directory you mount at `/work`, so that it is at `/work/glacier-analysis`, editable on the host, and
 the results land in your clone; mount the production files next to it:
 
@@ -316,14 +316,14 @@ the readers for whole campaigns, ROOT files with uproot, the analysis notebooks:
 |---|---|---|
 | `pythonic/oo_analysis.ipynb` | `glacier-examples`' copy | the O+O hadron files **streamed from the OSDF** (public, nothing to download) |
 | `pythonic/oo_workflow.ipynb` (sections 4-6) | `glacier-examples`' copy | the hadron files of your own run |
-| `prod_AuAu_0_10_jet/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
-| `prod_OO_isr/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
-| `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your js-analysis clone | a production directory |
-| `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your js-analysis clone | the outputs of `wake_hadrons.py`, `wake_observables.py` |
+| `examples/analysis/jet_wake.ipynb` | `glacier-examples`' copy | a pair file and its hadron files |
+| `examples/analysis/oo_isr_overview.ipynb` | `glacier-examples`' copy | an O+O production |
+| `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory |
+| `analysis/wake_hadrons.ipynb`, `analysis/wake_observables.ipynb` | your glacier-analysis clone | the outputs of `wake_hadrons.py`, `wake_observables.py` |
 
 Remote files: pelicanfs reads `osdf://` paths in place (public namespaces need no token; a
 protected one: `-e BEARER_TOKEN_FILE=/work/token`); the `-gcs` images read `gs://`.
-Without a container, the same packages come as a venv: [js-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md).
+Without a container, the same packages come as a venv: [glacier-analysis `env/`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md).
 
 ---
 
@@ -367,9 +367,9 @@ EX=/opt/glacier/production
 
 # 1 productions (more in BuildContainerProd.md: SLURM arrays, several GPUs): stage 1 on the GPU,
 #   stage 2 (the hadrons) on the CPU
-apptainer exec --nv --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+apptainer exec --nv --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
   python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
-apptainer exec --pwd $EX/prod_AuAu_0_10_jet --bind $W:/work glacier_prod.sif \
+apptainer exec --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
   python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
 
 # 2 the examples, a script of your own
@@ -377,7 +377,7 @@ apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
 apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work glacier_prod.sif \
   python oo_workflow.py --events 3 --outdir /work/out_oo
 
-# 3 analysis, no GPU: js-analysis cloned into $W, then your own scripts
+# 3 analysis, no GPU: glacier-analysis cloned into $W, then your own scripts
 git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # once
 apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_oo
@@ -420,7 +420,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 | outputs owned by root | Docker without `--user "$(id -u):$(id -g)"`; `sudo chown -R $USER work/` once |
 | `No CUDA device found ... falling back to CPU` | no `--gpus all` / `--nv`, or the driver is older than the image's CUDA: `nvidia-smi`, take `cu124` for R550 drivers |
 | `docker: could not select device driver "" with capabilities: [[gpu]]` | the NVIDIA Container Toolkit is not installed on the host |
-| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_AuAu_0_10_jet` or use the full path |
+| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_jet` or use the full path |
 | `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `JobDir: not found: .../music_input` | `JETSCAPE_BUILD` or `XSCAPE` set to something else; in the image leave them unset |
 | `ModuleNotFoundError: awkward` (fastjet, Jupyter, ...) | a `-slim` image, or an image older than 2026-10-28 |
@@ -439,6 +439,10 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 | `glacier-utils [DEST]` | copies GLACIER's tools to `DEST` (default `/work/utils`) |
 | `glacier-jupyter [DIR] [options]` | JupyterLab in `DIR` (default `/work`), port `$JUPYTER_PORT` (8888); 0.0.0.0 in Docker, 127.0.0.1 in Apptainer (`$JUPYTER_IP`) |
 | `glacier-entry` | the entrypoint: a writable `HOME` for `docker --user`, then your command |
+| `glacier-to-root`, `glacier-to-hepmc3` | hadron files → ROOT (a campaign), → HepMC3 (images from GLACIER 1.1 on; before: `python -m pyglacier.h5_to_root`, `python -m pyglacier.hepmc3_out`) |
+| `glacier-hadronize INPUTS -j P [options]` | stage 2: a campaign's particlize files → hadron files, as `run_hadronize.py` (from 1.1 on) |
+| `glacier-rehadronize MODE` | a jet file's jets again: `colorless`, `icolored`, `replay`, `negative` (from 1.1 on; before: `python rehadronize_*.py` in `prod_OO_isr/`) |
+| `glacier-run-jobs` | the campaign runner the productions' `run_jobs.sh` call (from 1.1 on) |
 | `python /opt/glacier/packaging/container/image_check.py [--analysis] [--viz]` | checks the image |
 
 **Environment** (set in the image):

@@ -74,7 +74,7 @@ def _einsum_resample(arr, src, out):
     return result
 
 
-# MUSIC's Au+Au grid and the FNO output grid of prod_AuAu_0_10 (grid_fno.yaml)
+# MUSIC's Au+Au grid and the FNO output grid of prod_hydro (grid_fno.yaml)
 MUSIC = Grid(nx=100, ny=100, neta=60, ntau=6, x_min=-15.0, dx=0.3, y_min=-15.0, dy=0.3,
              eta_min=-6.0, deta=0.2, tau_min=0.4, dtau=0.1)
 FNO = Grid.from_bounds((-12.20625, 12.20625, 64), (-12.20625, 12.20625, 64),

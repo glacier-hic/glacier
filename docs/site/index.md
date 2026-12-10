@@ -97,32 +97,31 @@ iSS for the medium's hadrons.
 === "Linux + NVIDIA GPU (container)"
 
     ```bash
-    docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0
+    docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0
     mkdir -p work
     git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
-    # one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
+    # one Au+Au event with a jet on the GPU: the hadron files to work/out_auau
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-      ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 bash -c \
-      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
-       python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
+      ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0 \
+      glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     # its analysis, from the glacier-analysis clone (no GPU needed)
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
-      ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
+      ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0 python analysis/tutorials/first_event.py /work/out_auau
     ```
 
-    Everything lands in `./work/`, which the container sees as `/work`: the examples, the
-    glacier-analysis clone and the event's hadron files. Other CUDA versions, Apptainer and Jupyter:
+    Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis
+    clone and the event's hadron files. `glacier-prod jet` runs the one-stage driver from any
+    folder ([The run commands](run/commands.md)). Other CUDA versions, Apptainer and Jupyter:
     [Production container](install/container.md).
 
 === "Mac, Apple Silicon (wheel)"
 
     ```bash
     curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
-    source ~/.venvs/glacier-1.0.0/bin/activate
+    source ~/.venvs/glacier-1.1.0/bin/activate
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-    glacier-examples ~/glacier-work
-    cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+    glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
@@ -143,7 +142,7 @@ iSS for the medium's hadrons.
         fetches the LBT tables (240 MB) and `glacier-selftest` checks the environment:
 
         ```bash
-        VER=1.0.0
+        VER=1.1.0
         mkdir -p ~/glacier-work && cd ~/glacier-work
         curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
         uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -153,7 +152,7 @@ iSS for the medium's hadrons.
         glacier-selftest
         ```
 
-        Then the last four lines of the block above.
+        Then the last three lines of the block above.
 
 === "Source build"
 
@@ -161,9 +160,8 @@ iSS for the medium's hadrons.
     cd glacier
     conda activate js_fno
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-    (cd production/prod_AuAu_0_10_jet &&
-     python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-       --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau)
+    glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+      --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     source ~/glacier-analysis/env/use_tree.sh "$PWD"
     cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
@@ -177,12 +175,12 @@ iSS for the medium's hadrons.
     ```bash
     git clone https://github.com/glacier-hic/glacier-analysis.git && cd glacier-analysis
     env/setup_analysis_env.sh
-    source ~/.venvs/js_analysis/bin/activate
+    source ~/.venvs/glacier_analysis/bin/activate
     python env/check_env.py
     python analysis/tutorials/first_event.py /path/to/out_auau
     ```
 
-    `setup_analysis_env.sh` makes the venv `~/.venvs/js_analysis`, `check_env.py` checks it, and
+    `setup_analysis_env.sh` makes the venv `~/.venvs/glacier_analysis`, `check_env.py` checks it, and
     `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including
     files on the [OSDF](run/osdf.md). See [Analysis environment](install/analysis-env.md).
 
@@ -266,9 +264,9 @@ simulations in a publication, cite the papers listed in
 !!! info "Status"
     GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier`
     branch, X-SCAPE `contrib` plus the build hook of the bindings), MUSIC4GPU, iSS, 3dMCGlauber,
-    freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.0.0**; the
+    freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.1.0**; the
     Mac wheel, the `pyglacier` package and the production images carry its number: the images
-    are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.0.0` etc.
+    are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.1.0` etc.
     See [Contribs and repositories](reference/contribs.md) for the full list of components.
 
     GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical

@@ -32,12 +32,12 @@ background), the Z's leptons inside the detector acceptance, and hadron files ma
 
 | option | |
 |---|---|
-| `--user-xml …/PbPb_0_30_ZJet.xml --grid …/grid_PbPb.yaml` | the Z+jet XML and the Pb+Pb grid |
-| `--pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 --jets-per-bin 4` | the windows: the p_T^Z > 40 GeV cross section is spread evenly over them, so little is lost to the window weights |
-| `--lepton-ptmin 20 --lepton-etamax 2.5` | both leptons p_T > 20 GeV, \|η\| < 2.5 (the CMS and ATLAS Z–hadron cuts); failing events are regenerated before any hydro, and the cross sections corrected |
-| `--hadrons-only --oversample 40 --n-frag 40 --correlated` | hadron files only, 40 correlated samples per jet event |
-| `--eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0` | all final particles at \|η\| < 2.6, no positions, rounded |
-| `TAG_PREFIX=PbPb_0_30_seed` (environment) | names the files `PbPb_0_30_<campaign>_…` instead of `AuAu_0_10_jet_…` |
+| `--user-xml …/PbPb_0_30_ZJet.xml` `--grid …/grid_PbPb.yaml` | the Z+jet XML and the Pb+Pb grid |
+| `--pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200` `--jets-per-bin 4` | the windows: the p_T^Z > 40 GeV cross section is spread evenly over them, so little is lost to the window weights |
+| `--lepton-ptmin 20` `--lepton-etamax 2.5` | both leptons p_T > 20 GeV, \|η\| < 2.5 (the CMS and ATLAS Z–hadron cuts); failing events are regenerated before any hydro, and the cross sections corrected |
+| `--hadrons-only` `--oversample 40` `--n-frag 40` `--correlated` | hadron files only, 40 correlated samples per jet event |
+| `--eta-max 2.6` `--no-x` `--hadron-keep-bits-p 12` `--hadron-keep-bits-x 8` `--keep-primaries 0` | all final particles at \|η\| < 2.6, no positions, rounded |
+| `TAG_PREFIX=PbPb_0_30_seed` (environment) | names the files `PbPb_0_30_<campaign>_…`; without it they follow the XML's system, `PbPb_0_30_jet_<campaign>_…` (GLACIER 1.1.0; before, `AuAu_0_10_jet_…` for every XML) |
 
 `--trigger Z` comes from the XML; `--trigger-ymax Y` would add a Z rapidity cut (the
 campaigns apply \|y_Z\| offline). There is no cut on the recoiling parton.
@@ -51,7 +51,7 @@ do, and the Z, its recoil and the background stay bit-identical for the same see
 
 !!! warning "A current image"
     The Z trigger, `--hadrons-only` and `TAG_PREFIX` need an image built from the current code.
-    Check it first: `python run_prod_jet.py --help` must list `--trigger`, and a `--dry-run`
+    Check it first: `glacier-prod jet-wake --help` (or `python run_prod_jet.py --help`) must list `--trigger`, and a `--dry-run`
     must print `trigger Z (lepton pT > 20 GeV, lepton |eta| < 2.5)`, `EOS 91` and
     `eCMforHadronization 5020`. Pin the image by digest for the campaign.
 
@@ -59,21 +59,41 @@ do, and the Z, its recoil and the background stay bit-identical for the same see
 
 Check with `--dry-run` inside the image (no GPU work), then run. In Docker:
 
-```bash
-IMG=ghcr.io/glacier-hic/glacier-prod:cu126                      # pinned by digest for a campaign
-D=/opt/glacier/production/config
-mkdir -p ~/prod/lbt_cache
-docker run -d --name zjet --gpus all --user "$(id -u):$(id -g)" \
-  -e TAG_PREFIX=PbPb_0_30_seed -e OMP_NUM_THREADS=5 -e OMP_WAIT_POLICY=passive \
-  -e MUSIC_CUDA_SYNC=block -e LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-  -v "$HOME/prod:/work" $IMG \
-  ./run_jobs.sh -j 3 --stagger 12 --campaign zjet_test 10 96 0 /work/zjet_test \
-    --user-xml $D/PbPb_0_30_ZJet.xml --grid $D/grid_PbPb.yaml \
-    --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 --jets-per-bin 4 \
-    --lepton-ptmin 20 --lepton-etamax 2.5 \
-    --hadrons-only --oversample 40 --n-frag 40 --correlated \
-    --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0
-```
+=== "From any folder"
+
+    ```bash
+    IMG=ghcr.io/glacier-hic/glacier-prod:cu126                      # pinned by digest for a campaign
+    D=/opt/glacier/production/config
+    mkdir -p ~/prod/lbt_cache
+    docker run -d --name zjet --gpus all --user "$(id -u):$(id -g)" \
+      -e TAG_PREFIX=PbPb_0_30_seed -e OMP_NUM_THREADS=5 -e OMP_WAIT_POLICY=passive \
+      -e MUSIC_CUDA_SYNC=block -e LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+      -v "$HOME/prod:/work" $IMG \
+      glacier-run-jobs --driver jet-wake -j 3 --stagger 12 --campaign zjet_test 10 96 0 /work/zjet_test \
+        --user-xml $D/PbPb_0_30_ZJet.xml --grid $D/grid_PbPb.yaml \
+        --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 --jets-per-bin 4 \
+        --lepton-ptmin 20 --lepton-etamax 2.5 \
+        --hadrons-only --oversample 40 --n-frag 40 --correlated \
+        --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    IMG=ghcr.io/glacier-hic/glacier-prod:cu126                      # pinned by digest for a campaign
+    D=/opt/glacier/production/config
+    mkdir -p ~/prod/lbt_cache
+    docker run -d --name zjet --gpus all --user "$(id -u):$(id -g)" \
+      -e TAG_PREFIX=PbPb_0_30_seed -e OMP_NUM_THREADS=5 -e OMP_WAIT_POLICY=passive \
+      -e MUSIC_CUDA_SYNC=block -e LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+      -v "$HOME/prod:/work" $IMG \
+      ./run_jobs.sh -j 3 --stagger 12 --campaign zjet_test 10 96 0 /work/zjet_test \
+        --user-xml $D/PbPb_0_30_ZJet.xml --grid $D/grid_PbPb.yaml \
+        --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 --jets-per-bin 4 \
+        --lepton-ptmin 20 --lepton-etamax 2.5 \
+        --hadrons-only --oversample 40 --n-frag 40 --correlated \
+        --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0
+    ```
 
 **The liquefier's frame.** `PbPb_0_30_ZJet.xml` doesn't set `<CausalLiquefier><frame>`, so
 the build's default applies.
@@ -107,16 +127,27 @@ then the upload to the OSDF ([Data on the OSDF](osdf.md)).
 
 ### The pp reference
 
-`prod_AuAu_0_10_jet/run_prod_vacuum.py` runs the same XML's PythiaGun and Matter in vacuum (no
+`prod_jet/run_prod_vacuum.py` runs the same XML's PythiaGun and Matter in vacuum (no
 initial state, hydro, LBT or liquefier), with Colorless hadronization at the PythiaGun's
 energy. It runs on the CPU, ~0.02 s per event on the GB10, so 12,000 events take minutes:
 
-```bash
-python run_prod_vacuum.py --events 12000 --seed 900001 --campaign zjet_pp \
-  --user-xml $D/PbPb_0_30_ZJet.xml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \
-  --lepton-ptmin 20 --lepton-etamax 2.5 \
-  --n-frag 40 --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --outdir /work/zjet_pp
-```
+=== "From any folder"
+
+    ```bash
+    glacier-prod vacuum --events 12000 --seed 900001 --campaign zjet_pp \
+      --user-xml $D/PbPb_0_30_ZJet.xml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \
+      --lepton-ptmin 20 --lepton-etamax 2.5 \
+      --n-frag 40 --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --outdir /work/zjet_pp
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    python run_prod_vacuum.py --events 12000 --seed 900001 --campaign zjet_pp \
+      --user-xml $D/PbPb_0_30_ZJet.xml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \
+      --lepton-ptmin 20 --lepton-etamax 2.5 \
+      --n-frag 40 --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --outdir /work/zjet_pp
+    ```
 
 It writes one `<stem>_hadrons_jet_frag.h5` (attribute `vacuum`), read like the Pb+Pb jet files.
 Give it seeds of its own: the Pb+Pb campaigns' seeds would give the same Pythia events.
@@ -206,8 +237,9 @@ or writers (the hadrons come from stage 2); an output grid inside MUSIC's grid.
 - **The output grid.** The default grid (±12.2 fm) fits, but the jet leg can reach its edge:
   `grid_PbPb.yaml` is larger with the same cells (files of different grids don't go into one
   training set).
-- **Names.** `TAG_PREFIX=PbPb_0_10_seed` names the files `PbPb_0_10_…` (letters, digits,
-  `.`, `_`, `-`, ending in `_seed`; one per OUTDIR), or put the system into the campaign name.
+- **Names.** The files follow the XML's system, `PbPb_0_10_jet_…` (GLACIER 1.1.0);
+  `TAG_PREFIX=PbPb_0_10_seed` names them `PbPb_0_10_…` (letters, digits, `.`, `_`, `-`, ending
+  in `_seed`; one per OUTDIR).
 
 ### 2. Your XML from outside the container
 
@@ -226,17 +258,33 @@ during a campaign.
 
 ### 3. A first event, then the campaign
 
-```bash
-# in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
-apptainer exec --nv --env MUSIC_CUDA_SYNC=block --pwd "$PROD" \
-  --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
-  python run_prod_jet.py --user-xml /xml/PbPb_0_10_jet.xml --events 3 --seed 1 \
-    --write-particlize both --outdir /work/PbPb_test --out PbPb_0_10_jet_seed0001.h5 --dry-run
-# ... the same without --dry-run, then stage 2
-apptainer exec --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
-  ./run_hadronize.py /work/PbPb_test -j 3 --oversample 100 --n-frag 20
-```
+=== "From any folder"
+
+    ```bash
+    # in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")
+    PROD=/opt/glacier/production/prod_jet
+    apptainer exec --nv --env MUSIC_CUDA_SYNC=block --pwd "$PROD" \
+      --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
+      glacier-prod jet-wake --user-xml /xml/PbPb_0_10_jet.xml --events 3 --seed 1 \
+        --write-particlize both --outdir /work/PbPb_test --out PbPb_0_10_jet_seed0001.h5 --dry-run
+    # ... the same without --dry-run, then stage 2
+    apptainer exec --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
+      glacier-hadronize /work/PbPb_test -j 3 --oversample 100 --n-frag 20
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    # in the container (Apptainer; Docker with -v "$PWD/xml:/xml:ro" -v "$PWD/prod:/work")
+    PROD=/opt/glacier/production/prod_jet
+    apptainer exec --nv --env MUSIC_CUDA_SYNC=block --pwd "$PROD" \
+      --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
+      python run_prod_jet.py --user-xml /xml/PbPb_0_10_jet.xml --events 3 --seed 1 \
+        --write-particlize both --outdir /work/PbPb_test --out PbPb_0_10_jet_seed0001.h5 --dry-run
+    # ... the same without --dry-run, then stage 2
+    apptainer exec --pwd "$PROD" --bind "$PWD/xml:/xml,$SCRATCH/prod:/work" glacier_prod.sif \
+      ./run_hadronize.py /work/PbPb_test -j 3 --oversample 100 --n-frag 20
+    ```
 
 One event against Au+Au, measured on the GB10 (one job alone, pT̂ 50–70 GeV,
 `--write-particlize both`, default output grid, 100 oversamples):
@@ -263,6 +311,7 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
       ./run_jobs.sh -j 4 --stagger 12 --campaign PbPb_c1 20 15 0 /work/PbPb_c1 \
         --user-xml /xml/PbPb_0_10_jet.xml --grid /xml/grid_PbPb.yaml \
         --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+    # or glacier-run-jobs --driver jet-wake with the same arguments instead of ./run_jobs.sh
     ```
 
 === "SLURM"
@@ -286,7 +335,7 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
   jets saves most of the background's share. Hadrons are ~4× Au+Au per oversample, so 200
   oversamples give the statistics of 400–500 in Au+Au.
 - **Stage 2 memory:** ~2.3 GB per process at 100 oversamples.
-- Hydro-only Pb+Pb (`prod_AuAu_0_10/run_prod.py`) takes the same `<IS>` changes in a copy of
+- Hydro-only Pb+Pb (`prod_hydro/run_prod.py`) takes the same `<IS>` changes in a copy of
   its XML.
 
 Here the grid is bound from `xml/`: copy `grid_PbPb.yaml` there, or pass the image's own

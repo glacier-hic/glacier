@@ -273,3 +273,58 @@ body.dz-noscroll {
     margin-left: 12.1rem;
   }
 }
+
+/* Tables whose last column holds the commands or descriptions: give it room, so long code in
+   the other columns does not squeeze it. Wrap such a table in
+   <div class="last-wide" markdown> ... </div>. */
+.md-typeset .last-wide table:not([class]) td:last-child {
+  min-width: 11.5em;
+}
+
+/* ... and with commands or file names in the other columns: keep those on one line. Wrap in
+   <div class="last-wide code-cols" markdown>. */
+.md-typeset .code-cols table:not([class]) td:not(:last-child) code {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+.md-typeset .code-cols table:not([class]) th,
+.md-typeset .code-cols table:not([class]) td,
+.md-typeset .all-code table:not([class]) th,
+.md-typeset .all-code table:not([class]) td {
+  padding: 0.6rem 0.5rem;
+}
+
+/* Tables of options and file names: keep every code span on one line (an option must not break
+   at its hyphens). Wrap in <div class="all-code" markdown>. */
+.md-typeset .all-code table:not([class]) td code {
+  white-space: nowrap;
+}
+
+/* Code in a table's heading (an option such as `--driver`) stays on one line: it must not
+   break at its hyphens. */
+.md-typeset table:not([class]) th code {
+  white-space: nowrap;
+}
+
+/* Every table: the first column names things (options, files, commands, settings). Keep each
+   code span there on one line, so an option or a file name never breaks at its hyphens or
+   underscores, and give the column room for a short name. */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+.md-typeset table:not([class]) td:first-child {
+  min-width: 9em;
+}
+
+/* ... except tables whose first column holds long text in code (log lines, error messages):
+   wrap in <div class="wrap-first" markdown>. */
+.md-typeset .wrap-first table:not([class]) td:first-child code {
+  white-space: normal;
+}
+/* Not in the notebooks (their tables are the notebooks' own). */
+.md-typeset .jupyter-wrapper table td:first-child code {
+  white-space: normal;
+}
+.md-typeset .jupyter-wrapper table td:first-child {
+  min-width: 0;
+}

@@ -1,7 +1,7 @@
 """
 tests/test_hadrons_to_root.py
 
-example/prod_AuAu_0_10_jet/root_export/hadrons_to_root.py: a hadron file -> ROOT, one entry
+example/prod_jet/root_export/hadrons_to_root.py: a hadron file -> ROOT, one entry
 per sample.  Read back with uproot; the PyROOT writers are skipped without ROOT.
 
     pytest tests/test_hadrons_to_root.py -q
@@ -25,7 +25,7 @@ ak = pytest.importorskip("awkward")
 
 from pyglacier.hadrons_h5 import HadronH5Writer  # noqa: E402
 
-EXPORT = Path(__file__).resolve().parents[2] / "production" / "prod_AuAu_0_10_jet" / "root_export"
+EXPORT = Path(__file__).resolve().parents[2] / "production" / "prod_jet" / "root_export"
 
 
 def test_the_old_script_is_the_package_converter():

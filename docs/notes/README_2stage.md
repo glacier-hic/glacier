@@ -1,6 +1,6 @@
 # Running the two-stage production with the containers
 
-This guide runs `prod_AuAu_0_10_jet` from start to finish **with the production container**,
+This guide runs `prod_jet` from start to finish **with the production container**,
 on a workstation or cloud VM with Docker, or on an HPC cluster with Apptainer and SLURM. The
 production has two stages, and the analysis comes after them:
 
@@ -9,7 +9,7 @@ production has two stages, and the analysis comes after them:
  ──────────────────────────────        ───────────────────────────────────    ─────────────────────
  run_jobs.sh → run_prod_jet.py         run_hadronize.py → hadronize.py        jetscape.hadrons_h5 readers,
    MUSIC background + jet leg            iSS on the stored surfaces,          notebooks, analysis scripts
-   Matter/LBT, liquefier                 Pythia fragmentation of the partons  run_h5toROOT.py → ROOT files
+   Matter/LBT, liquefier                 Pythia fragmentation of the partons  glacier-to-root → ROOT files
    --write-particlize both                                                     for existing experiment code
         │                                       │
         ▼                                       ▼
@@ -32,7 +32,7 @@ production has two stages, and the analysis comes after them:
   tools in [`utils/remote_transfer`](../../tools/remote_transfer/README.md)
   ([§5](#5-moving-the-files)).
 
-The physics and every option of the production are in [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md); the images
+The physics and every option of the production are in [`prod_jet/README.md`](../../production/prod_jet/README.md); the images
 themselves (variants, building, testing) in
 [`utils/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md).
 
@@ -241,7 +241,7 @@ In images with the restart (§1), the jet leg doesn't recompute the background's
 - **What doesn't change:** the output, bit for bit.
 
 Details and the checks:
-[`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md#music_2-from-music_1s-state-default).
+[`prod_jet/README.md`](../../production/prod_jet/README.md#music_2-from-music_1s-state-default).
 
 - **Turning it off:** `--no-music2-restart` after OUTDIR (`run_jobs.sh … OUTDIR
   --no-music2-restart`), or in `EXTRA_ARGS` for the SLURM script. Older images don't know the
@@ -282,7 +282,7 @@ iSS Part C for stage 2 ([`Final_Optims.md`](Plans/Final_Optims.md),
 
 From τ = 3 fm/c MUSIC takes steps of 0.05 fm/c instead of 0.02 (D1;
 `<late_delta_tau>0.05</late_delta_tau>`, `<late_tau_switch>3.0</late_tau_switch>` in the
-production XMLs of `prod_AuAu_0_10_jet` and `prod_OO_isr`).
+production XMLs of `prod_jet` and `prod_isr`).
 - **The output format doesn't change.** MUSIC's freeze-out checks (facTau 5 → 2) and stored
   frames (every 5th step → every 2nd) stay every 0.1 fm/c, so the pair and particlize files
   and the FNO format are as before. About half the MUSIC steps: Au+Au background 479 → 272,
@@ -433,7 +433,7 @@ docker logs -f xscape          # progress;  docker stop xscape  stops it cleanly
   the container's path: `-v "$PWD/xml:/xml:ro" … ./run_jobs.sh … /work/PbPb --user-xml
   /xml/PbPb_0_10_jet.xml` ([Your XML from outside the container](#your-xml-and-grid-from-outside-the-container)).
   What to change, with Pb+Pb at 5.02 TeV as the example: [§9](#9-another-collision-system-pbpb-at-the-lhc).
-- **O+O with initial-state radiation** (`prod_OO_isr`): another folder of the image, selected
+- **O+O with initial-state radiation** (`prod_isr`): another folder of the image, selected
   with `-w` (Apptainer `--pwd`); needs a newer image, see [§8](#8-oo-with-initial-state-radiation-prod_oo_isr).
 
 ### Apptainer (HPC)
@@ -527,7 +527,7 @@ without it. Nothing has to be built, but on a cluster:
 
 [`utils/slurm_prod_array.sh`](../../tools/slurm_prod_array.sh) runs a campaign as a job
 array: each task gets one GPU and runs `P` jobs on it (`run_jobs.sh -j P`), with the launch
-settings above. `PROD=oo` runs `prod_OO_isr` (§8);
+settings above. `PROD=oo` runs `prod_isr` (§8);
 [`utils/slurm_hadronize.sh`](../../tools/slurm_hadronize.sh) is stage 2 (§3).
 
 ```bash
@@ -690,7 +690,7 @@ reads the same logs and `.json` files and shows jobs done / running / failed, ev
 the ETA, disk per event, the failed jobs with their last log lines, the deposition check, edge
 hits, skipped events and the most frequent warnings. Standard library only; `--watch` uses
 `rich` if installed, `--tui` needs `textual` (both in the analysis venv,
-[js-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)). For a workshop the TUI also runs in a
+[glacier-analysis `env/`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)). For a workshop the TUI also runs in a
 browser: `textual serve "utils/jobmon.py /data/c1 --tui"` (package `textual-dev`).
 
 ```bash
@@ -809,7 +809,7 @@ switches them off) and `<stem>.json`. The jet file also keeps the final partons
   against 92 MB (particlize) + 69 MB (stage-2 hadrons, 400 samples, rounded) = 160 MB per
   event in two stages ([`PLAN_AuAu_hadrons_only.md`](Plans/PLAN_AuAu_hadrons_only.md),
   *Production scale*).
-- **Reading:** `HadronFileReader` and `run_h5toROOT.py` take the hadron files alone (the
+- **Reading:** `HadronFileReader` and `glacier-to-root` take the hadron files alone (the
   event record is in the jet files' `units/`).
 
 ---
@@ -850,7 +850,7 @@ is ~750–800 events/h ([`REPORT_SUMMARY_CLUSTER.md`](REPORT_SUMMARY_CLUSTER.md)
   backgrounds. Per-window results and jet − background are unaffected.
 - **The cut** `--parton-ymax 0.6` (mode `leading`) is complete for jets up to
   \|η_jet\| ≈ 0.4–0.5. For inclusive R = 0.4 jets at \|η_jet\| < 0.6, use
-  `--parton-ymax 0.7 --parton-y-mode any`. Details: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md),
+  `--parton-ymax 0.7 --parton-y-mode any`. Details: [`prod_jet/README.md`](../../production/prod_jet/README.md),
   sections *D. Several pTHat windows per background* and *E. Parton rapidity cut*.
 
 ### Stage 1
@@ -999,7 +999,7 @@ and the analysis, need only `<stem>_particlize.h5` and the hadron files next to 
 large hydro pair files `<stem>.h5` (~170–285 MB per event), which can stay where the FNO
 training uses them. With the transfer tools that is `--what h5` (particlize and hadron
 files) for stage 2 and the analysis, `--what pair` for the FNO training, and `--what root`
-for the ROOT files of `run_h5toROOT.py`. Particlize files made before carry no initiators; add them once, where
+for the ROOT files of `glacier-to-root`. Particlize files made before carry no initiators; add them once, where
 the pair files are next to them, with `add_initiators.py` (in the production folder; in
 the container or the venv):
 
@@ -1021,13 +1021,13 @@ container, or in the venv.
 > troubleshooting. This section is the short version.
 
 The analysis doesn't need X-SCAPE, the container, a GPU, conda or ROOT: a Python ≥ 3.10 venv
-made by js-analysis reads every file
-(js-analysis's [`env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)):
+made by glacier-analysis reads every file
+(glacier-analysis's [`env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md)):
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git && cd js-analysis
-env/setup_analysis_env.sh                            # venv in ~/.venvs/js_analysis
-source ~/.venvs/js_analysis/bin/activate
+git clone https://github.com/jhputschke/js-analysis.git && cd glacier-analysis
+env/setup_analysis_env.sh                            # venv in ~/.venvs/glacier_analysis
+source ~/.venvs/glacier_analysis/bin/activate
 python env/check_env.py /path/to/AuAu_a              # opens every file of the directory
 ```
 
@@ -1047,23 +1047,23 @@ with HadronFileReader("/path/to/AuAu_a") as r:            # every particlize fil
 ```
 
 `r.jet_minus_background(...)` gives the wake (jet leg − background) with its error; more in
-[`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md), *C. Analysing a campaign: `HadronFileReader`*. Ready-made analyses:
-[`jet_wake.ipynb`](../../production/prod_AuAu_0_10_jet/jet_wake.ipynb) (a pair file and its hadrons), and
+[`prod_jet/README.md`](../../production/prod_jet/README.md), *C. Analysing a campaign: `HadronFileReader`*. Ready-made analyses:
+[`jet_wake.ipynb`](../../examples/analysis/jet_wake.ipynb) (a pair file and its hadrons), and
 [`analysis/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md) (`wake_hadrons.py`, `jet_edep_balance_check.py`,
-`hadron_distributions.ipynb`, FastJet notebooks). The hydro pair's layout: [`prod_AuAu_0_10_jet/README.md`](../../production/prod_AuAu_0_10_jet/README.md),
+`hadron_distributions.ipynb`, FastJet notebooks). The hydro pair's layout: [`prod_jet/README.md`](../../production/prod_jet/README.md),
 *What is written* and *Reading it*.
 
 ### Converting to ROOT for existing analysis code
 
-[`run_h5toROOT.py`](../../production/prod_AuAu_0_10_jet/run_h5toROOT.py) turns a hadronized campaign into ROOT files, in the same
+[`glacier-to-root`](../../python/pyglacier/h5_to_root.py) turns a hadronized campaign into ROOT files, in the same
 venv. It writes with uproot, or with ROOT when PyROOT imports (needed only for the
 truncated-float options):
 
 ```bash
 cd contribs/PyJetscape/example/prod_AuAu_0_10_jet                    # in the js-contrib checkout
-python run_h5toROOT.py /path/to/AuAu_a -j 4                          # RNTuple, next to the inputs
-python run_h5toROOT.py /path/to/AuAu_a -j 4 --format ttree           # TTree, for ROOT < 6.34
-python run_h5toROOT.py /path/to/AuAu_a -j 4 --out-dir root --charged --eta-max 1 --no-x
+glacier-to-root /path/to/AuAu_a -j 4                          # RNTuple, next to the inputs
+glacier-to-root /path/to/AuAu_a -j 4 --format ttree           # TTree, for ROOT < 6.34
+glacier-to-root /path/to/AuAu_a -j 4 --out-dir root --charged --eta-max 1 --no-x
 ```
 
 Per production file, `<stem>_hadrons.root` with:
@@ -1080,7 +1080,7 @@ plus `<campaign>_campaign.root` with the cross sections over all files (`windows
 oversample entry like an event: the hadrons of `bulk_jet` (the event with the jet), of
 `bulk_bg` (its background) and of `jet_frag` (the jet's own hadrons). Reading in C++ or
 with uproot (`uproot.open(f)["bulk_jet"].arrays()`) and the format choices are in
-[`root_export/README.md`](../../production/prod_AuAu_0_10_jet/root_export/README.md).
+[`root_export/README.md`](../../tools/root_export/README.md).
 In C++, [`analysis_root/HadronFileReader.h`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md)
 returns an event's oversample as vectors of hadrons (`r.bkg(e, k)`, `r.bkg_dep(e, k)`,
 `r.bkg_dep_frag(e, k)`), and `hadron_distributions.C` there histograms every source and the
@@ -1119,9 +1119,9 @@ wake.
 | the GPUs stay ~60 % busy whatever `-j` | expected with the current image: the cores per GPU set the rate (§1). More cores per GPU help, more jobs don't |
 | a failed job | its `OUTDIR/<stem>.log`; rerun the same command (finished jobs are skipped) |
 
-## 8. O+O with initial-state radiation (`prod_OO_isr`)
+## 8. O+O with initial-state radiation (`prod_isr`)
 
-The image also holds [`prod_OO_isr`](../../production/prod_OO_isr/README.md):
+The image also holds [`prod_isr`](../../production/prod_isr/README.md):
 O+O 200 GeV with ISR (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter in the medium,
 and the jet hadrons (iColoredHadronization) made in the job; the bulk hadrons in the job
 (`--bulk-hadrons N`) or afterwards from the stored surfaces (`hadronize.py --tags bulk_bg`).
@@ -1142,7 +1142,7 @@ only on 2 × RTX 3090 (`utils/launch_2gpu_oo.sh`: 8 jobs per GPU, 3 threads,
 `MUSIC_CUDA_SYNC=block`, MPS; ±10.5 fm MUSIC grid, the late time step). The images of
 2026-09-30 and 2026-10-03 don't have the folder.
 
-**Working directory.** The image starts in `prod_AuAu_0_10_jet`; select the O+O folder with
+**Working directory.** The image starts in `prod_jet`; select the O+O folder with
 `-w` (Docker) or `--pwd` (Apptainer), or call its scripts by their full path:
 
 ```bash
@@ -1162,7 +1162,7 @@ apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_S
 
 # Stage 2 on CPUs, only if the bulk was left for later (no --bulk-hadrons, particlize kept)
 apptainer exec --pwd "$OO" --bind "$SCRATCH/prod:/work" xscape_prod.sif \
-  ../prod_AuAu_0_10_jet/run_hadronize.py /work/OO_a -j 8 --tags bulk_bg --oversample 100
+  ../common/run_hadronize.py /work/OO_a -j 8 --tags bulk_bg --oversample 100
 ```
 
 Everything of §2 applies (output under `/work`, `--user`, the launch settings, MPS, one
@@ -1173,7 +1173,7 @@ The late time step is on in this XML as well (`--late-dtau 0` turns it off); it 
 freeze-out surface 0.2 % larger, so keep one setting per campaign (§2). Always
 `--tags bulk_bg` in stage 2: the jet hadrons were made in the job.
 The options, outputs and physics are in the folder's
-[README](../../production/prod_OO_isr/README.md); the analysis of the files in
+[README](../../production/prod_isr/README.md); the analysis of the files in
 [`README_OO.md`](README_OO.md). On SLURM: `PROD=oo` for `slurm_prod_array.sh` and
 `slurm_hadronize.sh` (§2, §3).
 
@@ -1311,7 +1311,7 @@ as they are, or copy them as a start for another system.
   `slurm_prod_array.sh` pass it into the container; it needs js-contrib of 2026-10-16 or
   later in the image (images of 2026-10-14 ignore it: there, put the system into the campaign,
   `--campaign PbPb_c1` → `AuAu_0_10_jet_PbPb_c1_0001.h5`). For single `run_prod_jet.py` runs,
-  `--out`. Details: the [`prod_AuAu_0_10_jet` README](../../production/prod_AuAu_0_10_jet/README.md#campaigns-with-run_jobssh).
+  `--out`. Details: the [`prod_jet` README](../../production/prod_jet/README.md#campaigns-with-run_jobssh).
 
 ### A first event
 
@@ -1386,7 +1386,7 @@ SIF=$PWD/xscape_prod.sif CAMPAIGN=PbPb_c1 \
 - **Stage 2 memory:** ~2.3 GB per process at 100 oversamples, more with
   `--oversample-bg auto`: `--mem` ~3 GB × P.
 - **Everything else** (seeds, restart, late time step, checks) is as for Au+Au. Hydro-only
-  Pb+Pb (`prod_AuAu_0_10/run_prod.py`) takes the same `<IS>` changes in a copy of its XML.
+  Pb+Pb (`prod_hydro/run_prod.py`) takes the same `<IS>` changes in a copy of its XML.
 
 ## 10. The event's other hard scatterings; small systems; minimum bias
 
@@ -1394,7 +1394,7 @@ The full guide (settings, files, analyses, the bulk and flow tools): [`README_ex
 
 A Pb+Pb collision has N_coll × σ(p̂T > p₀)/σ_NN hard scatterings: ~8 above 15 GeV in 0–30 %,
 ~35 above 10 GeV. `--extra-hard` adds them to every jet event on top of the triggering one,
-showered in the jet leg (`prod_AuAu_0_10_jet/README.md` §G,
+showered in the jet leg (`prod_jet/README.md` §G,
 [`Plans/PLAN_multi_hard.md`](Plans/PLAN_multi_hard.md)). Without the option nothing changes.
 Their threshold p₀ is in each XML (`<PythiaGun><extraHard><pTHatMin>`): 10 GeV for Au+Au, O+O
 and Ne+Ne, 15 GeV for Pb+Pb.
@@ -1420,7 +1420,7 @@ and Ne+Ne, 15 GeV for Pb+Pb.
   Name the files with `TAG_PREFIX=OO_5360_seed` / `NeNe_5360_seed` (as `PbPb_0_10_seed` in
   §9); without it they are `AuAu_0_10_jet_*`.
 - **Minimum bias** (`--hard none --extra-hard`): no trigger, an event is the bulk and its
-  extras (N may be 0), weight 1. For the bulk observables (Nch, [pT], vₙ: js-analysis's
+  extras (N may be 0), weight 1. For the bulk observables (Nch, [pT], vₙ: glacier-analysis's
   `analysis/bulk/`); `bulk_jet − bulk_bg` is then the extras' effect on them.
 - **Cost:** see the table below (Pb+Pb 0–10 %, GB10, `--hadrons-only`).
 

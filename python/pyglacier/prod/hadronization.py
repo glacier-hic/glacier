@@ -1,7 +1,7 @@
 """pyglacier.prod.hadronization -- the hadronization blocks of the production drivers: the
 in-job ColorlessHadronization of the vacuum and one-stage drivers (hadronize_blocks), and the
 re-hadronizers' minimal user XML (user_xml).  Until js-contrib v1.9 in
-example/prod_AuAu_0_10_jet/run_prod_vacuum.py and prod_OO_isr/rehadronize_jets.py."""
+production/prod_jet/run_prod_vacuum.py and prod_isr/rehadronize_jets.py."""
 
 from __future__ import annotations
 

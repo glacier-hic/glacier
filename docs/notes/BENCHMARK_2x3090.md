@@ -1,4 +1,4 @@
-# prod_AuAu_0_10_jet on 2 × RTX 3090 (Docker): concurrent jobs, OpenMP and MPS
+# prod_jet on 2 × RTX 3090 (Docker): concurrent jobs, OpenMP and MPS
 
 Measured 2026-10-03 with `jhputschke/xscape-prod:cu124` (`b5a36a08c212`, memory fixes included).
 Machine: Threadripper 3960X (24 cores / 48 threads), 125 GB RAM, 2 × RTX 3090 (24 GB).
@@ -431,7 +431,7 @@ The question: how many more events/h do the bit-identical CPU fixes give on this
 - **Same settings as `launch_2gpu.sh`:** one container per GPU, `run_jobs.sh -j 10 --mps --stagger 12`, `OMP_THREADS=3`, `OMP_WAIT_POLICY=passive`, `MUSIC_CUDA_SYNC=block`, and `LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin`.
   - The runs were started by `run_auau.sh`: the same `docker run` and the same flags as the launcher, plus the monitors of the 2026-10-11 runs.
 - **Two-stage runs:** 20 jobs × 15 events (seeds 1–20) at the campaign setting: `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both`, so one background per job.
-- **Hydro-only run:** `prod_AuAu_0_10`, 12 jobs/GPU, `OMP_THREADS=2`, 24 jobs × 6 events.
+- **Hydro-only run:** `prod_hydro`, 12 jobs/GPU, `OMP_THREADS=2`, 24 jobs × 6 events.
 - **Baselines:** `jetc_j10_2gpu`, `jetq_j10_2gpu` and `norm_j12_2gpu` of 2026-10-11 (`bench/auau_prof_20261011/`), with the same seeds and the same settings.
 - **events/h by makespan** (events × 3600 / makespan), as for every staggered run; the per-event rate is in parentheses. CPU from cgroup `cpu.stat`, GPU busy from `nvidia-smi dmon`. GPU-s/event = mean SM busy × 2 GPUs × 3600 / events/h.
 - **Restart switched on:** every two-stage job logged `restart  MUSIC_2 starts from MUSIC_1's state at tau <= 1 fm/c`, and one `Checkpoint at step 28, tau = 0.96 fm/c: GPU state 96 MB, 76994 surface cells, 6 frames (109 MB)`.
@@ -518,7 +518,7 @@ Raw data on this machine: `~/prod_test/bench/music2restart_20261012/`: `REPORT.m
 <a id="oo-grid"></a>
 ## O+O campaign: the standard ±15 fm MUSIC grid vs ±10.5 fm (2026-10-12)
 
-The question: what does an O+O campaign (`prod_OO_isr`) give on this machine with the new image, and with the smaller MUSIC grid that [REPORT_CPU_GPU.md](Plans/REPORT_CPU_GPU.md) §5–6 suggests (C1)?
+The question: what does an O+O campaign (`prod_isr`) give on this machine with the new image, and with the smaller MUSIC grid that [REPORT_CPU_GPU.md](Plans/REPORT_CPU_GPU.md) §5–6 suggests (C1)?
 - **C1** is ±10.5 fm instead of ±15 fm in x and y: 70 × 70 instead of 100 × 100 transverse cells, the same 0.3 fm cells and the same η grid.
 - The O+O fireball stays within |x|, |y| ≲ 7 fm, and the 64 × 64 × 32 output grid reaches ±9.84 fm.
 - The report asked for a physics check before switching: a few hundred events with no grid-edge hits, and unchanged observables.

@@ -7,12 +7,12 @@ drivers in `../prod_*` take their defaults from here (`run_prod.CONFIG`); pass a
 
 | file | setup | driver |
 |---|---|---|
-| `AuAu_MCGlauber_MUSIC_0_10_fast.xml` | Au+Au 200 GeV 0–10 %, hydro only; the RHIC bulk tune's string parameters since 2026-12-02, as the other Au+Au files (hydro evolutions made before and after are not the same medium: do not mix them in one training set) | `../prod_AuAu_0_10/run_prod.py` |
-| `AuAu_MCGlauber_MUSIC_0_10_jet.xml` | Au+Au 200 GeV 0–10 % with a jet (PythiaGun, Matter + LBT, liquefier, two MUSIC legs) | `../prod_AuAu_0_10_jet/run_prod_jet.py`, `run_prod_vacuum.py` (its pp reference) |
-| `AuAu_JS_tune_AA22_3d.xml` | Au+Au 200 GeV 0–10 % (b < 4.7 fm) with a jet: JETSCAPE's Type 3 MATTER + LBT settings (arXiv:2204.01163) on 3dMCGlauber with the RHIC bulk tune and 3D MUSIC, PythiaGun, for Colorless; the user XML of the Au+Au validation's run 1 ([`../analysis/AuAu-RHIC/`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/AuAu-RHIC/README.md)), its p+p reference `pp19_200.xml` | `../prod_AuAu_0_10_jet/run_prod_jet_single.py` (one hydro leg) |
+| `AuAu_MCGlauber_MUSIC_0_10_fast.xml` | Au+Au 200 GeV 0–10 %, hydro only; the RHIC bulk tune's string parameters since 2026-12-02, as the other Au+Au files (hydro evolutions made before and after are not the same medium: do not mix them in one training set) | `../prod_hydro/run_prod.py` |
+| `AuAu_MCGlauber_MUSIC_0_10_jet.xml` | Au+Au 200 GeV 0–10 % with a jet (PythiaGun, Matter + LBT, liquefier, two MUSIC legs) | `../prod_jet/run_prod_jet.py`, `run_prod_vacuum.py` (its pp reference) |
+| `AuAu_JS_tune_AA22_3d.xml` | Au+Au 200 GeV 0–10 % (b < 4.7 fm) with a jet: JETSCAPE's Type 3 MATTER + LBT settings (arXiv:2204.01163) on 3dMCGlauber with the RHIC bulk tune and 3D MUSIC, PythiaGun, for Colorless; the user XML of the Au+Au validation's run 1 ([`../analysis/AuAu-RHIC/`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/AuAu-RHIC/README.md)), its p+p reference `pp19_200.xml` | `../prod_jet/run_prod_jet_single.py` (one hydro leg) |
 | `PbPb_0_10_jet.xml` | Pb+Pb 5.02 TeV 0–10 % with a jet: the Au+Au jet XML through [README_2stage §9](../../docs/notes/README_2stage.md)'s recipe | `run_prod_jet.py` |
 | `PbPb_0_30_ZJet.xml` | Pb+Pb 5.02 TeV 0–30 % Z+jet (the CMS class): `PbPb_0_10_jet.xml` with `b_max` 8.57 fm and a Z+jet `<PythiaGun>` (`<trigger>Z`; [PLAN_ZJET_CMS10x.md](../../docs/notes/Plans/PLAN_ZJET_CMS10x.md)) | `run_prod_jet.py`, `run_prod_vacuum.py`, `tools/zjet/` |
-| `OO_MCGlauber_MUSIC_isr.xml` | O+O with ISR (PythiaIsrGun + iMATTER), Matter + LBT, iColored with the colour closure | `../prod_OO_isr/run_prod_oo_isr.py` |
+| `OO_MCGlauber_MUSIC_isr.xml` | O+O with ISR (PythiaIsrGun + iMATTER), Matter + LBT, iColored with the colour closure | `../prod_isr/run_prod_oo_isr.py` |
 | `hadronize.xml` | iSS and Colorless settings of every system; `eCMforHadronization` is set to the job's collision energy (`<PythiaGun><eCM>`) by every driver | `hadronize.py`, `run_prod_jet.py --hadrons-only / --validate-inline`, `run_prod_vacuum.py`; O+O: its iSS block |
 | `grid_fno.yaml` | output grid, Au+Au (default of `run_prod.py`, `run_prod_jet.py`) | |
 | `grid_x10_eta2p5.yaml` | `grid_fno.yaml` cut to \|η_s\| ≤ 2.5 | |
@@ -33,7 +33,7 @@ in vacuum with Q0 2 GeV, not PP19's 1 GeV).
 
 **PP19, the p+p reference** (arXiv:1910.05481, Table I: Pythia's ISR and MPI on, FSR off, partons above 2 GeV
 to Matter, Matter in vacuum with Q_ini = 0.5 p_T and Q0 = 1 GeV, Colorless; the same settings at every energy),
-for `../prod_AuAu_0_10_jet/run_prod_vacuum.py`:
+for `../prod_jet/run_prod_vacuum.py`:
 
 | file | for |
 |---|---|

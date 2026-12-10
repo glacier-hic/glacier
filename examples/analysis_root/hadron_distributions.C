@@ -1,7 +1,7 @@
 // example/analysis_root/hadron_distributions.C
 //
 // eta, phi and pT distributions of the hadrons of a campaign converted to ROOT
-// (prod_AuAu_0_10_jet/run_h5toROOT.py), for the three sources of a jet event:
+// (glacier-to-root), for the three sources of a jet event:
 //
 //   bkg      bulk_bg    iSS on the background's surface (MUSIC_1, no jet)
 //   bkgdep   bulk_jet   iSS on the jet leg's surface (MUSIC_2): background + deposition
@@ -210,13 +210,13 @@ void hadron_distributions(const char *dir, int window = -1, bool xsec = false,
   const auto files = list_files(dir, "_hadrons.root");
   if (files.empty()) {
     std::printf("hadron_distributions: ERROR -- no *_hadrons.root in %s (convert the "
-                "campaign with prod_AuAu_0_10_jet/run_h5toROOT.py first)\n", dir);
+                "campaign with glacier-to-root first)\n", dir);
     return;
   }
   std::vector<double> sigma_mb;
   if (xsec) {
     // the campaign file's; without one, the files' own windows tables, combined as
-    // run_h5toROOT.py combines them for the campaign file
+    // glacier-to-root combines them for the campaign file
     const auto camp = list_files(dir, "_campaign.root");
     std::optional<hadrons_root::Windows> w;
     std::string from, why;

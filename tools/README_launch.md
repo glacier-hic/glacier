@@ -1,9 +1,9 @@
 # launch_2gpu.sh: production campaigns on a two-GPU workstation
 
-`launch_2gpu.sh` runs `prod_AuAu_0_10_jet` from the production image (default
+`launch_2gpu.sh` runs `prod_jet` from the production image (default
 `ghcr.io/glacier-hic/glacier-prod:cu124`) on both GPUs of one machine with Docker, and can upload the
 finished jobs to the OSDF while it runs ([`upload_follow.py`](#uploading-to-the-osdf-fno4hic)).
-[`launch_2gpu_oo.sh`](#oo-launch_2gpu_oosh) does the same for `prod_OO_isr` (O+O with ISR).
+[`launch_2gpu_oo.sh`](#oo-launch_2gpu_oosh) does the same for `prod_isr` (O+O with ISR).
 It was written for, and all numbers below were measured on, a workstation with **2 × RTX 3090
 (24 GB), 24 cores, 125 GB RAM** and a second disk at `/data` (2026-10-05; the measurements are in
 [docs/BENCHMARK_2x3090.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/BENCHMARK_2x3090.md)). On other machines adjust `JOBS_PER_GPU`, `OMP_THREADS`,
@@ -23,7 +23,7 @@ setup before that: `JOBS_PER_GPU=8 OMP_THREADS=4 ./launch_2gpu.sh --lbt-cache no
 > `84df104`, MUSIC4GPU `bc8543a`, js-contrib `8765281`. It has everything below:
 > - the memory fixes, `LBT_TABLE_CACHE`, `run_jobs.sh --stagger` and `MUSIC_CUDA_SYNC`;
 > - the 64 × 64 × 32 output grid and the edge flag;
-> - `prod_OO_isr`.
+> - `prod_isr`.
 >
 > For a campaign, pin a release or dated tag (`IMAGE=ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0`).
 > The Au+Au memory and disk numbers below were measured with earlier images (named in each section).
@@ -94,11 +94,11 @@ settings matter:
 
 ## O+O (`launch_2gpu_oo.sh`)
 
-`launch_2gpu_oo.sh` runs `prod_OO_isr` (O+O 200 GeV with ISR and Matter, see its
-[README](../production/prod_OO_isr/README.md)) the same way.
+`launch_2gpu_oo.sh` runs `prod_isr` (O+O 200 GeV with ISR and Matter, see its
+[README](../production/prod_isr/README.md)) the same way.
 - It is `launch_2gpu.sh` with `PROD=oo`: the same launcher options, OUTBASE, seeds, resume, upload and disk guard. The options after OUTBASE go to `run_prod_oo_isr.py`.
-- Defaults: **8 jobs per GPU, `OMP_THREADS=3`, `MUSIC_CUDA_SYNC=block`**. The jobs run in the image's `prod_OO_isr` folder.
-- It needs an image with `prod_OO_isr`: `cu124` from 2026-10-11 on. An older image is refused.
+- Defaults: **8 jobs per GPU, `OMP_THREADS=3`, `MUSIC_CUDA_SYNC=block`**. The jobs run in the image's `prod_isr` folder.
+- It needs an image with `prod_isr`: `cu124` from 2026-10-11 on. An older image is refused.
 - `--lbt-cache` is refused: there is no LBT in this chain.
 
 ```bash

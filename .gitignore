@@ -21,3 +21,37 @@ __pycache__/
 /site/
 .cache/
 python/pyglacier/_build_version.txt
+
+# Editors and IDEs: per-user settings and backups stay out of commits
+.vscode/
+*.code-workspace
+.history/
+.idea/
+*.iml
+.fleet/
+.zed/
+.vs/
+.project
+.cproject
+.settings/
+nbproject/
+*.sublime-project
+*.sublime-workspace
+.spyproject/
+.spyderproject
+.ropeproject/
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+.*.kate-swp
+.claude/settings.local.json
+# notebooks' autosaves and operating-system files
+.ipynb_checkpoints/
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+# the drivers, examples and tools a pyglacier wheel carries: staged into a copy of python/ only
+python/pyglacier/_tree/

@@ -144,4 +144,4 @@ python wake_grid_compare.py OUT/AuAu_0_10_jet_seed0007.h5 --per-event
 The run took 2.6 min on the GB10 and writes 4.3 GB (both legs on MUSIC's grid); the
 comparison takes a few minutes and ~1 GB per leg and event. The grids compared are the
 `GRIDS` table at the top of
-[`wake_grid_compare.py`](../../production/prod_AuAu_0_10_jet/wake_grid_compare.py).
+[`wake_grid_compare.py`](../../examples/validation/wake_grid_compare.py).

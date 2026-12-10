@@ -1,16 +1,16 @@
 """
 pyglacier.root_out (until js-contrib v1.9 example/prod_AuAu_0_10_jet/root_export/hadrons_to_root.py,
-which stays as a thin script with the same options)
+which stays as a thin script with the same options until GLACIER 2.0; a whole campaign: glacier-to-root)
 
 One hadron file of hadronize.py (``<stem>_hadrons_<tag>.h5``) -> a ROOT file, for analyses in
-ROOT.  Prototype of the converter compared in bench_formats.py (see README.md here).
+ROOT.  Prototype of the converter compared in bench_formats.py (tools/root_export/bench_formats.py, tools/root_export/README.md).
 
-    python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
-    python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
+    python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
+    python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
                                                         # for ROOT < 6.34
-    python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o out.root --no-x \\
+    python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o out.root --no-x \\
            --eta-max 1 --charged                        # a small analysis export
-    python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o out.root --writer uproot  # no ROOT
+    python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o out.root --writer uproot  # no ROOT
 
 One entry per sample (oversample), named after the tag (``bulk_jet``, ``bulk_bg``,
 ``jet_frag``, ``extra_frag``):
@@ -248,7 +248,7 @@ def main(argv=None):
     if writer == "auto":
         writer = "root" if have_pyroot() else "uproot"
         if writer == "uproot":
-            print("hadrons_to_root.py: note -- PyROOT not available, writing with uproot: "
+            print("root_out: note -- PyROOT not available, writing with uproot: "
                   "readable by the same tools, but "
                   + ("16-24% larger and ~1.2x slower to read in ROOT than ROOT's RNTuple"
                      if a.format == "rntuple" else "~5% larger than ROOT's TTree"),
@@ -264,7 +264,7 @@ def main(argv=None):
     else:
         t_write = write_root(a.out, cols, fmt=a.format, bits_p=a.bits_p, bits_x=a.bits_x,
                              compression=a.compression)
-    print(f"hadrons_to_root.py: {a.hadrons} -> {a.out} ({cols['tag']}, {a.format} by {writer}, "
+    print(f"root_out: {a.hadrons} -> {a.out} ({cols['tag']}, {a.format} by {writer}, "
           f"{len(cols['soff']) - 1} samples, {len(cols['pid'])} hadrons, "
           f"{os.path.getsize(a.out) / 1e6:.1f} MB); read {t_load:.1f} s, write {t_write:.1f} s")
     return 0

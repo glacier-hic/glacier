@@ -32,7 +32,7 @@ from pyglacier.particlize_h5 import (FINAL_PARTON_COLUMNS, SCATTER_COLUMNS,  # n
                                     ParticlizeFile, split_by_scatter)
 from pyglacier.showers import INITIATOR_COLUMNS  # noqa: E402
 
-EXAMPLE = ROOT / "production" / "prod_AuAu_0_10_jet"
+EXAMPLE = ROOT / "production" / "prod_jet"
 
 
 def _load(name):

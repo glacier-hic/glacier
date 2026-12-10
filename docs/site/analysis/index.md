@@ -83,8 +83,8 @@ flowchart TB
   subgraph ana["2 · analyse: the hadron files (three routes), the hydro pair"]
     direction LR
     RD["HadronFileReader"] --> RS["decayed to standard,<br/>mother links"] --> A2["FastJet, notebooks,<br/>scripts"]
-    RT["run_h5toROOT.py"] --> R["stem_hadrons.root"] --> A3["uproot, RDataFrame,<br/>HadronFileReader.h"]
-    HM["hadrons_to_hepmc3.py"] --> F["*_pthat*.hepmc.gz"] --> RV["Rivet<br/>(own conda env)"]
+    RT["glacier-to-root"] --> R["stem_hadrons.root"] --> A3["uproot, RDataFrame,<br/>HadronFileReader.h"]
+    HM["glacier-to-hepmc3"] --> F["*_pthat*.hepmc.gz"] --> RV["Rivet<br/>(own conda env)"]
     PR["stem.h5"] --> PH["h5py"] --> A1["wake_observables.py,<br/>jet_wake.ipynb"]
   end
   prod --> ana
@@ -94,7 +94,7 @@ flowchart TB
 
 | environment | use it for | set up |
 |---|---|---|
-| **the analysis venv** (recommended) | every HDF5 file, the ROOT files through uproot, FastJet in Python, the notebooks, `run_h5toROOT.py` | [Analysis environment](../install/analysis-env.md) |
+| **the analysis venv** (recommended) | every HDF5 file, the ROOT files through uproot, FastJet in Python, the notebooks, `glacier-to-root` | [Analysis environment](../install/analysis-env.md) |
 | **the analysis venv + ROOT** (conda) | the above plus PyROOT, RDataFrame, the C++ macros and FastJet in C++ | [Analysis environment](../install/analysis-env.md), and [ROOT and C++](root.md) |
 | **the Mac wheel** (Apple Silicon) | the same environment that runs X-SCAPE also analyses; on any other computer `pyglacier[analysis]` installs the readers alone | [Mac (wheel)](../install/mac.md) |
 | **the production container** | re-hadronizing stored surfaces (`hadronize.py`: more oversamples, other iSS settings), which needs X-SCAPE | [Production container](../install/container.md) |
@@ -170,7 +170,7 @@ the fragments of the event's other hard scatterings (productions with `--extra-h
 | [Hydro and hadrons together](hydro-hadrons.md) | the background/jet hydro pair, the wake in the fluid and in hadrons, matching hadron files to pair events, `jet_wake.ipynb`, and hadrons from the stored hydro history |
 | [Au+Au R<sub>AA</sub> at RHIC](auau-rhic.md) | the one-stage validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's published curve: the samples, the notebook and its figures |
 | [Bulk and flow](bulk.md) | Nch, [pT] and its fluctuation, vₙ{2} with an η gap, per N_coll class, and the paired difference to the background: what the extra hard scatterings and the wakes do to the bulk |
-| [ROOT and C++](root.md) | `run_h5toROOT.py`, uproot, RDataFrame, `HadronFileReader.h`, FastJet in C++, the ROOT Z+jet map steps |
+| [ROOT and C++](root.md) | `glacier-to-root`, uproot, RDataFrame, `HadronFileReader.h`, FastJet in C++, the ROOT Z+jet map steps |
 | [Notebooks](notebooks.md) | every analysis notebook, its input, its environment |
 | [Writing an analysis](writing.md) | your own script from the readers' building blocks: `read_units`, `pyglacier.kinematics`, `jets`, `stitching`; a charged-hadron R<sub>AA</sub> in 60 lines |
 | [The wake in 2+1D](wake-2d.md) | the 2+1D wake approximation against the same events in 3+1D hydro |

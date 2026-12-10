@@ -714,7 +714,7 @@ def main(argv=None, config_dir=None):
         if t in ("jet_frag", "extra_frag") and "partons" not in pf.f:
             sys.exit(f"hadronize.py: {a.particlize} has no partons/")
         if t == "jet_frag" and pf.attrs.get("jet_frag_inline"):
-            # e.g. prod_OO_isr: iColoredHadronization ran in the job (it needs the beam
+            # e.g. prod_isr: iColoredHadronization ran in the job (it needs the beam
             # remnants); Colorless here would drop its partons (pstat 1000) and overwrite it
             sys.exit(f"hadronize.py: {a.particlize}: the jet hadrons were made in the job "
                      f"({pf.attrs['jet_frag_inline']}); drop jet_frag from --tags")

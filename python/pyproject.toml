@@ -10,7 +10,7 @@ description = "Python bindings for the JETSCAPE/X-SCAPE framework"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-or-later" }
-# The default install covers the HDF5 writers/readers, the prod_AuAu_0_10* example scripts
+# The default install covers the HDF5 writers/readers, the prod_hydro* example scripts
 # and their notebooks.  The compiled pyjetscape_core is built by CMake, not by pip.
 dependencies = [
     "numpy>=1.21",
@@ -19,7 +19,7 @@ dependencies = [
     # writers fall back to lzf with a warning and Blosc files cannot be read
     "hdf5plugin",
     "pyyaml>=6.0",        # grid YAML of run_prod.py / run_prod_jet.py
-    # notebooks: check_output.ipynb (pandas, ipywidgets), jet_wake.ipynb (scipy)
+    # notebooks (examples/analysis): hydro_check_output.ipynb (pandas, ipywidgets), jet_wake.ipynb (scipy)
     "matplotlib>=3.5",
     "scipy>=1.9",
     "pandas",
@@ -32,11 +32,11 @@ dependencies = [
 # (PyFNOHydro, the one user of torch, is glacier-contrib's since GLACIER 1.0:
 #  pip install -e ".[fno]" in a glacier-contrib clone)
 # bulk_root_writer.py / fast_root_bulk.py (read ROOT bulk files without ROOT), and
-# jetscape.root_out / h5_to_root's uproot writer (run_h5toROOT.py without PyROOT)
+# jetscape.root_out / h5_to_root's uproot writer (glacier-to-root without PyROOT)
 root = ["uproot>=5.7", "awkward>=2"]
-# jetscape.hepmc3_out (hadrons_to_hepmc3.py)
+# jetscape.hepmc3_out (glacier-to-hepmc3)
 hepmc3 = ["pyhepmc>=2.16"]
-# The Python package lists, one place for all: js-analysis's analysis venv
+# The Python package lists, one place for all: glacier-analysis's analysis venv
 # (env/setup_analysis_env.sh: pyjetscape[analysis] plus viz/gcs/pythia on request), the
 # production image (utils/Dockerfile.prod: pelican always, analysis, viz and gcs by build
 # argument) and the Mac wheel (xscape requires pyjetscape[analysis]).
@@ -83,8 +83,17 @@ pythia = ["pythia8mc==8.312.1; sys_platform != 'darwin'",
 glacier-examples = "pyglacier.copy_examples:main"
 # a writable copy of GLACIER's tools/ (jobmon, prodwizard, h5_inspect, remote_transfer)
 glacier-utils = "pyglacier.copy_examples:utils_main"
+# one production job from any folder: glacier-prod DRIVER [options] (jet-wake, jet, hydro, ...)
+glacier-prod = "pyglacier.glacier_prod:main"
 # the campaign runner (what the productions' run_jobs.sh run)
 glacier-run-jobs = "pyglacier.jobs:main"
+# hadronize particlize files: a campaign, P at a time (production/common/run_hadronize.py)
+glacier-hadronize = "pyglacier.run_hadronize:main"
+# hadronize a jet_frag file's jets again (colorless, icolored, replay, negative)
+glacier-rehadronize = "pyglacier.rehadronize:main"
+# hadron files -> ROOT (a campaign) and -> HepMC3 (for Rivet)
+glacier-to-root = "pyglacier.h5_to_root:main"
+glacier-to-hepmc3 = "pyglacier.hepmc3_out:main"
 # the names up to js-contrib v1.9: the same commands after a note, until GLACIER 2.0
 xscape-examples = "pyglacier._old_commands:main"
 xscape-utils = "pyglacier._old_commands:main"
@@ -93,6 +102,14 @@ xscape-run-jobs = "pyglacier._old_commands:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["pyglacier*", "jetscape*"]
+exclude = ["pyglacier._tree*"]
+
+# The production drivers, examples and tools the wheel carries (from 1.1.0): the build of a
+# release stages them into a copy of python/ as pyglacier/_tree (packaging/stage_pyglacier_tree.py,
+# packaging/macos/build_pyglacier.sh); a checkout and an editable install have none and use
+# the checkout's folders (pyglacier.paths).
+[tool.setuptools.package-data]
+pyglacier = ["_tree/**/*", "_tree/**/.*"]
 
 # The version comes from the glacier repository's git tags v<X.Y.Z> (other tags are ignored):
 # at a tag it is X.Y.Z, after it the next version's .devN+g<commit> (+.d<date> with uncommitted

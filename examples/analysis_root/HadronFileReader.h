@@ -1,6 +1,6 @@
 // example/analysis_root/HadronFileReader.h
 //
-// The ROOT files of a hadronized campaign (prod_AuAu_0_10_jet/run_h5toROOT.py), read event
+// The ROOT files of a hadronized campaign (glacier-to-root), read event
 // by event as vectors of hadrons: the ROOT counterpart of pyglacier.hadrons_h5's
 // HadronFileReader.  Header only; RNTuple or TTree files alike (ROOT >= 6.34 for RNTuple).
 //
@@ -56,7 +56,7 @@
 //
 // set_filter keeps only the hadrons a predicate accepts (e.g. charged at |eta| < 1), which
 // keeps the vectors small.  Positions (t, x, y, z) are read only with positions = true,
-// and only from files that have them (run_h5toROOT.py --no-x leaves them out); else 0.
+// and only from files that have them (glacier-to-root --no-x leaves them out); else 0.
 
 #pragma once
 
@@ -447,7 +447,7 @@ inline std::optional<Windows> read_windows(const std::string &path) {
 }
 
 // The campaign's cross section per pTHat window from the production files' own windows
-// tables, as run_h5toROOT.py's campaign file (HadronFileReader.pthat_bin_sigma) does it:
+// tables, as glacier-to-root's campaign file (HadronFileReader.pthat_bin_sigma) does it:
 // the files' estimates weighted by their accepted events, sigma = sum n_k sigma_k / sum n_k,
 // error sqrt(sum (n_k err_k)^2) / sum n_k.  nullopt, with the reason in *why, if a file
 // has no windows, other windows than the first, or no cross sections.
@@ -509,8 +509,8 @@ class HadronFileReader {
     }
     if (files_.empty())
       throw std::runtime_error("HadronFileReader: no *_hadrons.root in " + source +
-                               " (convert the campaign with prod_AuAu_0_10_jet/"
-                               "run_h5toROOT.py first)");
+                               " (convert the campaign with prod_jet/"
+                               "glacier-to-root first)");
     init(campaign.empty() ? find_campaign(dir) : campaign);
   }
 
@@ -742,7 +742,7 @@ class HadronFileReader {
     auto bg_unit = ints("bg_unit"), bin = ints("pthat_bin"), nsj = ints("n_samples_jet"),
          nsb = ints("n_samples_bg"), nsf = ints("n_samples_frag"), ncj = ints("n_cells_jet"),
          ncb = ints("n_cells_bg"), nsx = ints("n_samples_extra"), n_extra = ints("n_extra");
-    // the file's extra hard scatterings: its extra_frag ntuple (run_h5toROOT.py adds
+    // the file's extra hard scatterings: its extra_frag ntuple (glacier-to-root adds
     // n_samples_extra with it); per event the extras' record, as doubles
     const bool has_extras = df.HasColumn("n_samples_extra");
     std::map<std::string, std::vector<double>> xc;

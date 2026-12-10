@@ -59,15 +59,17 @@ SCRIPT_CALL = re.compile(r"(?:^|[\s;&|(])(?:python3?\s+(?:-u\s+)?|\./|bash\s+|sh
 OPTION = re.compile(r"(?<![\w-])(--[A-Za-z][\w-]*)")
 #: a path in a command or a string that starts at a repository's top folder (files and folders)
 REPO_PATH = re.compile(r"(?<![\w$./{~-])((?:\.\./|\./)*(?:contribs|utils|example|analysis_root|rivet_ana|"
-                       r"prod_AuAu_0_10_jet|prod_AuAu_0_10|prod_OO_isr|external_packages)/[\w./-]+)")
+                       r"prod_jet|prod_hydro|prod_isr|prod_AuAu_0_10_jet|prod_AuAu_0_10|prod_OO_isr|common|"
+                       r"external_packages)/[\w./-]+)")
 #: first path components that mean a file of one of the repositories (inline code in the prose)
 REPO_TOPS = {"contribs", "example", "utils", "analysis", "analysis_root", "rivet_ana", "env", "docs",
-             "website", "tutorials", "prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr", "config",
+             "website", "tutorials", "prod_hydro", "prod_jet", "prod_isr", "common", "config",
+             "prod_AuAu_0_10", "prod_AuAu_0_10_jet", "prod_OO_isr",   # the old names: links until 2.0
              "external_packages", "build_gpu", "tools", "packaging", "tests", "python",
              "production", "examples", "external"}
 #: the drivers the run_jobs.sh wrappers start (PROD_SCRIPT): options after the numbers are theirs
-RUN_JOBS_DRIVERS = ("prod_AuAu_0_10/run_prod.py", "prod_AuAu_0_10_jet/run_prod_jet.py",
-                    "prod_AuAu_0_10_jet/run_prod_jet_single.py", "prod_OO_isr/run_prod_oo_isr.py")
+RUN_JOBS_DRIVERS = ("prod_hydro/run_prod.py", "prod_jet/run_prod_jet.py",
+                    "prod_jet/run_prod_jet_single.py", "prod_isr/run_prod_oo_isr.py")
 
 
 class Repo:

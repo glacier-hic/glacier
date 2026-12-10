@@ -32,7 +32,7 @@ steps = [
 [case.pp5020]
 # p+p 5.02 TeV, the reference of the Pb+Pb level-2 jets (single_2d_pbpb: windows 10-20, 20-30)
 base = "example"
-cwd = "prod_AuAu_0_10_jet"
+cwd = "prod_jet"
 steps = [
   "python run_prod_vacuum.py --events 400 --seed 995100 --user-xml ../config/pp19_5020.xml --pthat-bins 10-20,20-30 --eta-max 1.5 --seed-registry none --outdir {out} --workdir {out}/work",
 ]
@@ -41,7 +41,7 @@ steps = [
 # the Z+jet vacuum reference (tools/zjet/README.md; windows above CMS 2507.09307's p_T^Z > 40), and
 # CMS 2507.09307's HEPData record (mix.py compares with it)
 base = "example"
-cwd = "prod_AuAu_0_10_jet"
+cwd = "prod_jet"
 steps = [
   "python run_prod_vacuum.py --events 400 --seed 900001 --user-xml ../config/PbPb_0_30_ZJet.xml --pthat-bins 35-45,45-55 --lepton-ptmin 20 --lepton-etamax 2.5 --n-frag 4 --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --seed-registry none --outdir {out}/vacuum --workdir {out}/work",
   "OUT={out}/hepdata ../analysis/zjet/get_hepdata.sh 2507",
@@ -51,7 +51,7 @@ steps = [
 # Pb+Pb Z+jet as the level-2 case pbpb_zjet, with four backgrounds: the event mixing's
 # jackknife leaves one background out and still needs partners from two others
 base = "example"
-cwd = "prod_AuAu_0_10_jet"
+cwd = "prod_jet"
 steps = [
   "TAG_PREFIX=PbPb_0_30_seed ./run_jobs.sh -j 2 4 4 11 {out} --user-xml ../config/PbPb_0_30_ZJet.xml --grid ../config/grid_PbPb.yaml --pthat-bins 35-45,45-55 --jets-per-bin 2 --lepton-ptmin 20 --lepton-etamax 2.5 --hadrons-only --oversample 2 --n-frag 2 --correlated --eta-max 2.6 --no-x --hadron-keep-bits-p 12 --hadron-keep-bits-x 8 --keep-primaries 0",
 ]

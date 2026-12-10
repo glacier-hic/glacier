@@ -2,20 +2,31 @@
 pyglacier.jobs -- the campaign runner: N production jobs on one GPU, one seed (and one set of
 files) per job, P at a time.
 
-    glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
+    glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--driver D] [--dry-run]
                     NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
 
 This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three
-run_jobs.sh (prod_AuAu_0_10, prod_AuAu_0_10_jet, prod_OO_isr) are thin wrappers over it with
+run_jobs.sh (prod_hydro, prod_jet, prod_isr) are thin wrappers over it with
 the same options, messages and files:
 
-  -j P            P jobs at a time (default 1), each in its own working directory (the driver's)
+  -j P            P jobs at a time (default 1), each in its own working directory: the driver
+                  makes OUTDIR/work/<file name> and changes into it, after making its path
+                  options absolute (relative paths: from where the runner was started)
   --mps           the jobs as clients of a CUDA MPS daemon started for this campaign, stopped at
                   the end, also on Ctrl-C; its socket directory $MPS_DIR, default
                   ${XDG_RUNTIME_DIR:-/tmp}/xscape-mps.<pid> (UNIX sockets: ~100 characters at most)
   --stagger S     the first P jobs start S seconds apart, so their memory peaks do not coincide
   --campaign NAME files <base>_<NAME>_NNNN (FIRST_SEED 0) or <base>_<NAME>_seed<seed>; taken out
                   of the driver arguments wherever it stands
+  --driver D      the per-job driver by name or path: hydro (the 3+1D medium alone, FNO training
+                  data), jet-wake (the jet and its wake, two hydro legs), jet (one leg: recoils
+                  and holes, no wake), jet-wake-2d (the wake approximated in 2+1D), vacuum (p+p),
+                  isr (O+O, p+p) (DRIVERS); looked for in the wrapper's production tree, then the
+                  current folder's, then pyglacier's (driver_roots).  Instead of PROD_SCRIPT, with
+                  OUTDIR's default its folder's out/ (from a wrapper); taken out of the driver
+                  arguments wherever it stands.  So every driver of prod_jet/ runs with its
+                  run_jobs.sh: ./run_jobs.sh --driver vacuum 20 500 0 --user-xml ../config/pp19_200.xml
+                  One job of a driver, from any folder: glacier-prod NAME (pyglacier.glacier_prod).
   --dry-run       print each job's command and stop: no files written, nothing started
 
 FIRST_SEED 0 (a campaign): every job draws its own seed (the driver's --seed 0, recorded in the
@@ -26,12 +37,21 @@ are complete are skipped; a failed job is logged and the others go on.  OUTDIR/r
 is written at the end (not on Ctrl-C).
 
 The driver and the file names come from the environment, as the wrappers set them:
-PROD_SCRIPT (the per-job driver; default prod_AuAu_0_10/run_prod.py), TAG_PREFIX (files
-<prefix><seed>.*, ending in _seed; default by the driver's name) and PROD_OUTDIR (the default
-OUTDIR: the driver's folder's out/).
+PROD_SCRIPT (the per-job driver, unless --driver; default prod_hydro/run_prod.py), TAG_PREFIX (files
+<prefix><seed>.*, ending in _seed; default: the one OUTDIR holds, else from the system of the
+--user-xml (system_base: PbPb_0_30_jet_seed, OO_isr_seed, pp_isr_seed, ...), else by the
+driver's name) and PROD_OUTDIR (the default OUTDIR: the wrapper's folder's out/; with --driver
+that driver's folder's out/).
+
+glacier-run-jobs (no wrapper, PROD_OUTDIR unset) runs from any folder with run_jobs.sh's
+arguments: OUTDIR defaults to ./out, and a driver argument ../X that is not there from the current
+folder but is from the driver's (../config/X.xml) is that file (driver_relative).  So
+    cd prod_jet && ./run_jobs.sh -j 4 20 25 0 --user-xml ../config/PbPb_0_30_ZJet.xml
+    glacier-run-jobs --driver jet-wake -j 4 20 25 0 --user-xml ../config/PbPb_0_30_ZJet.xml
+run the same jobs, the first into prod_jet/out, the second into ./out.
 
 run_commands() and MpsDaemon are the part that runs any list of commands P at a time; other
-launchers use them too (js-analysis's oo_bias.py).
+launchers use them too (glacier-analysis's oo_bias.py).
 
 Standard library only: the wrappers run this file directly (python .../pyglacier/jobs.py), so
 that the runner does not load pyjetscape_core.
@@ -51,9 +71,82 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# the drivers' default file prefixes (TAG_PREFIX) when it is not set
+# the drivers' default file prefixes (TAG_PREFIX) when it is not set and the job XML does not
+# name the system (system_base)
 DEFAULT_PREFIX = {"run_prod.py": "AuAu_0_10_seed", "run_prod_jet.py": "AuAu_0_10_jet_seed",
-                  "run_prod_oo_isr.py": "OO_isr_seed"}
+                  "run_prod_oo_isr.py": "OO_isr_seed", "run_prod_jet_single.py": "single_jet_seed",
+                  "run_prod_wake_2d.py": "wake_2d_seed", "run_prod_vacuum.py": "pp_vacuum_seed"}
+#: the drivers whose file names follow the system of their job XML, and the name's kind
+#: (run_prod_vacuum.py: always p+p, whatever nuclei its XML names; run_prod_wake_2d.py: Trento)
+SYSTEM_NAMED = {"run_prod.py": "", "run_prod_jet.py": "jet", "run_prod_oo_isr.py": "isr",
+                "run_prod_jet_single.py": "single_jet"}
+#: --driver's names: the drivers in the production folder (glacier's production/)
+DRIVERS = {"hydro": "prod_hydro/run_prod.py", "jet-wake": "prod_jet/run_prod_jet.py",
+           "jet": "prod_jet/run_prod_jet_single.py", "jet-wake-2d": "prod_jet/run_prod_wake_2d.py",
+           "vacuum": "prod_jet/run_prod_vacuum.py", "isr": "prod_isr/run_prod_oo_isr.py"}
+
+
+def _check_prefix(prefix):
+    if prefix.startswith((".", "-")) or not _SAFE.fullmatch(prefix):
+        _fail(f"TAG_PREFIX '{prefix}': use letters, digits, '.', '_', '-'")
+    if not (prefix.endswith("_seed") and len(prefix) > len("_seed")):
+        _fail(f"TAG_PREFIX '{prefix}': must end in _seed (files <prefix><NNNN>, and "
+              "<prefix without _seed>_<campaign>_... for a campaign), e.g. PbPb_0_30_seed")
+
+
+def system_base(user_xml, kind=""):
+    """The file names' base from a job XML's <IS><MCGlauber> (GLACIER 1.1.0): the nuclei
+    (mass numbers dropped) and, but for ``kind`` "isr", the centrality label cenMin_cenMax,
+    then ``_<kind>``: AuAu_0_10_jet, PbPb_0_30_jet, NeNe_0_10_jet, AuAu_0_10 (hydro), OO_isr,
+    pp_isr.  None if the XML names no nuclei (a Trento or p+p setup)."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(str(user_xml)).getroot()
+    except (OSError, ET.ParseError):
+        return None
+    m = root.find("IS/MCGlauber")
+    if m is None:
+        return None
+
+    def text(tag):
+        return (m.findtext(tag) or "").strip()
+
+    proj, targ = (re.sub(r"\d+$", "", text(t)) for t in ("projectile", "target"))
+    if not proj or not targ or not _SAFE.fullmatch(proj + targ):
+        return None
+    name = proj + targ
+    if kind != "isr":
+        try:
+            name += f"_{float(text('cenMin')):g}_{float(text('cenMax')):g}"
+        except ValueError:
+            pass
+    return f"{name}_{kind}" if kind else name
+
+
+def _user_xml_arg(args):
+    """The --user-xml among the driver's arguments, or None."""
+    for i, a in enumerate(args):
+        if a == "--user-xml" and i + 1 < len(args):
+            return args[i + 1]
+        if a.startswith("--user-xml="):
+            return a.split("=", 1)[1]
+    return None
+
+
+def default_prefix(script, args, outdir):
+    """TAG_PREFIX when it is not set: the one OUTDIR already holds (a re-run resumes it), else
+    from the system of the job XML given with --user-xml (system_base), else the driver's
+    default (DEFAULT_PREFIX)."""
+    pfile = os.path.join(outdir, "run_jobs.prefix")
+    if os.path.isfile(pfile):
+        return _read(pfile)
+    name = Path(script).name
+    xml = _user_xml_arg(args)
+    if name in SYSTEM_NAMED and xml:
+        base = system_base(xml, SYSTEM_NAMED[name])
+        if base:
+            return base + "_seed"
+    return DEFAULT_PREFIX.get(name, "AuAu_0_10_seed")
 _SAFE = re.compile(r"[A-Za-z0-9._-]+")
 
 
@@ -265,18 +358,69 @@ class MpsDaemon:
 
 # ─────────────────────────────────────────────────────────────────────── the campaign
 USAGE = """\
-  run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
+  run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--driver D] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
   run_jobs.sh 20 25 0                         # unique seeds -> ./out/<base>_<start time>_00NN.h5
   run_jobs.sh 20 25 0 --campaign mb_a         # the same, named ./out/<base>_mb_a_00NN.h5
   run_jobs.sh 20 25 1                         # seeds 1..20 -> ./out/<prefix>00NN.h5
   run_jobs.sh -j 4 --mps 20 25 0              # four at a time, sharing the GPU via CUDA MPS
   run_jobs.sh 20 25 0 out_eta2p5 --grid ../config/grid_x10_eta2p5.yaml
-  (glacier-run-jobs, python -m pyglacier.jobs: the same; the driver is $PROD_SCRIPT)"""
+  run_jobs.sh --driver vacuum 20 500 0        # another driver: hydro, jet-wake, jet, jet-wake-2d, vacuum, isr
+  (glacier-run-jobs, python -m pyglacier.jobs: the same; the driver is --driver, else $PROD_SCRIPT)"""
 
 
 def usage():
     say(USAGE)
     raise SystemExit(2)
+
+
+def driver_roots(rel: str, wrapper_script: str | None = None) -> list:
+    """Where a driver (DRIVERS' path ``rel``) is looked for, in order: the production folder of
+    the wrapper's own driver (PROD_SCRIPT: a run_jobs.sh runs the drivers of its tree), the
+    production tree the current folder is in (cd my_copy/prod_jet: that copy's drivers, also
+    edited ones), then production_dir() (the checkout's, the installed package's, the image's)."""
+    roots = [Path(_logical_abspath(wrapper_script)).parent.parent] if wrapper_script else []
+    here = Path(_logical_abspath("."))
+    for d in (here, *here.parents):
+        if (d / rel).is_file():
+            roots.append(d)
+            break
+    roots.append(production_dir())
+    return roots
+
+
+def driver_script(name: str, wrapper_script: str | None = None, what: str = "--driver") -> str:
+    """--driver's script: a name of DRIVERS, looked for in driver_roots(); or a driver's path
+    (relative: to the current directory)."""
+    if name not in DRIVERS:
+        if name.endswith(".py") or os.sep in name:
+            path = _logical_abspath(name)
+            if not os.path.isfile(path):
+                _fail(f"{what} {name}: no such file")
+            return path
+        _fail(f"{what} {name}: one of {', '.join(DRIVERS)}, or a driver's path")
+    roots = driver_roots(DRIVERS[name], wrapper_script)
+    for root in roots:
+        path = root / DRIVERS[name]
+        if path.is_file():
+            return str(path)
+    _fail(f"{what} {name}: {DRIVERS[name]} not found in {' or '.join(map(str, roots))}")
+
+
+def driver_relative(args: list, script: str) -> list:
+    """The driver arguments with a relative path that starts with ../ and exists from the
+    driver's folder but not from here (the examples' ../config/X.xml) made that file, with a
+    note: glacier-run-jobs takes run_jobs.sh's arguments from any folder.  A path that exists
+    from here is kept as given."""
+    base, out = Path(script).parent, []
+    for a in args:
+        opt, eq, v = a.partition("=") if a.startswith("--") else ("", "", a)
+        val = v if eq else a
+        if val.startswith("../") and not os.path.exists(val) and (base / val).exists():
+            new = os.path.normpath(str(base / val))
+            say(f"{val}: not found here, the driver's: {new}")
+            a = f"{opt}={new}" if eq else new
+        out.append(a)
+    return out
 
 
 def _logical_abspath(p: str) -> str:
@@ -371,7 +515,7 @@ def _read(p: str) -> str:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    par, mps, stagger, campaign, dry = "1", False, "0", "", False
+    par, mps, stagger, campaign, dry, driver = "1", False, "0", "", False, ""
     while argv:
         a = argv[0]
         if a == "-j":
@@ -397,6 +541,13 @@ def main(argv=None) -> int:
             if not campaign:
                 usage()
             argv = argv[1:]
+        elif a == "--driver" or a.startswith("--driver="):
+            if a == "--driver" and len(argv) < 2:
+                usage()
+            driver = argv[1] if a == "--driver" else a.split("=", 1)[1]
+            argv = argv[2:] if a == "--driver" else argv[1:]
+            if not driver:
+                usage()
         elif a in ("-h", "--help"):
             say(USAGE)
             return 0
@@ -416,13 +567,10 @@ def main(argv=None) -> int:
     njobs, events, seed0 = (int(v) for v in argv[:3])
 
     ex = production_dir()
-    script = os.environ.get("PROD_SCRIPT") or str(ex / "prod_AuAu_0_10" / "run_prod.py")
-    prefix = os.environ.get("TAG_PREFIX") or DEFAULT_PREFIX.get(Path(script).name, "AuAu_0_10_seed")
-    if prefix.startswith((".", "-")) or not _SAFE.fullmatch(prefix):
-        _fail(f"TAG_PREFIX '{prefix}': use letters, digits, '.', '_', '-'")
-    if not (prefix.endswith("_seed") and len(prefix) > len("_seed")):
-        _fail(f"TAG_PREFIX '{prefix}': must end in _seed (files <prefix><NNNN>, and "
-              "<prefix without _seed>_<campaign>_... for a campaign), e.g. PbPb_0_30_seed")
+    script = os.environ.get("PROD_SCRIPT") or str(ex / "prod_hydro" / "run_prod.py")
+    prefix = os.environ.get("TAG_PREFIX") or None      # else default_prefix, once OUTDIR is known
+    if prefix is not None:
+        _check_prefix(prefix)
 
     # the arguments after the numbers go to every job, except --campaign (this runner's,
     # wherever it stands) and the options it sets per job itself
@@ -443,6 +591,11 @@ def main(argv=None) -> int:
             set_campaign(rest[1]); rest = rest[2:]
         elif a.startswith("--campaign="):
             set_campaign(a.split("=", 1)[1]); rest = rest[1:]
+        elif a == "--driver" or a.startswith("--driver="):
+            d = (rest[1] if len(rest) > 1 else "") if a == "--driver" else a.split("=", 1)[1]
+            if not d or (driver and driver != d):
+                _fail(f"--driver: given as '{driver}' and '{d}'" if d else "--driver needs a name")
+            driver = d; rest = rest[2:] if a == "--driver" else rest[1:]
         elif a == "--outdir" or a.startswith("--outdir="):
             _fail("--outdir: give OUTDIR as the argument after FIRST_SEED instead, e.g. "
                   f"run_jobs.sh {njobs} {events} {seed0} /work/out")
@@ -451,10 +604,20 @@ def main(argv=None) -> int:
                   "FIRST_SEED [OUTDIR]); don't pass it")
         else:
             passed.append(a); rest = rest[1:]
-    outdir = os.environ.get("PROD_OUTDIR") or str(Path(script).resolve().parent / "out")
+    if driver:
+        script = driver_script(driver, os.environ.get("PROD_SCRIPT"))
+    wrapper_out = os.environ.get("PROD_OUTDIR")    # set by every run_jobs.sh, for its own driver
+    if wrapper_out:
+        outdir = str(Path(script).parent / "out") if driver else wrapper_out
+    else:                          # glacier-run-jobs: the folder it is started in, not the driver's
+        outdir = "out"             # (in an installed package that is inside site-packages)
     if passed and not passed[0].startswith("-"):       # an optional OUTDIR before the options
         outdir = passed.pop(0)
+    passed = driver_relative(passed, script)          # after OUTDIR: never redirected
     outdir = _logical_abspath(outdir)
+    if prefix is None:
+        prefix = default_prefix(script, passed, outdir)
+        _check_prefix(prefix)
     if not dry:
         try:
             os.makedirs(outdir, exist_ok=True)

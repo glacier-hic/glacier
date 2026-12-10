@@ -92,7 +92,7 @@ makes the sampled sum what the continuum integral would have given, per droplet.
 
 The wake analysis of the first full production
 ([js-contrib `3f9eeee`, 2026-09-28](https://github.com/jhputschke/js-contrib/commit/3f9eeee5d76acc891a508f9710d7450ce213a0fa),
-`analysis/wake_observables.py`, now in js-analysis) does the energy bookkeeping of every
+`analysis/wake_observables.py`, now in glacier-analysis) does the energy bookkeeping of every
 event exactly through the shower graph: initial partons = surviving partons + droplets, and
 compares the droplets to the wake's ΔP^μ = P^μ(jet leg) − P^μ(background), integrated over every τ
 surface with MUSIC's EoS.
@@ -107,7 +107,7 @@ surface with MUSIC's EoS.
   not the droplet energy. The correlation of the wake's ΔP⁰ with its own droplets at τ = 7.5 fm
   was 0.55.
 
-The analysis README (js-analysis's [`analysis/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md), section 6) records both
+The analysis README (glacier-analysis's [`analysis/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md), section 6) records both
 findings.
 
 ## 5. The solution
@@ -224,7 +224,7 @@ is not yet tested. Three levels, cheapest first:
    remains; the expectation is a per-droplet shape error of order the shell share (~10 %) at
    midrapidity and larger forward, which the hydro then smooths. A tolerance can be set from
    the numbers once measured; the test's value is the record of the size.
-3. **End to end, MUSIC on a fine grid** (GB10 or 3090 box; hours). `prod_AuAu_0_10_jet`, a few
+3. **End to end, MUSIC on a fine grid** (GB10 or 3090 box; hours). `prod_jet`, a few
    events with fixed seeds, three runs: (a) production grid, normalisation on (the current
    default); (b) a 0.1 fm × 0.1 fm × 0.1 (η) MUSIC grid with Δτ = 0.01 fm/c
    (`grid_step_x/y/z`, `delta_tau`; ~27× cells, ~3× steps, ~80× GPU time per event, i.e.

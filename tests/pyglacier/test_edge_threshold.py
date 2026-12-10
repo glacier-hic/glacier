@@ -22,7 +22,7 @@ EXAMPLE = Path(__file__).resolve().parents[2] / "production"
 
 def _run_prod_jet():
     spec = importlib.util.spec_from_file_location(
-        "_run_prod_jet_edge_t", EXAMPLE / "prod_AuAu_0_10_jet" / "run_prod_jet.py")
+        "_run_prod_jet_edge_t", EXAMPLE / "prod_jet" / "run_prod_jet.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

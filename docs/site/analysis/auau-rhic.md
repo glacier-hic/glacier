@@ -34,16 +34,26 @@ are GLACIER's.
 | hard process | PythiaGun, 200 GeV, Pythia's ISR and MPI on, FSR off, p̂<sub>T</sub> windows from 5 GeV, a hard parton at \|y\| < 1 | the same |
 | energy loss | JETSCAPE's **AA22** setting ([arXiv:2204.01163](https://arxiv.org/abs/2204.01163), Table II, Type 3): MATTER above Q<sub>sw</sub> = 2 GeV with q̂ = q̂<sub>HTL</sub><sup>run</sup> f(Q²) (`QhatParametrizationType` 5, `qhatA` 10, `qhatB` 100), α<sub>s</sub><sup>fix</sup> 0.3, `vir_factor` 0.25, recoils; LBT below, α<sub>s</sub> 0.3; T<sub>c</sub> 160 MeV | MATTER in vacuum to Q<sub>0</sub> = 1 GeV: JETSCAPE's **PP19** ([arXiv:1910.05481](https://arxiv.org/abs/1910.05481)) |
 | hadronization | Colorless as released (close-pair shift on), π⁰, η and resonances decayed, weakly decaying strange hadrons not; the medium's holes hadronized in a negative pass and subtracted at hadron level (2204.01163 eq. 28) | the same |
-| driver | `prod_AuAu_0_10_jet/run_prod_jet_single.py` (one hydro leg, no liquefier) with [`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/glacier-hic/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml) | `run_prod_vacuum.py` with `config/pp19_200.xml` |
+| driver | `prod_jet/run_prod_jet_single.py` (one hydro leg, no liquefier) with [`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/glacier-hic/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml) | `run_prod_vacuum.py` with `config/pp19_200.xml` |
 
 `config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly:
 
-```bash
-cd prod_AuAu_0_10_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
-python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
-    --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
-```
+=== "From any folder"
+
+    ```bash
+    glacier-prod jet --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+        --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
+        --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    cd prod_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
+    python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+        --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
+        --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
+    ```
 
 The medium does not respond to the jet in this chain (JETSCAPE's recoil-and-hole picture); the
 driver's options (the bulk hadrons written by default, `--n-frag`, `--file-uuid`) are in

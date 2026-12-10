@@ -49,7 +49,7 @@ if [ -n "${LBT_FROM:-}" ]; then glacier-fetch-data lbt --from "$LBT_FROM"; else 
 
 mkdir -p "$OUT/run" && cd "$OUT/run"
 glacier-examples "$OUT/run"
-cd "$OUT/run/production/prod_AuAu_0_10_jet"
+cd "$OUT/run/production/prod_jet"
 python -c 'import pyglacier as js; print("core", js.pyjetscape_core.__file__, js.pyjetscape_core.MUSIC_BACKEND)'
 /usr/bin/time -p python run_prod_jet.py --events 2 --seed 1 --reuse 2 --write-particlize both \
   --outdir "$OUT/out" --seed-registry none > "$OUT/run.log" 2>&1

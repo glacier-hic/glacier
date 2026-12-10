@@ -48,11 +48,11 @@ The [Mac wheel](../install/mac.md) (0.2.0 or later) has the tool as a command,
 google-crc32c: no checkout, no environment in `~/.cache/js_osdf`, nothing to install.
 
 ```bash
-source ~/.venvs/glacier-1.0.0/bin/activate
+source ~/.venvs/glacier-1.1.0/bin/activate
 glacier-osdf ls test                                    # as ./js_osdf.py ls test below
 glacier-osdf download AuAu_c1 --what h5 --to ~/data
 glacier-osdf login                                      # once, for uploads
-glacier-upload-follow ~/glacier-work/production/prod_AuAu_0_10_jet/out AuAu_c1 --follow
+glacier-upload-follow ~/glacier-work/production/prod_jet/out AuAu_c1 --follow
 ```
 
 In the examples below, `glacier-osdf` stands for `./js_osdf.py` on the Mac.
@@ -123,7 +123,7 @@ with fs.open("/fno4hic/test/h5_read_test/AuAu_0_10_jet_st1_t000_0001_hadrons_bul
   one oversample ~0.1–0.2 s.
 - **When to download instead:** for whole productions and for anything read more than once
   (in place, every pass goes over the network again). `HadronFileReader`, [`ParticlizeFile`][pyglacier.particlize_h5.ParticlizeFile],
-  `run_h5toROOT.py` and the scripts of glacier-analysis take local paths only.
+  `glacier-to-root` and the scripts of glacier-analysis take local paths only.
 - Inside the production container the `pelican` command line does the same for single files:
   `pelican object get osdf:///fno4hic/… /work/…`.
 - **`AttributeError: 'Client' object has no attribute 'info'`** (or `list_files`): pelicanfs

@@ -11,8 +11,9 @@ The Mac wheel's commands:
     glacier-selftest                    the environment: bindings, HDF5 filters, pelicanfs,
                                        paths, EOS table, LBT tables, one synthetic event
 
-js-contrib's tools, run from the copy of utils/ in share/xscape/utils (glacier-utils copies
-it), in this environment:
+GLACIER's tools (its tools/), run from the copy the pyglacier wheel carries (pyglacier/_tree/utils,
+from 1.1.0; share/xscape/utils in the wheels up to 1.0.0; glacier-utils copies it), in this
+environment:
 
     glacier-osdf                        remote_transfer/js_osdf.py: production files on the OSDF
     glacier-upload-follow               upload_follow.py: upload a running production's jobs
@@ -29,6 +30,7 @@ from __future__ import annotations
 import argparse
 import getopt
 import hashlib
+import importlib.util
 import os
 import sys
 import types
@@ -42,8 +44,23 @@ LBT_SHA256 = PACKAGE / "lbt_tables.sha256"
 
 #: exit status when a check stops a run before it starts (as X-SCAPE's run_xml.py)
 EXIT_CHECK = 3
-#: js-contrib's utils/, shipped in the wheel
-UTILS = TREE / "utils"
+def _utils_dir() -> Path:
+    """GLACIER's tools: the pyglacier wheel's copy (pyglacier/_tree/utils, from 1.1.0), else
+    the one this wheel had up to 1.0.0 (share/xscape/utils).  Found without importing
+    pyglacier, whose import loads the compiled core."""
+    try:
+        spec = importlib.util.find_spec("pyglacier")
+    except (ImportError, ValueError):
+        spec = None
+    if spec is not None and spec.submodule_search_locations:
+        packaged = Path(list(spec.submodule_search_locations)[0]) / "_tree" / "utils"
+        if packaged.is_dir():
+            return packaged
+    return TREE / "utils"
+
+
+#: GLACIER's tools/ (js-contrib's utils/ up to v1.9)
+UTILS = _utils_dir()
 
 
 def _stop(prog: str, problems: list[str], hint: str) -> int:
@@ -105,8 +122,8 @@ def _tool(script: str, env: dict | None = None, args: list[str] | None = None) -
     path = UTILS / script
     prog = os.path.basename(sys.argv[0])
     if not path.is_file():
-        sys.exit(f"{prog}: {path} is not in this install (the Mac wheel ships js-contrib's "
-                 "utils/ from 0.2.0)")
+        sys.exit(f"{prog}: {path} is not in this install (GLACIER's tools come with the "
+                 "pyglacier wheel from 1.1.0, with this one up to 1.0.0)")
     os.environ.update(environment())
     os.environ.update(env or {})
     sys.argv = [prog, *(sys.argv[1:] if args is None else args)]
@@ -161,6 +178,12 @@ def selftest() -> None:
         print(selftest.__doc__.strip())
         return
     print(f"glacier-selftest: xscape {__version__} at {PACKAGE}")
+    try:
+        from importlib.metadata import version
+        pyg = version("pyglacier")
+    except Exception:                       # noqa: BLE001  (not installed as a distribution)
+        pyg = "?"
+    print(f"glacier-selftest: pyglacier {pyg}; tools in {UTILS}")
     lbt_dir = TREE / "LBT-tables"
     if lbt_dir.is_dir():
         print(f"glacier-selftest: ok    LBT tables {os.path.realpath(lbt_dir)}")

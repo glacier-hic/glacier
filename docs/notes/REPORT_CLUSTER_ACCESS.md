@@ -1,7 +1,7 @@
 # Choosing NSF ACCESS GPU resources for the two-stage production
 
 Which ACCESS GPU resource to ask for, how many credits a campaign needs, and how to run on it.
-The workload is stage 1 of `prod_AuAu_0_10_jet`: the Au+Au two-stage campaign with
+The workload is stage 1 of `prod_jet`: the Au+Au two-stage campaign with
 `cu124-final_optim` (C4, D1, A12). Stage 2 (hadronization) is CPU-only and is covered by the
 CPU and storage request.
 

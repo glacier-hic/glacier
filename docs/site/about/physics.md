@@ -18,7 +18,7 @@ settings. Publications are linked where each model appears and collected in
 | Au+Au with a jet | Au+Au, \(\sqrt{s_{NN}}\) = 200 GeV | 0–10 % (\(b < 4.7\) fm) | PYTHIA 8 dijet, \(\hat p_T\) 50–70 GeV by default | background/jet pair of MUSIC runs | iSS + Colorless, afterwards on CPUs (or in the job) |
 | Au+Au with a jet, one hydro leg | Au+Au, 200 GeV | 0–10 % (\(b < 4.7\) fm) | PYTHIA 8 dijet, \(\hat p_T\) windows | one MUSIC run reused for N jets, no liquefier | Colorless and iSS in the job ([one stage](../run/auau-one-stage.md), [the validation](../analysis/auau-rhic.md)) |
 | Au+Au hydro only | Au+Au, 200 GeV | 0–10 % | none | one MUSIC run | none (FNO training data) |
-| O+O with ISR | O+O, 200 GeV | \(b < 3\) fm (about 0–24 %) | PYTHIA 8 + iMATTER initial-state radiation, \(\hat p_T\) 20–40 GeV by default | one MUSIC run | iColored in the job; iSS in the job or afterwards |
+| O+O with ISR | O+O, 200 GeV | \(b < 3\) fm (about 0–24 %) | PYTHIA 8 + iMATTER initial-state radiation, \(\hat p_T\) 20–40 GeV by default | one MUSIC run | iColored in the job (experimental); iSS in the job or afterwards |
 | Pb+Pb with a jet | Pb+Pb, 5.02 TeV | 0–10 % (\(b < 4.95\) fm) | PYTHIA 8 dijet | background/jet pair | iSS + Colorless |
 | Pb+Pb Z+jet | Pb+Pb, 5.02 TeV | 0–30 % (\(b < 8.57\) fm) | PYTHIA 8 Z + parton, Z → ee, μμ | background/jet pair | iSS + Colorless |
 | O+O, Ne+Ne with a jet | O+O, Ne+Ne, 5.36 TeV | 0–10 % (\(b < 2.09\) / 2.41 fm), or minimum bias | PYTHIA 8 dijet (the RHIC bulk fit, not refitted) | background/jet pair | iSS + Colorless |
@@ -416,9 +416,11 @@ Colorless shifts collinear partons apart along the beam before fragmenting them 
 shift, which adds a little energy); `<close_pair_shift>0` switches it off, the default stays 1, as
 in the [one-stage Au+Au validation](../analysis/auau-rhic.md).
 
-**O+O: iColored.** With initial-state radiation the jet hadrons are the whole hard nucleon
+**O+O: iColored (experimental).** With initial-state radiation the jet hadrons are the whole hard nucleon
 pair: the dijet showered by MATTER, the ISR emissions, Pythia's MPI partons and the pair's beam
-remnants from 3dMCGlauber. `iColoredHadronization` fragments them along their colour flow. Since
+remnants from 3dMCGlauber. `iColoredHadronization` fragments them along their colour flow. Both
+iColored and Hybrid below are experimental (settings and fixes still changing, results not
+vetted); Colorless is the productions' reference. Since
 2026-12-02 the O+O driver runs **MATTER alone** with iColored (no LBT, no recoils, so no holes);
 MATTER + LBT (`--eloss matter+lbt`, the default before) is **experimental**: it needs LBT's colour
 tags (`<Eloss><Lbt><colour_tags>1`, which the driver sets; X-SCAPE's default is now 0, as in
@@ -427,7 +429,7 @@ medium, at the holes, by reconnection (`<colour_closure>reconnect`). Holes are n
 the production job. The mechanism is described in X-SCAPE's
 [`README_ColourFlow.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/README_ColourFlow.md).
 
-**Hybrid hadronization** (`--jet-hadronization hybrid` in the O+O driver: recombination with
+**Hybrid hadronization (experimental)** (`--jet-hadronization hybrid` in the O+O driver: recombination with
 thermal partons from the medium plus string fragmentation) runs with a set of fixes since
 2026-12-02: the thermal partons on the 3+1D surface, the hydro's own freeze-out surface
 (`<surface_from_hydro>` 1; the original SurfaceFinder with `--hybrid-surface finder`), the
@@ -601,8 +603,8 @@ trigger windows (10–30 GeV) it is an approximation.
 ## Next steps
 
 - Full details: the production READMEs for
-  [Au+Au with a jet](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md)
-  and [O+O with ISR](https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md),
+  [Au+Au with a jet](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md)
+  and [O+O with ISR](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md),
   and the [Z+jet campaigns](https://github.com/glacier-hic/glacier/blob/main/tools/zjet/README.md).
 - Run them: [Au+Au jets](../run/auau-jet.md), [Au+Au jets in one stage](../run/auau-one-stage.md),
   [Z+jet and other systems](../run/zjet-other.md),

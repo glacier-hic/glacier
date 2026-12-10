@@ -203,7 +203,7 @@ def test_copy_examples_split_into_a_parent(monkeypatch, tmp_path):
     monkeypatch.setattr(paths, "production_dir", lambda: src / "production")
     monkeypatch.setattr(paths, "examples_dir", lambda: src / "examples")
     dest = tmp_path / "xscape"
-    (dest / "js-analysis").mkdir(parents=True)          # a clone next to the copies
+    (dest / "glacier-analysis").mkdir(parents=True)          # a clone next to the copies
     (dest / "CLAUDE.md").write_text("mine")
     assert copy_examples.main([str(dest)]) == 0
     assert (dest / "production" / "config" / "a.xml").is_file()
@@ -216,6 +216,41 @@ def test_copy_examples_split_into_a_parent(monkeypatch, tmp_path):
     (other / "examples" / "x").write_text("")
     assert copy_examples.main([str(other)]) == 1         # examples/ is there: production/ not made
     assert not (other / "production").exists()
+
+
+def test_copy_examples_links_the_old_folder_names(monkeypatch, tmp_path):
+    """1.1.0: the copy has prod_jet, prod_hydro, prod_isr and, until 2.0, links with the old
+    names -- also from a tree without links (the Mac wheel's: a wheel cannot hold them)."""
+    src = tmp_path / "src"
+    for d in ("prod_jet", "prod_hydro", "prod_isr", "common"):
+        (src / "production" / d).mkdir(parents=True)
+        (src / "production" / d / "run_jobs.sh").write_text(d)
+    (src / "examples").mkdir()
+    monkeypatch.setattr(paths, "production_dir", lambda: src / "production")
+    monkeypatch.setattr(paths, "examples_dir", lambda: src / "examples")
+    dest = tmp_path / "work"
+    assert copy_examples.main([str(dest)]) == 0
+    prod = dest / "production"
+    for old, new in copy_examples.OLD_FOLDERS.items():
+        assert (prod / old).is_symlink() and os.readlink(prod / old) == new
+        assert (prod / old / "run_jobs.sh").read_text() == new
+
+
+def test_the_checkout_links_the_old_names_and_the_copy_keeps_links(tmp_path):
+    """The checkout's production/ has the links (git tracks them); a copy of the tracked files
+    keeps every link a link: the folders' old names and the scripts linked to common/."""
+    prod = Path(paths.__file__).resolve().parents[2] / "production"
+    if not (prod / "prod_jet").is_dir():
+        pytest.skip("not a glacier checkout")
+    for old, new in copy_examples.OLD_FOLDERS.items():
+        assert (prod / old).is_symlink() and os.readlink(prod / old) == new
+    dest = tmp_path / "prod"
+    copy_examples.copy_tree(str(prod), str(dest))
+    for old, new in copy_examples.OLD_FOLDERS.items():
+        assert os.readlink(dest / old) == new
+    assert os.readlink(dest / "prod_isr" / "rehadronize_jets.py") == "../common/rehadronize_jets.py"
+    assert (dest / "prod_AuAu_0_10_jet" / "hadronize.py").read_text() == \
+        (prod / "common" / "hadronize.py").read_text()
 
 
 def test_utils_dir_and_copy_utils(installed, monkeypatch, tmp_path):
@@ -329,3 +364,47 @@ def test_example_xmls_parse():
         except ET.ParseError as e:
             bad.append(f"{xml.relative_to(example)}: {e}")
     assert not bad, bad
+
+
+def _git(*args, cwd):
+    import subprocess
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd,
+                   check=True, capture_output=True)
+
+
+@pytest.mark.skipif(__import__("shutil").which("git") is None, reason="needs git")
+def test_copy_from_an_untracked_folder_in_a_repository(tmp_path):
+    """An installed tree inside some other git repository (a project's .venv): git tracks nothing
+    there, so the copy takes every file instead of none (the 1.1.0 Mac wheel test found it)."""
+    repo = tmp_path / "project"
+    src = repo / ".venv" / "lib" / "site-packages" / "pyglacier" / "_tree" / "production"
+    (src / "prod_jet").mkdir(parents=True)
+    (src / "prod_jet" / "run_prod_jet.py").write_text("driver")
+    (repo / "README").write_text("x")
+    _git("init", "-q", cwd=repo)
+    _git("add", "README", cwd=repo)
+    _git("commit", "-qm", "x", cwd=repo)
+    assert copy_examples._tracked_files(str(src)) is None
+    dest = tmp_path / "copy"
+    copy_examples.copy_tree(str(src), str(dest))
+    assert (dest / "prod_jet" / "run_prod_jet.py").read_text() == "driver"
+
+
+@pytest.mark.skipif(__import__("shutil").which("git") is None, reason="needs git")
+def test_copy_from_a_checkout_takes_the_tracked_files_and_the_package_tree_all(monkeypatch, tmp_path):
+    """In a checkout: the tracked files only (an output next to them stays behind); pyglacier's
+    packaged tree is copied whole, without asking git, even inside a repository."""
+    repo = tmp_path / "glacier"
+    src = repo / "production"
+    (src / "prod_jet").mkdir(parents=True)
+    (src / "prod_jet" / "run_prod_jet.py").write_text("driver")
+    _git("init", "-q", cwd=repo)
+    _git("add", "production", cwd=repo)
+    _git("commit", "-qm", "x", cwd=repo)
+    (src / "prod_jet" / "notes.txt").write_text("untracked")
+    dest = tmp_path / "copy"
+    copy_examples.copy_tree(str(src), str(dest))
+    assert (dest / "prod_jet" / "run_prod_jet.py").is_file()
+    assert not (dest / "prod_jet" / "notes.txt").exists()
+    monkeypatch.setattr(paths, "package_tree", lambda: repo)
+    assert copy_examples._tracked_files(str(src)) is None

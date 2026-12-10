@@ -51,7 +51,7 @@ git clone https://github.com/glacier-hic/glacier.git
 cd glacier
 ```
 
-A tagged release (`git checkout v1.0.0`) pins the stack of that release; `main` is the latest
+A tagged release (`git checkout v1.1.0`) pins the stack of that release; `main` is the latest
 tested stack.
 
 ## 2. Create the `js_fno` environment
@@ -306,6 +306,8 @@ release, v1.9, still builds that way: see its
 
 ## Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | symptom | cause and fix |
 |---|---|
 | `conda: command not found` after the install | the installer doesn't edit your shell config: run the printed init command, e.g. `~/miniconda3/bin/conda init zsh`, and open a new terminal |
@@ -317,6 +319,8 @@ release, v1.9, still builds that way: see its
 | `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed` on `import pyglacier` | `PYTHIA8DATA` not set: `conda activate js_fno` |
 | `MPS: False` for PyTorch on Apple Silicon | the environment was made without `none`, or Python runs under Rosetta: `python -c "import platform; print(platform.machine())"` must print `arm64` |
 | `JobDir: not found: .../music_input` | the build directory is not `build_gpu`: set `JETSCAPE_BUILD` or pass `--build` |
+
+</div>
 
 The bindings and the package: [`python/README.md`](https://github.com/glacier-hic/glacier/blob/main/python/README.md);
 the environment: [`tools/conda_install/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md).

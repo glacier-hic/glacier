@@ -24,7 +24,7 @@ the analysis in ROOT, again with FastJet. Running the productions is in
                        partons                      {bulk_jet,bulk_bg,      FastJet (Python)
                                                      jet_frag}.h5
                                                           │
-                                                          └→ run_h5toROOT.py → <stem>_hadrons.root,
+                                                          └→ glacier-to-root → <stem>_hadrons.root,
                                                                                 <campaign>_campaign.root
                                                                                 → uproot, RDataFrame,
                                                                                   HadronFileReader.h,
@@ -49,7 +49,7 @@ production (one hydro per event, hadrons made in the job) has its own guide,
 9. [Jets with FastJet in ROOT and C++](#9-jets-with-fastjet-in-root-and-c)
 10. [Troubleshooting](#10-troubleshooting)
 
-The code blocks marked *(tested)* were run on the seed-1 files in `prod_AuAu_0_10_jet/out`
+The code blocks marked *(tested)* were run on the seed-1 files in `prod_jet/out`
 on 2026-10-13, in `js_fno` (h5py 3, uproot 5.7, scikit-hep fastjet 3.5.1, FastJet 3.5.1,
 ROOT 6.36). The scripts behind them, and `run_doc_blocks.py` to re-run them, are in
 [`analysis_snippets/`](analysis_snippets/README.md).
@@ -62,15 +62,15 @@ ROOT 6.36). The scripts behind them, and `run_doc_blocks.py` to re-run them, are
 
 | file | made by | holds | size per event | read with |
 |---|---|---|---|---|
-| `<stem>.h5`, the **pair file** | `prod_AuAu_0_10_jet` | both hydro legs on the output grid: `arr` (jet leg), `arr_bg` (background); `source/droplets`, `shower/`, `diag/` | ~170 MB with 15 jets per background, 285 MB with one | h5py, FNO4d's loader, `wake_observables.py` (§3) |
-| `<stem>_particlize.h5` | `prod_AuAu_0_10_jet --write-particlize`; `prod_OO_isr` (default) | the freeze-out surfaces (32 columns per cell), the final partons, the shower initiators, `events/` | ~90 MB (Au+Au, 15 jets per background); ~10 MB (O+O) | `ParticlizeFile` (§4) |
+| `<stem>.h5`, the **pair file** | `prod_jet` | both hydro legs on the output grid: `arr` (jet leg), `arr_bg` (background); `source/droplets`, `shower/`, `diag/` | ~170 MB with 15 jets per background, 285 MB with one | h5py, FNO4d's loader, `wake_observables.py` (§3) |
+| `<stem>_particlize.h5` | `prod_jet --write-particlize`; `prod_isr` (default) | the freeze-out surfaces (32 columns per cell), the final partons, the shower initiators, `events/` | ~90 MB (Au+Au, 15 jets per background); ~10 MB (O+O) | `ParticlizeFile` (§4) |
 | `<stem>_hadrons_bulk_jet.h5` | `hadronize.py` | iSS on the jet leg's surface: bulk + wake, N oversamples per event | ~0.2 MB per oversample at full precision; 58 % of that with `--keep-bits-p 12 --keep-bits-x 8` | `HadronFileReader` (§5) |
 | `<stem>_hadrons_bulk_bg.h5` | `hadronize.py`; O+O in the job with `--bulk-hadrons` | iSS on the background's surface, once per background | as above | `HadronFileReader`; O+O: `Hadrons`, `HadronFile` |
 | `<stem>_hadrons_jet_frag.h5` | `hadronize.py` (Colorless); O+O in the job (iColored) | the fragmented surviving partons, M fragmentations per event; with extra hard scatterings the trigger's alone | small | as above |
 | `<stem>_hadrons_extra_frag.h5` | `hadronize.py` / `--hadrons-only`, only with `run_prod_jet.py --extra-hard` | the fragments of the event's other hard scatterings (Poisson(N_coll σ/σ_NN) above p₀), M fragmentations per event, with `scatterings/` | small | the full event = bulk_jet + jet_frag + extra_frag |
-| `<stem>_hadrons.root`, `<campaign>_campaign.root` | `run_h5toROOT.py` | the three hadron tags as RNTuple or TTree, one entry per oversample; `events`, `windows`, `provenance`; the campaign's cross sections | 0.9 × the HDF5 hadron files (RNTuple) | uproot, RDataFrame, `HadronFileReader.h` (§8) |
-| `AuAu_0_10_*.h5` | `prod_AuAu_0_10` (hydro only) | `arr` | ~140 MB | h5py, `read_fast_h5_bulk`, FNO4d |
-| `OO_isr_*.h5` | `prod_OO_isr` | MUSIC's evolution on `grid_oo.yaml`; `diag/` with the Glauber and ISR bookkeeping | ~17 MB | h5py |
+| `<stem>_hadrons.root`, `<campaign>_campaign.root` | `glacier-to-root` | the three hadron tags as RNTuple or TTree, one entry per oversample; `events`, `windows`, `provenance`; the campaign's cross sections | 0.9 × the HDF5 hadron files (RNTuple) | uproot, RDataFrame, `HadronFileReader.h` (§8) |
+| `AuAu_0_10_*.h5` | `prod_hydro` (hydro only) | `arr` | ~140 MB | h5py, `read_fast_h5_bulk`, FNO4d |
+| `OO_isr_*.h5` | `prod_isr` | MUSIC's evolution on `grid_oo.yaml`; `diag/` with the Glauber and ISR bookkeeping | ~17 MB | h5py |
 | `<stem>.json`, `.xml`, `.log` | every job | the job summary (seed, events, droplets, edge hits), the exact job XML, the log | | `json`, an editor |
 
 The Au+Au sizes are for the campaign setting (`--pthat-bins 10-20,20-30,30-40
@@ -112,7 +112,7 @@ cd js-contrib/utils/remote_transfer
 
 | `--what` | files | for |
 |---|---|---|
-| `h5` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, the hadronization logs | `HadronFileReader`, the notebooks, `run_h5toROOT.py` (it brings the particlize files the reader needs) |
+| `h5` | `<stem>_particlize.h5`, `<stem>_hadrons_*.h5`, the hadronization logs | `HadronFileReader`, the notebooks, `glacier-to-root` (it brings the particlize files the reader needs) |
 | `root` | `<stem>_hadrons.root`, `<campaign>_campaign.root` | ROOT analyses alone: `HadronFileReader.h`, the macros |
 | `pair` | `<stem>.h5` (the hydro, ~0.17–0.29 GB per event) with its `.json`, `.xml`, `.log` | the hydro, `wake_observables.py`, FNO training |
 | `all` (default) | everything in the folder | |
@@ -169,7 +169,7 @@ cd js-contrib/utils/remote_transfer
       0.7 s).
   - **When to download instead:** for whole campaigns, and for anything read more than once.
     In place, every pass goes over the network again. `HadronFileReader`, `ParticlizeFile`,
-    `HadronFile`, `run_h5toROOT.py` and the `analysis/` scripts also take local paths only.
+    `HadronFile`, `glacier-to-root` and the `analysis/` scripts also take local paths only.
 - **Google Cloud Storage** (`gs://test_fno`) works the same way with `js_gcs.py`, but the
   bucket is not public: it needs a service-account key
   ([credentials](../../tools/remote_transfer/README.md#credentials)).
@@ -214,7 +214,7 @@ The pair files carry the same attributes (`prod_user_xml`, `prod_grid_yaml`, ...
 
 | environment | for | has | doesn't have |
 |---|---|---|---|
-| **A. the analysis venv** (js-analysis's `env/`, recommended) | every HDF5 file, `run_h5toROOT.py`, the ROOT files through uproot, the notebooks, FastJet in Python, the visualization | h5py + hdf5plugin, uproot, awkward, scipy, matplotlib, `fastjet`, `vector`, Jupyter, PyJetscape (editable) | X-SCAPE, ROOT |
+| **A. the analysis venv** (glacier-analysis's `env/`, recommended) | every HDF5 file, `glacier-to-root`, the ROOT files through uproot, the notebooks, FastJet in Python, the visualization | h5py + hdf5plugin, uproot, awkward, scipy, matplotlib, `fastjet`, `vector`, Jupyter, PyJetscape (editable) | X-SCAPE, ROOT |
 | **B. conda with ROOT + the venv** | A, plus PyROOT, the `root` prompt, the macros of `analysis_root`, RDataFrame | A + ROOT ≥ 6.34 | X-SCAPE |
 | **C. `js_fno`** (the X-SCAPE build env) | everything here, plus the productions themselves | ROOT 6.36, scikit-hep `fastjet`, FastJet C++ (`fastjet-cxx`, `fastjet-contrib`) | |
 | **D. the production container** | re-hadronizing (`hadronize.py`) on CPU nodes | X-SCAPE, iSS, the readers | Jupyter, ROOT |
@@ -222,9 +222,9 @@ The pair files carry the same attributes (`prod_user_xml`, `prod_grid_yaml`, ...
 ### A. The analysis venv
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git && cd js-analysis
-env/setup_analysis_env.sh                            # venv in ~/.venvs/js_analysis (~1.6 GB)
-source ~/.venvs/js_analysis/bin/activate
+git clone https://github.com/jhputschke/js-analysis.git && cd glacier-analysis
+env/setup_analysis_env.sh                            # venv in ~/.venvs/glacier_analysis (~1.6 GB)
+source ~/.venvs/glacier_analysis/bin/activate
 python env/check_env.py /path/to/campaign            # opens every file in the directory
 ```
 
@@ -241,7 +241,7 @@ of js-contrib for the readers (`--js-contrib DIR` takes yours).
 | `--with-fasthydro` | FastHydro's readers (`fasthydro.browse.PairBrowser`); not needed for the production files |
 
 The script also downloads MUSIC's hotQCD EoS table and sets `MUSIC_EOS_TABLE` (e → T, §3).
-All options and the tests: js-analysis's [`env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md).
+All options and the tests: glacier-analysis's [`env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md).
 
 ### B. ROOT next to it
 
@@ -250,12 +250,12 @@ conda gives ROOT and its Python; the venv is made from that Python:
 ```bash
 conda create -n root -c conda-forge "root>=6.34"           # RNTuple needs ROOT >= 6.34
 conda activate root
-env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages   # in the js-analysis clone
+env/setup_analysis_env.sh ~/.venvs/glacier_analysis_root --system-site-packages   # in the glacier-analysis clone
 ```
 
-Then `source ~/.venvs/js_analysis_root/bin/activate` has PyROOT. For the `root` prompt and
+Then `source ~/.venvs/glacier_analysis_root/bin/activate` has PyROOT. For the `root` prompt and
 compiled macros, `conda activate root` (without it ACLiC doesn't find the system headers).
-The one-env alternative is `conda env create -f env/environment.yml` (js-analysis) (not
+The one-env alternative is `conda env create -f env/environment.yml` (glacier-analysis) (not
 tested yet). Details: [*With ROOT*](https://github.com/jhputschke/js-analysis/blob/main/env/README.md#with-root).
 
 ### FastJet
@@ -286,7 +286,7 @@ and keep processes × threads at or below the cores:
 | `HadronFileReader` | nothing (one process, one production file at a time); split a campaign by `events=` over processes for more | the units it reads: a background of 2000 oversamples is ~14 M hadrons, ~1.5 GB with the derived kinematics (estimate) | 4 events, 11 M hadrons: 2.7 s |
 | `wake_observables.py -j N` | N processes over files; reads event k+1 while computing k | +~0.5 GB per process for the read-ahead | 300 events in ~1 min at `-j 10` |
 | `wake_hadrons.py -j N` | N processes | | 300 events in ~3.5 min at `-j 10` |
-| `run_h5toROOT.py -j N` | N processes | ~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples (13.5 GB for a broken one) | 20 files in 2 min 40 s at `-j 4` |
+| `glacier-to-root -j N` | N processes | ~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples (13.5 GB for a broken one) | 20 files in 2 min 40 s at `-j 4` |
 | `hadron_distributions.C` (RDataFrame) | its `threads` argument | | 285 events in 21 s with 8 threads (`HadronFileReader`: ~6 min for the same histograms) |
 | Blosc decompression (h5py) | `BLOSC_NTHREADS` | | helps little on the τ-sliced hydro chunks; leave it unset with `-j` or with a PyTorch `DataLoader` |
 | numpy (OpenBLAS) | `OPENBLAS_NUM_THREADS` | | set it to 1 with `-j` (the productions do), or the processes oversubscribe the cores |
@@ -321,7 +321,7 @@ and keep processes × threads at or below the cores:
 - **The two legs freeze out at different times:** the deposit reheats the jet leg (by 1–2 fm/c
   in 0–10 % Au+Au). After the background's freeze-out, `arr − arr_bg` is the jet leg's whole
   medium, not a wake. Compare only frames below both `ntau_freezeout` values.
-- **Hydro-only files** (`prod_AuAu_0_10`) have `arr` only; **O+O files** have `arr`, `diag/`
+- **Hydro-only files** (`prod_hydro`) have `arr` only; **O+O files** have `arr`, `diag/`
   with `glauber_*`, `isr_sub_*`, `has_medium`, and `hydro_row` links the other files to it.
 
 ### Reading a pair *(tested)*
@@ -361,9 +361,9 @@ with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
 | `jetscape.fast_h5_bulk.read_fast_h5_bulk(path)` | hydro-only files: each event as `(ntau, nx, ny, neta, 4)`, trimmed at its freeze-out |
 | `python ../../python/jetscape/repad_h5.py FILES` | brings the files of a campaign to one τ length, in place (a metadata resize) |
 | `fasthydro.browse.PairBrowser` (`--with-fasthydro`) | FastHydro's browser of a pair file: `p.diff(event, frame)`, `p.summary(event)` |
-| [`jet_wake.ipynb`](../../production/prod_AuAu_0_10_jet/jet_wake.ipynb) | one pair from e to hadrons, step by step (`WAKE_H5=<pair file>`) |
+| [`jet_wake.ipynb`](../../examples/analysis/jet_wake.ipynb) | one pair from e to hadrons, step by step (`WAKE_H5=<pair file>`) |
 | [`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) | one pass over a campaign's pair files: P^μ and S of both legs through every τ, the jet-frame wake, the showers' path lengths → `wake_observables.h5` |
-| [`check_output.ipynb`](../../production/prod_AuAu_0_10/check_output.ipynb), [`oo_isr_overview.ipynb`](../../production/prod_OO_isr/oo_isr_overview.ipynb) | hydro-only and O+O files |
+| [`hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb), [`oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) | hydro-only and O+O files |
 | [`contribs/Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md) | `wake_pyvista.py`, `hydro_jet_particles_pyvista.py`: 3D views and movies of a pair file |
 
 The shower graph in `shower/` is read with `jetscape.showers` (`fates`, `segments`,
@@ -513,7 +513,7 @@ event without the trigger) as `bulk_bg` + the event's `extra_frag` and switch th
 with `--no-extras` ([`zjet/ANA_Zjet.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/zjet/ANA_Zjet.md));
 the C++ reader has `extra(e, j)`, `bkg_extra(e, k)` and `set_extras(false)`. A minimum-bias
 production (`--hard none`) has no `jet_frag`. For the bulk observables (Nch, [pT], vₙ{2}) see
-js-analysis's [`analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md).
+glacier-analysis's [`analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md).
 
 ### Lower-level readers
 
@@ -660,7 +660,7 @@ from the environment:
 
 ```bash
 HADRON_DIR=/path/to/campaign MAX_EVENTS=200 MAX_OVERSAMPLES=100 \
-  jupyter nbconvert --to notebook --execute analysis/tutorials/jet_fastjet.ipynb   # in the js-analysis clone
+  jupyter nbconvert --to notebook --execute analysis/tutorials/jet_fastjet.ipynb   # in the glacier-analysis clone
 ```
 
 The ghosts are placed with random jitter at every clustering (the Python bindings cannot set
@@ -676,7 +676,7 @@ Everything here runs in the analysis venv. Paths are under
 
 | file | reads | what | settings |
 |---|---|---|---|
-| [`prod_AuAu_0_10_jet/jet_wake.ipynb`](../../production/prod_AuAu_0_10_jet/jet_wake.ipynb) | a pair file + its hadron files | one event from the energy density, the deposit and the freeze-out to hadrons and the energy balance | `WAKE_H5`, `MUSIC_EOS_TABLE` |
+| [`examples/analysis/jet_wake.ipynb`](../../examples/analysis/jet_wake.ipynb) | a pair file + its hadron files | one event from the energy density, the deposit and the freeze-out to hadrons and the energy balance | `WAKE_H5`, `MUSIC_EOS_TABLE` |
 | [`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) + [`.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_observables.ipynb) | a campaign's pair files | P^μ, S of both legs vs τ, the jet-frame wake, showers and path lengths → `wake_observables.h5`; the figures from it | `-j`, `-o`; notebook `WAKE_OBS` |
 | [`analysis/wake_hadrons.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#7-the-wake-at-hadron-level-script-then-notebook) + [`.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_hadrons.ipynb) | the hadron files | the wake at hadron level per event: jet frame, ΔR profiles, identified spectra, totals; batch errors for correlated files → `wake_hadrons.h5` | `-j`, `--batches`; notebook `WAKE_HAD`, `WAKE_OBS` |
 | [`analysis/tutorials/hadron_distributions.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/hadron_distributions.ipynb) | the hadron files | η, φ, pT of background, background + deposition, fragments and the wake | `HADRON_DIR`, `MAX_EVENTS`, `PAIRED` |
@@ -684,9 +684,9 @@ Everything here runs in the analysis venv. Paths are under
 | [`analysis/jet_edep_balance_check.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair files | the energy balance per event; finds doubly counted partons | |
 | [`analysis/fix_lbt_double_counting.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair + particlize files | repairs productions made before X-SCAPE #154 (writes, reversibly) | `--apply`, `--revert` |
 | [`analysis_root/read_hadrons.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/read_hadrons.ipynb) | the ROOT files | `read_hadrons.C` cell by cell, in ROOT's C++ kernel (§8) | `HADRON_DIR`, `HADRON_OUT`, `MAX_SAMPLES` |
-| [`prod_AuAu_0_10/check_output.ipynb`](../../production/prod_AuAu_0_10/check_output.ipynb) | hydro-only files | sanity scan, e and flow vs τ, freeze-out times | `PROD_H5_GLOB` |
-| [`prod_OO_isr/oo_isr_overview.ipynb`](../../production/prod_OO_isr/oo_isr_overview.ipynb) | one O+O job | the medium at three τ with the dijet; η, φ, pT, Δφ of bulk and jet hadrons | `OO_STEM`, `XSCAPE_BUILD` (EoS) |
-| [`prod_OO_isr/hard_sub_compare/hard_sub_compare.ipynb`](../../production/prod_OO_isr/hard_sub_compare/README.md) | two O+O campaigns | with and without the hard-momentum subtraction | `HSC_DIR` |
+| [`examples/analysis/hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb) | hydro-only files | sanity scan, e and flow vs τ, freeze-out times | `PROD_H5_GLOB` |
+| [`examples/analysis/oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) | one O+O job | the medium at three τ with the dijet; η, φ, pT, Δφ of bulk and jet hadrons | `OO_STEM`, `XSCAPE_BUILD` (EoS) |
+| [`examples/validation/hard_sub_compare/hard_sub_compare.ipynb`](../../examples/validation/hard_sub_compare/README.md) | two O+O campaigns | with and without the hard-momentum subtraction | `HSC_DIR` |
 
 Run a notebook headless with `jupyter nbconvert --to notebook --execute --inplace NB.ipynb`,
 after setting its variables. The notebooks name the kernel they were saved with; in the venv
@@ -696,18 +696,18 @@ choose `Python 3 (ipykernel)`, or the kernel registered with `--kernel`.
 
 ## 8. ROOT: converting and analysing
 
-### Converting a campaign: `run_h5toROOT.py`
+### Converting a campaign: `glacier-to-root`
 
-[`run_h5toROOT.py`](../../production/prod_AuAu_0_10_jet/run_h5toROOT.py) turns
+[`glacier-to-root`](../../python/pyglacier/h5_to_root.py) turns
 every hadronized production file into one ROOT file. It runs in the venv: with uproot, or
 with ROOT when PyROOT imports.
 
 ```bash
 cd contribs/PyJetscape/example/prod_AuAu_0_10_jet
-python run_h5toROOT.py /path/to/campaign -j 4                        # RNTuple, next to the inputs
-python run_h5toROOT.py /path/to/campaign -j 4 --format ttree         # TTree, for ROOT < 6.34
-python run_h5toROOT.py /path/to/campaign -j 4 --out-dir root --no-x --charged --eta-max 1
-python run_h5toROOT.py /path/to/campaign --dry-run                   # the plan only
+glacier-to-root /path/to/campaign -j 4                        # RNTuple, next to the inputs
+glacier-to-root /path/to/campaign -j 4 --format ttree         # TTree, for ROOT < 6.34
+glacier-to-root /path/to/campaign -j 4 --out-dir root --no-x --charged --eta-max 1
+glacier-to-root /path/to/campaign --dry-run                   # the plan only
 ```
 
 | option | |
@@ -742,7 +742,7 @@ HDF5 (read it with h5py, also from PyROOT).
 `HadronFileReader`); `provenance`.
 
 Layout, format study and the pairing of correlated samples:
-[`root_export/README.md`](../../production/prod_AuAu_0_10_jet/root_export/README.md).
+[`root_export/README.md`](../../tools/root_export/README.md).
 
 ### Reading without ROOT: uproot *(tested)*
 
@@ -819,7 +819,7 @@ for (long e : r.select_events()) {          // hadronized events, flagged ones l
   (η, φ, pT of every source with RDataFrame, multithreaded):
 
 ```bash
-cd analysis_root                            # in the js-analysis clone
+cd analysis_root                            # in the glacier-analysis clone
 root -l -b -q 'read_hadrons.C+("/path/to/campaign")'                       # per event
 root -l -b -q 'read_hadrons.C+("/path/to/campaign", -1, true)'             # dsigma/dX [mb]
 root -l -b -q 'hadron_distributions.C+("/path/to/campaign", -1, false, true, 1.0, "out.root", 8)'
@@ -840,7 +840,7 @@ hadrons straight to FastJet. This macro clusters the whole jet event of every ov
 the conventions of §6 and fills the raw and ρA-subtracted spectrum *(tested)*:
 
 ```cpp
-// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of run_h5toROOT.py
+// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of glacier-to-root
 #include "HadronFileReader.h"
 
 #include <fastjet/ClusterSequenceArea.hh>

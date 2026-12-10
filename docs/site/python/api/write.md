@@ -81,8 +81,10 @@ droplets out of the liquefier during a run.
 
 ### The hadronization and the converters
 
-The second stage and the converters of the productions (the scripts `hadronize.py`, `run_h5toROOT.py` and `root_export/hadrons_to_root.py` of
-`prod_AuAu_0_10_jet` run them with the same options).
+The second stage and the converters of the productions: `hadronize.py` (in `production/common/`),
+the commands `glacier-to-root` and `glacier-to-hepmc3`, and `python -m pyglacier.root_out` for one
+hadron file (until 2.0 also the scripts `run_h5toROOT.py`, `hadrons_to_hepmc3.py` and
+`root_export/hadrons_to_root.py` in `prod_jet`, with the same options).
 
 ::: pyglacier.hadronize
     options:
