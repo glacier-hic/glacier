@@ -55,7 +55,7 @@ Open the `http://127.0.0.1:8888/lab?token=...` line it prints.
 **Mac (wheel):**
 
 ```bash
-source ~/.venvs/glacier-1.0.0/bin/activate        # the line install.sh printed
+source ~/.venvs/glacier-1.1.0/bin/activate        # the line install.sh printed
 jupyter lab pyjetscape-tutorials
 ```
 
@@ -64,11 +64,11 @@ JupyterLab opens in your browser. **The wheel runs the hydro on the Apple Silico
 **Analysis environment:**
 
 ```bash
-source ~/.venvs/js_analysis/bin/activate
+source ~/.venvs/glacier_analysis/bin/activate
 jupyter lab pyjetscape-tutorials
 ```
 
-For VS Code or a JupyterLab of another environment, register the environment as a kernel (`env/setup_analysis_env.sh --kernel js_analysis`, in your glacier-analysis clone) and choose it in the notebook.
+For VS Code or a JupyterLab of another environment, register the environment as a kernel (`env/setup_analysis_env.sh --kernel glacier_analysis`, in your glacier-analysis clone) and choose it in the notebook.
 
 **Google Colab:**
 

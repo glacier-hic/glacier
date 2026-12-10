@@ -137,8 +137,22 @@ res["delta_full/dnch"], res["delta_bulk_jet/dc2"]
 
 Minimum bias, correlated legs, a few oversamples, then the paired differences per N_coll class:
 
+**From any folder:**
+
 ```bash
-cd prod_AuAu_0_10_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
+TAG_PREFIX=PbPb_0_10_seed glacier-run-jobs --driver jet-wake -j 4 --campaign mb_x 20 30 0 out_mb_x \
+    --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
+    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
+OUT=$PWD/out_mb_x
+cd ~/glacier-analysis/analysis/bulk
+python bulk_obs.py $OUT --ncoll-classes 0 50 100 --out mb_x.json
+# delta_bulk_jet/dc2, dpt, rdnch: the extras' wakes;  delta_full: + their fragments
+```
+
+**In the production folder:**
+
+```bash
+cd prod_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated

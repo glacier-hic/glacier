@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2776,6 +2836,8 @@
       
         
       
+        
+      
     
     
     
@@ -2837,14 +2899,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/contribs/" class="md-nav__link">
+      <a href="../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -2901,6 +2963,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3190,8 +3280,8 @@ flowchart TB
   subgraph ana["2 · analyse: the hadron files (three routes), the hydro pair"]
     direction LR
     RD["HadronFileReader"] --&gt; RS["decayed to standard,&lt;br/&gt;mother links"] --&gt; A2["FastJet, notebooks,&lt;br/&gt;scripts"]
-    RT["run_h5toROOT.py"] --&gt; R["stem_hadrons.root"] --&gt; A3["uproot, RDataFrame,&lt;br/&gt;HadronFileReader.h"]
-    HM["hadrons_to_hepmc3.py"] --&gt; F["*_pthat*.hepmc.gz"] --&gt; RV["Rivet&lt;br/&gt;(own conda env)"]
+    RT["glacier-to-root"] --&gt; R["stem_hadrons.root"] --&gt; A3["uproot, RDataFrame,&lt;br/&gt;HadronFileReader.h"]
+    HM["glacier-to-hepmc3"] --&gt; F["*_pthat*.hepmc.gz"] --&gt; RV["Rivet&lt;br/&gt;(own conda env)"]
     PR["stem.h5"] --&gt; PH["h5py"] --&gt; A1["wake_observables.py,&lt;br/&gt;jet_wake.ipynb"]
   end
   prod --&gt; ana</code></pre>
@@ -3207,7 +3297,7 @@ flowchart TB
 <tbody>
 <tr>
 <td><strong>the analysis venv</strong> (recommended)</td>
-<td>every HDF5 file, the ROOT files through uproot, FastJet in Python, the notebooks, <code>run_h5toROOT.py</code></td>
+<td>every HDF5 file, the ROOT files through uproot, FastJet in Python, the notebooks, <code>glacier-to-root</code></td>
 <td><a href="../install/analysis-env/">Analysis environment</a></td>
 </tr>
 <tr>
@@ -3321,7 +3411,7 @@ the fragments of the event's other hard scatterings (productions with <code>--ex
 </tr>
 <tr>
 <td><a href="root/">ROOT and C++</a></td>
-<td><code>run_h5toROOT.py</code>, uproot, RDataFrame, <code>HadronFileReader.h</code>, FastJet in C++, the ROOT Z+jet map steps</td>
+<td><code>glacier-to-root</code>, uproot, RDataFrame, <code>HadronFileReader.h</code>, FastJet in C++, the ROOT Z+jet map steps</td>
 </tr>
 <tr>
 <td><a href="notebooks/">Notebooks</a></td>

@@ -2,7 +2,7 @@
 
 ## GLACIER
 
-GLACIER's own changes, release by release, are in its [`CHANGELOG.md`](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md). **1.0.0** is js-contrib v1.9's stack under one name, one manifest and one Python API, with identical production files; the changelog has a table of where everything went (the package `pyglacier`, `production/`, `examples/`, `tools/`, the images, the Mac wheel). Its X-SCAPE is [glacier-hic/X-SCAPE](https://github.com/glacier-hic/X-SCAPE) `glacier`: the `contrib` commit below plus the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no output.
+GLACIER's own changes, release by release, are in its [`CHANGELOG.md`](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md). **1.0.0** is js-contrib v1.9's stack under one name, one manifest and one Python API, with identical production files; the changelog has a table of where everything went (the package `pyglacier`, `production/`, `examples/`, `tools/`, the images, the Mac wheel). **1.1.0** renames the production folders and adds the commands (`glacier-prod`, `glacier-run-jobs --driver`, `glacier-hadronize`, `glacier-rehadronize`, the converters), again with identical production files. Its X-SCAPE is [glacier-hic/X-SCAPE](https://github.com/glacier-hic/X-SCAPE) `glacier`: the `contrib` commit below plus the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no output.
 
 ## X-SCAPE changes since 2.1
 

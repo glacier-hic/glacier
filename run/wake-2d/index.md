@@ -44,7 +44,25 @@ The [rapid 2+1D chain](https://glacier-hic.github.io/glacier/run/rapid-2d/#the-c
 
 ## Running
 
-From `prod_AuAu_0_10_jet` in the examples (in the container: wrap each command as shown on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md)). `run_prod_wake_2d.py` takes the rapid runs' options for the medium and the hard process (`--fs-gpu`, `--pthat-bins`, `--parton-ymax`, `--hard pgun`, seeds, campaigns, work directories) and adds the moment legs:
+`glacier-prod jet-wake-2d` runs the driver from any folder (first tab; in the container inside the image, as on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md)); `python run_prod_wake_2d.py` is the same in `prod_jet/` of the examples (second tab). It takes the rapid runs' options for the medium and the hard process (`--fs-gpu`, `--pthat-bins`, `--parton-ymax`, `--hard pgun`, seeds, campaigns, work directories) and adds the moment legs:
+
+**From any folder:**
+
+```bash
+# a pilot: 4 jet events, one medium for 2 of them
+glacier-prod jet-wake-2d --events 4 --reuse 2 --fs-gpu --correlated --oversample 5 \
+    --seed 1 --outdir OUT/wake2d_test
+
+# PythiaGun in two pTHat windows, one medium for 5 jets per window (10 per medium)
+glacier-prod jet-wake-2d --events 100 --pthat-bins 20-30,30-40 --jets-per-bin 5 \
+    --parton-ymax 1 --fs-gpu --correlated --oversample 10 --seed 2 --outdir OUT/wake2d
+
+# a parton gun: a 40 GeV gluon at y = 0, phi random per event
+glacier-prod jet-wake-2d --events 20 --hard pgun --pgun-pt 40 --pgun-y 0 --pgun-id 21 \
+    --pgun-phi random --fs-gpu --correlated --oversample 10 --seed 3 --outdir OUT/wake2d_gun
+```
+
+**In the production folder:**
 
 ```bash
 # a pilot: 4 jet events, one medium for 2 of them
@@ -62,9 +80,17 @@ python run_prod_wake_2d.py --events 20 --hard pgun --pgun-pt 40 --pgun-y 0 --pgu
 
 A campaign, 4 jobs at a time on one GPU, with `run_jobs.sh` (N jobs of E events, new seeds, finished jobs skipped when run again):
 
+**From any folder:**
+
 ```bash
-PROD_SCRIPT=$PWD/run_prod_wake_2d.py TAG_PREFIX=wake_2d_seed \
-  ../prod_AuAu_0_10/run_jobs.sh -j 4 100 100 0 OUT/campaign_wake2d \
+glacier-run-jobs --driver jet-wake-2d -j 4 100 100 0 OUT/campaign_wake2d \
+  --fs-gpu --pthat-bins 20-30,30-40 --jets-per-bin 5 --parton-ymax 1 --correlated --oversample 10
+```
+
+**In the production folder:**
+
+```bash
+./run_jobs.sh --driver jet-wake-2d -j 4 100 100 0 OUT/campaign_wake2d \
   --fs-gpu --pthat-bins 20-30,30-40 --jets-per-bin 5 --parton-ymax 1 --correlated --oversample 10
 ```
 
@@ -83,7 +109,7 @@ PROD_SCRIPT=$PWD/run_prod_wake_2d.py TAG_PREFIX=wake_2d_seed \
 | `--file-uuid UUID\|FILE`                  | the job's file identifier, which seeds the hadronization (default: a new one per job): a stored hadron file's makes a rerun repeat that job's files bit for bit ([Reproducing a job](https://glacier-hic.github.io/glacier/run/auau-jet/#reproducing-a-job)) |
 | `--write-surfaces`, `--write-fields TAUS` | also store the surfaces, the droplets and the hydro fields (for the 3D comparison)                                                                                                                                                                           |
 
-Every option with `python run_prod_wake_2d.py --help`.
+Every option with `glacier-prod jet-wake-2d --help` (or `python run_prod_wake_2d.py --help`).
 
 ### Outputs
 

@@ -1165,6 +1165,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1234,6 +1238,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1402,6 +1434,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2988,6 +3048,8 @@
       
         
       
+        
+      
     
     
     
@@ -3049,14 +3111,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3113,6 +3175,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3466,7 +3556,7 @@ image their own copy.</p>
 <td>anything that runs X-SCAPE: <code>run_prod_jet.py</code>, <code>run_jobs.sh</code></td>
 </tr>
 <tr>
-<td><code>run_h5toROOT.py</code> (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot</td>
+<td><code>glacier-to-root</code> (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot</td>
 <td>re-hadronization (<code>hadronize.py</code>, <code>run_hadronize.py</code>): iSS and Pythia live in the compiled core</td>
 </tr>
 <tr>
@@ -3543,10 +3633,10 @@ Check the decayer and its version, and run the decay tests of the glacier the ve
 </code></pre></div>
 <p>The script</p>
 <ol>
-<li>creates the venv (default <code>~/.venvs/js_analysis</code>; give another directory as the first
+<li>creates the venv (default <code>~/.venvs/glacier_analysis</code>; give another directory as the first
    argument). Re-running it on an existing venv updates it;</li>
 <li>clones the glacier repository into the venv (<code>VENV/src/glacier</code>, at <code>$GLACIER_REF</code>, default
-   <code>main</code>; <code>GLACIER_REF=v1.0.0</code> for a release), or takes your checkout with <code>--glacier DIR</code>;</li>
+   <code>main</code>; <code>GLACIER_REF=v1.1.0</code> for a release), or takes your checkout with <code>--glacier DIR</code>;</li>
 <li>installs that checkout's pyglacier (<code>python/</code>) in editable mode with its extras: <code>analysis</code>
    (pelicanfs for the OSDF among them), <code>viz</code> (pyvista and vtk, on by default) and <code>pythia</code>
    (Pythia's Python module, where a wheel exists), plus glacier-analysis's own
@@ -3562,7 +3652,7 @@ Check the decayer and its version, and run the decay tests of the glacier the ve
 </ol>
 <p>Nothing outside the venv directory is written, except a Jupyter kernel spec if you ask for one.</p>
 <h2 id="2-activate-and-check">2. Activate and check<a class="headerlink" href="#2-activate-and-check" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>env/check_env.py<span class="w"> </span>/path/to/out<span class="w">          </span><span class="c1"># opens every file of a production directory</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/path/to/out_auau<span class="w"> </span><span class="c1"># the first event (one Au+Au event)</span>
 </code></pre></div>
@@ -3677,7 +3767,7 @@ Clone glacier-analysis on the host into the directory you mount at <code>/work</
 land in your clone, and mount the production files next to it:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/glacier-analysis
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>-v<span class="w"> </span>/data:/data:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/data/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
 </code></pre></div>
 <p>Inside, the image's <code>pyglacier</code> points the analyses at the image's drivers, so no
@@ -3718,10 +3808,10 @@ analyses that tree's drivers and build, with no <code>JS_EXAMPLE</code>. Two cau
 <p>glacier-analysis needs GLACIER (the readers' <code>read_units</code>, <code>kinematics</code>, <code>jets</code> and <code>stitching</code>):
 with an older tree, <code>analysis/common</code> stops with a message that says so.</p>
 <h2 id="root-next-to-it">ROOT next to it<a class="headerlink" href="#root-next-to-it" title="Permanent link">¶</a></h2>
-<p>ROOT isn't needed: <code>run_h5toROOT.py</code> falls back to uproot, and the ntuples hold the same
+<p>ROOT isn't needed: <code>glacier-to-root</code> falls back to uproot, and the ntuples hold the same
 hadrons. You want ROOT for PyROOT and RDataFrame, the <code>root</code> prompt and browser, the ROOT macros
 and the C++ reader of glacier-analysis's <code>analysis_root/</code>, or the <code>--bits-p</code>/<code>--bits-x</code> options of
-<code>run_h5toROOT.py</code>. A venv sees ROOT only when it is made <strong>from the Python that ROOT was built
+<code>glacier-to-root</code>. A venv sees ROOT only when it is made <strong>from the Python that ROOT was built
 for</strong>, with <code>--system-site-packages</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">conda with ROOT + the venv (tested)</label><label for="__tabbed_1_2">one conda env with everything (untested)</label></div>
 <div class="tabbed-content">
@@ -3731,20 +3821,20 @@ for</strong>, with <code>--system-site-packages</code>.</p>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>bash<span class="w"> </span><span class="s2">"Miniforge3-</span><span class="k">$(</span>uname<span class="k">)</span><span class="s2">-</span><span class="k">$(</span>uname<span class="w"> </span>-m<span class="k">)</span><span class="s2">.sh"</span><span class="w"> </span>-b<span class="w"> </span>-p<span class="w"> </span>~/miniforge3
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">source</span><span class="w"> </span>~/miniforge3/bin/activate
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># 2. an env with ROOT (ROOT &gt;= 6.34 reads the RNTuple files run_h5toROOT.py writes)</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># 2. an env with ROOT (ROOT &gt;= 6.34 reads the RNTuple files glacier-to-root writes)</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>root<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="s2">"root&gt;=6.34"</span>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>conda<span class="w"> </span>activate<span class="w"> </span>root
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
 <a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># 3. the venv, from this env's Python</span>
 <a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">cd</span><span class="w"> </span>glacier-analysis
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/js_analysis_root<span class="w"> </span>--system-site-packages
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/glacier_analysis_root<span class="w"> </span>--system-site-packages
 </code></pre></div>
 <p><code>check_env.py</code> then prints <code>ok PyROOT 6.xx ... writes with ROOT</code>. Afterwards PyROOT works
 from the venv alone; for the <code>root</code> prompt and compiled macros, <code>conda activate root</code>
 (without it ACLiC doesn't find the system headers: <code>'assert.h' file not found</code>):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis_root/bin/activate
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis_root/bin/activate
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">EX</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.production_dir())'</span><span class="k">)</span><span class="w">   </span><span class="c1"># GLACIER's production/</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span><span class="s2">"</span><span class="nv">$EX</span><span class="s2">/prod_AuAu_0_10_jet/run_h5toROOT.py"</span><span class="w"> </span>/path/to/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>glacier-to-root<span class="w"> </span>/path/to/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>conda<span class="w"> </span>activate<span class="w"> </span>root
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>root<span class="w"> </span>-l<span class="w"> </span>-b<span class="w"> </span>-q<span class="w"> </span><span class="s1">'analysis_root/hadron_distributions.C+("/path/to/out")'</span><span class="w">      </span><span class="c1"># in glacier-analysis</span>
@@ -3755,8 +3845,8 @@ make the venv from the <code>python3</code> in which <code>import ROOT</code> wo
 </div>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span>glacier-analysis
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>env/environment.yml<span class="w">    </span><span class="c1"># env "js_analysis"</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_analysis
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>env/environment.yml<span class="w">    </span><span class="c1"># env "glacier_analysis"</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>conda<span class="w"> </span>activate<span class="w"> </span>glacier_analysis
 <a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span>/path/to/glacier/python<span class="w">   </span><span class="c1"># the readers (a glacier checkout)</span>
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>python<span class="w"> </span>env/check_env.py<span class="w"> </span>/path/to/out
 </code></pre></div>
@@ -3768,7 +3858,7 @@ The EoS tables are not part of it; add them with</p>
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span>https://api.bitbucket.org/2.0/repositories/wayne_state_nuclear_theory/hotqcd/src/main/hrg_hotqcd_eos_<span class="nv">$t</span>.dat
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="k">done</span>
 <a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>conda<span class="w"> </span>env<span class="w"> </span>config<span class="w"> </span>vars<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nv">MUSIC_EOS_TABLE</span><span class="o">=</span><span class="s2">"</span><span class="nv">$CONDA_PREFIX</span><span class="s2">/share/music_eos/hotQCD/hrg_hotqcd_eos_binary.dat"</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_analysis<span class="w">                               </span><span class="c1"># again, to pick up the variable</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>conda<span class="w"> </span>activate<span class="w"> </span>glacier_analysis<span class="w">                               </span><span class="c1"># again, to pick up the variable</span>
 </code></pre></div>
 </div>
 </div>
@@ -3810,16 +3900,16 @@ fsspec opens (with <code>hdf5plugin</code> imported). Only the chunks you read t
 Reading the public <code>osdf:///fno4hic</code> namespace needs no login or token. How to find, download
 and read the published productions: <a href="../../run/osdf/">Data on the OSDF</a>.</p>
 <h2 id="jupyter">Jupyter<a class="headerlink" href="#jupyter" title="Permanent link">¶</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>analysis/wake_hadrons.ipynb<span class="w">             </span><span class="c1"># glacier-analysis's notebooks</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.production_dir())'</span><span class="k">)</span><span class="s2">/prod_AuAu_0_10_jet"</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>jupyter<span class="w"> </span>notebook<span class="w"> </span>jet_wake.ipynb<span class="w">                                         </span><span class="c1"># GLACIER's</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.examples_dir())'</span><span class="k">)</span><span class="s2">/analysis"</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>jupyter<span class="w"> </span>notebook<span class="w"> </span>jet_wake.ipynb<span class="w">                                         </span><span class="c1"># GLACIER's examples/analysis</span>
 </code></pre></div>
 <p>The notebooks name the kernel they were saved with. If Jupyter asks, choose
 "Python 3 (ipykernel)": started from the activated venv, that is the venv. For a Jupyter
-elsewhere (VS Code, a JupyterLab of another env), register the venv with <code>--kernel js_analysis</code>
+elsewhere (VS Code, a JupyterLab of another env), register the venv with <code>--kernel glacier_analysis</code>
 and choose that kernel. The notebooks take their inputs from environment variables:
-<code>jet_wake.ipynb</code> reads <code>out/AuAu_0_10_jet_seed0001.h5</code> next to it unless <code>WAKE_H5</code> names
+<code>jet_wake.ipynb</code> reads <code>../../production/prod_jet/out/AuAu_0_10_jet_seed0001.h5</code> unless <code>WAKE_H5</code> names
 another pair file; glacier-analysis's need theirs set: <code>HADRON_DIR=/path/to/out</code> (the
 <code>analysis/tutorials</code> notebooks), <code>WAKE_HAD=.../wake_hadrons.h5</code> and <code>WAKE_OBS=.../wake_observables.h5</code>
 (<code>wake_hadrons.ipynb</code>, <code>wake_observables.ipynb</code>); each stops with the variable's name when it is
@@ -3832,7 +3922,7 @@ works. If it fails on a machine without a display, run under <code>xvfb-run</cod
 pure-Python wheel, part of every <a href="https://github.com/glacier-hic/glacier/releases">glacier release</a>.
 It installs on any platform,
 in any Python 3.10+ environment, instead of the setup script's glacier clone:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.0.0
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.1.0
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v</span><span class="nv">$VER</span><span class="s2">/pyglacier-</span><span class="nv">$VER</span><span class="s2">-py3-none-any.whl"</span>
 </code></pre></div>
 <p>Quote the argument: zsh treats <code>[...]</code> as a pattern. The readers, <a class="autorefs autorefs-internal" title="              HadronArray(pid, pstat, p, x, mass, sample_offsets=None, info=None, *, parent=None, decayed=None, decayed_offsets=None, x_decay=None)" href="../../python/api/analyse/#pyglacier.hadron_array.HadronArray"><code>HadronArray</code></a>, the awkward
@@ -3863,7 +3953,7 @@ and keep processes × threads at or below the number of cores.</p>
 <td>about +0.5 GB per process for the read-ahead (<code>wake_observables.py</code>)</td>
 </tr>
 <tr>
-<td><code>run_h5toROOT.py -j N</code></td>
+<td><code>glacier-to-root -j N</code></td>
 <td>N processes</td>
 <td>~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples</td>
 </tr>

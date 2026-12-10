@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2973,6 +3033,8 @@
       
         
       
+        
+      
     
     
     
@@ -3034,14 +3096,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3098,6 +3160,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3411,40 +3501,85 @@ subtract, and no pairing of separate runs. The physics behind it:
   enters the fluid (<code>diag/E_droplets_late</code>).</li>
 </ul>
 <h2 id="2-reading-a-pair">2. Reading a pair<a class="headerlink" href="#2-reading-a-pair" title="Permanent link">¶</a></h2>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span><span class="o">,</span><span class="w"> </span><span class="nn">hdf5plugin</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>            <span class="c1"># hdf5plugin: without it Blosc data won't read</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"AuAu_0_10_jet_c1_0001.h5"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">A</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">attrs</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">x</span>   <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"x_min"</span><span class="p">]</span>   <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"dx"</span><span class="p">]</span>   <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="s2">"nx"</span><span class="p">])</span>      <span class="c1"># cell centres [fm]</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">y</span>   <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"y_min"</span><span class="p">]</span>   <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"dy"</span><span class="p">]</span>   <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="s2">"ny"</span><span class="p">])</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">eta</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"eta_min"</span><span class="p">]</span> <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"deta"</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="s2">"neta"</span><span class="p">])</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"tau_min"</span><span class="p">]</span> <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"dtau"</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"arr"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># 0.5, 0.6, ... fm/c</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">40</span>                                   <span class="c1"># event 0, frame tau = 4.5 fm/c</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">jet</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="n">k</span><span class="p">]</span>               <span class="c1"># (4, nx, ny, neta): e, vx, vy, vz</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">bg</span>  <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="n">k</span><span class="p">]</span>            <span class="c1"># the same collision without the jet</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">de</span>  <span class="o">=</span> <span class="n">jet</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">bg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                           <span class="c1"># the wake in e [GeV/fm^3]</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">live</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout"</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>   <span class="c1"># frames where both legs live</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">o</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"source/offsets"</span><span class="p">]</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">droplets</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"source/droplets"</span><span class="p">][</span><span class="n">o</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span><span class="n">o</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span>   <span class="c1"># tau, x, y, eta, E, px, py, pz</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">E_dep</span> <span class="o">=</span> <span class="n">droplets</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                   <span class="c1"># = diag/E_droplets[i]</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="c1"># e -&gt; T with the file's MUSIC hotQCD table (columns e, P, s, T): EOS 9 or 91 (the current</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="c1"># productions); the analysis venv sets MUSIC_EOS_TABLE, a source build has the build's EOS/</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">eos</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"eos"</span><span class="p">,</span> <span class="s2">"9"</span><span class="p">))</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="n">name</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"9"</span><span class="p">:</span> <span class="s2">"hrg_hotqcd_eos_binary.dat"</span><span class="p">,</span> <span class="s2">"91"</span><span class="p">:</span> <span class="s2">"hrg_hotqcd_eos_SMASH_binary.dat"</span><span class="p">}[</span><span class="n">eos</span><span class="p">]</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MUSIC_EOS_TABLE"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'JETSCAPE_BUILD'</span><span class="p">]</span><span class="si">}</span><span class="s2">/EOS/hotQCD/x"</span><span class="p">)</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="n">tab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fromfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"&lt;f8"</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">tab</span> <span class="o">=</span> <span class="n">tab</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">tab</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])]</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">jet</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">tab</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">tab</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">])</span>    <span class="c1"># GeV; T_fo = 0.15 at e = 0.234 (EOS 9), 0.243 (EOS 91)</span>
+<p><a class="autorefs autorefs-internal" title="              pyglacier.pair_file.PairFile(path, *, eos_table=None, max_cache_bytes=1 &lt;&lt; 30)" href="../../python/api/analyse/#pyglacier.pair_file.PairFile"><code>PairFile</code></a> reads one pair file, frame by frame, and knows its
+conventions (which frames are live, where the EoS is).</p>
+<p><strong>A file to try it on:</strong> two events of the two-stage driver, sharing one background (17 s on
+the GB10's GPU), in <code>prod_jet/</code> of your copy of the production (<code>glacier-examples</code>) or of a
+checkout:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--reuse<span class="w"> </span><span class="m">2</span><span class="w"> </span>--out<span class="w"> </span>AuAu_0_10_2stage_test_0001.h5<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--outdir<span class="w"> </span>out_test<span class="w"> </span>--seed-registry<span class="w"> </span>none<span class="w">   </span><span class="c1"># from any folder; in prod_jet/: python run_prod_jet.py ...</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>out_test<span class="w">                                  </span><span class="c1"># AuAu_0_10_2stage_test_0001.h5 (+ .json, .xml)</span>
 </code></pre></div>
+<p>Only the two-stage <code>run_prod_jet.py</code> writes pair files. The one-stage <code>run_prod_jet_single.py</code>
+of <a href="../../run/first-event/#1-one-auau-event-one-stage">Your first event, section 1</a> runs one
+MUSIC per event, with no background leg, so it has none. Section 2 there,
+<a href="../../run/first-event/#2-two-auau-jet-events">Two Au+Au jet events</a>, makes the same kind of file
+(<code>AuAu_0_10_jet_seed0001.h5</code>, with the particlize file for section 4 below).</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.pair_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">PairFile</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">PairFile</span><span class="p">(</span><span class="s2">"AuAu_0_10_2stage_test_0001.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">eta</span><span class="p">,</span> <span class="n">tau</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>                    <span class="c1"># cell centres [fm]; tau = 0.5, 0.6, ... fm/c</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">40</span>                                 <span class="c1"># event 0, frame tau = 4.5 fm/c</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">jet</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">frame</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>                          <span class="c1"># (4, nx, ny, neta): e, vx, vy, vz</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">bg</span>  <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">frame</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">leg</span><span class="o">=</span><span class="s2">"bg"</span><span class="p">)</span>                <span class="c1"># the same collision without the jet</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">de</span>  <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>                           <span class="c1"># the wake in e [GeV/fm^3], jet - bg</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">live</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">live</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>                             <span class="c1"># frames where both legs live</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">droplets</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">droplets</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>                     <span class="c1"># tau, x, y, eta, E, px, py, pz</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">E_dep</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">deposited_energy</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>                <span class="c1"># = p.diag("E_droplets")[i]</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">T</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">temperature</span><span class="p">(</span><span class="n">jet</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>                    <span class="c1"># GeV, with the file's EoS (MUSIC EOS 9 or 91)</span>
+</code></pre></div>
+<details class="example">
+<summary>By hand with h5py: direct access to the datasets</summary>
+<p>The same reads with h5py alone, straight from the datasets, for when you want to see or
+control every read. It works on every pair file: MUSIC pairs count <code>ntau_freezeout</code> as the
+frames written; FastHydro files carry <code>freezeout_convention_id = "legacy_plus_one"</code>, one
+more (take 1 off there), and their EoS in <code>eos/</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span><span class="o">,</span><span class="w"> </span><span class="nn">hdf5plugin</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>            <span class="c1"># hdf5plugin: without it Blosc data won't read</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"AuAu_0_10_2stage_test_0001.h5"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">A</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">attrs</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">x</span>   <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"x_min"</span><span class="p">]</span>   <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"dx"</span><span class="p">]</span>   <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="s2">"nx"</span><span class="p">])</span>      <span class="c1"># cell centres [fm]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">y</span>   <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"y_min"</span><span class="p">]</span>   <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"dy"</span><span class="p">]</span>   <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="s2">"ny"</span><span class="p">])</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">eta</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"eta_min"</span><span class="p">]</span> <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"deta"</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="s2">"neta"</span><span class="p">])</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">A</span><span class="p">[</span><span class="s2">"tau_min"</span><span class="p">]</span> <span class="o">+</span> <span class="n">A</span><span class="p">[</span><span class="s2">"dtau"</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"arr"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>   <span class="c1"># 0.5, 0.6, ... fm/c</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="n">i</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">40</span>                                   <span class="c1"># event 0, frame tau = 4.5 fm/c</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">jet</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="n">k</span><span class="p">]</span>               <span class="c1"># (4, nx, ny, neta): e, vx, vy, vz</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">bg</span>  <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="p">:,</span> <span class="n">k</span><span class="p">]</span>            <span class="c1"># the same collision without the jet</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">de</span>  <span class="o">=</span> <span class="n">jet</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">bg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                           <span class="c1"># the wake in e [GeV/fm^3]</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">live</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout"</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>   <span class="c1"># frames where both legs live</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="n">o</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"source/offsets"</span><span class="p">]</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="n">droplets</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"source/droplets"</span><span class="p">][</span><span class="n">o</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span><span class="n">o</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span>   <span class="c1"># tau, x, y, eta, E, px, py, pz</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">E_dep</span> <span class="o">=</span> <span class="n">droplets</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                   <span class="c1"># = diag/E_droplets[i]</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="c1"># e -&gt; T with the file's MUSIC hotQCD table (columns e, P, s, T): EOS 9 or 91 (the current</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="c1"># productions); the analysis venv sets MUSIC_EOS_TABLE, a source build has the build's EOS/</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">eos</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"eos"</span><span class="p">,</span> <span class="s2">"9"</span><span class="p">))</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">name</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"9"</span><span class="p">:</span> <span class="s2">"hrg_hotqcd_eos_binary.dat"</span><span class="p">,</span> <span class="s2">"91"</span><span class="p">:</span> <span class="s2">"hrg_hotqcd_eos_SMASH_binary.dat"</span><span class="p">}[</span><span class="n">eos</span><span class="p">]</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">d</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MUSIC_EOS_TABLE"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'JETSCAPE_BUILD'</span><span class="p">]</span><span class="si">}</span><span class="s2">/EOS/hotQCD/x"</span><span class="p">)</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="n">tab</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fromfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">name</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"&lt;f8"</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>    <span class="n">tab</span> <span class="o">=</span> <span class="n">tab</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">tab</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])]</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">jet</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">tab</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">tab</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">])</span>    <span class="c1"># GeV; T_fo = 0.15 at e = 0.234 (EOS 9), 0.243 (EOS 91)</span>
+</code></pre></div>
+</details>
 <ul>
+<li><strong>The EoS</strong> is MUSIC's hotQCD table of the file's <code>eos</code> attribute (9 or 91, columns e, P, s,
+  T): T_fo = 0.15 GeV at e = 0.234 (EOS 9), 0.243 GeV/fm³ (EOS 91). <code>PairFile</code> finds it through
+  <code>MUSIC_EOS_TABLE</code> (the analysis venv sets it; a table or its directory), the production's
+  build, or <code>eos_table=</code>. A FastHydro pair carries its EoS in the file (<code>eos/</code>).</li>
+<li><strong>A campaign:</strong> <a class="autorefs autorefs-internal" title="              pyglacier.pair_file.PairFileReader(source, *, eos_table=None)" href="../../python/api/analyse/#pyglacier.pair_file.PairFileReader"><code>PairFileReader</code></a><code>("/path/to/campaign")</code>
+  numbers the events of all pair files (<code>r.pair(g)</code> → the file and the event in it); a loop over
+  a campaign is in <a href="#3-the-wake-in-the-fluid-for-a-whole-campaign">section 3</a>.</li>
+<li><strong>Without pyglacier,</strong> with h5py: <code>arr[i, c, ix, iy, ieta, k]</code> is the jet leg (channel c: e,
+  vx, vy, vz), <code>arr_bg</code> the background; the grid is in the attributes (<code>x_min</code>, <code>dx</code>, ...,
+  <code>tau_min</code>, <code>dtau</code>); <code>ntau_freezeout[_bg]</code> counts the frames written; the droplets of event i
+  are rows <code>source/offsets[i]:source/offsets[i+1]</code> of <code>source/droplets</code>.</li>
 <li><strong>Read frame by frame.</strong> Each chunk is one event and one τ frame; a frame is ~2 MB.</li>
 <li><strong>The grid</strong> (cell centres, steps) is in the attributes; the production grid is 64 × 64 × 32,
   ±12.2 fm in x and y, ±4.84 in η_s, every 0.1 fm/c from τ = 0.5 fm/c.</li>
-<li><strong>The showers</strong> that made the droplets are in <code>shower/</code>, read with <a class="autorefs autorefs-internal" title="            pyglacier.showers" href="../../python/api/analyse/#pyglacier.showers"><code>pyglacier.showers</code></a>
+<li><strong>The showers</strong> that made the droplets: <code>p.showers(i)</code> (<code>shower/</code>: partons, vertices, initiators), with <a class="autorefs autorefs-internal" title="            pyglacier.showers" href="../../python/api/analyse/#pyglacier.showers"><code>pyglacier.showers</code></a>
   (<code>fates</code>, <code>segments</code>, <code>to_milne</code>).</li>
 <li><strong>A campaign to one τ length:</strong> <code>python -m pyglacier.repad_h5 FILES</code>
   grows <code>arr</code> and <code>arr_bg</code> in place (a metadata resize), for loaders that need equal shapes.</li>
@@ -3452,25 +3587,55 @@ subtract, and no pairing of separate runs. The physics behind it:
   reads many pair files lazily; <code>unique_bg</code> drops the repeated backgrounds of a reuse campaign.</li>
 </ul>
 <h3 id="fasthydros-pairbrowser-optional">FastHydro's <code>PairBrowser</code> (optional)<a class="headerlink" href="#fasthydros-pairbrowser-optional" title="Permanent link">¶</a></h3>
-<p>With FastHydro's readers installed (<code>setup_analysis_env.sh --with-fasthydro</code>), a pair file opens
-in a browser that checks the premise and answers the common questions:</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fasthydro.browse</span><span class="w"> </span><span class="kn">import</span> <span class="n">PairBrowser</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">with</span> <span class="n">PairBrowser</span><span class="p">(</span><span class="s2">"AuAu_0_10_jet_seed0001.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">summary</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>      <span class="c1"># identical IC?, first differing frame, droplets, deposited E, freeze-out times</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">de</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>       <span class="c1"># arr - arr_bg, energy density, frame 20: (nx, ny, neta)</span>
+<p>With FastHydro's readers installed (<code>setup_analysis_env.sh --with-fasthydro</code>), a pair file also
+opens in FastHydro's browser, which adds the wake's geometry (the source track, the Mach angle)
+and a summary that checks the premise:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fasthydro.browse</span><span class="w"> </span><span class="kn">import</span> <span class="n">PairBrowser</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">with</span> <span class="n">PairBrowser</span><span class="p">(</span><span class="s2">"AuAu_0_10_jet_seed0001.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">summary</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>      <span class="c1"># identical IC?, first differing frame, droplets, deposited E, freeze-out times</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">de</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>       <span class="c1"># arr - arr_bg, energy density, frame 20: (nx, ny, neta)</span>
 </code></pre></div>
 <p>More about FastHydro and its notebooks: <a href="../../python/fasthydro/">FastHydro</a>. 3D views and movies
 of a pair file (<code>wake_pyvista.py</code>, <code>hydro_jet_particles_pyvista.py</code>):
 <a href="../../python/visualization/">3D visualization</a>.</p>
 <h2 id="3-the-wake-in-the-fluid-for-a-whole-campaign">3. The wake in the fluid, for a whole campaign<a class="headerlink" href="#3-the-wake-in-the-fluid-for-a-whole-campaign" title="Permanent link">¶</a></h2>
-<p><a href="https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_observables.py"><code>analysis/wake_observables.py</code></a>
+<p>The skeleton of a loop over a campaign:
+<a class="autorefs autorefs-internal" title="              pyglacier.pair_file.PairFileReader(source, *, eos_table=None)" href="../../python/api/analyse/#pyglacier.pair_file.PairFileReader"><code>PairFileReader</code></a> numbers the events of all its pair files
+(files in name order, events in file order, as <code>HadronFileReader</code> numbers them) and keeps one
+file open at a time:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier</span><span class="w"> </span><span class="kn">import</span> <span class="n">PairFileReader</span>             <span class="c1"># also: from pyglacier.pair_h5 import ...</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># a directory (its pair files), a glob ("out/*_jet_seed*.h5") or a list of paths</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">with</span> <span class="n">PairFileReader</span><span class="p">(</span><span class="s2">"/path/to/campaign"</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>                                     <span class="c1"># &lt;PairFileReader 2 file(s), 8 event(s)&gt;</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">events</span><span class="p">():</span>                         <span class="c1"># global event numbers 0..N-1</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="n">p</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">pair</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>                         <span class="c1"># its PairFile and the event in that file</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">eta</span><span class="p">,</span> <span class="n">tau</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>                <span class="c1"># cell centres [fm], frame times [fm/c]</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="n">k</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">live</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>                        <span class="c1"># the last frame where both legs hold fluid</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>        <span class="n">de</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>                        <span class="c1"># e(jet) - e(bg) [GeV/fm^3], (nx, ny, neta)</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>        <span class="n">jet</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">frame</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>                      <span class="c1"># (4, nx, ny, neta): e, vx, vy, vz</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>        <span class="n">bg</span>  <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">frame</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">leg</span><span class="o">=</span><span class="s2">"bg"</span><span class="p">)</span>            <span class="c1"># the same collision without the jet</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>        <span class="n">T</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">temperature</span><span class="p">(</span><span class="n">jet</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>                <span class="c1"># e -&gt; T [GeV] with the file's EoS</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>        <span class="n">d</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">droplets</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>                        <span class="c1"># (M, 8): tau, x, y, eta, E, px, py, pz</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>        <span class="n">ieta0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">eta</span><span class="p">))</span>              <span class="c1"># the mid-rapidity slice</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">tau</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">p</span><span class="o">.</span><span class="n">deposited_energy</span><span class="p">(</span><span class="n">i</span><span class="p">),</span> <span class="n">de</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">ieta0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>              <span class="n">p</span><span class="o">.</span><span class="n">tau_freezeout</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s2">"bg"</span><span class="p">))</span>
+</code></pre></div>
+<p><code>r.locate(g)</code> gives (file index, event in it); a hadron event's pair file is
+<code>HadronFileReader(...).event_info(g).pair()</code>, its event <code>info.local_event</code> (see
+<a href="#4-the-wake-at-hadron-level">section 4</a>). Only below <code>p.live(i)</code> is <code>diff</code> the wake: after the
+background froze out it is the jet leg's whole medium.</p>
+<p>For the standard observables you need not write the loop:
+<a href="https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_observables.py"><code>analysis/wake_observables.py</code></a>
 reads each pair file once and writes a small <code>wake_observables.h5</code>; the notebook makes the
 figures from it alone, so a new figure never needs another pass over the data:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>wake_observables.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span>/path/to/campaign/wake_observables.h5
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">WAKE_OBS</span><span class="o">=</span>/path/to/campaign/wake_observables.h5<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>wake_observables.ipynb
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python<span class="w"> </span>wake_observables.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span>/path/to/campaign/wake_observables.h5
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">WAKE_OBS</span><span class="o">=</span>/path/to/campaign/wake_observables.h5<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>wake_observables.ipynb
 </code></pre></div>
+<div class="names-first">
 <table>
 <thead>
 <tr>
@@ -3501,6 +3666,7 @@ figures from it alone, so a new figure never needs another pass over the data:</
 </tr>
 </tbody>
 </table>
+</div>
 <p>It takes ~1 min for 300 events at <code>-j 10</code>, with ~0.5 GB extra per process for reading ahead. It
 also flags legs that never froze out (the hottest cell of a leg's last frame above 1.5 e_fo) and
 leaves those events out of the figures.</p>
@@ -3519,26 +3685,50 @@ the particlize file, unit i of <code>bulk_jet</code> and of <code>jet_frag</code
 not the events'). In the pair file <code>arr_bg[i]</code> already resolves a shared background.
 <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a> numbers events over the whole campaign, and its <code>event_info</code> leads back to the
 job and the local event:</p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span><span class="o">,</span><span class="w"> </span><span class="nn">hdf5plugin</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.hadrons_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">HadronFileReader</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.particlize_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParticlizeFile</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">with</span> <span class="n">HadronFileReader</span><span class="p">(</span><span class="s2">"/path/to/campaign"</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">events</span><span class="p">():</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">info</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">event_info</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>                         <span class="c1"># the job (stem) and the event in it</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">i</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">local_event</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">.h5"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>   <span class="c1"># the pair file of the same job</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            <span class="n">live</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout"</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>            <span class="n">E_dep</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"diag/E_droplets"</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>            <span class="c1"># energy handed to MUSIC_2 [GeV]</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>            <span class="n">k</span> <span class="o">=</span> <span class="n">live</span> <span class="o">-</span> <span class="mi">1</span>                               <span class="c1"># the last frame where both legs live</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>            <span class="n">de</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="k">with</span> <span class="n">ParticlizeFile</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_particlize.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">pf</span><span class="p">:</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>            <span class="n">cells</span> <span class="o">=</span> <span class="n">pf</span><span class="o">.</span><span class="n">events</span><span class="p">(</span><span class="s2">"n_cells_bg"</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span> <span class="o">/</span> <span class="n">pf</span><span class="o">.</span><span class="n">events</span><span class="p">(</span><span class="s2">"n_cells_jet"</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span>   <span class="c1"># ~1, else a bad leg</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="c1"># the same event at hadron level: the wake's energy at |eta| &lt; 1</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>        <span class="n">dE</span><span class="p">,</span> <span class="n">dE_err</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">jet_minus_background</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ev</span><span class="p">,</span> <span class="n">inf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">eta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">,</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>                                            <span class="n">weights</span><span class="o">=</span><span class="s2">"E"</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="p">[</span><span class="n">g</span><span class="p">])</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"event </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">E_dep</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GeV deposited, wake in hadrons </span><span class="si">{</span><span class="n">dE</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> +- </span><span class="si">{</span><span class="n">dE_err</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GeV"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.hadrons_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">HadronFileReader</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="k">with</span> <span class="n">HadronFileReader</span><span class="p">(</span><span class="s2">"/path/to/campaign"</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">events</span><span class="p">():</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="n">info</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">event_info</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>                     <span class="c1"># the job (stem) and the event in it</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="n">p</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">pair</span><span class="p">(),</span> <span class="n">info</span><span class="o">.</span><span class="n">local_event</span>       <span class="c1"># the job's pair file, and this event in it</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="n">k</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">live</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>                          <span class="c1"># the last frame where both legs live</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        <span class="n">de</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>                          <span class="c1"># the wake in the fluid</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>        <span class="n">E_dep</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="s2">"E_droplets"</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span>            <span class="c1"># energy handed to MUSIC_2 [GeV]</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>        <span class="c1"># the same event at hadron level: the wake's energy at |eta| &lt; 1</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>        <span class="n">dE</span><span class="p">,</span> <span class="n">dE_err</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">jet_minus_background</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ev</span><span class="p">,</span> <span class="n">inf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">eta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>                                            <span class="n">weights</span><span class="o">=</span><span class="s2">"E"</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="p">[</span><span class="n">g</span><span class="p">])</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"event </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">E_dep</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GeV deposited, wake in hadrons </span><span class="si">{</span><span class="n">dE</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> +- </span><span class="si">{</span><span class="n">dE_err</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GeV"</span><span class="p">)</span>
 </code></pre></div>
+<p><code>info.pair()</code> opens the pair file the particlize file names (<code>pair_file</code>, next to it) and keeps
+it open while the events of that job come; the hadron side needs no pair file. A leg that went
+wrong shows in the particlize file: <code>ParticlizeFile(f"{info.stem}_particlize.h5")</code>, events
+<code>n_cells_bg</code> / <code>n_cells_jet</code> far from 1.</p>
+<details class="example">
+<summary>By hand with h5py: opening the pair file yourself</summary>
+<p>The same matching with the pair file opened by name (<code>&lt;stem&gt;.h5</code>, the job's pair file
+as the productions name it) and its datasets read directly:</p>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span><span class="o">,</span><span class="w"> </span><span class="nn">hdf5plugin</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.hadrons_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">HadronFileReader</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyglacier.particlize_h5</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParticlizeFile</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">with</span> <span class="n">HadronFileReader</span><span class="p">(</span><span class="s2">"/path/to/campaign"</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">events</span><span class="p">():</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>        <span class="n">info</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">event_info</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>                         <span class="c1"># the job (stem) and the event in it</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>        <span class="n">i</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">local_event</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        <span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">.h5"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>   <span class="c1"># the pair file of the same job</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>            <span class="n">live</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout"</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="s2">"ntau_freezeout_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>            <span class="n">E_dep</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"diag/E_droplets"</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>            <span class="c1"># energy handed to MUSIC_2 [GeV]</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>            <span class="n">k</span> <span class="o">=</span> <span class="n">live</span> <span class="o">-</span> <span class="mi">1</span>                               <span class="c1"># the last frame where both legs live</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>            <span class="n">de</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">f</span><span class="p">[</span><span class="s2">"arr_bg"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>        <span class="k">with</span> <span class="n">ParticlizeFile</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_particlize.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">pf</span><span class="p">:</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>            <span class="n">cells</span> <span class="o">=</span> <span class="n">pf</span><span class="o">.</span><span class="n">events</span><span class="p">(</span><span class="s2">"n_cells_bg"</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span> <span class="o">/</span> <span class="n">pf</span><span class="o">.</span><span class="n">events</span><span class="p">(</span><span class="s2">"n_cells_jet"</span><span class="p">)[</span><span class="n">i</span><span class="p">]</span>   <span class="c1"># ~1, else a bad leg</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        <span class="c1"># the same event at hadron level: the wake's energy at |eta| &lt; 1</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        <span class="n">dE</span><span class="p">,</span> <span class="n">dE_err</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">jet_minus_background</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ev</span><span class="p">,</span> <span class="n">inf</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">eta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>                                            <span class="n">weights</span><span class="o">=</span><span class="s2">"E"</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="p">[</span><span class="n">g</span><span class="p">])</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"event </span><span class="si">{</span><span class="n">g</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">E_dep</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GeV deposited, wake in hadrons </span><span class="si">{</span><span class="n">dE</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> +- </span><span class="si">{</span><span class="n">dE_err</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GeV"</span><span class="p">)</span>
+</code></pre></div>
+</details>
 <h3 id="jet-minus-background-in-hadrons">Jet minus background, in hadrons<a class="headerlink" href="#jet-minus-background-in-hadrons" title="Permanent link">¶</a></h3>
 <p>At hadron level the wake is <span class="arithmatex">\(\langle\)</span><code>bulk_jet</code><span class="arithmatex">\(\rangle - \langle\)</span><code>bulk_bg</code><span class="arithmatex">\(\rangle\)</span>: each event's
 oversample average of its jet leg minus that of its own background, then averaged over events.
@@ -3550,10 +3740,10 @@ the fragments (<code>fragments=True</code>). Jet-relative observables use the ev
 does the same in one pass and writes <code>wake_hadrons.h5</code>, which <code>wake_hadrons.ipynb</code> turns into
 figures together with <code>wake_observables.h5</code>:</p>
 <p><code>wake_hadrons.py</code> takes <code>--decay-to</code> (default <code>auto</code>: base-level files decayed to <code>standard</code> as every reader does, older files read as before; <a href="../">Analyse</a>, the box at the top).</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>wake_hadrons.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span>/path/to/campaign/wake_hadrons.h5
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">WAKE_HAD</span><span class="o">=</span>/path/to/campaign/wake_hadrons.h5<span class="w"> </span><span class="nv">WAKE_OBS</span><span class="o">=</span>/path/to/campaign/wake_observables.h5<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>jupyter<span class="w"> </span>lab<span class="w"> </span>wake_hadrons.ipynb
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>python<span class="w"> </span>wake_hadrons.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">10</span><span class="w"> </span>-o<span class="w"> </span>/path/to/campaign/wake_hadrons.h5
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">WAKE_HAD</span><span class="o">=</span>/path/to/campaign/wake_hadrons.h5<span class="w"> </span><span class="nv">WAKE_OBS</span><span class="o">=</span>/path/to/campaign/wake_observables.h5<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>jupyter<span class="w"> </span>lab<span class="w"> </span>wake_hadrons.ipynb
 </code></pre></div>
 <ul>
 <li>Per event and relative to the leading initiator: the (Δη, Δφ, pT) map of charged hadrons, ΔR
@@ -3583,7 +3773,7 @@ remnant spread hadrons across all Δη, so no rapidity cut removes them. <code>w
 takes them out of the energy balance.</p>
 </div>
 <h2 id="5-one-event-end-to-end-jet_wakeipynb">5. One event, end to end: <code>jet_wake.ipynb</code><a class="headerlink" href="#5-one-event-end-to-end-jet_wakeipynb" title="Permanent link">¶</a></h2>
-<p><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb"><code>prod_AuAu_0_10_jet/jet_wake.ipynb</code></a>
+<p><a href="https://github.com/glacier-hic/glacier/blob/main/examples/analysis/jet_wake.ipynb"><code>examples/analysis/jet_wake.ipynb</code></a>
 follows one pair from the energy density to the hadrons. It needs only numpy, h5py, matplotlib
 and scipy (and <code>pyglacier</code> for the hadron section):</p>
 <table>
@@ -3620,11 +3810,12 @@ and scipy (and <code>pyglacier</code> for the hadron section):</p>
 </tr>
 </tbody>
 </table>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">cd</span><span class="w"> </span>prod_AuAu_0_10_jet<span class="w">   </span><span class="c1"># in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">                        </span><span class="c1"># in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/prod_AuAu_0_10_jet"</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">WAKE_H5</span><span class="o">=</span>/path/to/AuAu_0_10_jet_seed0001.h5<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>jet_wake.ipynb
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">cd</span><span class="w"> </span>examples/analysis<span class="w">   </span><span class="c1"># in your glacier-examples copy (container /work/examples, Mac ~/glacier-work/examples);</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">                       </span><span class="c1"># in the analysis venv: cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/analysis"</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">WAKE_H5</span><span class="o">=</span>/path/to/AuAu_0_10_jet_seed0001.h5<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>jet_wake.ipynb
 </code></pre></div>
-<p><code>WAKE_H5</code> names the pair file; the hadron section looks for <code>&lt;stem&gt;_particlize.h5</code> and the three
+<p><code>WAKE_H5</code> names the pair file (default: <code>../../production/prod_jet/out/AuAu_0_10_jet_seed0001.h5</code>,
+a job of <code>run_prod_jet.py --seed 1</code> in the copy); the hadron section looks for <code>&lt;stem&gt;_particlize.h5</code> and the three
 hadron files next to it and prints the commands that make them if they are missing.
 <code>MUSIC_EOS_TABLE</code> gives the EoS for c_s². The shipped example (seed 1) shows a Mach-cone-like
 pattern behind the source, a wake whose hadrons return the deposited energy within errors
@@ -3683,9 +3874,9 @@ measures how far those hadrons are from the correct ones: iSS on MUSIC's own sur
 <p>It needs an X-SCAPE build with iSS and pyglacier's bindings (as for <code>hadronize.py</code>; see
 <a href="../../install/source/">Source build</a>), and a production directory made with
 <code>run_prod_jet.py --write-particlize both</code> plus its reference hadrons:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>validation/hydro_hist_vs_surface<span class="w">      </span><span class="c1"># in your glacier-analysis clone</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">PYTHON</span><span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>python<span class="k">)</span><span class="w"> </span>./run_study.sh<span class="w"> </span>/path/to/production<span class="w">       </span><span class="c1"># all variants, resumable</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">HVS_SUMMARY</span><span class="o">=</span>/path/to/production/hist_vs_surface/summary.npz<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>hydro_hist_vs_surface.ipynb
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">cd</span><span class="w"> </span>validation/hydro_hist_vs_surface<span class="w">      </span><span class="c1"># in your glacier-analysis clone</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">PYTHON</span><span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>python<span class="k">)</span><span class="w"> </span>./run_study.sh<span class="w"> </span>/path/to/production<span class="w">       </span><span class="c1"># all variants, resumable</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nv">HVS_SUMMARY</span><span class="o">=</span>/path/to/production/hist_vs_surface/summary.npz<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>hydro_hist_vs_surface.ipynb
 </code></pre></div>
 <p><code>run_study.sh [DATA [OUT]]</code> builds each variant's particlize files (<code>make_surfaces.py</code>),
 hadronizes them (<code>run_hadronize.py</code>) and summarizes everything into one small <code>summary.npz</code>

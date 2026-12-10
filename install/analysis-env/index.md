@@ -21,7 +21,7 @@ The scripts that also make their input files (`AuAu-RHIC/run_validation.sh`, the
 | works                                                                                                                                 | doesn't                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | every HDF5 file of a production: pair, particlize and hadron files (pyglacier.hadrons_h5, pyglacier.particlize_h5, pyglacier.showers) | anything that runs X-SCAPE: `run_prod_jet.py`, `run_jobs.sh`                                    |
-| `run_h5toROOT.py` (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot                               | re-hadronization (`hadronize.py`, `run_hadronize.py`): iSS and Pythia live in the compiled core |
+| `glacier-to-root` (hadron files → ROOT ntuples, written with uproot) and reading ROOT files with uproot                               | re-hadronization (`hadronize.py`, `run_hadronize.py`): iSS and Pythia live in the compiled core |
 | the analysis scripts and notebooks of glacier-analysis, `jet_wake.ipynb`, the FastJet tutorials                                       | the ROOT macros and the C++ reader, unless ROOT is added ([below](#root-next-to-it))            |
 | the visualization of stored files (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py --file`)                                        | the visualization of a live event                                                               |
 
@@ -57,8 +57,8 @@ env/setup_analysis_env.sh
 
 The script
 
-1. creates the venv (default `~/.venvs/js_analysis`; give another directory as the first argument). Re-running it on an existing venv updates it;
-1. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default `main`; `GLACIER_REF=v1.0.0` for a release), or takes your checkout with `--glacier DIR`;
+1. creates the venv (default `~/.venvs/glacier_analysis`; give another directory as the first argument). Re-running it on an existing venv updates it;
+1. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default `main`; `GLACIER_REF=v1.1.0` for a release), or takes your checkout with `--glacier DIR`;
 1. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis` (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia` (Pythia's Python module, where a wheel exists), plus glacier-analysis's own `env/requirements_extra.txt`, about 1.6 GB in total. The production image and the Mac wheel install the same lists;
 1. downloads MUSIC's two hotQCD EoS tables (3.2 MB each, md5-checked) into the venv: EOS 91 (SMASH hadron list, the current productions) and EOS 9 (UrQMD, older files). It sets `MUSIC_EOS_TABLE` in its `activate` script to the EOS 9 file; the tools take the table of a file's EOS from the same directory. The pair files store the energy density, not the temperature; `jet_wake.ipynb`, `analysis/wake_*.py` and the visualization use the table to convert e → T;
 1. runs `env/check_env.py`.
@@ -68,7 +68,7 @@ Nothing outside the venv directory is written, except a Jupyter kernel spec if y
 ## 2. Activate and check
 
 ```bash
-source ~/.venvs/js_analysis/bin/activate
+source ~/.venvs/glacier_analysis/bin/activate
 python env/check_env.py /path/to/out          # opens every file of a production directory
 python analysis/tutorials/first_event.py /path/to/out_auau # the first event (one Au+Au event)
 ```
@@ -124,7 +124,7 @@ The [image](https://glacier-hic.github.io/glacier/install/container/index.md) ha
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 \
+  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
@@ -160,7 +160,7 @@ glacier-analysis needs GLACIER (the readers' `read_units`, `kinematics`, `jets` 
 
 ## ROOT next to it
 
-ROOT isn't needed: `run_h5toROOT.py` falls back to uproot, and the ntuples hold the same hadrons. You want ROOT for PyROOT and RDataFrame, the `root` prompt and browser, the ROOT macros and the C++ reader of glacier-analysis's `analysis_root/`, or the `--bits-p`/`--bits-x` options of `run_h5toROOT.py`. A venv sees ROOT only when it is made **from the Python that ROOT was built for**, with `--system-site-packages`.
+ROOT isn't needed: `glacier-to-root` falls back to uproot, and the ntuples hold the same hadrons. You want ROOT for PyROOT and RDataFrame, the `root` prompt and browser, the ROOT macros and the C++ reader of glacier-analysis's `analysis_root/`, or the `--bits-p`/`--bits-x` options of `glacier-to-root`. A venv sees ROOT only when it is made **from the Python that ROOT was built for**, with `--system-site-packages`.
 
 **conda with ROOT + the venv (tested):**
 
@@ -170,21 +170,21 @@ curl -fLO "https://github.com/conda-forge/miniforge/releases/latest/download/Min
 bash "Miniforge3-$(uname)-$(uname -m).sh" -b -p ~/miniforge3
 source ~/miniforge3/bin/activate
 
-# 2. an env with ROOT (ROOT >= 6.34 reads the RNTuple files run_h5toROOT.py writes)
+# 2. an env with ROOT (ROOT >= 6.34 reads the RNTuple files glacier-to-root writes)
 conda create -n root -c conda-forge "root>=6.34"
 conda activate root
 
 # 3. the venv, from this env's Python
 cd glacier-analysis
-env/setup_analysis_env.sh ~/.venvs/js_analysis_root --system-site-packages
+env/setup_analysis_env.sh ~/.venvs/glacier_analysis_root --system-site-packages
 ```
 
 `check_env.py` then prints `ok PyROOT 6.xx ... writes with ROOT`. Afterwards PyROOT works from the venv alone; for the `root` prompt and compiled macros, `conda activate root` (without it ACLiC doesn't find the system headers: `'assert.h' file not found`):
 
 ```bash
-source ~/.venvs/js_analysis_root/bin/activate
+source ~/.venvs/glacier_analysis_root/bin/activate
 EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production/
-python "$EX/prod_AuAu_0_10_jet/run_h5toROOT.py" /path/to/out -j 4
+glacier-to-root /path/to/out -j 4
 
 conda activate root
 root -l -b -q 'analysis_root/hadron_distributions.C+("/path/to/out")'      # in glacier-analysis
@@ -196,8 +196,8 @@ The same works with any other ROOT that has PyROOT (LCG/CVMFS, Homebrew, a sourc
 
 ```bash
 cd glacier-analysis
-conda env create -f env/environment.yml    # env "js_analysis"
-conda activate js_analysis
+conda env create -f env/environment.yml    # env "glacier_analysis"
+conda activate glacier_analysis
 pip install --no-deps -e /path/to/glacier/python   # the readers (a glacier checkout)
 python env/check_env.py /path/to/out
 ```
@@ -211,7 +211,7 @@ for t in binary SMASH_binary; do                         # EOS 9 and EOS 91
     https://api.bitbucket.org/2.0/repositories/wayne_state_nuclear_theory/hotqcd/src/main/hrg_hotqcd_eos_$t.dat
 done
 conda env config vars set MUSIC_EOS_TABLE="$CONDA_PREFIX/share/music_eos/hotQCD/hrg_hotqcd_eos_binary.dat"
-conda activate js_analysis                               # again, to pick up the variable
+conda activate glacier_analysis                               # again, to pick up the variable
 ```
 
 More on ROOT, RDataFrame and the C++ reader: [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md).
@@ -233,13 +233,13 @@ pelicanfs (default) and gcsfs (`--with-gcs`) are fsspec file systems, so `osdf:/
 ## Jupyter
 
 ```bash
-source ~/.venvs/js_analysis/bin/activate
+source ~/.venvs/glacier_analysis/bin/activate
 cd ~/glacier-analysis && jupyter lab analysis/wake_hadrons.ipynb             # glacier-analysis's notebooks
-cd "$(python -c 'from pyglacier import paths; print(paths.production_dir())')/prod_AuAu_0_10_jet"
-jupyter notebook jet_wake.ipynb                                         # GLACIER's
+cd "$(python -c 'from pyglacier import paths; print(paths.examples_dir())')/analysis"
+jupyter notebook jet_wake.ipynb                                         # GLACIER's examples/analysis
 ```
 
-The notebooks name the kernel they were saved with. If Jupyter asks, choose "Python 3 (ipykernel)": started from the activated venv, that is the venv. For a Jupyter elsewhere (VS Code, a JupyterLab of another env), register the venv with `--kernel js_analysis` and choose that kernel. The notebooks take their inputs from environment variables: `jet_wake.ipynb` reads `out/AuAu_0_10_jet_seed0001.h5` next to it unless `WAKE_H5` names another pair file; glacier-analysis's need theirs set: `HADRON_DIR=/path/to/out` (the `analysis/tutorials` notebooks), `WAKE_HAD=.../wake_hadrons.h5` and `WAKE_OBS=.../wake_observables.h5` (`wake_hadrons.ipynb`, `wake_observables.ipynb`); each stops with the variable's name when it is missing.
+The notebooks name the kernel they were saved with. If Jupyter asks, choose "Python 3 (ipykernel)": started from the activated venv, that is the venv. For a Jupyter elsewhere (VS Code, a JupyterLab of another env), register the venv with `--kernel glacier_analysis` and choose that kernel. The notebooks take their inputs from environment variables: `jet_wake.ipynb` reads `../../production/prod_jet/out/AuAu_0_10_jet_seed0001.h5` unless `WAKE_H5` names another pair file; glacier-analysis's need theirs set: `HADRON_DIR=/path/to/out` (the `analysis/tutorials` notebooks), `WAKE_HAD=.../wake_hadrons.h5` and `WAKE_OBS=.../wake_observables.h5` (`wake_hadrons.ipynb`, `wake_observables.ipynb`); each stops with the variable's name when it is missing.
 
 **Headless machines:** the visualization renders off-screen and `check_env.py` tests that it works. If it fails on a machine without a display, run under `xvfb-run` (Linux, `apt install xvfb`).
 
@@ -248,7 +248,7 @@ The notebooks name the kernel they were saved with. If Jupyter asks, choose "Pyt
 The `pyglacier` package (with the `jetscape` shim) and the same analysis packages also come as a pure-Python wheel, part of every [glacier release](https://github.com/glacier-hic/glacier/releases). It installs on any platform, in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash
-VER=1.0.0
+VER=1.1.0
 uv pip install "pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 
@@ -262,7 +262,7 @@ The analysis tools are mostly single-threaded Python. Parallelise over files wit
 | --------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | HadronFileReader                                                      | one process; split a campaign by `events=` over processes | the units it reads: a background of 2000 oversamples is ~14 M hadrons, ~1.5 GB with the derived kinematics (estimate) |
 | `wake_observables.py -j N`, `wake_hadrons.py -j N` (glacier-analysis) | N processes over files                                    | about +0.5 GB per process for the read-ahead (`wake_observables.py`)                                                  |
-| `run_h5toROOT.py -j N`                                                | N processes                                               | ~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples                                   |
+| `glacier-to-root -j N`                                                | N processes                                               | ~80 B per hadron of the largest tag: ~3.5 GB for a 15-event file at 400 oversamples                                   |
 | `hadron_distributions.C` (RDataFrame)                                 | its `threads` argument                                    |                                                                                                                       |
 | numpy (OpenBLAS)                                                      | `OPENBLAS_NUM_THREADS`                                    | set it to 1 when running with `-j`, or the processes oversubscribe the cores                                          |
 | Blosc decompression (h5py)                                            | `BLOSC_NTHREADS`                                          | helps little; leave it unset with `-j`                                                                                |

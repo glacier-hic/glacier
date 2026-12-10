@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2870,6 +2930,8 @@
       
         
       
+        
+      
     
     
     
@@ -2931,14 +2993,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -2995,6 +3057,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3259,7 +3349,7 @@ but not <code>curl</code>). Then start JupyterLab in the image with <code>glacie
 </ul>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.0.0/bin/activate<span class="w">        </span><span class="c1"># the line install.sh printed</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.1.0/bin/activate<span class="w">        </span><span class="c1"># the line install.sh printed</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>jupyter<span class="w"> </span>lab<span class="w"> </span>pyjetscape-tutorials
 </code></pre></div>
 <p>JupyterLab opens in your browser. <strong>The wheel runs the hydro on the Apple Silicon GPU, by
@@ -3268,11 +3358,11 @@ prints <code>[MUSIC-GPU] Metal device: &lt;your chip&gt;</code>. Run Jupyter nat
 virtual machine or a container there is no Metal GPU, and MUSIC falls back to the CPU.</p>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>jupyter<span class="w"> </span>lab<span class="w"> </span>pyjetscape-tutorials
 </code></pre></div>
 <p>For VS Code or a JupyterLab of another environment, register the environment as a
-kernel (<code>env/setup_analysis_env.sh --kernel js_analysis</code>, in your glacier-analysis clone) and choose it in the notebook.</p>
+kernel (<code>env/setup_analysis_env.sh --kernel glacier_analysis</code>, in your glacier-analysis clone) and choose it in the notebook.</p>
 </div>
 <div class="tabbed-block">
 <p>Open a tutorial from its page here or on GitHub with the <strong>Open in Colab</strong> badge at its
@@ -3318,6 +3408,7 @@ p̂<sub>T</sub> windows, its p+p reference, a small O+O campaign) are in
 each was made. They will never be
 overwritten, so a tutorial release and its data stay together.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3351,7 +3442,8 @@ overwritten, so a tutorial release and its data stay together.</p>
 <td>the Mac wheel runs in a virtual machine or a container: run it natively in Terminal.</td>
 </tr>
 </tbody>
-</table><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+</table>
+</div><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
 /* Shared by full pages and Material's instant navigation. */
 (() => {
   const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);

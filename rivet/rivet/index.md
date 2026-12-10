@@ -106,8 +106,8 @@ A campaign at fixed centrality has no minimum-bias sample to calibrate with: use
 ```bash
 # in the environment with pyglacier (container, Mac wheel or analysis venv), in ~/glacier-analysis/rivet_ana:
 EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers, in any setup
-python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
-python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
+glacier-to-hepmc3 RUN1/a --out hepmc/run1_a/auau.hepmc.gz --no-bulk --centrality 5 --beams Au,Au,200
+glacier-to-hepmc3 PP19 --out hepmc/pp19/pp.hepmc.gz --parton-ymax 1 --beams p,p,200
 # then in the rivet environment (conda activate rivet), in the same folder:
 rivet-build RivetXSCAPEAuAu.so XSCAPE_AUAU_RAA.cc && export RIVET_ANALYSIS_PATH=$PWD
 mkdir -p yoda

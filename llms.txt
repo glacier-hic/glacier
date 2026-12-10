@@ -17,8 +17,10 @@ manifest pins every component. It runs from a production container
 Notes for assistants: the examples and production scripts are copied into a user
 directory with `glacier-examples DIR`; that copy carries an `AGENTS.md` (and a
 `CLAUDE.md` importing it) with the commands per installation and the rules for running
-productions. Every driver prints its options with `--help`. The analysis scripts are
-examples, not vetted physics results.
+productions. From any folder, `glacier-prod NAME` runs one job of a driver (`hydro`,
+`jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `isr`), `glacier-run-jobs --driver NAME` a
+campaign and `glacier-hadronize` stage 2; every driver prints its options with `--help`
+(`glacier-prod NAME --help`). The analysis scripts are examples, not vetted physics results.
 
 
 ## Start here
@@ -37,13 +39,15 @@ examples, not vetted physics results.
 
 ## Run
 
-- [Running the productions](https://glacier-hic.github.io/glacier/run/index.md): what a production is, the drivers and run_jobs.sh, seeds and campaigns
-- [Rapid: 2+1D hydro](https://glacier-hic.github.io/glacier/run/rapid-2d/index.md): the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); run_prod_jet_single.py --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
-- [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/run/wake-2d/index.md): the jet's medium response (wake) approximated on the 2+1D medium with eta-moment legs, a quick exploration tool for eta-integrated correlations, not for physics results; run_prod_wake_2d.py, its options and outputs, events per hour against the 3+1D two-stage chain
-- [Au+Au jets (one stage)](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md): Au+Au 0-10 % with a jet in one hydro leg reused for many jets (no liquefier); run_prod_jet_single.py, config/AuAu_JS_tune_AA22_3d.xml with all settings, options, outputs, costs, the p+p reference
-- [Au+Au jets (two stages): the real wake](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): the main production, Au+Au 0-10 % with a jet in two hydro legs; run_prod_jet.py, run_jobs.sh, hadronize.py
+- [Running the productions](https://glacier-hic.github.io/glacier/run/index.md): what a production is, the drivers and their names (--driver), run_jobs.sh and glacier-run-jobs, seeds and campaigns
+- [The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md): every command of a production in order (the drivers and their names, glacier-prod for one job from any folder, run_jobs.sh and glacier-run-jobs, jobmon, glacier-hadronize, glacier-rehadronize, glacier-to-root, glacier-to-hepmc3, the OSDF), with the pages that show each in depth
+- [Rapid: 2+1D hydro](https://glacier-hic.github.io/glacier/run/rapid-2d/index.md): the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); glacier-prod jet (run_prod_jet_single.py) --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
+- [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/run/wake-2d/index.md): the jet's medium response (wake) approximated on the 2+1D medium with eta-moment legs, a quick exploration tool for eta-integrated correlations, not for physics results; glacier-prod jet-wake-2d (run_prod_wake_2d.py), its options and outputs, events per hour against the 3+1D two-stage chain
+- [Au+Au jets (one stage)](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md): Au+Au 0-10 % with a jet in one hydro leg reused for many jets (no liquefier); glacier-prod jet (run_prod_jet_single.py), config/AuAu_JS_tune_AA22_3d.xml with all settings, options, outputs, costs, the p+p reference
+- [Au+Au jets (two stages): the real wake](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): the main production, Au+Au 0-10 % with a jet in two hydro legs; glacier-prod jet-wake (run_prod_jet.py), run_jobs.sh / glacier-run-jobs, glacier-hadronize
 - [Z+jet and other systems](https://glacier-hic.github.io/glacier/run/zjet-other/index.md): Z+jet, Pb+Pb and other systems by changing the user XML
 - [Multiple hard scatterings and minimum bias](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): extra hard scatterings per event, O+O and Ne+Ne, minimum bias
+- [Hadronization: every way](https://glacier-hic.github.io/glacier/run/hadronization/index.md): every way to make the hadrons, bulk (iSS) and jets (Colorless, iColored, Hybrid), in the job or afterwards from the particlize file (glacier-hadronize, hadronize.py) or a jet file's partons (glacier-rehadronize colorless, icolored, replay, negative); what each production stores, where the scripts are, checks
 - [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md): jobs per GPU, SLURM, several GPUs, jobmon, checking a run, troubleshooting
 - [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md): downloading, reading in place and uploading productions on the OSDF with js_osdf.py
 
@@ -56,7 +60,7 @@ examples, not vetted physics results.
 - [Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md): an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, glacier-analysis common); a charged-hadron R_AA in 60 lines
 - [Hydro and hadrons together](https://glacier-hic.github.io/glacier/analysis/hydro-hadrons/index.md): the hydro pair and the hadron pair together, the jet wake
 - [Au+Au R_AA at RHIC: the validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md): the one-stage Au+Au 200 GeV validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's curve; run_validation.sh, the notebook, check_stored.py, run_bulk.sh
-- [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/analysis/wake-2d/index.md): the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with jetscape.wake2d.Wake2D
+- [Wake approx. in 2+1D](https://glacier-hic.github.io/glacier/analysis/wake-2d/index.md): the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with pyglacier.wake2d.Wake2D
 - [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md): bulk observables and flow
 - [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md): the ROOT export, uproot, RDataFrame and the C++ reader
 - [Notebooks](https://glacier-hic.github.io/glacier/analysis/notebooks/index.md): index of the analysis notebooks
@@ -82,7 +86,7 @@ examples, not vetted physics results.
 ## Rivet / HepMC
 
 - [Rivet and HepMC3](https://glacier-hic.github.io/glacier/rivet/index.md): the hadron files as HepMC3 with decay history and Rivet on them, a quick start, what the decay history gives (pi0 from the record, prompt photons)
-- [HepMC3 from the hadron files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md): hadrons_to_hepmc3.py, its options, what an event holds (statuses, holes, beams, weights, cross sections, heavy-ion record), sample 0 only, the decay level, the graph checks
+- [HepMC3 from the hadron files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md): glacier-to-hepmc3, its options, what an event holds (statuses, holes, beams, weights, cross sections, heavy-ion record), sample 0 only, the decay level, the graph checks
 - [Rivet analysis examples](https://glacier-hic.github.io/glacier/rivet/rivet/index.md): Rivet in a conda environment, the rivet_ana examples, merging pT-hat windows, centrality, the Au+Au R_AA with hole subtraction against auau_raa.py, the pi0 and photon checks, limits
 
 ## Tutorials
@@ -114,8 +118,9 @@ examples, not vetted physics results.
 ## Reference
 
 - [Reference](https://glacier-hic.github.io/glacier/reference/index.md): index of the look-up pages
-- [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md): the contribs, repositories, images and versions that belong together
+- [Commands](https://glacier-hic.github.io/glacier/reference/commands/index.md): every command GLACIER installs and which install has it (pyglacier's glacier-* commands everywhere, glacier-prod among them, the container's, the Mac wheel's, a checkout's tools/glacier), and the scripts in production/ and tools/
 - [Tools](https://glacier-hic.github.io/glacier/reference/tools/index.md): prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
+- [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md): the contribs, repositories, images and versions that belong together
 - [Changes](https://glacier-hic.github.io/glacier/reference/changes/index.md): GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
 - [Building this site](https://glacier-hic.github.io/glacier/reference/site/index.md): building and publishing this site
 

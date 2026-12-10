@@ -950,6 +950,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1022,6 +1026,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1190,6 +1222,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2776,6 +2836,8 @@
       
         
       
+        
+      
     
     
     
@@ -2837,14 +2899,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/contribs/" class="md-nav__link">
+      <a href="../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -2901,6 +2963,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3026,10 +3116,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hydro-only-prod_auau_0_10" class="md-nav__link">
+  <a href="#hydro-only-prod_hydro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hydro only (prod_AuAu_0_10)
+        Hydro only (prod_hydro)
       
     </span>
   </a>
@@ -3102,7 +3192,7 @@ surrogates. This section shows how to run them, from the fastest to the most com
   and holes, no liquefier: JETSCAPE's picture of jet and hadron suppression;</li>
 <li><a href="auau-jet/">Au+Au jets in two stages</a>: the real wake, a background/jet pair of 3D hydro
   evolutions with the causal liquefier, hadronized on GPU-free nodes afterwards;</li>
-<li><a href="#hydro-only-prod_auau_0_10">hydro only</a>: the 3D medium without a jet, for training the ML
+<li><a href="#hydro-only-prod_hydro">hydro only</a>: the 3D medium without a jet, for training the ML
   hydro;</li>
 <li><a href="zjet-other/">Z+jet and other systems</a>: Pb+Pb with a Z trigger, or your own collision
   system;</li>
@@ -3111,6 +3201,8 @@ surrogates. This section shows how to run them, from the fastest to the most com
 <li>and how to scale up to <a href="clusters/">clusters with many GPUs</a> and share the outputs on
   <a href="osdf/">the OSDF</a>.</li>
 </ul>
+<p><a href="commands/">The run commands</a> lists every command of a production in the order a production
+uses them, each with the page that shows it in depth.</p>
 <p>You need one of the
 two ready-made setups, the <a href="../install/container/">production container</a> (Linux with an
 NVIDIA GPU, or an HPC cluster) or the <a href="../install/mac/">Mac wheel</a> (Apple Silicon Mac),
@@ -3147,8 +3239,8 @@ takes <code>--decay-level base|legacy</code>, default <code>base</code>, and rec
 </tr>
 <tr>
 <td><strong>afterwards, from the stored partons</strong></td>
-<td><code>rehadronize_colorless.py</code>, <code>rehadronize_icolored.py</code>; <code>rehadronize_jets.py</code> (<code>--check</code> replays at the file's own level, <code>--decays off</code> writes the primary hadrons)</td>
-<td>the jet partons a hadron file stores (<code>partons/</code>, or O+O's <code>hadronization_input/</code>): also for jets made in the job</td>
+<td><code>glacier-rehadronize colorless</code> / <code>icolored</code> / <code>replay</code> (the scripts <code>rehadronize_colorless.py</code>, <code>rehadronize_icolored.py</code>, <code>rehadronize_jets.py</code> in <code>production/common/</code>; <code>replay --check</code> redoes the job at the file's own level, <code>--decays off</code> writes the primary hadrons; <a href="hadronization/">Hadronization</a>)</td>
+<td>the jet partons a hadron file stores (<code>partons/</code>, or O+O's <code>hadronization_input/</code>): also for jets made in the job, of any campaign</td>
 </tr>
 </tbody>
 </table>
@@ -3236,14 +3328,15 @@ the run, and the production files record it (<code>eloss_tstart</code>).</p>
 each in a folder with a driver script, a user XML in <code>production/config/</code>, and a <code>run_jobs.sh</code>
 for campaigns. In the container they are under
 <code>/opt/glacier/production</code> (Docker starts in its
-<code>prod_AuAu_0_10_jet</code>; the productions run from there with their output under <code>/work</code>), and
+<code>prod_jet</code>; the productions run from there with their output under <code>/work</code>), and
 <code>glacier-examples /work</code> copies them into your mounted directory. On a Mac,
 <code>glacier-examples ~/glacier-work</code> does the same. The analyses of the outputs are in
 <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a> (<a href="../analysis/">Analyse</a>).</p>
+<div class="names-first">
 <table>
 <thead>
 <tr>
-<th>production</th>
+<th>production (name)</th>
 <th>physics</th>
 <th>writes</th>
 <th>page</th>
@@ -3251,67 +3344,68 @@ for campaigns. In the container they are under
 </thead>
 <tbody>
 <tr>
-<td><code>prod_AuAu_0_10</code></td>
+<td><code>prod_hydro</code> (<code>hydro</code>)</td>
 <td>0–10 % Au+Au at 200 GeV: 3D MC-Glauber strings, MUSIC on the GPU, no jet</td>
 <td>hydro evolutions on a chosen output grid, in the FNO4d training format (<code>run_prod.py</code>)</td>
-<td><a href="#hydro-only-prod_auau_0_10">below</a></td>
+<td><a href="#hydro-only-prod_hydro">below</a></td>
 </tr>
 <tr>
-<td><code>prod_AuAu_0_10_jet</code></td>
+<td><code>prod_jet</code> (<code>jet-wake</code>)</td>
 <td>the same medium with a jet: PythiaGun, Matter + LBT, the causal liquefier feeding the energy lost back into a second MUSIC run</td>
 <td>a background/jet <strong>pair</strong> of hydro evolutions per event, the freeze-out surfaces and final partons, and (in stage 2) the hadron files</td>
 <td><a href="auau-jet/">Au+Au jets</a></td>
 </tr>
 <tr>
-<td><code>prod_AuAu_0_10_jet</code>, one hydro leg (<code>run_prod_jet_single.py</code>)</td>
-<td>Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for <code>--reuse N</code> jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression</td>
+<td><code>prod_jet</code> (<code>jet</code>)</td>
+<td><code>run_prod_jet_single.py</code>: Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for <code>--reuse N</code> jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression</td>
 <td>the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (<code>--no-bulk-hadrons</code>: jets only); no hydro files</td>
 <td><a href="auau-one-stage/">Au+Au jets in one stage</a></td>
 </tr>
 <tr>
-<td><code>prod_AuAu_0_10_jet</code>, one hydro leg on a 2+1D medium (<code>run_prod_jet_single.py --fs-gpu</code> with <code>AuAu_SIMS_2d_AA22.xml</code>)</td>
-<td>the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs</td>
+<td><code>prod_jet</code> (<code>jet</code>), 2+1D</td>
+<td><code>run_prod_jet_single.py --fs-gpu</code> with <code>AuAu_SIMS_2d_AA22.xml</code>: the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs</td>
 <td>as the one-stage production</td>
 <td><a href="rapid-2d/">Rapid: 2+1D hydro</a></td>
 </tr>
 <tr>
-<td><code>prod_AuAu_0_10_jet</code>, the 2+1D medium with an approximate wake (<code>run_prod_wake_2d.py --fs-gpu</code>)</td>
-<td>the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain</td>
+<td><code>prod_jet</code> (<code>jet-wake-2d</code>)</td>
+<td><code>run_prod_wake_2d.py --fs-gpu</code>: the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain</td>
 <td>background + four moment-leg hadron files + jet hadrons</td>
 <td><a href="wake-2d/">Wake approx. in 2+1D</a></td>
 </tr>
 <tr>
-<td><code>prod_OO_isr</code></td>
-<td>O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with <code>--eloss matter+lbt</code>, experimental with iColored), iColored or Hybrid jet hadronization; <strong>in development, not ready for physics</strong></td>
+<td><code>prod_isr</code> (<code>isr</code>)</td>
+<td>O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with <code>--eloss matter+lbt</code>, experimental with iColored), iColored or Hybrid jet hadronization (both experimental); <strong>in development, not ready for physics</strong></td>
 <td>the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later)</td>
-<td><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md">folder README</a></td>
+<td><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md">folder README</a></td>
 </tr>
 <tr>
-<td><code>prod_OO_isr</code> for Au+Au</td>
-<td>the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (<code>--reuse N</code>), Matter (+ LBT experimental), iColored with the real beam remnants; in development</td>
+<td><code>prod_isr</code> (<code>isr</code>), Au+Au</td>
+<td>the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (<code>--reuse N</code>), Matter (+ LBT experimental), iColored (experimental) with the real beam remnants; in development</td>
 <td>as O+O</td>
-<td><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md">folder README</a></td>
+<td><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md">folder README</a></td>
 </tr>
 <tr>
-<td>Z+jet (<code>tools/zjet/</code>)</td>
-<td>Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver</td>
+<td>Z+jet</td>
+<td><code>tools/zjet/</code>: Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver</td>
 <td>hadron files with the Z and its leptons recorded per event</td>
 <td><a href="zjet-other/">Z+jet and other systems</a></td>
 </tr>
 <tr>
 <td>your own system</td>
 <td>e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed</td>
-<td>as <code>prod_AuAu_0_10_jet</code></td>
+<td>as <code>prod_jet</code></td>
 <td><a href="zjet-other/#another-collision-system-pbpb-at-the-lhc">Z+jet and other systems</a></td>
 </tr>
 <tr>
-<td>extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV</td>
-<td>any jet production plus the event's other hard scatterings (<code>--extra-hard</code>), or the bulk and its hard scatterings alone (<code>--hard none</code>); <code>OO_5360_jet.xml</code>, <code>NeNe_5360_jet.xml</code></td>
-<td>as <code>prod_AuAu_0_10_jet</code>, plus <code>&lt;stem&gt;_hadrons_extra_frag.h5</code></td>
+<td>extra hard scatterings</td>
+<td>minimum bias, O+O and Ne+Ne at 5.36 TeV: any jet production plus the event's other hard scatterings (<code>--extra-hard</code>), or the bulk and its hard scatterings alone (<code>--hard none</code>); <code>OO_5360_jet.xml</code>, <code>NeNe_5360_jet.xml</code></td>
+<td>as <code>prod_jet</code>, plus <code>&lt;stem&gt;_hadrons_extra_frag.h5</code></td>
 <td><a href="extra-hard/">Extra hard scatterings</a></td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>The quickest way to see the whole chain work is one event of the one-stage Au+Au driver:
 <a href="first-event/">Your first event</a>.</p>
 <h2 id="the-general-shape">The general shape<a class="headerlink" href="#the-general-shape" title="Permanent link">¶</a></h2>
@@ -3328,15 +3422,78 @@ for campaigns. In the container they are under
   start instead of being lost. What the drivers share (options, the medium, the hard process,
   the XML editing) is the package <a class="autorefs autorefs-internal" title="            pyglacier.prod" href="../python/api/run/#pyglacier.prod"><code>pyglacier.prod</code></a>.</li>
 <li><strong><code>run_jobs.sh</code> for campaigns.</strong> It runs many jobs, <code>-j P</code> at a time on one GPU, each in its
-  own working directory, and is resumable: run the same command again and finished jobs are
-  skipped.</li>
+  own working directory (<code>OUTDIR/work/&lt;file&gt;</code>, made by the driver), and is resumable: run the
+  same command again and finished jobs are skipped. It runs from any folder: the driver and
+  OUTDIR are found without it, and relative paths in the arguments (<code>OUTDIR</code>, <code>--user-xml</code>,
+  <code>$PROD_SCRIPT</code>) are read from the folder you start it in.</li>
 </ul>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver options]
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--driver D] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver options]
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>glacier-run-jobs  (the same options and arguments, from any folder)
 </code></pre></div>
 <p>The runner is the package's <a class="autorefs autorefs-internal" title="            pyglacier.jobs" href="../python/api/run/#pyglacier.jobs"><code>pyglacier.jobs</code></a> (also the command
-  <code>glacier-run-jobs</code>, with the driver in <code>$PROD_SCRIPT</code>); the three <code>run_jobs.sh</code> set their
-  production's driver and file names and run it. <code>--dry-run</code> prints every job's command and
-  writes nothing.</p>
+  <code>glacier-run-jobs</code>); the three <code>run_jobs.sh</code> set their production's driver and file names
+  and run it. <code>--driver</code> picks another one, or a driver's path (<code>glacier-prod NAME</code> runs one job
+  of it: <a href="commands/#1-one-job-a-driver">The run commands</a>):</p>
+<div class="last-wide code-cols">
+<table>
+<thead>
+<tr>
+<th><code>--driver</code></th>
+<th>driver</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hydro</code></td>
+<td><code>prod_hydro/run_prod.py</code></td>
+<td>the 3+1D medium alone (FNO training data)</td>
+</tr>
+<tr>
+<td><code>jet-wake</code></td>
+<td><code>prod_jet/run_prod_jet.py</code></td>
+<td>the jet and its wake: two hydro legs (<code>prod_jet</code>'s default)</td>
+</tr>
+<tr>
+<td><code>jet</code></td>
+<td><code>prod_jet/run_prod_jet_single.py</code></td>
+<td>the jet in one hydro leg: recoils and holes, no wake</td>
+</tr>
+<tr>
+<td><code>jet-wake-2d</code></td>
+<td><code>prod_jet/run_prod_wake_2d.py</code></td>
+<td>the wake approximated in 2+1D</td>
+</tr>
+<tr>
+<td><code>vacuum</code></td>
+<td><code>prod_jet/run_prod_vacuum.py</code></td>
+<td>the p+p reference</td>
+</tr>
+<tr>
+<td><code>isr</code></td>
+<td><code>prod_isr/run_prod_oo_isr.py</code></td>
+<td>O+O and p+p with initial-state radiation (<code>prod_isr</code>'s default)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>E.g. in <code>prod_jet/</code>
+  <code>./run_jobs.sh --driver vacuum -j 8 20 500 0 out_pp --user-xml ../config/pp19_200.xml</code>,
+  or from any folder <code>glacier-run-jobs --driver vacuum -j 8 20 500 0 out_pp --user-xml ../config/pp19_200.xml</code>.</p>
+<p><strong><code>glacier-run-jobs</code> instead of <code>./run_jobs.sh</code>.</strong> Every <code>./run_jobs.sh</code> example on these pages
+  runs from any folder as <code>glacier-run-jobs --driver D</code> with the same arguments, <code>D</code> the
+  folder's driver: <code>hydro</code> in <code>prod_hydro</code>, <code>jet-wake</code> in <code>prod_jet</code>, <code>isr</code> in <code>prod_isr</code>. Two
+  differences: without OUTDIR the files go to <code>./out</code> of the folder you are in (not the
+  production folder's <code>out/</code>), and a relative path such as <code>../config/X.xml</code> that does not exist
+  from there is taken from the driver's folder (the runner prints a note); one that does exist
+  from there is yours. Inside a production tree (your copy, a checkout's <code>production/</code>) the
+  drivers are that tree's, edited ones too; elsewhere pyglacier's own (the checkout's, the
+  installed package's or the image's <code>/opt/glacier/production</code>).
+  Unless <code>TAG_PREFIX</code> says otherwise, the files of <code>jet</code> are named <code>single_jet_…</code>
+  (<code>&lt;system&gt;_single_jet_…</code> for an XML that names nuclei), of <code>jet-wake-2d</code> <code>wake_2d_…</code> and of
+  <code>vacuum</code> <code>pp_vacuum_…</code>. Without <code>--driver</code> the
+  driver is <code>$PROD_SCRIPT</code>, as before. <code>--dry-run</code> prints every job's command and writes
+  nothing.</p>
 <ul>
 <li><strong>Seeds.</strong> <code>FIRST_SEED 0</code> gives every job a new seed drawn from OS entropy and checked
   against the seed registry <code>seeds_used.tsv</code> next to OUTDIR, so two campaigns never share a
@@ -3347,14 +3504,15 @@ for campaigns. In the container they are under
   stored one, and then the hadron files repeat too (<a href="auau-jet/#reproducing-a-job">Reproducing a job</a>).</li>
 <li><strong>Two stages, or the hadrons in the job.</strong> The expensive part, hydro and jets, runs on a
   GPU. The two-stage way stores the freeze-out surfaces and final partons and hadronizes them
-  later on CPUs (<code>run_hadronize.py</code>), as often as wanted: the most flexible way, for heavy
+  later on CPUs (<code>glacier-hadronize</code>, or <code>run_hadronize.py</code>), as often as wanted: the most flexible way, for heavy
   oversampling (hundreds of iSS samples per surface, many fragmentations per event) and for
   changing the hadronization afterwards. The hadrons can also be made <strong>in the GPU job</strong>, with
   no stage 2 and no surface files: <code>run_prod_jet.py --hadrons-only</code>, the one-stage
   <code>run_prod_jet_single.py</code>, <code>run_prod_vacuum.py</code>, <code>run_prod_wake_2d.py</code> and O+O with
   <code>--bulk-hadrons</code>; the simpler way for little or no oversampling. Both ways write the same
   hadron files at the same decay level (<code>--decay-level</code>, default <code>base</code>: the box at the top),
-  and with the same settings the same hadrons, bit for bit.</li>
+  and with the same settings the same hadrons, bit for bit. Every way to make the hadrons, and
+  to make them again from what a job stored: <a href="hadronization/">Hadronization</a>.</li>
 </ul>
 <pre class="mermaid"><code>%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 26, "subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%
 flowchart TB
@@ -3384,20 +3542,32 @@ but more samples later mean rerunning the GPU job: right for campaigns with one 
 samples per event. The decay choice stays open either way: at the default base level the
 readers decay when reading, to whatever level an analysis asks for, so no decay setting ever
 needs a rerun on GPU nodes.</p>
-<h2 id="hydro-only-prod_auau_0_10">Hydro only (<code>prod_AuAu_0_10</code>)<a class="headerlink" href="#hydro-only-prod_auau_0_10" title="Permanent link">¶</a></h2>
+<h2 id="hydro-only-prod_hydro">Hydro only (<code>prod_hydro</code>)<a class="headerlink" href="#hydro-only-prod_hydro" title="Permanent link">¶</a></h2>
 <p>The simplest production writes 0–10 % Au+Au hydro evolutions (no jet) straight to FNO4d
 training HDF5 on an output grid chosen in a YAML file (default
 <code>production/config/grid_fno.yaml</code>). It is the training-data production for the FNO surrogates
 and uses the same <code>run_jobs.sh</code> as the others:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">cd</span><span class="w"> </span>prod_AuAu_0_10<span class="w">                                </span><span class="c1"># in your copy of the examples</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>run_prod.py<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w">          </span><span class="c1"># -&gt; out/AuAu_0_10_seed0001.h5</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>run_prod.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--grid<span class="w"> </span>my_grid.yaml<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># check a grid</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>./run_jobs.sh<span class="w"> </span>--campaign<span class="w"> </span>mb_a<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w">            </span><span class="c1"># 20 jobs x 25 events, unique seeds</span>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">From any folder</label><label for="__tabbed_1_2">In the production folder</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>glacier-prod<span class="w"> </span>hydro<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w">          </span><span class="c1"># -&gt; out/AuAu_0_10_seed0001.h5</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>glacier-prod<span class="w"> </span>hydro<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--grid<span class="w"> </span>my_grid.yaml<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># check a grid</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>glacier-run-jobs<span class="w"> </span>--driver<span class="w"> </span>hydro<span class="w"> </span>--campaign<span class="w"> </span>mb_a<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w">            </span><span class="c1"># 20 jobs x 25 events, unique seeds</span>
 </code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>prod_hydro<span class="w">                                </span><span class="c1"># in your copy of the examples</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>run_prod.py<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w">          </span><span class="c1"># -&gt; out/AuAu_0_10_seed0001.h5</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>run_prod.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--grid<span class="w"> </span>my_grid.yaml<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># check a grid</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>./run_jobs.sh<span class="w"> </span>--campaign<span class="w"> </span>mb_a<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">0</span><span class="w">            </span><span class="c1"># 20 jobs x 25 events, unique seeds</span>
+</code></pre></div>
+</div>
+</div>
+</div>
 <p>Each job writes <code>&lt;stem&gt;.h5</code> (the evolutions), <code>.xml</code>, <code>.json</code> and, through <code>run_jobs.sh</code>,
 <code>.log</code>. Since 2026-12-02 the medium's string parameters are the RHIC bulk tune, as in the other Au+Au
 files (<a href="../about/physics/#7-hydrodynamics-music">The physics</a>). Hydro evolutions made before and after are not the same medium: do not mix them in one training set. Full options: the folder's
-<a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10/README.md">README</a>.
+<a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_hydro/README.md">README</a>.
 What the files hold: <a href="../analysis/files/">What a production writes</a>.</p>
 <h2 id="what-a-job-writes">What a job writes<a class="headerlink" href="#what-a-job-writes" title="Permanent link">¶</a></h2>
 <table>

@@ -282,7 +282,7 @@ Returns:
 
 ## The production drivers' shared code
 
-What the drivers of `prod_AuAu_0_10`, `prod_AuAu_0_10_jet` and `prod_OO_isr` share: their common options, the medium, the hard process, the job-XML editing with `--xml-set`, and the hadronization blocks. A driver of your own imports them the same way.
+What the drivers of `prod_hydro`, `prod_jet` and `prod_isr` share: their common options, the medium, the hard process, the job-XML editing with `--xml-set`, and the hadronization blocks. A driver of your own imports them the same way.
 
 ### `pyglacier.prod`
 
@@ -342,7 +342,7 @@ Check --compression / --keep-bits before any event runs (the writer opens late).
 
 ### `pyglacier.prod.bulk`
 
-pyglacier.prod.bulk -- the medium of the production drivers: the hydro grid (YAML, MUSIC's box, the checks), the collision system and MUSIC's freeze-out temperature from the job XML, and the one-stage drivers' medium description and 2+1D rapidity margin. Until js-contrib v1.9 in example/prod_AuAu_0_10/run_prod.py and prod_AuAu_0_10_jet/run_prod_jet_single.py.
+pyglacier.prod.bulk -- the medium of the production drivers: the hydro grid (YAML, MUSIC's box, the checks), the collision system and MUSIC's freeze-out temperature from the job XML, and the one-stage drivers' medium description and 2+1D rapidity margin. Until js-contrib v1.9 in production/prod_hydro/run_prod.py and prod_jet/run_prod_jet_single.py.
 
 #### `load_grid_yaml(path: str)`
 
@@ -442,7 +442,7 @@ The options against each other (sys.exit), with run_prod_jet.py's checks.
 
 ### `pyglacier.prod.xmledit`
 
-pyglacier.prod.xmledit -- editing the drivers' job XMLs: an element's text, set a value (creating missing elements), --xml-set PATH=VALUE with its checks. Until js-contrib v1.9 in example/prod_AuAu_0_10_jet/run_prod_jet.py (\_text, \_set, \_set_text, \_xml_path, apply_xml_set, check_xml_set); every driver's --xml-set goes through apply_xml_set and check_xml_set.
+pyglacier.prod.xmledit -- editing the drivers' job XMLs: an element's text, set a value (creating missing elements), --xml-set PATH=VALUE with its checks. Until js-contrib v1.9 in production/prod_jet/run_prod_jet.py (\_text, \_set, \_set_text, \_xml_path, apply_xml_set, check_xml_set); every driver's --xml-set goes through apply_xml_set and check_xml_set.
 
 #### `xml_path(root, path, create)`
 
@@ -462,7 +462,7 @@ As set_value, without the padding (for strings compared or used as paths verbati
 
 ### `pyglacier.prod.hadronization`
 
-pyglacier.prod.hadronization -- the hadronization blocks of the production drivers: the in-job ColorlessHadronization of the vacuum and one-stage drivers (hadronize_blocks), and the re-hadronizers' minimal user XML (user_xml). Until js-contrib v1.9 in example/prod_AuAu_0_10_jet/run_prod_vacuum.py and prod_OO_isr/rehadronize_jets.py.
+pyglacier.prod.hadronization -- the hadronization blocks of the production drivers: the in-job ColorlessHadronization of the vacuum and one-stage drivers (hadronize_blocks), and the re-hadronizers' minimal user XML (user_xml). Until js-contrib v1.9 in production/prod_jet/run_prod_vacuum.py and prod_isr/rehadronize_jets.py.
 
 #### `hadronize_blocks(a, ecm: float)`
 
@@ -481,19 +481,21 @@ What the productions' `run_jobs.sh` run (also the command `glacier-run-jobs`), a
 pyglacier.jobs -- the campaign runner: N production jobs on one GPU, one seed (and one set of files) per job, P at a time.
 
 ```text
-glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
+glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--driver D] [--dry-run]
                 NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
 ```
 
-This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three run_jobs.sh (prod_AuAu_0_10, prod_AuAu_0_10_jet, prod_OO_isr) are thin wrappers over it with the same options, messages and files:
+This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three run_jobs.sh (prod_hydro, prod_jet, prod_isr) are thin wrappers over it with the same options, messages and files:
 
--j P P jobs at a time (default 1), each in its own working directory (the driver's) --mps the jobs as clients of a CUDA MPS daemon started for this campaign, stopped at the end, also on Ctrl-C; its socket directory $MPS_DIR, default ${XDG_RUNTIME_DIR:-/tmp}/xscape-mps. (UNIX sockets: ~100 characters at most) --stagger S the first P jobs start S seconds apart, so their memory peaks do not coincide --campaign NAME files \_*NNNN (FIRST_SEED 0) or* \_seed; taken out of the driver arguments wherever it stands --dry-run print each job's command and stop: no files written, nothing started
+-j P P jobs at a time (default 1), each in its own working directory: the driver makes OUTDIR/work/ and changes into it, after making its path options absolute (relative paths: from where the runner was started) --mps the jobs as clients of a CUDA MPS daemon started for this campaign, stopped at the end, also on Ctrl-C; its socket directory $MPS_DIR, default ${XDG_RUNTIME_DIR:-/tmp}/xscape-mps. (UNIX sockets: ~100 characters at most) --stagger S the first P jobs start S seconds apart, so their memory peaks do not coincide --campaign NAME files \_*NNNN (FIRST_SEED 0) or* \_seed; taken out of the driver arguments wherever it stands --driver D the per-job driver by name or path: hydro (the 3+1D medium alone, FNO training data), jet-wake (the jet and its wake, two hydro legs), jet (one leg: recoils and holes, no wake), jet-wake-2d (the wake approximated in 2+1D), vacuum (p+p), isr (O+O, p+p) (DRIVERS); looked for in the wrapper's production tree, then the current folder's, then pyglacier's (driver_roots). Instead of PROD_SCRIPT, with OUTDIR's default its folder's out/ (from a wrapper); taken out of the driver arguments wherever it stands. So every driver of prod_jet/ runs with its run_jobs.sh: ./run_jobs.sh --driver vacuum 20 500 0 --user-xml ../config/pp19_200.xml One job of a driver, from any folder: glacier-prod NAME (pyglacier.glacier_prod). --dry-run print each job's command and stop: no files written, nothing started
 
 FIRST_SEED 0 (a campaign): every job draws its own seed (the driver's --seed 0, recorded in the seed registry), and the files are numbered 1..NJOBS under the campaign name (--campaign, else the start time), which OUTDIR/run_jobs.campaign keeps, so the same command resumes it. FIRST_SEED > 0: seeds FIRST_SEED.. as given, files named by seed. Jobs whose .json says they are complete are skipped; a failed job is logged and the others go on. OUTDIR/run_jobs.finished is written at the end (not on Ctrl-C).
 
-The driver and the file names come from the environment, as the wrappers set them: PROD_SCRIPT (the per-job driver; default prod_AuAu_0_10/run_prod.py), TAG_PREFIX (files .\*, ending in \_seed; default by the driver's name) and PROD_OUTDIR (the default OUTDIR: the driver's folder's out/).
+The driver and the file names come from the environment, as the wrappers set them: PROD_SCRIPT (the per-job driver, unless --driver; default prod_hydro/run_prod.py), TAG_PREFIX (files .\*, ending in \_seed; default: the one OUTDIR holds, else from the system of the --user-xml (system_base: PbPb_0_30_jet_seed, OO_isr_seed, pp_isr_seed, ...), else by the driver's name) and PROD_OUTDIR (the default OUTDIR: the wrapper's folder's out/; with --driver that driver's folder's out/).
 
-run_commands() and MpsDaemon are the part that runs any list of commands P at a time; other launchers use them too (js-analysis's oo_bias.py).
+glacier-run-jobs (no wrapper, PROD_OUTDIR unset) runs from any folder with run_jobs.sh's arguments: OUTDIR defaults to ./out, and a driver argument ../X that is not there from the current folder but is from the driver's (../config/X.xml) is that file (driver_relative). So cd prod_jet && ./run_jobs.sh -j 4 20 25 0 --user-xml ../config/PbPb_0_30_ZJet.xml glacier-run-jobs --driver jet-wake -j 4 20 25 0 --user-xml ../config/PbPb_0_30_ZJet.xml run the same jobs, the first into prod_jet/out, the second into ./out.
+
+run_commands() and MpsDaemon are the part that runs any list of commands P at a time; other launchers use them too (glacier-analysis's oo_bias.py).
 
 Standard library only: the wrappers run this file directly (python .../pyglacier/jobs.py), so that the runner does not load pyjetscape_core.
 
@@ -527,6 +529,14 @@ The jobs of one run_jobs command: names, seeds, commands.
 
 File stem of job k (0-based): by job number when the seed is drawn, else by seed.
 
+#### `system_base(user_xml, kind='')`
+
+The file names' base from a job XML's (GLACIER 1.1.0): the nuclei (mass numbers dropped) and, but for `kind` "isr", the centrality label cenMin_cenMax, then `_<kind>`: AuAu_0_10_jet, PbPb_0_30_jet, NeNe_0_10_jet, AuAu_0_10 (hydro), OO_isr, pp_isr. None if the XML names no nuclei (a Trento or p+p setup).
+
+#### `default_prefix(script, args, outdir)`
+
+TAG_PREFIX when it is not set: the one OUTDIR already holds (a re-run resumes it), else from the system of the job XML given with --user-xml (system_base), else the driver's default (DEFAULT_PREFIX).
+
 #### `production_dir() -> Path`
 
 The production drivers (glacier's production/): pyglacier.paths' when imported as part of the package (the console script), else the checkout's, next to this file's python/ (run as a file from a tree, as run_jobs.sh does).
@@ -534,6 +544,18 @@ The production drivers (glacier's production/): pyglacier.paths' when imported a
 #### `run_commands(commands, parallel: int = 1, *, stagger: float = 0, on_start=None, on_done=None, poll: float = 0.5, interrupted_note=None)`
 
 Run `commands` (Command; any iterable, taken one at a time as a slot frees up) in order, at most `parallel` at a time. on_start(i, cmd) is called just before command i starts; on_done(i, cmd, returncode) when it has finished (in the order they finish). `stagger`: the first `parallel` commands start that many seconds apart. SIGINT/SIGTERM: the running commands get SIGTERM, then Interrupted is raised (interrupted_note(n_running) is called first). Returns the return codes, in order.
+
+#### `driver_roots(rel: str, wrapper_script: str | None = None) -> list`
+
+Where a driver (DRIVERS' path `rel`) is looked for, in order: the production folder of the wrapper's own driver (PROD_SCRIPT: a run_jobs.sh runs the drivers of its tree), the production tree the current folder is in (cd my_copy/prod_jet: that copy's drivers, also edited ones), then production_dir() (the checkout's, the installed package's, the image's).
+
+#### `driver_script(name: str, wrapper_script: str | None = None, what: str = '--driver') -> str`
+
+--driver's script: a name of DRIVERS, looked for in driver_roots(); or a driver's path (relative: to the current directory).
+
+#### `driver_relative(args: list, script: str) -> list`
+
+The driver arguments with a relative path that starts with ../ and exists from the driver's folder but not from here (the examples' ../config/X.xml) made that file, with a note: glacier-run-jobs takes run_jobs.sh's arguments from any folder. A path that exists from here is kept as given.
 
 ## Working directory, seeds and paths
 
@@ -543,7 +565,7 @@ python/pyglacier/workdir.py
 
 A job's private working directory and its seed, for the production scripts and for scripts and notebooks of one's own (docs/Plans/PLAN_container_user.md, step 1). Pure Python, no build needed to import.
 
-The functions moved here unchanged from example/prod_AuAu_0_10/run_prod.py, which re-exports them under the same names, so every production script keeps calling `rp.enter_workdir(a, ...)` etc. They take the scripts' parsed arguments `a` (any object with the attributes they read: `build`, `main_xml`, `workdir`, `in_build`, `keep_workdir`, `seed`, ...).
+The functions moved here unchanged from production/prod_hydro/run_prod.py, which re-exports them under the same names, so every production script keeps calling `rp.enter_workdir(a, ...)` etc. They take the scripts' parsed arguments `a` (any object with the attributes they read: `build`, `main_xml`, `workdir`, `in_build`, `keep_workdir`, `seed`, ...).
 
 For a script of one's own, JobDir does the same with plain arguments:
 
@@ -664,9 +686,15 @@ JETSCAPE_BUILD  the build tree to run; default: <XSCAPE>/build_gpu, or the insta
 
 The installed tree of the wheel (`cmake --install` of X-SCAPE) has config/ and the data of a build tree side by side, so it serves as both XSCAPE and the build.
 
+The production drivers, the examples and the tools come, outside a checkout, with the pyglacier wheel itself (from 1.1.0: pyglacier/\_tree/production, examples, utils, staged by packaging/stage_pyglacier_tree.py), so a Python-only release changes them without a new glacier-macos wheel; the Mac wheels up to 1.0.0 had them in their installed tree.
+
 #### `pyjetscape_dir() -> Path`
 
 The folder that holds this package (glacier's python/: pyglacier/, the jetscape shim, src/, CMakeLists.txt) -- the folder on sys.path.
+
+#### `package_tree() -> Path | None`
+
+The production drivers, examples and tools the pyglacier wheel carries (site-packages/pyglacier/\_tree: production/, examples/, utils/), or None: a checkout, an editable install, or a pyglacier wheel before 1.1.0.
 
 #### `installed_package() -> Path | None`
 
@@ -678,15 +706,15 @@ The Mac wheel's X-SCAPE tree (/share/xscape), or None.
 
 #### `production_dir() -> Path`
 
-The production drivers (prod_AuAu_0_10, prod_AuAu_0_10_jet, prod_OO_isr) and their config/: a glacier checkout's production/, else the installed tree's (its production/, or the examples/ of a tree that keeps both in one folder, as js-contrib up to v1.9 did).
+The production drivers (prod_hydro, prod_jet, prod_isr) and their config/: a glacier checkout's production/, else the pyglacier wheel's (1.1.0 on), else the installed tree's (its production/, or the examples/ of a tree that keeps both in one folder, as js-contrib up to v1.9 did).
 
 #### `examples_dir() -> Path`
 
-The examples (pythonic/, python_modules/, the example scripts and notebooks): a glacier checkout's examples/, else the installed tree's examples/.
+The examples (pythonic/, python_modules/, the example scripts and notebooks): a glacier checkout's examples/, else the pyglacier wheel's (1.1.0 on), else the installed tree's.
 
 #### `utils_dir() -> Path`
 
-The tools (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...; js-contrib's utils/ up to v1.9): in a glacier checkout its tools/, else the one in $XSCAPE's js-contrib (the v1.9 production image), else the copy in the Mac wheel's installed tree (share/xscape/utils).
+The tools (jobmon.py, prodwizard.py, h5_inspect.py, remote_transfer/, ...; js-contrib's utils/ up to v1.9): in a glacier checkout its tools/, else the one in $XSCAPE's js-contrib (the v1.9 production image), else the pyglacier wheel's copy (1.1.0 on), else the copy in the Mac wheel's installed tree (share/xscape/utils, up to 1.0.0).
 
 #### `xscape_root() -> Path`
 
@@ -716,11 +744,15 @@ glacier-examples                 # -> /work/production, /work/examples in the im
 glacier-examples ~/glacier-work        # -> ~/glacier-work/production, ~/glacier-work/examples
 ```
 
-Copies the production drivers and their configs (pyglacier.paths.production_dir()) to DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, python_modules/, the example scripts) to DEST/examples, side by side as in the glacier repository, so their links to each other (examples -> ../../production/config) keep working; AGENTS.md and CLAUDE.md (the notes for coding assistants) also to DEST, unless it has them. DEST may exist and hold other things (a js-analysis clone, the tools' copy); DEST/production and DEST/examples must be new or empty. An installed tree that keeps both in one folder (up to js-contrib v1.9) is copied as it is, into a new or empty DEST. Without outputs (out/, out\_\*/, \*.h5, \*.root) and caches; in a git checkout, the tracked files only. Never overwrites. The copies find the X-SCAPE tree and its build through pyglacier.paths ($XSCAPE, $JETSCAPE_BUILD, else the checkout or the installed tree).
+Copies the production drivers and their configs (pyglacier.paths.production_dir()) to DEST/production and the examples (pyglacier.paths.examples_dir(): pythonic/, python_modules/, the example scripts) to DEST/examples, side by side as in the glacier repository, so their links to each other (examples -> ../../production/config) keep working; AGENTS.md and CLAUDE.md (the notes for coding assistants) also to DEST, unless it has them. DEST may exist and hold other things (a glacier-analysis clone, the tools' copy); DEST/production and DEST/examples must be new or empty. An installed tree that keeps both in one folder (up to js-contrib v1.9) is copied as it is, into a new or empty DEST. Without outputs (out/, out\_\*/, \*.h5, \*.root) and caches; in a git checkout, the tracked files only. Never overwrites. The copies find the X-SCAPE tree and its build through pyglacier.paths ($XSCAPE, $JETSCAPE_BUILD, else the checkout or the installed tree).
 
 #### `copy_tree(src: str, dest: str, prog: str = 'glacier-examples', skip=()) -> str`
 
 Copy `src` into `dest` (new or empty) -> `src`: in a git checkout the tracked files only, else everything but outputs and caches (\_EXCLUDE); never the top-level names in `skip`.
+
+#### `link_old_folders(production: str) -> list[str]`
+
+In a copy of production/: a link per old folder name whose new folder is there and whose old name is free -> the links made.
 
 #### `copy_examples(dest: str) -> str`
 

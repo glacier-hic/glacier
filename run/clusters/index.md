@@ -37,7 +37,7 @@ CUDA MPS in containers
 
 MPS is not assured inside containers (on the GB10 the daemon does not start in one) and has never been tried on a cluster: run without it first, and test with `nvidia-cuda-mps-control -d; echo $?` inside the container. Two daemons in one container hang the second GPU's jobs. If the site runs MPS itself (`--gres=mps`), don't add `--mps`.
 
-In Docker pass the variables with `-e`, in Apptainer with `--env A=1,B=2`. On a Mac the same rule holds without MPS: `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 …` on a 16-core M3 Max.
+In Docker pass the variables with `-e`, in Apptainer with `--env A=1,B=2`. On a Mac the same rule holds without MPS: `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 …` (or `glacier-run-jobs --driver jet-wake -j 3 …`) on a 16-core M3 Max.
 
 ## SLURM: one GPU per array task
 
@@ -51,8 +51,23 @@ apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-
 
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting together each write their own copy; add your site's `-p`/`-A`):
 
+**From any folder:**
+
 ```bash
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
+WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
+srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
+  apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+  --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
+  glacier-prod jet-wake --events 1 --seed 1 --outdir /work/lbt_cache/init \
+    --seed-registry none 2>&1 | grep "LBT:"
+rm -r $WORK/lbt_cache/init                 # the test event, not needed
+```
+
+**In the production folder:**
+
+```bash
+PROD=/opt/glacier/production/prod_jet
 WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
 srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
   apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
@@ -84,7 +99,7 @@ The defaults, `P=10` jobs per GPU with `--gres=gpu:1 --cpus-per-task=20 --mem=96
 | ---------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SIF`                                                | `$HOME/glacier_prod.sif`                            | the image                                                                                                                                                       |
 | `WORK`                                               | `$SCRATCH/xscape_prod`                              | bound to `/work`; writable, shared by the tasks                                                                                                                 |
-| `PROD`                                               | `auau`                                              | `oo` runs `prod_OO_isr`                                                                                                                                         |
+| `PROD`                                               | `auau`                                              | `oo` runs `prod_isr`                                                                                                                                            |
 | `CAMPAIGN`, `NJOBS`, `EVENTS`, `P`                   |                                                     | campaign name, jobs per task, events per job, jobs at once per GPU                                                                                              |
 | `EXTRA_ARGS`                                         |                                                     | options for the driver (`run_prod_jet.py` / `run_prod_oo_isr.py`)                                                                                               |
 | `BINDS`                                              |                                                     | more binds, e.g. `"$PWD/xml:/xml"` for your own XML                                                                                                             |
@@ -148,6 +163,20 @@ Measured on 2 × RTX 3090 (24 cores, 125 GB) with the campaign setting: **2,160 
 
 **By hand, or with Apptainer** (one container for all GPUs, no `--mps`):
 
+**From any folder:**
+
+```bash
+apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
+  --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+  --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
+  trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
+  CUDA_VISIBLE_DEVICES=0 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &
+  CUDA_VISIBLE_DEVICES=1 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &
+  wait'
+```
+
+**In the production folder:**
+
 ```bash
 apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
   --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
@@ -210,7 +239,7 @@ Each job also writes `<stem>.json` (seed, events written, settings, `events_hit_
 
 | symptom                                                          | cause and fix                                                                                                            |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `./run_jobs.sh: No such file` (Apptainer)                        | no `--pwd "$PROD"`; or call `$PROD/run_jobs.sh`                                                                          |
+| `./run_jobs.sh: No such file` (Apptainer)                        | no `--pwd "$PROD"`; or call `$PROD/run_jobs.sh`, or `glacier-run-jobs --driver jet-wake` (any folder)                    |
 | `--outdir: give OUTDIR as the argument after FIRST_SEED`         | OUTDIR is the 4th argument of `run_jobs.sh`, not an option                                                               |
 | `Read-only file system: …/seeds_used.tsv`                        | OUTDIR's parent isn't writable: put OUTDIR one level inside a bound directory (`/work/out`)                              |
 | only one job runs with `-j 2`                                    | NJOBS is 1: `-j` only limits how many run at once                                                                        |

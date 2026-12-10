@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2944,6 +3004,8 @@
       
         
       
+        
+      
     
     
     
@@ -3005,14 +3067,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3069,6 +3131,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3334,7 +3424,7 @@ notebook runs on your own run or on a downloaded campaign. Most are committed wi
 anything.</p>
 <h2 id="running-a-notebook">Running a notebook<a class="headerlink" href="#running-a-notebook" title="Permanent link">¶</a></h2>
 <p>Set the notebook's variables, then open it in Jupyter or run it headless:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate<span class="w">                  </span><span class="c1"># the analysis venv</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate<span class="w">                  </span><span class="c1"># the analysis venv</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w">                                          </span><span class="c1"># your clone of glacier-analysis</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">HADRON_DIR</span><span class="o">=</span>/path/to/campaign<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>analysis/tutorials/hadron_distributions.ipynb
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">HADRON_DIR</span><span class="o">=</span>/path/to/campaign<span class="w"> </span>jupyter<span class="w"> </span>nbconvert<span class="w"> </span>--to<span class="w"> </span>notebook<span class="w"> </span>--execute<span class="w"> </span>--inplace<span class="w"> </span><span class="se">\</span>
@@ -3354,6 +3444,7 @@ read from the OSDF need nothing extra.</p>
 <em>X-SCAPE</em> = an environment that runs X-SCAPE: the <a href="../../install/container/">production container</a>,
 the <a href="../../install/mac/">Mac wheel</a> or a <a href="../../install/source/">source build</a>.</p>
 <h2 id="reading-the-files-tutorials">Reading the files: tutorials<a class="headerlink" href="#reading-the-files-tutorials" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3384,7 +3475,9 @@ the <a href="../../install/mac/">Mac wheel</a> or a <a href="../../install/sourc
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="hydro-and-the-wake">Hydro and the wake<a class="headerlink" href="#hydro-and-the-wake" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3396,7 +3489,7 @@ the <a href="../../install/mac/">Mac wheel</a> or a <a href="../../install/sourc
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/jet_wake.ipynb"><code>prod_AuAu_0_10_jet/jet_wake.ipynb</code></a></td>
+<td><a href="https://github.com/glacier-hic/glacier/blob/main/examples/analysis/jet_wake.ipynb"><code>examples/analysis/jet_wake.ipynb</code></a></td>
 <td>one pair from the energy density through the deposit and freeze-out to hadrons, and the jet energy balance (<a href="../hydro-hadrons/#5-one-event-end-to-end-jet_wakeipynb">walk-through</a>)</td>
 <td><code>WAKE_H5</code>: a pair file, with its particlize and hadron files next to it; <code>MUSIC_EOS_TABLE</code></td>
 <td>venv</td>
@@ -3420,14 +3513,16 @@ the <a href="../../install/mac/">Mac wheel</a> or a <a href="../../install/sourc
 <td>venv (the study itself: X-SCAPE)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10/check_output.ipynb"><code>prod_AuAu_0_10/check_output.ipynb</code></a></td>
+<td><a href="https://github.com/glacier-hic/glacier/blob/main/examples/analysis/hydro_check_output.ipynb"><code>examples/analysis/hydro_check_output.ipynb</code></a></td>
 <td>hydro-only files: a sanity scan (finite, e ≥ 0, |v| &lt; 1), e and flow against τ, freeze-out times</td>
 <td><code>PROD_H5_GLOB</code></td>
 <td>venv</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="zjet">Z+jet<a class="headerlink" href="#zjet" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3446,8 +3541,10 @@ the <a href="../../install/mac/">Mac wheel</a> or a <a href="../../install/sourc
 </tr>
 </tbody>
 </table>
+</div>
 <p>The campaign analyses themselves are scripts, not notebooks: <a href="../jets/#7-worked-examples-the-zjet-campaign-analyses">Jets with FastJet</a>.</p>
 <h2 id="extra-hard-scatterings-and-the-bulk">Extra hard scatterings and the bulk<a class="headerlink" href="#extra-hard-scatterings-and-the-bulk" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3472,10 +3569,12 @@ the <a href="../../install/mac/">Mac wheel</a> or a <a href="../../install/sourc
 </tr>
 </tbody>
 </table>
+</div>
 <p>Nch, [pT] and vₙ2 per class are a script, <code>bulk_obs.py</code>: <a href="../bulk/">Bulk and flow</a>.</p>
 <h2 id="the-pythonic-interface">The Pythonic interface<a class="headerlink" href="#the-pythonic-interface" title="Permanent link">¶</a></h2>
 <p>The two notebooks use O+O events as example data; the O+O production is in development and not
 ready for physics.</p>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3500,8 +3599,10 @@ ready for physics.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>More on the Pythonic notebooks: <a href="../../python/pythonic/">The Pythonic interface</a>.</p>
 <h2 id="auau-raa-at-rhic">Au+Au R<sub>AA</sub> at RHIC<a class="headerlink" href="#auau-raa-at-rhic" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3520,7 +3621,9 @@ ready for physics.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="wake-approx-in-21d">Wake approx. in 2+1D<a class="headerlink" href="#wake-approx-in-21d" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3539,7 +3642,9 @@ ready for physics.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="root">ROOT<a class="headerlink" href="#root" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3553,11 +3658,12 @@ ready for physics.</p>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/read_hadrons.ipynb"><code>analysis_root/read_hadrons.ipynb</code></a></td>
 <td><code>read_hadrons.C</code> one step per cell: the C++ reader by example, pT spectra and Δφ per source and for the wake, drawn</td>
-<td><code>HADRON_DIR</code> (a campaign converted by <code>run_h5toROOT.py</code>), <code>HADRON_OUT</code>, <code>MAX_SAMPLES</code></td>
+<td><code>HADRON_DIR</code> (a campaign converted by <code>glacier-to-root</code>), <code>HADRON_OUT</code>, <code>MAX_SAMPLES</code></td>
 <td>venv + ROOT, ROOT's C++ kernel (<code>pip install metakernel</code>)</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="fasthydro">FastHydro<a class="headerlink" href="#fasthydro" title="Permanent link">¶</a></h2>
 <p>FastHydro's notebooks (<code>jet_wake</code>, <code>hadron_wake</code>, <code>bulk_vs_music</code>) are in
 <a href="https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/FastHydro/notebooks"><code>contribs/FastHydro/notebooks/</code></a>;

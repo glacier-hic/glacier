@@ -4,14 +4,14 @@ The hadron files of a production can be written as HepMC3 event files and analys
 
 Where things are
 
-The converter is the production driver `prod_AuAu_0_10_jet/hadrons_to_hepmc3.py`; the Rivet analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s `rivet_ana`. Files of older productions (js-contrib up to 1.7) convert too, without the decay history of their jets ([Run](https://glacier-hic.github.io/glacier/run/#running-the-productions), the decay-level box).
+The converter is the production driver `glacier-to-hepmc3`; the Rivet analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis)'s `rivet_ana`. Files of older productions (js-contrib up to 1.7) convert too, without the decay history of their jets ([Run](https://glacier-hic.github.io/glacier/run/#running-the-productions), the decay-level box).
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 26, "subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%
 flowchart TB
   subgraph conv["1 · convert (pyglacier + pyhepmc)"]
     direction LR
-    H["stem_hadrons_*.h5<br/>(base level)"] --> C["hadrons_to_hepmc3.py<br/>decay to standard,<br/>mother links"]
+    H["stem_hadrons_*.h5<br/>(base level)"] --> C["glacier-to-hepmc3<br/>decay to standard,<br/>mother links"]
     C --> F["auau_pthat7-9<br/>.hepmc.gz: one file<br/>per pT-hat window"]
   end
   subgraph riv["2 · analyse (conda env rivet, no X-SCAPE)"]
@@ -30,7 +30,7 @@ No production at hand? The validation's HepMC3 files are public on the OSDF: dow
 ```bash
 # 1. HepMC3 files (in the environment with pyglacier and pyhepmc: container, Mac wheel or analysis venv)
 EX=$(python -c 'from pyglacier import paths; print(paths.production_dir())')   # GLACIER's production drivers, in any setup
-python $EX/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py OUT/campaign --out ~/hepmc/auau.hepmc.gz -j 8 --centrality 5 \
+glacier-to-hepmc3 OUT/campaign --out ~/hepmc/auau.hepmc.gz -j 8 --centrality 5 \
     --beams Au,Au,200          # the campaign's collision (best practice)
 
 # 2. Rivet in its own conda environment, once
@@ -66,7 +66,7 @@ Rivet's own routines never rebuild π⁰ from photons: the 347 bundled π⁰ ana
 
 | page                                                                                       | what                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [HepMC3 from the hadron files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md) | `hadrons_to_hepmc3.py`: options, what an event holds, statuses, pT-hat windows and cross sections, the decay level, the checker                               |
+| [HepMC3 from the hadron files](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md) | `glacier-to-hepmc3`: options, what an event holds, statuses, pT-hat windows and cross sections, the decay level, the checker                                  |
 | [Rivet analysis examples](https://glacier-hic.github.io/glacier/rivet/rivet/index.md)      | Rivet in a conda environment, the examples in `rivet_ana`, merging windows, centrality, the Au+Au RAA with hole subtraction, the π⁰ and photon checks, limits |
 
 The examples, with a README covering everything here, are in [`rivet_ana`](https://github.com/glacier-hic/glacier-analysis/tree/main/rivet_ana) of glacier-analysis.

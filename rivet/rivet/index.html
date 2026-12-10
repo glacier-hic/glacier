@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2900,6 +2960,8 @@
       
         
       
+        
+      
     
     
     
@@ -2961,14 +3023,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3025,6 +3087,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3414,8 +3504,8 @@ within ΔR &lt; R subtracted from the jet's transverse momentum; every jet spect
 (<code>_raw</code>).</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># in the environment with pyglacier (container, Mac wheel or analysis venv), in ~/glacier-analysis/rivet_ana:</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">EX</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.production_dir())'</span><span class="k">)</span><span class="w">   </span><span class="c1"># GLACIER's production drivers, in any setup</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>python<span class="w"> </span><span class="nv">$EX</span>/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py<span class="w"> </span>RUN1/a<span class="w"> </span>--out<span class="w"> </span>hepmc/run1_a/auau.hepmc.gz<span class="w"> </span>--no-bulk<span class="w"> </span>--centrality<span class="w"> </span><span class="m">5</span><span class="w"> </span>--beams<span class="w"> </span>Au,Au,200
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>python<span class="w"> </span><span class="nv">$EX</span>/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py<span class="w"> </span>PP19<span class="w"> </span>--out<span class="w"> </span>hepmc/pp19/pp.hepmc.gz<span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--beams<span class="w"> </span>p,p,200
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>glacier-to-hepmc3<span class="w"> </span>RUN1/a<span class="w"> </span>--out<span class="w"> </span>hepmc/run1_a/auau.hepmc.gz<span class="w"> </span>--no-bulk<span class="w"> </span>--centrality<span class="w"> </span><span class="m">5</span><span class="w"> </span>--beams<span class="w"> </span>Au,Au,200
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>glacier-to-hepmc3<span class="w"> </span>PP19<span class="w"> </span>--out<span class="w"> </span>hepmc/pp19/pp.hepmc.gz<span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--beams<span class="w"> </span>p,p,200
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># then in the rivet environment (conda activate rivet), in the same folder:</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>rivet-build<span class="w"> </span>RivetXSCAPEAuAu.so<span class="w"> </span>XSCAPE_AUAU_RAA.cc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">RIVET_ANALYSIS_PATH</span><span class="o">=</span><span class="nv">$PWD</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>yoda

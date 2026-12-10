@@ -56,8 +56,26 @@ IS (3dMCGlauber) -> Hard (PythiaGun: the trigger, then N ~ Poisson(N_coll sigma/
 
 Everything else works as without extras: `--reuse`, `--pthat-bins`, `--trigger Z`, `--hadrons-only`, `--write-particlize`, `--correlated`, `run_jobs.sh` and the container launchers. `run_prod_vacuum.py` (pp) ignores the extras: pp has one collision and Pythia's own MPI.
 
+**From any folder:**
+
 ```bash
-cd prod_AuAu_0_10_jet                            # in your copy of the examples
+# Au+Au 0-10 % with extras above 10 GeV (the XML's)
+glacier-prod jet-wake --events 10 --seed 1 --extra-hard --hadrons-only
+
+# Pb+Pb 0-30 % Z+jet with extras above 15 GeV
+glacier-prod jet-wake --events 24 --seed 1 --user-xml ../config/PbPb_0_30_ZJet.xml \
+    --grid ../config/grid_PbPb.yaml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \
+    --jets-per-bin 4 --lepton-ptmin 20 --lepton-etamax 2.5 --extra-hard --hadrons-only
+
+# a two-stage campaign: particlize files, then hadronize.py (which handles the extras itself)
+glacier-prod jet-wake --events 10 --seed 1 --extra-hard --write-particlize both --particlize-only
+python -m pyglacier.hadronize out/AuAu_0_10_jet_seed0001_particlize.h5 --oversample 20 --n-frag 10
+```
+
+**In the production folder:**
+
+```bash
+cd prod_jet                            # in your copy of the examples
 # Au+Au 0-10 % with extras above 10 GeV (the XML's)
 python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only
 
@@ -75,7 +93,7 @@ The job prints the extras' settings once, and their number per event:
 
 ```text
   extras   pTHat > 15 GeV: sigma = 0.524 +- 0.002 mb (20000 warm-up events, Pythia seed 234669607), sigma_NN 67.57 mb, N ~ Poisson(N_coll sigma/sigma_NN)
-prod_AuAu_0_10_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
+prod_jet: event 1/1 done in 40.5 s, ..., N_coll 1294, ..., 10 extra scattering(s) (mu 10.04, 3342 GeV)
 ```
 
 The energy in that line includes the extras' forward ISR partons, which carry most of it; the summed p_T (`extra_pt` in the files) is the better measure of what they bring to mid-rapidity.
@@ -115,6 +133,16 @@ The extras' Pythia runs `HardQCD:all = on` with `PhaseSpace:pTHatMin` = p₀, IS
 
 `--hard none --extra-hard` makes events without a trigger: the bulk and its extras, N of them from Poisson (N may be 0), every event with weight 1. An event with N = 0 has no hard parton: the energy loss is skipped, MUSIC_2 still runs (restarted from MUSIC_1's checkpoint, so it is cheap), and `bulk_jet` differs from `bulk_bg` only by sampling. `bulk_jet − bulk_bg` is then the extras' wakes. These are the events for the bulk observables of [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md); use correlated legs and several samples so that the paired differences are small-noise:
 
+**From any folder:**
+
+```bash
+TAG_PREFIX=PbPb_0_10_seed glacier-run-jobs --driver jet-wake -j 4 --campaign mb_x 20 30 0 out_mb_x \
+    --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
+    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
+```
+
+**In the production folder:**
+
 ```bash
 TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh -j 4 --campaign mb_x 20 30 0 out_mb_x \
     --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
@@ -135,6 +163,27 @@ Not refitted for the LHC or for small systems
 
 The bulk settings are the Pb+Pb file's: the RHIC best fit of the JETSCAPE 3D calibration ([arXiv:2601.17234](https://arxiv.org/abs/2601.17234)), without the paper's Pb+Pb refit and without an afterburner ([The physics](https://glacier-hic.github.io/glacier/about/physics/#7-hydrodynamics-music)). Two test events give dN_ch/dη(|η| < 0.5) ≈ 136 (O+O) and 131 (Ne+Ne), ⟨pT⟩ ≈ 0.59 / 0.65 GeV. Compare dN_ch/dη and v₂{2} with ATLAS ([arXiv:2606.20257](https://arxiv.org/abs/2606.20257)) and ALICE ([arXiv:2604.07184](https://arxiv.org/abs/2604.07184)) before quoting numbers. The 0–10 % edges are geometric, not multiplicity classes.
 
+**From any folder:**
+
+```bash
+# 0-10 % with a jet trigger and extras
+glacier-prod jet-wake --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
+    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out OO_5360_seed0001.h5
+glacier-prod jet-wake --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
+    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5
+
+# minimum-bias campaigns, correlated legs, 10 samples per event
+TAG_PREFIX=OO_5360_seed glacier-run-jobs --driver jet-wake --campaign mb1 20 30 1 out_oo_mb1 \
+    --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
+    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
+                                                  # -> OO_5360_mb1_seed0001.* ...
+TAG_PREFIX=NeNe_5360_seed glacier-run-jobs --driver jet-wake --campaign mb1 20 30 1 out_nene_mb1 \
+    --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml \
+    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
+```
+
+**In the production folder:**
+
 ```bash
 # 0-10 % with a jet trigger and extras
 python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
@@ -152,11 +201,11 @@ TAG_PREFIX=NeNe_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_nene_mb1 \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated
 ```
 
-These run through the jet production's driver, so they are not the O+O production with initial-state radiation at 200 GeV (`prod_OO_isr`, in development): no initial-state shower module, the two-leg pair, and the Au+Au jet production's files.
+These run through the jet production's driver, so they are not the O+O production with initial-state radiation at 200 GeV (`prod_isr`, in development): no initial-state shower module, the two-leg pair, and the Au+Au jet production's files.
 
 Name the files
 
-The driver's default name is `AuAu_0_10_jet[_<campaign>]_seed<NNNN>`, whatever the XML, so without a name the O+O, Ne+Ne and Pb+Pb runs above are all written as `AuAu_0_10_jet_*`. Use `--out` for a single job and `TAG_PREFIX` for a campaign through `run_jobs.sh` (it must end in `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass `TAG_PREFIX` into the container.
+Since GLACIER 1.1.0 the default name follows the XML's system, `<system>_jet[_<campaign>]_seed<NNNN>` (`OO_0_10_jet_…`, `NeNe_0_10_jet_…`, `PbPb_0_10_jet_…`, from `<IS><MCGlauber>`'s nuclei and centrality label); 1.0.0 wrote `AuAu_0_10_jet_*` whatever the XML. Use `--out` for a single job and `TAG_PREFIX` for a campaign through `run_jobs.sh` to choose another (it must end in `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass `TAG_PREFIX` into the container.
 
 ## What the files hold
 

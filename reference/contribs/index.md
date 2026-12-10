@@ -56,10 +56,11 @@ pip install -e ".[fno]"     # + PyTorch: PyFNOHydro, FastHydro's torch solver
 
 ## Versions that belong together
 
-| glacier  | components                             | Mac wheel | container                                       | glacier-analysis              |
-| -------- | -------------------------------------- | --------- | ----------------------------------------------- | ----------------------------- |
-| `v1.0.0` | the commits of its `glacier.lock.toml` | 1.0.0     | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`) | the commit its manifest names |
-| `main`   | the commits of its `glacier.lock.toml` |           | `cu126` (moving)                                | `main`                        |
+| glacier  | components                             | Mac wheel                                                                                                                               | container                                       | glacier-analysis              |
+| -------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------- |
+| `v1.1.0` | the commits of its `glacier.lock.toml` | 1.1.0 (glacier-macos; pyglacier 1.1.x on top: [Python-only patch releases](https://glacier-hic.github.io/glacier/install/mac/index.md)) | `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`) | the commit its manifest names |
+| `v1.0.0` | the commits of its `glacier.lock.toml` | 1.0.0                                                                                                                                   | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`) | the commit its manifest names |
+| `main`   | the commits of its `glacier.lock.toml` |                                                                                                                                         | `cu126` (moving)                                | `main`                        |
 
 The container images and the Mac wheel of a release are built from its manifest, so there is nothing to match by hand: with a source build, `tools/glacier fetch` does the same. glacier-analysis `main` needs GLACIER's readers (`pyglacier`); its tag `v1.9` is for js-contrib v1.9.
 

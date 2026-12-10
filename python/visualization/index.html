@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2936,6 +2996,8 @@
       
         
       
+        
+      
     
     
     
@@ -2997,14 +3059,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3061,6 +3123,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3352,9 +3442,9 @@ with its setup script: it clones glacier and glacier-contrib (the scripts) into 
 Its 3D visualization stack (PyVista, VTK, imageio-ffmpeg) is installed by default; only
 <code>--no-viz</code> leaves it out:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis<span class="w">   </span><span class="c1"># if not there yet</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>~/glacier-work/glacier-analysis/env/setup_analysis_env.sh<span class="w"> </span>--python<span class="w"> </span>/opt/homebrew/bin/python3<span class="w">   </span><span class="c1"># -&gt; ~/.venvs/js_analysis</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/js_analysis/bin/activate
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/.venvs/js_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization<span class="w">   </span><span class="c1"># the scripts</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>~/glacier-work/glacier-analysis/env/setup_analysis_env.sh<span class="w"> </span>--python<span class="w"> </span>/opt/homebrew/bin/python3<span class="w">   </span><span class="c1"># -&gt; ~/.venvs/glacier_analysis</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/.venvs/glacier_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization<span class="w">   </span><span class="c1"># the scripts</span>
 </code></pre></div>
 <p>macOS's own <code>python3</code> is 3.9, and the script needs 3.10 or later: pass a newer one with
 <code>--python</code>, as above with Homebrew's (with uv instead:

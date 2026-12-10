@@ -634,6 +634,6 @@ All checks pass.
 ## Next steps
 
 - Conventions, the array interface, ghosts by hand, and complete campaign analyses: [Jets with FastJet](https://jhputschke.github.io/js-contrib/analysis/jets/).
-- The longer notebooks on areas, ρ and substructure: `analysis/tutorials/jet_fastjet.ipynb` and `jet_fastjet_awkward.ipynb` in [js-analysis](https://github.com/jhputschke/js-analysis).
+- The longer notebooks on areas, ρ and substructure: `analysis/tutorials/jet_fastjet.ipynb` and `jet_fastjet_awkward.ipynb` in [glacier-analysis](https://github.com/jhputschke/js-analysis).
 - FastJet in C++ on the ROOT files: tutorial 10 and [ROOT and C++](https://jhputschke.github.io/js-contrib/analysis/root/#5-fastjet-in-c).
 - The wake around the jet, precisely: tutorial 07 and [Hydro and hadrons together](https://jhputschke.github.io/js-contrib/analysis/hydro-hadrons/).

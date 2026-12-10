@@ -142,8 +142,8 @@ python/pyglacier/hadronizer.py
 Hadronizer -- the per-unit work of hadronizing a two-stage hydro event: iSS on a leg's freeze-out cells, ColorlessHadronization on the event's final partons, their seeds, and the hadron files (pyglacier.hadrons_h5). One code path for the two places it runs:
 
 ```text
-example/prod_AuAu_0_10_jet/hadronize.py      afterwards, from a particlize file
-example/prod_AuAu_0_10_jet/run_prod_jet.py --hadrons-only
+production/prod_jet/hadronize.py      afterwards, from a particlize file
+production/prod_jet/run_prod_jet.py --hadrons-only
                                              in the production job, from the particlize
                                              writer's memory sink
 ```
@@ -277,7 +277,7 @@ The tag-specific attributes of a hadron file (the generator, decayed, and for th
 
 ### The hadronization and the converters
 
-The second stage and the converters of the productions (the scripts `hadronize.py`, `run_h5toROOT.py` and `root_export/hadrons_to_root.py` of `prod_AuAu_0_10_jet` run them with the same options).
+The second stage and the converters of the productions: `hadronize.py` (in `production/common/`), the commands `glacier-to-root` and `glacier-to-hepmc3`, and `python -m pyglacier.root_out` for one hadron file (until 2.0 also the scripts `run_h5toROOT.py`, `hadrons_to_hepmc3.py` and `root_export/hadrons_to_root.py` in `prod_jet`, with the same options).
 
 ### `pyglacier.hadronize`
 
@@ -376,15 +376,15 @@ A particlize file, or a --hadrons-only jet file (JetFileInput).
 
 ### `pyglacier.h5_to_root`
 
-pyglacier.h5_to_root (until js-contrib v1.9 example/prod_AuAu_0_10_jet/run_h5toROOT.py, which stays as a thin script with the same options)
+pyglacier.h5_to_root -- the command `glacier-to-root` (also `python -m pyglacier.h5_to_root`; until js-contrib v1.9 example/prod_AuAu_0_10_jet/run_h5toROOT.py, which stays as a thin script with the same options until GLACIER 2.0)
 
-Convert a hadronized campaign to ROOT: every production file's hadron files (hadronize.py / run_hadronize.py) and the event information of its particlize file go into one ROOT file, P at a time, and a campaign file adds what needs all files (the cross sections). The run_hadronize.py counterpart for the ROOT export (root_export/README.md).
+Convert a hadronized campaign to ROOT: every production file's hadron files (hadronize.py / run_hadronize.py) and the event information of its particlize file go into one ROOT file, P at a time, and a campaign file adds what needs all files (the cross sections). The run_hadronize.py counterpart for the ROOT export (tools/root_export/README.md; the checks: tools/root_export/check_h5_vs_root.py).
 
 ```text
-./run_h5toROOT.py out_had -j 4                       # RNTuple, next to the inputs
-./run_h5toROOT.py out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
-./run_h5toROOT.py out_had -j 4 --format ttree        # for ROOT < 6.34
-./run_h5toROOT.py out_had --dry-run                  # the plan only
+glacier-to-root out_had -j 4                       # RNTuple, next to the inputs
+glacier-to-root out_had -j 4 --out-dir out_root --no-x --eta-max 1 --charged
+glacier-to-root out_had -j 4 --format ttree        # for ROOT < 6.34
+glacier-to-root out_had --dry-run                  # the plan only
 ```
 
 INPUTS are directories (their `*_particlize.h5`), particlize or hadron files, or globs. run_prod_jet.py --hadrons-only jobs have no particlize file: their event record comes from the jet files' `units/` and attributes (`event_file`).
@@ -394,7 +394,7 @@ Per production file `<stem>`: `<stem>_hadrons.root` with
 ```text
 bulk_jet, bulk_bg, jet_frag   one entry per sample (oversample): event, unit, sample,
                               bg_unit, pid[n], pstat[n], E/px/py/pz[n], t/x/y/z[n]
-                              (root_export/hadrons_to_root.py)
+                              (pyglacier.root_out)
 extra_frag                    the same for the fragments of the event's extra hard
                               scatterings (PythiaGun <extraHard>), when the production
                               file has them (docs/Plans/PLAN_multi_hard.md)
@@ -433,9 +433,9 @@ provenance                    TObjString, JSON: the files (stems, ROOT files, uu
 
 - **Only complete inputs.** A production file is converted once its particlize file and the hadron files of every --tags tag it has are complete; the others are reported and skipped. extra_frag belongs to the production files with extra hard scatterings (their `extra_hard` attribute), jet_frag to all but the minimum-bias ones (run_prod_jet.py --hard none: `extra_no_trigger`); the default tags add extra_frag when any input has it.
 - **Restarting.** Outputs are written to `.part` and renamed when complete; existing outputs are kept (with a warning if they were made with other settings) unless --force. Re-running the same command finishes an interrupted pass.
-- **Writer.** --writer auto (default) uses ROOT (PyROOT) for the hadron ntuples when it imports, uproot otherwise; the small tables are always written by uproot. See root_export/README.md for sizes and speeds.
+- **Writer.** --writer auto (default) uses ROOT (PyROOT) for the hadron ntuples when it imports, uproot otherwise; the small tables are always written by uproot. See tools/root_export/README.md for sizes and speeds.
 - **Memory.** ~80 B per hadron of the largest tag while it is converted: ~3.5 GB for a 15-event file at 400 oversamples.
-- **Statistics.** Oversamples of one event, and the events of one background, are not independent: see root_export/README.md.
+- **Statistics.** Oversamples of one event, and the events of one background, are not independent: see tools/root_export/README.md.
 
 #### `main(argv=None)`
 
@@ -453,17 +453,17 @@ Campaign-level tables over the converted production files.
 
 ### `pyglacier.root_out`
 
-pyglacier.root_out (until js-contrib v1.9 example/prod_AuAu_0_10_jet/root_export/hadrons_to_root.py, which stays as a thin script with the same options)
+pyglacier.root_out (until js-contrib v1.9 example/prod_AuAu_0_10_jet/root_export/hadrons_to_root.py, which stays as a thin script with the same options until GLACIER 2.0; a whole campaign: glacier-to-root)
 
-One hadron file of hadronize.py (`<stem>_hadrons_<tag>.h5`) -> a ROOT file, for analyses in ROOT. Prototype of the converter compared in bench_formats.py (see README.md here).
+One hadron file of hadronize.py (`<stem>_hadrons_<tag>.h5`) -> a ROOT file, for analyses in ROOT. Prototype of the converter compared in bench_formats.py (tools/root_export/bench_formats.py, tools/root_export/README.md).
 
 ```text
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
                                                     # for ROOT < 6.34
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o out.root --no-x \
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o out.root --no-x \
        --eta-max 1 --charged                        # a small analysis export
-python hadrons_to_root.py RUN_hadrons_bulk_jet.h5 -o out.root --writer uproot  # no ROOT
+python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o out.root --writer uproot  # no ROOT
 ```
 
 One entry per sample (oversample), named after the tag (`bulk_jet`, `bulk_bg`, `jet_frag`, `extra_frag`):
@@ -533,9 +533,11 @@ Layout (on top of `pyglacier.fno_h5_writer.FnoH5Writer`)
 - `diag/`: droplet counts and energies (and how much deposits after the jet leg froze out, which MUSIC never applies), shower counts, MUSIC tau0, per-leg frame counts, `bg_id` (the first event that used this background -- repeats under `setReuseHydro`), `frames_identical`, and per leg the largest energy density on the faces of the output grid (`{bg,jet}_edge_e_max` on the x and y faces, `..._eta` on the eta faces) with, given `edge_e_threshold`, the flag `{bg,jet}_hit_edge`.
 - Provenance attributes as in FastHydro's `PairedH5Writer` (`pairing`, `arr_is`, `arr_bg_is`, `source_model`, `liquefier_*` ...), so `fasthydro.browse.PairBrowser`, the wake notebook and `wake_pyvista.py` read the file unchanged.
 
+Reading them: `PairFile` (one file) and `PairFileReader` (a campaign), from `pyglacier.pair_file` (GLACIER 1.1.0), re-exported here.
+
 With `store_evolution=False` no file is written at all: both legs are still read, resampled and hashed exactly as above (a reused background once), so `last_event_diag`, `last_bg_key` and the event count are what a full run gives, for a `pyglacier.particlize_h5.ParticlizeH5Writer` that is then the job's only output (`run_prod_jet.py --particlize-only`). `source/` and `shower/` are not kept either. `read_jet=False` on top skips the jet leg's evolution altogether (nothing downstream of a particlize file uses it): its frame count and times then come from MUSIC's grid metadata (`ntau_jet_music`, MUSIC's own steps, instead of `ntau_jet` on the output grid), and `frames_identical` with the two checks built on it (same initial condition, droplets applied) is gone, as are the jet leg's `jet_edge_e_max`, `jet_edge_e_max_eta` and `jet_hit_edge` (`n_hit_edge["jet"]` is None). The background is still read once per run: its hash recognises a reused one. MUSIC_2 then does not store its evolution at all (`set_store_evolution(False)`, music4gpu): its frame count and grid stay in its metadata.
 
-Usage (see example/prod_AuAu_0_10_jet/run_prod_jet.py)
+Usage (see production/prod_jet/run_prod_jet.py)
 
 ```text
 jetscape = js.JetScapePerEvent(); ...; jetscape.Init()
@@ -550,6 +552,74 @@ writer.Finish()
 ```
 
 The writer is not a framework task: it has to be attached after `Init()` and called between `ExecPerEvent()` and `ClearPerEvent()`, the same pattern run_prod.py uses for `H5BulkWriter`. It needs no compiled extension itself, so it is testable with stubs.
+
+#### `PairFile(path, *, eos_table=None, max_cache_bytes=1 << 30)`
+
+One pair file (see the module's docstring): a path, or an open h5py.File (e.g. one streamed over HTTPS), which the PairFile then closes with itself. `eos_table`: MUSIC's hotQCD table or its directory, for `temperature`.
+
+##### `grid()`
+
+(x, y, eta, tau): the cell centres [fm, fm, -] and the frames' proper times [fm/c].
+
+##### `frame(event, itau, leg='jet', channel=None)`
+
+One frame of one leg: (4, nx, ny, neta) (e [GeV/fm^3], vx, vy, vz), or one channel of it (nx, ny, neta). Only that frame is read.
+
+##### `diff(event, itau, channel=0)`
+
+jet - bg for one channel of one frame (default e), in float64. A wake only below `live`: after the background froze out it is the jet leg's whole medium.
+
+##### `live_leg(event, leg='jet')`
+
+The frames of one leg that hold fluid (after them the leg's frames are zero).
+
+##### `live(event)`
+
+The frames where BOTH legs hold fluid: the range where `diff` is the wake.
+
+##### `tau_freezeout(event, leg='jet')`
+
+A leg's freeze-out time [fm/c].
+
+##### `droplets(event)`
+
+The droplets the jet leg received in event `event`: (M, 8), columns `droplet_columns` (tau, x, y, eta, E, px, py, pz); (0, 8) without any.
+
+##### `deposited_energy(event)`
+
+The droplets' energy [GeV] (diag/E_droplets in MUSIC pairs).
+
+##### `diag(name)`
+
+A diag/ dataset over all events, e.g. `diag("E_droplets")[i]`.
+
+##### `showers(event)`
+
+(partons, vertices, initiators) of the event's showers (shower/; columns in the group's attributes, as `pyglacier.showers` uses them), or None without them.
+
+##### `eos_table()`
+
+(e, P, s, T) arrays of the file's EoS (P or s None where the file stores none), sorted in e: a FastHydro file's eos/ group, else MUSIC's hotQCD table.
+
+##### `temperature(e)`
+
+T [GeV] at energy density `e` [GeV/fm^3] (an array or a number), linear in the table; e = 0 (outside the fluid) gives the table's lowest T.
+
+#### `PairFileReader(source, *, eos_table=None)`
+
+The pair files of a campaign, with one global event numbering (files in name order, events in file order), as `pyglacier.hadrons_h5.HadronFileReader` numbers its events. `source`: a directory (its `*.h5` that are pair files), a glob pattern, or a list of paths. One file is open at a time.
+
+##### `locate(event)`
+
+global event -> (file index, event in that file).
+
+##### `file(i)`
+
+The PairFile of file `i` (kept open until another one is asked for).
+
+##### `pair(event)`
+
+global event -> (its PairFile, the event in it).
 
 #### `PairH5Writer(out_file_name='pair_evo.h5', *, bg_id='MUSIC_1', jet_id='MUSIC_2', grid_mode='grid', out_grid=None, tau_stride=1, choose_ntau=0, compression=DEFAULT_COMPRESSION, keep_bits=None, store_droplets=True, store_showers=True, keep_surface=(), provenance=None, extra_attrs=None, force=True, verbose=False, bg_layout='auto', reuse=1, store_evolution=True, read_jet=True, edge_e_threshold=None, verify_bg_reuse=False, extra_hard=False)`
 

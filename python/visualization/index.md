@@ -18,9 +18,9 @@ The [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) has 
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis   # if not there yet
-~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/js_analysis
-source ~/.venvs/js_analysis/bin/activate
-cd ~/.venvs/js_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization   # the scripts
+~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3   # -> ~/.venvs/glacier_analysis
+source ~/.venvs/glacier_analysis/bin/activate
+cd ~/.venvs/glacier_analysis/src/glacier/external/xscape/external_packages/js-contrib/contribs/Visualization   # the scripts
 ```
 
 macOS's own `python3` is 3.9, and the script needs 3.10 or later: pass a newer one with `--python`, as above with Homebrew's (with uv instead: `--uv --python "$(uv python find 3.13)"`, not tested). Tested on an M3 Max on 2026-10-29: the setup took 2.5 minutes, `check_env.py` reported off-screen rendering working, and both scripts rendered the OSDF example to `.mp4`. Live runs (`hydro_pyvista.py`, `hydro_jet_pyvista.py` without `--load`) need a [source build](https://glacier-hic.github.io/glacier/install/source/index.md); they have not been tried with the wheel.

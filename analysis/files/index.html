@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2956,6 +3016,8 @@
       
         
       
+        
+      
     
     
     
@@ -3017,14 +3079,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3081,6 +3143,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3410,7 +3500,7 @@ files, and the readers open them side by side as one data set.</p>
 </tr>
 <tr>
 <td><code>&lt;stem&gt;_hadrons.root</code>, <code>&lt;campaign&gt;_campaign.root</code></td>
-<td><code>run_h5toROOT.py</code></td>
+<td><code>glacier-to-root</code></td>
 <td>the three hadron tags as RNTuple or TTree, one entry per oversample; event table, cross sections, provenance</td>
 <td>0.9 × the HDF5 hadron files</td>
 <td>uproot, RDataFrame, <code>HadronFileReader.h</code></td>
@@ -3437,7 +3527,7 @@ with <code>--particlize-only</code> (no pair file).</p>
 </thead>
 <tbody>
 <tr>
-<td>Au+Au hydro only (<code>prod_AuAu_0_10</code>)</td>
+<td>Au+Au hydro only (<code>prod_hydro</code>)</td>
 <td><code>AuAu_0_10_*.h5</code> with <code>arr</code> only (~140 MB per event)</td>
 </tr>
 <tr>
@@ -3445,8 +3535,8 @@ with <code>--particlize-only</code> (no pair file).</p>
 <td>the three hadron files and the undecayed <code>_primary</code> bulk files, written in the job; no pair and no particlize file; the event record sits in the jet files' <code>units/</code></td>
 </tr>
 <tr>
-<td>O+O with ISR (<code>prod_OO_isr</code>)</td>
-<td>one hydro per event (<code>OO_isr_*.h5</code>, ~17 MB), a particlize file (~10 MB), the jet hadrons and optionally the bulk hadrons made in the job; in development, not ready for physics, see the <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md">folder's README</a></td>
+<td>O+O with ISR (<code>prod_isr</code>)</td>
+<td>one hydro per event (<code>OO_isr_*.h5</code>, ~17 MB), a particlize file (~10 MB), the jet hadrons and optionally the bulk hadrons made in the job; in development, not ready for physics, see the <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md">folder's README</a></td>
 </tr>
 <tr>
 <td>Z+jet (Pb+Pb)</td>
@@ -3616,7 +3706,7 @@ CPUs, as often as needed (<a class="autorefs autorefs-internal" title="         
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">T_fo</span>     <span class="o">=</span> <span class="n">cells</span><span class="p">[:,</span> <span class="n">SURFACE_COLUMNS</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)]</span>
 </code></pre></div>
 <p>Particlize files from before the initiators were added have no <code>initiators/</code> group;
-<code>prod_AuAu_0_10_jet/add_initiators.py</code> copies them in once from the pair files.</p>
+<code>common/add_initiators.py</code> copies them in once from the pair files.</p>
 <h2 id="4-hadron-files">4. Hadron files<a class="headerlink" href="#4-hadron-files" title="Permanent link">¶</a></h2>
 <p><code>hadronize.py</code> (or the job itself, in hadrons-only mode) writes one file per <strong>tag</strong>
 (<a class="autorefs autorefs-internal" title="            pyglacier.hadrons_h5" href="../../python/api/analyse/#pyglacier.hadrons_h5"><code>pyglacier.hadrons_h5</code></a>, format <code>xscape/hadrons</code>):</p>
@@ -3700,7 +3790,7 @@ the full files from the particlize file. The attributes <code>eta_max</code>, <c
 level (<code>"base"</code>, the default, or absent for <code>legacy</code> and older files; the readers
 decay <code>"base"</code> files when reading, <a href="../">Analyse</a>, the box at the top);
 <code>HadronFileReader.precision(i)</code>, <code>.eta_max()</code> and <code>.selection()</code> read them back. Full option
-list: <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md"><code>prod_AuAu_0_10_jet/README.md</code></a>.</p>
+list: <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md"><code>prod_jet/README.md</code></a>.</p>
 <h3 id="what-an-event-is">What an event is<a class="headerlink" href="#what-an-event-is" title="Permanent link">¶</a></h3>
 <pre class="mermaid"><code>flowchart TB
   BG["background b&lt;br/&gt;(MUSIC_1 fluid)"] --&gt;|"bulk_bg, unit b:&lt;br/&gt;samples 0..N_bg-1"| GB["G_b^k"]

@@ -168,19 +168,20 @@ The columns are `SURFACE_COLUMNS` and `FINAL_PARTON_COLUMNS` (below).
 
 ### The hydro pair
 
-The jet leg `arr` and its background `arr_bg`, shape `(events, 4, nx, ny, neta, ntau)` with the channels energy density, vx, vy, vz. Read frame by frame, and compare only frames both legs have:
+The jet leg `arr` and its background `arr_bg`, shape `(events, 4, nx, ny, neta, ntau)` with the channels energy density, vx, vy, vz. `PairFile` reads them frame by frame and compares only frames both legs have:
 
 ```python
-import h5py
-import hdf5plugin  # noqa: F401  (the files are Blosc-compressed)
+from pyglacier.pair_h5 import PairFile
 
-with h5py.File(f"{stem}.h5", "r") as f:
-    n = min(f["ntau_freezeout"][0], f["ntau_freezeout_bg"][0])    # frames of event 0 in both legs
-    de = f["arr"][0, 0, ..., n // 2] - f["arr_bg"][0, 0, ..., n // 2]   # energy density, jet - bg
-    x = f.attrs["x_min"] + f.attrs["dx"] * np.arange(f.attrs["nx"])    # cell centres [fm]
-    o = f["source/offsets"]
-    droplets = f["source/droplets"][o[0]:o[1]]                     # tau, x, y, eta, E, px, py, pz
+with PairFile(f"{stem}.h5") as p:
+    n = p.live(0)                              # frames of event 0 in both legs
+    de = p.diff(0, n // 2)                     # energy density, jet - bg, (nx, ny, neta)
+    x, y, eta, tau = p.grid()                  # cell centres [fm], frame times [fm/c]
+    droplets = p.droplets(0)                   # tau, x, y, eta, E, px, py, pz
+    T = p.temperature(p.frame(0, n // 2)[0])   # e -> T with the file's EoS
 ```
+
+From a hadron-level event: `HadronFileReader.event_info(g).pair()` (below).
 
 ## Hadron file readers
 
@@ -190,7 +191,7 @@ python/pyglacier/hadrons_h5.py
 
 Hadrons in HDF5, with every sample kept apart: HadronH5Writer writes, Hadrons reads.
 
-One file holds one kind of hadrons (`tag`), e.g. from example/prod_AuAu_0_10_jet/ hadronize.py::
+One file holds one kind of hadrons (`tag`), e.g. from production/prod_jet/ hadronize.py::
 
 ```text
 bulk_jet   iSS on the jet leg's surface     (bulk + wake)       unit = event
@@ -230,7 +231,7 @@ hadronization_input/offsets  (U + 1,) int64  jet hadronization handed to Pythia
                                         (HADRONIZATION_INPUT_COLUMNS: final partons, beam
                                         remnants, colour-balancing parton), unit u is rows
                                         offsets[u]:[u+1]; with units/seed, enough to
-                                        hadronize the event again (prod_OO_isr's
+                                        hadronize the event again (prod_isr's
                                         rehadronize_jets.py)
 partons/data           (K, 14) float64  optional, jet_frag only: the event's final partons
 partons/offsets        (U + 1,) int64   (particlize_h5.FINAL_PARTON_COLUMNS), what the jet
@@ -416,6 +417,14 @@ What is known about one event of a campaign (passed to the callables of `HadronF
 
 This event's shower-initiating partons, as a (K, 11) array, columns `shower, pid, pstat, px, py, pz, E, x, y, z, t`: from the hadron files' `initiators/` (hadronize.py copies them there), else from the pair file's `shower/`. With extra hard scatterings these are the trigger's (bulk_jet's and jet_frag's initiators); the extras' are in the extra_frag file.
 
+#### `pair()`
+
+The pair file of this event's job, as a `pyglacier.pair_file.PairFile` (the fluid: `arr` with the jet, `arr_bg` without); this event is `self.local_event` in it. The reader keeps it open until the next job's is asked for, or until the reader is closed. FileNotFoundError without the pair file.
+
+#### `pair_path()`
+
+The path of this event's pair file (from the particlize file's `pair_file` attribute, else `<stem>.h5`); it need not exist.
+
 #### `scatterings()`
 
 This event's hard scatterings, (S, 8) in particlize_h5.SCATTER_COLUMNS order (the trigger's first, scatter 0); None without extra hard scatterings.
@@ -583,7 +592,7 @@ IS -> Hard -> MUSIC_1 -> Matter+LBT (+ liquefier) -> MUSIC_2       (production j
     partons/    <- JetEnergyLossManager's final partons
     initiators/ <- the shower-initiating partons (as the pair file's shower/initiators)
                                                 -> <stem>_particlize.h5
-later, anywhere, as often as wanted (example/prod_AuAu_0_10_jet/hadronize.py):
+later, anywhere, as often as wanted (production/prod_jet/hadronize.py):
     iSS on surface/jet -> bulk_jet, iSS on surface/bg -> bulk_bg,
     ColorlessHadronization on partons/ -> jet_frag           -> hadrons_<tag>.h5
 ```
@@ -594,7 +603,7 @@ Why this is exact
 - `partons/` is `JetEnergyLossManager::GetFinalStatePartons` -- the list the HadronizationManager is handed -- not a reconstruction from the shower graph.
 - Both legs come from the same job, so they share the initial condition by construction.
 
-It is a separate file from the FNO4d pair file on purpose: the training data never carries hadronization inputs, and these files can be moved, reprocessed or deleted on their own. From format version 2 it is **self-contained** for hadronization and the jet-relative analyses: `initiators/` holds each event's shower initiators, which before were only in the pair file's `shower/initiators`. `add_initiators_from_pair` adds them to a version-1 file from its pair file (`example/prod_AuAu_0_10_jet/add_initiators.py`).
+It is a separate file from the FNO4d pair file on purpose: the training data never carries hadronization inputs, and these files can be moved, reprocessed or deleted on their own. From format version 2 it is **self-contained** for hadronization and the jet-relative analyses: `initiators/` holds each event's shower initiators, which before were only in the pair file's `shower/initiators`. `add_initiators_from_pair` adds them to a version-1 file from its pair file (`production/prod_jet/add_initiators.py`).
 
 Layout
 
@@ -898,6 +907,119 @@ The C++ particle itself.
 
 A ParticleView of `particle`.
 
+## Pair file reader
+
+### `pyglacier.pair_file`
+
+pyglacier.pair_file -- read the hydro pair files: one job's (PairFile) or a campaign's (PairFileReader). Also importable from pyglacier.pair_h5, whose PairH5Writer writes them.
+
+A pair file holds every event twice: the jet leg (`arr`, the medium with the jet's droplets) and the background leg (`arr_bg`, the same initial condition without them), so `arr - arr_bg` is the jet's effect on the medium. MUSIC pairs (run_prod_jet.py) and FastHydro pairs have the same layout; the reader handles what differs between them (the freeze-out convention, where the EoS lives).
+
+```text
+from pyglacier.pair_h5 import PairFile
+
+with PairFile("out/AuAu_0_10_jet_seed0001.h5") as p:
+    x, y, eta, tau = p.grid()            # cell centres [fm], proper times [fm/c]
+    k = p.live(0) - 1                    # the last frame where both legs live
+    de = p.diff(0, k)                    # e(jet) - e(bg) [GeV/fm^3], (nx, ny, neta)
+    jet = p.frame(0, k)                  # (4, nx, ny, neta): e, vx, vy, vz
+    bg = p.frame(0, k, leg="bg")
+    T = p.temperature(jet[0])            # e -> T [GeV] with the file's EoS
+    d = p.droplets(0)                    # (M, 8): tau, x, y, eta, E, px, py, pz
+    p.deposited_energy(0)                # = d[:, 4].sum()
+
+from pyglacier.pair_h5 import PairFileReader
+
+with PairFileReader("/path/to/campaign") as r:     # every pair file in there
+    for g in r.events():                           # global event numbers
+        p, i = r.pair(g)                           # its PairFile and its event in it
+        ...
+```
+
+From the hadron side, `HadronFileReader.event_info(g).pair()` gives the PairFile of the event's job (the particlize file records its name); `info.local_event` is the event in it.
+
+What a PairFile answers:
+
+grid(), x, y, eta, tau the output grid (cell centres) and the frames' proper times frame(i, k, leg, channel) one frame of one leg ("jet" = arr, "bg" = arr_bg), read alone diff(i, k, channel) jet - bg in float64 (channel 0 = e; 1..3 = vx, vy, vz) live(i), live_leg(i, leg) frames with fluid: both legs (where the difference is a wake), or one; after a leg froze out its frames are zero tau_freezeout(i, leg) a leg's freeze-out time [fm/c] droplets(i) the liquefier's droplets (source/droplets), columns `droplet_columns`; deposited_energy(i) their energy [GeV] diag(name) a diag/ dataset, all events (E_droplets, pthat, n_coll, ...) showers(i) (partons, vertices, initiators) of shower/, see pyglacier.showers temperature(e), eos_table() e -> T with the file's EoS: MUSIC's hotQCD table for the `eos` attribute (9 or 91), or a FastHydro file's own eos/ group
+
+The MUSIC hotQCD tables are found as glacier-analysis finds them: `eos_table=` (a table or its directory), $MUSIC_EOS_TABLE (a table or a directory; the table of the file's EOS is taken from its directory), the production's build (`prod_build`), then this install's build (pyglacier.paths.build_dir()).
+
+Frames are read one at a time (a frame is one chunk, ~2 MB on the production grid); the datasets stay open with a chunk cache, so stepping through frames does not re-open them. Needs h5py (and hdf5plugin for Blosc-compressed files).
+
+### `pyglacier.pair_file.PairFile(path, *, eos_table=None, max_cache_bytes=1 << 30)`
+
+One pair file (see the module's docstring): a path, or an open h5py.File (e.g. one streamed over HTTPS), which the PairFile then closes with itself. `eos_table`: MUSIC's hotQCD table or its directory, for `temperature`.
+
+#### `grid()`
+
+(x, y, eta, tau): the cell centres [fm, fm, -] and the frames' proper times [fm/c].
+
+#### `frame(event, itau, leg='jet', channel=None)`
+
+One frame of one leg: (4, nx, ny, neta) (e [GeV/fm^3], vx, vy, vz), or one channel of it (nx, ny, neta). Only that frame is read.
+
+#### `diff(event, itau, channel=0)`
+
+jet - bg for one channel of one frame (default e), in float64. A wake only below `live`: after the background froze out it is the jet leg's whole medium.
+
+#### `live_leg(event, leg='jet')`
+
+The frames of one leg that hold fluid (after them the leg's frames are zero).
+
+#### `live(event)`
+
+The frames where BOTH legs hold fluid: the range where `diff` is the wake.
+
+#### `tau_freezeout(event, leg='jet')`
+
+A leg's freeze-out time [fm/c].
+
+#### `droplets(event)`
+
+The droplets the jet leg received in event `event`: (M, 8), columns `droplet_columns` (tau, x, y, eta, E, px, py, pz); (0, 8) without any.
+
+#### `deposited_energy(event)`
+
+The droplets' energy [GeV] (diag/E_droplets in MUSIC pairs).
+
+#### `diag(name)`
+
+A diag/ dataset over all events, e.g. `diag("E_droplets")[i]`.
+
+#### `showers(event)`
+
+(partons, vertices, initiators) of the event's showers (shower/; columns in the group's attributes, as `pyglacier.showers` uses them), or None without them.
+
+#### `eos_table()`
+
+(e, P, s, T) arrays of the file's EoS (P or s None where the file stores none), sorted in e: a FastHydro file's eos/ group, else MUSIC's hotQCD table.
+
+#### `temperature(e)`
+
+T [GeV] at energy density `e` [GeV/fm^3] (an array or a number), linear in the table; e = 0 (outside the fluid) gives the table's lowest T.
+
+### `pyglacier.pair_file.PairFileReader(source, *, eos_table=None)`
+
+The pair files of a campaign, with one global event numbering (files in name order, events in file order), as `pyglacier.hadrons_h5.HadronFileReader` numbers its events. `source`: a directory (its `*.h5` that are pair files), a glob pattern, or a list of paths. One file is open at a time.
+
+#### `locate(event)`
+
+global event -> (file index, event in that file).
+
+#### `file(i)`
+
+The PairFile of file `i` (kept open until another one is asked for).
+
+#### `pair(event)`
+
+global event -> (its PairFile, the event in it).
+
+### `pyglacier.pair_file.find_eos_table(attrs, eos_table=None) -> str`
+
+The path of MUSIC's hotQCD table for a pair file's EOS (see the module's docstring for where it is looked for); FileNotFoundError if there is none, ValueError if `eos_table` names another EOS's table.
+
+### `pyglacier.pair_file.EOS_TABLES = {'9': 'hrg_hotqcd_eos_binary.dat', '91': 'hrg_hotqcd_eos_SMASH_binary.dat'}`
+
 ## Shower graphs
 
 ### `pyglacier.showers`
@@ -1120,7 +1242,7 @@ HepMC3 files from the hadron files (decay-history plan, step 4b; branch decay_hi
 from pyglacier.hepmc3_out import convert
 convert("out/AuAu_0_10_jet_seed0001", "AuAu_seed0001.hepmc")      # decay_to="standard"
 
-python example/prod_AuAu_0_10_jet/hadrons_to_hepmc3.py out/ --out campaign.hepmc
+glacier-to-hepmc3 out/ --out campaign.hepmc        # the command (python -m pyglacier.hepmc3_out)
 ```
 
 One GenEvent per physical event: the jet leg's bulk (bulk_jet, sample 0; in a campaign without a jet leg's bulk the background the event used, bulk_bg) plus the jet hadrons (jet_frag and extra_frag, sample 0), read through pyglacier.hadrons_h5.JetEvents with `decay_to` (default "standard"), so the decays and their seeds are exactly the readers'. Sample 0 of the bulk and sample 0 of the fragments are the event's proper pair: one experiment-like event. Oversampling (bulk oversamples, --n-frag fragmentations) is not written and will not be: an oversample is not an event, and Rivet would treat it as one (statistical errors too small). Analyses that use the oversamples stay with the h5 files and the readers of pyglacier.hadrons_h5, which average them per event.
@@ -1261,7 +1383,7 @@ A smooth Cooper–Frye integral over a stored freeze-out surface, without sampli
 
 ### `pyglacier.cooper_frye`
 
-pyglacier.cooper_frye -- hadron spectra without sampling noise: a smooth Cooper-Frye integral over a freeze-out surface (until js-contrib v1.9 example/liquefier_frame_test/smooth_cf.py, which keeps its command line for the frame study and imports this module; the 2+1D wake's prod_AuAu_0_10_jet/wake_2d_smooth.py uses it too).
+pyglacier.cooper_frye -- hadron spectra without sampling noise: a smooth Cooper-Frye integral over a freeze-out surface (until js-contrib v1.9 example/liquefier_frame_test/smooth_cf.py, which keeps its command line for the frame study and imports this module; the 2+1D wake's examples/analysis/wake_2d_smooth.py uses it too).
 
 spectra(cells, yc): per species (direct pi+, K+, p), dN/(dy pT dpT) on PT_GRID within |y - y_c| < y_half (default Y_HALF) of one surface's cells within |eta - y_c| < eta_cut (default ETA_CUT).
 
@@ -1281,7 +1403,7 @@ With pt = mT cosh(y - eta), pz = mT sinh(y - eta) the integrand per cell is tau 
 
 ### `pyglacier.surface_summary`
 
-pyglacier.surface_summary -- volume and flow summaries of a freeze-out surface (the cells of particlize_h5.SURFACE_COLUMNS): the volume, its distributions in tau, eta and the radial flow, the mean radial flow and viscous fields at mid-rapidity. Until js-contrib v1.9 in example/hydro_hist_vs_surface/analyze.py, which production's prod_AuAu_0_10_jet/ music_cpu_gpu_hadrons.py loaded by its path.
+pyglacier.surface_summary -- volume and flow summaries of a freeze-out surface (the cells of particlize_h5.SURFACE_COLUMNS): the volume, its distributions in tau, eta and the radial flow, the mean radial flow and viscous fields at mid-rapidity. Until js-contrib v1.9 in example/hydro_hist_vs_surface/analyze.py, which production's prod_jet/ music_cpu_gpu_hadrons.py loaded by its path.
 
 #### `surface_observables(c, deta)`
 
@@ -1366,7 +1488,7 @@ The space-time rapidity of production points x = (t, x, y, z).
 
 #### `replicate_2d_surface(cells, tag, eta_c, eta_var, sigma_r=SIGMA_R_DEFAULT, n_max=2, n_sigma=8.0, n_eta=161, m2='calibrated')`
 
-A boost-invariant leg's surface (N, 32) (particlize_h5.SURFACE_COLUMNS, eta = 0) as an eta_s-resolved one: its cells at n_eta values of eta_s in eta_c +- n_sigma sigma, each with d sigma_mu times leg_weight(tag, eta_s) d eta_s (the Milne components of u and d sigma do not depend on eta_s on a boost-invariant surface). A smooth Cooper-Frye integral over it (e.g. js-analysis's validation/liquefier_frame_test/smooth_cf.py) is the leg's part of the rebuilt wake without sampling noise; the sum over the legs and the background is the wake. Each part holds the whole bulk (~40 times the wake), so the weights' moments must vanish to ~1e-5 on the grid for the bulk to cancel: hence the wide default range (8 sigma: the Gaussian's tail is then ~1e-14). -> (N * n_eta, 32) float64.
+A boost-invariant leg's surface (N, 32) (particlize_h5.SURFACE_COLUMNS, eta = 0) as an eta_s-resolved one: its cells at n_eta values of eta_s in eta_c +- n_sigma sigma, each with d sigma_mu times leg_weight(tag, eta_s) d eta_s (the Milne components of u and d sigma do not depend on eta_s on a boost-invariant surface). A smooth Cooper-Frye integral over it (e.g. glacier-analysis's validation/liquefier_frame_test/smooth_cf.py) is the leg's part of the rebuilt wake without sampling noise; the sum over the legs and the background is the wake. Each part holds the whole bulk (~40 times the wake), so the weights' moments must vanish to ~1e-5 on the grid for the bulk to cancel: hence the wide default range (8 sigma: the Gaussian's tail is then ~1e-14). -> (N * n_eta, 32) float64.
 
 #### `fold_2d(spectra, delta, tag, y, eta_c, eta_var, sigma_r=SIGMA_R_DEFAULT, n_max=2, n_sigma=8.0, n_eta=321, m2='calibrated')`
 

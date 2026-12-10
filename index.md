@@ -49,30 +49,28 @@ Each block below goes line by line from nothing to an analysed event: the softwa
 **Linux + NVIDIA GPU (container):**
 
 ```bash
-docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0
+docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
-# one Au+Au event with a jet on the GPU: the examples copied to work/examples, the hadron files to work/out_auau
+# one Au+Au event with a jet on the GPU: the hadron files to work/out_auau
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 bash -c \
-  'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &&
-   python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0 \
+  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 # its analysis, from the glacier-analysis clone (no GPU needed)
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.0.0 python analysis/tutorials/first_event.py /work/out_auau
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.1.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
-Everything lands in `./work/`, which the container sees as `/work`: the examples, the glacier-analysis clone and the event's hadron files. Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
+Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis clone and the event's hadron files. `glacier-prod jet` runs the one-stage driver from any folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
 
 **Mac, Apple Silicon (wheel):**
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
-source ~/.venvs/glacier-1.0.0/bin/activate
+source ~/.venvs/glacier-1.1.0/bin/activate
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-examples ~/glacier-work
-cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
@@ -87,7 +85,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on [the Releases page](https://github.com/glacier-hic/glacier/releases), `glacier-fetch-data lbt` fetches the LBT tables (240 MB) and `glacier-selftest` checks the environment:
 
 ```bash
-VER=1.0.0
+VER=1.1.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -97,7 +95,7 @@ glacier-fetch-data lbt
 glacier-selftest
 ```
 
-Then the last four lines of the block above.
+Then the last three lines of the block above.
 
 **Source build:**
 
@@ -105,9 +103,8 @@ Then the last four lines of the block above.
 cd glacier
 conda activate js_fno
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-(cd production/prod_AuAu_0_10_jet &&
- python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau)
+glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 source ~/glacier-analysis/env/use_tree.sh "$PWD"
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
@@ -119,12 +116,12 @@ In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git && cd glacier-analysis
 env/setup_analysis_env.sh
-source ~/.venvs/js_analysis/bin/activate
+source ~/.venvs/glacier_analysis/bin/activate
 python env/check_env.py
 python analysis/tutorials/first_event.py /path/to/out_auau
 ```
 
-`setup_analysis_env.sh` makes the venv `~/.venvs/js_analysis`, `check_env.py` checks it, and `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including files on the [OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md). See [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md).
+`setup_analysis_env.sh` makes the venv `~/.venvs/glacier_analysis`, `check_env.py` checks it, and `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including files on the [OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md). See [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md).
 
 The driver picks p̂T between 30 and 40 GeV and regenerates the hard process until its leading parton is at |y| < 1; `--seed 1` makes the file stem `single_jet_seed0001`. In the container on a GB10 the event took 6 s, 16 s with the start-up. `first_event.py` finds the files in the directory and prints the event's record, the charged-hadron multiplicity and mean pT of the medium, and the jets of the jet's hadrons, with the hadrons of the medium's holes subtracted inside each jet. One event on a GB10 (`cu130-v1.9`, 2026-12-08) gave:
 
@@ -178,6 +175,6 @@ The physics behind each box is explained in [The physics](https://glacier-hic.gi
 
 Status
 
-GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch, X-SCAPE `contrib` plus the build hook of the bindings), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.0.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.0.0` etc. See [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components.
+GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch, X-SCAPE `contrib` plus the build hook of the bindings), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.1.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.1.0` etc. See [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components.
 
 GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What changed and when: [Changes](https://glacier-hic.github.io/glacier/reference/changes/index.md), the [CHANGELOG](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md) and js-contrib's [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md); the documentation of js-contrib v1.9 and earlier stays at [jhputschke.github.io/js-contrib](https://jhputschke.github.io/js-contrib/).

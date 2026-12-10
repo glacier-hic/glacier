@@ -948,6 +948,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1017,6 +1021,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1185,6 +1217,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -1655,15 +1715,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-convert-a-campaign-run_h5torootpy" class="md-nav__link">
+  <a href="#2-convert-a-campaign-glacier-to-root" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Convert a campaign: run_h5toROOT.py
+        2. Convert a campaign: glacier-to-root
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. Convert a campaign: run_h5toROOT.py">
+    <nav class="md-nav" aria-label="2. Convert a campaign: glacier-to-root">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2967,6 +3027,8 @@
       
         
       
+        
+      
     
     
     
@@ -3028,14 +3090,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3092,6 +3154,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3206,15 +3296,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-convert-a-campaign-run_h5torootpy" class="md-nav__link">
+  <a href="#2-convert-a-campaign-glacier-to-root" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Convert a campaign: run_h5toROOT.py
+        2. Convert a campaign: glacier-to-root
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. Convert a campaign: run_h5toROOT.py">
+    <nav class="md-nav" aria-label="2. Convert a campaign: glacier-to-root">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3385,7 +3475,7 @@ information only; the hydro stays in HDF5 (read it with h5py, also from PyROOT).
 </thead>
 <tbody>
 <tr>
-<td>converting (<code>run_h5toROOT.py</code>), reading with uproot</td>
+<td>converting (<code>glacier-to-root</code>), reading with uproot</td>
 <td>the analysis venv; it writes with uproot, or with ROOT when PyROOT imports</td>
 </tr>
 <tr>
@@ -3402,20 +3492,19 @@ information only; the hydro stays in HDF5 (read it with h5py, also from PyROOT).
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>root<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="s2">"root&gt;=6.34"</span><span class="w">           </span><span class="c1"># RNTuple needs ROOT &gt;= 6.34</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>root
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>conda<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span>fastjet-cxx<span class="w"> </span>fastjet-contrib<span class="w">   </span><span class="c1"># only for FastJet in C++</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/js_analysis_root<span class="w"> </span>--system-site-packages
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>env/setup_analysis_env.sh<span class="w"> </span>~/.venvs/glacier_analysis_root<span class="w"> </span>--system-site-packages
 </code></pre></div>
-<p>Then <code>source ~/.venvs/js_analysis_root/bin/activate</code> has PyROOT. For the <code>root</code> prompt and
+<p>Then <code>source ~/.venvs/glacier_analysis_root/bin/activate</code> has PyROOT. For the <code>root</code> prompt and
 compiled macros, <code>conda activate root</code> first: without it ACLiC does not find the system headers
 (<code>'assert.h' file not found</code>). Details: <a href="../../install/analysis-env/">Analysis environment</a>.</p>
-<h2 id="2-convert-a-campaign-run_h5torootpy">2. Convert a campaign: <code>run_h5toROOT.py</code><a class="headerlink" href="#2-convert-a-campaign-run_h5torootpy" title="Permanent link">¶</a></h2>
-<p><a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/run_h5toROOT.py"><code>run_h5toROOT.py</code></a>
+<h2 id="2-convert-a-campaign-glacier-to-root">2. Convert a campaign: <code>glacier-to-root</code><a class="headerlink" href="#2-convert-a-campaign-glacier-to-root" title="Permanent link">¶</a></h2>
+<p><a href="https://github.com/glacier-hic/glacier/blob/main/python/pyglacier/h5_to_root.py"><code>glacier-to-root</code></a>
 turns every hadronized production file into one ROOT file, plus one campaign file:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">P</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.examples_dir())'</span><span class="k">)</span>/prod_AuAu_0_10_jet
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w">                        </span><span class="c1"># RNTuple, next to the inputs</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--format<span class="w"> </span>ttree<span class="w">         </span><span class="c1"># TTree, for ROOT &lt; 6.34</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--out-dir<span class="w"> </span>root<span class="w"> </span>--no-x<span class="w"> </span>--charged<span class="w"> </span>--eta-max<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>--dry-run<span class="w">                   </span><span class="c1"># the plan only</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span>/data/c00/gpu0<span class="w"> </span>/data/c00/gpu1<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--out-dir<span class="w"> </span>/data/root/c00<span class="w">   </span><span class="c1"># several directories into one</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>glacier-to-root<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w">                        </span><span class="c1"># RNTuple, next to the inputs</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>glacier-to-root<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--format<span class="w"> </span>ttree<span class="w">         </span><span class="c1"># TTree, for ROOT &lt; 6.34</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>glacier-to-root<span class="w"> </span>/path/to/campaign<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--out-dir<span class="w"> </span>root<span class="w"> </span>--no-x<span class="w"> </span>--charged<span class="w"> </span>--eta-max<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>glacier-to-root<span class="w"> </span>/path/to/campaign<span class="w"> </span>--dry-run<span class="w">                   </span><span class="c1"># the plan only</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>glacier-to-root<span class="w"> </span>/data/c00/gpu0<span class="w"> </span>/data/c00/gpu1<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--out-dir<span class="w"> </span>/data/root/c00<span class="w">   </span><span class="c1"># several directories into one</span>
 </code></pre></div>
 <table>
 <thead>
@@ -3455,7 +3544,7 @@ turns every hadronized production file into one ROOT file, plus one campaign fil
 </tr>
 <tr>
 <td><code>--decay-to LEVEL</code></td>
-<td>the decay level of the exported hadrons, as for the Python readers (default <code>auto</code>: files stored at the base level, with π⁰, η, Σ⁰ and K⁰ undecayed, are decayed to <code>standard</code>, cτ &gt; 10 mm stable; older files as stored); <code>stored</code> keeps the stored hadrons; also <code>pi0_stable</code>, a pid list, or per file type. The ROOT files hold the final hadrons only, not the decay history (that is in the HepMC3 files of <code>hadrons_to_hepmc3.py</code>); the provenance records the level per tag (<code>decay_levels</code>)</td>
+<td>the decay level of the exported hadrons, as for the Python readers (default <code>auto</code>: files stored at the base level, with π⁰, η, Σ⁰ and K⁰ undecayed, are decayed to <code>standard</code>, cτ &gt; 10 mm stable; older files as stored); <code>stored</code> keeps the stored hadrons; also <code>pi0_stable</code>, a pid list, or per file type. The ROOT files hold the final hadrons only, not the decay history (that is in the HepMC3 files of <code>glacier-to-hepmc3</code>); the provenance records the level per tag (<code>decay_levels</code>)</td>
 </tr>
 <tr>
 <td><code>--force</code></td>
@@ -3468,7 +3557,8 @@ jobs: their hadron files). Outputs are written to <code>.part</code> and renamed
 interrupted pass and skips what is done. The 20-file test campaign took 2 min 40 s at <code>-j 4</code>.</p>
 <p><strong>Check a conversion</strong> against the HDF5 files, every hadron bit for bit, the event record, the
 windows and the cross sections (exit 1 on a difference):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span><span class="nv">$P</span>/root_export/check_h5_vs_root.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>/path/to/root<span class="w"> </span>--campaign<span class="w"> </span>/path/to/root/c1_campaign.root
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>tools/root_export/check_h5_vs_root.py<span class="w"> </span>/path/to/campaign<span class="w"> </span>/path/to/root<span class="w"> </span>--campaign<span class="w"> </span>/path/to/root/c1_campaign.root
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">                                    </span><span class="c1"># GLACIER's tools/ (glacier-utils DIR copies them)</span>
 </code></pre></div>
 <h3 id="what-is-in-the-files">What is in the files<a class="headerlink" href="#what-is-in-the-files" title="Permanent link">¶</a></h3>
 <p><strong>Per production file, <code>&lt;stem&gt;_hadrons.root</code>:</strong></p>
@@ -3516,11 +3606,11 @@ per file (global event = <code>event_offset[file] + event</code>, the numbering 
 oversamples, and one entry per hadron loses the event. One entry per oversample reads like an MC
 event. Remember that the oversamples of an event are samplings of one fluid, not independent
 events (<a href="../files/#what-an-event-is">What a production writes</a>).</p>
-<p><strong>One file at a time.</strong> <code>root_export/hadrons_to_root.py &lt;stem&gt;_hadrons_&lt;tag&gt;.h5 -o out.root</code>
+<p><strong>One file at a time.</strong> <code>python -m pyglacier.root_out &lt;stem&gt;_hadrons_&lt;tag&gt;.h5 -o out.root</code>
 converts a single hadron file (the same <code>--format</code>, <code>--writer</code>, <code>--no-x</code>, <code>--eta-max</code>,
 <code>--charged</code> options); hadron files made in the job (O+O with ISR) are converted that way. The format
 study behind the defaults:
-<a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/root_export/README.md"><code>root_export/README.md</code></a>.</p>
+<a href="https://github.com/glacier-hic/glacier/blob/main/tools/root_export/README.md"><code>root_export/README.md</code></a>.</p>
 <h2 id="3-reading-without-root-uproot">3. Reading without ROOT: uproot<a class="headerlink" href="#3-reading-without-root-uproot" title="Permanent link">¶</a></h2>
 <div class="language-python highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">uproot</span><span class="o">,</span><span class="w"> </span><span class="nn">awkward</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ak</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
@@ -3675,7 +3765,7 @@ Python <code>jet_minus_background</code>. Full reference:
 <p>With FastJet's C++ library next to ROOT, <code>HadronFileReader.h</code> hands the hadrons straight to
 FastJet. This macro clusters the whole jet event of every oversample with the conventions of
 <a href="../jets/#2-conventions">Jets with FastJet</a> and fills the raw and ρA-subtracted spectrum:</p>
-<div class="language-cpp highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of run_h5toROOT.py</span>
+<div class="language-cpp highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// jets_fastjet.C: anti-kT jets with rho*A subtraction on the ROOT files of glacier-to-root</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">"HadronFileReader.h"</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;fastjet/ClusterSequenceArea.hh&gt;</span>
@@ -3798,15 +3888,14 @@ for both:</p>
 </table>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># DATA (the campaign), PP (the pp reference) and ANA (the outputs) as on the FastJet page</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis/analysis_root/zjet<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w">     </span><span class="c1"># root-config and fastjet-config on PATH</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">P</span><span class="o">=</span><span class="k">$(</span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from pyglacier import paths; print(paths.examples_dir())'</span><span class="k">)</span>/prod_AuAu_0_10_jet
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span><span class="nv">$DATA</span>/gpu0<span class="w"> </span><span class="nv">$DATA</span>/gpu1<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span>--campaign-file<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb/zjet_c00_campaign.root
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>python<span class="w"> </span><span class="nv">$P</span>/run_h5toROOT.py<span class="w"> </span><span class="nv">$PP</span><span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$ANA</span>/root/pp<span class="w"> </span>--campaign-file<span class="w"> </span><span class="nv">$ANA</span>/root/pp/zjet_pp_campaign.root
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>./zjets<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pbpb<span class="w"> </span>--files<span class="w"> </span><span class="m">0</span>:13<span class="w">        </span><span class="c1"># in slices, in parallel</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>./zjets<span class="w"> </span><span class="nv">$ANA</span>/root/pp<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pp
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="nb">cd</span><span class="w"> </span>../../analysis/zjet
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>python<span class="w"> </span>zjet_jets.py<span class="w"> </span>--pbpb<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pbpb<span class="w"> </span>--pp<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pp<span class="w"> </span>--outdir<span class="w"> </span><span class="nv">$ANA</span>/figures<span class="w"> </span>--tag<span class="w"> </span>_c00_cxx
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>python<span class="w"> </span>check_cxx.py<span class="w"> </span>jets<span class="w"> </span><span class="nv">$ANA</span>/jets_py/pbpb<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pbpb<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1<span class="w">      </span><span class="c1"># against the Python map step</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>glacier-to-root<span class="w"> </span><span class="nv">$DATA</span>/gpu0<span class="w"> </span><span class="nv">$DATA</span>/gpu1<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span>--campaign-file<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb/zjet_c00_campaign.root
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>glacier-to-root<span class="w"> </span><span class="nv">$PP</span><span class="w"> </span>--out-dir<span class="w"> </span><span class="nv">$ANA</span>/root/pp<span class="w"> </span>--campaign-file<span class="w"> </span><span class="nv">$ANA</span>/root/pp/zjet_pp_campaign.root
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>./zjets<span class="w"> </span><span class="nv">$ANA</span>/root/pbpb<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pbpb<span class="w"> </span>--files<span class="w"> </span><span class="m">0</span>:13<span class="w">        </span><span class="c1"># in slices, in parallel</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>./zjets<span class="w"> </span><span class="nv">$ANA</span>/root/pp<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pp
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="nb">cd</span><span class="w"> </span>../../analysis/zjet
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>python<span class="w"> </span>zjet_jets.py<span class="w"> </span>--pbpb<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pbpb<span class="w"> </span>--pp<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pp<span class="w"> </span>--outdir<span class="w"> </span><span class="nv">$ANA</span>/figures<span class="w"> </span>--tag<span class="w"> </span>_c00_cxx
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>python<span class="w"> </span>check_cxx.py<span class="w"> </span>jets<span class="w"> </span><span class="nv">$ANA</span>/jets_py/pbpb<span class="w"> </span><span class="nv">$ANA</span>/jets_cxx/pbpb<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1<span class="w">      </span><span class="c1"># against the Python map step</span>
 </code></pre></div>
 <p>With extra hard scatterings all three take them into the full event by default and keep the
 trigger's truth as it is; <code>zjets</code> also writes B's jets per oversample (<code>bgx_*</code>: <code>bulk_bg</code> + the
@@ -3818,6 +3907,7 @@ fastjet wheel's package directory&gt;</code> builds against the pip <code>fastje
 FastJet, so both routes use the same FastJet. Options and details:
 <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/zjet/README.md"><code>analysis_root/zjet/README.md</code></a>.</p>
 <h2 id="7-troubleshooting">7. Troubleshooting<a class="headerlink" href="#7-troubleshooting" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3855,11 +3945,12 @@ FastJet, so both routes use the same FastJet. Options and details:
 <td><code>pip install metakernel</code> in the env; deactivate other venvs first</td>
 </tr>
 <tr>
-<td><code>run_h5toROOT.py</code>: <code>not ready (hadrons missing ...: bulk_jet)</code></td>
+<td><code>glacier-to-root</code>: <code>not ready (hadrons missing ...: bulk_jet)</code></td>
 <td>hadron files made in the job, as the O+O with ISR production writes them: <code>--tags bulk_bg,jet_frag</code></td>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>
 <li>The Python side of the same analyses: <a href="../hadrons/">Hadrons</a>, <a href="../jets/">Jets with FastJet</a>.</li>

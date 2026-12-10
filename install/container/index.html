@@ -1171,6 +1171,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1240,6 +1244,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1408,6 +1440,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -2994,6 +3054,8 @@
       
         
       
+        
+      
     
     
     
@@ -3055,14 +3117,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3119,6 +3181,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3514,7 +3604,7 @@ to expect between <code>cu124</code> and <code>cu126</code>.</p>
 <div class="admonition tip">
 <p class="admonition-title">For a campaign, pin the image</p>
 <p><code>cu126</code> is a <strong>moving</strong> tag: it always points at the latest build. For a production
-campaign take a fixed tag: a release's, <code>cu126-v1.0.0</code> (<code>cu130-v1.0.0</code>, <code>cu124-v1.0.0</code>; the
+campaign take a fixed tag: a release's, <code>cu126-v1.1.0</code> (<code>cu130-v1.1.0</code>, <code>cu124-v1.1.0</code>; the
 number is GLACIER's release, the same as the Mac wheel's), a dated one,
 <code>cu126-&lt;YYYYMMDD&gt;-&lt;glacier commit&gt;</code>, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images
 of different builds in one campaign, and record which image you used: the output files
@@ -3592,7 +3682,7 @@ against the GPU MUSIC:</p>
 </tr>
 <tr>
 <td>start directory</td>
-<td>Docker: <code>/opt/glacier/production/prod_AuAu_0_10_jet</code>; Apptainer: the directory you start it from</td>
+<td>Docker: <code>/opt/glacier/production/prod_jet</code>; Apptainer: the directory you start it from</td>
 </tr>
 <tr>
 <td>your files</td>
@@ -3611,8 +3701,8 @@ against the GPU MUSIC:</p>
 <h2 id="4-your-first-event">4. Your first event<a class="headerlink" href="#4-your-first-event" title="Permanent link">¶</a></h2>
 <p>Line by line from the image to an analysed event: a clone of
 <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a> (the analyses, not in the image) into
-your directory, the examples copied out of the read-only image with <code>glacier-examples</code> (they
-write next to themselves), one central Au+Au event at 200 GeV with a jet through the
+your directory, one central Au+Au event at 200 GeV with a jet (<code>glacier-prod jet</code>: the image's
+one-stage driver, from any folder) through the
 <a href="../../run/auau-one-stage/">one-stage chain</a> (3dMCGlauber, Pythia, 3+1D MUSIC on the GPU, MATTER +
 LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis from the clone.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Docker</label><label for="__tabbed_2_2">Apptainer</label></div>
@@ -3621,48 +3711,50 @@ LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>work
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/glacier-analysis<span class="w">   </span><span class="c1"># the analyses (once)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>-w<span class="w"> </span>/work<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="s1">'test -d /work/examples || glacier-examples /work; cd /work/production/prod_AuAu_0_10_jet &amp;&amp;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="s1">   python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="s1">     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/work/out_auau
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/out_auau
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/work/out_auau
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">W</span><span class="o">=</span><span class="nv">$SCRATCH</span>/glacier-work<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$W</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span><span class="nv">$W</span>/glacier-analysis<span class="w">     </span><span class="c1"># the analyses (once)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span>glacier-examples<span class="w"> </span>/work
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--pwd<span class="w"> </span>/work/production/prod_AuAu_0_10_jet<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>python<span class="w"> </span>run_prod_jet_single.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/out_auau
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/work/out_auau
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--pwd<span class="w"> </span>/work<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/out_auau
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/work/out_auau
 </code></pre></div>
 </div>
 </div>
 </div>
 <p><code>first_event.py</code> prints the event's record, the medium's dN<sub>ch</sub>/dη and ⟨p<sub>T</sub>⟩
 and the jets of the jet's hadrons, with the holes subtracted (<a href="../../#from-zero-to-an-analysed-event">the output of one event</a>).</p>
-<p><code>work/examples/</code> now holds the production scripts, the Pythonic examples (<code>pythonic/</code>), the toy
-Python modules (<code>python_modules/</code>), the production notebooks and the user XMLs, editable on the
-host with your own editor. The analyses are not among them: they are in glacier-analysis
+<p>To read and edit the production scripts, the Pythonic examples (<code>pythonic/</code>), the toy Python
+modules (<code>python_modules/</code>), the production notebooks and the user XMLs, copy them out of the
+read-only image: <code>glacier-examples /work</code> puts them in <code>work/production/</code> and <code>work/examples/</code>,
+editable on the host with your own editor. Inside <code>/work/production</code>, <code>glacier-prod</code> runs the
+copy's drivers, edited ones too. The analyses are not among them: they are in glacier-analysis
 (<a href="#7-the-analyses-glacier-analysis-and-analysis-without-a-gpu">§7</a>). <code>glacier-examples</code> never overwrites: for a fresh copy, give it a new
 directory. What the event does and what the files contain:
 <a href="../../run/first-event/">Your first event</a>.</p>
 <h2 id="5-running-the-productions">5. Running the productions<a class="headerlink" href="#5-running-the-productions" title="Permanent link">¶</a></h2>
-<p>The production scripts run from the image's own copy, with their outputs in <code>/work</code>. Docker
-starts in <code>prod_AuAu_0_10_jet</code>; for another folder, change the directory with <code>-w</code>.</p>
+<p><code>glacier-prod</code> (one job), <code>glacier-run-jobs</code> (a campaign) and <code>glacier-hadronize</code> run the image's
+drivers from any folder, with their outputs in <code>/work</code> (<a href="../../run/commands/">The run commands</a>).
+The scripts themselves run from the image's copy too: Docker starts in <code>prod_jet</code>; for another
+folder, change the directory with <code>-w</code>.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-prod:cu126
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>prod
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Au+Au 0-10 % with a jet: 2 events</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/prod:/work"</span><span class="w"> </span><span class="nv">$IMG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>/work/out
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>/work/out
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># stage 2 (hadronization) needs no GPU</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/prod:/work"</span><span class="w"> </span><span class="nv">$IMG</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>python<span class="w"> </span>run_hadronize.py<span class="w"> </span>/work/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span>glacier-hadronize<span class="w"> </span>/work/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Put OUTDIR one level inside <code>/work</code></p>
@@ -3784,7 +3876,7 @@ takes <code>-e BEARER_TOKEN_FILE=/work/token</code>. Notebooks to start from:</p
 <td>the hadron files of your own run</td>
 </tr>
 <tr>
-<td><code>prod_AuAu_0_10_jet/jet_wake.ipynb</code></td>
+<td><code>examples/analysis/jet_wake.ipynb</code></td>
 <td>the <code>glacier-examples</code> copy</td>
 <td>a pair file and its hadron files</td>
 </tr>
@@ -3828,25 +3920,24 @@ It differs from Docker in three ways: <code>--nv</code> for the GPU, <code>--bin
 the current directory, not the image's start directory, so pass <code>--pwd</code> or full paths.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>apptainer<span class="w"> </span>pull<span class="w"> </span>glacier_prod.sif<span class="w"> </span>docker://ghcr.io/glacier-hic/glacier-prod:cu126-&lt;date&gt;-&lt;commit&gt;
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">W</span><span class="o">=</span><span class="nv">$SCRATCH</span>/glacier-work<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$W</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nv">EX</span><span class="o">=</span>/opt/glacier/production
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># a production: stage 1 on the GPU, stage 2 (the hadrons) on the CPU</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--pwd<span class="w"> </span><span class="nv">$EX</span>/prod_AuAu_0_10_jet<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>/work/out
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span><span class="nv">$EX</span>/prod_AuAu_0_10_jet<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">  </span>python<span class="w"> </span>run_hadronize.py<span class="w"> </span>/work/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># a script of your own</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--pwd<span class="w"> </span>/work/examples/pythonic<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="w">  </span>python<span class="w"> </span>oo_workflow.py<span class="w"> </span>--events<span class="w"> </span><span class="m">3</span><span class="w"> </span>--outdir<span class="w"> </span>/work/out_oo
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># the analyses: glacier-analysis cloned into $W, no GPU</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span><span class="nv">$W</span>/glacier-analysis
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">  </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/work/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="c1"># a script of your own, no GPU</span>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span>python<span class="w"> </span>my_analysis.py
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># a production: stage 1 on the GPU, stage 2 (the hadrons) on the CPU</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--pwd<span class="w"> </span>/work<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>--outdir<span class="w"> </span>/work/out
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">  </span>glacier-hadronize<span class="w"> </span>/work/out<span class="w"> </span>-j<span class="w"> </span><span class="m">4</span><span class="w"> </span>--oversample<span class="w"> </span><span class="m">500</span><span class="w"> </span>--n-frag<span class="w"> </span><span class="m">50</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># a script of your own</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--pwd<span class="w"> </span>/work/examples/pythonic<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">  </span>python<span class="w"> </span>oo_workflow.py<span class="w"> </span>--events<span class="w"> </span><span class="m">3</span><span class="w"> </span>--outdir<span class="w"> </span>/work/out_oo
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># the analyses: glacier-analysis cloned into $W, no GPU</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span><span class="nv">$W</span>/glacier-analysis
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="w">  </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/work/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="c1"># a script of your own, no GPU</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--pwd<span class="w"> </span>/work<span class="w"> </span>--bind<span class="w"> </span><span class="nv">$W</span>:/work<span class="w"> </span>glacier_prod.sif<span class="w"> </span>python<span class="w"> </span>my_analysis.py
 </code></pre></div>
 <p>In a SLURM batch script these lines run as they are (after <code>#SBATCH --gpus=1</code> or your site's
 equivalent). Job arrays, several GPUs and the LBT table cache: <a href="../../run/clusters/">Clusters, GPUs and
@@ -3909,6 +4000,7 @@ neither ROOT nor PyTorch.</p>
 helpers (<code>glacier-examples</code>, <code>glacier-jupyter</code>) and the preset <code>PYTHONPATH</code>; they only run the
 production scripts.</p>
 <h2 id="11-troubleshooting">11. Troubleshooting<a class="headerlink" href="#11-troubleshooting" title="Permanent link">¶</a></h2>
+<div class="wrap-first">
 <table>
 <thead>
 <tr>
@@ -3939,7 +4031,7 @@ production scripts.</p>
 </tr>
 <tr>
 <td><code>python: can't open file 'run_prod_jet.py'</code></td>
-<td>Apptainer: add <code>--pwd $EX/prod_AuAu_0_10_jet</code> or use the full path</td>
+<td>Apptainer: add <code>--pwd /opt/glacier/production/prod_jet</code>, use the full path, or <code>glacier-prod jet-wake ...</code> (any folder)</td>
 </tr>
 <tr>
 <td><code>glacier-examples: ... exists and is not empty</code></td>
@@ -3971,6 +4063,7 @@ production scripts.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Full reference (helpers, environment variables, the image build):
 <a href="https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md"><code>packaging/container/README_Container_Usage.md</code></a>,
 <a href="https://github.com/glacier-hic/glacier/blob/main/packaging/container/BuildContainerProd.md"><code>packaging/container/BuildContainerProd.md</code></a>.</p>

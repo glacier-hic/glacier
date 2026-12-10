@@ -1198,6 +1198,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1267,6 +1271,34 @@
     
   
     Your first event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run commands
   
 
     
@@ -1435,6 +1467,34 @@
     
   
     Multiple hard scatterings and minimum bias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/hadronization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hadronization: every way
   
 
     
@@ -3021,6 +3081,8 @@
       
         
       
+        
+      
     
     
     
@@ -3082,14 +3144,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/contribs/" class="md-nav__link">
+      <a href="../../reference/commands/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contribs and repositories
+    Commands
   
 
     
@@ -3146,6 +3208,34 @@
     
   
     AI assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/contribs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribs and repositories
   
 
     
@@ -3525,7 +3615,7 @@ settings. Publications are linked where each model appears and collected in
 <td><span class="arithmatex">\(b &lt; 3\)</span> fm (about 0–24 %)</td>
 <td>PYTHIA 8 + iMATTER initial-state radiation, <span class="arithmatex">\(\hat p_T\)</span> 20–40 GeV by default</td>
 <td>one MUSIC run</td>
-<td>iColored in the job; iSS in the job or afterwards</td>
+<td>iColored in the job (experimental); iSS in the job or afterwards</td>
 </tr>
 <tr>
 <td>Pb+Pb with a jet</td>
@@ -3933,9 +4023,11 @@ are hadronized afterwards on CPUs, as often as wanted (<code>--n-frag</code> fra
 Colorless shifts collinear partons apart along the beam before fragmenting them (the close-pair
 shift, which adds a little energy); <code>&lt;close_pair_shift&gt;0</code> switches it off, the default stays 1, as
 in the <a href="../../analysis/auau-rhic/">one-stage Au+Au validation</a>.</p>
-<p><strong>O+O: iColored.</strong> With initial-state radiation the jet hadrons are the whole hard nucleon
+<p><strong>O+O: iColored (experimental).</strong> With initial-state radiation the jet hadrons are the whole hard nucleon
 pair: the dijet showered by MATTER, the ISR emissions, Pythia's MPI partons and the pair's beam
-remnants from 3dMCGlauber. <code>iColoredHadronization</code> fragments them along their colour flow. Since
+remnants from 3dMCGlauber. <code>iColoredHadronization</code> fragments them along their colour flow. Both
+iColored and Hybrid below are experimental (settings and fixes still changing, results not
+vetted); Colorless is the productions' reference. Since
 2026-12-02 the O+O driver runs <strong>MATTER alone</strong> with iColored (no LBT, no recoils, so no holes);
 MATTER + LBT (<code>--eloss matter+lbt</code>, the default before) is <strong>experimental</strong>: it needs LBT's colour
 tags (<code>&lt;Eloss&gt;&lt;Lbt&gt;&lt;colour_tags&gt;1</code>, which the driver sets; X-SCAPE's default is now 0, as in
@@ -3943,7 +4035,7 @@ JETSCAPE, since Colorless and Hybrid do not read them) and closes the colour lin
 medium, at the holes, by reconnection (<code>&lt;colour_closure&gt;reconnect</code>). Holes are not hadronized. Because it needs the beam remnants of the live event, this runs in
 the production job. The mechanism is described in X-SCAPE's
 <a href="https://github.com/JETSCAPE/X-SCAPE/blob/contrib/README_ColourFlow.md"><code>README_ColourFlow.md</code></a>.</p>
-<p><strong>Hybrid hadronization</strong> (<code>--jet-hadronization hybrid</code> in the O+O driver: recombination with
+<p><strong>Hybrid hadronization (experimental)</strong> (<code>--jet-hadronization hybrid</code> in the O+O driver: recombination with
 thermal partons from the medium plus string fragmentation) runs with a set of fixes since
 2026-12-02: the thermal partons on the 3+1D surface, the hydro's own freeze-out surface
 (<code>&lt;surface_from_hydro&gt;</code> 1; the original SurfaceFinder with <code>--hybrid-surface finder</code>), the
@@ -4107,8 +4199,8 @@ trigger windows (10–30 GeV) it is an approximation.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>
 <li>Full details: the production READMEs for
-  <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md">Au+Au with a jet</a>
-  and <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_OO_isr/README.md">O+O with ISR</a>,
+  <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md">Au+Au with a jet</a>
+  and <a href="https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md">O+O with ISR</a>,
   and the <a href="https://github.com/glacier-hic/glacier/blob/main/tools/zjet/README.md">Z+jet campaigns</a>.</li>
 <li>Run them: <a href="../../run/auau-jet/">Au+Au jets</a>, <a href="../../run/auau-one-stage/">Au+Au jets in one stage</a>,
   <a href="../../run/zjet-other/">Z+jet and other systems</a>,

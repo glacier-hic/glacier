@@ -163,8 +163,8 @@ These numbers come from a handful of machines and code states, and they change a
 
 The productions:
 
-- **Au+Au jets, campaign setting:** `prod_AuAu_0_10_jet` (two stages: MUSIC_1 background, then MUSIC_2 with jet deposition) with `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both`: one background per 15 jet events, pair file and particlize file written. An "event" is a jet event.
-- **O+O, hadron files only:** `prod_OO_isr --bulk-hadrons 10 --no-particlize --no-hydro-file` (bulk hadrons made in the job, nothing else kept).
+- **Au+Au jets, campaign setting:** `prod_jet` (two stages: MUSIC_1 background, then MUSIC_2 with jet deposition) with `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both`: one background per 15 jet events, pair file and particlize file written. An "event" is a jet event.
+- **O+O, hadron files only:** `prod_isr --bulk-hadrons 10 --no-particlize --no-hydro-file` (bulk hadrons made in the job, nothing else kept).
 
 The rates are events per hour for the whole machine, from the campaign's makespan.
 
@@ -303,6 +303,7 @@ mkdir -p /scratch/lbt_cache
 OMP_NUM_THREADS=3 MUSIC_CUDA_SYNC=block LBT_TABLE_CACHE=/scratch/lbt_cache/lbt_tables_v1.bin \
   ./run_jobs.sh -j 10 --mps --stagger 12 60 45 0 out_c --pthat-bins 10-20,20-30,30-40 \
   --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+# from any folder: glacier-run-jobs --driver jet-wake with the same arguments
 ```
 
 With Docker on two GPUs, `tools/launch_2gpu.sh` (Au+Au) and `tools/launch_2gpu_oo.sh` (O+O) start one container and one MPS daemon per GPU, with the settings above as their defaults (Au+Au: 10 jobs and 3 threads per GPU, the LBT cache, `--stagger 12`).
@@ -312,6 +313,7 @@ With Docker on two GPUs, `tools/launch_2gpu.sh` (Au+Au) and `tools/launch_2gpu_o
 ```bash
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive MUSIC_CUDA_SYNC=block \
   ./run_jobs.sh -j 4 --mps 20 25 0
+# from any folder: glacier-run-jobs --driver jet-wake -j 4 --mps 20 25 0
 ```
 
 For O+O: `OMP_NUM_THREADS=2` and `-j 8 --mps`.
@@ -322,6 +324,7 @@ For O+O: `OMP_NUM_THREADS=2` and `-j 8 --mps`.
 export LBT_TABLE_CACHE=/path/on/local/disk/lbt_tables_v1.bin
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
   ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
+# from any folder: glacier-run-jobs --driver jet-wake -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
 ```
 
 `-j 4` with 4 threads was not better than `-j 3`. `--mps` and `MUSIC_CUDA_SYNC` don't apply. Keep the Mac awake for long campaigns (`caffeinate -i ./run_jobs.sh ...`).

@@ -1,6 +1,6 @@
 # Au+Au jets in two stages: the real wake
 
-`prod_AuAu_0_10_jet` is the main production: 0–10 % Au+Au collisions at 200 GeV (3D MC-Glauber strings, MUSIC on the GPU) with a hard jet whose energy loss feeds back into the medium. Each event is written as a **pair** of hydro evolutions, the background and the same event with the jet, and, for hadron-level work, as the freeze-out surfaces and partons that a second stage turns into hadrons on CPUs. Use it for the medium response to jets (the wake) in hydro and in hadrons, for jet observables with a realistic background, and as training data for the ML hydro surrogates. This page goes from a single job to a campaign; the first two events are in [Your first event](https://glacier-hic.github.io/glacier/run/first-event/#2-two-auau-jet-events).
+`prod_jet` is the main production: 0–10 % Au+Au collisions at 200 GeV (3D MC-Glauber strings, MUSIC on the GPU) with a hard jet whose energy loss feeds back into the medium. Each event is written as a **pair** of hydro evolutions, the background and the same event with the jet, and, for hadron-level work, as the freeze-out surfaces and partons that a second stage turns into hadrons on CPUs. Use it for the medium response to jets (the wake) in hydro and in hadrons, for jet observables with a realistic background, and as training data for the ML hydro surrogates. This page goes from a single job to a campaign; the first two events are in [Your first event](https://glacier-hic.github.io/glacier/run/first-event/#2-two-auau-jet-events).
 
 ## How an event is made
 
@@ -17,7 +17,22 @@ The background leg doesn't depend on the jet. So a background can be **shared** 
 
 ## 1. Checks before a campaign
 
-The driver `run_prod_jet.py` runs one job: one seed, N events. Run these from the production folder (in the container: `/opt/glacier/production/prod_AuAu_0_10_jet`, Docker's start directory; on a Mac: your `glacier-examples` copy), with the output under a directory you can write (in the container, `--outdir /work/out_val` with your directory mounted at `/work`):
+The driver `run_prod_jet.py` runs one job: one seed, N events. `glacier-prod jet-wake` runs it from any folder (first tab); the script itself runs from the production folder (second tab; in the container `/opt/glacier/production/prod_jet`, Docker's start directory; on a Mac your `glacier-examples` copy). Write the output under a directory you can write (in the container, `--outdir /work/out_val` with your directory mounted at `/work`):
+
+**From any folder:**
+
+```bash
+# 1. the XML and the grid, checked; the job XML written, no event
+glacier-prod jet-wake --events 1 --seed 1 --dry-run --outdir out_val
+
+# 2. null test: MUSIC_2 without the liquefier must reproduce the background bit for bit
+glacier-prod jet-wake --events 1 --seed 901 --write-particlize both --no-deposit --outdir out_val
+
+# 3. validation: the hadrons are also made in the job, to compare with stage 2
+glacier-prod jet-wake --events 2 --seed 900 --write-particlize both --validate-inline --outdir out_val
+```
+
+**In the production folder:**
 
 ```bash
 # 1. the XML and the grid, checked; the job XML written, no event
@@ -38,7 +53,7 @@ p = P('out_val/AuAu_0_10_jet_seed0901_particlize.h5'); \
 print(np.array_equal(p.surface('jet', 0), p.surface('bg', 0)))"      # True
 ```
 
-- **Validation.** `hadronize.py --use-stored-seeds` on the validation file must reproduce the in-job hadrons bit for bit (run it without `--keep-bits-*` or `--eta-max`). The script is in *Checks before a campaign* of the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#checks-before-a-campaign). `--validate-inline` changes the jet sample of a seed (it adds tasks, which shifts the energy loss's random streams): use it for validation jobs only.
+- **Validation.** `hadronize.py --use-stored-seeds` on the validation file must reproduce the in-job hadrons bit for bit (run it without `--keep-bits-*` or `--eta-max`). The script is in *Checks before a campaign* of the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#checks-before-a-campaign). `--validate-inline` changes the jet sample of a seed (it adds tasks, which shifts the energy loss's random streams): use it for validation jobs only.
 - **One event with a jet:** `diag/n_droplets > 0`, and the legs differ only after the first deposit.
 
 With pT̂ windows, also run the null test with the windows (`--pthat-bins … --no-deposit`). For hardware checks (GPU found, settings arrived) see [Checking a run](https://glacier-hic.github.io/glacier/run/clusters/#checking-a-run).
@@ -49,6 +64,7 @@ With pT̂ windows, also run the null test with the windows (`--pthat-bins … --
 
 ```text
 ./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [run_prod_jet.py options]
+glacier-run-jobs --driver jet-wake ...    # the same arguments, from any folder (OUTDIR default ./out)
 ```
 
 | argument          |                                                                                                                    |
@@ -66,7 +82,7 @@ With pT̂ windows, also run the null test with the windows (`--pthat-bins … --
 - **A seed is a set of collisions.** The same seed gives the same background in every campaign, whatever the jet settings. That is what paired comparisons want, and wrong for campaigns meant as more statistics: use `FIRST_SEED 0` for those.
 - `--mps` (CUDA only) lets the P jobs share the GPU through CUDA MPS; `--stagger S` starts the first P jobs S seconds apart. Both are discussed in [Clusters](https://glacier-hic.github.io/glacier/run/clusters/#launch-settings).
 - At the end, `OUTDIR/run_jobs.finished` is written; each job leaves `<stem>.log`, `<stem>.json` and `<stem>.xml`.
-- `--eloss-threads -1` runs the showers of an event in parallel (X-SCAPE `<Eloss><nThreads>`; off by default here). It changes the showers of a seed, and gains nothing measurable here: the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_OO_isr`), where it is the default; details in the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#parallel-showers).
+- `--eloss-threads -1` runs the showers of an event in parallel (X-SCAPE `<Eloss><nThreads>`; off by default here). It changes the showers of a seed, and gains nothing measurable here: the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_isr`), where it is the default; details in the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#parallel-showers).
 - `--active-region 1e-5` lets the GPU evolve only the region with matter and keep the vacuum frozen (MUSIC4GPU `<active_region_eps>`; **off by default**; CUDA and Metal). GPU kernel time ×0.69 with the late step, ×0.74 with `--late-dtau 0`. The medium changes at float rounding, the wake energy by ~0.8 % per event, unbiased; hadron-level checks are still open. One setting per campaign: [the active region](https://glacier-hic.github.io/glacier/about/gpu/#the-active-region-opt-in).
 - `--no-hydro-fixes` switches off MUSIC4GPU's [conservation fixes](https://glacier-hic.github.io/glacier/about/gpu/#the-conservation-fixes-on-by-default) (on by default since 2026-11-17): only to continue a campaign begun before them. The job's `.json` records the setting (`"hydro"`).
 
@@ -114,7 +130,7 @@ The cut only selects events; the analysis applies its own. So Y must be looser t
 - **MUSIC_2 from MUSIC_1's state.** Bit-identical output, ~25 core-s less per jet event; `--no-music2-restart` turns it off. Every job log says `restart` at the start, on or off.
 - **EOS 91** (hotQCD with the SMASH hadron list), which iSS decays itself; `--eos 9` only to rerun older campaigns.
 - **The liquefier's frame** is the Bjorken frame (`<CausalLiquefier><frame>bjorken</frame>`, [The physics](https://glacier-hic.github.io/glacier/about/physics/#5-energymomentum-deposition-the-causalliquefier)): forward droplets spread as midrapidity ones do. Campaigns made before 2026-11 used the lab frame, which deposits forward droplets displaced and far too narrow; `--liquefier-frame lab` reproduces them. Only droplets at η_s = 0 deposit the same in both: the lab frame pulls the others toward midrapidity (by 0.4 units already at η_s = 1), so the wake at |η_s| < 1 differs by 3 % in energy at RHIC, and by 19 % for Z+jet events at the LHC, where most droplets are made forward. `--liquefier-frame fluid` diffuses each droplet in the rest frame of the background fluid where it was made. It agrees with the Bjorken frame along η_s and in energy, but moves late deposits outward with the radial flow; FastHydro does not support it yet. **Do not mix frames in a wake analysis.** The pair file records it (`liquefier_frame`).
-- **To choose it:** `run_prod_jet.py ... --liquefier-frame fluid`, or the same flag after `run_jobs.sh`'s arguments (`./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid`).
+- **To choose it:** `run_prod_jet.py ... --liquefier-frame fluid`, or the same flag after `run_jobs.sh`'s arguments (`./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid`, or from any folder `glacier-run-jobs --driver jet-wake -j 2 20 25 0 out_fluid --liquefier-frame fluid`).
 - **Use a new output directory per frame:** `run_jobs.sh` skips completed jobs whatever their frame.
 - **Needs an X-SCAPE with the option.** The script refuses an older build; images from before 2026-11 have only the lab frame.
 - **The frames compared** on the same events (Au+Au, LHC Z+jet, single quarks at fixed rapidity and energy): glacier-analysis's `validation/liquefier_frame_test/`. Per jet, the lab error depends on the jet's rapidity, not its energy. The fluid frame makes the wake about 1.5 % harder.
@@ -124,11 +140,11 @@ The cut only selects events; the analysis applies its own. So Y must be looser t
 
 `--extra-hard` adds the event's other hard scatterings above a threshold p₀ (the XML's `<extraHard><pTHatMin>`, 10 GeV for Au+Au) to every jet event, showered in the jet leg with the trigger; `--hard none --extra-hard` gives minimum-bias events. At 200 GeV they are rare (~0.13 per 0–10 % event above 10 GeV), at the LHC they are not (~15 per 0–10 % Pb+Pb event above 15 GeV). Without the option nothing changes, and with it the trigger, `jet_frag` and `bulk_bg` stay bit-identical for the same seed. Everything about it: [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md).
 
-Every option of `run_prod_jet.py`: the *Options* table of the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md#options).
+Every option of `run_prod_jet.py`: the *Options* table of the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md#options).
 
 ## 3. Stage 2: hadronization on CPUs
 
-`hadronize.py` turns one particlize file into hadrons: iSS samples both stored surfaces (with viscous corrections), Pythia fragments the stored partons. It needs no GPU and no MUSIC. `run_hadronize.py` runs it over a whole campaign, `-j P` files at a time, and skips files whose hadrons are complete:
+`hadronize.py` turns one particlize file into hadrons: iSS samples both stored surfaces (with viscous corrections), and Colorless hadronization (X-SCAPE's `ColorlessHadronization`: strings formed without the partons' colour tags, fragmented by Pythia 8's Lund model) turns the stored partons into hadrons, the holes separately into hadrons with `pstat −1`. It needs no GPU and no MUSIC. `run_hadronize.py` runs it over a whole campaign, `-j P` files at a time, and skips files whose hadrons are complete:
 
 **Docker:**
 
@@ -142,7 +158,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e OMP_NUM_THREADS=2 \
 **Apptainer:**
 
 ```bash
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 apptainer exec --env OMP_NUM_THREADS=2 --pwd "$PROD" --bind "$SCRATCH/prod:/work" \
   glacier_prod.sif ./run_hadronize.py /work/AuAu_a -j 8 --oversample 500 --n-frag 50
 ```
@@ -150,26 +166,27 @@ apptainer exec --env OMP_NUM_THREADS=2 --pwd "$PROD" --bind "$SCRATCH/prod:/work
 **Mac / source build:**
 
 ```bash
-python run_hadronize.py out_had -j 8 --oversample 500 --n-frag 50
+glacier-hadronize out_had -j 8 --oversample 500 --n-frag 50     # from any directory
+python run_hadronize.py out_had -j 8 --oversample 500 --n-frag 50   # the same, in prod_jet/
 ```
 
-Inputs are directories, particlize files or quoted globs. Per production file it writes `<stem>_hadrons_bulk_jet.h5`, `<stem>_hadrons_bulk_bg.h5` and `<stem>_hadrons_jet_frag.h5` next to it.
+`glacier-hadronize` (GLACIER 1.1 on: the Mac wheel, a source build, the 1.1 images) is `run_hadronize.py` as a command, with the same options and the same hadrons; the scripts stay. Inputs are directories, particlize files or quoted globs. Per production file it writes `<stem>_hadrons_bulk_jet.h5`, `<stem>_hadrons_bulk_bg.h5` and `<stem>_hadrons_jet_frag.h5` next to it.
 
-| option                               |                                                                                                                                                                                                                                                       |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-j P`                               | processes at once, ~1.4–1.7 GB and one core each                                                                                                                                                                                                      |
-| `--oversample N`                     | iSS samples per jet-leg surface (default 100)                                                                                                                                                                                                         |
-| `--n-frag K`                         | Pythia fragmentations of the partons per event                                                                                                                                                                                                        |
-| `--oversample-bg auto`               | a background shared by N events gets N × the samples: the optimal split for jet − background under `--reuse`                                                                                                                                          |
-| `--oversample-bg per-pthat-bin`      | for `--pthat-bins` campaigns analysed per window: M × the samples (M = `--jets-per-bin`)                                                                                                                                                              |
-| `--correlated`                       | correlated jet/background sampling: jet − background ~8× less noisy at                                                                                                                                                                                |
-| `--keep-bits-p B`, `--keep-bits-x B` | round momenta and positions to B mantissa bits: `12` and `8` store 58 % of the bytes with no visible effect on ensemble observables                                                                                                                   |
-| `--eta-max X`, `--charged`, `--no-x` | store only                                                                                                                                                                                                                                            |
-| `--tags`                             | a subset of `bulk_jet,bulk_bg,jet_frag`                                                                                                                                                                                                               |
-| `--decay-level base\|legacy`         | the jets' decay level: `base` (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or `legacy` (Pythia decays them, as older productions did); [Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top |
-| `--follow`                           | keep running next to a stage 1 that is still writing; stop when its campaign is finished                                                                                                                                                              |
-| `--dry-run`                          | show the plan only                                                                                                                                                                                                                                    |
-| `--force`                            | redo complete files (e.g. with other settings)                                                                                                                                                                                                        |
+| option                               |                                                                                                                                                                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-j P`                               | processes at once, ~1.4–1.7 GB and one core each                                                                                                                                                                                                                                          |
+| `--oversample N`                     | iSS samples per jet-leg surface (default 100)                                                                                                                                                                                                                                             |
+| `--n-frag K`                         | Colorless hadronizations of each event's stored partons (default 10): K independent fragmentations of the same partons, each with its own seed, stored as K samples of the event's jet (average over them, as over iSS oversamples); `<JetHadronization>` of `hadronize.xml` sets them up |
+| `--oversample-bg auto`               | a background shared by N events gets N × the samples: the optimal split for jet − background under `--reuse`                                                                                                                                                                              |
+| `--oversample-bg per-pthat-bin`      | for `--pthat-bins` campaigns analysed per window: M × the samples (M = `--jets-per-bin`)                                                                                                                                                                                                  |
+| `--correlated`                       | correlated jet/background sampling: jet − background ~8× less noisy at                                                                                                                                                                                                                    |
+| `--keep-bits-p B`, `--keep-bits-x B` | round momenta and positions to B mantissa bits: `12` and `8` store 58 % of the bytes with no visible effect on ensemble observables                                                                                                                                                       |
+| `--eta-max X`, `--charged`, `--no-x` | store only                                                                                                                                                                                                                                                                                |
+| `--tags`                             | a subset of `bulk_jet,bulk_bg,jet_frag`                                                                                                                                                                                                                                                   |
+| `--decay-level base\|legacy`         | the jets' decay level: `base` (default; π⁰, η, Σ⁰, K⁰ undecayed, as iSS stores the bulk; decayed when read) or `legacy` (Pythia decays them, as older productions did); [Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top                                     |
+| `--follow`                           | keep running next to a stage 1 that is still writing; stop when its campaign is finished                                                                                                                                                                                                  |
+| `--dry-run`                          | show the plan only                                                                                                                                                                                                                                                                        |
+| `--force`                            | redo complete files (e.g. with other settings)                                                                                                                                                                                                                                            |
 
 Decide the hadron settings once per campaign
 
@@ -177,9 +194,19 @@ The precision (`--keep-bits-*`), the selection (`--eta-max`, `--charged`, `--no-
 
 **Alongside production.** Start `run_hadronize.py --follow` next to `run_jobs.sh`; it hadronizes each file as its job completes and stops when the campaign writes `run_jobs.finished`. On a machine whose cores are the limit, its cores come out of stage 1's rate, so on clusters stage 2 usually runs separately on CPU nodes ([SLURM](https://glacier-hic.github.io/glacier/run/clusters/#stage-2-on-cpu-nodes)). Only the particlize files need to travel there: they are self-contained.
 
+Another hadronization of a campaign next to the first (other seeds or settings, the bulk kept), the jets of hadrons-only jobs made again, and the checks: [Hadronization](https://glacier-hic.github.io/glacier/run/hadronization/index.md).
+
 ### Hadrons in the job (`--hadrons-only`)
 
 For campaigns with little or no oversampling (1–10 samples per jet event), the hadrons can be made in the GPU job itself: `run_prod_jet.py --hadrons-only` writes only the three hadron files, the undecayed bulk hadrons (`*_primary.h5`, for SMASH later; `--keep-primaries 0` turns them off) and the `.json`. No pair or particlize file, no stage 2:
+
+**From any folder:**
+
+```bash
+glacier-run-jobs --driver jet-wake -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --hadrons-only
+```
+
+**In the production folder:**
 
 ```bash
 ./run_jobs.sh -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --hadrons-only
@@ -203,6 +230,7 @@ docker run -d --name c1 --gpus all --user "$(id -u):$(id -g)" \
     /work/AuAu_0_10_pth10-40_eta06_c1 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
 docker logs -f c1             # progress;  docker stop c1 stops it cleanly
+# or the command glacier-run-jobs --driver jet-wake with the same arguments instead of ./run_jobs.sh
 ```
 
 `-j 6` with 3 threads each suits one GPU with ~24 cores and 64 GB; size `-j` to your machine (~2–3 cores and ~7 GB per job).
@@ -210,7 +238,7 @@ docker logs -f c1             # progress;  docker stop c1 stops it cleanly
 **Apptainer:**
 
 ```bash
-PROD=/opt/glacier/production/prod_AuAu_0_10_jet
+PROD=/opt/glacier/production/prod_jet
 mkdir -p $SCRATCH/prod/lbt_cache
 apptainer exec --nv \
   --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
@@ -219,6 +247,8 @@ apptainer exec --nv \
   ./run_jobs.sh -j 6 --stagger 12 --campaign pth10-40_eta06_c1 67 15 0 \
     /work/AuAu_0_10_pth10-40_eta06_c1 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+# or glacier-run-jobs --driver jet-wake with the same arguments instead of ./run_jobs.sh
+# (then --pwd "$PROD" is not needed)
 ```
 
 On a SLURM cluster use the array script instead: [Clusters](https://glacier-hic.github.io/glacier/run/clusters/#slurm-one-gpu-per-array-task).
@@ -226,15 +256,25 @@ On a SLURM cluster use the array script instead: [Clusters](https://glacier-hic.
 **Mac:**
 
 ```bash
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
+cd ~/glacier-work/production/prod_jet
 OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
   caffeinate -i ./run_jobs.sh -j 3 --campaign pth10-40_eta06_c1 67 15 0 ~/glacier-work/prod/AuAu_c1 \
     --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+# from any folder: caffeinate -i glacier-run-jobs --driver jet-wake with the same arguments
 ```
 
 On a Mac, split the cores between the jobs (`-j` × threads ≈ the performance cores) and use `passive`, or several jobs gain nothing; `--mps` is CUDA only. `caffeinate -i` keeps the Mac awake.
 
 That is 67 jobs × 15 events = 1,005 events on 67 backgrounds. Then stage 2, with the background sampled per window and the hadrons rounded:
+
+**From any folder:**
+
+```bash
+glacier-hadronize /work/AuAu_0_10_pth10-40_eta06_c1 -j 16 \
+  --oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8
+```
+
+**In the production folder:**
 
 ```bash
 ./run_hadronize.py /work/AuAu_0_10_pth10-40_eta06_c1 -j 16 \
@@ -276,6 +316,6 @@ When the medium's response to the jet is not needed (inclusive jet and hadron RA
 
 - **Watch and check it:** `tools/jobmon.py OUTDIR --watch`, and the deposition check `tools/check_deposition.py OUTDIR` (Mac wheel: `glacier-jobmon`, `glacier-check-deposition`), which flags the rare job whose jets deposited far less than the rest: [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/#monitoring-a-campaign).
 - **Move the files:** `--what h5` (particlize + hadron files) for the analysis, `--what pair` for FNO training: [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md).
-- **Analyse:** [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md) (HadronFileReader, cross-section weights, jet − background), [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md), [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md) (`run_h5toROOT.py`), [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md) (Nch, [pT], vₙ{2}).
+- **Analyse:** [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md) (HadronFileReader, cross-section weights, jet − background), [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md), [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md) (`glacier-to-root`), [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md) (Nch, [pT], vₙ{2}).
 
-Full details, every option and the measurements: [`prod_AuAu_0_10_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_AuAu_0_10_jet/README.md) and [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md).
+Full details, every option and the measurements: [`prod_jet/README.md`](https://github.com/glacier-hic/glacier/blob/main/production/prod_jet/README.md) and [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md).

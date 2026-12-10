@@ -14,9 +14,9 @@ You do **not** need Xcode, Homebrew, conda, Docker or an Apple developer account
 
 Releases
 
-The wheels are attached to the [glacier releases](https://github.com/glacier-hic/glacier/releases). The current release is **v1.0.0**; check that page for the latest. Each release carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 175 MB), the `pyglacier` wheel (the Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every package of the environment with its exact version and checksum. You install from the lock file, so every Mac gets exactly the same software.
+The wheels are attached to the [glacier releases](https://github.com/glacier-hic/glacier/releases). The current release is **v1.1.0**; check that page for the latest. Each release carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 175 MB), the `pyglacier` wheel (the Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every package of the environment with its exact version and checksum. You install from the lock file, so every Mac gets exactly the same software.
 
-**Version numbers:** a release has GLACIER's number (glacier-macos 1.0.0 = glacier `v1.0.0` = pyglacier 1.0.0), the same number as the production containers of that release (`cu126-v1.0.0`, `cu130-v1.0.0`, `cu124-v1.0.0`), which are built from the same manifest. GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape` and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
+**Version numbers:** a release has GLACIER's number (glacier-macos 1.1.0 = glacier `v1.1.0` = pyglacier 1.1.0), the same number as the production containers of that release (`cu126-v1.1.0`, `cu130-v1.1.0`, `cu124-v1.1.0`), which are built from the same manifest. GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape` and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
 
 ### Pasting commands into the Terminal (zsh)
 
@@ -44,16 +44,15 @@ The script, [`install.sh`](https://github.com/glacier-hic/glacier/blob/main/pack
 It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded) and ends with `GLACIER VER is installed in ...` and the line that activates the environment. Then, line by line, the analyses, your first event and its analysis (steps 5 and 6):
 
 ```bash
-source ~/.venvs/glacier-1.0.0/bin/activate
+source ~/.venvs/glacier-1.1.0/bin/activate
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-examples ~/glacier-work
-cd ~/glacier-work/production/prod_AuAu_0_10_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
 The `source` line is the one the script printed; it is needed in every new Terminal window. The clone of the analyses is needed once.
 
-Options go after `sh -s --`, for example `... | sh -s -- --version 1.0.0 --examples ~/glacier-work`:
+Options go after `sh -s --`, for example `... | sh -s -- --version 1.1.0 --examples ~/glacier-work`:
 
 | option                      | does                                                                                                    |
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -82,7 +81,7 @@ Then open a new Terminal window (or run `source ~/.local/bin/env`) so that `uv` 
 `VER` is the latest release on the [Releases page](https://github.com/glacier-hic/glacier/releases).
 
 ```bash
-VER=1.0.0
+VER=1.1.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -94,7 +93,7 @@ uv downloads Python 3.13 and about 200 MB of packages, which takes seconds to a 
 
 - `--managed-python` makes uv use its own Python, never one from Homebrew, conda or python.org that happens to be installed, so nothing outside the environment is used.
 - `uv pip sync` installs exactly what the lock lists, hash-checked, and removes anything else.
-- `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where you use X-SCAPE. Your prompt then starts with `(glacier-1.0.0)`.
+- `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where you use X-SCAPE. Your prompt then starts with `(glacier-1.1.0)`.
 
 ## Step 3: fetch the LBT tables
 
@@ -122,14 +121,13 @@ When an event runs, MUSIC prints the GPU it uses when it starts: `[MUSIC-GPU] Me
 ## Step 5: copy the examples and run one event
 
 ```bash
+glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 glacier-examples ~/glacier-work
 glacier-utils ~/glacier-work/utils
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
-python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 ```
 
-`glacier-examples` copies every example into a directory of yours: the production scripts, the Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production notebooks and the user XMLs. The examples write next to themselves, so they run from this copy. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt. The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event). `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`, `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are commands of the environment ([Command reference](#command-reference)). Neither ever overwrites: for a fresh copy, give a new directory.
+`glacier-prod jet` runs the wheel's one-stage driver from any folder; `../config/X.xml` is the production's config folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). `glacier-examples` copies every example into a directory of yours, to read, edit and run: the production scripts, the Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so they run from this copy; inside `~/glacier-work/production`, `glacier-prod` runs the copy's drivers, edited ones too. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt. The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event). `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`, `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are commands of the environment ([Command reference](#command-reference)). Neither ever overwrites: for a fresh copy, give a new directory.
 
 The event is one central Au+Au collision at 200 GeV with a jet through the [one-stage chain](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md): 3dMCGlauber, Pythia, 3+1D MUSIC on the GPU, MATTER + LBT with recoils and holes (the LBT tables come with the installation), Colorless + iSS. It writes two hadron files to `~/glacier-work/out_auau/` and records its seed in `~/glacier-work/seeds_used.tsv`. What it did: [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md).
 
@@ -190,10 +188,26 @@ glacier-run -w ~/glacier-work/runs/pp -u "$(python -c 'import xscape; print(xsca
 
 ## Running the productions
 
-The productions run from your copy of the examples, with the same options as on a GPU server or in the container.
+The productions run with the same options as on a GPU server or in the container: one job with `glacier-prod`, a campaign with `run_jobs.sh` in your copy of the examples (or `glacier-run-jobs`), the hadrons with `glacier-hadronize` ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)).
+
+**From any folder:**
 
 ```bash
-cd ~/glacier-work/production/prod_AuAu_0_10_jet
+# Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
+glacier-prod jet-wake --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
+
+# a campaign: 20 jobs x 25 events, unique seeds, 3 jobs at a time on the GPU (its own OUTDIR)
+OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
+  glacier-run-jobs --driver jet-wake -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out_test --write-particlize both
+
+# stage 2 (hadronization) on the CPU
+glacier-hadronize ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
+```
+
+**In the production folder:**
+
+```bash
+cd ~/glacier-work/production/prod_jet
 
 # Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
 python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
@@ -209,8 +223,8 @@ python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 5
 - **Put OUTDIR one level inside a directory of yours** (`~/glacier-work/prod/out`): every job records its seed in `OUTDIR/../seeds_used.tsv`.
 - **Your own physics settings:** copy a user XML from `~/glacier-work/production/config/`, edit it and pass it with `--user-xml my.xml`.
 - **Several jobs at once:** on an M3 Max, `-j 3` with `OMP_NUM_THREADS=5` and `OMP_WAIT_POLICY=passive` gave the most events per hour; aim for `-j` × threads ≈ the number of performance cores. Without `passive`, idle OpenMP threads spin and slow the other jobs down.
-- **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...`.
-- **ROOT output** (`run_h5toROOT.py` with ROOT) needs PyROOT, which this environment does not have; uproot writes and reads the ROOT files instead.
+- **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...` (or `caffeinate -i glacier-run-jobs --driver jet-wake ...`).
+- **ROOT output** (`glacier-to-root` with ROOT) needs PyROOT, which this environment does not have; uproot writes and reads the ROOT files instead.
 - **The extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV** (`run_prod_jet.py --extra-hard`, `--hard none`, `../config/OO_5360_jet.xml`, `NeNe_5360_jet.xml`) need the 0.2.0 environment or later. An older one stops with the unknown-tag message for `<extraHard>`: install the new release next to it.
 
 **Plan, watch and upload with the tools.** `glacier-prodwizard` writes the launch commands for this Mac with the measured settings (machine `mac_wheel`: this environment, your copy of the examples, `run_jobs.sh`) and estimates the duration, disk and memory; it never starts jobs. `glacier-jobmon` watches the campaign.
@@ -268,7 +282,7 @@ The installed `pyglacier` points them at the wheel's drivers, so the scripts tha
 | --------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
 | `pythonic/oo_workflow.ipynb` (sections 4–6)                           | your copy of the examples   | the hadron files of your own run                                              |
 | `pythonic/oo_analysis.ipynb`                                          | your copy of the examples   | the O+O hadron files streamed from the OSDF (pelicanfs is in the environment) |
-| `prod_AuAu_0_10_jet/jet_wake.ipynb`                                   | your copy of the examples   | a pair file and its hadron files                                              |
+| `examples/analysis/jet_wake.ipynb`                                    | your copy of the examples   | a pair file and its hadron files                                              |
 | `analysis/tutorials/hadron_distributions.ipynb`, `jet_fastjet*.ipynb` | your glacier-analysis clone | a production directory                                                        |
 | `analysis/bulk/` (`bulk_obs.py`, notebooks)                           | your glacier-analysis clone | Nch, [pT] and vₙ of extras or minimum-bias files                              |
 
@@ -296,23 +310,27 @@ JupyterLab opens in your browser. Notebooks run with the environment's Python ("
 
 In the activated environment:
 
-| command                                   | does                                                                                                                                                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `glacier-fetch-data lbt [--from DIR]`     | the LBT tables into `~/Library/Caches/xscape` (or `$XSCAPE_CACHE`), checked and linked into this environment                                                              |
-| `glacier-selftest`                        | checks the environment: bindings, HDF5 filters, pelicanfs, paths, analysis packages, EoS table, LBT tables, one synthetic event                                           |
-| `glacier-examples [DEST]`                 | copies the examples to `DEST` (default `./examples`); never overwrites                                                                                                    |
-| `glacier-utils [DEST]`                    | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites                                                                                                 |
-| `glacier-run -w RUN_DIR -u USER_XML [-f]` | X-SCAPE's `runJetscape` on any user XML, in a directory of its own; checks the XML first ([above](#one-xml-glacier-run))                                                  |
-| `runJetscape USER_XML`                    | X-SCAPE's executable with this environment's data, in the current directory; stops if the directory lacks what the XML needs                                              |
-| `glacier-prodwizard`                      | plans a production (`tools/prodwizard.py`; `--machine mac_wheel`)                                                                                                         |
-| `glacier-jobmon OUTDIR`                   | watches a `run_jobs.sh` production (`tools/jobmon.py`; `--watch`, `--tui`)                                                                                                |
-| `glacier-check-deposition DIR`            | flags Au+Au jet jobs with far too little deposition (`tools/check_deposition.py`)                                                                                         |
-| `glacier-h5-inspect FILE.h5`              | any HDF5 file, GLACIER's formats decoded (`tools/h5_inspect.py`)                                                                                                          |
-| `glacier-osdf`                            | `ls`, `du`, `download`, `upload`, `rm` on the OSDF, `osdf:///fno4hic` (`tools/remote_transfer/js_osdf.py`), in this environment                                           |
-| `glacier-upload-follow OUTBASE REMOTE`    | uploads a running production's finished jobs to the OSDF (`tools/upload_follow.py`)                                                                                       |
-| `glacier-gcs`                             | the same transfers for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`); makes its own environment in `~/.cache/js_gcs` on first use; needs a service-account key |
+| command                                                  | does                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glacier-fetch-data lbt [--from DIR]`                    | the LBT tables into `~/Library/Caches/xscape` (or `$XSCAPE_CACHE`), checked and linked into this environment                                                                                                                                          |
+| `glacier-selftest`                                       | checks the environment: bindings, HDF5 filters, pelicanfs, paths, analysis packages, EoS table, LBT tables, one synthetic event                                                                                                                       |
+| `glacier-examples [DEST]`                                | copies the examples to `DEST` (default `./examples`); never overwrites                                                                                                                                                                                |
+| `glacier-utils [DEST]`                                   | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites                                                                                                                                                                             |
+| `glacier-prod NAME [options]`                            | one production job from any folder: `jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `hydro`, `isr`; `--list`; inside your copy of `production/`, its drivers ([The run commands](https://glacier-hic.github.io/glacier/run/commands/#1-one-job-a-driver)) |
+| `glacier-run-jobs [--driver NAME] ...`                   | a campaign of a driver, `-j P` at a time, resumable: `run_jobs.sh` from any folder                                                                                                                                                                    |
+| `glacier-hadronize OUTDIR`, `glacier-rehadronize MODE F` | the hadrons of a campaign's particlize files; a jet file's jets again ([Hadronization](https://glacier-hic.github.io/glacier/run/hadronization/index.md))                                                                                             |
+| `glacier-to-root`, `glacier-to-hepmc3`                   | hadron files to ROOT (uproot) and HepMC3                                                                                                                                                                                                              |
+| `glacier-run -w RUN_DIR -u USER_XML [-f]`                | X-SCAPE's `runJetscape` on any user XML, in a directory of its own; checks the XML first ([above](#one-xml-glacier-run))                                                                                                                              |
+| `runJetscape USER_XML`                                   | X-SCAPE's executable with this environment's data, in the current directory; stops if the directory lacks what the XML needs                                                                                                                          |
+| `glacier-prodwizard`                                     | plans a production (`tools/prodwizard.py`; `--machine mac_wheel`)                                                                                                                                                                                     |
+| `glacier-jobmon OUTDIR`                                  | watches a `run_jobs.sh` production (`tools/jobmon.py`; `--watch`, `--tui`)                                                                                                                                                                            |
+| `glacier-check-deposition DIR`                           | flags Au+Au jet jobs with far too little deposition (`tools/check_deposition.py`)                                                                                                                                                                     |
+| `glacier-h5-inspect FILE.h5`                             | any HDF5 file, GLACIER's formats decoded (`tools/h5_inspect.py`)                                                                                                                                                                                      |
+| `glacier-osdf`                                           | `ls`, `du`, `download`, `upload`, `rm` on the OSDF, `osdf:///fno4hic` (`tools/remote_transfer/js_osdf.py`), in this environment                                                                                                                       |
+| `glacier-upload-follow OUTBASE REMOTE`                   | uploads a running production's finished jobs to the OSDF (`tools/upload_follow.py`)                                                                                                                                                                   |
+| `glacier-gcs`                                            | the same transfers for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`); makes its own environment in `~/.cache/js_gcs` on first use; needs a service-account key                                                                             |
 
-The tool commands run the copies of the `tools/` scripts installed with the wheel, with the same options; `--help` shows them under the command's name.
+The tool commands run the copies of the `tools/` scripts installed with the wheel, with the same options; `--help` shows them under the command's name. Every command and where else it is: [Commands](https://glacier-hic.github.io/glacier/reference/commands/index.md).
 
 ## What runs with the wheel
 
@@ -320,8 +338,8 @@ The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and the FNO hydr
 
 |                                               | runs                                                                                                                                                                                                                                                                                                                    | does not run (why)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **productions**                               | `prod_AuAu_0_10/run_prod.py`, `prod_AuAu_0_10_jet/run_prod_jet.py` (also `--extra-hard`, `--hard none`, the 5.36 TeV O+O and Ne+Ne XMLs), `run_prod_vacuum.py`, `hadronize.py`, `run_hadronize.py`, `prod_OO_isr/run_prod_oo_isr.py`, `run_jobs.sh`                                                                     | `run_h5toROOT.py` with ROOT (PyROOT)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **examples**                                  | `pythonic/` (scripts and both notebooks), `python_modules/`, `per_event_loop.py`, `python_bulk_h5_writer.py`, `inspect_bulk_info.py`, `python_bulk_root_writer.py` (uproot); the analyses of [glacier-analysis](https://glacier-hic.github.io/glacier/install/analysis-env/#the-mac-wheel), cloned next to the examples | `python_fno_test.py` (PyTorch), `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, `prod_AuAu_0_10_jet/music_cpu_gpu_hydro.py` (a CPU MUSIC), `prod_OO_isr/hadro_compare/run_hadro_compare.sh` (two builds); of glacier-analysis: `analysis_root/` (ROOT), the movie step of `analysis/zjet/test/make_data.sh` (Visualization)                                                                                                                                                              |
+| **productions**                               | `prod_hydro/run_prod.py`, `prod_jet/run_prod_jet.py` (also `--extra-hard`, `--hard none`, the 5.36 TeV O+O and Ne+Ne XMLs), `run_prod_vacuum.py`, `hadronize.py`, `run_hadronize.py` (`glacier-hadronize`), `prod_isr/run_prod_oo_isr.py`, `run_jobs.sh`, `glacier-rehadronize`                                         | `glacier-to-root` with ROOT (PyROOT)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **examples**                                  | `pythonic/` (scripts and both notebooks), `python_modules/`, `per_event_loop.py`, `python_bulk_h5_writer.py`, `inspect_bulk_info.py`, `python_bulk_root_writer.py` (uproot); the analyses of [glacier-analysis](https://glacier-hic.github.io/glacier/install/analysis-env/#the-mac-wheel), cloned next to the examples | `python_fno_test.py` (PyTorch), `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, `examples/validation/music_cpu_gpu_hydro.py` (a CPU MUSIC), `examples/validation/hadro_compare/run_hadro_compare.sh` (two builds); of glacier-analysis: `analysis_root/` (ROOT), the movie step of `analysis/zjet/test/make_data.sh` (Visualization)                                                                                                                                                     |
 | **X-SCAPE's test XMLs** (installed `config/`) | `jetscape_user.xml`, `_MUSIC`, `_DIS`, `_photoproduction`, `_twostagehydro`, `_brick_hybrid_hadronization`, `_OO_ISR_MatterLBT_iColored`, `_FSFileTest` (TRENTo + free streaming + MUSIC)                                                                                                                               | the rest: the HepMC writer (`_rMatterLbt`, `_root_test`; `-f` runs them without it), ROOT writers (`BulkFastTest/`, `_dAu3d`), SMASH (`_AA_dukeTune`, `_sims` too), CLVisc, IPGlasma, test hydro files (`_HydroFile`, `_PbPb_hard_nPDF`; `_AA_dukeTune_InitialFromFile` reads `/data`), LHAPDF6 (`_nPDF_test`), automatic module setup off (`FVvsMUSIC/`, `_iMATTERMCGlauber*`, `_MUSICMainClockTest`, `_SMASH*`, `_test`); `_MCGlauberMUSIC` and `3D/` use a tag no main XML has (`<nEvents_MCGla>`) |
 
 ## Updating and removing
@@ -348,6 +366,16 @@ glacier-examples ~/glacier-work-$VER   # the examples of this release
 
 The analyses update on their own: `git -C ~/glacier-work/glacier-analysis pull`.
 
+**A patch release** (X.Y.Z, from 1.1.1) that changes only Python has just a new pyglacier wheel, with the production drivers, examples and tools; the large glacier-macos wheel stays the X.Y one. Install it as above, or update an X.Y environment in place (not while a campaign runs in it), then copy the new drivers next to your old copy, which is never overwritten:
+
+```bash
+VER=<patch version>
+curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
+uv pip sync glacier-$VER-cp313.lock.txt   # in the X.Y environment: replaces pyglacier only
+glacier-selftest
+glacier-examples ~/glacier-work-$VER
+```
+
 **Removing:**
 
 ```bash
@@ -372,7 +400,7 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 | LBT: `cannot open ... LBT-tables`                                                                                                                           | step 3 not done for this environment: `glacier-fetch-data lbt`                                                                                                                                                                                                       |
 | `glacier-fetch-data: ... file(s) missing or different`                                                                                                      | an interrupted download: `rm -rf ~/Library/Caches/xscape/LBT-tables-*` and run it again                                                                                                                                                                              |
 | `glacier-examples: ... exists and is not empty`                                                                                                             | it never overwrites: give another directory                                                                                                                                                                                                                          |
-| `python: can't open file 'run_prod_jet.py'`                                                                                                                 | run it from your copy, `~/glacier-work/production/prod_AuAu_0_10_jet`                                                                                                                                                                                                |
+| `python: can't open file 'run_prod_jet.py'`                                                                                                                 | run it from your copy, `~/glacier-work/production/prod_jet`                                                                                                                                                                                                          |
 | MUSIC slow, no GPU                                                                                                                                          | inside a virtual machine or a container there is no Metal GPU: run natively in Terminal                                                                                                                                                                              |
 | `ModuleNotFoundError: No module named 'pyglacier'` in a glacier-analysis script, or `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...`     | the environment is older than the readers glacier-analysis needs: glacier-analysis's main runs on GLACIER (`pyglacier`), so install the current GLACIER release; with a 1.9 environment check out glacier-analysis's tag `v1.9`                                      |
 | `ModuleNotFoundError: ROOT`                                                                                                                                 | ROOT is not part of this environment; uproot reads ROOT files                                                                                                                                                                                                        |
