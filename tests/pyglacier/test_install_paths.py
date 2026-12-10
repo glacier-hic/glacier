@@ -364,3 +364,47 @@ def test_example_xmls_parse():
         except ET.ParseError as e:
             bad.append(f"{xml.relative_to(example)}: {e}")
     assert not bad, bad
+
+
+def _git(*args, cwd):
+    import subprocess
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd,
+                   check=True, capture_output=True)
+
+
+@pytest.mark.skipif(__import__("shutil").which("git") is None, reason="needs git")
+def test_copy_from_an_untracked_folder_in_a_repository(tmp_path):
+    """An installed tree inside some other git repository (a project's .venv): git tracks nothing
+    there, so the copy takes every file instead of none (the 1.1.0 Mac wheel test found it)."""
+    repo = tmp_path / "project"
+    src = repo / ".venv" / "lib" / "site-packages" / "pyglacier" / "_tree" / "production"
+    (src / "prod_jet").mkdir(parents=True)
+    (src / "prod_jet" / "run_prod_jet.py").write_text("driver")
+    (repo / "README").write_text("x")
+    _git("init", "-q", cwd=repo)
+    _git("add", "README", cwd=repo)
+    _git("commit", "-qm", "x", cwd=repo)
+    assert copy_examples._tracked_files(str(src)) is None
+    dest = tmp_path / "copy"
+    copy_examples.copy_tree(str(src), str(dest))
+    assert (dest / "prod_jet" / "run_prod_jet.py").read_text() == "driver"
+
+
+@pytest.mark.skipif(__import__("shutil").which("git") is None, reason="needs git")
+def test_copy_from_a_checkout_takes_the_tracked_files_and_the_package_tree_all(monkeypatch, tmp_path):
+    """In a checkout: the tracked files only (an output next to them stays behind); pyglacier's
+    packaged tree is copied whole, without asking git, even inside a repository."""
+    repo = tmp_path / "glacier"
+    src = repo / "production"
+    (src / "prod_jet").mkdir(parents=True)
+    (src / "prod_jet" / "run_prod_jet.py").write_text("driver")
+    _git("init", "-q", cwd=repo)
+    _git("add", "production", cwd=repo)
+    _git("commit", "-qm", "x", cwd=repo)
+    (src / "prod_jet" / "notes.txt").write_text("untracked")
+    dest = tmp_path / "copy"
+    copy_examples.copy_tree(str(src), str(dest))
+    assert (dest / "prod_jet" / "run_prod_jet.py").is_file()
+    assert not (dest / "prod_jet" / "notes.txt").exists()
+    monkeypatch.setattr(paths, "package_tree", lambda: repo)
+    assert copy_examples._tracked_files(str(src)) is None

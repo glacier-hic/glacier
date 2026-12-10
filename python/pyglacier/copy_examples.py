@@ -38,6 +38,8 @@ import shutil
 import subprocess
 import sys
 
+from pathlib import Path
+
 from . import paths
 
 #: left out of a copy made outside git: outputs and caches
@@ -57,9 +59,23 @@ def _in_git_checkout(path: str) -> bool:
         path = parent
 
 
+def _in_package_tree(src: str) -> bool:
+    """``src`` is in pyglacier's packaged tree (pyglacier/_tree of an installed wheel)."""
+    tree = paths.package_tree()
+    if tree is None:
+        return False
+    try:
+        return Path(os.path.realpath(src)).is_relative_to(os.path.realpath(tree))
+    except (OSError, ValueError):
+        return False
+
+
 def _tracked_files(src: str) -> list[str] | None:
-    """The files git tracks under ``src`` (relative paths), or None outside a checkout."""
-    if not _in_git_checkout(src):
+    """The files git tracks under ``src`` (relative paths), or None: outside a checkout, in
+    pyglacier's packaged tree, or where git tracks nothing (an installed package in a venv that
+    sits inside some other git repository: there git lists nothing, and the copy must not come
+    out empty)."""
+    if _in_package_tree(src) or not _in_git_checkout(src):
         return None
     try:
         r = subprocess.run(["git", "-C", src, "ls-files", "-z", "."], capture_output=True,
@@ -68,7 +84,7 @@ def _tracked_files(src: str) -> list[str] | None:
         return None
     if r.returncode != 0:
         return None
-    return [f for f in r.stdout.decode().split("\0") if f]
+    return [f for f in r.stdout.decode().split("\0") if f] or None
 
 
 def copy_tree(src: str, dest: str, prog: str = "glacier-examples", skip=()) -> str:

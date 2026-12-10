@@ -106,6 +106,11 @@ scripts forward to the new commands.
 - `test_h5_tooling_imports_without_the_compiled_extension` passes with an editable install of
   pyglacier (`pip install -e python/`), whose finder had loaded the checkout's compiled core
   into the test's copy without it.
+- `glacier-examples` and `glacier-utils` copy everything from an installed package that sits in a
+  venv inside some other git repository (a project's `.venv`): they asked git for the tracked
+  files, git listed none, and the copy came out empty without an error (also in 1.0.0; found by
+  the 1.1.0 Mac wheel test). They now copy the packaged tree whole and use git only where it
+  tracks the files.
 
 ### Output
 
