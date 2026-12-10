@@ -69,6 +69,9 @@ scripts forward to the new commands.
   file) points at `hadronize.py --tags jet_frag` / `--check` instead of asking for
   `--store-partons`; `icolored` warns about partons without colour tags (LBT in the in-medium
   jet drivers), from which it makes no hadrons.
+- `.gitignore` (here and in glacier-analysis) leaves out editors' and IDEs' own files: VS Code
+  (`.vscode/`), JetBrains (`.idea/`), Visual Studio, Zed, Fleet, Eclipse, Sublime, Spyder,
+  Vim/Emacs backups, `.claude/settings.local.json`, `.DS_Store`.
 - `test_h5_tooling_imports_without_the_compiled_extension` passes with an editable install of
   pyglacier (`pip install -e python/`), whose finder had loaded the checkout's compiled core
   into the test's copy without it.
