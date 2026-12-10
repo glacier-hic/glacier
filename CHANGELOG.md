@@ -7,7 +7,7 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
-## 1.1.0 (release candidate, branch glacier-1.1.0-RC)
+## 1.1.0 (2026-12-10)
 
 Layout and names, no physics change: the files of the gate's eleven short productions (Au+Au
 two-stage, particlize-only and hadrons-only, O+O, Pb+Pb Z+jet and its vacuum reference, the
