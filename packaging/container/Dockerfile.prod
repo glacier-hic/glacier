@@ -279,9 +279,13 @@ RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
   && for s in glacier-entry glacier-examples glacier-utils glacier-jupyter; do \
       chmod 755 "/opt/glacier/packaging/container/$s" \
       && ln -s "/opt/glacier/packaging/container/$s" /usr/local/bin/ \
-      && ln -s "/opt/glacier/packaging/container/$s" "/usr/local/bin/xscape-${s#glacier-}" ; done
+      && ln -s "/opt/glacier/packaging/container/$s" "/usr/local/bin/xscape-${s#glacier-}" ; done \
+  && /opt/miniforge3/envs/xscape/bin/python /opt/glacier/packaging/container/make_commands.py
 # (xscape-entry, xscape-examples, xscape-utils, xscape-jupyter: the names up to js-contrib v1.9,
 #  until GLACIER 2.0)
+# make_commands.py: pyglacier's other commands ([project.scripts]: glacier-hadronize, glacier-to-root,
+# glacier-to-hepmc3, glacier-rehadronize, glacier-run-jobs), which pip would write if pyglacier
+# were pip-installed here (it is on PYTHONPATH)
 
 # PYTHONPATH: `import pyglacier` (and `import jetscape`, its shim), glacier-contrib's
 # FastHydro and PyFNOHydro from anywhere; the production scripts put pyglacier first on
@@ -304,6 +308,8 @@ RUN missing=$(ldd /opt/glacier/python/pyglacier/pyjetscape_core*.so \
   && cd /tmp && python /opt/glacier/packaging/container/image_check.py \
        $([ "$WITH_ANALYSIS" = 1 ] && echo --analysis) $([ "$WITH_VIZ" = 1 ] && echo --viz) \
   && if [ "$WITH_GCS" = 1 ]; then python -c "import gcsfs, google.cloud.storage; print('gcsfs', gcsfs.__version__)"; fi \
+  && glacier-hadronize --help > /dev/null && glacier-to-root --help > /dev/null && glacier-to-hepmc3 --help > /dev/null \
+  && glacier-rehadronize replay --help > /dev/null && glacier-run-jobs --help > /dev/null \
   && pelican --version | head -1 \
   && { echo "pelican CLI $PELICAN_VERSION, pelicanfs $(pip show pelicanfs | sed -n 's/^Version: //p')"; \
        echo "WITH_GCS=$WITH_GCS, WITH_ANALYSIS=$WITH_ANALYSIS, WITH_VIZ=$WITH_VIZ"; } \

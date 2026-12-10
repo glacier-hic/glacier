@@ -202,6 +202,7 @@ plugins:
           - run/auau-jet.md: the main production, Au+Au 0-10 % with a jet in two hydro legs; run_prod_jet.py, run_jobs.sh, hadronize.py
           - run/zjet-other.md: Z+jet, Pb+Pb and other systems by changing the user XML
           - run/extra-hard.md: extra hard scatterings per event, O+O and Ne+Ne, minimum bias
+          - run/hadronization.md: every way to make the hadrons, bulk (iSS) and jets (Colorless, iColored, Hybrid), in the job or afterwards from the particlize file (hadronize.py, run_hadronize.py) or a jet file's partons (glacier-rehadronize colorless, icolored, replay, negative); what each production stores, where the scripts are, checks
           - run/clusters.md: jobs per GPU, SLURM, several GPUs, jobmon, checking a run, troubleshooting
           - run/osdf.md: downloading, reading in place and uploading productions on the OSDF with js_osdf.py
         Analyse:
@@ -304,6 +305,7 @@ nav:
       - "Au+Au jets (two stages): the real wake": run/auau-jet.md
       - Z+jet and other systems: run/zjet-other.md
       - Multiple hard scatterings and minimum bias: run/extra-hard.md
+      - "Hadronization: every way": run/hadronization.md
       - Clusters, GPUs and monitoring: run/clusters.md
       - Data on the OSDF: run/osdf.md
   - Analyse:

@@ -85,6 +85,8 @@ glacier-examples = "pyglacier.copy_examples:main"
 glacier-utils = "pyglacier.copy_examples:utils_main"
 # the campaign runner (what the productions' run_jobs.sh run)
 glacier-run-jobs = "pyglacier.jobs:main"
+# hadronize particlize files: a campaign, P at a time (production/common/run_hadronize.py)
+glacier-hadronize = "pyglacier.run_hadronize:main"
 # hadronize a jet_frag file's jets again (colorless, icolored, replay, negative)
 glacier-rehadronize = "pyglacier.rehadronize:main"
 # hadron files -> ROOT (a campaign) and -> HepMC3 (for Rivet)

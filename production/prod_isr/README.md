@@ -30,6 +30,10 @@ IS: 3dMCGlauber (O16, positions only)
  -> SoftParticlization: iSS             bulk hadrons, only with --bulk-hadrons
 ```
 
+> **Experimental:** the jet hadronization here, iColored (the default) and Hybrid, is
+> experimental: settings and fixes are still changing, and results are model studies, not vetted.
+> Colorless, the hadronization of the productions in `prod_jet/`, is the reference.
+
 > **Analysing the output:** [`docs/notes/README_OO.md`](../../docs/notes/README_OO.md) (the per-event
 > record, cross-section and Ncoll weights, multiplicity, centrality, flow, jets, ROOT).
 

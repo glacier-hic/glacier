@@ -45,6 +45,16 @@ scripts forward to the new commands.
   `negative` refuses such files (Colorless already writes the holes' hadrons).
 - `rehadronize icolored` takes iColored's settings from the file's `jet_hadronization_xml`, else
   from the O+O user XML, or `--hadronization-xml` (it had a copy of an O+O job's block).
+- `glacier-hadronize`: stage 2 as a command, from any directory (`pyglacier.run_hadronize`, the
+  code of `run_hadronize.py`, which stays with its options and its own `hadronize.py`). It runs
+  `python -m pyglacier.hadronize` per file; the hadrons are the same, dataset for dataset (checked
+  on the gate's Au+Au two-stage files).
+- The production image has pyglacier's commands (`glacier-hadronize`, `glacier-to-root`,
+  `glacier-to-hepmc3`, `glacier-rehadronize`, `glacier-run-jobs`): pyglacier is on `PYTHONPATH` there, not
+  pip-installed, so `packaging/container/make_commands.py` writes them as pip would; the build
+  checks that they run.
+- Website: Run → Hadronization, every way to make the hadrons (bulk and jets, in the job or
+  afterwards), what each production stores for it, where the scripts are, and the checks.
 
 ### Changes
 
@@ -55,6 +65,13 @@ scripts forward to the new commands.
   hold links); the launchers and SLURM scripts also run 1.0.0's images.
 - `production/config/*.xml` and `*.yaml` are unchanged, comments and `<outputFilename>`
   included: every output stores their text.
+- `glacier-rehadronize` on a jet file `hadronize.py` made (its partons are in the particlize
+  file) points at `hadronize.py --tags jet_frag` / `--check` instead of asking for
+  `--store-partons`; `icolored` warns about partons without colour tags (LBT in the in-medium
+  jet drivers), from which it makes no hadrons.
+- `test_h5_tooling_imports_without_the_compiled_extension` passes with an editable install of
+  pyglacier (`pip install -e python/`), whose finder had loaded the checkout's compiled core
+  into the test's copy without it.
 
 ### Output
 

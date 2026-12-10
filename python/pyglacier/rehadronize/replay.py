@@ -52,7 +52,7 @@ import numpy as np
 from .. import prod as jsprod, workdir as jswd  # noqa: F401
 from ..prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: F401
                     options as jsopt, xmledit as jsxml)
-from ._common import config_dir, hadronizer_of
+from ._common import config_dir, hadronizer_of, no_partons_message
 
 #: the productions' config/ (user XMLs, hadronize.xml, grid YAMLs): production/config of the
 #: checkout or the installed tree; the scripts in production/common pass their own
@@ -278,9 +278,10 @@ def main(argv=None, config=None):
         sys.exit("rehadronize_jets.py: this PyJetscape has no hadronize_input (X-SCAPE "
                  "smash_ready or later)")
     hf = HadronFile(a.jet_frag, decay_to=None)                   # as stored: input and --check reference
-    if hf.tag != "jet_frag" or not hf.has_hadronization_input:
-        sys.exit(f"rehadronize_jets.py: {a.jet_frag} is no jet_frag file with "
-                 "hadronization_input/ (run_prod_oo_isr.py --store-hadronization-input)")
+    if hf.tag != "jet_frag":
+        sys.exit(f"rehadronize_jets.py: {a.jet_frag} is no jet_frag file")
+    if not hf.has_hadronization_input:
+        sys.exit(no_partons_message("rehadronize_jets.py", a.jet_frag, "hadronization_input/"))
     jh_xml = str(hf.attrs.get("jet_hadronization_xml", ""))
     if not jh_xml:
         sys.exit(f"rehadronize_jets.py: {a.jet_frag} has no jet_hadronization_xml")

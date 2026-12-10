@@ -219,7 +219,9 @@ Every option of `run_prod_jet.py`: the *Options* table of the
 ## 3. Stage 2: hadronization on CPUs
 
 `hadronize.py` turns one particlize file into hadrons: iSS samples both stored surfaces
-(with viscous corrections), Pythia fragments the stored partons. It needs no GPU and no MUSIC.
+(with viscous corrections), and Colorless hadronization (X-SCAPE's `ColorlessHadronization`: strings
+formed without the partons' colour tags, fragmented by Pythia 8's Lund model) turns the stored
+partons into hadrons, the holes separately into hadrons with `pstat −1`. It needs no GPU and no MUSIC.
 `run_hadronize.py` runs it over a whole campaign, `-j P` files at a time, and skips files whose
 hadrons are complete:
 
@@ -243,9 +245,12 @@ hadrons are complete:
 === "Mac / source build"
 
     ```bash
-    python run_hadronize.py out_had -j 8 --oversample 500 --n-frag 50
+    glacier-hadronize out_had -j 8 --oversample 500 --n-frag 50     # from any directory
+    python run_hadronize.py out_had -j 8 --oversample 500 --n-frag 50   # the same, in prod_jet/
     ```
 
+`glacier-hadronize` (GLACIER 1.1 on: the Mac wheel, a source build, the 1.1 images) is
+`run_hadronize.py` as a command, with the same options and the same hadrons; the scripts stay.
 Inputs are directories, particlize files or quoted globs. Per production file it writes
 `<stem>_hadrons_bulk_jet.h5`, `<stem>_hadrons_bulk_bg.h5` and `<stem>_hadrons_jet_frag.h5`
 next to it.
@@ -254,7 +259,7 @@ next to it.
 |---|---|
 | `-j P` | processes at once, ~1.4–1.7 GB and one core each |
 | `--oversample N` | iSS samples per jet-leg surface (default 100) |
-| `--n-frag K` | Pythia fragmentations of the partons per event |
+| `--n-frag K` | Colorless hadronizations of each event's stored partons (default 10): K independent fragmentations of the same partons, each with its own seed, stored as K samples of the event's jet (average over them, as over iSS oversamples); `<JetHadronization>` of `hadronize.xml` sets them up |
 | `--oversample-bg auto` | a background shared by N events gets N × the samples: the optimal split for jet − background under `--reuse` |
 | `--oversample-bg per-pthat-bin` | for `--pthat-bins` campaigns analysed per window: M × the samples (M = `--jets-per-bin`) |
 | `--correlated` | correlated jet/background sampling: jet − background ~8× less noisy at \|η\| < 1 for the same samples (not together with `--oversample-bg`) |
@@ -279,6 +284,9 @@ hadronizes each file as its job completes and stops when the campaign writes
 rate, so on clusters stage 2 usually runs separately on CPU nodes
 ([SLURM](clusters.md#stage-2-on-cpu-nodes)). Only the particlize files need to travel there:
 they are self-contained.
+
+Another hadronization of a campaign next to the first (other seeds or settings, the bulk kept),
+the jets of hadrons-only jobs made again, and the checks: [Hadronization](hadronization.md).
 
 ### Hadrons in the job (`--hadrons-only`)
 

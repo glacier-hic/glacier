@@ -91,6 +91,27 @@ def test_hadronizer_of(tmp_path):
     assert hadronizer_of(str(tmp_path / "missing.h5")) is None
 
 
+def test_a_two_stage_file_points_at_its_particlize_file(tmp_path):
+    """hadronize.py's jet_frag file keeps no partons/ (the particlize file has them): the
+    modes that need them say where they are and that hadronize.py is the way back."""
+    pytest.importorskip("h5py")
+    import h5py
+    from pyglacier.rehadronize._common import no_partons_message
+    f = _jet_frag(tmp_path / "S_seed0001_hadrons_jet_frag.h5", hadronize_xml="<jetscape/>",
+                  partons=False)
+    msg = no_partons_message("rehadronize_colorless.py", f)
+    assert "glacier-hadronize" in msg and "S_seed0001_particlize.h5 --check" in msg
+    assert "its particlize file" in msg                    # not there: named, not a path
+    with h5py.File(tmp_path / "S_seed0001_particlize.h5", "w"):
+        pass
+    assert str(tmp_path / "S_seed0001_particlize.h5") in no_partons_message("x", f)
+    # an O+O job without the stored inputs: the option that stores them
+    o = _jet_frag(tmp_path / "O_hadrons_jet_frag.h5", partons=False, jet_hadronization_xml=
+                  "<JetHadronization><name>iColored</name></JetHadronization>")
+    assert "--store-partons" in no_partons_message("x", o)
+    assert "--store-hadronization-input" in no_partons_message("x", o, "hadronization_input/")
+
+
 def test_replay_of_a_colorless_file_refuses_icolored_options(tmp_path, capsys):
     pytest.importorskip("h5py")
     from pyglacier.rehadronize import replay
@@ -240,3 +261,19 @@ def test_replay_check_reproduces_a_colorless_job(tmp_path):
         h["hadrons/p"][3] = p
     r = subprocess.run(replay + [str(bad), "--check"], capture_output=True, text=True, env=env)
     assert r.returncode == 1 and "MISMATCH" in r.stdout, r.stdout[-2000:]
+
+
+def test_icolored_warns_about_partons_without_colour_tags():
+    """LBT's partons in the in-medium jet drivers carry no colour tags: iColored makes no
+    strings from them (0 hadrons), so the mode warns before it starts."""
+    from pyglacier.rehadronize.icolored import untagged_fraction
+    p = np.zeros((4, 14))
+    p[:, 1] = [21, 1, -2, 211]           # gluon, d, ubar, a pion (not counted)
+    p[0, 12:14] = [101, 102]
+    p[1, 12] = 102
+    p[2, 13] = 101
+    assert untagged_fraction(p) == 0.0
+    p[0, 12:14] = 0                      # the gluon untagged
+    assert untagged_fraction(p) == pytest.approx(1 / 3)
+    p[0, 2] = -1                         # a hole: not counted
+    assert untagged_fraction(p) == 0.0

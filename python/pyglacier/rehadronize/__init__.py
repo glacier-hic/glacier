@@ -8,11 +8,17 @@ that holds what they need).
     glacier-rehadronize replay     F_hadrons_jet_frag.h5 --check       # the job's hadrons again
     glacier-rehadronize negative   F_hadrons_jet_frag.h5               # holes -> negative hadrons
 
+iColored (and Hybrid) are EXPERIMENTAL: icolored, and replay and negative of an iColored
+file, give model studies, not vetted results; Colorless is the productions' reference.
+
   colorless  Colorless (take_recoil) on the stored final partons (partons/); eCM from the
-             source job's XML or --ecm-hadronization; --job: the job's own settings and seeds.  Any campaign whose jet_frag file has
-             partons/ (run_prod_jet_single.py, run_prod_vacuum.py, run_prod_oo_isr.py
-             --store-partons, hadronize.py from a particlize file).
-  icolored   iColored on partons/ (optionally with beam ends); its settings from the file's
+             source job's XML or --ecm-hadronization; --job: the job's own settings and
+             seeds.  Any campaign whose jet_frag file has partons/ (run_prod_jet.py
+             --hadrons-only, run_prod_jet_single.py, run_prod_vacuum.py, run_prod_wake_2d.py,
+             run_prod_oo_isr.py --store-partons).  Not hadronize.py's jet_frag files: their partons are in
+             the particlize file; hadronize.py --tags jet_frag hadronizes them again.
+  icolored   iColored on partons/ that carry colour tags (vacuum jobs, O+O; not the in-medium
+             jet drivers' LBT partons, which have none); optionally with beam ends; settings from the file's
              jet_hadronization_xml when it is iColored's, else the O+O ISR user XML
              (config/OO_MCGlauber_MUSIC_isr.xml), or --hadronization-xml; the rest is the main
              XML's, as in the job.
@@ -21,7 +27,7 @@ that holds what they need).
              seeds (--new-seeds), other Pythia lines (--line) or decays off; a Colorless file
              (no hadronization_input/: Colorless keeps no record of its Pythia input) from its
              partons/: --check with the job's recorded settings and seeds (colorless --job),
-             --out through the colorless mode.
+             --out through the colorless mode.  A two-stage file: hadronize.py P.h5 --check.
   negative   iColored jobs only: the holes plus the colour partners as negative hadrons
              (needs partons/ and hadronization_input/).  Colorless already writes the holes'
              hadrons, with pstat -1, into the jet_frag file.

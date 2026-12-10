@@ -273,3 +273,29 @@ body.dz-noscroll {
     margin-left: 12.1rem;
   }
 }
+
+/* Tables whose last column holds the commands or descriptions: give it room, so long code in
+   the other columns does not squeeze it. Wrap such a table in
+   <div class="last-wide" markdown> ... </div>. */
+.md-typeset .last-wide table:not([class]) td:last-child {
+  min-width: 11.5em;
+}
+
+/* ... and with commands or file names in the other columns: keep those on one line. Wrap in
+   <div class="last-wide code-cols" markdown>. */
+.md-typeset .code-cols table:not([class]) td:not(:last-child) code {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+.md-typeset .code-cols table:not([class]) th,
+.md-typeset .code-cols table:not([class]) td,
+.md-typeset .all-code table:not([class]) th,
+.md-typeset .all-code table:not([class]) td {
+  padding: 0.6rem 0.5rem;
+}
+
+/* Tables of options and file names: keep every code span on one line (an option must not break
+   at its hyphens). Wrap in <div class="all-code" markdown>. */
+.md-typeset .all-code table:not([class]) td code {
+  white-space: nowrap;
+}

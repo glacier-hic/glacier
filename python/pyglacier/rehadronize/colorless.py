@@ -41,7 +41,7 @@ import numpy as np
 from .. import prod as jsprod, workdir as jswd  # noqa: F401
 from ..prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: F401
                     options as jsopt, xmledit as jsxml)
-from ._common import config_dir
+from ._common import config_dir, no_partons_message
 
 #: the productions' config/ (user XMLs, hadronize.xml, grid YAMLs): production/config of the
 #: checkout or the installed tree; the scripts in production/common pass their own
@@ -137,7 +137,7 @@ def main(argv=None, config=None) -> int:
         sys.exit(f"rehadronize_colorless.py: {out} exists (--force to overwrite)")
     with h5py.File(src) as h:
         if "partons/data" not in h:
-            sys.exit(f"rehadronize_colorless.py: {src} has no partons/ (run with --store-partons)")
+            sys.exit(no_partons_message("rehadronize_colorless.py", src))
         n = int(h.attrs["nunits_written"])
         po = h["partons/offsets"][: n + 1]
         par = h["partons/data"][: po[-1]].astype(np.float64)

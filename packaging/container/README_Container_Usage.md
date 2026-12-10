@@ -439,6 +439,10 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 | `glacier-utils [DEST]` | copies GLACIER's tools to `DEST` (default `/work/utils`) |
 | `glacier-jupyter [DIR] [options]` | JupyterLab in `DIR` (default `/work`), port `$JUPYTER_PORT` (8888); 0.0.0.0 in Docker, 127.0.0.1 in Apptainer (`$JUPYTER_IP`) |
 | `glacier-entry` | the entrypoint: a writable `HOME` for `docker --user`, then your command |
+| `glacier-to-root`, `glacier-to-hepmc3` | hadron files → ROOT (a campaign), → HepMC3 (images from GLACIER 1.1 on; before: `python -m pyglacier.h5_to_root`, `python -m pyglacier.hepmc3_out`) |
+| `glacier-hadronize INPUTS -j P [options]` | stage 2: a campaign's particlize files → hadron files, as `run_hadronize.py` (from 1.1 on) |
+| `glacier-rehadronize MODE` | a jet file's jets again: `colorless`, `icolored`, `replay`, `negative` (from 1.1 on; before: `python rehadronize_*.py` in `prod_OO_isr/`) |
+| `glacier-run-jobs` | the campaign runner the productions' `run_jobs.sh` call (from 1.1 on) |
 | `python /opt/glacier/packaging/container/image_check.py [--analysis] [--viz]` | checks the image |
 
 **Environment** (set in the image):

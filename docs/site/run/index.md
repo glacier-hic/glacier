@@ -48,7 +48,7 @@ or a [source build](../install/source.md).
     |---|---|---|
     | **in the production job** | `run_prod_jet.py --hadrons-only`, `run_prod_jet_single.py`, `run_prod_vacuum.py`, `run_prod_wake_2d.py`, `run_prod_oo_isr.py` (jets; the bulk with `--bulk-hadrons`) | the event itself, in the GPU job: the level is fixed with the job |
     | **afterwards, from the stored surfaces** (stage 2) | `run_hadronize.py OUT --decay-level ...` (passed on to `hadronize.py`) | the surfaces and partons of a two-stage job, which have no decay level: hadronize them again at another level at any time, on CPUs |
-    | **afterwards, from the stored partons** | `glacier-rehadronize colorless` / `icolored` / `replay` (the scripts `rehadronize_colorless.py`, `rehadronize_icolored.py`, `rehadronize_jets.py` in `production/common/`; `replay --check` redoes the job at the file's own level, `--decays off` writes the primary hadrons) | the jet partons a hadron file stores (`partons/`, or O+O's `hadronization_input/`): also for jets made in the job, of any campaign |
+    | **afterwards, from the stored partons** | `glacier-rehadronize colorless` / `icolored` / `replay` (the scripts `rehadronize_colorless.py`, `rehadronize_icolored.py`, `rehadronize_jets.py` in `production/common/`; `replay --check` redoes the job at the file's own level, `--decays off` writes the primary hadrons; [Hadronization](hadronization.md)) | the jet partons a hadron file stores (`partons/`, or O+O's `hadronization_input/`): also for jets made in the job, of any campaign |
 
     **Why base: flexibility, and no reruns on GPU nodes.** A decay cannot be undone, but it can
     always be done later. Files at the base level keep the decay choice open: the same files give
@@ -124,8 +124,8 @@ for campaigns. In the container they are under
 | `prod_jet`, one hydro leg (`run_prod_jet_single.py`) | Au+Au with a jet in one MUSIC run that stays as it is (no liquefier), reused for `--reuse N` jets; Matter + LBT with recoils and holes, Colorless in the job: JETSCAPE's recoil-and-hole picture of jet and hadron suppression | the jet hadrons with the holes for their subtraction and, by default, the medium's bulk hadrons (`--no-bulk-hadrons`: jets only); no hydro files | [Au+Au jets in one stage](auau-one-stage.md) |
 | `prod_jet`, one hydro leg on a 2+1D medium (`run_prod_jet_single.py --fs-gpu` with `AuAu_SIMS_2d_AA22.xml`) | the same jets on TRENTo + free streaming + 2+1D MUSIC: a seventh of the memory, 2.3–4.5 times the events per hour of the 3D chain at the same number of jobs, about 7 times on a machine filled with jobs | as the one-stage production | [Rapid: 2+1D hydro](rapid-2d.md) |
 | `prod_jet`, the 2+1D medium with an approximate wake (`run_prod_wake_2d.py --fs-gpu`) | the jet's medium response on the 2+1D medium from η-moment legs: η-integrated correlations to 5–10 % of 3D, Δy shapes not reliable; an exploration tool, not for physics results; 3–4 times the events per hour of the 3+1D two-stage chain | background + four moment-leg hadron files + jet hadrons | [Wake approx. in 2+1D](wake-2d.md) |
-| `prod_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization; **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
-| `prod_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored with the real beam remnants; in development | as O+O | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
+| `prod_isr` | O+O at 200 GeV with initial-state radiation (PythiaIsrGun + iMATTER), one MUSIC run per event, Matter (+ LBT with `--eloss matter+lbt`, experimental with iColored), iColored or Hybrid jet hadronization (both experimental); **in development, not ready for physics** | the hydro evolution, the jet hadrons, the bulk hadrons (in the job or later) | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
+| `prod_isr` for Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored (experimental) with the real beam remnants; in development | as O+O | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
 | Z+jet (`tools/zjet/`) | Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
 | your own system | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed | as `prod_jet` | [Z+jet and other systems](zjet-other.md#another-collision-system-pbpb-at-the-lhc) |
 | extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV | any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | as `prod_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
@@ -169,14 +169,15 @@ Every production works the same way.
   stored one, and then the hadron files repeat too ([Reproducing a job](auau-jet.md#reproducing-a-job)).
 - **Two stages, or the hadrons in the job.** The expensive part, hydro and jets, runs on a
   GPU. The two-stage way stores the freeze-out surfaces and final partons and hadronizes them
-  later on CPUs (`run_hadronize.py`), as often as wanted: the most flexible way, for heavy
+  later on CPUs (`glacier-hadronize`, or `run_hadronize.py`), as often as wanted: the most flexible way, for heavy
   oversampling (hundreds of iSS samples per surface, many fragmentations per event) and for
   changing the hadronization afterwards. The hadrons can also be made **in the GPU job**, with
   no stage 2 and no surface files: `run_prod_jet.py --hadrons-only`, the one-stage
   `run_prod_jet_single.py`, `run_prod_vacuum.py`, `run_prod_wake_2d.py` and O+O with
   `--bulk-hadrons`; the simpler way for little or no oversampling. Both ways write the same
   hadron files at the same decay level (`--decay-level`, default `base`: the box at the top),
-  and with the same settings the same hadrons, bit for bit.
+  and with the same settings the same hadrons, bit for bit. Every way to make the hadrons, and
+  to make them again from what a job stored: [Hadronization](hadronization.md).
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 26, "subGraphTitleMargin": {"top": 6, "bottom": 22}}}}%%

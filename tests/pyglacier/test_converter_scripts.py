@@ -86,3 +86,23 @@ def test_scripts_answer_help():
                    ROOT / "tools" / "root_export" / "check_h5_vs_root.py"):
         r = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True)
         assert r.returncode == 0 and "usage" in r.stdout, (script, r.stderr[-500:])
+
+
+def test_container_writes_every_command(tmp_path):
+    """The image has pyglacier on PYTHONPATH, not pip-installed: make_commands.py writes the
+    [project.scripts] commands pip would; existing ones (the image's helpers) are kept."""
+    import tomllib
+    root = ROOT
+    with open(root / "python" / "pyproject.toml", "rb") as f:
+        scripts = tomllib.load(f)["project"]["scripts"]
+    (tmp_path / "glacier-utils").write_text("#!/bin/sh\necho mine\n")
+    subprocess.run([sys.executable, str(root / "packaging/container/make_commands.py"),
+                    str(root / "python/pyproject.toml"), str(tmp_path)], check=True,
+                   capture_output=True)
+    assert set(scripts) <= {p.name for p in tmp_path.iterdir()}
+    assert (tmp_path / "glacier-utils").read_text() == "#!/bin/sh\necho mine\n"
+    env = dict(os.environ, PYTHONPATH=str(root / "python"))
+    for cmd in ("glacier-to-root", "glacier-to-hepmc3"):
+        r = subprocess.run([sys.executable, str(tmp_path / cmd), "--help"], env=env,
+                           capture_output=True, text=True)
+        assert r.returncode == 0 and r.stdout.startswith(f"usage: {cmd}"), r.stderr

@@ -281,7 +281,9 @@ def parse_args() -> argparse.Namespace:
                         "reconnect): how the colour lines that end in the medium are closed")
     p.add_argument("--jet-hadronization", choices=("icolored", "hybrid"), default="icolored",
                    dest="jet_hadronization",
-                   help="the jet hadronization in the job: icolored (default: "
+                   help="the jet hadronization in the job, both EXPERIMENTAL (settings and "
+                        "fixes still changing, results not vetted; Colorless, in prod_jet/, is "
+                        "the productions' reference): icolored (default: "
                         "iColoredHadronization, partons + beam remnants through the colour "
                         "flow) or hybrid (X-SCAPE's HybridHadronization: recombination, also "
                         "with thermal partons sampled on MUSIC's freeze-out surface, then "

@@ -9,7 +9,10 @@ iColored's stored-parton path (pyjetscape hadronize_partons -> HadronizePartons)
 colour line with <colour_closure> (fake: a soft end parton of 1 GeV along the beam, E = |p| = 1 GeV, not
 sqrt(s)/6; reconnect: open ends joined within a shower by smallest invariant mass, then partners on the
 holes' momenta, then joined across showers, then fakes).  The companion of rehadronize_colorless.py: the same
-partons, here for files without hadronization_input/ (e.g. run_prod_jet_single.py, run_prod_vacuum.py).
+partons, here for files without hadronization_input/ whose partons carry colour tags (run_prod_vacuum.py,
+O+O with --store-partons).  The in-medium jet drivers' partons (run_prod_jet.py --hadrons-only,
+run_prod_jet_single.py, run_prod_wake_2d.py: LBT without <colour_tags>) mostly have none: iColored makes
+no strings from them and the events come out empty; the mode warns about such a file.
 
     python rehadronize_icolored.py IN_hadrons_jet_frag.h5 --out OUT_hadrons_jet_frag.h5 --colour-closure fake
 
@@ -42,7 +45,7 @@ import numpy as np
 from .. import prod as jsprod, workdir as jswd  # noqa: F401
 from ..prod import (bulk as jsbulk, hadronization as jshad, hard as jshard,  # noqa: F401
                     options as jsopt, xmledit as jsxml)
-from ._common import config_dir
+from ._common import config_dir, no_partons_message
 
 #: the productions' config/ (user XMLs, hadronize.xml, grid YAMLs): production/config of the
 #: checkout or the installed tree; the scripts in production/common pass their own
@@ -200,6 +203,17 @@ def stored_remnants(p, inp):
     return rows, len(rows), float(P[rem, 0].sum()), len(open_t), sum(t not in hole_tags for t in open_t)
 
 
+def untagged_fraction(par) -> float:
+    """The fraction of the positive quarks and gluons (pstat >= 0) in a partons/ table without
+    colour tags (col = acol = 0), which iColored cannot put on a string."""
+    pid, pstat = np.abs(par[:, 1]).astype(np.int64), par[:, 2]
+    coloured = ((pid <= 6) | (pid == 21)) & (pstat >= 0)
+    if not coloured.any():
+        return 0.0
+    bare = (par[:, 12] == 0) & (par[:, 13] == 0)
+    return float((bare & coloured).sum() / coloured.sum())
+
+
 def main(argv=None, config=None) -> int:
     a = parse_args(argv, config)
     import h5py
@@ -212,7 +226,7 @@ def main(argv=None, config=None) -> int:
         sys.exit(f"rehadronize_icolored.py: {out} exists (--force to overwrite)")
     with h5py.File(src) as h:
         if "partons/data" not in h:
-            sys.exit(f"rehadronize_icolored.py: {src} has no partons/ (run with --store-partons)")
+            sys.exit(no_partons_message("rehadronize_icolored.py", src))
         n = int(h.attrs["nunits_written"])
         po = h["partons/offsets"][: n + 1]
         par = h["partons/data"][: po[-1]].astype(np.float64)
@@ -223,6 +237,13 @@ def main(argv=None, config=None) -> int:
         ecm = hz.collision_ecm(str(h.attrs.get("prod_user_xml", "")))
         unit_ids = h["units/unit"][:n] if "units/unit" in h else np.arange(n)
         jh_stored = str(h.attrs.get("jet_hadronization_xml", ""))
+    untagged = untagged_fraction(par)
+    if untagged > 0.05:                      # any open share leaves whole events without strings
+        print(f"rehadronize_icolored.py: WARNING: {untagged:.0%} of the positive quarks and gluons "
+              "in partons/ carry no colour tags (col = acol = 0: LBT without <colour_tags>, the "
+              "in-medium jet drivers): iColored builds no strings from them and the events come "
+              "out without hadrons. Hadronize these partons with Colorless "
+              "(glacier-rehadronize colorless)", file=sys.stderr)
     hf_in = None
     if a.beam_ends == "stored":
         from pyglacier.hadrons_h5 import HadronFile
