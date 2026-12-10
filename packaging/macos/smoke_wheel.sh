@@ -168,8 +168,10 @@ if [ -n "${JS_ANALYSIS:-}" ]; then
   JSA=$(cd "$JS_ANALYSIS" && pwd)
 else
   JSA=$OUT/js-analysis
-  JSA_PIN=$(python "$HERE/../../tools/glacier" pin glacier-analysis)
-  check jsa_clone 0 "$OUT" bash -c "git clone -q https://github.com/glacier-hic/glacier-analysis.git '$JSA' && git -C '$JSA' checkout -q $JSA_PIN"
+  # the manifest's component is js-analysis (the repository glacier-analysis); an empty pin fails
+  # the check instead of leaving the clone on its default branch
+  JSA_PIN=$(python "$HERE/../../tools/glacier" pin js-analysis) || JSA_PIN=
+  check jsa_clone 0 "$OUT" bash -c "test -n '$JSA_PIN' && git clone -q https://github.com/glacier-hic/glacier-analysis.git '$JSA' && git -C '$JSA' checkout -q '$JSA_PIN'"
 fi
 check jsa_check_env 0 "$JSA" python env/check_env.py
 check first_event 0 "$JSA" python analysis/tutorials/first_event.py "$O/oo_workflow"
