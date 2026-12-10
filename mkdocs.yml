@@ -181,8 +181,10 @@ plugins:
         Notes for assistants: the examples and production scripts are copied into a user
         directory with `glacier-examples DIR`; that copy carries an `AGENTS.md` (and a
         `CLAUDE.md` importing it) with the commands per installation and the rules for running
-        productions. Every driver prints its options with `--help`. The analysis scripts are
-        examples, not vetted physics results.
+        productions. From any folder, `glacier-prod NAME` runs one job of a driver (`hydro`,
+        `jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `isr`), `glacier-run-jobs --driver NAME` a
+        campaign and `glacier-hadronize` stage 2; every driver prints its options with `--help`
+        (`glacier-prod NAME --help`). The analysis scripts are examples, not vetted physics results.
       sections:
         Start here:
           - index.md: what GLACIER is and where to go next
@@ -195,15 +197,15 @@ plugins:
           - install/analysis-env.md: the analyses' environments (glacier-analysis clone in the analysis venv, the Mac wheel or the container; a source build with use_tree.sh or an editable install), the venv's setup and options, ROOT next to it
           - install/source.md: a glacier checkout, its components fetched and built in the js_fno conda environment
         Run:
-          - run/index.md: what a production is, the drivers and run_jobs.sh, seeds and campaigns
+          - run/index.md: what a production is, the drivers and their names (--driver), run_jobs.sh and glacier-run-jobs, seeds and campaigns
           - run/commands.md: every command of a production in order (the drivers and their names, glacier-prod for one job from any folder, run_jobs.sh and glacier-run-jobs, jobmon, glacier-hadronize, glacier-rehadronize, glacier-to-root, glacier-to-hepmc3, the OSDF), with the pages that show each in depth
-          - run/rapid-2d.md: the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); run_prod_jet_single.py --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
-          - run/wake-2d.md: the jet's medium response (wake) approximated on the 2+1D medium with eta-moment legs, a quick exploration tool for eta-integrated correlations, not for physics results; run_prod_wake_2d.py, its options and outputs, events per hour against the 3+1D two-stage chain
-          - run/auau-one-stage.md: Au+Au 0-10 % with a jet in one hydro leg reused for many jets (no liquefier); run_prod_jet_single.py, config/AuAu_JS_tune_AA22_3d.xml with all settings, options, outputs, costs, the p+p reference
-          - run/auau-jet.md: the main production, Au+Au 0-10 % with a jet in two hydro legs; run_prod_jet.py, run_jobs.sh, hadronize.py
+          - run/rapid-2d.md: the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); glacier-prod jet (run_prod_jet_single.py) --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
+          - run/wake-2d.md: the jet's medium response (wake) approximated on the 2+1D medium with eta-moment legs, a quick exploration tool for eta-integrated correlations, not for physics results; glacier-prod jet-wake-2d (run_prod_wake_2d.py), its options and outputs, events per hour against the 3+1D two-stage chain
+          - run/auau-one-stage.md: Au+Au 0-10 % with a jet in one hydro leg reused for many jets (no liquefier); glacier-prod jet (run_prod_jet_single.py), config/AuAu_JS_tune_AA22_3d.xml with all settings, options, outputs, costs, the p+p reference
+          - run/auau-jet.md: the main production, Au+Au 0-10 % with a jet in two hydro legs; glacier-prod jet-wake (run_prod_jet.py), run_jobs.sh / glacier-run-jobs, glacier-hadronize
           - run/zjet-other.md: Z+jet, Pb+Pb and other systems by changing the user XML
           - run/extra-hard.md: extra hard scatterings per event, O+O and Ne+Ne, minimum bias
-          - run/hadronization.md: every way to make the hadrons, bulk (iSS) and jets (Colorless, iColored, Hybrid), in the job or afterwards from the particlize file (hadronize.py, run_hadronize.py) or a jet file's partons (glacier-rehadronize colorless, icolored, replay, negative); what each production stores, where the scripts are, checks
+          - run/hadronization.md: every way to make the hadrons, bulk (iSS) and jets (Colorless, iColored, Hybrid), in the job or afterwards from the particlize file (glacier-hadronize, hadronize.py) or a jet file's partons (glacier-rehadronize colorless, icolored, replay, negative); what each production stores, where the scripts are, checks
           - run/clusters.md: jobs per GPU, SLURM, several GPUs, jobmon, checking a run, troubleshooting
           - run/osdf.md: downloading, reading in place and uploading productions on the OSDF with js_osdf.py
         Analyse:
@@ -214,7 +216,7 @@ plugins:
           - analysis/writing.md: an analysis script of your own from the readers' building blocks (read_units, pyglacier.kinematics, jets with the holes subtracted, stitching of pT-hat windows with errors, glacier-analysis common); a charged-hadron R_AA in 60 lines
           - analysis/hydro-hadrons.md: the hydro pair and the hadron pair together, the jet wake
           - analysis/auau-rhic.md: the one-stage Au+Au 200 GeV validation of the jet chain with JETSCAPE's AA22 settings against STAR, PHENIX and JETSCAPE's curve; run_validation.sh, the notebook, check_stored.py, run_bulk.sh
-          - analysis/wake-2d.md: the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with jetscape.wake2d.Wake2D
+          - analysis/wake-2d.md: the 2+1D wake approximation against the same events in 3+1D hydro (RHIC, 12 cases); what it gets right (eta-integrated correlations, 5-10 %) and not (Delta-y shapes), figures, limitations, reading the files with pyglacier.wake2d.Wake2D
           - analysis/bulk.md: bulk observables and flow
           - analysis/root.md: the ROOT export, uproot, RDataFrame and the C++ reader
           - analysis/notebooks.md: index of the analysis notebooks
@@ -261,8 +263,8 @@ plugins:
         Reference:
           - reference/index.md: index of the look-up pages
           - reference/commands.md: every command GLACIER installs and which install has it (pyglacier's glacier-* commands everywhere, glacier-prod among them, the container's, the Mac wheel's, a checkout's tools/glacier), and the scripts in production/ and tools/
-          - reference/contribs.md: the contribs, repositories, images and versions that belong together
           - reference/tools.md: prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
+          - reference/contribs.md: the contribs, repositories, images and versions that belong together
           - reference/changes.md: GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
           - reference/site.md: building and publishing this site
 
@@ -360,8 +362,8 @@ nav:
   - Reference:
       - reference/index.md
       - Commands: reference/commands.md
-      - Contribs and repositories: reference/contribs.md
       - Tools: reference/tools.md
       - AI assistants: reference/ai-assistants.md
+      - Contribs and repositories: reference/contribs.md
       - Changes: reference/changes.md
       - Building this site: reference/site.md
