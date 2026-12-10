@@ -83,6 +83,10 @@ scripts forward to the new commands.
 
 ### Changes
 
+- The start-up banner is GLACIER's (X-SCAPE `glacier`
+  [#1](https://github.com/glacier-hic/X-SCAPE/pull/1)): the GLACIER logo (colored on a terminal),
+  `GLACIER version = X.Y.Z`, and `based on X-SCAPE 3.0 RC (includes JETSCAPE 4.0.2)` with the
+  JETSCAPE citation. Output files are unchanged.
 - File names follow the system of the `--user-xml` (`PbPb_0_30_jet_…`, `NeNe_0_10_jet_…`,
   `pp_isr_…`); the default XMLs give 1.0.0's names. `TAG_PREFIX` and `--out` still choose; an
   OUTDIR keeps the prefix it holds, so a campaign begun with 1.0.0 resumes under its names.
