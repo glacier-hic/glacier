@@ -121,8 +121,8 @@ Where things are inside the container:
 
 Line by line from the image to an analysed event: a clone of
 [glacier-analysis](https://github.com/glacier-hic/glacier-analysis) (the analyses, not in the image) into
-your directory, the examples copied out of the read-only image with `glacier-examples` (they
-write next to themselves), one central Au+Au event at 200 GeV with a jet through the
+your directory, one central Au+Au event at 200 GeV with a jet (`glacier-prod jet`: the image's
+one-stage driver, from any folder) through the
 [one-stage chain](../run/auau-one-stage.md) (3dMCGlauber, Pythia, 3+1D MUSIC on the GPU, MATTER +
 LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis from the clone.
 
@@ -132,10 +132,9 @@ LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis
     mkdir -p work
     git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-      ghcr.io/glacier-hic/glacier-prod:cu126 bash -c \
-      'test -d /work/examples || glacier-examples /work; cd /work/production/prod_jet &&
-       python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau'
+      ghcr.io/glacier-hic/glacier-prod:cu126 \
+      glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+        --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
       ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
     ```
@@ -145,9 +144,8 @@ LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis
     ```bash
     W=$SCRATCH/glacier-work; mkdir -p $W
     git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
-    apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work
-    apptainer exec --nv --pwd /work/production/prod_jet --bind $W:/work glacier_prod.sif \
-      python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+    apptainer exec --nv --pwd /work --bind $W:/work glacier_prod.sif \
+      glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
       python analysis/tutorials/first_event.py /work/out_auau
@@ -156,17 +154,21 @@ LBT with recoils and holes, Colorless + iSS; seconds on a GPU), and its analysis
 `first_event.py` prints the event's record, the medium's dN<sub>ch</sub>/dη and ⟨p<sub>T</sub>⟩
 and the jets of the jet's hadrons, with the holes subtracted ([the output of one event](../index.md#from-zero-to-an-analysed-event)).
 
-`work/examples/` now holds the production scripts, the Pythonic examples (`pythonic/`), the toy
-Python modules (`python_modules/`), the production notebooks and the user XMLs, editable on the
-host with your own editor. The analyses are not among them: they are in glacier-analysis
+To read and edit the production scripts, the Pythonic examples (`pythonic/`), the toy Python
+modules (`python_modules/`), the production notebooks and the user XMLs, copy them out of the
+read-only image: `glacier-examples /work` puts them in `work/production/` and `work/examples/`,
+editable on the host with your own editor. Inside `/work/production`, `glacier-prod` runs the
+copy's drivers, edited ones too. The analyses are not among them: they are in glacier-analysis
 ([§7](#7-the-analyses-glacier-analysis-and-analysis-without-a-gpu)). `glacier-examples` never overwrites: for a fresh copy, give it a new
 directory. What the event does and what the files contain:
 [Your first event](../run/first-event.md).
 
 ## 5. Running the productions
 
-The production scripts run from the image's own copy, with their outputs in `/work`. Docker
-starts in `prod_jet`; for another folder, change the directory with `-w`.
+`glacier-prod` (one job), `glacier-run-jobs` (a campaign) and `glacier-hadronize` run the image's
+drivers from any folder, with their outputs in `/work` ([The run commands](../run/commands.md)).
+The scripts themselves run from the image's copy too: Docker starts in `prod_jet`; for another
+folder, change the directory with `-w`.
 
 ```bash
 IMG=ghcr.io/glacier-hic/glacier-prod:cu126
@@ -174,11 +176,11 @@ mkdir -p prod
 
 # Au+Au 0-10 % with a jet: 2 events
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
-  python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
+  glacier-prod jet-wake --events 2 --seed 1 --write-particlize both --outdir /work/out
 
 # stage 2 (hadronization) needs no GPU
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/prod:/work" $IMG \
-  python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
+  glacier-hadronize /work/out -j 4 --oversample 500 --n-frag 50
 ```
 
 !!! warning "Put OUTDIR one level inside `/work`"
@@ -356,13 +358,12 @@ the current directory, not the image's start directory, so pass `--pwd` or full 
 ```bash
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
 W=$SCRATCH/glacier-work; mkdir -p $W
-EX=/opt/glacier/production
 
 # a production: stage 1 on the GPU, stage 2 (the hadrons) on the CPU
-apptainer exec --nv --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
-  python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir /work/out
-apptainer exec --pwd $EX/prod_jet --bind $W:/work glacier_prod.sif \
-  python run_hadronize.py /work/out -j 4 --oversample 500 --n-frag 50
+apptainer exec --nv --pwd /work --bind $W:/work glacier_prod.sif \
+  glacier-prod jet-wake --events 2 --seed 1 --write-particlize both --outdir /work/out
+apptainer exec --pwd /work --bind $W:/work glacier_prod.sif \
+  glacier-hadronize /work/out -j 4 --oversample 500 --n-frag 50
 
 # a script of your own
 apptainer exec --nv --pwd /work/examples/pythonic --bind $W:/work glacier_prod.sif \
@@ -426,6 +427,8 @@ production scripts.
 
 ## 11. Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | symptom | cause and fix |
 |---|---|
 | `Permission denied` or `Read-only file system` when writing | writing into the image, or into `/work` itself where OUTDIR's parent must be writable: write to `/work/<something>`; with Docker use `--user` and a directory you own |
@@ -433,7 +436,7 @@ production scripts.
 | `No CUDA device found ... falling back to CPU` | no `--gpus all` / `--nv`, or the driver is older than the image's CUDA: check `nvidia-smi`; take `cu124` for R550 drivers |
 | `docker: could not select device driver "" with capabilities: [[gpu]]` | the NVIDIA Container Toolkit is not installed on the host |
 | `no kernel image is available for execution on the device` | the image has no code for this GPU (e.g. V100 with `cu130`): take `cu126` or `cu124`; discard files written by such a run |
-| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd $EX/prod_jet` or use the full path |
+| `python: can't open file 'run_prod_jet.py'` | Apptainer: add `--pwd /opt/glacier/production/prod_jet`, use the full path, or `glacier-prod jet-wake ...` (any folder) |
 | `glacier-examples: ... exists and is not empty` | it never overwrites: give another directory |
 | `JobDir: not found: .../music_input` | `JETSCAPE_BUILD` or `XSCAPE` set to something else; in the image leave them as they are |
 | `ModuleNotFoundError: awkward` (fastjet, Jupyter, ...) | a `-slim` image, or an image built before 2026-10-28 |
@@ -441,6 +444,8 @@ production scripts.
 | `can't open file '/work/glacier-analysis/...'` | glacier-analysis is not cloned into the directory mounted at `/work`: `git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis` |
 | Jupyter page does not load | Docker: `-p 8888:8888` missing; Apptainer: tunnel to the compute node, not the login node |
 | Matter warnings `Second instance ... el_vector` for ISR partons | harmless: an ISR parton before t = 0 outside the light cone, where there is no medium |
+
+</div>
 
 Full reference (helpers, environment variables, the image build):
 [`packaging/container/README_Container_Usage.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md),

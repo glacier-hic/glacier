@@ -35,6 +35,22 @@ scripts forward to the new commands.
 
 ### New
 
+- `glacier-prod NAME [options]`: one production job from any folder, its output on the
+  terminal: `glacier-prod jet --events 1 --seed 1 ...` runs `run_prod_jet_single.py` (names:
+  `hydro`, `jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `isr`, as `--driver`; `--list`). Inside a
+  production tree it runs that tree's driver, elsewhere pyglacier's; `--outdir` defaults to
+  `./out`. Your first event uses it, so the commands are the same in the container, on a Mac
+  and in a source build, with no `glacier-examples` copy first. `glacier-run-jobs --driver` now
+  also prefers the current folder's production tree.
+- `run_jobs.sh --driver NAME` (and `glacier-run-jobs --driver`): any production driver from a
+  production folder's runner, e.g. `prod_jet/run_jobs.sh --driver jet|jet-wake-2d|vacuum`
+  (`run_prod_jet_single.py`, `run_prod_wake_2d.py`, `run_prod_vacuum.py`; `jet-wake` is
+  `run_prod_jet.py`, `hydro` `run_prod.py`), instead of `PROD_SCRIPT=… ../prod_hydro/run_jobs.sh`; their files are named `single_jet_…` (or
+  `<system>_single_jet_…`), `pp_vacuum_…` and `wake_2d_…` without `TAG_PREFIX` (before:
+  `AuAu_0_10_…` for every one of them). `glacier-run-jobs --driver D` takes any `./run_jobs.sh` example's
+  arguments from any folder: OUTDIR defaults to `./out` there (no longer the driver's folder,
+  inside the package when installed), and a relative `../config/X.xml` that does not exist from
+  there is the driver's. The website's `run_jobs.sh` examples show the command next to them.
 - `pyglacier.pair_file`: `PairFile` and `PairFileReader` read the hydro pair files (grid,
   frames of either leg, the difference, the live frames in either freeze-out convention,
   droplets, diag, showers, e → T with the file's EoS); `HadronFileReader.event_info(g).pair()`

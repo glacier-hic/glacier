@@ -59,7 +59,7 @@ same initial condition, and before the first droplet deposits they are bit-ident
 |---|---|
 | `../config/AuAu_MCGlauber_MUSIC_0_10_jet.xml` | user XML: the prod physics plus `Hard`, `Liquefier`, `Eloss` and a second `Hydro` (MUSIC_2) |
 | `run_prod_jet.py` | one job: one seed, N events, one `.h5` file |
-| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (runs `../common/run_jobs.sh` with this folder's driver) |
+| `run_jobs.sh` | many jobs, `-j P` at a time, resumable (runs `../common/run_jobs.sh` with this folder's driver, `--driver jet-wake`; `--driver jet\|jet-wake-2d\|vacuum` for the others); from any folder `glacier-run-jobs --driver jet-wake` (or another) with the same arguments (OUTDIR default `./out` there); one job from any folder: `glacier-prod jet-wake\|jet\|jet-wake-2d\|vacuum [options]` |
 | `run_prod_vacuum.py` | the pp (vacuum) reference: the user XML's PythiaGun (windows, cuts, trigger) and Matter in vacuum, no medium; Colorless `--n-frag` times per event → a `--hadrons-only`-style `jet_frag` file (eCMforHadronization from the PythiaGun's eCM) |
 | `run_prod_jet_single.py` | **one hydro leg**: the user XML's initial state and first MUSIC block (the background leg) as the medium, reused for `--reuse N` jets; Matter + LBT in it with recoils and holes; no liquefier, no jet leg; Colorless in the job, and by default the medium's bulk hadrons (iSS in the job; `--no-bulk-hadrons` for jets only) → a `jet_frag` file with the holes in `partons/` (pstat −1). For jet and hadron suppression without the medium's hydrodynamic response (JETSCAPE's recoil + hole picture). See [One hydro leg](#one-hydro-leg-run_prod_jet_singlepy) |
 | `hadronize.py` | offline: iSS on the stored surfaces, Colorless on the stored partons → hadron files (a link to `../common/`) |
@@ -218,6 +218,9 @@ python run_hadronize.py out -j 4 --oversample 500 --n-frag 50 \
 ./run_jobs.sh -j 4 --mps 20 25 0 out_had --write-particlize both   # + hadronization input
 ./run_jobs.sh -j 4 --mps 20 25 0 out_had --write-particlize both --particlize-only
                                                              # hadronization input only, no pair file
+./run_jobs.sh --driver jet -j 4 --mps 20 40 0 out_single --reuse 10      # run_prod_jet_single.py: no wake
+./run_jobs.sh --driver vacuum -j 8 20 500 0 out_pp --user-xml ../config/pp19_200.xml
+                                                             # run_prod_vacuum.py: pp_vacuum_... files
 
 # a discrete GPU with ~12 cores of its own (RTX 3090 class): 10 jobs, 3 threads each, blocking
 # CUDA sync, LBT's tables shared, staggered start (docs/notes/README_2stage.md, Launch settings)

@@ -23,7 +23,7 @@ and resamples it onto an output grid you choose in a YAML file (default: the FNO
 | `../config/grid_fno.yaml` | default output grid: the FNO4d Au+Au grid (64 × 64 × 32 at 0.3875 fm × 0.3875 fm × 0.3125, τ from 0.5 in steps of 0.1) |
 | `../config/grid_x10_eta2p5.yaml` | example: the same grid cut to \|η_s\| ≤ 2.5 (17 η cells, about half the storage) |
 | `run_prod.py` | one job: one seed, N events, one `.h5` file |
-| `run_jobs.sh` | runs many jobs on one GPU (`-j P` at a time), one seed per job, and can resume |
+| `run_jobs.sh` | runs many jobs on one GPU (`-j P` at a time), one seed per job, and can resume; from any folder `glacier-run-jobs --driver hydro` with the same arguments (OUTDIR default `./out` there); one job from any folder: `glacier-prod hydro [run_prod.py options]` |
 | [`examples/analysis/hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb) (here until 1.1.0, `check_output.ipynb`) | checks the `.h5` output: sanity scan, ε and flow vs τ, freeze-out times, x–y viewer |
 
 ## Run

@@ -393,6 +393,8 @@ one thread (each call takes the GIL).
 
 ## Pitfalls
 
+<div class="wrap-first" markdown>
+
 | symptom | cause |
 |---|---|
 | `User XML tag <X> is unrecognized` and the run stops | the module or a parameter is not registered (`@js.module` / `register_module` with `section=` and defaults) before `Init()` |
@@ -403,6 +405,8 @@ one thread (each call takes the GIL).
 | a liquefier attached from Python is gone | C++ keeps only a weak reference; keep the Python object alive |
 | `undefined symbol ... iColoredHadronization` on import | X-SCAPE built without `-DUSE_3DGlauber=ON` |
 | `all 256 slots for Python modules are taken` | more than 256 registered Python modules in one process |
+
+</div>
 
 ## Next steps
 

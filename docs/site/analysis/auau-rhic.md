@@ -38,12 +38,22 @@ are GLACIER's.
 
 `config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly:
 
-```bash
-cd prod_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
-python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
-    --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
-```
+=== "From any folder"
+
+    ```bash
+    glacier-prod jet --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+        --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
+        --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    cd prod_jet      # in your copy of the production (glacier-examples: DEST/production; source build: production/)
+    python run_prod_jet_single.py --events 200 --seed 1 --reuse 20 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+        --pthat-bins 5-7,7-9,9-11,11-14,14-18,18-23,23-30,30-40,40-55,55-80 \
+        --parton-ymax 1 --parton-y-mode any --eta-max 1.5 --outdir OUT
+    ```
 
 The medium does not respond to the jet in this chain (JETSCAPE's recoil-and-hole picture); the
 driver's options (the bulk hadrons written by default, `--n-frag`, `--file-uuid`) are in

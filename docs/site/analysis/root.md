@@ -359,6 +359,8 @@ FastJet, so both routes use the same FastJet. Options and details:
 
 ## 7. Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | symptom | cause and fix |
 |---|---|
 | ROOT can't open an RNTuple | ROOT < 6.34: convert with `--format ttree` |
@@ -369,6 +371,8 @@ FastJet, so both routes use the same FastJet. Options and details:
 | `Error: You can only make one query at a time` | `fastjet-config --cxxflags --libs`: call it twice |
 | ROOT's C++ notebook kernel dies at start | `pip install metakernel` in the env; deactivate other venvs first |
 | `glacier-to-root`: `not ready (hadrons missing ...: bulk_jet)` | hadron files made in the job, as the O+O with ISR production writes them: `--tags bulk_bg,jet_frag` |
+
+</div>
 
 ## Next steps
 

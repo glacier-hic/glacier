@@ -235,17 +235,32 @@ experimental (the box at the top). With
 final partons, the beam remnants and the colour-balancing parton. `replay` hadronizes exactly
 that again, with Pythia only (no 3dMCGlauber, no hydro):
 
-```bash
-cd production/prod_isr
-./run_jobs.sh 20 25 1 out --store-hadronization-input --store-partons
-F=out/OO_isr_seed0001_hadrons_jet_frag.h5
-glacier-rehadronize replay $F --check                                   # the stored seeds: the job's hadrons
-glacier-rehadronize replay $F --new-seeds 7 --out F_seed7.h5            # another fragmentation
-glacier-rehadronize replay $F --line "StringFlav:probStoUD = 0.25" --out F_s025.h5   # other Lund settings
-glacier-rehadronize replay $F --decays off --out F_nodecay.h5           # the primary hadrons
-glacier-rehadronize negative $F                                         # -> out/OO_isr_seed0001_hadrons_jet_neg.h5
-glacier-rehadronize colorless $F --out F_colorless.h5                   # the same partons with Colorless
-```
+=== "From any folder"
+
+    ```bash
+    glacier-run-jobs --driver isr 20 25 1 out --store-hadronization-input --store-partons
+    F=out/OO_isr_seed0001_hadrons_jet_frag.h5
+    glacier-rehadronize replay $F --check                                   # the stored seeds: the job's hadrons
+    glacier-rehadronize replay $F --new-seeds 7 --out F_seed7.h5            # another fragmentation
+    glacier-rehadronize replay $F --line "StringFlav:probStoUD = 0.25" --out F_s025.h5   # other Lund settings
+    glacier-rehadronize replay $F --decays off --out F_nodecay.h5           # the primary hadrons
+    glacier-rehadronize negative $F                                         # -> out/OO_isr_seed0001_hadrons_jet_neg.h5
+    glacier-rehadronize colorless $F --out F_colorless.h5                   # the same partons with Colorless
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    cd production/prod_isr
+    ./run_jobs.sh 20 25 1 out --store-hadronization-input --store-partons
+    F=out/OO_isr_seed0001_hadrons_jet_frag.h5
+    glacier-rehadronize replay $F --check                                   # the stored seeds: the job's hadrons
+    glacier-rehadronize replay $F --new-seeds 7 --out F_seed7.h5            # another fragmentation
+    glacier-rehadronize replay $F --line "StringFlav:probStoUD = 0.25" --out F_s025.h5   # other Lund settings
+    glacier-rehadronize replay $F --decays off --out F_nodecay.h5           # the primary hadrons
+    glacier-rehadronize negative $F                                         # -> out/OO_isr_seed0001_hadrons_jet_neg.h5
+    glacier-rehadronize colorless $F --out F_colorless.h5                   # the same partons with Colorless
+    ```
 
 - **`negative`** (needs `--store-partons` and `--store-hadronization-input`): iColored drops the
   holes and adds a colour partner for an open line; `negative` hadronizes the holes plus a copy of

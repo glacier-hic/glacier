@@ -59,7 +59,7 @@ runs its showers on all cores of the node. Unlike the settings above they change
 
 In Docker pass the variables with `-e`, in Apptainer with `--env A=1,B=2`. On a Mac the same
 rule holds without MPS: `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0
-./run_jobs.sh -j 3 …` on a 16-core M3 Max.
+./run_jobs.sh -j 3 …` (or `glacier-run-jobs --driver jet-wake -j 3 …`) on a 16-core M3 Max.
 
 ## SLURM: one GPU per array task
 
@@ -79,16 +79,31 @@ apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting
 together each write their own copy; add your site's `-p`/`-A`):
 
-```bash
-PROD=/opt/glacier/production/prod_jet
-WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
-srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
-  apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-  --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
-  python run_prod_jet.py --events 1 --seed 1 --outdir /work/lbt_cache/init \
-    --seed-registry none 2>&1 | grep "LBT:"
-rm -r $WORK/lbt_cache/init                 # the test event, not needed
-```
+=== "From any folder"
+
+    ```bash
+    PROD=/opt/glacier/production/prod_jet
+    WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
+    srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
+      apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+      --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
+      glacier-prod jet-wake --events 1 --seed 1 --outdir /work/lbt_cache/init \
+        --seed-registry none 2>&1 | grep "LBT:"
+    rm -r $WORK/lbt_cache/init                 # the test event, not needed
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    PROD=/opt/glacier/production/prod_jet
+    WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
+    srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
+      apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+      --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
+      python run_prod_jet.py --events 1 --seed 1 --outdir /work/lbt_cache/init \
+        --seed-registry none 2>&1 | grep "LBT:"
+    rm -r $WORK/lbt_cache/init                 # the test event, not needed
+    ```
 
 The `grep` shows `LBT: wrote the table cache /work/lbt_cache/lbt_tables_v1.bin`. Where arm64
 and amd64 nodes share a file system, keep one file per architecture
@@ -215,15 +230,29 @@ files only. Details: [`tools/README_launch.md`](https://github.com/glacier-hic/g
 
 **By hand, or with Apptainer** (one container for all GPUs, no `--mps`):
 
-```bash
-apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
-  --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-  --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
-  trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
-  CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &
-  CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &
-  wait'
-```
+=== "From any folder"
+
+    ```bash
+    apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
+      --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+      --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
+      trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
+      CUDA_VISIBLE_DEVICES=0 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &
+      CUDA_VISIBLE_DEVICES=1 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &
+      wait'
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    apptainer exec --nv --env OMP_NUM_THREADS=3,OMP_WAIT_POLICY=passive,MUSIC_CUDA_SYNC=block \
+      --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
+      --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif bash -c '
+      trap "kill \$(jobs -p) 2>/dev/null; wait" INT TERM
+      CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &
+      CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &
+      wait'
+    ```
 
 Under SLURM, if `CUDA_VISIBLE_DEVICES` is already set (e.g. `2,3`), use those numbers.
 
@@ -272,6 +301,8 @@ the campaign's command again. `slurm_prod_array.sh` runs it on each task's direc
 
 In a job log, `OUTDIR/<stem>.log`:
 
+<div class="wrap-first" markdown>
+
 | line | means |
 |---|---|
 | `[MUSIC-GPU] CUDA device: <GPU name> (cc X.Y, …)` | the hydro runs on that GPU |
@@ -286,14 +317,18 @@ In a job log, `OUTDIR/<stem>.log`:
 | `No CUDA device found`, `falling back to CPU` | **no GPU**: ~7–10× slower and systematically different (~0.2 %). Don't add that output to a GPU campaign |
 | `PairH5Writer: event i: the jet leg has e = … on the transverse edge of the output grid` | fluid above freeze-out reached the stored box's edge (`diag/{bg,jet}_hit_edge`); a few per campaign are expected, frequent ones mean the grid is too small |
 
+</div>
+
 Each job also writes `<stem>.json` (seed, events written, settings, `events_hit_edge`,
 `droplets_total`), and a campaign ends with `OUTDIR/run_jobs.finished`.
 
 ## Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | symptom | cause and fix |
 |---|---|
-| `./run_jobs.sh: No such file` (Apptainer) | no `--pwd "$PROD"`; or call `$PROD/run_jobs.sh` |
+| `./run_jobs.sh: No such file` (Apptainer) | no `--pwd "$PROD"`; or call `$PROD/run_jobs.sh`, or `glacier-run-jobs --driver jet-wake` (any folder) |
 | `--outdir: give OUTDIR as the argument after FIRST_SEED` | OUTDIR is the 4th argument of `run_jobs.sh`, not an option |
 | `Read-only file system: …/seeds_used.tsv` | OUTDIR's parent isn't writable: put OUTDIR one level inside a bound directory (`/work/out`) |
 | only one job runs with `-j 2` | NJOBS is 1: `-j` only limits how many run at once |
@@ -306,6 +341,8 @@ Each job also writes `<stem>.json` (seed, events written, settings, `events_hit_
 | one job's events have far fewer droplets than the rest | the rare failure of the deposition check: redo that job |
 | `unrecognized arguments: --late-dtau` (or `--no-music2-restart`) | an older image without the option: drop it |
 | a failed job | its `OUTDIR/<stem>.log`; rerun the same command (finished jobs are skipped) |
+
+</div>
 
 More cases: [`docs/README_2stage.md`, §7](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md#7-troubleshooting).
 

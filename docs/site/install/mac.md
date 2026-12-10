@@ -79,8 +79,7 @@ and its analysis (steps 5 and 6):
 ```bash
 source ~/.venvs/glacier-1.0.0/bin/activate
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-examples ~/glacier-work
-cd ~/glacier-work/production/prod_jet && python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
@@ -175,17 +174,19 @@ inside a virtual machine or a container, so run natively in Terminal.
 ## Step 5: copy the examples and run one event
 
 ```bash
+glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 glacier-examples ~/glacier-work
 glacier-utils ~/glacier-work/utils
-cd ~/glacier-work/production/prod_jet
-python run_prod_jet_single.py --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 ```
 
-`glacier-examples` copies every example into a directory of yours: the production scripts, the
+`glacier-prod jet` runs the wheel's one-stage driver from any folder; `../config/X.xml` is the
+production's config folder ([The run commands](../run/commands.md)). `glacier-examples` copies
+every example into a directory of yours, to read, edit and run: the production scripts, the
 Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production
-notebooks and the user XMLs. The examples write next to themselves, so they run from this copy.
-`glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt.
+notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so
+they run from this copy; inside `~/glacier-work/production`, `glacier-prod` runs the copy's
+drivers, edited ones too. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt.
 The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event).
 `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`,
 `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are
@@ -285,22 +286,39 @@ paths), it stops and points to `glacier-run`, rather than failing in the middle 
 
 ## Running the productions
 
-The productions run from your copy of the examples, with the same options as on a GPU server
-or in the container.
+The productions run with the same options as on a GPU server or in the container: one job with
+`glacier-prod`, a campaign with `run_jobs.sh` in your copy of the examples (or `glacier-run-jobs`),
+the hadrons with `glacier-hadronize` ([The run commands](../run/commands.md)).
 
-```bash
-cd ~/glacier-work/production/prod_jet
+=== "From any folder"
 
-# Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
-python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
+    ```bash
+    # Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
+    glacier-prod jet-wake --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
 
-# a campaign: 20 jobs x 25 events, unique seeds, 3 jobs at a time on the GPU (its own OUTDIR)
-OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
-  ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out_test --write-particlize both
+    # a campaign: 20 jobs x 25 events, unique seeds, 3 jobs at a time on the GPU (its own OUTDIR)
+    OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
+      glacier-run-jobs --driver jet-wake -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out_test --write-particlize both
 
-# stage 2 (hadronization) on the CPU
-python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
-```
+    # stage 2 (hadronization) on the CPU
+    glacier-hadronize ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    cd ~/glacier-work/production/prod_jet
+
+    # Au+Au 0-10 % with a jet: 2 events (about 40 s on an M3 Max)
+    python run_prod_jet.py --events 2 --seed 1 --write-particlize both --outdir ~/glacier-work/prod/out
+
+    # a campaign: 20 jobs x 25 events, unique seeds, 3 jobs at a time on the GPU (its own OUTDIR)
+    OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
+      ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out_test --write-particlize both
+
+    # stage 2 (hadronization) on the CPU
+    python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 50
+    ```
 
 - **Put OUTDIR one level inside a directory of yours** (`~/glacier-work/prod/out`): every job records
   its seed in `OUTDIR/../seeds_used.tsv`.
@@ -310,7 +328,8 @@ python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 5
   `OMP_WAIT_POLICY=passive` gave the most events per hour; aim for `-j` × threads ≈ the
   number of performance cores. Without `passive`, idle OpenMP threads spin and slow the other
   jobs down.
-- **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...`.
+- **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...` (or
+  `caffeinate -i glacier-run-jobs --driver jet-wake ...`).
 - **ROOT output** (`glacier-to-root` with ROOT) needs PyROOT, which this environment does not
   have; uproot writes and reads the ROOT files instead.
 
@@ -443,6 +462,10 @@ In the activated environment:
 | `glacier-selftest` | checks the environment: bindings, HDF5 filters, pelicanfs, paths, analysis packages, EoS table, LBT tables, one synthetic event |
 | `glacier-examples [DEST]` | copies the examples to `DEST` (default `./examples`); never overwrites |
 | `glacier-utils [DEST]` | copies GLACIER's `tools/` to `DEST` (default `./utils`); never overwrites |
+| `glacier-prod NAME [options]` | one production job from any folder: `jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `hydro`, `isr`; `--list`; inside your copy of `production/`, its drivers ([The run commands](../run/commands.md#1-one-job-a-driver)) |
+| `glacier-run-jobs [--driver NAME] ...` | a campaign of a driver, `-j P` at a time, resumable: `run_jobs.sh` from any folder |
+| `glacier-hadronize OUTDIR`, `glacier-rehadronize MODE F` | the hadrons of a campaign's particlize files; a jet file's jets again ([Hadronization](../run/hadronization.md)) |
+| `glacier-to-root`, `glacier-to-hepmc3` | hadron files to ROOT (uproot) and HepMC3 |
 | `glacier-run -w RUN_DIR -u USER_XML [-f]` | X-SCAPE's `runJetscape` on any user XML, in a directory of its own; checks the XML first ([above](#one-xml-glacier-run)) |
 | `runJetscape USER_XML` | X-SCAPE's executable with this environment's data, in the current directory; stops if the directory lacks what the XML needs |
 | `glacier-prodwizard` | plans a production (`tools/prodwizard.py`; `--machine mac_wheel`) |
@@ -454,7 +477,8 @@ In the activated environment:
 | `glacier-gcs` | the same transfers for Google Cloud Storage (`tools/remote_transfer/js_gcs.py`); makes its own environment in `~/.cache/js_gcs` on first use; needs a service-account key |
 
 The tool commands run the copies of the `tools/` scripts installed with the wheel, with the
-same options; `--help` shows them under the command's name.
+same options; `--help` shows them under the command's name. Every command and where else it is:
+[Commands](../reference/commands.md).
 
 ## What runs with the wheel
 
@@ -518,6 +542,8 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 
 ## Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | symptom | cause and fix |
 |---|---|
 | `zsh: command not found: uv` | open a new Terminal window, or `source ~/.local/bin/env` |
@@ -543,6 +569,8 @@ rm ~/.local/bin/uv ~/.local/bin/uvx      # uv itself
 | [`JobDir`][pyglacier.workdir.JobDir] / `enter_workdir` raise `XMLProblem` | the same checks from Python, before X-SCAPE starts: the message names the tags or inputs |
 | `ValueError: Protocol not known: osdf` | an environment before 0.2.0 has no pelicanfs: install the current release (or `uv pip install pelicanfs`) |
 | `AttributeError: 'Client' object has no attribute 'info'` on an `osdf://` path | installed after 2026-11-02, the environment has aiowebdav2 1.x, which pelicanfs (up to 1.5.0) cannot use: `uv pip install "aiowebdav2<1"` in the wheel's environment |
+
+</div>
 
 The same guide, with every detail:
 [`packaging/macos/README.md`](https://github.com/glacier-hic/glacier/blob/main/packaging/macos/README.md)

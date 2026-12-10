@@ -2,6 +2,8 @@
 
 Look-up pages. They are not meant to be read in order:
 
+- **[Commands](commands.md):** every command GLACIER installs, and which install has it:
+  pyglacier's (all), the container's, the Mac wheel's, a checkout's `tools/glacier`.
 - **[Contribs and repositories](contribs.md):** the four contribs, the repositories and
   images that make up a working setup, and the versions that belong together.
 - **[Tools](tools.md):** the command-line tools in `tools/` for planning, monitoring,

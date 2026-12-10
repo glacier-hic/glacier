@@ -139,6 +139,8 @@ overwritten, so a tutorial release and its data stay together.
 
 ## Troubleshooting
 
+<div class="wrap-first" markdown>
+
 | problem | cause and fix |
 |---|---|
 | `OSError: Can't synchronously read data (can't open directory .../hdf5/lib/plugin)` | the files are compressed with Blosc and h5py has no filter for it: `import hdf5plugin` before reading. The tutorials' first cell does this (`te.setup()`). |
@@ -147,3 +149,6 @@ overwritten, so a tutorial release and its data stay together.
 | `ModuleNotFoundError: _common` | the notebook was started outside its folder. Start Jupyter in the tutorial folder, or open the notebook from there. |
 | the container's Jupyter page does not load | Docker: `-p 8888:8888` is missing. Apptainer: tunnel to the compute node, not the login node. |
 | MUSIC prints `Metal init failed, falling back to CPU` | the Mac wheel runs in a virtual machine or a container: run it natively in Terminal. |
+
+
+</div>

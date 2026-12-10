@@ -34,22 +34,37 @@ are not combinable.
 
 ## 1. Checks before a campaign
 
-The driver `run_prod_jet.py` runs one job: one seed, N events. Run these from the production
-folder (in the container: `/opt/glacier/production/prod_jet`,
-Docker's start directory; on a Mac: your `glacier-examples` copy), with the output under a
-directory you can write (in the container, `--outdir /work/out_val` with your directory mounted
-at `/work`):
+The driver `run_prod_jet.py` runs one job: one seed, N events. `glacier-prod jet-wake` runs it
+from any folder (first tab); the script itself runs from the production folder (second tab; in
+the container `/opt/glacier/production/prod_jet`, Docker's start directory; on a Mac your
+`glacier-examples` copy). Write the output under a directory you can write (in the container,
+`--outdir /work/out_val` with your directory mounted at `/work`):
 
-```bash
-# 1. the XML and the grid, checked; the job XML written, no event
-python run_prod_jet.py --events 1 --seed 1 --dry-run --outdir out_val
+=== "From any folder"
 
-# 2. null test: MUSIC_2 without the liquefier must reproduce the background bit for bit
-python run_prod_jet.py --events 1 --seed 901 --write-particlize both --no-deposit --outdir out_val
+    ```bash
+    # 1. the XML and the grid, checked; the job XML written, no event
+    glacier-prod jet-wake --events 1 --seed 1 --dry-run --outdir out_val
 
-# 3. validation: the hadrons are also made in the job, to compare with stage 2
-python run_prod_jet.py --events 2 --seed 900 --write-particlize both --validate-inline --outdir out_val
-```
+    # 2. null test: MUSIC_2 without the liquefier must reproduce the background bit for bit
+    glacier-prod jet-wake --events 1 --seed 901 --write-particlize both --no-deposit --outdir out_val
+
+    # 3. validation: the hadrons are also made in the job, to compare with stage 2
+    glacier-prod jet-wake --events 2 --seed 900 --write-particlize both --validate-inline --outdir out_val
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    # 1. the XML and the grid, checked; the job XML written, no event
+    python run_prod_jet.py --events 1 --seed 1 --dry-run --outdir out_val
+
+    # 2. null test: MUSIC_2 without the liquefier must reproduce the background bit for bit
+    python run_prod_jet.py --events 1 --seed 901 --write-particlize both --no-deposit --outdir out_val
+
+    # 3. validation: the hadrons are also made in the job, to compare with stage 2
+    python run_prod_jet.py --events 2 --seed 900 --write-particlize both --validate-inline --outdir out_val
+    ```
 
 - **Null test.** `arr == arr_bg` in every frame (`diag/frames_identical == ntau` in the
   pair file), and the two stored surfaces are identical:
@@ -79,6 +94,7 @@ With pT̂ windows, also run the null test with the windows
 
 ```text
 ./run_jobs.sh [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run] NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [run_prod_jet.py options]
+glacier-run-jobs --driver jet-wake ...    # the same arguments, from any folder (OUTDIR default ./out)
 ```
 
 | argument | |
@@ -192,7 +208,8 @@ Y ≈ η_max + 1 with `any`.
   energy, but moves late deposits outward with the radial flow; FastHydro does not support it
   yet. **Do not mix frames in a wake analysis.** The pair file records it (`liquefier_frame`).
   - **To choose it:** `run_prod_jet.py ... --liquefier-frame fluid`, or the same flag after
-    `run_jobs.sh`'s arguments (`./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid`).
+    `run_jobs.sh`'s arguments (`./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid`, or
+    from any folder `glacier-run-jobs --driver jet-wake -j 2 20 25 0 out_fluid --liquefier-frame fluid`).
   - **Use a new output directory per frame:** `run_jobs.sh` skips completed jobs whatever
     their frame.
   - **Needs an X-SCAPE with the option.** The script refuses an older build; images from
@@ -295,9 +312,17 @@ made in the GPU job itself: `run_prod_jet.py --hadrons-only` writes only the thr
 files, the undecayed bulk hadrons (`*_primary.h5`, for SMASH later; `--keep-primaries 0`
 turns them off) and the `.json`. No pair or particlize file, no stage 2:
 
-```bash
-./run_jobs.sh -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --hadrons-only
-```
+=== "From any folder"
+
+    ```bash
+    glacier-run-jobs --driver jet-wake -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --hadrons-only
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    ./run_jobs.sh -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --hadrons-only
+    ```
 
 Its options are `hadronize.py`'s (`--oversample`, default 1; `--n-frag`, default 1;
 `--correlated`; `--eta-max`, `--charged`, `--no-x`; the rounding is
@@ -325,6 +350,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
         /work/AuAu_0_10_pth10-40_eta06_c1 \
         --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
     docker logs -f c1             # progress;  docker stop c1 stops it cleanly
+    # or the command glacier-run-jobs --driver jet-wake with the same arguments instead of ./run_jobs.sh
     ```
 
     `-j 6` with 3 threads each suits one GPU with ~24 cores and 64 GB; size `-j` to your
@@ -342,6 +368,8 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
       ./run_jobs.sh -j 6 --stagger 12 --campaign pth10-40_eta06_c1 67 15 0 \
         /work/AuAu_0_10_pth10-40_eta06_c1 \
         --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+    # or glacier-run-jobs --driver jet-wake with the same arguments instead of ./run_jobs.sh
+    # (then --pwd "$PROD" is not needed)
     ```
 
     On a SLURM cluster use the array script instead: [Clusters](clusters.md#slurm-one-gpu-per-array-task).
@@ -353,6 +381,7 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
     OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
       caffeinate -i ./run_jobs.sh -j 3 --campaign pth10-40_eta06_c1 67 15 0 ~/glacier-work/prod/AuAu_c1 \
         --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+    # from any folder: caffeinate -i glacier-run-jobs --driver jet-wake with the same arguments
     ```
 
     On a Mac, split the cores between the jobs (`-j` × threads ≈ the performance cores) and
@@ -362,10 +391,19 @@ background, the leading parton at \|y\| < 0.6, everything stored for hadronizati
 That is 67 jobs × 15 events = 1,005 events on 67 backgrounds. Then stage 2, with the
 background sampled per window and the hadrons rounded:
 
-```bash
-./run_hadronize.py /work/AuAu_0_10_pth10-40_eta06_c1 -j 16 \
-  --oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8
-```
+=== "From any folder"
+
+    ```bash
+    glacier-hadronize /work/AuAu_0_10_pth10-40_eta06_c1 -j 16 \
+      --oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8
+    ```
+
+=== "In the production folder"
+
+    ```bash
+    ./run_hadronize.py /work/AuAu_0_10_pth10-40_eta06_c1 -j 16 \
+      --oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8
+    ```
 
 400 samples per jet event, 5 × 400 = 2,000 per background and window, 50 fragmentations.
 
