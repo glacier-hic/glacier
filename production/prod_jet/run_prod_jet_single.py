@@ -41,6 +41,11 @@ free-streaming + MUSIC history does not line up is reported:
     python run_prod_jet_single.py --events 20 --seed 1 --reuse 20 --pthat-bins 10-20,20-30 \\
         --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --no-bulk-hadrons
 
+The medium Matter and LBT read is MUSIC's framework copy, slim by default (--bulk-info slim: e, s,
+T, vx, vy, vz per cell; a 3D Pb+Pb 0-10 % job peaks at ~13 GB instead of ~30 GB with --bulk-info
+full, the same output).  MUSIC's freeze-out surface for iSS is its own and complete either way.
+With free streaming kept in memory (the 2+1D chains) MUSIC keeps the full copy and the job says so.
+
 --xml-set PATH=VALUE changes an element of the user XML first (e.g.
 Eloss/Matter/QhatParametrizationType=5).  Event i uses pTHat window i mod K and hydro event
 i // reuse, so --events must be a multiple of the windows and of --reuse.
@@ -210,6 +215,7 @@ def parse_args() -> argparse.Namespace:
                    help="bulk file: no positions")
     p.add_argument("--dry-run", action="store_true", dest="dry_run")
     jsopt.add_string_gpu_arg(p)
+    jsopt.add_bulk_info_arg(p)
     jswd.add_seed_args(p, "Pythia, the initial state, MUSIC, Matter, LBT")
     jswd.add_workdir_args(p)
     return p.parse_args()
@@ -286,6 +292,7 @@ def job_xml(a, stem: str):
         jsxml.set_value(m, "output_evolution_to_memory", 1)  # Matter and LBT read the medium
         jsxml.set_value(m, "dump_hydro_only", 0)
         problems += jsopt.apply_string_gpu(a, m, a.main_xml)
+        problems += jsopt.apply_bulk_info(a, m, a.xml_set)   # --bulk-info (slim by default)
         # the surface only for iSS (--bulk-hadrons); MUSIC's evolution is the same either way
         jsxml.set_value(m, "freeze_out_surface", int(a.bulk_hadrons))
         if jsxml.text(m, "skip_surface") is not None or a.bulk_hadrons:
@@ -515,6 +522,10 @@ def main() -> int:
     jetscape.SetXMLUserFileName(xml)
     jetscape.Init()
     tasks = {t.GetId(): t for t in jetscape.GetTaskList()}
+    a.bulk_info_used = jsopt.check_bulk_info(
+        a, next((t for k, t in sorted(tasks.items()) if k.startswith("MUSIC")), None),
+        "run_prod_jet_single.py", jsopt.preeq_in_memory(ET.parse(xml).getroot(), main_xml))
+    provenance["prod_bulk_info"] = a.bulk_info_used   # the copy MUSIC hands over
     hydro = iss = None
     if out_bulk:
         # iSS took one task number in Init: set the counter back, so the tasks made later (the
@@ -713,6 +724,7 @@ def main() -> int:
     summary = {"out": out_frag or out_bulk, "seed": a.seed, "seed_source": a.seed_source,
                "campaign": a.campaign, "index": a.index, "system": system, "hard": hard_desc,
                "jet": provenance["jet"], "reuse": a.reuse, "xml_set": a.xml_set,
+               "bulk_info": a.bulk_info_used,
                **({"bulk_bg": out_bulk, "bulk_samples_per_hydro": n_bulk,
                    "bulk_samples_per_unit": a.bulk_oversample,
                    "bulk_hadrons_per_unit": round(n_bulk_had / max(n, 1), 1),

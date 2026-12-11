@@ -7,6 +7,44 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
+## 1.2.0 (unreleased)
+
+### Changed
+
+- **The slim medium copy is the default in every production driver.** The drivers whose MUSIC
+  hands its evolution to the framework (the medium Matter, LBT and the liquefier read) now all
+  have `--bulk-info slim|full`, `slim` by default: `run_prod_jet_single.py` (`glacier-prod jet`,
+  `run_jobs.sh --driver jet`) and `run_prod_wake_2d.py` (`jet-wake-2d`) get it, as
+  `run_prod_jet.py` and `run_prod_oo_isr.py` already had (`pyglacier.prod.options`:
+  `add_bulk_info_arg`, `apply_bulk_info`, `check_bulk_info`). Until now the single-leg driver
+  took X-SCAPE's default, the full copy: a 3D Pb+Pb 0–10 % job (`config/PbPb_0_10_jet.xml`)
+  peaked at 30.5 GB, with the slim copy at 12.0–13.3 GB (184 jobs, GB10, 2026-12-10), and its
+  files are bit-identical (all 26 datasets of a job, 255,816 hadrons, with the same
+  `--file-uuid`). The slim copy keeps e, s, T, vx, vy, vz per cell (24 instead of 112 bytes):
+  everything Matter, LBT and the liquefier read.
+- The job says which copy ran (`medium   MUSIC -> framework: slim copy (e, s, T, vx, vy, vz)`)
+  and records it: `bulk_info` in the job's `.json` and `prod_bulk_info` in the files'
+  provenance. With a pre-equilibrium history in memory (`<Preequilibrium><evolutionInMemory>`
+  1, the 2+1D TRENTo + free-streaming chains such as `config/PbPb_SIMS_2d_AA22.xml`) MUSIC keeps
+  the full copy, as before; the job then says `full copy (a pre-equilibrium history in memory)`
+  and records `full`. An `--xml-set Hydro/MUSIC/slim_bulk_info=…` must agree with
+  `--bulk-info` (e.g. `=1` with the default, as campaigns started before this change pass it);
+  a contradicting one is refused.
+
+### Notes
+
+- **iSS, bulk and particlize files are complete with the slim copy.** MUSIC finds its
+  freeze-out surface on its own full fields during the evolution and hands those cells over
+  (π^μν, Π and the μ's included): the bulk hadrons (`--bulk-hadrons`) and the particlize files
+  (`run_prod_jet.py --write-particlize`) do not depend on `--bulk-info`. Only a surface the
+  framework builds from the copy (`FindSurfaceFromEvolution`) needs the full copy, and it is
+  refused on a slim one.
+- Unchanged: X-SCAPE's `jetscape_main.xml` keeps `<slim_bulk_info> 0`, the safe default for
+  modules that read P, π^μν, Π or the μ's from the framework's medium, or build a surface from
+  it; `--bulk-info full` gives them the full copy. `prod_hydro/run_prod.py` has no option: it
+  writes from MUSIC's own store (`dump_hydro_only`), no framework copy. `run_prod_vacuum.py`
+  has no medium.
+
 ## 1.1.0 (2026-12-10)
 
 Layout and names, no physics change: the files of the gate's eleven short productions (Au+Au
