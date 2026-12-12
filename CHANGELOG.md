@@ -76,6 +76,31 @@ stack was js-contrib's: its release notes are in
   `--bulk-info` (e.g. `=1` with the default, as campaigns started before this change pass it);
   a contradicting one is refused.
 
+### Fixed
+
+- **iSS: SMASH-list decays no longer kill a job** (iSS pin `fdf50d3` to `986900d`,
+  [glacier-hic/iSS#1](https://github.com/glacier-hic/iSS/pull/1)). A hadron keeps its mass as a
+  float (`iSS_Hadron::mass`); with `<decay_smash_list> 1` (EOS 91) the Breit-Wigner masses of
+  daughters in channels closed at the pole masses were accepted when their sum in double was
+  below the mother's mass, but stored as floats they could reach it, and
+  `perform_two_body_decay` called `exit(1)` ("can not found decays!", e.g. f2(1270) at 1.276
+  GeV to ρρ). About 1 in 10⁹ decays, so rare per event, but it lost the whole job: a two-leg
+  `run_prod_jet.py` job with 50 iSS samples per leg died in its first central Au+Au event. The
+  same rounding gave a float sum exactly equal to the mother's mass NaN momenta (about 6
+  daughters in 10⁹ decays) and left a daughter rounded onto its lowest mass undecayed (the
+  "mothers left undecayed" warnings).
+- Now the daughters' masses must fit as floats (a draw that fits only in double is drawn
+  again), a channel without room is re-drawn among the other open channels (the mother is kept
+  if none is left), and the two- and three-body decays no longer exit: a shortfall by rounding
+  decays at rest. One summary line at the end counts these cases and ends with
+  `mothers kept: N`. The output is bit-identical unless the fix triggers: identical hadron
+  files for `run_prod_jet.py` with the same `--file-uuid` (rhicML), identical decays in every
+  test seed where it did not trigger, and no crash, NaN or undecayed mother in 10¹⁰ test decays
+  (before: 11 crashes, 18 undecayed). The GB10 job that died reproduces the crash with its
+  `--file-uuid` on the old pin. Only `decay_smash_list 1` runs (the SMASH hadron list decayed by
+  iSS) were affected; finished files of such runs may hold a few NaN-momentum or undecayed
+  hadrons per 10⁹ decays.
+
 ### Notes
 
 - **iSS, bulk and particlize files are complete with the slim copy.** MUSIC finds its

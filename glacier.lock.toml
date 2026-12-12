@@ -33,7 +33,7 @@ data = ["EOS/hotQCD/*.dat"]
 [components.iss]
 repo = "https://github.com/glacier-hic/iSS.git"
 ref = "glacier"
-commit = "fdf50d39eb4d00dbc320d0f1b99e4c0aabfac2ed"
+commit = "986900d59daf607cb5eb5b65462b9089664d2465"
 path = "external/xscape/external_packages/iSS"
 post = [
   "cd iSS_tables/EOS_tables && bash download_HRG4D.sh",
