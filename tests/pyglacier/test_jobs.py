@@ -332,6 +332,19 @@ def test_slurm_settings_and_files(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_omp_threads(tmp_path):
+    """OMP_NUM_THREADS: the task's CPUs shared equally between the P jobs, unless OMP_THREADS sets it
+    (more than the share is a note, fewer than 2 a warning, not a number an error)."""
+    c = _container_cmd(_slurm(tmp_path, {"SLURM_CPUS_PER_TASK": "24"}))
+    assert "OMP_NUM_THREADS=2\\," in c
+    r = _slurm(tmp_path, {"SLURM_CPUS_PER_TASK": "24", "OMP_THREADS": "3"})
+    assert "OMP_NUM_THREADS=3\\," in _container_cmd(r) and "30 on 24 CPUs" in r.stderr
+    r = _slurm(tmp_path, {"OMP_THREADS": "1"})
+    assert "OMP_NUM_THREADS=1\\," in _container_cmd(r) and "at least 2" in r.stderr
+    assert _slurm(tmp_path, {"OMP_THREADS": "x"}).returncode == 1
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_slurm_modules_and_work(tmp_path):
     """MODULES= loads apptainer in the job's shell (here a stand-in module system, found through
     MODULESHOME); a failed load stops with the module system's message; WORK without $SCRATCH warns."""

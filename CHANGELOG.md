@@ -47,6 +47,9 @@ stack was js-contrib's: its release notes are in
   Where the site's Apptainer converts the SIF into a temporary folder on every exec, the task
   unpacks it once there (`apptainer build --sandbox`) and runs every later exec from the copy:
   `UNPACK=auto` (default, detected from Apptainer's message), `1`, `0`.
+- **`OMP_THREADS=N`** (`slurm_prod_array.sh`): the threads per job; without it the task's CPUs
+  are shared equally between the `P` jobs as before. More than the share is allowed (with a note):
+  10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box.
 - **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
   seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
   needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.

@@ -155,7 +155,8 @@ share of a node; for other GPUs pass `P` and the `sbatch` options (e.g. V100s:
 `P=8 … sbatch --cpus-per-task=16 --mem=64G`). Pb+Pb jobs need ~11 GB each (plan): about half
 as many per GPU at the same `--mem`, ~350–550 events/h on an A40 or A100 (estimate; the table
 per GPU type is in `README_SLURM.md`). The script sets `OMP_NUM_THREADS = cpus / P`
-itself (and warns below 2). At the 3090's measured rate, that 12,000-event campaign is ~11
+itself, the CPUs shared equally (and warns below 2); `OMP_THREADS=3` sets it instead, also above
+the share (10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box). At the 3090's measured rate, that 12,000-event campaign is ~11
 GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 
 ### Drivers and setups
@@ -201,6 +202,7 @@ Pb+Pb XML without `grid_PbPb.yaml`, …).
 | `DRIVER`, `PRESET` | `jet-wake` | the driver; or a production of `prod_presets.json` |
 | `XML`, `GRID`, `HADRONIZE_XML`, `XML_SET` | the driver's | the setup (a name in `config/`, a file here, or a container path) and its edits |
 | `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | per driver, 40, per driver, 10 | campaign name, jobs per task, events per job, jobs at once per GPU |
+| `OMP_THREADS` | `--cpus-per-task` / `P` | threads per job (`OMP_NUM_THREADS`) |
 | `TAG_PREFIX` | the XML's system | file names, e.g. `PbPb_0_30_seed` |
 | `SEED_MODE` | `registry` | `ranges` with `SEED_BASE`: task t runs seeds `SEED_BASE + t·NJOBS …`, no cross-node lock needed; the same `SEED_BASE` in two campaigns gives paired comparisons |
 | `MUSIC_CUDA_SYNC`, `LBT_CACHE`, `STAGGER`, `USE_MPS` | `block`, per driver, 12 for `jet-wake`/`jet`, 0 | the launch settings (`LBT_CACHE=none`, `STAGGER=0` to turn off) |

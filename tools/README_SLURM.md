@@ -230,9 +230,15 @@ leg runs for every jet, since it carries that jet's deposition. Its cost per eve
 
 The script's `#SBATCH` lines ask for `--gres=gpu:1 --cpus-per-task=20 --mem=96G --time=24:00:00`
 per task with `P=10`: an A100's or A40's share of a node for Au+Au `jet-wake`. For other GPUs and
-productions pass `P` and the `sbatch` options. The script sets `OMP_NUM_THREADS = cpus-per-task / P`
-(and warns below 2: the string deposition and the freeze-out search run in OpenMP bursts) and
-`OMP_WAIT_POLICY=passive`.
+productions pass `P` and the `sbatch` options.
+
+**Threads per job.** By default the task's CPUs are shared equally: `OMP_NUM_THREADS =
+cpus-per-task / P`, rounded down (20 / 10 = 2; `vacuum`: 1). `OMP_THREADS=N` sets it instead,
+also above the equal share: on the 3090 box 10 jobs × 3 threads on 24 hardware threads ran best,
+since a job keeps ~1 core busy on average and only its OpenMP bursts (string deposition,
+freeze-out search, parallel showers) use more. The script notes such oversubscription and warns
+below 2 threads per job. Threads are not pinned; `OMP_WAIT_POLICY=passive` lets idle ones sleep.
+A SLURM "CPU" is often a hardware thread (hyperthreading): `--cpus-per-task=24` can be 12 cores.
 
 Au+Au `jet-wake` in the campaign setting, O+O (`isr`, hadron files) and Pb+Pb `jet-wake`, per
 GPU (**extrapolated** from 2 × RTX 3090 and the GB10; none of these GPUs measured):
@@ -392,6 +398,7 @@ and `isr` (without `--no-particlize`) have a stage 2; the other drivers hadroniz
 | `CAMPAIGN` | from `XML`, the preset, or the driver | task `t` writes `WORK/CAMPAIGN/t<ttt>/`, campaign name `CAMPAIGN_t<ttt>` |
 | `TAG_PREFIX` | the job XML's system | file prefix ending in `_seed`, e.g. `PbPb_0_30_seed` |
 | `P` | 10 (`vacuum`: `--cpus-per-task`) | jobs at once per task |
+| `OMP_THREADS` | `--cpus-per-task` / `P` | `OMP_NUM_THREADS` per job ([threads per job](#resources-per-gpu)) |
 | `NJOBS`, `EVENTS` | 40; per driver | jobs (files) per task, events per job |
 | `SEED_MODE`, `SEED_BASE` | `registry`, 1 | [seeds](#seeds) |
 | `MUSIC_CUDA_SYNC`, `LBT_CACHE`, `STAGGER`, `USE_MPS` | `block`, per driver, per driver, 0 | [launch settings](#resources-per-gpu) |

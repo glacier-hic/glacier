@@ -56,7 +56,7 @@ warn() { echo "slurm_prod_array.sh: warning: $*" >&2; }
 
 # ── Arguments: --dry-run, --check, NAME=VALUE settings, then -- and the driver's options ──
 SETTINGS="SIF WORK MODULES NODE_TMP UNPACK DRIVER PROD PRESET PRESETS XML GRID HADRONIZE_XML XML_SET CAMPAIGN TAG_PREFIX
-  P NJOBS EVENTS SEED_MODE SEED_BASE MUSIC_CUDA_SYNC LBT_CACHE STAGGER USE_MPS CHECK_DEPOSITION
+  P OMP_THREADS NJOBS EVENTS SEED_MODE SEED_BASE MUSIC_CUDA_SYNC LBT_CACHE STAGGER USE_MPS CHECK_DEPOSITION
   MANIFEST HADRONIZE HAD_SCRIPT HAD_SBATCH HAD_ARGS BINDS DRY_RUN EXTRA_ARGS EXAMPLE"
 DARGS=()                                    # the driver options after --
 while [ $# -gt 0 ]; do
@@ -108,6 +108,10 @@ TAG_PREFIX=${TAG_PREFIX:-}                  # file names <prefix without _seed>_
                                             # PbPb_0_10_jet_seed); letters, digits, . _ -, ending in _seed
 P=${P:-}                                    # production jobs at once per GPU (default 10; vacuum:
                                             # one per CPU)
+OMP_THREADS=${OMP_THREADS:-}                # OMP_NUM_THREADS per job (default: the task's CPUs
+                                            # shared equally, cpus-per-task / P); more than that
+                                            # oversubscribes the cores, as measured best on the
+                                            # 3090 box (10 jobs x 3 threads on 24 hardware threads)
 NJOBS=${NJOBS:-40}                          # jobs (= output files) per array task
 EVENTS=${EVENTS:-}                          # events per job (default per driver, below)
 SEED_MODE=${SEED_MODE:-registry}            # registry | ranges
@@ -444,14 +448,22 @@ if [ "$HADRONIZE" = 1 ]; then
   esac
 fi
 
-# ── GPU, threads ─────────────────────────────────────────────────────────────────────
-if [ "$D_GPU" = 1 ]; then
-  [ "$P" -le "$CPUS" ] || die "P=$P jobs but only $CPUS CPUs (--cpus-per-task)"
-  OMP=$(( CPUS / P ))
-  [ "$OMP" -ge 2 ] || warn "$OMP thread(s) per job; at least 2 are recommended (string" \
-    "deposition and freeze-out search run in OpenMP bursts): lower P or raise --cpus-per-task"
+# ── GPU, threads: OMP_THREADS, else the task's CPUs shared equally between the P jobs ──
+case $OMP_THREADS in ''|*[!0-9]*|0) [ -z "$OMP_THREADS" ] || die "OMP_THREADS must be a positive integer, got '$OMP_THREADS'" ;; esac
+if [ -n "$OMP_THREADS" ]; then
+  OMP=$OMP_THREADS OMP_HOW="OMP_THREADS"
+  [ $(( P * OMP )) -le "$CPUS" ] || echo "slurm_prod_array.sh: note: $P jobs x $OMP threads = $(( P * OMP ))" \
+    "on $CPUS CPUs: the jobs' OpenMP bursts share the cores (oversubscribed on purpose?)" >&2
 else
   OMP=$(( CPUS / P )); [ "$OMP" -ge 1 ] || OMP=1
+  OMP_HOW="$CPUS CPUs / $P jobs"
+fi
+if [ "$D_GPU" = 1 ]; then
+  [ "$P" -le "$CPUS" ] || die "P=$P jobs but only $CPUS CPUs (--cpus-per-task)"
+  [ "$OMP" -ge 2 ] || warn "$OMP thread(s) per job; at least 2 are recommended (string" \
+    "deposition and freeze-out search run in OpenMP bursts): lower P, raise --cpus-per-task," \
+    "or OMP_THREADS=2"
+else
   [ "$USE_MPS" = 0 ] || { warn "USE_MPS: $DRIVER uses no GPU; off"; USE_MPS=0; }
   gpus=${SLURM_JOB_GPUS:-${SLURM_STEP_GPUS:-}}
   [ -z "$gpus" ] ||
@@ -611,7 +623,7 @@ check_manifest() {                          # $1: this submission's manifest fil
 }
 
 # ── Report ───────────────────────────────────────────────────────────────────────────
-echo "[$(date +%F\ %T)] task $TASK on $(hostname): $DRIVER, $P jobs at once, OMP_NUM_THREADS=$OMP," \
+echo "[$(date +%F\ %T)] task $TASK on $(hostname): $DRIVER, $P jobs at once, OMP_NUM_THREADS=$OMP ($OMP_HOW)," \
      "$NJOBS jobs x $EVENTS events, seeds: $SEED_MODE$([ "$FIRST_SEED" -gt 0 ] && echo " from $FIRST_SEED")"
 [ -n "$MODULES" ] && echo "  modules: $MODULES ($CT)"
 [ -n "$APPT_TMP" ] && echo "  node-local temp: $APPT_TMP ($(tmp_free))$([ "$IMG" != "$SIF" ] && echo ", the image unpacked there")"
