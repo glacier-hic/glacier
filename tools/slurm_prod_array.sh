@@ -55,7 +55,7 @@ die()  { echo "slurm_prod_array.sh: $*" >&2; exit 1; }
 warn() { echo "slurm_prod_array.sh: warning: $*" >&2; }
 
 # ── Arguments: --dry-run, --check, NAME=VALUE settings, then -- and the driver's options ──
-SETTINGS="SIF WORK MODULES DRIVER PROD PRESET PRESETS XML GRID HADRONIZE_XML XML_SET CAMPAIGN TAG_PREFIX
+SETTINGS="SIF WORK MODULES NODE_TMP UNPACK DRIVER PROD PRESET PRESETS XML GRID HADRONIZE_XML XML_SET CAMPAIGN TAG_PREFIX
   P NJOBS EVENTS SEED_MODE SEED_BASE MUSIC_CUDA_SYNC LBT_CACHE STAGGER USE_MPS CHECK_DEPOSITION
   MANIFEST HADRONIZE HAD_SCRIPT HAD_SBATCH HAD_ARGS BINDS DRY_RUN EXTRA_ARGS EXAMPLE"
 DARGS=()                                    # the driver options after --
@@ -84,6 +84,11 @@ WORK=${WORK:-${SCRATCH:-$HOME}/xscape_prod} # bound to /work; writable, shared b
                                             # output (set it to the site's scratch space)
 MODULES=${MODULES:-}                        # modules to load first, e.g. "apptainer" (the site's
                                             # name: tacc-apptainer, singularity, ...)
+NODE_TMP=${NODE_TMP:-}                      # node-local folder for Apptainer's temporary files
+                                            # (default $SLURM_TMPDIR, $TMPDIR of the job, /tmp)
+UNPACK=${UNPACK:-auto}                      # 1: unpack the image once per task to NODE_TMP and run
+                                            # from there; auto: only where the site's Apptainer
+                                            # converts the SIF on every exec; 0: never
 DRIVER=${DRIVER:-}                          # jet-wake (default) | jet | jet-wake-2d | vacuum | hydro | isr
 PROD=${PROD:-}                              # the old name: auau = jet-wake, oo = isr
 PRESET=${PRESET:-}                          # a production of tools/prod_presets.json (auau_jet,
@@ -176,6 +181,45 @@ CT=$(command -v apptainer || command -v singularity) ||
 [ -f "$SIF" ] || [ "$DRY_RUN" = 1 ] ||
   die "SIF=$SIF not found (apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124)"
 
+# ── Apptainer on the node: its temporary folder on the node's own disk, and the image unpacked
+# once per task where the site's Apptainer can't mount a SIF (it then converts the whole image
+# into a temporary folder for every exec: "Converting SIF file to temporary sandbox") ────────
+TMPWORK= TMPF= APPT_TMP=
+cleanup() {
+  [ -z "$TMPWORK" ] || rm -rf "$TMPWORK"
+  [ -z "$TMPF" ] || rm -f "$TMPF"
+  if [ -n "$APPT_TMP" ] && [ -d "$APPT_TMP" ]; then chmod -R u+w "$APPT_TMP" 2>/dev/null; rm -rf "$APPT_TMP"; fi
+}
+trap cleanup EXIT
+trap 'exit 143' TERM                        # so that the clean-up runs on scancel and time-outs too
+trap 'exit 130' INT
+IMG=$SIF                                    # what every exec runs: the SIF, or its unpacked copy
+case $UNPACK in auto|0|1) ;; *) die "UNPACK must be auto, 0 or 1, got '$UNPACK'" ;; esac
+if [ "$DRY_RUN" != 1 ]; then
+  # node-local: the login node's $APPTAINER_TMPDIR (sbatch passes it on) would be shared storage
+  t=${NODE_TMP:-${SLURM_TMPDIR:-${TMPDIR:-/tmp}}}
+  { mkdir -p "$t" 2>/dev/null && [ -w "$t" ]; } || t=/tmp
+  APPT_TMP=$t/glacier-apptainer.${SLURM_JOB_ID:-$$}.${SLURM_ARRAY_TASK_ID:-0}
+  mkdir -p "$APPT_TMP" || die "cannot create $APPT_TMP (NODE_TMP=a node-local folder)"
+  export APPTAINER_TMPDIR=$APPT_TMP SINGULARITY_TMPDIR=$APPT_TMP
+fi
+tmp_free() { df -Pk "$APPT_TMP" 2>/dev/null | awk 'NR == 2 { printf "%.0f GB free", $4 / 1048576 }'; }
+converts() { grep -q "Converting SIF file to temporary sandbox" "$1" 2>/dev/null; }
+unpack_image() {                            # the SIF -> APPT_TMP/image, once; then IMG is that
+  local kb
+  [ -d "$SIF" ] && return 0                 # SIF= is already a sandbox folder
+  kb=$(df -Pk "$APPT_TMP" | awk 'NR == 2 { print $4 }')
+  [ "${kb:-0}" -ge 8000000 ] || die "UNPACK: $APPT_TMP has $(tmp_free), the unpacked image" \
+    "needs ~6 GB: NODE_TMP=<a node-local folder with space>, or UNPACK=0"
+  echo "  unpacking $SIF into $APPT_TMP/image, once for this task ($(tmp_free)) ..."
+  if ! "$CT" build --sandbox "$APPT_TMP/image" "$SIF" > "$APPT_TMP/unpack.log" 2>&1; then
+    tail -5 "$APPT_TMP/unpack.log" >&2
+    die "could not unpack $SIF ($CT build --sandbox); UNPACK=0 runs the SIF as it is"
+  fi
+  IMG=$APPT_TMP/image
+}
+[ "$UNPACK" = 1 ] && [ "$DRY_RUN" = 0 ] && unpack_image
+
 # PRESET: a production of prod_presets.json (the file prodwizard.py plans with): its driver,
 # options, events per job, stagger, LBT cache and file prefix, under what is set here.
 PRESET_ARGS=()
@@ -202,7 +246,7 @@ print("PRESET_ARGS=(" + " ".join(map(q, args)) + ")")'
   if [ -n "$PRESETS" ] && command -v python3 > /dev/null; then
     out=$(python3 -c "$read_preset" "$PRESETS" "$PRESET" "$EXAMPLE/config") || die "PRESET: $PRESETS"
   elif [ "$DRY_RUN" != 1 ]; then
-    out=$("$CT" exec "$SIF" python3 -c "$read_preset" "${PRESETS:-/opt/glacier/tools/prod_presets.json}" \
+    out=$("$CT" exec "$IMG" python3 -c "$read_preset" "${PRESETS:-/opt/glacier/tools/prod_presets.json}" \
           "$PRESET" "$EXAMPLE/config") || die "PRESET: the image's prod_presets.json"
   else
     die "PRESET with DRY_RUN=1 needs prod_presets.json next to the script (or PRESETS=) and python3"
@@ -458,9 +502,6 @@ esac
 
 # ── Ask the image: its layout (run_jobs.sh --driver since GLACIER 1.1.0), the driver, the
 # input files (and their checksums, for the manifest), the build ───────────────────────
-TMPWORK= TMPF=
-cleanup() { [ -z "$TMPWORK" ] || rm -rf "$TMPWORK"; [ -z "$TMPF" ] || rm -f "$TMPF"; }
-trap cleanup EXIT
 if [ "$DRY_RUN" = 2 ] && [ ! -d "$WORK" ]; then
   TMPWORK=$(mktemp -d) || die "mktemp"; bind_work=$TMPWORK   # --check creates nothing in WORK
 else
@@ -482,8 +523,19 @@ cd "$D" 2>/dev/null || exit 0
 for f in "$@"; do
   if [ -f "$f" ]; then echo "file $(sha256sum "$f" | cut -c1-16) $f"; else echo "file missing $f"; fi
 done'
-  info=$("$CT" exec --bind "$binds" "$SIF" sh -c "$probe" sh "$EXAMPLE" "$D_DIR" "$D_OLDDIR" \
-         "$D_SCRIPT" ${FILE_ARGS[@]+"${FILE_ARGS[@]}"}) || die "cannot run $SIF ($CT exec)"
+  if ! info=$("$CT" exec --bind "$binds" "$IMG" sh -c "$probe" sh "$EXAMPLE" "$D_DIR" "$D_OLDDIR" \
+               "$D_SCRIPT" ${FILE_ARGS[@]+"${FILE_ARGS[@]}"} 2> "$APPT_TMP/probe.err"); then
+    tail -5 "$APPT_TMP/probe.err" >&2; die "cannot run $SIF ($CT exec)"
+  fi
+  if [ "$UNPACK" = auto ] && [ "$IMG" = "$SIF" ] && converts "$APPT_TMP/probe.err"; then
+    if [ "$DRY_RUN" = 0 ]; then
+      echo "  this site's $CT converts the SIF on every exec: unpacking it once (UNPACK=1 skips this test)"
+      unpack_image
+    else
+      warn "this site's $CT converts the SIF to a temporary folder on every exec (~5 GB, ~1 min):" \
+        "the tasks will unpack it once each to node-local disk (UNPACK=auto; UNPACK=1 at once)"
+    fi
+  fi
   missing=
   while read -r k a b; do
     case $k in
@@ -526,7 +578,7 @@ tp_env=${TAG_PREFIX:+,TAG_PREFIX=$TAG_PREFIX}
 export MPS_DIR=/tmp/xscape-mps.${SLURM_JOB_ID:-$$}.$TASK
 envs="OMP_NUM_THREADS=$OMP,OMP_WAIT_POLICY=passive,MPS_DIR=$MPS_DIR,MUSIC_CUDA_SYNC=$MUSIC_CUDA_SYNC$lbt_env$tp_env$run_env"
 nv=(); [ "$D_GPU" = 1 ] && nv=(--nv)
-cmd=("$CT" exec ${nv[@]+"${nv[@]}"} --env "$envs" --pwd "$PROD_DIR" --bind "$binds" "$SIF"
+cmd=("$CT" exec ${nv[@]+"${nv[@]}"} --env "$envs" --pwd "$PROD_DIR" --bind "$binds" "$IMG"
   ./run_jobs.sh -j "$P" ${run_opts[@]+"${run_opts[@]}"} --campaign "${CAMPAIGN}_$TAG"
     "$NJOBS" "$EVENTS" "$FIRST_SEED" "$OUTDIR" ${ARGS[@]+"${ARGS[@]}"})
 
@@ -562,6 +614,7 @@ check_manifest() {                          # $1: this submission's manifest fil
 echo "[$(date +%F\ %T)] task $TASK on $(hostname): $DRIVER, $P jobs at once, OMP_NUM_THREADS=$OMP," \
      "$NJOBS jobs x $EVENTS events, seeds: $SEED_MODE$([ "$FIRST_SEED" -gt 0 ] && echo " from $FIRST_SEED")"
 [ -n "$MODULES" ] && echo "  modules: $MODULES ($CT)"
+[ -n "$APPT_TMP" ] && echo "  node-local temp: $APPT_TMP ($(tmp_free))$([ "$IMG" != "$SIF" ] && echo ", the image unpacked there")"
 echo "  image $SIF$([ "$BUILD" != unknown ] && echo " (build $BUILD)"); OUTDIR $WORK/$CAMPAIGN/$TAG;" \
      "GPU(s): $([ "$D_GPU" = 1 ] && echo "${CUDA_VISIBLE_DEVICES:-all visible}" || echo "none (CPU driver)")"
 lbt_show=${lbt_env:+$LBT_CACHE}
@@ -603,7 +656,7 @@ if [ "$DRY_RUN" != 0 ]; then
     fi
     echo "the runner's dry run in the image:"
     # the same command without --nv and with run_jobs.sh --dry-run
-    dcmd=("$CT" exec --env "$envs" --pwd "$PROD_DIR" --bind "$binds" "$SIF"
+    dcmd=("$CT" exec --env "$envs" --pwd "$PROD_DIR" --bind "$binds" "$IMG"
           ./run_jobs.sh --dry-run -j "$P" ${run_opts[@]+"${run_opts[@]}"} --campaign "${CAMPAIGN}_$TAG"
           "$NJOBS" "$EVENTS" "$FIRST_SEED" "$OUTDIR" ${ARGS[@]+"${ARGS[@]}"})
     "${dcmd[@]}" 2>&1 | awk '/^job / { if (++n > 2) next } { print "  " $0 }
@@ -645,7 +698,7 @@ echo "[$(date +%F\ %T)] task $TASK: run_jobs.sh exited with $rc"
 # ~250 jobs a whole job's jets lost almost no energy, with no warning in its log
 # (docs/notes/REPORT_FINAL_OPTIM.md section 4).  Report only; tools/check_deposition.py does
 # the same over a whole campaign.
-"$CT" exec --bind "$binds" "$SIF" python3 - "$OUTDIR" "$EVENTS" "$NJOBS" "$CHECK_DEPOSITION" <<'PY'
+"$CT" exec --bind "$binds" "$IMG" python3 - "$OUTDIR" "$EVENTS" "$NJOBS" "$CHECK_DEPOSITION" <<'PY'
 import glob, json, statistics, sys
 outdir, events, njobs, dep = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "1"
 done, rows = 0, []

@@ -358,6 +358,51 @@ def test_slurm_modules_and_work(tmp_path):
     assert r.returncode == 0 and "set WORK to your scratch space" in r.stderr
 
 
+APPTAINER_STUB = r"""#!/bin/bash
+# a stand-in for apptainer: build --sandbox makes the folder; exec runs sh/test natively (the
+# image's production/ is the checkout's, EXAMPLE=), logs everything else and succeeds.
+# CONVERT=1 prints Apptainer's message of a site that converts a SIF file on every exec.
+if [ "$1" = build ]; then mkdir -p "$3"; echo "unpack $4" >> "$LOG"; exit 0; fi
+shift; pwd=.
+while [[ $1 == --* ]]; do case $1 in --nv) shift ;; --pwd) pwd=$2; shift 2 ;; *) shift 2 ;; esac; done
+img=$1; shift
+[ -d "$img" ] && kind=sandbox || kind=sif
+[ "$kind" = sif ] && [ "${CONVERT:-0}" = 1 ] && echo "INFO:    Converting SIF file to temporary sandbox..." >&2
+echo "exec $kind $1 tmp=$APPTAINER_TMPDIR" >> "$LOG"
+case $1 in sh|test) cd "$pwd" 2>/dev/null; exec "$@" ;; esac
+exit 0
+"""
+
+
+@pytest.mark.skipif(sys.platform != "linux" or shutil.which("bash") is None, reason="needs bash, df -P")
+@pytest.mark.parametrize("convert,unpack,want", [("0", "auto", 0), ("1", "auto", 1), ("1", "1", 1), ("1", "0", 0),
+                                                 ("0", "1", 1)])
+def test_slurm_unpack(tmp_path, convert, unpack, want):
+    """Apptainer's temporary folder is node-local (NODE_TMP) and removed at the end; the image is
+    unpacked once per task where the site converts the SIF on every exec (UNPACK=auto), or with
+    UNPACK=1, and every later exec runs the unpacked copy."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "apptainer").write_text(APPTAINER_STUB)
+    (bin_ / "apptainer").chmod(0o755)
+    sif = tmp_path / "img.sif"
+    sif.write_text("x")
+    log, node = tmp_path / "log", tmp_path / "node"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("SLURM_", "APPTAINER_"))}
+    env.update(PATH=f"{bin_}:/usr/bin:/bin", LOG=str(log), CONVERT=convert, UNPACK=unpack, SIF=str(sif),
+               WORK=str(tmp_path / "w"), NODE_TMP=str(node), EXAMPLE=str(EXAMPLE), SLURM_CPUS_PER_TASK="4",
+               DRIVER="vacuum", NJOBS="1", EVENTS="10", SEED_MODE="ranges", SLURM_JOB_ID="7", MANIFEST="off")
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh")], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    lines = log.read_text().splitlines()
+    assert sum(ln.startswith("unpack") for ln in lines) == want, lines
+    runs = [ln for ln in lines if " ./run_jobs.sh " in ln or ln.split()[2:3] == ["./run_jobs.sh"]]
+    assert len(runs) == 1 and runs[0].startswith("exec sandbox" if want else "exec sif"), lines
+    assert all(f"tmp={node}/glacier-apptainer.7.0" in ln for ln in lines if ln.startswith("exec")), lines
+    assert ("the image unpacked there" in r.stdout) == bool(want)
+    assert list(node.iterdir()) == []                                # removed at the end
+
+
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_slurm_hadronize_dry_run(tmp_path):
     """Stage 2 takes the driver (and the binds and --hadronize-xml) from the campaign's campaign.env."""

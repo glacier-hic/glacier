@@ -87,10 +87,17 @@ nodes with arm64 GPU nodes such as GH200, add `--arch arm64`:
 ml apptainer
 export MODULES=apptainer WORK=$SCRATCH/xscape_prod
 export APPTAINER_CACHEDIR=$SCRATCH/.apptainer APPTAINER_TMPDIR=$SCRATCH/.apptainer/tmp
-mkdir -p $APPTAINER_TMPDIR
+mkdir -p $APPTAINER_TMPDIR                 # for the pull; the jobs use the node's own disk
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
 export SIF=$PWD/glacier_prod.sif
 ```
+
+On the compute nodes each task points `APPTAINER_TMPDIR` at the node's own disk (`NODE_TMP`,
+default the job's `$SLURM_TMPDIR` or `$TMPDIR`, else `/tmp`) and removes its folder at the end.
+Most sites mount the `.sif` as it is; where a site's Apptainer converts it into a temporary
+folder on every exec (`INFO: Converting SIF file to temporary sandbox...`, ~5 GB and ~1 min
+each), the task unpacks it once there and runs from the copy (`UNPACK=auto`, the default;
+`UNPACK=1` at once, `0` never). `--check` says which kind your site is.
 
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting
 together each write their own copy; add your site's `-p`/`-A`):
@@ -145,7 +152,9 @@ CAMPAIGN=pth10-40_eta06_c2 NJOBS=40 EVENTS=15 HADRONIZE=1 HAD_SBATCH="-p cpu" \
 `tools/prod_presets.json`, the presets of [`prodwizard.py`](../reference/tools.md). The defaults,
 `P=10` jobs per GPU with `--gres=gpu:1 --cpus-per-task=20 --mem=96G`, are an A100's or A40's
 share of a node; for other GPUs pass `P` and the `sbatch` options (e.g. V100s:
-`P=8 … sbatch --cpus-per-task=16 --mem=64G`). The script sets `OMP_NUM_THREADS = cpus / P`
+`P=8 … sbatch --cpus-per-task=16 --mem=64G`). Pb+Pb jobs need ~11 GB each (plan): about half
+as many per GPU at the same `--mem`, ~350–550 events/h on an A40 or A100 (estimate; the table
+per GPU type is in `README_SLURM.md`). The script sets `OMP_NUM_THREADS = cpus / P`
 itself (and warns below 2). At the 3090's measured rate, that 12,000-event campaign is ~11
 GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 
@@ -188,6 +197,7 @@ Pb+Pb XML without `grid_PbPb.yaml`, …).
 | `SIF` | `$HOME/glacier_prod.sif` | the image |
 | `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks: set it to the site's scratch space |
 | `MODULES` | | modules each task loads first, e.g. `apptainer` |
+| `NODE_TMP`, `UNPACK` | the job's `$SLURM_TMPDIR`/`$TMPDIR`, `auto` | node-local folder for Apptainer's temporary files; unpack the image once per task where the site converts the SIF on every exec |
 | `DRIVER`, `PRESET` | `jet-wake` | the driver; or a production of `prod_presets.json` |
 | `XML`, `GRID`, `HADRONIZE_XML`, `XML_SET` | the driver's | the setup (a name in `config/`, a file here, or a container path) and its edits |
 | `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | per driver, 40, per driver, 10 | campaign name, jobs per task, events per job, jobs at once per GPU |

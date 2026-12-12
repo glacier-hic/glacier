@@ -33,7 +33,7 @@ Contents: [Quick start](#quick-start) · [Drivers](#drivers-what-runs) ·
 ml apptainer
 export MODULES=apptainer                         # the jobs load it too (see "Site setup")
 export APPTAINER_CACHEDIR=$SCRATCH/.apptainer APPTAINER_TMPDIR=$SCRATCH/.apptainer/tmp
-mkdir -p $APPTAINER_TMPDIR
+mkdir -p $APPTAINER_TMPDIR                       # for the pull; the jobs use the node's own disk
 export WORK=$SCRATCH/xscape_prod                 # the campaigns' output: the site's scratch space
 
 # 1. the image, once (a .sif holds one CPU architecture: on x86 login nodes with arm64 GPU
@@ -82,9 +82,25 @@ starts when its stage-1 task has finished.
   `$SCRATCH/xscape_prod`, but many sites name their scratch space differently (NCSA Delta
   `/work/hdd/<project>/$USER`, NERSC `$PSCRATCH`, ...): set `WORK` yourself. Without `$SCRATCH`
   it falls back to `$HOME/xscape_prod`, with a warning; a campaign writes TBs.
-- **Apptainer's cache:** only `apptainer pull` needs it (the ~5 GB image is built there):
-  `APPTAINER_CACHEDIR` and `APPTAINER_TMPDIR` on scratch keep it out of a small `$HOME` quota.
-  Running the `.sif` needs neither; inside the container `/tmp` is the node's.
+- **The pull:** `apptainer pull` builds the ~5 GB image in `APPTAINER_CACHEDIR` and
+  `APPTAINER_TMPDIR`: on scratch, they keep it out of a small `$HOME` quota. Where the `.sif`
+  then lies (`$HOME`, project space, scratch) does not matter for the jobs.
+- **On the nodes:** most sites' Apptainer mounts the `.sif` as it is (setuid, or squashfuse
+  unprivileged) and needs no temporary space. Some can't; they convert the whole image into a
+  temporary folder for every `apptainer exec` (`INFO: Converting SIF file to temporary
+  sandbox...`, ~5 GB and ~1 min each). The scripts handle both:
+  - each task points `APPTAINER_TMPDIR` at **the node's own disk**: `NODE_TMP`, by default the
+    job's `$SLURM_TMPDIR` or `$TMPDIR`, else `/tmp`, in a folder of its own that is removed at the
+    end (also on `scancel` and time-outs). A login-node `APPTAINER_TMPDIR`, which `sbatch` passes
+    on, is not used there: it would put the conversions on shared storage. Its free space is in
+    the task's output (`node-local temp: … (N GB free)`);
+  - **`UNPACK=auto`** (default): if the first exec shows that the site converts, the task unpacks
+    the image once into that folder (`apptainer build --sandbox`, needs ~6 GB free) and runs all its
+    other container commands from the copy; `UNPACK=1` unpacks at once (no test), `UNPACK=0`
+    never. `--check` on the login node says whether the site converts.
+
+  To see what your site does: `srun --time=0:05:00 apptainer exec glacier_prod.sif true` on a
+  compute node; the `Converting SIF file` line means it converts.
 - **Account, partition:** your site's `sbatch -p … -A …`, or `#SBATCH` lines added to a copy of
   the script; stage 2 takes its own in `HAD_SBATCH`.
 
@@ -218,18 +234,40 @@ productions pass `P` and the `sbatch` options. The script sets `OMP_NUM_THREADS 
 (and warns below 2: the string deposition and the freeze-out search run in OpenMP bursts) and
 `OMP_WAIT_POLICY=passive`.
 
-Au+Au `jet-wake` in the campaign setting, per GPU (**extrapolated** from 2 × RTX 3090 and the
-GB10; none of these GPUs measured):
+Au+Au `jet-wake` in the campaign setting, O+O (`isr`, hadron files) and Pb+Pb `jet-wake`, per
+GPU (**extrapolated** from 2 × RTX 3090 and the GB10; none of these GPUs measured):
 
-| GPU | `P` | `--cpus-per-task` | `--mem` Au+Au | `--mem` O+O | events/h per GPU, Au+Au | O+O |
-|---|---|---|---|---|---|---|
-| (RTX 3090, measured) | 10 | 12 physical | ~53 GB used | | 1,080 | 6,900 |
-| V100 | 8 | 12–16 | 64G | 24G | 700–950 | 4,200–5,700 |
-| A40 | 10–12 | 16–24 | 90–100G | 32G | 1,100–1,400 | 7,000–8,500 |
-| A100 | 10–12 | 16–24 | 90–100G | 32G | 1,000–1,500 | 6,000–8,800 |
-| L40S | 18–22 | 24–32 | 135–165G | 48G | 2,000–2,900 | 12,000–17,000 |
+| GPU | `P` Au+Au | `--cpus-per-task` | `--mem` Au+Au | `--mem` O+O | events/h per GPU, Au+Au | O+O | `P` Pb+Pb (same `--mem` as Au+Au) | Pb+Pb |
+|---|---|---|---|---|---|---|---|---|
+| (RTX 3090, measured) | 10 | 12 physical | ~53 GB used | | 1,080 | 6,900 | 4 (Z+jet, ~40 GB used) | 280–390 (Z+jet) |
+| V100 | 8 | 12–16 | 64G | 24G | 700–950 | 4,200–5,700 | 5 | 250–350 |
+| A40 | 10–12 | 16–24 | 90–100G | 32G | 1,100–1,400 | 7,000–8,500 | 7–8 | 350–550 |
+| A100 | 10–12 | 16–24 | 90–100G | 32G | 1,000–1,500 | 6,000–8,800 | 7–8 | 350–550 |
+| L40S | 18–22 | 24–32 | 135–165G | 48G | 2,000–2,900 | 12,000–17,000 | 11–14 | 550–950 |
 
-- **Host memory per job:** Au+Au `jet-wake` ~7 GB (5 GB with `--particlize-only`), Pb+Pb ~14–16 GB,
+**Pb+Pb, how the estimate is made** (`PbPb_0_30_ZJet.xml` or `PbPb_0_10_jet.xml` with
+`grid_PbPb.yaml`; best estimates, only the 3090 row measured):
+
+- *Measured:* on the 3090 box, Pb+Pb Z+jet (6 windows × 4 jets, hadrons in the job) at 4 jobs
+  per GPU ran 554–770 events/h for both GPUs, with an 80 GB host peak for 8 jobs. On the GB10 a
+  Pb+Pb job costs **2.1×** the time and CPU of an Au+Au job per event, and its hydro box has
+  2.4× the cells (docs/notes/BENCHMARK_PbPb_vs_AuAu.md).
+- *Memory sets `P`:* ~9–10 GB per job on a discrete GPU (the 3090 box; 14–16 GB on the GB10,
+  whose unified memory counts the hydro's GPU arrays). Plan **11 GB per job** with SLURM's page
+  cache, plus 8 GB per node: `P` ≈ (`--mem` − 8 GB) / 11 GB, so the Au+Au `--mem` holds about
+  half the jobs.
+- *Rate:* a loaded Pb+Pb job does ~50–70 events/h (Au+Au's ~108 at 10 jobs per 3090, / 2.1; the
+  3090 measurement, 70–95 per job at only 4 jobs per GPU, is the upper end), so `P` × 50–70,
+  capped at the Au+Au GPU rate / 2.3 (V100: ~300–410). With half the jobs the cores are not the
+  limit: fewer `--cpus-per-task` would do (2–3 per job).
+- *0–10 % against Z+jet's 0–30 %:* central events have larger and longer-lived fireballs;
+  expect somewhat fewer events/h with `PbPb_0_10_jet.xml` (~20 %, a guess) at the same memory.
+  The pair file with `--write-particlize` adds disk, not much time (Au+Au: ±5–10 %).
+- The Z+jet campaign's Delta share (`tools/zjet/zjet_slurm_campaign.sh`: A40, 16 cores, 58 GB,
+  `P=3`) is ~150–300 events/h on this scaling.
+
+- **Host memory per job:** Au+Au `jet-wake` ~7 GB (5 GB with `--particlize-only`), Pb+Pb ~9–10 GB
+  on a discrete GPU (plan 11; 14–16 GB on the GB10),
   O+O ~1.5 GB; plus ~8 GB per node and 10–15 % for the page cache SLURM counts. If tasks are
   killed near the limit, raise `--mem` rather than lowering `P`. The other drivers have not been
   sized on a cluster: run a short trial and read the task's MaxRSS (`sacct -j ID -o MaxRSS`).
@@ -290,7 +328,7 @@ CAMPAIGN=pth3_c1 bash slurm_hadronize.sh --check            # run_hadronize.py's
 
 | setting | default | |
 |---|---|---|
-| `SIF`, `WORK`, `CAMPAIGN`, `MODULES` | as stage 1 | |
+| `SIF`, `WORK`, `CAMPAIGN`, `MODULES`, `NODE_TMP`, `UNPACK` | as stage 1 | |
 | `DRIVER` | the campaign's (`campaign.env`), else `jet-wake` | `jet-wake`: all three tags; `isr`: the O+O bulk (`--tags bulk_bg`). `PROD=auau`/`oo` as before |
 | `P`, `THREADS` | cpus-per-task / `THREADS`, 1 | processes at once, `OMP_NUM_THREADS` per process |
 | `HAD_ARGS` | `jet-wake`: `--oversample 400 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8`; `isr`: `--tags bulk_bg --oversample 100` | `hadronize.py`'s options. **The same for the whole campaign:** complete files are skipped whatever settings made them. Add `--oversample-bg per-pthat-bin` (per-window analyses) or `--correlated` (jet − background with fewer oversamples). Stage 1's `HADRONIZE_XML` is added as `--hadronize-xml` unless given here |
@@ -345,6 +383,8 @@ and `isr` (without `--no-particlize`) have a stage 2; the other drivers hadroniz
 | `SIF` | `$HOME/glacier_prod.sif` (`$HOME/xscape_prod.sif` if only that exists) | the image |
 | `WORK` | `$SCRATCH/xscape_prod` (`$HOME/…` without `$SCRATCH`, with a warning) | bound to `/work`: writable, the same for all tasks; the output |
 | `MODULES` | | modules each task loads first, e.g. `apptainer` ([site setup](#site-setup)) |
+| `NODE_TMP` | `$SLURM_TMPDIR`, `$TMPDIR`, `/tmp` | the node-local folder for Apptainer's temporary files and the unpacked image |
+| `UNPACK` | `auto` | unpack the image once per task: `auto` where the site converts the SIF on every exec, `1` always, `0` never |
 | `DRIVER` | `jet-wake` | [the driver](#drivers-what-runs); `PROD=auau`/`oo` is `jet-wake`/`isr` |
 | `PRESET`, `PRESETS` | | [a production of `prod_presets.json`](#setups-xml-grid-presets), and that file |
 | `XML`, `GRID`, `HADRONIZE_XML` | the driver's | `--user-xml`, `--grid`, `--hadronize-xml`: a config name, a file here, or a container path |
@@ -372,8 +412,8 @@ CAMPAIGN=pth3_c1 PRESET=auau_jet HADRONIZE=1 HAD_SBATCH="-p cpu" sbatch --array=
 # the same on V100s: 8 jobs per GPU on 16 cores
 CAMPAIGN=pth3_v100 PRESET=auau_jet P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G slurm_prod_array.sh
 
-# Pb+Pb 0-10 % jets and wakes, particlize files only (~16 GB per job: 8 jobs per GPU)
-XML=PbPb_0_10_jet.xml GRID=grid_PbPb.yaml P=8 sbatch --mem=150G slurm_prod_array.sh -- \
+# Pb+Pb 0-10 % jets and wakes, particlize files only (plan 11 GB per job: 8 jobs in the 96G)
+XML=PbPb_0_10_jet.xml GRID=grid_PbPb.yaml P=8 sbatch slurm_prod_array.sh -- \
   --write-particlize both --particlize-only
 
 # Pb+Pb 0-30 % Z+jet, hadrons in the job (A40: 3 jobs per GPU, 58 GB)
@@ -428,12 +468,17 @@ DRIVER=isr CAMPAIGN=OO_c2 HADRONIZE=1 sbatch --mem=40G slurm_prod_array.sh
 | `neither apptainer nor singularity found` | load its module: `ml apptainer` before `sbatch`, or `MODULES=apptainer` |
 | `module load … failed` / `no module command here` | the site's module name (`module spider apptainer`), or load it before `sbatch` and leave `MODULES` empty |
 | `WORK is $HOME/xscape_prod` | set `WORK` to the site's scratch space |
+| `INFO: Converting SIF file to temporary sandbox` in a task's output | the site's Apptainer can't mount the SIF; with `UNPACK=auto` the task then unpacks it once ([on the nodes](#site-setup)) |
+| `UNPACK: … needs ~6 GB` / `could not unpack` | `NODE_TMP=` a node-local folder with space, or `UNPACK=0` (every exec converts again) |
 | `unknown setting` / `unknown argument` | settings are `NAME=VALUE` before `--`; the driver's options go after `--` |
 
 ## Tested
 
 `MODULES` with a stand-in module system (found through `MODULESHOME`): a load, an unknown
-module, no module command. 2026-12-11 on 2 × RTX 3090 without SLURM, with a stand-in for `apptainer` that ran each command in
+module, no module command. The node-local temporary folder and `UNPACK` with an `apptainer`
+stand-in that converts like such a site (Apptainer's message, `build --sandbox`): the image
+unpacked once per task (stage 1 and 2), every later exec from the copy, the folder removed at
+the end and on SIGTERM. 2026-12-11 on 2 × RTX 3090 without SLURM, with a stand-in for `apptainer` that ran each command in
 Docker with the released images (`cu124-v1.1.0`, and `cu124-v1.0.0` for the older layout) and a
 stand-in for `sbatch`: `--check` for every driver; real campaigns of `vacuum` (pp19_200, 2 × 20
 events), `jet-wake` (1 event with `--write-particlize both`, `HADRONIZE=1`, then

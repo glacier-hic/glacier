@@ -43,7 +43,7 @@ die()  { echo "slurm_hadronize.sh: $*" >&2; exit 1; }
 warn() { echo "slurm_hadronize.sh: warning: $*" >&2; }
 
 # ── Arguments: --dry-run, --check, NAME=VALUE settings ──────────────────────────────────
-SETTINGS="SIF WORK MODULES DRIVER PROD CAMPAIGN THREADS P INPUTS HAD_ARGS BINDS DRY_RUN EXAMPLE"
+SETTINGS="SIF WORK MODULES NODE_TMP UNPACK DRIVER PROD CAMPAIGN THREADS P INPUTS HAD_ARGS BINDS DRY_RUN EXAMPLE"
 while [ $# -gt 0 ]; do
   case $1 in
     --dry-run) DRY_RUN=1 ;;
@@ -66,6 +66,11 @@ fi
   warn "WORK is $HOME/xscape_prod (no \$SCRATCH here): campaigns write TBs, set WORK to your scratch space"
 WORK=${WORK:-${SCRATCH:-$HOME}/xscape_prod} # bound to /work, as in slurm_prod_array.sh
 MODULES=${MODULES:-}                        # modules to load first, e.g. "apptainer"
+NODE_TMP=${NODE_TMP:-}                      # node-local folder for Apptainer's temporary files
+                                            # (default $SLURM_TMPDIR, $TMPDIR of the job, /tmp)
+UNPACK=${UNPACK:-auto}                      # 1: unpack the image once per task to NODE_TMP and run
+                                            # from there; auto: only where the site's Apptainer
+                                            # converts the SIF on every exec; 0: never
 DRIVER=${DRIVER:-}                          # the stage-1 driver: jet-wake | isr (default: the
                                             # campaign's campaign.env, else jet-wake)
 PROD=${PROD:-}                              # the old name: auau = jet-wake, oo = isr
@@ -154,13 +159,62 @@ CT=$(command -v apptainer || command -v singularity) ||
   die "neither apptainer nor singularity found: load its module first (ml apptainer before sbatch," \
       "or MODULES=apptainer)"
 [ -f "$SIF" ] || [ "$DRY_RUN" = 1 ] || die "SIF=$SIF not found"
+
+# ── Apptainer on the node: its temporary folder on the node's own disk, and the image unpacked
+# once per task where the site's Apptainer can't mount a SIF (it then converts the whole image
+# into a temporary folder for every exec: "Converting SIF file to temporary sandbox") ────────
+TMPWORK= TMPF= APPT_TMP=
+cleanup() {
+  [ -z "$TMPWORK" ] || rm -rf "$TMPWORK"
+  [ -z "$TMPF" ] || rm -f "$TMPF"
+  if [ -n "$APPT_TMP" ] && [ -d "$APPT_TMP" ]; then chmod -R u+w "$APPT_TMP" 2>/dev/null; rm -rf "$APPT_TMP"; fi
+}
+trap cleanup EXIT
+trap 'exit 143' TERM                        # so that the clean-up runs on scancel and time-outs too
+trap 'exit 130' INT
+IMG=$SIF                                    # what every exec runs: the SIF, or its unpacked copy
+case $UNPACK in auto|0|1) ;; *) die "UNPACK must be auto, 0 or 1, got '$UNPACK'" ;; esac
+if [ "$DRY_RUN" != 1 ]; then
+  # node-local: the login node's $APPTAINER_TMPDIR (sbatch passes it on) would be shared storage
+  t=${NODE_TMP:-${SLURM_TMPDIR:-${TMPDIR:-/tmp}}}
+  { mkdir -p "$t" 2>/dev/null && [ -w "$t" ]; } || t=/tmp
+  APPT_TMP=$t/glacier-apptainer.${SLURM_JOB_ID:-$$}.${SLURM_ARRAY_TASK_ID:-0}
+  mkdir -p "$APPT_TMP" || die "cannot create $APPT_TMP (NODE_TMP=a node-local folder)"
+  export APPTAINER_TMPDIR=$APPT_TMP SINGULARITY_TMPDIR=$APPT_TMP
+fi
+tmp_free() { df -Pk "$APPT_TMP" 2>/dev/null | awk 'NR == 2 { printf "%.0f GB free", $4 / 1048576 }'; }
+converts() { grep -q "Converting SIF file to temporary sandbox" "$1" 2>/dev/null; }
+unpack_image() {                            # the SIF -> APPT_TMP/image, once; then IMG is that
+  local kb
+  [ -d "$SIF" ] && return 0                 # SIF= is already a sandbox folder
+  kb=$(df -Pk "$APPT_TMP" | awk 'NR == 2 { print $4 }')
+  [ "${kb:-0}" -ge 8000000 ] || die "UNPACK: $APPT_TMP has $(tmp_free), the unpacked image" \
+    "needs ~6 GB: NODE_TMP=<a node-local folder with space>, or UNPACK=0"
+  echo "  unpacking $SIF into $APPT_TMP/image, once for this task ($(tmp_free)) ..."
+  if ! "$CT" build --sandbox "$APPT_TMP/image" "$SIF" > "$APPT_TMP/unpack.log" 2>&1; then
+    tail -5 "$APPT_TMP/unpack.log" >&2
+    die "could not unpack $SIF ($CT build --sandbox); UNPACK=0 runs the SIF as it is"
+  fi
+  IMG=$APPT_TMP/image
+}
+[ "$UNPACK" = 1 ] && [ "$DRY_RUN" = 0 ] && unpack_image
 case $THREADS in ''|*[!0-9]*|0) die "THREADS must be a positive integer" ;; esac
 : "${P:=$(( CPUS / THREADS ))}"
 case $P in ''|*[!0-9]*|0) die "P must be a positive integer, got '$P'" ;; esac
 # run_hadronize.py: production/common/ (GLACIER 1.1.0 on), before it the jet production's folder
 HAD_DIR=$EXAMPLE/common
-if [ "$DRY_RUN" != 1 ] && ! "$CT" exec "$SIF" test -f "$HAD_DIR/run_hadronize.py"; then
-  HAD_DIR=$EXAMPLE/prod_AuAu_0_10_jet
+if [ "$DRY_RUN" != 1 ]; then
+  "$CT" exec "$IMG" test -f "$HAD_DIR/run_hadronize.py" 2> "$APPT_TMP/probe.err" ||
+    HAD_DIR=$EXAMPLE/prod_AuAu_0_10_jet
+  if [ "$UNPACK" = auto ] && [ "$IMG" = "$SIF" ] && converts "$APPT_TMP/probe.err"; then
+    if [ "$DRY_RUN" = 0 ]; then
+      echo "  this site's $CT converts the SIF on every exec: unpacking it once (UNPACK=1 skips this test)"
+      unpack_image
+    else
+      warn "this site's $CT converts the SIF to a temporary folder on every exec (~5 GB, ~1 min):" \
+        "the tasks will unpack it once each to node-local disk (UNPACK=auto; UNPACK=1 at once)"
+    fi
+  fi
 fi
 
 if [ -n "$INPUTS" ]; then
@@ -182,11 +236,12 @@ echo "[$(date +%F\ %T)] task $TASK on $(hostname): $DRIVER campaign $CAMPAIGN, $
      "$THREADS thread(s), inputs $where"
 echo "  hadronize options: $HAD_ARGS"
 [ -n "$MODULES" ] && echo "  modules: $MODULES ($CT)"
+[ -n "$APPT_TMP" ] && echo "  node-local temp: $APPT_TMP ($(tmp_free))$([ "$IMG" != "$SIF" ] && echo ", the image unpacked there")"
 
 set -f   # a glob in INPUTS is for run_hadronize.py inside the container, not for this shell
 # shellcheck disable=SC2206  # inputs (globs expanded by run_hadronize.py) and HAD_ARGS
 cmd=("$CT" exec --env "OMP_NUM_THREADS=$THREADS,OMP_WAIT_POLICY=passive,OPENBLAS_NUM_THREADS=1"
-  --pwd "$HAD_DIR" --bind "$binds" "$SIF" ./run_hadronize.py $inputs -j "$P" $HAD_ARGS)
+  --pwd "$HAD_DIR" --bind "$binds" "$IMG" ./run_hadronize.py $inputs -j "$P" $HAD_ARGS)
 if [ "$DRY_RUN" != 0 ]; then
   echo "dry run: nothing is started; task $TASK would run"
   printf '%q ' "${cmd[@]}"; echo

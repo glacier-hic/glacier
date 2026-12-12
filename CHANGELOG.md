@@ -41,6 +41,12 @@ stack was js-contrib's: its release notes are in
   setting up `module` itself (Lmod or Environment Modules), for sites that start jobs with a
   clean environment; a failed load stops with the module system's message. `WORK` falling back
   to `$HOME` (no `$SCRATCH`) is warned about.
+- **Apptainer on the nodes** (both scripts): each task points `APPTAINER_TMPDIR` at the node's
+  own disk (`NODE_TMP`, default the job's `$SLURM_TMPDIR`/`$TMPDIR`, else `/tmp`; a login-node
+  value passed on by `sbatch` is not used) and removes its folder at the end, also on `scancel`.
+  Where the site's Apptainer converts the SIF into a temporary folder on every exec, the task
+  unpacks it once there (`apptainer build --sandbox`) and runs every later exec from the copy:
+  `UNPACK=auto` (default, detected from Apptainer's message), `1`, `0`.
 - **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
   seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
   needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.
