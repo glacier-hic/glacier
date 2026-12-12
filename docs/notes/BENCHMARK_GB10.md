@@ -42,6 +42,17 @@ pay off, and is there an OpenMP or GPU bottleneck?
     per event (49.5 → 26.2 core-s), GPU 79 → 89 % busy, same memory.
   - **One job alone:** two-stage −19 % wall (jet events −25 to −28 %), hydro-only −16 %,
     O+O −15 %.
+- **Production rate with the later speed-ups** (2026-12-12,
+  [below](#production-rate-with-the-later-speed-ups-2026-12-12)): **~1,240 events/h** for
+  two-stage Au+Au with the liquefier, **3.2× the 381 events/h** of 2026-10-11, now including the
+  in-job hadronization (iSS + Colorless). The gain comes from three GPU-side changes:
+  - C4, the solver stall break: −29 % GPU time;
+  - D1, Δτ 0.05 fm/c from τ = 3 fm/c: −42 % on top;
+  - the AA22 3D configuration's smaller MUSIC grid: 87 × 87 × 60 instead of 100 × 100 × 60,
+    −24 % cells.
+
+  Read off a running production, not an A/B benchmark. The GPU is ~95 % busy and ~5 of 20
+  cores are used, so the GB10 is GPU-bound again.
 - **The startup hang** (jobs started at the same moment could hang forever at
   `Initialize MUSIC`) is fixed by per-job working directories (see
   [the startup race](#bug-concurrent-jobs-can-hang-at-start)).
@@ -562,6 +573,81 @@ the mean SM % of `nvidia-smi dmon`; *memory* the maximum of `free` (used).
 - **Memory:** unchanged. The checkpoint's ~100 MB GPU + ~110 MB host per job are offset by
   the store and resampling savings.
 - **One run per setting:** earlier repeats spread by ±2 %.
+
+### Production rate with the later speed-ups (2026-12-12)
+
+**Not an A/B benchmark.** These numbers are read off a production that was running anyway: the
+liquefier / close-pair-shift test, arm C, in `~/prod/AuAu-RHIC_liqtest`. They show what the GB10
+now does in a real two-stage campaign with the code of December 2026. The changes since the
+381 events/h of 2026-10-11 are listed below, and so are the settings that differ from that run.
+
+**Code:** glacier-1.2.0-RC @ `8d8e44f` (`glacier.lock.toml`):
+- X-SCAPE `80741eeb`, MUSIC4GPU `a4fd188`, iSS `986900d`, js-contrib `09ed16e`;
+- `build_gpu`, env `js_fno`.
+
+**Settings:**
+- `config/AuAu_JS_tune_AA22_3d.xml`: 3dMCGlauber + 3+1D MUSIC, EOS 91, 0–10 % (b < 4.7 fm),
+  AA22 Type 3 (Matter + LBT), liquefier + MUSIC_2.
+- `run_prod_jet.py --hadrons-only` (stage 2 in the job):
+  - iSS with 50 oversamples per leg, `--correlated`;
+  - Colorless with 10 fragmentations;
+  - `--keep-primaries 0`, slim `bulk_info`, `--surface none`.
+- One p̂T window per job, `--jets-per-bin 10`: one background per 10 jet events, `--reuse 10`.
+- `--parton-ymax 1`.
+- `run_jobs.sh -j 5 --mps --stagger 15`, `OMP_NUM_THREADS=4`, `MUSIC_CUDA_SYNC=block`.
+- No LBT cache. The opt-in GPU kernels are off: `--active-region` (C3) and `--string-gpu`.
+- The machine ran nothing else, apart from a few minutes of `nice 19` offline re-hadronization
+  and analysis.
+
+| run | jobs × events | makespan | **events/h** (makespan) | s/event in a job | steady state 5 × 3600 / (s/event) | stage-2 share of the job's wall |
+|---|---|---|---|---|---|---|
+| p̂T 30–40 GeV | 5 × 500 | 2 h 06 min (10:35–12:41) | **1,187** | 14.98 | 1,202 | 11.7 % |
+| p̂T 7–9 GeV | 20 × 100 (4 rounds of 5) | 1 h 37 min (13:21–14:58) | **1,235** | 14.33 | 1,256 | 12.2 % |
+
+- **The machine during the run** (16:02, the 9–11 GeV window):
+  - GPU SM busy 95 % (mean of `nvidia-smi dmon`, 15 s);
+  - load average 5.1–5.6 of 20 cores;
+  - 28 GB of the 121 GB used. Each job prints 4.4–5.7 GB.
+- **p̂T hardly matters:** the two windows differ by 4 %.
+- **The legs:**
+  - D1 is on in every leg (`late step: delta_tau 0.02 -> 0.05 fm/c at step 130 (tau = 3 fm/c)`).
+  - MUSIC_2 restarts from MUSIC_1's checkpoint at step 23 (τ = 0.86 fm/c), now before
+    `tau_delay`.
+  - The jet leg runs ~100 steps after the restart.
+
+**What changed since 381 events/h (2026-10-11):**
+
+| change | where | effect on GPU time per event (measured elsewhere) |
+|---|---|---|
+| **C4**, `gpu_make_delta_qi` stops at float resolution (solver stall break) | MUSIC4GPU #22, on by default | −29 % (Au+Au; GB10 estimate, confirmed on 2 × RTX 3090, [`REPORT_FINAL_OPTIM.md`](REPORT_FINAL_OPTIM.md)) |
+| **D1**, MUSIC Δτ 0.02 → 0.05 fm/c from τ = 3 fm/c (`late_delta_tau`, `late_tau_switch`) | the production XMLs (`d8f56f2`, 2026-10-12) | −42 % on top of C4 (2 × RTX 3090); the medium changes at the 1e-3 level |
+| **Grid:** `AuAu_JS_tune_AA22_3d.xml` has `grid_max_x/y` 13 → MUSIC grid 87 × 87 × 60 (454k cells) | the AA22 3D user XML (`f438311`, 2026-12-02) | −24 % cells against the 100 × 100 × 60 (600k) of `AuAu_MCGlauber_MUSIC_0_10_jet.xml`, the run of 2026-10-11 (not measured on its own here) |
+| A12 (Cornelius), A10/A11, the checkpoint before `tau_delay` | MUSIC4GPU, X-SCAPE | bit-identical, small; no surface is built here (`--surface none`) |
+
+**What the run does that the 381 events/h run did not** (all of these cost time):
+- iSS (2 × 50 oversamples) and Colorless in the job: 12 % of the wall.
+- A new background every 10 events, not every 15.
+- `-j 5`, 4 threads, against `-j 4`, 5 threads (the GPU is the limit in both).
+
+**A consistency check (estimate):**
+- At 381 events/h with the GPU 89 % busy, one event needed 0.89 × 3600 / 381 = 8.4 GPU-s.
+- Scaled by C4 (×0.71), D1 (×0.58) and the cells (×0.76), that gives ~2.6 GPU-s.
+- The run now needs 0.95 × 3600 / 1,235 = 2.8 GPU-s, within ~7 % of the scaled value.
+- The three GPU-side changes account for the 3.2×. The extra work in the job (stage 2, more
+  backgrounds) is mostly hidden behind the GPU.
+
+**What it means:**
+- **The GB10 is GPU-bound again** (95 % busy, ~15 cores idle). More jobs at once won't help.
+  The idle cores can take stage 2 or analysis next to the production, as here.
+- **Next levers:** the opt-in GPU kernels.
+  - C3, `--active-region`: ×0.69 GPU kernel time with D1, per
+    [`Final_Optims.md`](Plans/Final_Optims.md).
+  - `--string-gpu`.
+  - Neither was measured in a campaign on the GB10.
+- **Comparing with the tables above:** those use `AuAu_MCGlauber_MUSIC_0_10_jet.xml`
+  (100 × 100 × 60) and no hadronization in the job. A clean A/B of the grid alone would be one
+  `run_jobs.sh` pair with `--xml-set IS/grid_max_x=13 --xml-set IS/grid_max_y=13`.
+- **One run per setting, no repeats.** Earlier repeats spread by ±2 %.
 
 ### Before the speed-ups (first measurement)
 
