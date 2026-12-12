@@ -144,8 +144,11 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 ### Drivers and setups
 
 `DRIVER=` picks what runs (`run_jobs.sh --driver`), with its own defaults; `XML=`, `GRID=` and
-`HADRONIZE_XML=` pick the setup by its name in the image's `config/` (or a file on the login
-node, bound read-only into the container), and `XML_SET=` edits it (`--xml-set`):
+`HADRONIZE_XML=` pick the setup by its name in the image's `config/`, or a file of yours given
+with a path (`XML=./my.xml`, `XML=$HOME/xml/my.xml`: its folder is bound read-only into the
+container; it must be on a file system the compute nodes see; a bare name is always the
+image's, with a warning if a file of that name is in the current folder), and `XML_SET=` edits
+it (`--xml-set`):
 
 | `DRIVER` | runs | `EVENTS` | GPU | LBT cache | stage 2 |
 |---|---|---|---|---|---|
@@ -161,7 +164,7 @@ node, bound read-only into the container), and `XML_SET=` edits it (`--xml-set`)
 DRIVER=jet XML=PbPb_0_10_jet.xml GRID=grid_PbPb.yaml EVENTS=40 sbatch tools/slurm_prod_array.sh -- --reuse 10
 # its p+p reference, on CPUs
 DRIVER=vacuum XML=pp19_5020.xml EVENTS=5000 sbatch --gres=none --cpus-per-task=32 tools/slurm_prod_array.sh
-# your own XML from the login node, with an energy-loss change
+# your own XML (on a shared file system), with an energy-loss change
 XML=$PWD/xml/AuAu_mine.xml XML_SET="Eloss/Matter/Q0=1.5" sbatch tools/slurm_prod_array.sh -- --write-particlize both
 # O+O, hadron files only
 DRIVER=isr CAMPAIGN=OO_c1 sbatch --mem=40G tools/slurm_prod_array.sh -- --bulk-hadrons 10 --no-particlize --no-hydro-file

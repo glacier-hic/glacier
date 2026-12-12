@@ -221,7 +221,7 @@ if [ "$D_GPU" = 1 ]; then : "${P:=10}"; else : "${P:=$CPUS}"; fi
 # ── Input files: a name in the image's config/, a file here (bound read-only), or a container path
 WORK_ABS=$WORK; [ -d "$WORK" ] && WORK_ABS=$(cd "$WORK" && pwd -P)
 IN_BINDS=()                                 # host folders of XML/GRID/HADRONIZE_XML -> /glacier_in/N
-resolve() {                                 # $1: the value -> $r (the path inside the container)
+resolve() {                                 # $1: the value, $2: the setting -> $r (in the container)
   local v=$1 a d i
   case $v in
     */*) if [ -f "$v" ]; then
@@ -234,7 +234,9 @@ resolve() {                                 # $1: the value -> $r (the path insi
          else
            r=$v                             # a path inside the container (/opt/..., /xml/...)
          fi ;;
-    *)   r=$EXAMPLE/config/$v ;;
+    *)   r=$EXAMPLE/config/$v
+         [ ! -f "$v" ] || warn "$2=$v: a bare name is the image's $r, not the $v in this" \
+           "folder ($PWD); for that file write $2=./$v" ;;
   esac
 }
 
@@ -262,7 +264,7 @@ for pair in "XML --user-xml" "GRID --grid" "HADRONIZE_XML --hadronize-xml"; do
   if [ -n "$val" ]; then
     hasarg "$2" && die "$1=$val and $2 among the driver's options: give one"
     [ "$1" = GRID ] && [ "$DRIVER" = vacuum ] && die "GRID: the vacuum driver has no hydro grid"
-    resolve "$val"
+    resolve "$val" "$1"
     FILE_OPTS+=("$2" "$r"); FILE_ARGS+=("$r")
     [ "$1" = XML ] && XML_SHOW=$r
   elif hasarg "$2"; then
@@ -461,7 +463,7 @@ done'
   done <<< "$info"
   [ -z "$missing" ] || die "not found in the container (from $PROD_DIR):$missing" \
     "(XML=, GRID=, HADRONIZE_XML= look a name up in $EXAMPLE/config/; among the driver's options" \
-    "a name is relative to $PROD_DIR; a file of this machine needs its path, e.g. \$PWD/my.xml)"
+    "a name is relative to $PROD_DIR; a file of yours needs a path, e.g. ./my.xml, on a file system the compute nodes see)"
   [ -z "$TAG_PREFIX" ] || [ "$TAGP" = yes ] ||
     die "TAG_PREFIX: run_jobs.sh in $SIF replaces it with its own (needs js-contrib of" \
         "2026-10-16 or later); unset it or use a newer image"

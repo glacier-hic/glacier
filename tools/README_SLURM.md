@@ -110,9 +110,14 @@ before the options after `--`.
 
 A value is looked up three ways:
 
-- **a bare name** (`XML=PbPb_0_10_jet.xml`): the image's `/opt/glacier/production/config/`;
-- **a file on this machine** (`XML=$PWD/xml/my.xml`, anything with a `/` that exists here): its
-  folder is bound read-only into the container (`/glacier_in/N`); under `WORK` it is `/work/…`;
+- **a bare name** (`XML=PbPb_0_10_jet.xml`): the image's `/opt/glacier/production/config/`, also
+  when a file of that name is in the current folder (the script warns then: write `XML=./my.xml`
+  for your own file);
+- **a file on the cluster** (`XML=$PWD/xml/my.xml`, `XML=./my.xml`: anything with a `/` that
+  exists): its folder is bound read-only into the container (`/glacier_in/N`); under `WORK` it is
+  `/work/…`. The path is resolved when each task starts on its node, so the file must be on a
+  file system the compute nodes see (`$HOME`, project space, `$SCRATCH`; not the login node's
+  `/tmp`). Where a site forbids user binds, put it under `WORK`;
 - **anything else with a `/`** (`/xml/my.xml` with `BINDS="$HOME/xml:/xml"`): a path inside the
   container.
 

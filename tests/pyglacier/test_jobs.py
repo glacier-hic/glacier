@@ -310,6 +310,17 @@ def test_slurm_settings_and_files(tmp_path):
     assert f"{xml.parent}:/glacier_in/0:ro" in c and "--user-xml /glacier_in/0/mine.xml" in c
     assert "--xml-set Eloss/Matter/Q0=1.5 --xml-set Eloss/Lbt/alphas=0.28" in c
     assert "--campaign mine_jet_t000 40 20 0" in c
+    # a bare name is the image's config/ file, also when a file of that name is here: warned
+    (tmp_path / "PbPb_0_10_jet.xml").write_text("<jetscape/>")
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run", "XML=PbPb_0_10_jet.xml"],
+                       capture_output=True, text=True, cwd=tmp_path,
+                       env={**os.environ, "WORK": str(tmp_path / "w"), "SIF": "x", "SLURM_CPUS_PER_TASK": "20"})
+    assert r.returncode == 0 and "XML=./PbPb_0_10_jet.xml" in r.stderr, r.stderr
+    assert "--user-xml /opt/glacier/production/config/PbPb_0_10_jet.xml" in r.stdout
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run", "XML=./PbPb_0_10_jet.xml"],
+                       capture_output=True, text=True, cwd=tmp_path,
+                       env={**os.environ, "WORK": str(tmp_path / "w"), "SIF": "x", "SLURM_CPUS_PER_TASK": "20"})
+    assert "bare name" not in r.stderr and "--user-xml /glacier_in/0/PbPb_0_10_jet.xml" in r.stdout
     r = _slurm(tmp_path, {"PRESET": "pbpb_zjet", "P": "3"})
     c = _container_cmd(r)
     assert "TAG_PREFIX=PbPb_0_30_seed" in c and "--user-xml /opt/glacier/production/config/PbPb_0_30_ZJet.xml" in c

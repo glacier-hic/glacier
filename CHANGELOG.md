@@ -16,8 +16,9 @@ stack was js-contrib's: its release notes are in
   working as `jet-wake` / `isr`), each with its own defaults: events per job, the LBT cache
   (also for `isr --eloss matter+lbt`), the stagger, the deposition check (`jet-wake` only), the
   campaign's name; `vacuum` runs without a GPU, one job per CPU. The setup: `XML=`, `GRID=`,
-  `HADRONIZE_XML=` by name from the image's `config/`, or a file on the login node (its folder is
-  bound read-only), and `XML_SET="PATH=VALUE;…"` (`--xml-set`); `PRESET=` a production of
+  `HADRONIZE_XML=` by name from the image's `config/`, or a file of yours given with a path
+  (`./my.xml`; its folder is bound read-only; a bare name that is also a file in the current
+  folder is warned about), and `XML_SET="PATH=VALUE;…"` (`--xml-set`); `PRESET=` a production of
   `tools/prod_presets.json`. The driver's options go after `--` (`sbatch slurm_prod_array.sh
   DRIVER=jet -- --reuse 10`; settings also as `NAME=VALUE` arguments); `EXTRA_ARGS` still works.
   Refused before submitting: events per job that are not a multiple of the reuse (`--reuse`, or
