@@ -456,9 +456,11 @@ apptainer exec --nv --pwd "$PROD" --bind "$SCRATCH/prod:/work" glacier_prod.sif 
 
 [`slurm_prod_array.sh`](../../tools/slurm_prod_array.sh) runs a stage-1 campaign as a SLURM job array:
 each array task gets one GPU and fills it with `P` production jobs at once
-(`run_jobs.sh -j P`). [`slurm_hadronize.sh`](../../tools/slurm_hadronize.sh) runs stage 2 on a CPU
-partition, one task per stage-1 task directory. Both run `prod_jet` by default and
-`prod_isr` with `PROD=oo`.
+(`run_jobs.sh -j P`), with any production driver (`DRIVER=jet-wake` by default, `jet`,
+`jet-wake-2d`, `vacuum`, `hydro`, `isr`). [`slurm_hadronize.sh`](../../tools/slurm_hadronize.sh) runs
+stage 2 on a CPU partition, one task per stage-1 task directory. **The guide to both, with every
+setting, is [`tools/README_SLURM.md`](../../tools/README_SLURM.md)**; the two scripts and that README
+are all a cluster needs.
 
 **Why not one SLURM job per production job:** SLURM gives each job whole GPUs. With the
 production images (measured with `cu124-v1.6`) one production job keeps a GPU only a little busy and
@@ -467,93 +469,43 @@ share its GPU. If the site offers GPU sharing (`--gres=shard` or `--gres=mps`), 
 SLURM jobs are an option too.
 
 ```bash
-apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.0.0
-SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh        # 10 tasks = 10 GPUs
-SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
+apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.1.0
+export SIF=$PWD/glacier_prod.sif
+CAMPAIGN=c2 bash tools/slurm_prod_array.sh --check                           # ask the image first
+CAMPAIGN=c2 sbatch tools/slurm_prod_array.sh                                 # 10 tasks = 10 GPUs
+CAMPAIGN=c2 P=8 sbatch --array=0-19 --cpus-per-task=16 --mem=64G \
   tools/slurm_prod_array.sh                                                  # 20 V100s
-SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 \
-  EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-  sbatch --array=0-19 tools/slurm_prod_array.sh                              # the campaign setting
-SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb BINDS="$HOME/xml:/xml" \
-  EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --write-particlize both" sbatch tools/slurm_prod_array.sh
-SIF=$PWD/glacier_prod.sif PROD=oo CAMPAIGN=OO_c1 \
-  EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G tools/slurm_prod_array.sh
+CAMPAIGN=c2 HADRONIZE=1 sbatch --array=0-19 tools/slurm_prod_array.sh -- \
+  --pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+                                                    # the campaign setting, stage 2 chained to it
+CAMPAIGN=PbPb XML=PbPb_0_10_jet.xml GRID=grid_PbPb.yaml P=5 sbatch tools/slurm_prod_array.sh -- \
+  --write-particlize both                           # another setup of the image's config/
+DRIVER=jet XML=$PWD/xml/my.xml EVENTS=40 sbatch tools/slurm_prod_array.sh -- --reuse 10
+                                                    # one hydro leg, your own XML (bound read-only)
+DRIVER=vacuum XML=pp19_200.xml EVENTS=5000 sbatch --gres=none --cpus-per-task=32 tools/slurm_prod_array.sh
+DRIVER=isr CAMPAIGN=OO_c1 sbatch --mem=40G tools/slurm_prod_array.sh -- \
+  --bulk-hadrons 10 --no-particlize --no-hydro-file
 
-# stage 2 on a CPU partition: task t hadronizes WORK/CAMPAIGN/t<ttt>
-SIF=$PWD/glacier_prod.sif CAMPAIGN=c2 sbatch --array=0-19 tools/slurm_hadronize.sh
+# stage 2 by hand on a CPU partition: task t hadronizes WORK/CAMPAIGN/t<ttt>
+CAMPAIGN=c2 sbatch --array=0-19 tools/slurm_hadronize.sh
 ```
 
-Settings of `slurm_prod_array.sh`, as environment variables at `sbatch` (defaults in the
-script). `sbatch` passes your environment to the job by default (`--export=ALL`); where a
-site turns that off, use `sbatch --export=ALL,CAMPAIGN=c2,…` or edit the defaults in the
-script.
-
-| variable | default | meaning |
-|---|---|---|
-| `SIF` | `$HOME/glacier_prod.sif` | the image |
-| `WORK` | `$SCRATCH/xscape_prod` (`$HOME/…` without `$SCRATCH`) | bound to `/work`: writable, the same for all tasks |
-| `PROD` | `auau` | `auau`: `prod_jet`; `oo`: `prod_isr` |
-| `CAMPAIGN` | `AuAu_0_10_jet` / `OO_isr` | the campaign; task `t` writes `WORK/CAMPAIGN/t<ttt>/`, named `CAMPAIGN_t<ttt>` |
-| `TAG_PREFIX` | the production's (`AuAu_0_10_jet_seed`, `OO_isr_seed`) | the files' prefix, e.g. `PbPb_0_30_seed` → `PbPb_0_30_<CAMPAIGN>_t<ttt>_seedNNNN.*` (ranges) or `…_NNNN.*` (registry); ending in `_seed`; needs an image of js-contrib 2026-10-16 or later (checked) |
-| `P` | 10 | production jobs at once per GPU; the script sets `OMP_NUM_THREADS = cpus-per-task / P` and warns below 2 |
-| `NJOBS`, `EVENTS` | 40; 45 (Au+Au, a multiple of 15 for the pT̂-window setting) or 60 (O+O) | jobs (files) per task, events per job |
-| `SEED_MODE` | `registry` | `registry` or `ranges`, see below |
-| `SEED_BASE` | 1 | `ranges`: the first seed of task 0 |
-| `MUSIC_CUDA_SYNC` | `block` | the host sleeps while it waits for the GPU: ~30 % less CPU per event (`auto`: CUDA's default) |
-| `LBT_CACHE` | `/work/lbt_cache/lbt_tables_v1.bin` (Au+Au) | LBT's tables, shared read-only by the jobs of a node: −0.6 GB and 6–11 s per job. A path inside the container; under `/work` its directory is created. `none`: off. Node-local: `BINDS=/tmp:/nodetmp LBT_CACHE=/nodetmp/lbt_tables_v1.bin` |
-| `STAGGER` | 12 (Au+Au), 0 (O+O) | seconds between the first `P` jobs' starts, so their memory peaks don't coincide (`run_jobs.sh --stagger`) |
-| `USE_MPS` | 0 | 1: `run_jobs.sh --mps` (+5–12 % where it works; test it on the site first) |
-| `CHECK_DEPOSITION` | 1 (Au+Au) | after the jobs, flag those whose droplets per event are below half the task's median (report only) |
-| `BINDS`, `EXTRA_ARGS` | empty | more binds; arguments for `run_prod_jet.py` / `run_prod_oo_isr.py` |
-
+- **Settings** are environment variables at `sbatch` (or `NAME=VALUE` arguments after the
+  script's name); everything after `--` goes to every job's driver (`EXTRA_ARGS="…"` still
+  works). `sbatch` passes your environment to the job by default (`--export=ALL`); where a
+  site turns that off, give them as arguments.
 - **Resources per task:** `#SBATCH --gres=gpu:1 --cpus-per-task=20 --mem=96G --time=24:00:00`
-  in the script, for `P=10` (an A100 or A40 share of a node). A job takes ~2–3 cores and
-  ~7 GB of host memory (Au+Au; 5 GB with `--particlize-only`, ~1.5 GB for O+O), plus ~8 GB
-  per node and 10–15 % for the page cache SLURM counts. Per GPU type
-  ([`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md) §1; extrapolated, none of these GPUs
-  measured):
-
-  | GPU | `P` | `--cpus-per-task` | `--mem` Au+Au | `--mem` O+O |
-  |---|---|---|---|---|
-  | V100 | 8 | 12–16 | 64G | 24G |
-  | A40, A100 | 10–12 | 16–24 | 90–100G | 32G |
-  | L40S | 18–22 | 24–32 | 135–165G | 48G |
-
-- **Time limit:** choose `NJOBS × EVENTS` so a task fits `--time`: ~25 s per Au+Au event in a
-  job sharing its GPU with 9 others (3090 class; ~2× on a V100), ~4 s per O+O event. A task
-  that runs out of time resumes when you submit the same command again: it skips its
-  finished jobs.
-- **Seeds, `SEED_MODE=registry` (default):** every job draws a new seed (`FIRST_SEED 0`),
-  checked against `WORK/CAMPAIGN/seeds_used.tsv`, which all tasks share under a file lock.
-  Tasks on different nodes need that lock to hold across nodes. The script reads the mount
-  options of `WORK`'s file system and stops on node-local or missing locks (Lustre
-  `localflock` or `noflock`; NFS `nolock`, `local_lock=flock` or `local_lock=all`). It also
-  stops if a test lock fails.
-- **`SEED_MODE=ranges`:** task `t` runs seeds `SEED_BASE + t × NJOBS` to `… + NJOBS − 1`, so
-  no lock is needed. Keep the ranges of different campaigns apart yourself, e.g.
-  `SEED_BASE=100001` for the next one.
-- **MPS:** off by default. Inside containers it is not assured (on the GB10 its daemon does
-  not start in a container, see [Several GPUs](#several-gpus-on-one-machine)). Without it the
-  jobs take turns on the GPU. If the site runs MPS itself (`--gres=mps`), leave
-  `USE_MPS=0`.
-
-**Stage 2, `slurm_hadronize.sh`:** task `t` runs `run_hadronize.py` on
-`WORK/CAMPAIGN/t<ttt>/` (a task without its directory does nothing), `P` processes at once
-(default: `--cpus-per-task`, one thread each), in the same image without a GPU.
-
-| variable | default | meaning |
-|---|---|---|
-| `SIF`, `WORK`, `CAMPAIGN`, `PROD` | as stage 1 | |
-| `P`, `THREADS` | cpus-per-task / `THREADS`, 1 | processes at once, `OMP_NUM_THREADS` per process |
-| `HAD_ARGS` | Au+Au `--oversample 400 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8`; O+O `--tags bulk_bg --oversample 100` | the options of `hadronize.py`. **The same for the whole campaign:** complete files are skipped whatever settings made them. Add `--oversample-bg per-pthat-bin` (per-window analyses) or `--correlated` (jet − background with fewer oversamples) |
-| `INPUTS` | the task's directory | directories, particlize files or quoted globs, as `/work/…` paths |
-| `BINDS` | empty | e.g. for `--hadronize-xml` of another collision energy |
-
-`#SBATCH --cpus-per-task=16 --mem=32G --time=12:00:00`: ~1.6 GB per process (1.7 GB with
-2000-sample backgrounds), ~340 Au+Au events per hour and process at 500 oversamples.
-
-**After a campaign:** [`check_deposition.py`](../../tools/check_deposition.py) runs the deposition check
-over the whole campaign (`tools/check_deposition.py $WORK/c2`; standard library only).
+  in the script, for `P=10` (an A100 or A40 share of a node, Au+Au `jet-wake`). The table per
+  GPU type, the memory per job of each production and the time per event are in the README.
+- **Seeds:** `SEED_MODE=registry` (default) shares `WORK/CAMPAIGN/seeds_used.tsv` under a file
+  lock that must hold across nodes (checked from the mount options and a test lock);
+  `SEED_MODE=ranges` gives task `t` the seeds `SEED_BASE + t × NJOBS …`, no lock needed.
+- **One campaign, one set of settings:** the first task writes `WORK/CAMPAIGN/campaign.env`
+  (driver, options, input checksums, image build); a resubmission with other settings stops.
+- **MPS:** off by default (`USE_MPS=0`); inside containers it is not assured (see
+  [Several GPUs](#several-gpus-on-one-machine)).
+- **After a campaign:** [`check_deposition.py`](../../tools/check_deposition.py) runs the deposition
+  check over the whole campaign (also in the image: `/opt/glacier/tools/check_deposition.py`).
 
 Tested 2026-10-13 on the GB10 without SLURM: both scripts ran with the SLURM variables set by
 hand and a stand-in for `apptainer` that ran the commands natively in the X-SCAPE build,
@@ -563,6 +515,8 @@ written by one job and mapped by the others, the stagger), the deposition check,
 `slurm_hadronize.sh` on them, a task without a directory, and a glob in `INPUTS`. O+O
 (`PROD=oo`): 2 jobs × 3 events, then the bulk (`--tags bulk_bg` added by the script). The
 seed ranges and the lock checks were tested earlier with stand-ins for `findmnt` and `flock`.
+The 1.2.0 scripts were tested on 2 × RTX 3090 on 2026-12-11 the same way, with Docker running
+the released images behind the `apptainer` stand-in (README_SLURM.md, *Tested*).
 **Not tested on a real SLURM cluster.**
 
 ### Cloud VMs: Docker

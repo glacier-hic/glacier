@@ -54,8 +54,9 @@ glacier-prodwizard --preset auau_jet --machine mac_wheel --events 300    # on a 
 |---|---|
 | `run_jobs.sh` (in each production folder) | runs a campaign of jobs with unique seeds, several at a time on one GPU; see [the productions](../run/index.md). A thin wrapper around the package's runner [`pyglacier.jobs`][pyglacier.jobs], also the command `glacier-run-jobs` (from any folder, `--driver D`; [The run commands](../run/commands.md#2-a-campaign-run_jobssh-or-glacier-run-jobs)); `--dry-run` prints every job's command |
 | [`launch_2gpu.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu.sh), [`launch_2gpu_oo.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh) | one Docker container per GPU on a two-GPU machine, a disk guard, and optional upload to the OSDF while it runs |
-| [`slurm_prod_array.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh) | stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; `PROD=oo` for O+O |
+| [`slurm_prod_array.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh) | stage 1 as a SLURM array in the production container, one GPU per task, with any driver (`DRIVER=jet-wake`, `jet`, `jet-wake-2d`, `vacuum`, `hydro`, `isr`), the setup by name (`XML=`, `GRID=`, `XML_SET=`) or a preset (`PRESET=`); `--dry-run` / `--check` before submitting; `HADRONIZE=1` chains stage 2 |
 | [`slurm_hadronize.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh) | stage 2 (hadronization) as a SLURM array on a CPU partition |
+| [`README_SLURM.md`](https://github.com/glacier-hic/glacier/blob/main/tools/README_SLURM.md) | the guide to both: copy the two scripts and it to a cluster, nothing else is needed |
 
 See [Clusters, GPUs and monitoring](../run/clusters.md) for how they fit together.
 

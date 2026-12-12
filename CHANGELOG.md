@@ -9,6 +9,37 @@ stack was js-contrib's: its release notes are in
 
 ## 1.2.0 (unreleased)
 
+### New
+
+- **The SLURM scripts run every production driver.** `tools/slurm_prod_array.sh` takes
+  `DRIVER=jet-wake|jet|jet-wake-2d|vacuum|hydro|isr` (`run_jobs.sh --driver`; `PROD=auau|oo` keep
+  working as `jet-wake` / `isr`), each with its own defaults: events per job, the LBT cache
+  (also for `isr --eloss matter+lbt`), the stagger, the deposition check (`jet-wake` only), the
+  campaign's name; `vacuum` runs without a GPU, one job per CPU. The setup: `XML=`, `GRID=`,
+  `HADRONIZE_XML=` by name from the image's `config/`, or a file on the login node (its folder is
+  bound read-only), and `XML_SET="PATH=VALUE;…"` (`--xml-set`); `PRESET=` a production of
+  `tools/prod_presets.json`. The driver's options go after `--` (`sbatch slurm_prod_array.sh
+  DRIVER=jet -- --reuse 10`; settings also as `NAME=VALUE` arguments); `EXTRA_ARGS` still works.
+  Refused before submitting: events per job that are not a multiple of the reuse (`--reuse`, or
+  pT̂ windows × `--jets-per-bin`), `--reuse` with `--pthat-bins`, `XML=` together with
+  `--user-xml`; warnings where setup and driver don't fit (an A+A XML for `vacuum`, a Pb+Pb XML
+  without `grid_PbPb.yaml`, …). `--check` (`DRY_RUN=2`) asks the image before submitting: the
+  driver, every input file, the runner's own `--dry-run`. Images before 1.1.0 run `jet`,
+  `jet-wake-2d` and `vacuum` through `PROD_SCRIPT`.
+- **`campaign.env`:** the first task writes the campaign's settings (driver, events, options,
+  the input files' checksums, `TAG_PREFIX`, seeds, the image build) to `WORK/CAMPAIGN/`; a
+  resubmission with other settings stops and shows the difference (`MANIFEST=warn|off`), since
+  finished jobs are skipped by seed and event count alone. Every task ends with
+  `jobs complete: N of NJOBS`.
+- **Stage 2 chained:** `HADRONIZE=1` makes the first stage-1 task submit `slurm_hadronize.sh`
+  for the same array with `--dependency=aftercorr` (`HAD_SBATCH`, `HAD_ARGS`).
+  `slurm_hadronize.sh` takes the driver, the input binds and the hadronization XML from
+  `campaign.env`, accepts `DRIVER=`, `NAME=VALUE` arguments, `--dry-run` and `--check`
+  (`run_hadronize.py --dry-run` in the image).
+- **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
+  seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
+  needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.
+
 ### Changed
 
 - **The slim medium copy is the default in every production driver.** The drivers whose MUSIC

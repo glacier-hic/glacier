@@ -230,6 +230,115 @@ def test_slurm_dry_run(tmp_path):
     assert not (tmp_path / "w").exists()
 
 
+def _slurm(tmp_path, env, args=()):
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("SLURM_")},
+           "WORK": str(tmp_path / "w"), "SIF": str(tmp_path / "missing.sif"), "SLURM_CPUS_PER_TASK": "20",
+           "PATH": "/usr/bin:/bin", **env}
+    return subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run", *args], capture_output=True,
+                          text=True, env=env)
+
+
+def _container_cmd(r):
+    cmd = [ln for ln in r.stdout.splitlines() if " exec " in ln and "run_jobs.sh" in ln]
+    assert len(cmd) == 1, r.stdout + r.stderr
+    return cmd[0]
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_drivers(tmp_path):
+    """1.2.0: DRIVER= picks the driver (run_jobs.sh --driver), XML=/GRID= a config file by name,
+    the driver's options after --, the old PROD= names still work."""
+    r = _slurm(tmp_path, {"DRIVER": "jet", "XML": "PbPb_0_10_jet.xml", "GRID": "grid_PbPb.yaml"},
+               ["--", "--reuse", "10"])
+    assert r.returncode == 0, r.stderr
+    c = _container_cmd(r)
+    assert " exec --nv " in c and "./run_jobs.sh -j 10 --driver jet --stagger 12" in c
+    assert "--campaign PbPb_0_10_jet_t000 40 40 0 /work/PbPb_0_10_jet/t000" in c
+    assert "--user-xml /opt/glacier/production/config/PbPb_0_10_jet.xml" in c and "--reuse 10" in c
+    assert "LBT_TABLE_CACHE=/work/lbt_cache" in c
+    # vacuum: no GPU, one job per CPU, no LBT cache, no --nv
+    r = _slurm(tmp_path, {"DRIVER": "vacuum", "XML": "pp19_200.xml", "SLURM_CPUS_PER_TASK": "8"})
+    c = _container_cmd(r)
+    assert " --nv " not in c and "-j 8 --driver vacuum" in c and "LBT_TABLE_CACHE" not in c
+    # the folder's own drivers run without --driver; PROD=oo is DRIVER=isr
+    c = _container_cmd(_slurm(tmp_path, {"PROD": "oo"}))
+    assert "--pwd /opt/glacier/production/prod_isr" in c and "--driver" not in c and " 40 60 0 " in c
+    assert _slurm(tmp_path, {"PROD": "oo", "DRIVER": "jet"}).returncode == 1
+    c = _container_cmd(_slurm(tmp_path, {"DRIVER": "hydro"}))
+    assert "--pwd /opt/glacier/production/prod_hydro" in c and "--campaign AuAu_0_10_t000 40 25 0" in c
+    # the old EXTRA_ARGS and the options after -- go to the driver in that order
+    c = _container_cmd(_slurm(tmp_path, {"EXTRA_ARGS": "--write-particlize both"}, ["--", "--parton-ymax", "0.6"]))
+    assert c.endswith("--write-particlize both --parton-ymax 0.6 ")
+    assert not (tmp_path / "w").exists()
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_checks(tmp_path):
+    """Refused before anything is submitted: events per job against the reuse, --pthat-bins with
+    --reuse, XML= with --user-xml, --xml-set for a driver without it, unknown settings."""
+    r = _slurm(tmp_path, {}, ["--", "--pthat-bins", "10-20,20-30", "--jets-per-bin", "5"])   # 45 % 10
+    assert r.returncode == 1 and "not a multiple of 10" in r.stderr
+    r = _slurm(tmp_path, {"EVENTS": "40"}, ["--", "--pthat-bins", "10-20,20-30", "--reuse", "2"])
+    assert r.returncode == 1 and "sets --reuse itself" in r.stderr
+    r = _slurm(tmp_path, {"DRIVER": "jet", "EVENTS": "30"}, ["--", "--reuse", "4"])
+    assert r.returncode == 1 and "multiple of 4" in r.stderr
+    r = _slurm(tmp_path, {"XML": "PbPb_0_10_jet.xml"}, ["--", "--user-xml", "x.xml"])
+    assert r.returncode == 1 and "give one" in r.stderr
+    r = _slurm(tmp_path, {"DRIVER": "vacuum", "XML_SET": "a/b=1"})
+    assert r.returncode == 1 and "no --xml-set" in r.stderr
+    r = _slurm(tmp_path, {}, ["NOPE=1"])
+    assert r.returncode == 1 and "unknown setting" in r.stderr
+    r = _slurm(tmp_path, {"HADRONIZE": "1"})
+    assert r.returncode == 1 and "--write-particlize" in r.stderr
+    # warnings only: a PP19 file belongs to vacuum, Pb+Pb wants its grid
+    r = _slurm(tmp_path, {"DRIVER": "vacuum", "XML": "PbPb_0_10_jet.xml"})
+    assert r.returncode == 0 and "PP19" in r.stderr
+    r = _slurm(tmp_path, {"XML": "PbPb_0_10_jet.xml"})
+    assert r.returncode == 0 and "grid_PbPb.yaml" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_settings_and_files(tmp_path):
+    """NAME=VALUE arguments, XML_SET, a file of this machine bound read-only, PRESET from
+    prod_presets.json, HADRONIZE=1's stage-2 submission."""
+    xml = tmp_path / "xml" / "mine.xml"
+    xml.parent.mkdir()
+    xml.write_text("<jetscape/>")
+    r = _slurm(tmp_path, {}, ["DRIVER=jet", f"XML={xml}", "XML_SET=Eloss/Matter/Q0=1.5;Eloss/Lbt/alphas=0.28",
+                              "EVENTS=20"])
+    c = _container_cmd(r)
+    assert f"{xml.parent}:/glacier_in/0:ro" in c and "--user-xml /glacier_in/0/mine.xml" in c
+    assert "--xml-set Eloss/Matter/Q0=1.5 --xml-set Eloss/Lbt/alphas=0.28" in c
+    assert "--campaign mine_jet_t000 40 20 0" in c
+    r = _slurm(tmp_path, {"PRESET": "pbpb_zjet", "P": "3"})
+    c = _container_cmd(r)
+    assert "TAG_PREFIX=PbPb_0_30_seed" in c and "--user-xml /opt/glacier/production/config/PbPb_0_30_ZJet.xml" in c
+    assert "--campaign pbpb_zjet_t000 40 96 0" in c and "--jets-per-bin 4" in c
+    r = _slurm(tmp_path, {"HADRONIZE": "1", "HAD_SBATCH": "-p cpu"}, ["--", "--write-particlize", "both"])
+    assert r.returncode == 0, r.stderr
+    assert "--dependency=aftercorr:" in r.stdout and "-p cpu" in r.stdout and "slurm_hadronize.sh" in r.stdout
+    assert not (tmp_path / "w").exists()
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_hadronize_dry_run(tmp_path):
+    """Stage 2 takes the driver (and the binds and --hadronize-xml) from the campaign's campaign.env."""
+    camp = tmp_path / "w" / "c1"
+    (camp / "t000").mkdir(parents=True)
+    (camp / "campaign.env").write_text("DRIVER=isr\nINFO_IN_BINDS=/x:/glacier_in/0:ro\n"
+                                       "INFO_HADRONIZE_XML=/glacier_in/0/had.xml\n")
+    env = dict(os.environ, WORK=str(tmp_path / "w"), SIF=str(tmp_path / "missing.sif"), CAMPAIGN="c1",
+               SLURM_CPUS_PER_TASK="4", PATH="/usr/bin:/bin")
+    r = subprocess.run(["bash", str(UTILS / "slurm_hadronize.sh"), "--dry-run"], capture_output=True, text=True,
+                       env=env)
+    assert r.returncode == 0, r.stderr
+    assert "--tags bulk_bg --oversample 100 --hadronize-xml /glacier_in/0/had.xml" in r.stdout
+    assert "/x:/glacier_in/0:ro" in r.stdout and "/work/c1/t000 -j 4" in r.stdout
+    r = subprocess.run(["bash", str(UTILS / "slurm_hadronize.sh"), "--dry-run", "DRIVER=jet-wake"],
+                       capture_output=True, text=True, env=env)
+    assert r.returncode == 1 and "the campaign ran isr" in r.stderr
+
+
 # ── 1.1.0: the default file names follow the job XML's system ─────────────────────────────
 
 CONFIG = EXAMPLE / "config"
