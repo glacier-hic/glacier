@@ -332,6 +332,33 @@ def test_slurm_settings_and_files(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_modules_and_work(tmp_path):
+    """MODULES= loads apptainer in the job's shell (here a stand-in module system, found through
+    MODULESHOME); a failed load stops with the module system's message; WORK without $SCRATCH warns."""
+    mods = tmp_path / "mods"
+    (mods / "init").mkdir(parents=True)
+    (mods / "apptainer" / "bin").mkdir(parents=True)
+    app = mods / "apptainer" / "bin" / "apptainer"
+    app.write_text("#!/bin/sh\nexit 0\n")
+    app.chmod(0o755)
+    (mods / "init" / "bash").write_text(
+        'module() { [ "$1" = load ] || return 1; shift; for m in "$@"; do\n'
+        f'  [ -d "{mods}/$m/bin" ] || {{ echo "unknown module $m" >&2; return 1; }}\n'
+        f'  PATH="{mods}/$m/bin:$PATH"; done; }}\n')
+    r = _slurm(tmp_path, {"MODULES": "apptainer", "MODULESHOME": str(mods)})
+    assert r.returncode == 0, r.stderr
+    assert f"modules: apptainer ({app})" in r.stdout and _container_cmd(r).startswith(str(app))
+    r = _slurm(tmp_path, {"MODULES": "tacc-apptainer", "MODULESHOME": str(mods)})
+    assert r.returncode == 1 and "unknown module tacc-apptainer" in r.stderr and "failed" in r.stderr
+    r = _slurm(tmp_path, {"MODULES": "apptainer"})                     # no module command at all
+    assert r.returncode == 1 and "no module command" in r.stderr
+    env = {k: v for k, v in os.environ.items() if k not in ("WORK", "SCRATCH") and not k.startswith("SLURM_")}
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run"], capture_output=True, text=True,
+                       env={**env, "HOME": str(tmp_path), "SIF": "x", "SLURM_CPUS_PER_TASK": "20"})
+    assert r.returncode == 0 and "set WORK to your scratch space" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_slurm_hadronize_dry_run(tmp_path):
     """Stage 2 takes the driver (and the binds and --hadronize-xml) from the campaign's campaign.env."""
     camp = tmp_path / "w" / "c1"

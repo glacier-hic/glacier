@@ -39,10 +39,11 @@
 #SBATCH --output=xscape_had_%A_%a.out
 
 set -u
-die() { echo "slurm_hadronize.sh: $*" >&2; exit 1; }
+die()  { echo "slurm_hadronize.sh: $*" >&2; exit 1; }
+warn() { echo "slurm_hadronize.sh: warning: $*" >&2; }
 
 # ── Arguments: --dry-run, --check, NAME=VALUE settings ──────────────────────────────────
-SETTINGS="SIF WORK DRIVER PROD CAMPAIGN THREADS P INPUTS HAD_ARGS BINDS DRY_RUN EXAMPLE"
+SETTINGS="SIF WORK MODULES DRIVER PROD CAMPAIGN THREADS P INPUTS HAD_ARGS BINDS DRY_RUN EXAMPLE"
 while [ $# -gt 0 ]; do
   case $1 in
     --dry-run) DRY_RUN=1 ;;
@@ -61,7 +62,10 @@ done
 if [ -z "${SIF:-}" ]; then                  # the stage-1 image; no GPU needed
   SIF=$HOME/glacier_prod.sif; [ -f "$SIF" ] || [ ! -f "$HOME/xscape_prod.sif" ] || SIF=$HOME/xscape_prod.sif
 fi
+[ -n "${WORK:-}" ] || [ -n "${SCRATCH:-}" ] ||
+  warn "WORK is $HOME/xscape_prod (no \$SCRATCH here): campaigns write TBs, set WORK to your scratch space"
 WORK=${WORK:-${SCRATCH:-$HOME}/xscape_prod} # bound to /work, as in slurm_prod_array.sh
+MODULES=${MODULES:-}                        # modules to load first, e.g. "apptainer"
 DRIVER=${DRIVER:-}                          # the stage-1 driver: jet-wake | isr (default: the
                                             # campaign's campaign.env, else jet-wake)
 PROD=${PROD:-}                              # the old name: auau = jet-wake, oo = isr
@@ -80,6 +84,31 @@ DRY_RUN=${DRY_RUN:-0}                       # 1 (--dry-run): print, run nothing;
 # the image's drivers: GLACIER's production/; js-contrib's images (up to v1.9):
 # EXAMPLE=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
 EXAMPLE=${EXAMPLE:-/opt/glacier/production}
+
+# Modules first (apptainer is a module on most clusters): MODULES="apptainer" loads it in the
+# job's own shell, which a batch script may have to set up itself (Lmod or Environment Modules).
+load_modules() {
+  [ -n "$MODULES" ] || return 0
+  set +u                                    # the module systems' scripts use unset variables
+  if ! type module > /dev/null 2>&1; then
+    for f in ${LMOD_PKG:+"$LMOD_PKG/init/bash"} ${MODULESHOME:+"$MODULESHOME/init/bash"} \
+             /etc/profile.d/lmod.sh /etc/profile.d/modules.sh /usr/share/lmod/lmod/init/bash \
+             /usr/share/Modules/init/bash; do
+      [ -f "$f" ] && { . "$f"; break; }
+    done
+  fi
+  type module > /dev/null 2>&1 || { set -u; die "MODULES=$MODULES: no module command here (load" \
+    "them before sbatch and leave MODULES empty, or ask the site how a batch job loads modules)"; }
+  # shellcheck disable=SC2086  # MODULES: one or more module names
+  local log; log=$(mktemp) || die mktemp
+  if ! module load $MODULES > "$log" 2>&1; then  # in this shell: a subshell would load nothing
+    set -u; cat "$log" >&2; rm -f "$log"
+    die "module load $MODULES failed (module spider apptainer: the site's name may differ," \
+        "e.g. tacc-apptainer, singularity)"
+  fi
+  rm -f "$log"
+  set -u
+}
 
 # ── Checks ───────────────────────────────────────────────────────────────────────────
 case $DRY_RUN in 0|1|2) ;; *) die "DRY_RUN must be 0, 1 or 2, got '$DRY_RUN'" ;; esac
@@ -119,8 +148,11 @@ if [ -n "$had_xml" ]; then
 fi
 TASK=${SLURM_ARRAY_TASK_ID:-0}
 CPUS=${SLURM_CPUS_PER_TASK:-$(nproc)}
+load_modules
 CT=$(command -v apptainer || command -v singularity) ||
-  { [ "$DRY_RUN" = 1 ] && CT=apptainer; } || die "neither apptainer nor singularity found"
+  { [ "$DRY_RUN" = 1 ] && CT=apptainer; } ||
+  die "neither apptainer nor singularity found: load its module first (ml apptainer before sbatch," \
+      "or MODULES=apptainer)"
 [ -f "$SIF" ] || [ "$DRY_RUN" = 1 ] || die "SIF=$SIF not found"
 case $THREADS in ''|*[!0-9]*|0) die "THREADS must be a positive integer" ;; esac
 : "${P:=$(( CPUS / THREADS ))}"
@@ -149,6 +181,7 @@ binds="$WORK:/work${in_binds:+,$in_binds}${BINDS:+,$BINDS}"
 echo "[$(date +%F\ %T)] task $TASK on $(hostname): $DRIVER campaign $CAMPAIGN, $P processes x" \
      "$THREADS thread(s), inputs $where"
 echo "  hadronize options: $HAD_ARGS"
+[ -n "$MODULES" ] && echo "  modules: $MODULES ($CT)"
 
 set -f   # a glob in INPUTS is for run_hadronize.py inside the container, not for this shell
 # shellcheck disable=SC2206  # inputs (globs expanded by run_hadronize.py) and HAD_ARGS

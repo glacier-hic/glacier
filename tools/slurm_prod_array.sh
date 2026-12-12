@@ -55,7 +55,7 @@ die()  { echo "slurm_prod_array.sh: $*" >&2; exit 1; }
 warn() { echo "slurm_prod_array.sh: warning: $*" >&2; }
 
 # ── Arguments: --dry-run, --check, NAME=VALUE settings, then -- and the driver's options ──
-SETTINGS="SIF WORK DRIVER PROD PRESET PRESETS XML GRID HADRONIZE_XML XML_SET CAMPAIGN TAG_PREFIX
+SETTINGS="SIF WORK MODULES DRIVER PROD PRESET PRESETS XML GRID HADRONIZE_XML XML_SET CAMPAIGN TAG_PREFIX
   P NJOBS EVENTS SEED_MODE SEED_BASE MUSIC_CUDA_SYNC LBT_CACHE STAGGER USE_MPS CHECK_DEPOSITION
   MANIFEST HADRONIZE HAD_SCRIPT HAD_SBATCH HAD_ARGS BINDS DRY_RUN EXTRA_ARGS EXAMPLE"
 DARGS=()                                    # the driver options after --
@@ -78,7 +78,12 @@ done
 if [ -z "${SIF:-}" ]; then                  # the image: apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124
   SIF=$HOME/glacier_prod.sif; [ -f "$SIF" ] || [ ! -f "$HOME/xscape_prod.sif" ] || SIF=$HOME/xscape_prod.sif
 fi
-WORK=${WORK:-${SCRATCH:-$HOME}/xscape_prod} # bound to /work; writable, shared by the tasks
+[ -n "${WORK:-}" ] || [ -n "${SCRATCH:-}" ] ||
+  warn "WORK is $HOME/xscape_prod (no \$SCRATCH here): campaigns write TBs, set WORK to your scratch space"
+WORK=${WORK:-${SCRATCH:-$HOME}/xscape_prod} # bound to /work; writable, shared by the tasks: the
+                                            # output (set it to the site's scratch space)
+MODULES=${MODULES:-}                        # modules to load first, e.g. "apptainer" (the site's
+                                            # name: tacc-apptainer, singularity, ...)
 DRIVER=${DRIVER:-}                          # jet-wake (default) | jet | jet-wake-2d | vacuum | hydro | isr
 PROD=${PROD:-}                              # the old name: auau = jet-wake, oo = isr
 PRESET=${PRESET:-}                          # a production of tools/prod_presets.json (auau_jet,
@@ -133,13 +138,41 @@ EXTRA_ARGS=${EXTRA_ARGS:-}                  # driver options as one string (befo
 # EXAMPLE=/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example
 EXAMPLE=${EXAMPLE:-/opt/glacier/production}
 
+# Modules first (apptainer is a module on most clusters): MODULES="apptainer" loads it in the
+# job's own shell, which a batch script may have to set up itself (Lmod or Environment Modules).
+load_modules() {
+  [ -n "$MODULES" ] || return 0
+  set +u                                    # the module systems' scripts use unset variables
+  if ! type module > /dev/null 2>&1; then
+    for f in ${LMOD_PKG:+"$LMOD_PKG/init/bash"} ${MODULESHOME:+"$MODULESHOME/init/bash"} \
+             /etc/profile.d/lmod.sh /etc/profile.d/modules.sh /usr/share/lmod/lmod/init/bash \
+             /usr/share/Modules/init/bash; do
+      [ -f "$f" ] && { . "$f"; break; }
+    done
+  fi
+  type module > /dev/null 2>&1 || { set -u; die "MODULES=$MODULES: no module command here (load" \
+    "them before sbatch and leave MODULES empty, or ask the site how a batch job loads modules)"; }
+  # shellcheck disable=SC2086  # MODULES: one or more module names
+  local log; log=$(mktemp) || die mktemp
+  if ! module load $MODULES > "$log" 2>&1; then  # in this shell: a subshell would load nothing
+    set -u; cat "$log" >&2; rm -f "$log"
+    die "module load $MODULES failed (module spider apptainer: the site's name may differ," \
+        "e.g. tacc-apptainer, singularity)"
+  fi
+  rm -f "$log"
+  set -u
+}
+
 # ── Checks ───────────────────────────────────────────────────────────────────────────
 case $DRY_RUN in 0|1|2) ;; *) die "DRY_RUN must be 0, 1 or 2, got '$DRY_RUN'" ;; esac
 TASK=${SLURM_ARRAY_TASK_ID:-0}
 CPUS=${SLURM_CPUS_PER_TASK:-$(nproc)}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)   # under sbatch: SLURM's copy of the script
+load_modules
 CT=$(command -v apptainer || command -v singularity) ||
-  { [ "$DRY_RUN" = 1 ] && CT=apptainer; } || die "neither apptainer nor singularity found"
+  { [ "$DRY_RUN" = 1 ] && CT=apptainer; } ||
+  die "neither apptainer nor singularity found: load its module first (ml apptainer before sbatch," \
+      "or MODULES=apptainer)"
 [ -f "$SIF" ] || [ "$DRY_RUN" = 1 ] ||
   die "SIF=$SIF not found (apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124)"
 
@@ -528,6 +561,7 @@ check_manifest() {                          # $1: this submission's manifest fil
 # ── Report ───────────────────────────────────────────────────────────────────────────
 echo "[$(date +%F\ %T)] task $TASK on $(hostname): $DRIVER, $P jobs at once, OMP_NUM_THREADS=$OMP," \
      "$NJOBS jobs x $EVENTS events, seeds: $SEED_MODE$([ "$FIRST_SEED" -gt 0 ] && echo " from $FIRST_SEED")"
+[ -n "$MODULES" ] && echo "  modules: $MODULES ($CT)"
 echo "  image $SIF$([ "$BUILD" != unknown ] && echo " (build $BUILD)"); OUTDIR $WORK/$CAMPAIGN/$TAG;" \
      "GPU(s): $([ "$D_GPU" = 1 ] && echo "${CUDA_VISIBLE_DEVICES:-all visible}" || echo "none (CPU driver)")"
 lbt_show=${lbt_env:+$LBT_CACHE}
@@ -593,7 +627,7 @@ if [ "$MANIFEST" != off ]; then
 fi
 
 if [ ${#had_cmd[@]} -gt 0 ] && [ "$TASK" = "${SLURM_ARRAY_TASK_MIN:-$TASK}" ]; then
-  export SIF WORK CAMPAIGN BINDS EXAMPLE
+  export SIF WORK CAMPAIGN BINDS EXAMPLE MODULES
   [ -n "$HAD_ARGS" ] && export HAD_ARGS
   if id=$(env -u CUDA_VISIBLE_DEVICES "${had_cmd[@]}"); then
     echo "  stage 2: submitted job $id ($HAD_SCRIPT, --array=$arr, after this array's tasks)"

@@ -37,6 +37,10 @@ stack was js-contrib's: its release notes are in
   `slurm_hadronize.sh` takes the driver, the input binds and the hadronization XML from
   `campaign.env`, accepts `DRIVER=`, `NAME=VALUE` arguments, `--dry-run` and `--check`
   (`run_hadronize.py --dry-run` in the image).
+- **`MODULES="apptainer"`** (both scripts): every task loads the modules in its own shell,
+  setting up `module` itself (Lmod or Environment Modules), for sites that start jobs with a
+  clean environment; a failed load stops with the module system's message. `WORK` falling back
+  to `$HOME` (no `$SCRATCH`) is warned about.
 - **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
   seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
   needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.

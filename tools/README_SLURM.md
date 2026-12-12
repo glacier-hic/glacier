@@ -28,10 +28,18 @@ Contents: [Quick start](#quick-start) · [Drivers](#drivers-what-runs) ·
 ## Quick start
 
 ```bash
+# 0. the site: Apptainer is a module on most clusters (module spider apptainer: the name may
+#    be tacc-apptainer, singularity, ...); its cache and the output on scratch, not in $HOME
+ml apptainer
+export MODULES=apptainer                         # the jobs load it too (see "Site setup")
+export APPTAINER_CACHEDIR=$SCRATCH/.apptainer APPTAINER_TMPDIR=$SCRATCH/.apptainer/tmp
+mkdir -p $APPTAINER_TMPDIR
+export WORK=$SCRATCH/xscape_prod                 # the campaigns' output: the site's scratch space
+
 # 1. the image, once (a .sif holds one CPU architecture: on x86 login nodes with arm64 GPU
 #    nodes such as GH200 add --arch arm64; pin a release tag for a campaign)
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.1.0
-export SIF=$PWD/glacier_prod.sif WORK=$SCRATCH/xscape_prod
+export SIF=$PWD/glacier_prod.sif
 
 # 2. LBT's table cache, once (jet drivers), so 20 tasks starting together don't each write one
 mkdir -p $WORK/lbt_cache
@@ -61,6 +69,24 @@ apptainer exec --bind "$WORK:/work" "$SIF" python3 /opt/glacier/tools/jobmon.py 
 `PRESET=auau_jet CAMPAIGN=pth3_c1 sbatch --array=0-19 slurm_prod_array.sh` is the same campaign
 from `prod_presets.json` (below). `HADRONIZE=1` submits stage 2 by itself: each stage-2 task
 starts when its stage-1 task has finished.
+
+### Site setup
+
+- **Apptainer:** the scripts run `apptainer exec` (or `singularity exec`) on each node. A module
+  loaded on the login node before `sbatch` usually reaches the job (`sbatch` exports your
+  environment), but not where the site starts jobs with a clean environment.
+  `MODULES="apptainer"` (several names separated by spaces) makes every task load them in its own
+  shell; the scripts set up `module` themselves (Lmod or Environment Modules) and stop with the
+  module system's message if a load fails. `HADRONIZE=1` passes it to stage 2.
+- **Output, `WORK`:** bound to `/work` in the container, where every task writes. The default is
+  `$SCRATCH/xscape_prod`, but many sites name their scratch space differently (NCSA Delta
+  `/work/hdd/<project>/$USER`, NERSC `$PSCRATCH`, ...): set `WORK` yourself. Without `$SCRATCH`
+  it falls back to `$HOME/xscape_prod`, with a warning; a campaign writes TBs.
+- **Apptainer's cache:** only `apptainer pull` needs it (the ~5 GB image is built there):
+  `APPTAINER_CACHEDIR` and `APPTAINER_TMPDIR` on scratch keep it out of a small `$HOME` quota.
+  Running the `.sif` needs neither; inside the container `/tmp` is the node's.
+- **Account, partition:** your site's `sbatch -p … -A …`, or `#SBATCH` lines added to a copy of
+  the script; stage 2 takes its own in `HAD_SBATCH`.
 
 **How settings are given.** Every setting is an environment variable (`sbatch` passes your
 environment to the job, `--export=ALL`, unless the site turns that off) or a `NAME=VALUE`
@@ -264,7 +290,7 @@ CAMPAIGN=pth3_c1 bash slurm_hadronize.sh --check            # run_hadronize.py's
 
 | setting | default | |
 |---|---|---|
-| `SIF`, `WORK`, `CAMPAIGN` | as stage 1 | |
+| `SIF`, `WORK`, `CAMPAIGN`, `MODULES` | as stage 1 | |
 | `DRIVER` | the campaign's (`campaign.env`), else `jet-wake` | `jet-wake`: all three tags; `isr`: the O+O bulk (`--tags bulk_bg`). `PROD=auau`/`oo` as before |
 | `P`, `THREADS` | cpus-per-task / `THREADS`, 1 | processes at once, `OMP_NUM_THREADS` per process |
 | `HAD_ARGS` | `jet-wake`: `--oversample 400 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8`; `isr`: `--tags bulk_bg --oversample 100` | `hadronize.py`'s options. **The same for the whole campaign:** complete files are skipped whatever settings made them. Add `--oversample-bg per-pthat-bin` (per-window analyses) or `--correlated` (jet − background with fewer oversamples). Stage 1's `HADRONIZE_XML` is added as `--hadronize-xml` unless given here |
@@ -317,7 +343,8 @@ and `isr` (without `--no-particlize`) have a stage 2; the other drivers hadroniz
 | setting | default | |
 |---|---|---|
 | `SIF` | `$HOME/glacier_prod.sif` (`$HOME/xscape_prod.sif` if only that exists) | the image |
-| `WORK` | `$SCRATCH/xscape_prod` (`$HOME/…` without `$SCRATCH`) | bound to `/work`: writable, the same for all tasks |
+| `WORK` | `$SCRATCH/xscape_prod` (`$HOME/…` without `$SCRATCH`, with a warning) | bound to `/work`: writable, the same for all tasks; the output |
+| `MODULES` | | modules each task loads first, e.g. `apptainer` ([site setup](#site-setup)) |
 | `DRIVER` | `jet-wake` | [the driver](#drivers-what-runs); `PROD=auau`/`oo` is `jet-wake`/`isr` |
 | `PRESET`, `PRESETS` | | [a production of `prod_presets.json`](#setups-xml-grid-presets), and that file |
 | `XML`, `GRID`, `HADRONIZE_XML` | the driver's | `--user-xml`, `--grid`, `--hadronize-xml`: a config name, a file here, or a container path |
@@ -398,11 +425,15 @@ DRIVER=isr CAMPAIGN=OO_c2 HADRONIZE=1 sbatch --mem=40G slurm_prod_array.sh
 | `--mps: could not start the MPS daemon` | MPS doesn't work here: `USE_MPS=0` |
 | a vacuum task holds a GPU | submit with `--gres=none` or to a CPU partition |
 | stage-2 job pending with `DependencyNeverSatisfied` | its stage-1 task failed: fix and resubmit stage 1, then stage 2 by hand |
+| `neither apptainer nor singularity found` | load its module: `ml apptainer` before `sbatch`, or `MODULES=apptainer` |
+| `module load … failed` / `no module command here` | the site's module name (`module spider apptainer`), or load it before `sbatch` and leave `MODULES` empty |
+| `WORK is $HOME/xscape_prod` | set `WORK` to the site's scratch space |
 | `unknown setting` / `unknown argument` | settings are `NAME=VALUE` before `--`; the driver's options go after `--` |
 
 ## Tested
 
-2026-12-11 on 2 × RTX 3090 without SLURM, with a stand-in for `apptainer` that ran each command in
+`MODULES` with a stand-in module system (found through `MODULESHOME`): a load, an unknown
+module, no module command. 2026-12-11 on 2 × RTX 3090 without SLURM, with a stand-in for `apptainer` that ran each command in
 Docker with the released images (`cu124-v1.1.0`, and `cu124-v1.0.0` for the older layout) and a
 stand-in for `sbatch`: `--check` for every driver; real campaigns of `vacuum` (pp19_200, 2 × 20
 events), `jet-wake` (1 event with `--write-particlize both`, `HADRONIZE=1`, then

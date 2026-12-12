@@ -76,12 +76,20 @@ production, is
 Copy the two scripts and that README to the cluster: nothing else from a checkout is needed,
 the drivers, XMLs and tools are in the image.
 
-**1. Pull the image** once, on a login node (a `.sif` holds one CPU architecture; on x86
-login nodes with arm64 GPU nodes such as GH200, add `--arch arm64`):
+**1. Set up the site and pull the image** once, on a login node. Apptainer is a module on most
+clusters (`module spider apptainer`; the name may differ); `MODULES=apptainer` makes every
+task load it in its own shell too. The pull's cache and the output belong on scratch, not in
+`$HOME` (`WORK` is bound to `/work` and gets the campaign's files; sites name their scratch
+space differently, so set it yourself). A `.sif` holds one CPU architecture; on x86 login
+nodes with arm64 GPU nodes such as GH200, add `--arch arm64`:
 
 ```bash
+ml apptainer
+export MODULES=apptainer WORK=$SCRATCH/xscape_prod
+export APPTAINER_CACHEDIR=$SCRATCH/.apptainer APPTAINER_TMPDIR=$SCRATCH/.apptainer/tmp
+mkdir -p $APPTAINER_TMPDIR
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
-export SIF=$PWD/glacier_prod.sif WORK=$SCRATCH/xscape_prod
+export SIF=$PWD/glacier_prod.sif
 ```
 
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting
@@ -178,7 +186,8 @@ Pb+Pb XML without `grid_PbPb.yaml`, …).
 | setting | default | |
 |---|---|---|
 | `SIF` | `$HOME/glacier_prod.sif` | the image |
-| `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks |
+| `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks: set it to the site's scratch space |
+| `MODULES` | | modules each task loads first, e.g. `apptainer` |
 | `DRIVER`, `PRESET` | `jet-wake` | the driver; or a production of `prod_presets.json` |
 | `XML`, `GRID`, `HADRONIZE_XML`, `XML_SET` | the driver's | the setup (a name in `config/`, a file here, or a container path) and its edits |
 | `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | per driver, 40, per driver, 10 | campaign name, jobs per task, events per job, jobs at once per GPU |

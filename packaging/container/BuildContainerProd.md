@@ -469,6 +469,9 @@ share its GPU. If the site offers GPU sharing (`--gres=shard` or `--gres=mps`), 
 SLURM jobs are an option too.
 
 ```bash
+ml apptainer                                      # the site's module (module spider apptainer)
+export MODULES=apptainer WORK=$SCRATCH/xscape_prod   # each task loads it; the output on scratch
+export APPTAINER_CACHEDIR=$SCRATCH/.apptainer     # the pull's cache, not in $HOME
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu124-v1.1.0
 export SIF=$PWD/glacier_prod.sif
 CAMPAIGN=c2 bash tools/slurm_prod_array.sh --check                           # ask the image first
