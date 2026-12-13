@@ -99,6 +99,9 @@ def parse_args() -> argparse.Namespace:
                    help="as run_prod_jet.py: the handed-over partons' rapidity cut")
     p.add_argument("--parton-y-mode", choices=("leading", "both", "any"), default="leading",
                    dest="parton_y_mode")
+    p.add_argument("--parton-ptmin", type=float, default=None, dest="parton_ptmin",
+                   metavar="PT",
+                   help="as run_prod_jet.py: the hardest handed-over parton's pT cut [GeV]")
     p.add_argument("--trigger", choices=("none", "Z"), default=None,
                    help="as run_prod_jet.py (default: the XML's <trigger>)")
     p.add_argument("--trigger-ymax", type=float, default=None, dest="trigger_ymax",
@@ -210,8 +213,7 @@ def main() -> int:
         root = ET.parse(xml).getroot()
         hard_desc = (f"PythiaGun pTHat {jsxml.text(root, 'Hard/PythiaGun/pTHatMin')}-"
                      f"{jsxml.text(root, 'Hard/PythiaGun/pTHatMax')} GeV")
-    if a.parton_ymax is not None:
-        hard_desc += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+    hard_desc += jshard.parton_cut_desc(a)
     if a.trigger_kind != "none":
         hard_desc += f", trigger {jshard.trigger_desc(a)}"
     print(f"prod_vacuum: {a.events} event(s), seed {a.seed}"
@@ -257,8 +259,7 @@ def main() -> int:
         "vacuum": True,
         **({"pthat_bins": np.asarray(a.pthat_windows, dtype=np.float64)}
            if a.pthat_windows else {}),
-        **({"parton_ymax": a.parton_ymax, "parton_y_mode": a.parton_y_mode}
-           if a.parton_ymax is not None else {}),
+        **jshard.parton_cut_attrs(a),
         **({"trigger": a.trigger_kind,
             **{k: getattr(a, k) for k in jshard.TRIGGER_CUTS if getattr(a, k) is not None}}
            if a.trigger_kind != "none" else {}),

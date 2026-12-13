@@ -102,7 +102,7 @@ AUDIT_KEYS = ("partons", "holes", "hole_energy", "unpaired_col", "unpaired_acol"
 MAX_RESEED = 5
 ATTR_KEYS = ("pthat_bins", "pthat_bin_sigma_gen", "pthat_bin_sigma_err", "pthat_bin_n_accepted",
              "pthat_bin_sigma_gen_raw", "pthat_bin_sigma_err_raw", "pthat_bin_acceptance", "pthat_bin_n_tried",
-             "pthat_bin_n_kept", "pthat_bin_seeds", "parton_ymax", "parton_y_mode", "prod_user_xml",
+             "pthat_bin_n_kept", "pthat_bin_seeds", "parton_ymax", "parton_y_mode", "parton_ptmin", "prod_user_xml",
              "prod_hard", "system", "eloss", "prod_seed", "subtract_hard_momentum", "hard_pair_string_veto",
              "reuse")
 

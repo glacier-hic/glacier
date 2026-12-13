@@ -160,6 +160,7 @@ The full runs, the OSDF copy of the stored samples and the figures:
 | `--xml-set PATH=VALUE` | | change an element of the user XML first, e.g. `Eloss/Lbt/colour_tags=1` (repeatable, recorded); `Hydro/MUSIC/...` names the medium's block, the one the driver keeps; checked as in every driver ([Run](index.md#the-general-shape)) |
 | `--pthat-bins A-B,C-D,…` | | K p̂<sub>T</sub> windows, one Pythia each: event *i* in window *i* mod K (N a multiple of K); or one window with `--pthat-min`, `--pthat-max` |
 | `--parton-ymax Y`, `--parton-y-mode` | off, `leading` | regenerate the event until the hardest partons pass \|y\| < Y (`leading`, `both` or `any`); the cross sections are corrected by the acceptance |
+| `--parton-ptmin PT` | off | regenerate the event until its hardest parton (after ISR/MPI) has pT > PT [GeV]; counted with `--parton-ymax`, the cross sections corrected by the acceptance of both |
 | `--trigger Z`, `--trigger-ymax`, `--lepton-ptmin`, `--lepton-etamax` | | a Z + parton process with lepton cuts, as for the Z+jet production |
 | `--hadronize-xml FILE` | `config/hadronize.xml` | the Colorless settings |
 | `--n-frag F` | 1 | Colorless fragmentations of each event's partons (samples of the jet unit; sample 0 is the F = 1 fragmentation). Use several for hadron spectra: a bin that a few high-weight events carry scatters far more than its error with one |

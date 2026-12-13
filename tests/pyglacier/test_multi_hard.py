@@ -259,7 +259,7 @@ def test_jet_event_without_extra_frag_is_as_before(tmp_path):
 def _args(**kw):
     base = dict(extra_hard=False, extra_pthat_min=None, extra_n=None, extra_warmup=None,
                 extra_hadronize="groups", hard="pythia", pthat_bins=None, pthat_min=None,
-                pthat_max=None, parton_ymax=None, trigger=None, trigger_ymax=None,
+                pthat_max=None, parton_ymax=None, parton_ptmin=None, trigger=None, trigger_ymax=None,
                 lepton_ptmin=None, lepton_etamax=None)
     base.update(kw)
     return SimpleNamespace(**base)

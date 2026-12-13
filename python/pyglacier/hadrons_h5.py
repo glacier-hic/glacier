@@ -1808,6 +1808,7 @@ class HadronFileReader:
                 v = pf.attrs.get(attr)
                 info[key] = None if v is None else np.asarray(v)
             info["parton_ymax"] = pf.attrs.get("parton_ymax")
+            info["parton_ptmin"] = pf.attrs.get("parton_ptmin")
         return HadronFileReader._open_tags(stem, info, check_uuid, decay_to)
 
     @staticmethod
@@ -1976,8 +1977,8 @@ class HadronFileReader:
                 float(np.sqrt(np.sum((n * err) ** 2)) / n.sum()))
 
     def pthat_bin_acceptance(self, k):
-        """Window ``k``'s acceptance of the parton rapidity cut (run_prod_jet.py
-        --parton-ymax) over the whole campaign: events kept / tried, and its binomial
+        """Window ``k``'s acceptance of the parton cuts (run_prod_jet.py --parton-ymax,
+        --parton-ptmin, the trigger) over the whole campaign: events kept / tried, and its binomial
         error.  (1.0, 0.0) without a cut.  The cross sections (:meth:`pthat_bin_sigma`)
         already include it (sigma_gen = Pythia's x kept/tried per file)."""
         if self.pthat_bins is None:
@@ -2583,6 +2584,7 @@ def _hadrons_only_info(stem):
                 v = f.attrs.get(attr)
                 info[key] = None if v is None else np.asarray(v)
             info["parton_ymax"] = f.attrs.get("parton_ymax")
+            info["parton_ptmin"] = f.attrs.get("parton_ptmin")
             return info
     raise FileNotFoundError(f"no particlize file and no --hadrons-only jet file for {stem}")
 

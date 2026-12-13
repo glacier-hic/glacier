@@ -162,6 +162,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     g.add_argument("--parton-ymax", type=float, default=None, dest="parton_ymax")
     g.add_argument("--parton-y-mode", choices=("leading", "both", "any"), default="leading",
                    dest="parton_y_mode")
+    g.add_argument("--parton-ptmin", type=float, default=None, dest="parton_ptmin", metavar="PT")
     g.add_argument("--trigger", choices=("none", "Z"), default=None)
     g.add_argument("--trigger-ymax", type=float, default=None, dest="trigger_ymax", metavar="Y")
     g.add_argument("--lepton-ptmin", type=float, default=None, dest="lepton_ptmin")
@@ -255,8 +256,10 @@ def check_args(a) -> None:
             jshard.check_trigger(a)
         else:
             a.pthat_windows = None
-            if a.pthat_bins or a.parton_ymax is not None or a.trigger not in (None, "none"):
-                raise ValueError("--pthat-bins / --parton-ymax / --trigger go with --hard pythia")
+            if (a.pthat_bins or a.parton_ymax is not None or a.parton_ptmin is not None
+                    or a.trigger not in (None, "none")):
+                raise ValueError("--pthat-bins / --parton-ymax / --parton-ptmin / --trigger go "
+                                 "with --hard pythia")
             jshard.check_pgun(a)
     except ValueError as exc:
         problems.append(str(exc))
@@ -554,8 +557,7 @@ def main(argv=None) -> int:
                      if a.pthat_windows else
                      f"PythiaGun pTHat {jsxml.text(root, 'Hard/PythiaGun/pTHatMin')}-"
                      f"{jsxml.text(root, 'Hard/PythiaGun/pTHatMax')} GeV")
-        if a.parton_ymax is not None:
-            hard_desc += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+        hard_desc += jshard.parton_cut_desc(a)
         if a.trigger_kind != "none":
             hard_desc += f", trigger {jshard.trigger_desc(a)}"
     elif a.hard == "pgun":

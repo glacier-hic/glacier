@@ -50,6 +50,24 @@ stack was js-contrib's: its release notes are in
 - **`OMP_THREADS=N`** (`slurm_prod_array.sh`): the threads per job; without it the task's CPUs
   are shared equally between the `P` jobs as before. More than the share is allowed (with a note):
   10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box.
+- **`--parton-ptmin PT`: a pT cut on the hardest parton** (`run_prod_jet.py`,
+  `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`; X-SCAPE PythiaGun
+  `<partonPtMin>`, X-SCAPE pin `80741ee` to `7e43891`, branch `pyGun_pt_cut` of glacier-hic/X-SCAPE).
+  PythiaGun keeps only events whose hardest handed-over parton (status 62 after ISR/MPI, or the
+  final partons with FSR on; leptons do not count) has pT > PT; a rejected event is regenerated
+  before any shower or hydro, as with `--parton-ymax`. The rejected events are counted with
+  `--parton-ymax` and the trigger, so the per-window cross sections are Pythia's × kept/tried of
+  all cuts (`pthat_bin_acceptance`, `pthat_bin_n_tried`, `pthat_bin_n_kept`,
+  `pthat_bin_sigma_gen_raw`). Files record `parton_ptmin`; `parton_pt_lead` per event was
+  recorded already. For a measurement with a high leading-jet threshold: the low p̂<sub>T</sub>
+  windows that completeness needs run only the events an ISR kick lifts above the cut. CMS
+  η-gap dijets (leading jet > 130 GeV): windows 60-105,105-125,125-150,150-600 with
+  `--parton-ptmin 115` keep 98.4 % of the selected cross section with ~65k events instead of
+  ~170k (glacier-analysis `analysis/dijet/README_pthat.md`). Checked in p+p (5.02 TeV, 4,000
+  events): acceptance 4.24 ± 0.09 % in 60–105 GeV and 72.3 ± 0.9 % in 105–125 GeV, against
+  4.15 % and 73.5 % in a standalone Pythia sample; every kept event above the cut; σ = σ_raw ×
+  acceptance. Without the option nothing changes. `pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT`
+  and `pythia_gun_bins()["pt_min"]` tell a build that has it.
 - **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
   seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
   needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.

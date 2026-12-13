@@ -146,6 +146,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--parton-ymax", type=float, default=None, dest="parton_ymax")
     p.add_argument("--parton-y-mode", choices=("leading", "both", "any"), default="leading",
                    dest="parton_y_mode")
+    p.add_argument("--parton-ptmin", type=float, default=None, dest="parton_ptmin", metavar="PT")
     p.add_argument("--trigger", choices=("none", "Z"), default=None)
     p.add_argument("--trigger-ymax", type=float, default=None, dest="trigger_ymax", metavar="Y")
     p.add_argument("--lepton-ptmin", type=float, default=None, dest="lepton_ptmin", metavar="PT")
@@ -229,8 +230,10 @@ def check_args(a) -> None:
     problems = []
     if a.bulk_only:
         a.bulk_hadrons = True
-        if a.reuse != 1 or a.pthat_bins or a.parton_ymax is not None or a.trigger not in (None, "none"):
-            problems.append("--bulk-only runs no jets: no --reuse, --pthat-bins, --parton-ymax, --trigger")
+        if (a.reuse != 1 or a.pthat_bins or a.parton_ymax is not None or a.parton_ptmin is not None
+                or a.trigger not in (None, "none")):
+            problems.append("--bulk-only runs no jets: no --reuse, --pthat-bins, --parton-ymax, "
+                            "--parton-ptmin, --trigger")
         a.trigger_kind, a.pthat_windows = "none", None     # (set by configure_pythia_gun with jets)
     elif a.bulk_oversample != 1 and not a.bulk_hadrons:
         problems.append("--bulk-oversample goes with --bulk-hadrons or --bulk-only")
@@ -449,8 +452,7 @@ def main() -> int:
     else:
         hard_desc = (f"PythiaGun pTHat {jsxml.text(root, 'Hard/PythiaGun/pTHatMin')}-"
                      f"{jsxml.text(root, 'Hard/PythiaGun/pTHatMax')} GeV")
-    if a.parton_ymax is not None:
-        hard_desc += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+    hard_desc += jshard.parton_cut_desc(a)
     if a.trigger_kind != "none":
         hard_desc += f", trigger {jshard.trigger_desc(a)}"
     if a.bulk_only:
@@ -505,8 +507,7 @@ def main() -> int:
         "reuse": a.reuse,
         "vacuum": False,
         **({"pthat_bins": np.asarray(a.pthat_windows, dtype=np.float64)} if a.pthat_windows else {}),
-        **({"parton_ymax": a.parton_ymax, "parton_y_mode": a.parton_y_mode}
-           if a.parton_ymax is not None else {}),
+        **jshard.parton_cut_attrs(a),
         **({"trigger": a.trigger_kind,
             **{k: getattr(a, k) for k in jshard.TRIGGER_CUTS if getattr(a, k) is not None}}
            if a.trigger_kind != "none" else {}),

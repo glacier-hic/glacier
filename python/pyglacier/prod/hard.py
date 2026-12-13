@@ -1,5 +1,5 @@
 """pyglacier.prod.hard -- the hard process of the production drivers: PythiaGun's pTHat windows
-(parse, check, open, the final cross sections), the parton rapidity cut, the triggers (Z, photon),
+(parse, check, open, the final cross sections), the parton rapidity and pT cuts, the triggers (Z, photon),
 the particle guns (single, dijet), and the checks a hard-process job's options pass.  Until js-contrib
 v1.9 in example/prod_AuAu_0_10_jet/run_prod_jet.py (check_hard_job_args:
 run_prod_vacuum.py's check_args)."""
@@ -166,7 +166,9 @@ def check_pgun(a) -> None:
 
 
 def check_parton_ycut(a) -> None:
-    """--parton-ymax / --parton-y-mode against the other options."""
+    """--parton-ymax / --parton-y-mode (and --parton-ptmin, :func:`check_parton_ptcut`)
+    against the other options."""
+    check_parton_ptcut(a)
     if a.parton_ymax is None:
         if a.parton_y_mode != "leading":
             raise ValueError("--parton-y-mode needs --parton-ymax")
@@ -175,6 +177,37 @@ def check_parton_ycut(a) -> None:
         raise ValueError("--parton-ymax is for --hard pythia")
     if not a.parton_ymax > 0:
         raise ValueError(f"--parton-ymax must be > 0, got {a.parton_ymax:g}")
+
+
+def check_parton_ptcut(a) -> None:
+    """--parton-ptmin against the other options (a driver without the option passes)."""
+    ptmin = getattr(a, "parton_ptmin", None)
+    if ptmin is None:
+        return
+    if a.hard != "pythia":
+        raise ValueError("--parton-ptmin is for --hard pythia")
+    if not ptmin > 0:
+        raise ValueError(f"--parton-ptmin must be > 0, got {ptmin:g}")
+
+
+def parton_cut_desc(a) -> str:
+    """', partons |y| < 1 (both), hardest parton pT > 115 GeV', or ''."""
+    out = ""
+    if a.parton_ymax is not None:
+        out += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+    if getattr(a, "parton_ptmin", None) is not None:
+        out += f", hardest parton pT > {a.parton_ptmin:g} GeV"
+    return out
+
+
+def parton_cut_attrs(a) -> dict:
+    """The parton cuts as file attributes: parton_ymax, parton_y_mode, parton_ptmin."""
+    out = {}
+    if a.parton_ymax is not None:
+        out.update(parton_ymax=a.parton_ymax, parton_y_mode=a.parton_y_mode)
+    if getattr(a, "parton_ptmin", None) is not None:
+        out["parton_ptmin"] = a.parton_ptmin
+    return out
 
 
 #: --trigger-ymax / --lepton-ptmin / --lepton-etamax -> PythiaGun's XML element
@@ -200,7 +233,7 @@ def pthat_bins_text(windows) -> str:
 
 def configure_pythia_gun(a, pg) -> list:
     """This job's settings in a <PythiaGun> block, in place: the pTHat range or windows, the
-    parton rapidity cut, the trigger and its cuts (a template's windows and cuts only with
+    parton rapidity and pT cuts, the trigger and its cuts (a template's windows and cuts only with
     the options).  Sets ``a.trigger_kind`` and ``a.min_partons`` (the block's <trigger>,
     <minPartons>) -> the problems found.  Also run_prod_vacuum.py's."""
     problems = []
@@ -219,6 +252,10 @@ def configure_pythia_gun(a, pg) -> list:
         for tag in ("partonYMax", "partonYMode"):
             if pg.find(tag) is not None:
                 pg.remove(pg.find(tag))
+    if getattr(a, "parton_ptmin", None) is not None:
+        xmledit.set_value(pg, "partonPtMin", f"{a.parton_ptmin:g}")
+    elif pg.find("partonPtMin") is not None:     # a template's cut: only with --parton-ptmin
+        pg.remove(pg.find("partonPtMin"))
     if a.trigger is not None:
         xmledit.set_text(pg, "trigger", a.trigger)
     for k, tag in TRIGGER_CUTS.items():
@@ -237,15 +274,16 @@ def configure_pythia_gun(a, pg) -> list:
 
 
 def open_pthat_bins(a, jetscape):
-    """--pthat-bins / --parton-ymax / trigger Z / <minPartons>: the PythiaGun task, after
-    checking that it runs exactly these windows, cuts and trigger.
+    """--pthat-bins / --parton-ymax / --parton-ptmin / trigger Z / <minPartons>: the
+    PythiaGun task, after checking that it runs exactly these windows, cuts and trigger.
 
-    A PythiaGun without <pTHatBins>, <partonYMax> or <trigger> would refuse the XML (no
+    A PythiaGun without <pTHatBins>, <partonYMax>, <partonPtMin> or <trigger> would refuse the XML (no
     default in its main XML) or, built otherwise, ignore it, so the build is checked here
     rather than trusted.
     """
     z_gun = a.trigger_kind != "none" or a.min_partons is not None
-    if not a.pthat_windows and a.parton_ymax is None and not z_gun:
+    ptmin = getattr(a, "parton_ptmin", None)
+    if not a.pthat_windows and a.parton_ymax is None and ptmin is None and not z_gun:
         return None
     from pyglacier import pyjetscape_core as core
 
@@ -255,13 +293,17 @@ def open_pthat_bins(a, jetscape):
     if a.parton_ymax is not None and not getattr(core, "PYTHIA_GUN_HAS_PARTON_Y_CUT", False):
         sys.exit("run_prod_jet.py: --parton-ymax needs X-SCAPE's PythiaGun with <partonYMax> "
                  "(branch pyGun_eta_cut) and PyJetscape built against it")
+    if ptmin is not None and not getattr(core, "PYTHIA_GUN_HAS_PARTON_PT_CUT", False):
+        sys.exit("run_prod_jet.py: --parton-ptmin needs X-SCAPE's PythiaGun with <partonPtMin> "
+                 "(GLACIER 1.2.0) and PyJetscape built against it")
     if z_gun and not getattr(core, "PYTHIA_GUN_HAS_Z_TRIGGER", False):
         sys.exit("run_prod_jet.py: <trigger> / <minPartons> need X-SCAPE's PythiaGun with "
                  "the Z trigger (branch zjet) and PyJetscape built against it")
     tasks = {t.GetId(): t for t in jetscape.GetTaskList()}
     gun = tasks.get("PythiaGun")
     if gun is None:
-        sys.exit(f"run_prod_jet.py: --pthat-bins / --parton-ymax found no PythiaGun task "
+        sys.exit(f"run_prod_jet.py: --pthat-bins / --parton-ymax / --parton-ptmin found no "
+                 f"PythiaGun task "
                  f"(tasks: {sorted(tasks)})")
     info = core.pythia_gun_bins(gun)
     got = [tuple(b) for b in info["bins"]]
@@ -272,6 +314,9 @@ def open_pthat_bins(a, jetscape):
                                       or info["y_mode"] != a.parton_y_mode):
         sys.exit(f"run_prod_jet.py: PythiaGun cuts |y| < {info['y_max']:g} "
                  f"({info['y_mode']}), not {a.parton_ymax:g} ({a.parton_y_mode})")
+    if abs(info.get("pt_min", 0.0) - (ptmin or 0.0)) > 1e-12:
+        sys.exit(f"run_prod_jet.py: PythiaGun cuts the hardest parton at pT > "
+                 f"{info.get('pt_min', 0.0):g} GeV (0: none), not {ptmin or 0:g}")
     if z_gun:
         want = {"trigger": a.trigger_kind,
                 "min_partons": int(a.min_partons) if a.min_partons is not None else 2,
@@ -288,6 +333,8 @@ def open_pthat_bins(a, jetscape):
     if a.parton_ymax is not None:
         print(f"  cut      handed-over partons, two hardest, |y| < {a.parton_ymax:g} "
               f"({a.parton_y_mode})")
+    if ptmin is not None:
+        print(f"  cut      handed-over partons, hardest, pT > {ptmin:g} GeV")
     if z_gun:
         print(f"  trigger  {trigger_desc(a)}; events need "
               f"{info['min_partons']} parton(s) (leptons do not count)")
@@ -316,7 +363,8 @@ def pthat_diag(gun, trigger="none") -> dict:
     d = {"pthat_bin": int(core.pythia_gun_bins(gun)["active"]),
          "pthat": float(h["pthat"]), "event_weight": float(h["event_weight"])}
     if hasattr(core, "hard_partons_numpy"):
-        # the partons handed to the framework (what --parton-ymax cuts on), hardest first:
+        # the partons handed to the framework (what --parton-ymax / --parton-ptmin cut on),
+        # hardest first:
         # pid, px, py, pz, E, pT, y; leptons (a trigger's) are not partons
         hp = core.hard_partons_numpy(gun)
         if hp.shape[1] > 7:                      # the scatter column: the trigger's only
@@ -445,7 +493,8 @@ def pthat_windows_final(gun) -> dict:
            "pthat_bin_sigma_err": np.asarray(info["sigma_err"], dtype=np.float64),
            "pthat_bin_n_accepted": np.asarray(info["n_accepted"], dtype=np.int64),
            "pthat_bin_seeds": np.asarray(info["seeds"], dtype=np.int64)}
-    if info.get("y_max", 0) > 0 or info.get("trigger", "none") != "none":
+    if (info.get("y_max", 0) > 0 or info.get("pt_min", 0) > 0
+            or info.get("trigger", "none") != "none"):
         # sigma_gen is Pythia's x kept/tried; the raw values count the rejected events
         out.update(pthat_bin_n_tried=np.asarray(info["n_tried"], dtype=np.int64),
                    pthat_bin_n_kept=np.asarray(info["n_kept"], dtype=np.int64),

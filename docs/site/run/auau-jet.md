@@ -187,6 +187,21 @@ analysis acceptance: `--parton-ymax 0.6` (leading) is complete for jets up to
 `--parton-ymax 0.7 --parton-y-mode any`. For wake hadrons at \|η\| < η_max, about
 Y ≈ η_max + 1 with `any`.
 
+### The parton pT cut
+
+`--parton-ptmin PT` (GLACIER 1.2.0) keeps only events whose hardest shower-initiating parton
+has pT > PT, cut after ISR and MPI. It is meant for a measurement with a high leading-jet
+threshold: the low p̂<sub>T</sub> windows needed for completeness (an ISR kick lifts their
+hardest parton above p̂<sub>T</sub>) then run only the events that can pass the trigger,
+instead of mostly events that cannot. Rejected events are regenerated before any shower or
+hydro, counted with `--parton-ymax` and the trigger, and the cross sections are Pythia's ×
+kept/tried of all cuts. As with the rapidity cut, PT must stay below the analysis threshold
+by the energy loss and the jet response it allows. Example, the CMS η-gap dijets (leading jet
+pT > 130 GeV, glacier-analysis `analysis/dijet/README_pthat.md`):
+`--pthat-bins 60-105,105-125,125-150,150-600 --parton-ptmin 115` keeps 98.4 % of the selected
+cross section with about 2.6 times fewer events than the windows without it. In p+p (5.02
+TeV, no FSR) the cut keeps 4.2 % of 60–105 GeV and 72 % of 105–125 GeV.
+
 ### Defaults worth knowing
 
 - **MUSIC's late time step.** From τ = 3 fm/c MUSIC steps 0.05 fm/c instead of 0.02. The
