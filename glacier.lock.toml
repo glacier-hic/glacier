@@ -15,8 +15,8 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
-ref = "pyGun_pt_cut"
-commit = "7e43891b56285a0e68dba5f2ceecacfba5d5b2de"
+ref = "glacier"
+commit = "67fd124c8d0881ec6ebd0337bf324452d25478c8"
 path = "external/xscape"
 
 [components.music4gpu]

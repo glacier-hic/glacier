@@ -90,7 +90,7 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | --- | --- | --- |
 | PythiaGun | `<pTHatBins>`: several pTHat windows per run, each with its own Pythia, seed and cross section. | [#152](https://github.com/JETSCAPE/X-SCAPE/pull/152) |
 | PythiaGun | `<partonYMax>`: rapidity cut on the handed-over partons; the cross section is scaled by the acceptance. | [#153](https://github.com/JETSCAPE/X-SCAPE/pull/153) |
-| PythiaGun | `<partonPtMin>`: pT cut on the hardest handed-over parton (after ISR/MPI); rejected events are regenerated and counted with `<partonYMax>` and the trigger, the cross section is scaled by the acceptance of all cuts. `PYTHIAGUN_HAS_PARTON_PT_CUT`. | GLACIER, branch `pyGun_pt_cut` |
+| PythiaGun | `<partonPtMin>`: pT cut on the hardest handed-over parton (after ISR/MPI); rejected events are regenerated and counted with `<partonYMax>` and the trigger, the cross section is scaled by the acceptance of all cuts. `PYTHIAGUN_HAS_PARTON_PT_CUT`. | [glacier-hic/X-SCAPE#2](https://github.com/glacier-hic/X-SCAPE/pull/2) |
 | PythiaGun | Z+jet: `<trigger>Z` with lepton acceptance cuts, `<minPartons>`. Final-state leptons are handed over and pass through energy loss like photons. | [#173](https://github.com/JETSCAPE/X-SCAPE/pull/173) |
 | PythiaGun | `<extraHard>`: the event's other hard scatterings, each with its own stream; minimum-bias mode. | [#187](https://github.com/JETSCAPE/X-SCAPE/pull/187) |
 | Trento | `<Trento><Averaging>`: an initial-state profile averaged over many Trento events (`<enableAveraging>`, `<nEvents>`), with progress output. Off by default. | [#134](https://github.com/JETSCAPE/X-SCAPE/pull/134) |

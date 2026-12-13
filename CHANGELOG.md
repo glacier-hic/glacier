@@ -52,7 +52,7 @@ stack was js-contrib's: its release notes are in
   10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box.
 - **`--parton-ptmin PT`: a pT cut on the hardest parton** (`run_prod_jet.py`,
   `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`; X-SCAPE PythiaGun
-  `<partonPtMin>`, X-SCAPE pin `80741ee` to `7e43891`, branch `pyGun_pt_cut` of glacier-hic/X-SCAPE).
+  `<partonPtMin>`, X-SCAPE pin `80741ee` to `67fd124`, [glacier-hic/X-SCAPE#2](https://github.com/glacier-hic/X-SCAPE/pull/2)).
   PythiaGun keeps only events whose hardest handed-over parton (status 62 after ISR/MPI, or the
   final partons with FSR on; leptons do not count) has pT > PT; a rejected event is regenerated
   before any shower or hydro, as with `--parton-ymax`. The rejected events are counted with
