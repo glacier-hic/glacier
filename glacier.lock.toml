@@ -70,9 +70,15 @@ path = "external/xscape/external_packages/LBT-tables-repo"
 post = ["builtin:lbt-unsplit"]
 data = ["../LBT-tables/*"]
 
-[components.js-analysis]
-# the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
+[components.glacier-analysis]
+# A TEST FIXTURE, not part of GLACIER: the glacier-analysis commit this release was tested with
+# (tools/gate.py --analysis, packaging/macos/smoke_wheel.sh). `tools/glacier fetch` skips it
+# unless asked (--with-test-fixtures, or --only glacier-analysis); the container and the Mac
+# wheel never contain it. Users clone glacier-analysis themselves and follow its main.
+# Called js-analysis up to 1.1.0 (the name still works until 2.0, its old path is moved).
 repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
 commit = "44c8a89aa22b19d87e749d3a20fd6338948918d3"
-path = "external/js-analysis"
+path = "external/glacier-analysis"
+old_paths = ["external/js-analysis"]
+test_fixture = true

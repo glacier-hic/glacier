@@ -143,6 +143,22 @@ stack was js-contrib's: its release notes are in
   MUSIC would warn), `AuAu_MCGlauber_MUSIC_0_10_fast.xml` (`dump_hydro_only` 1: no framework
   copy) and `bulk_info_test.xml`.
 
+- **glacier-analysis is a test fixture of the manifest, named glacier-analysis.** The component
+  `js-analysis` of `glacier.lock.toml` is now `glacier-analysis`, in `external/glacier-analysis`,
+  marked `test_fixture`: the glacier-analysis commit a release was tested with (`tools/gate.py
+  --analysis`, `packaging/macos/smoke_wheel.sh`), not part of GLACIER. `tools/glacier fetch`
+  skips it unless `--with-test-fixtures` or `--only glacier-analysis` asks for it, and
+  `tools/glacier status` reports it as "not fetched (test fixture)". The container fetches an
+  explicit list and the Mac wheel never used it: neither changes. The old name works until 2.0
+  (`tools/glacier pin js-analysis`, `--only`, `--override`, `gate.py compare --expect-change`,
+  with a notice); `fetch` moves an old `external/js-analysis` checkout to the new path, and
+  `gate.py compare` reads results stored under the old name. `smoke_wheel.sh` takes
+  `GLACIER_ANALYSIS=DIR` (the old `JS_ANALYSIS` still works). glacier-analysis has versions of
+  its own (`main`, publication tags; its README's "Versions"). Tests:
+  `tests/pyglacier/test_glacier_tool_fixture.py`. Docs: the source build's section 7, the
+  living links to the old `jhputschke/js-analysis` address, and the Mac guide's tarball folder
+  (`glacier-analysis-main`).
+
 ### Fixed
 
 - **Uploads left hadron files out.** `upload_follow.py` uploaded only `bulk_jet`, `bulk_bg`,

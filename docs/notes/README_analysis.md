@@ -222,7 +222,7 @@ The pair files carry the same attributes (`prod_user_xml`, `prod_grid_yaml`, ...
 ### A. The analysis venv
 
 ```bash
-git clone https://github.com/jhputschke/js-analysis.git && cd glacier-analysis
+git clone https://github.com/glacier-hic/glacier-analysis.git && cd glacier-analysis
 env/setup_analysis_env.sh                            # venv in ~/.venvs/glacier_analysis (~1.6 GB)
 source ~/.venvs/glacier_analysis/bin/activate
 python env/check_env.py /path/to/campaign            # opens every file in the directory
@@ -241,7 +241,7 @@ of js-contrib for the readers (`--js-contrib DIR` takes yours).
 | `--with-fasthydro` | FastHydro's readers (`fasthydro.browse.PairBrowser`); not needed for the production files |
 
 The script also downloads MUSIC's hotQCD EoS table and sets `MUSIC_EOS_TABLE` (e → T, §3).
-All options and the tests: glacier-analysis's [`env/README.md`](https://github.com/jhputschke/js-analysis/blob/main/env/README.md).
+All options and the tests: glacier-analysis's [`env/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md).
 
 ### B. ROOT next to it
 
@@ -256,7 +256,7 @@ env/setup_analysis_env.sh ~/.venvs/glacier_analysis_root --system-site-packages 
 Then `source ~/.venvs/glacier_analysis_root/bin/activate` has PyROOT. For the `root` prompt and
 compiled macros, `conda activate root` (without it ACLiC doesn't find the system headers).
 The one-env alternative is `conda env create -f env/environment.yml` (glacier-analysis) (not
-tested yet). Details: [*With ROOT*](https://github.com/jhputschke/js-analysis/blob/main/env/README.md#with-root).
+tested yet). Details: [*With ROOT*](https://github.com/glacier-hic/glacier-analysis/blob/main/env/README.md#with-root).
 
 ### FastJet
 
@@ -362,7 +362,7 @@ with h5py.File("AuAu_0_10_jet_c1_0001.h5", "r") as f:
 | `python ../../python/jetscape/repad_h5.py FILES` | brings the files of a campaign to one τ length, in place (a metadata resize) |
 | `fasthydro.browse.PairBrowser` (`--with-fasthydro`) | FastHydro's browser of a pair file: `p.diff(event, frame)`, `p.summary(event)` |
 | [`jet_wake.ipynb`](../../examples/analysis/jet_wake.ipynb) | one pair from e to hadrons, step by step (`WAKE_H5=<pair file>`) |
-| [`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) | one pass over a campaign's pair files: P^μ and S of both legs through every τ, the jet-frame wake, the showers' path lengths → `wake_observables.h5` |
+| [`analysis/wake_observables.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) | one pass over a campaign's pair files: P^μ and S of both legs through every τ, the jet-frame wake, the showers' path lengths → `wake_observables.h5` |
 | [`hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb), [`oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) | hydro-only and O+O files |
 | [`contribs/Visualization`](https://github.com/jhputschke/js-contrib/blob/main/contribs/Visualization/README.md) | `wake_pyvista.py`, `hydro_jet_particles_pyvista.py`: 3D views and movies of a pair file |
 
@@ -510,10 +510,10 @@ is the response to all scatterings), their fragments in `<stem>_hadrons_extra_fr
 scatterings (`scatter, pthat, code, x, y, n_partons, E, pt`, the trigger's first) and
 `has_extras()` tells whether a campaign has them. The Z+jet and dijet analyses take B (the
 event without the trigger) as `bulk_bg` + the event's `extra_frag` and switch the extras off
-with `--no-extras` ([`zjet/ANA_Zjet.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/zjet/ANA_Zjet.md));
+with `--no-extras` ([`zjet/ANA_Zjet.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/zjet/ANA_Zjet.md));
 the C++ reader has `extra(e, j)`, `bkg_extra(e, k)` and `set_extras(false)`. A minimum-bias
 production (`--hard none`) has no `jet_frag`. For the bulk observables (Nch, [pT], vₙ{2}) see
-glacier-analysis's [`analysis/bulk/`](https://github.com/jhputschke/js-analysis/blob/main/analysis/bulk/README.md).
+glacier-analysis's [`analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/bulk/README.md).
 
 ### Lower-level readers
 
@@ -652,8 +652,8 @@ cons = cs.constituent_index(min_pt=10.0)                                 # indic
 
 | notebook | what |
 |---|---|
-| [`jet_fastjet.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/jet_fastjet.ipynb) | classic interface: the jet spectrum and fragmentation function of the jet hadrons alone; is the area right (tiling, πR², ghost size); ρ with and without the two hardest kT jets, random cones; the spectrum with and without ρA; embedding δpT for bkg + jet and bkg + wake + jet |
-| [`jet_fastjet_awkward.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/jet_fastjet_awkward.ipynb) | the same with the array interface, plus exclusive jets, SoftDrop, Lund planes, energy correlators, N-subjettiness, and areas with hand-made ghosts |
+| [`jet_fastjet.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/tutorials/jet_fastjet.ipynb) | classic interface: the jet spectrum and fragmentation function of the jet hadrons alone; is the area right (tiling, πR², ghost size); ρ with and without the two hardest kT jets, random cones; the spectrum with and without ρA; embedding δpT for bkg + jet and bkg + wake + jet |
+| [`jet_fastjet_awkward.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/tutorials/jet_fastjet_awkward.ipynb) | the same with the array interface, plus exclusive jets, SoftDrop, Lund planes, energy correlators, N-subjettiness, and areas with hand-made ghosts |
 
 Both take `HADRON_DIR`, `MAX_EVENTS`, `MAX_OVERSAMPLES` and `PARTICLES` (`charged` or `full`)
 from the environment:
@@ -677,13 +677,13 @@ Everything here runs in the analysis venv. Paths are under
 | file | reads | what | settings |
 |---|---|---|---|
 | [`examples/analysis/jet_wake.ipynb`](../../examples/analysis/jet_wake.ipynb) | a pair file + its hadron files | one event from the energy density, the deposit and the freeze-out to hadrons and the energy balance | `WAKE_H5`, `MUSIC_EOS_TABLE` |
-| [`analysis/wake_observables.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) + [`.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_observables.ipynb) | a campaign's pair files | P^μ, S of both legs vs τ, the jet-frame wake, showers and path lengths → `wake_observables.h5`; the figures from it | `-j`, `-o`; notebook `WAKE_OBS` |
-| [`analysis/wake_hadrons.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#7-the-wake-at-hadron-level-script-then-notebook) + [`.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/wake_hadrons.ipynb) | the hadron files | the wake at hadron level per event: jet frame, ΔR profiles, identified spectra, totals; batch errors for correlated files → `wake_hadrons.h5` | `-j`, `--batches`; notebook `WAKE_HAD`, `WAKE_OBS` |
-| [`analysis/tutorials/hadron_distributions.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/hadron_distributions.ipynb) | the hadron files | η, φ, pT of background, background + deposition, fragments and the wake | `HADRON_DIR`, `MAX_EVENTS`, `PAIRED` |
-| [`analysis/tutorials/jet_fastjet.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/jet_fastjet.ipynb), [`jet_fastjet_awkward.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis/tutorials/jet_fastjet_awkward.ipynb) | the hadron files | jets (§6) | `HADRON_DIR`, `MAX_EVENTS`, `MAX_OVERSAMPLES`, `PARTICLES` |
-| [`analysis/jet_edep_balance_check.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair files | the energy balance per event; finds doubly counted partons | |
-| [`analysis/fix_lbt_double_counting.py`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair + particlize files | repairs productions made before X-SCAPE #154 (writes, reversibly) | `--apply`, `--revert` |
-| [`analysis_root/read_hadrons.ipynb`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/read_hadrons.ipynb) | the ROOT files | `read_hadrons.C` cell by cell, in ROOT's C++ kernel (§8) | `HADRON_DIR`, `HADRON_OUT`, `MAX_SAMPLES` |
+| [`analysis/wake_observables.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md#6-wake-observables-script-then-notebook) + [`.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_observables.ipynb) | a campaign's pair files | P^μ, S of both legs vs τ, the jet-frame wake, showers and path lengths → `wake_observables.h5`; the figures from it | `-j`, `-o`; notebook `WAKE_OBS` |
+| [`analysis/wake_hadrons.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md#7-the-wake-at-hadron-level-script-then-notebook) + [`.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/wake_hadrons.ipynb) | the hadron files | the wake at hadron level per event: jet frame, ΔR profiles, identified spectra, totals; batch errors for correlated files → `wake_hadrons.h5` | `-j`, `--batches`; notebook `WAKE_HAD`, `WAKE_OBS` |
+| [`analysis/tutorials/hadron_distributions.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/tutorials/hadron_distributions.ipynb) | the hadron files | η, φ, pT of background, background + deposition, fragments and the wake | `HADRON_DIR`, `MAX_EVENTS`, `PAIRED` |
+| [`analysis/tutorials/jet_fastjet.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/tutorials/jet_fastjet.ipynb), [`jet_fastjet_awkward.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/tutorials/jet_fastjet_awkward.ipynb) | the hadron files | jets (§6) | `HADRON_DIR`, `MAX_EVENTS`, `MAX_OVERSAMPLES`, `PARTICLES` |
+| [`analysis/jet_edep_balance_check.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair files | the energy balance per event; finds doubly counted partons | |
+| [`analysis/fix_lbt_double_counting.py`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md#4-the-two-scripts) | pair + particlize files | repairs productions made before X-SCAPE #154 (writes, reversibly) | `--apply`, `--revert` |
+| [`analysis_root/read_hadrons.ipynb`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/read_hadrons.ipynb) | the ROOT files | `read_hadrons.C` cell by cell, in ROOT's C++ kernel (§8) | `HADRON_DIR`, `HADRON_OUT`, `MAX_SAMPLES` |
 | [`examples/analysis/hydro_check_output.ipynb`](../../examples/analysis/hydro_check_output.ipynb) | hydro-only files | sanity scan, e and flow vs τ, freeze-out times | `PROD_H5_GLOB` |
 | [`examples/analysis/oo_isr_overview.ipynb`](../../examples/analysis/oo_isr_overview.ipynb) | one O+O job | the medium at three τ with the dijet; η, φ, pT, Δφ of bulk and jet hadrons | `OO_STEM`, `XSCAPE_BUILD` (EoS) |
 | [`examples/validation/hard_sub_compare/hard_sub_compare.ipynb`](../../examples/validation/hard_sub_compare/README.md) | two O+O campaigns | with and without the hard-momentum subtraction | `HSC_DIR` |
@@ -784,7 +784,7 @@ threads.
 
 ### C++: `HadronFileReader.h`
 
-[`analysis_root/HadronFileReader.h`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md)
+[`analysis_root/HadronFileReader.h`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/README.md)
 is header-only. It finds an event's entries in the three ntuples and returns their hadrons:
 
 | call | the hadrons of |
@@ -813,9 +813,9 @@ for (long e : r.select_events()) {          // hadronized events, flagged ones l
   `sigma_mb(k) / N_k` for the cross section.
 - **Errors** per event, not per sample; for correlated files pair `bkg_dep(e, k)` with
   `bkg(e, k)`.
-- **The macros:** [`read_hadrons.C`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/read_hadrons.C)
+- **The macros:** [`read_hadrons.C`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/read_hadrons.C)
   (pT spectra and Δφ per source and for the wake; also as the notebook `read_hadrons.ipynb`)
-  and [`hadron_distributions.C`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/hadron_distributions.C)
+  and [`hadron_distributions.C`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/hadron_distributions.C)
   (η, φ, pT of every source with RDataFrame, multithreaded):
 
 ```bash
@@ -829,7 +829,7 @@ root -l -b -q 'hadron_distributions.C+("/path/to/campaign", -1, false, true, 1.0
   `ROOT.hadrons_root.HadronFileReader(...)`.
 
 Everything about the reader, cross sections and checks:
-[`analysis_root/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis_root/README.md).
+[`analysis_root/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis_root/README.md).
 
 ---
 
@@ -900,7 +900,7 @@ macro is compiled (conda: FastJet's headers are in `$CONDA_PREFIX/include`):
 
 ```bash
 conda activate root                         # the env with ROOT and fastjet-cxx
-AR=/path/to/js-analysis/analysis_root
+AR=/path/to/glacier-analysis/analysis_root
 root -l -b -q \
   -e "gSystem->AddIncludePath(\"-I$AR -I$CONDA_PREFIX/include\"); gSystem->Load(\"libfastjet\"); gSystem->Load(\"libfastjettools\")" \
   'jets_fastjet.C+("/path/to/campaign")'

@@ -107,7 +107,7 @@ surface with MUSIC's EoS.
   not the droplet energy. The correlation of the wake's ΔP⁰ with its own droplets at τ = 7.5 fm
   was 0.55.
 
-The analysis README (glacier-analysis's [`analysis/README.md`](https://github.com/jhputschke/js-analysis/blob/main/analysis/README.md), section 6) records both
+The analysis README (glacier-analysis's [`analysis/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/README.md), section 6) records both
 findings.
 
 ## 5. The solution

@@ -11,7 +11,7 @@ and the production READMEs
 ([`prod_hydro`](../../production/prod_hydro/README.md),
 [`prod_jet`](../../production/prod_jet/README.md)).
 
-**v1.9** (the analyses in [js-analysis](https://github.com/jhputschke/js-analysis), the
+**v1.9** (the analyses in [js-analysis](https://github.com/glacier-hic/glacier-analysis), the
 analyses' building blocks and the drivers' shared code in the `jetscape` package, what to
 change coming from v1.8): [`RELEASE_v1.9.md`](RELEASE_v1.9.md), draft release notes.
 
