@@ -100,10 +100,13 @@ iSS for the medium's hadrons.
     docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0
     mkdir -p work
     git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
-    # one Au+Au event with a jet on the GPU: the hadron files to work/out_auau
+    # the production drivers and their XMLs, copied out of the image (once): work/production
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
+      ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0 glacier-examples /work
+    # one Au+Au event with a jet on the GPU, from that XML: the hadron files to work/out_auau
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
       ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0 \
-      glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+      glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     # its analysis, from the glacier-analysis clone (no GPU needed)
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
@@ -111,8 +114,10 @@ iSS for the medium's hadrons.
     ```
 
     Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis
-    clone and the event's hadron files. `glacier-prod jet` runs the one-stage driver from any
-    folder ([The run commands](run/commands.md)). Other CUDA versions, Apptainer and Jupyter:
+    clone, your copy of the production drivers and their XMLs (`work/production/`; the image's own
+    tree is read-only), and the event's hadron files. The event runs from the XML in that copy,
+    `work/production/config/AuAu_JS_tune_AA22_3d.xml`: change a setting there and run again.
+    `glacier-prod jet` runs the one-stage driver from any folder ([The run commands](run/commands.md)). Other CUDA versions, Apptainer and Jupyter:
     [Production container](install/container.md).
 
 === "Mac, Apple Silicon (wheel)"
@@ -120,14 +125,17 @@ iSS for the medium's hadrons.
     ```bash
     curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
     source ~/.venvs/glacier-1.2.0/bin/activate
+    glacier-examples ~/glacier-work
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-    glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+    glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
     The script installs uv, the environment of the latest release and the LBT tables (LBT is part
-    of the energy loss), runs the self-test and prints the `source` line; the clone of the analyses
-    is needed once; MUSIC runs on the Mac's GPU (Metal). These lines have no comments on purpose: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([Mac: pasting commands](install/mac.md#pasting-commands-into-the-terminal-zsh)). `git` comes with the
+    of the energy loss), runs the self-test and prints the `source` line; `glacier-examples` copies
+    the production drivers and their XMLs out of the wheel into `~/glacier-work/production` (once;
+    it never overwrites), and the event runs from the XML in that copy, which you can edit; the
+    clone of the analyses is needed once; MUSIC runs on the Mac's GPU (Metal). These lines have no comments on purpose: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([Mac: pasting commands](install/mac.md#pasting-commands-into-the-terminal-zsh)). `git` comes with the
     Command Line Tools, which macOS offers to install the first time; without them, download
     glacier-analysis instead ([Mac, step 6](install/mac.md#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event)).
 
@@ -152,7 +160,7 @@ iSS for the medium's hadrons.
         glacier-selftest
         ```
 
-        Then the last three lines of the block above.
+        Then the last four lines of the block above (from `glacier-examples` on).
 
 === "Source build"
 
@@ -160,7 +168,7 @@ iSS for the medium's hadrons.
     cd glacier
     conda activate js_fno
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-    glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+    glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
       --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     source ~/glacier-analysis/env/use_tree.sh "$PWD"
     cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau

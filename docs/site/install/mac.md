@@ -78,8 +78,9 @@ and its analysis (steps 5 and 6):
 
 ```bash
 source ~/.venvs/glacier-1.2.0/bin/activate
+glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
@@ -174,14 +175,14 @@ inside a virtual machine or a container, so run natively in Terminal.
 ## Step 5: copy the examples and run one event
 
 ```bash
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 glacier-examples ~/glacier-work
 glacier-utils ~/glacier-work/utils
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml \
+    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 ```
 
-`glacier-prod jet` runs the wheel's one-stage driver from any folder; `../config/X.xml` is the
-production's config folder ([The run commands](../run/commands.md)). `glacier-examples` copies
+`glacier-prod jet` runs the wheel's one-stage driver from any folder, here with the XML of your
+copy, `~/glacier-work/production/config/` ([The run commands](../run/commands.md)). `glacier-examples` copies
 every example into a directory of yours, to read, edit and run: the production scripts, the
 Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production
 notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so

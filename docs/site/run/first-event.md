@@ -27,9 +27,11 @@ or the wheel).
     ```bash
     mkdir -p work
     git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
+      ghcr.io/glacier-hic/glacier-prod:cu126 glacier-examples /work   # drivers + XMLs -> work/production (once)
     docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
       ghcr.io/glacier-hic/glacier-prod:cu126 \
-      glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+      glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
       ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
@@ -45,8 +47,9 @@ or the wheel).
     apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
     W=$SCRATCH/glacier-work; mkdir -p $W
     git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
+    apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work   # drivers + XMLs -> $W/production (once)
     apptainer exec --nv --pwd /work --bind $W:/work glacier_prod.sif \
-      glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+      glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
         --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
     apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
       python analysis/tutorials/first_event.py /work/out_auau
@@ -60,13 +63,16 @@ or the wheel).
 
     ```bash
     source ~/.venvs/glacier-1.2.0/bin/activate
+    glacier-examples ~/glacier-work
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-    glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+    glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
     ```
 
-    The first line activates the environment of the [installation](../install/mac.md); the clone
-    is needed once. No comments in these lines: zsh, the Mac's shell, hands a pasted `# ...` on to
+    The first line activates the environment of the [installation](../install/mac.md);
+    `glacier-examples` copies the production drivers and their XMLs out of the wheel into
+    `~/glacier-work/production` (once; it never overwrites), and the event runs from the XML in that
+    copy; the clone is needed once. No comments in these lines: zsh, the Mac's shell, hands a pasted `# ...` on to
     the command ([pasting commands](../install/mac.md#pasting-commands-into-the-terminal-zsh)).
     MUSIC runs on the Mac's GPU (Metal) without any setting. LBT needs its tables
     (`glacier-fetch-data lbt`, part of the [installation](../install/mac.md)).
@@ -76,7 +82,7 @@ or the wheel).
     ```bash
     cd glacier
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-    glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+    glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
       --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
     source ~/glacier-analysis/env/use_tree.sh "$PWD"
     cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
@@ -95,7 +101,7 @@ The options used here (all of them: [Au+Au jets (one stage)](auau-one-stage.md#o
 |---|---|
 | `--events 1` | one jet event, one MUSIC event (`--reuse N` lets N jet events share a medium) |
 | `--seed 1` | the framework seed; it also names the files (`single_jet_seed0001`) and is recorded in `seeds_used.tsv` in the output directory's parent |
-| `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | the physics: the RHIC bulk tune and JETSCAPE's AA22 energy loss ([the settings](auau-one-stage.md#the-settings-configauau_js_tune_aa22_3dxml)) |
+| `--user-xml …/production/config/AuAu_JS_tune_AA22_3d.xml` | the physics: the RHIC bulk tune and JETSCAPE's AA22 energy loss ([the settings](auau-one-stage.md#the-settings-configauau_js_tune_aa22_3dxml)), in your copy of the production (`glacier-examples`; a source build's `production/config/`), so you can read and change it. Inside a production folder `../config/X.xml` names the same XMLs |
 | `--pthat-min 30 --pthat-max 40` | the p̂<sub>T</sub> window of Pythia's hard process |
 | `--parton-ymax 1` | the hard process is regenerated until its leading parton is at \|y\| < 1 (before any shower or hydro) |
 | `--outdir DIR` | the output directory; put it one level inside a directory of yours (`seeds_used.tsv` goes into its parent) |
