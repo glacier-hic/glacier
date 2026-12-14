@@ -192,6 +192,23 @@ iSS for the medium's hadrons.
     `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including
     files on the [OSDF](run/osdf.md). See [Analysis environment](install/analysis-env.md).
 
+!!! note "Without a copy"
+    The installation alone is complete: the production drivers and their XMLs are inside it, and
+    `glacier-examples` only makes a copy you can edit. Without it, name the XML in the
+    installation, either by the driver's relative path or by its absolute one:
+
+    | | relative, as from the driver's folder | absolute |
+    |---|---|---|
+    | container | `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | `/opt/glacier/production/config/AuAu_JS_tune_AA22_3d.xml` |
+    | Mac wheel | `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | in the environment's `site-packages/pyglacier/_tree/production/config/`; `glacier-prod --list` shows where the drivers are, `config/` is beside their folders |
+    | source build | `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | the checkout's `production/config/` |
+
+    `glacier-prod` takes a `../X` that does not exist from the current folder as relative to the
+    driver's folder and says so (`../config/AuAu_JS_tune_AA22_3d.xml: not found here, the
+    driver's: …`); a `../config/` next to your current folder would come first. These XMLs are
+    read-only in the container and part of the installation on the Mac: read them, but change a
+    setting in a copy. Either way the job writes the XML it ran next to its output.
+
 The driver picks p̂<sub>T</sub> between 30 and 40 GeV and regenerates the hard process until its
 leading parton is at |y| < 1; `--seed 1` makes the file stem `single_jet_seed0001`. In the
 container on a GB10 the event took 6 s, 16 s with the start-up. `first_event.py` finds the files in the directory and

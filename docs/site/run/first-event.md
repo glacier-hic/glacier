@@ -95,6 +95,23 @@ or the wheel).
     build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR`
     overrides both).
 
+!!! note "Without a copy"
+    The installation alone is complete: the production drivers and their XMLs are inside it, and
+    `glacier-examples` only makes a copy you can edit. Without it, name the XML in the
+    installation, either by the driver's relative path or by its absolute one:
+
+    | | relative, as from the driver's folder | absolute |
+    |---|---|---|
+    | container | `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | `/opt/glacier/production/config/AuAu_JS_tune_AA22_3d.xml` |
+    | Mac wheel | `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | in the environment's `site-packages/pyglacier/_tree/production/config/`; `glacier-prod --list` shows where the drivers are, `config/` is beside their folders |
+    | source build | `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | the checkout's `production/config/` |
+
+    `glacier-prod` takes a `../X` that does not exist from the current folder as relative to the
+    driver's folder and says so (`../config/AuAu_JS_tune_AA22_3d.xml: not found here, the
+    driver's: …`); a `../config/` next to your current folder would come first. These XMLs are
+    read-only in the container and part of the installation on the Mac: read them, but change a
+    setting in a copy. Either way the job writes the XML it ran next to its output.
+
 The options used here (all of them: [Au+Au jets (one stage)](auau-one-stage.md#options)):
 
 | option | |
