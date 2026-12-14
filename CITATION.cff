@@ -1,0 +1,65 @@
+# GLACIER's citation metadata (GitHub's "Cite this repository"). Zenodo reads .zenodo.json
+# instead, which carries the same and the references as related identifiers.
+# At each release: version and date-released match the tag (packaging/macos/versions.env).
+cff-version: 1.2.0
+message: >-
+  If you use GLACIER, please cite this software (the version you used) and the JETSCAPE
+  framework paper (arXiv:1903.07706), and MUSIC4GPU with the MUSIC papers for the hydro; the
+  papers of the modules you used are listed at
+  https://glacier-hic.github.io/glacier/about/references/.
+type: software
+title: "GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines"
+abstract: >-
+  GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch: GLACIER packages
+  the JETSCAPE/X-SCAPE framework with MUSIC on the GPU (MUSIC4GPU, CUDA and Metal), the
+  production drivers for jets and their wake in Au+Au, Pb+Pb, O+O and p+p, two-stage
+  hadronization of stored freeze-out surfaces, the readers and tools for the production
+  files, a production container and a wheel for Apple silicon Macs.
+authors:
+  - given-names: Joern
+    family-names: Putschke
+version: 1.2.0
+date-released: "2026-12-14"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/glacier-hic/glacier"
+url: "https://glacier-hic.github.io/glacier/"
+keywords:
+  - heavy-ion collisions
+  - jet quenching
+  - relativistic hydrodynamics
+  - JETSCAPE
+  - X-SCAPE
+  - GPU
+references:
+  - type: article
+    title: "The JETSCAPE framework"
+    authors:
+      - name: "The JETSCAPE Collaboration"
+      - given-names: J. H.
+        family-names: Putschke
+    year: 2019
+    url: "https://arxiv.org/abs/1903.07706"
+    identifiers:
+      - type: other
+        value: "arXiv:1903.07706"
+  - type: software
+    title: "MUSIC4GPU: MUSIC 3+1D viscous hydrodynamics with CUDA and Metal back-ends"
+    authors:
+      - given-names: Joern
+        family-names: Putschke
+      - given-names: Björn
+        family-names: Schenke
+      - given-names: Sangyong
+        family-names: Jeon
+      - given-names: Charles
+        family-names: Gale
+      - given-names: Jean-François
+        family-names: Paquet
+      - given-names: Chun
+        family-names: Shen
+      - given-names: Gabriel S.
+        family-names: Denicol
+      - given-names: Matthew
+        family-names: Luzum
+    doi: 10.5281/zenodo.25202789
+    repository-code: "https://github.com/glacier-hic/MUSIC4GPU"

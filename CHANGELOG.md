@@ -220,6 +220,12 @@ stack was js-contrib's: its release notes are in
 
 ### Notes
 
+- **GLACIER gets a DOI per release** (Zenodo): `CITATION.cff` (GitHub's "Cite this repository")
+  and `.zenodo.json` (what Zenodo reads: the creators, GPL-3.0-or-later, the JETSCAPE framework
+  paper arXiv:1903.07706 as a reference, MUSIC4GPU's DOI 10.5281/zenodo.25202789 as required
+  software, X-SCAPE as what GLACIER derives from). The repository's Zenodo webhook is on; the
+  GitHub Release of v1.2.0 makes the first record. `version` and `date-released` in
+  `CITATION.cff` follow each release.
 - **MUSIC4GPU has a DOI** (pin `a4fd188` to `bee75ea`, its release
   [v1.4.1gpu](https://github.com/glacier-hic/MUSIC4GPU/releases/tag/v1.4.1gpu)): the release adds
   `CITATION.cff` (the MUSIC authors and papers, Cornelius, GPL-2.0-or-later) and nothing else, so
