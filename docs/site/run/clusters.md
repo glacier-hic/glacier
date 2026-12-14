@@ -292,7 +292,7 @@ nohup ./launch_2gpu_oo.sh 64 100 0 /data/OO_had --campaign had1 \
   made first if missing, ~1 min; `none` turns it off), `--stagger S` (Au+Au default 12; `0` off),
   `--min-free SIZE` (the disk guard: stops both containers below SIZE free, default `50G`),
   `--dry-run` (prints the containers' commands, and the LBT cache job if the file is missing,
-  and starts nothing; no docker needed), and the upload options `--upload REMOTE`, `--delete none|pair|all`, `--keep-free SIZE`,
+  and starts nothing; no docker needed), and the upload options `--upload REMOTE`, `--delete KINDS` (`none`, `pair`, `all`, `hadrons`, …: [the kinds](osdf.md#uploading-while-a-production-runs)), `--keep-free SIZE`,
   `--verify-every N` ([Data on the OSDF](osdf.md#uploading-while-a-production-runs)).
 - **Environment:** `IMAGE`, `JOBS_PER_GPU` (default 10; O+O 8), `OMP_THREADS` (default 3),
   `WORKDIR` (mounted as `/work`, default `$HOME/prod_test`), `MUSIC_CUDA_SYNC` (default

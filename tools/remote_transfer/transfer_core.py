@@ -46,7 +46,7 @@ from pathlib import Path
 
 PROG = "js_transfer"                      # set by main(): the script's name, for messages
 KINDS = ("pair", "h5", "root", "other")
-HADRON_TAGS = ("bulk_jet", "bulk_bg", "jet_frag")
+HADRON_TAGS = ("bulk_jet", "bulk_bg", "jet_frag")   # the usual hadron files (tests); --what h5 takes every _hadrons_*.h5
 WILDCARDS = "*?["
 MANIFEST = ".js_transfer_crc32c.json"
 
@@ -156,8 +156,8 @@ def kind_of(name, names):
     ``names``; None for files never transferred (*.part, hidden, the manifest)."""
     if name.startswith(".") or name.endswith((".part", ".tmp")):
         return None
-    if any(name.endswith(f"_hadrons_{t}.h5") for t in HADRON_TAGS) or name.endswith(
-            ("_particlize.h5", "_hadronize.log")):
+    if job_file_kind(name) in ("particlize", "surfaces", "hadrons", "primaries", "inline") or \
+            name.endswith("_hadronize.log"):
         return "h5"
     if name.endswith(("_hadrons.root", "_campaign.root")):
         return "root"
@@ -168,6 +168,65 @@ def kind_of(name, names):
             f"{stem}{s}" in names for s in (".json", ".xml", "_particlize.h5")):
         return "pair"
     return "other"
+
+
+# -- a production job's files, by kind: upload_follow.py's --delete --------------------------
+JOB_KINDS = ("pair", "particlize", "surfaces", "hadrons", "primaries", "inline", "root", "hepmc",
+             "other")
+META_SUFFIXES = (".json", ".log", ".xml")          # a job's summary, log and XML: never deleted
+DELETE_ALIASES = {"none": (), "all": ("pair", "particlize"), "data": JOB_KINDS}
+
+
+def job_file_kind(name, stem=None):
+    """The kind of a production file ``name`` (a base name): 'meta' for .json/.log/.xml, else
+    one of JOB_KINDS.
+
+        pair        <stem>.h5, the hydro pair file
+        particlize  <stem>_particlize.h5
+        surfaces    <stem>_surfaces.h5 (run_prod_wake_2d.py --write-surfaces)
+        hadrons     <stem>_hadrons_*.h5: bulk_jet, bulk_bg, jet_frag, extra_frag, jet_neg, ...
+        primaries   <stem>_hadrons_*_primary.h5 (--keep-primaries)
+        inline      <stem>_inline_*.h5 (--validate-inline)
+        root        *.root (glacier-to-root: <stem>_hadrons.root, <campaign>_campaign.root)
+        hepmc       *.hepmc* (glacier-to-hepmc3)
+        other       anything else
+
+    ``stem``, the job's, when known: then only <stem>.h5 is a pair file and another .h5 is
+    'other'; without it every other .h5 counts as a pair file (upload_follow.py's rule before
+    GLACIER 1.2.0)."""
+    if name.endswith(META_SUFFIXES):
+        return "meta"
+    if name.endswith("_particlize.h5"):
+        return "particlize"
+    if name.endswith("_surfaces.h5"):
+        return "surfaces"
+    if "_hadrons_" in name and name.endswith(".h5"):
+        return "primaries" if name.endswith("_primary.h5") else "hadrons"
+    if "_inline_" in name and name.endswith(".h5"):
+        return "inline"
+    if name.endswith(".root"):
+        return "root"
+    if ".hepmc" in name:
+        return "hepmc"
+    if name.endswith(".h5") and (stem is None or name == f"{stem}.h5"):
+        return "pair"
+    return "other"
+
+
+def parse_delete(text):
+    """--delete's value: a comma list of JOB_KINDS and the aliases none, all (pair,particlize:
+    the meaning before 1.2.0) and data (every kind) -> the kinds, in JOB_KINDS' order."""
+    kinds = set()
+    for w in (w.strip() for w in str(text).split(",")):
+        if w in DELETE_ALIASES:
+            kinds.update(DELETE_ALIASES[w])
+        elif w in JOB_KINDS:
+            kinds.add(w)
+        else:
+            raise argparse.ArgumentTypeError(
+                f"--delete: {w!r} is not one of {', '.join(JOB_KINDS)} "
+                f"or {', '.join(DELETE_ALIASES)}")
+    return tuple(k for k in JOB_KINDS if k in kinds)
 
 
 def classify(relpaths):

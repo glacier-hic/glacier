@@ -56,6 +56,23 @@ LBT_CONTAINER = "/work/lbt_cache/lbt_tables_v1.bin"
 UPLOAD_GB_H = 290          # the OSDF upload measured ~80 MB/s (REPORT_SUMMARY_CLUSTER.md)
 NODE_BASE_GB = 8           # per machine or node besides the jobs
 NAME_OK = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
+sys.path.insert(0, os.path.join(HERE, "remote_transfer"))
+import transfer_core                          # noqa: E402  (standard library at import)
+
+
+def delete_spec(text):
+    """--delete: upload_follow.py's kinds (a comma list or none/all/data), checked and
+    written back as given."""
+    transfer_core.parse_delete(text)
+    return text
+
+
+def bulk_kind(args):
+    """The kind of file that holds most of a production's disk, from its driver arguments:
+    hadrons (--hadrons-only, O+O --no-hydro-file), particlize (--particlize-only) or pair."""
+    if "--hadrons-only" in args or "--no-hydro-file" in args:
+        return "hadrons"
+    return "particlize" if "--particlize-only" in args else "pair"
 
 
 def in_xscape_wheel() -> bool:
@@ -98,7 +115,7 @@ class Options:
     jobs_per_gpu: int = 0              # 0: the machine's measured setting
     omp: int = 0                       # 0: the machine's
     upload: str = ""                   # docker: osdf:///fno4hic/<upload> while running
-    delete: str = "none"               # with upload: none | pair | all
+    delete: str = "none"               # with upload: upload_follow.py's kinds (none, all, hadrons, ...)
     min_free: str = "100G"             # docker: the disk guard
 
 
@@ -295,7 +312,9 @@ def build(o: Options, presets=None) -> Plan:
         if o.upload:
             follow = "glacier-upload-follow" if mach.get("wheel") else "tools/upload_follow.py"
             chk(("warn", "upload while running is wired into launch_2gpu.sh only; here run "
-                         f"{follow} {where} {o.upload} --follow next to it"))
+                         f"{follow} {where} {o.upload} --follow"
+                         + (f" --delete {o.delete}" if o.delete != "none" else "")
+                         + " next to it"))
         if mach.get("mac") and prod["prod"] == "auau":
             plan.notes.append("macOS: run_jobs.sh runs under bash 3.2; --mps is CUDA-only")
     else:                                            # slurm
@@ -409,10 +428,12 @@ def build(o: Options, presets=None) -> Plan:
             free = shutil.disk_usage(d).free / 1e9
             plan.estimates.append(("free disk", f"{fmt_gb(free)} at {d}", "this machine"))
             if disk_gb > free:
-                lvl = "warn" if o.upload and o.delete != "none" else "error"
-                chk((lvl, f"disk: {fmt_gb(disk_gb)} to write, {fmt_gb(free)} free at {d}"
-                          + (" (upload with --delete frees it as it goes)" if lvl == "warn"
-                             else "")))
+                bk = bulk_kind(prod["args"])
+                frees = bool(o.upload) and bk in transfer_core.parse_delete(o.delete)
+                chk(("warn" if frees else "error",
+                     f"disk: {fmt_gb(disk_gb)} to write, {fmt_gb(free)} free at {d}"
+                     + (" (upload with --delete frees it as it goes)" if frees
+                        else f" (--upload with --delete {bk} would free it as it goes)")))
         marker = os.path.join(out, "gpu0" if kind == "docker2gpu" else "", "run_jobs.campaign")
         if os.path.exists(marker):
             with open(marker) as f:
@@ -503,7 +524,10 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs-per-gpu", type=int, default=0, help="default: the machine's")
     ap.add_argument("--omp", type=int, default=0, help="OpenMP threads per job")
     ap.add_argument("--upload", default="", help="Docker: upload to osdf:///fno4hic/NAME")
-    ap.add_argument("--delete", default="none", choices=("none", "pair", "all"))
+    ap.add_argument("--delete", default="none", type=delete_spec, metavar="KINDS",
+                    help="with --upload: what upload_follow.py deletes once verified, a comma "
+                         "list of " + ", ".join(transfer_core.JOB_KINDS)
+                         + "; or none (default), all (= pair,particlize) or data")
     ap.add_argument("--min-free", default=d.min_free, help="Docker: the disk guard (100G)")
     ap.add_argument("--save", metavar="FILE", help="write a launch script instead of printing")
     a = ap.parse_args(argv)

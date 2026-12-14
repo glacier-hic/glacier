@@ -68,6 +68,21 @@ stack was js-contrib's: its release notes are in
   4.15 % and 73.5 % in a standalone Pythia sample; every kept event above the cut; σ = σ_raw ×
   acceptance. Without the option nothing changes. `pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT`
   and `pythia_gun_bins()["pt_min"]` tell a build that has it.
+- **`upload_follow.py --delete KINDS`: delete any kind of file once its upload is verified**
+  (also `launch_2gpu.sh --delete`, `prodwizard.py --delete`). A comma list of `pair`,
+  `particlize`, `surfaces`, `hadrons` (every `<stem>_hadrons_*.h5`), `primaries`, `inline`,
+  `root`, `hepmc`, `other`, or `none`, `all` (= `pair,particlize`, unchanged) and `data` (every
+  kind); the `.json`, `.log`, `.xml` still always stay. `--delete hadrons` lets a
+  `--hadrons-only` campaign run on a disk smaller than its output (before, hadron files were
+  never deleted). The uploader now takes every file of a finished job, whatever its suffix: a
+  file belongs to the job with the longest stem it starts with (a job is a `<stem>.json` with
+  `events_requested` or a `<stem>.xml`), files written later next to a finished job
+  (`hadronize.py`, `glacier-to-root`) go up once they settle, the files of an unfinished job
+  never, the files of no job in the last pass. OUTBASE may be one `run_jobs.sh` directory
+  itself (a one-GPU machine; before, only its subdirectories were looked at, so nothing went
+  up). The upload state records each file's kind; an older state is read by file name.
+  `launch_2gpu.sh` checks `--delete` before it starts anything; the wizard's disk check knows
+  which kind holds a preset's output. Tests: `tools/remote_transfer/test/test_upload_follow.py`.
 - **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
   seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
   needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.
@@ -96,6 +111,11 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **Uploads left hadron files out.** `upload_follow.py` uploaded only `bulk_jet`, `bulk_bg`,
+  `jet_frag` and their primaries, not `<stem>_hadrons_extra_frag.h5` (`--extra-hard`),
+  `<stem>_inline_*.h5`, `<stem>_surfaces.h5` or `hadronize.py`'s and `glacier-to-root`'s output;
+  `js_osdf.py` / `js_gcs.py --what h5` missed `extra_frag`, the primaries, `jet_neg`, the inline
+  and surface files. Both now take every `<stem>_hadrons_*.h5` (see `--delete KINDS` above).
 - **iSS: SMASH-list decays no longer kill a job** (iSS pin `fdf50d3` to `986900d`,
   [glacier-hic/iSS#1](https://github.com/glacier-hic/iSS/pull/1)). A hadron keeps its mass as a
   float (`iSS_Hadron::mass`); with `<decay_smash_list> 1` (EOS 91) the Breit-Wigner masses of
