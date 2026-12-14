@@ -195,6 +195,10 @@ stack was js-contrib's: its release notes are in
   hadrons-only check fail quietly. It now raises `FileLockedError`, which names
   `live=True` and `HDF5_USE_FILE_LOCKING=FALSE`. `HadronFile` reads only the committed units
   of a file whose offsets run past `nunits_written` (a job that died mid-commit).
+- **freestream-milne configures with CMake 4** (pin `2e56ac0` to `4fd81cd`): its
+  `cmake_minimum_required` was 2.6, which CMake 4 refuses ("Compatibility with CMake < 3.5 has
+  been removed"), so X-SCAPE did not configure with Homebrew's current CMake (4.5.1, also on
+  GitHub's macos-26 runner). Now 3.5, as X-SCAPE's own. Compile flags unchanged.
 - **iSS: SMASH-list decays no longer kill a job** (iSS pin `fdf50d3` to `986900d`,
   [glacier-hic/iSS#1](https://github.com/glacier-hic/iSS/pull/1)). A hadron keeps its mass as a
   float (`iSS_Hadron::mass`); with `<decay_smash_list> 1` (EOS 91) the Breit-Wigner masses of
