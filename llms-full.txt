@@ -79,29 +79,33 @@ Each block below goes line by line from nothing to an analysed event: the softwa
 docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
-# one Au+Au event with a jet on the GPU: the hadron files to work/out_auau
+# the production drivers and their XMLs, copied out of the image (once): work/production
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0 glacier-examples /work
+# one Au+Au event with a jet on the GPU, from that XML: the hadron files to work/out_auau
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0 \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 # its analysis, from the glacier-analysis clone (no GPU needed)
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
-Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis clone and the event's hadron files. `glacier-prod jet` runs the one-stage driver from any folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
+Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis clone, your copy of the production drivers and their XMLs (`work/production/`; the image's own tree is read-only), and the event's hadron files. The event runs from the XML in that copy, `work/production/config/AuAu_JS_tune_AA22_3d.xml`: change a setting there and run again. `glacier-prod jet` runs the one-stage driver from any folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
 
 **Mac, Apple Silicon (wheel):**
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
 source ~/.venvs/glacier-1.2.0/bin/activate
+glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-The script installs uv, the environment of the latest release and the LBT tables (LBT is part of the energy loss), runs the self-test and prints the `source` line; the clone of the analyses is needed once; MUSIC runs on the Mac's GPU (Metal). These lines have no comments on purpose: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([Mac: pasting commands](https://glacier-hic.github.io/glacier/install/mac/#pasting-commands-into-the-terminal-zsh)). `git` comes with the Command Line Tools, which macOS offers to install the first time; without them, download glacier-analysis instead ([Mac, step 6](https://glacier-hic.github.io/glacier/install/mac/#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event)).
+The script installs uv, the environment of the latest release and the LBT tables (LBT is part of the energy loss), runs the self-test and prints the `source` line; `glacier-examples` copies the production drivers and their XMLs out of the wheel into `~/glacier-work/production` (once; it never overwrites), and the event runs from the XML in that copy, which you can edit; the clone of the analyses is needed once; MUSIC runs on the Mac's GPU (Metal). These lines have no comments on purpose: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([Mac: pasting commands](https://glacier-hic.github.io/glacier/install/mac/#pasting-commands-into-the-terminal-zsh)). `git` comes with the Command Line Tools, which macOS offers to install the first time; without them, download glacier-analysis instead ([Mac, step 6](https://glacier-hic.github.io/glacier/install/mac/#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event)).
 
 The installation by hand
 
@@ -122,7 +126,7 @@ glacier-fetch-data lbt
 glacier-selftest
 ```
 
-Then the last three lines of the block above.
+Then the last four lines of the block above (from `glacier-examples` on).
 
 **Source build:**
 
@@ -130,7 +134,7 @@ Then the last three lines of the block above.
 cd glacier
 conda activate js_fno
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 source ~/glacier-analysis/env/use_tree.sh "$PWD"
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
@@ -295,9 +299,11 @@ Before a campaign, run one event through the whole chain and look at what comes 
 ```bash
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
+  ghcr.io/glacier-hic/glacier-prod:cu126 glacier-examples /work   # drivers + XMLs -> work/production (once)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126 \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
@@ -311,8 +317,9 @@ The hadron files land in `./work/out_auau/`, next to the glacier-analysis clone.
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126
 W=$SCRATCH/glacier-work; mkdir -p $W
 git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
+apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work   # drivers + XMLs -> $W/production (once)
 apptainer exec --nv --pwd /work --bind $W:/work glacier_prod.sif \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_auau
@@ -324,19 +331,20 @@ Apptainer needs `--nv` for the GPU and `--pwd` for the working directory: it ign
 
 ```bash
 source ~/.venvs/glacier-1.2.0/bin/activate
+glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-The first line activates the environment of the [installation](https://glacier-hic.github.io/glacier/install/mac/index.md); the clone is needed once. No comments in these lines: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([pasting commands](https://glacier-hic.github.io/glacier/install/mac/#pasting-commands-into-the-terminal-zsh)). MUSIC runs on the Mac's GPU (Metal) without any setting. LBT needs its tables (`glacier-fetch-data lbt`, part of the [installation](https://glacier-hic.github.io/glacier/install/mac/index.md)).
+The first line activates the environment of the [installation](https://glacier-hic.github.io/glacier/install/mac/index.md); `glacier-examples` copies the production drivers and their XMLs out of the wheel into `~/glacier-work/production` (once; it never overwrites), and the event runs from the XML in that copy; the clone is needed once. No comments in these lines: zsh, the Mac's shell, hands a pasted `# ...` on to the command ([pasting commands](https://glacier-hic.github.io/glacier/install/mac/#pasting-commands-into-the-terminal-zsh)). MUSIC runs on the Mac's GPU (Metal) without any setting. LBT needs its tables (`glacier-fetch-data lbt`, part of the [installation](https://glacier-hic.github.io/glacier/install/mac/index.md)).
 
 **Source build:**
 
 ```bash
 cd glacier
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 source ~/glacier-analysis/env/use_tree.sh "$PWD"
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
@@ -346,14 +354,14 @@ In your built glacier checkout; the clone is needed once, and `use_tree.sh` poin
 
 The options used here (all of them: [Au+Au jets (one stage)](https://glacier-hic.github.io/glacier/run/auau-one-stage/#options)):
 
-| option                                          |                                                                                                                                                                                        |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--events 1`                                    | one jet event, one MUSIC event (`--reuse N` lets N jet events share a medium)                                                                                                          |
-| `--seed 1`                                      | the framework seed; it also names the files (`single_jet_seed0001`) and is recorded in `seeds_used.tsv` in the output directory's parent                                               |
-| `--user-xml ../config/AuAu_JS_tune_AA22_3d.xml` | the physics: the RHIC bulk tune and JETSCAPE's AA22 energy loss ([the settings](https://glacier-hic.github.io/glacier/run/auau-one-stage/#the-settings-configauau_js_tune_aa22_3dxml)) |
-| `--pthat-min 30 --pthat-max 40`                 | the p̂T window of Pythia's hard process                                                                                                                                                 |
-| `--parton-ymax 1`                               | the hard process is regenerated until its leading parton is at                                                                                                                         |
-| `--outdir DIR`                                  | the output directory; put it one level inside a directory of yours (`seeds_used.tsv` goes into its parent)                                                                             |
+| option                                                    |                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--events 1`                                              | one jet event, one MUSIC event (`--reuse N` lets N jet events share a medium)                                                                                                                                                                                                                                                                                                       |
+| `--seed 1`                                                | the framework seed; it also names the files (`single_jet_seed0001`) and is recorded in `seeds_used.tsv` in the output directory's parent                                                                                                                                                                                                                                            |
+| `--user-xml …/production/config/AuAu_JS_tune_AA22_3d.xml` | the physics: the RHIC bulk tune and JETSCAPE's AA22 energy loss ([the settings](https://glacier-hic.github.io/glacier/run/auau-one-stage/#the-settings-configauau_js_tune_aa22_3dxml)), in your copy of the production (`glacier-examples`; a source build's `production/config/`), so you can read and change it. Inside a production folder `../config/X.xml` names the same XMLs |
+| `--pthat-min 30 --pthat-max 40`                           | the p̂T window of Pythia's hard process                                                                                                                                                                                                                                                                                                                                              |
+| `--parton-ymax 1`                                         | the hard process is regenerated until its leading parton is at                                                                                                                                                                                                                                                                                                                      |
+| `--outdir DIR`                                            | the output directory; put it one level inside a directory of yours (`seeds_used.tsv` goes into its parent)                                                                                                                                                                                                                                                                          |
 
 ### What it prints and writes
 
@@ -657,9 +665,11 @@ Line by line from the image to an analysed event: a clone of [glacier-analysis](
 ```bash
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
+  ghcr.io/glacier-hic/glacier-prod:cu126 glacier-examples /work   # drivers + XMLs -> work/production (once)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126 \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
@@ -670,8 +680,9 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier
 ```bash
 W=$SCRATCH/glacier-work; mkdir -p $W
 git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
+apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work   # drivers + XMLs -> $W/production (once)
 apptainer exec --nv --pwd /work --bind $W:/work glacier_prod.sif \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_auau
@@ -956,8 +967,9 @@ It takes a few minutes (93 s on an M3 Max with a fast connection, everything dow
 
 ```bash
 source ~/.venvs/glacier-1.2.0/bin/activate
+glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
@@ -1032,13 +1044,13 @@ When an event runs, MUSIC prints the GPU it uses when it starts: `[MUSIC-GPU] Me
 ## Step 5: copy the examples and run one event
 
 ```bash
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 glacier-examples ~/glacier-work
 glacier-utils ~/glacier-work/utils
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml \
+    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 ```
 
-`glacier-prod jet` runs the wheel's one-stage driver from any folder; `../config/X.xml` is the production's config folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). `glacier-examples` copies every example into a directory of yours, to read, edit and run: the production scripts, the Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so they run from this copy; inside `~/glacier-work/production`, `glacier-prod` runs the copy's drivers, edited ones too. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt. The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event). `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`, `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are commands of the environment ([Command reference](#command-reference)). Neither ever overwrites: for a fresh copy, give a new directory.
+`glacier-prod jet` runs the wheel's one-stage driver from any folder, here with the XML of your copy, `~/glacier-work/production/config/` ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). `glacier-examples` copies every example into a directory of yours, to read, edit and run: the production scripts, the Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so they run from this copy; inside `~/glacier-work/production`, `glacier-prod` runs the copy's drivers, edited ones too. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt. The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event). `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`, `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are commands of the environment ([Command reference](#command-reference)). Neither ever overwrites: for a fresh copy, give a new directory.
 
 The event is one central Au+Au collision at 200 GeV with a jet through the [one-stage chain](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md): 3dMCGlauber, Pythia, 3+1D MUSIC on the GPU, MATTER + LBT with recoils and holes (the LBT tables come with the installation), Colorless + iSS. It writes two hadron files to `~/glacier-work/out_auau/` and records its seed in `~/glacier-work/seeds_used.tsv`. What it did: [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md).
 

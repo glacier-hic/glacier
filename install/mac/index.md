@@ -45,8 +45,9 @@ It takes a few minutes (93 s on an M3 Max with a fast connection, everything dow
 
 ```bash
 source ~/.venvs/glacier-1.2.0/bin/activate
+glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
@@ -121,13 +122,13 @@ When an event runs, MUSIC prints the GPU it uses when it starts: `[MUSIC-GPU] Me
 ## Step 5: copy the examples and run one event
 
 ```bash
-glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
-    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 glacier-examples ~/glacier-work
 glacier-utils ~/glacier-work/utils
+glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml \
+    --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
 ```
 
-`glacier-prod jet` runs the wheel's one-stage driver from any folder; `../config/X.xml` is the production's config folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). `glacier-examples` copies every example into a directory of yours, to read, edit and run: the production scripts, the Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so they run from this copy; inside `~/glacier-work/production`, `glacier-prod` runs the copy's drivers, edited ones too. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt. The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event). `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`, `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are commands of the environment ([Command reference](#command-reference)). Neither ever overwrites: for a fresh copy, give a new directory.
+`glacier-prod jet` runs the wheel's one-stage driver from any folder, here with the XML of your copy, `~/glacier-work/production/config/` ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). `glacier-examples` copies every example into a directory of yours, to read, edit and run: the production scripts, the Pythonic examples (`pythonic/`), the toy Python modules (`python_modules/`), the production notebooks and the user XMLs. The Pythonic examples and notebooks write next to themselves, so they run from this copy; inside `~/glacier-work/production`, `glacier-prod` runs the copy's drivers, edited ones too. `glacier-utils` (optional) copies GLACIER's `tools/`, to read or adapt. The analyses are not among them: [step 6](#step-6-get-the-analyses-glacier-analysis-and-analyse-the-event). `glacier-utils` does the same for GLACIER's `tools/` (`jobmon.py`, `prodwizard.py`, `h5_inspect.py`, `remote_transfer/`, ...); you don't need the copy to use them, they are commands of the environment ([Command reference](#command-reference)). Neither ever overwrites: for a fresh copy, give a new directory.
 
 The event is one central Au+Au collision at 200 GeV with a jet through the [one-stage chain](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md): 3dMCGlauber, Pythia, 3+1D MUSIC on the GPU, MATTER + LBT with recoils and holes (the LBT tables come with the installation), Colorless + iSS. It writes two hadron files to `~/glacier-work/out_auau/` and records its seed in `~/glacier-work/seeds_used.tsv`. What it did: [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md).
 

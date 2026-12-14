@@ -95,9 +95,11 @@ Line by line from the image to an analysed event: a clone of [glacier-analysis](
 ```bash
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
+  ghcr.io/glacier-hic/glacier-prod:cu126 glacier-examples /work   # drivers + XMLs -> work/production (once)
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
   ghcr.io/glacier-hic/glacier-prod:cu126 \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
   ghcr.io/glacier-hic/glacier-prod:cu126 python analysis/tutorials/first_event.py /work/out_auau
@@ -108,8 +110,9 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier
 ```bash
 W=$SCRATCH/glacier-work; mkdir -p $W
 git clone https://github.com/glacier-hic/glacier-analysis.git $W/glacier-analysis     # the analyses (once)
+apptainer exec --bind $W:/work glacier_prod.sif glacier-examples /work   # drivers + XMLs -> $W/production (once)
 apptainer exec --nv --pwd /work --bind $W:/work glacier_prod.sif \
-  glacier-prod jet --events 1 --seed 1 --user-xml ../config/AuAu_JS_tune_AA22_3d.xml \
+  glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 apptainer exec --pwd /work/glacier-analysis --bind $W:/work glacier_prod.sif \
   python analysis/tutorials/first_event.py /work/out_auau
