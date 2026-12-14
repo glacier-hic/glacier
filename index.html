@@ -3396,6 +3396,43 @@ files on the <a href="run/osdf/">OSDF</a>. See <a href="install/analysis-env/">A
 </div>
 </div>
 </div>
+<div class="admonition note">
+<p class="admonition-title">Without a copy</p>
+<p>The installation alone is complete: the production drivers and their XMLs are inside it, and
+<code>glacier-examples</code> only makes a copy you can edit. Without it, name the XML in the
+installation, either by the driver's relative path or by its absolute one:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>relative, as from the driver's folder</th>
+<th>absolute</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>container</td>
+<td><code>--user-xml ../config/AuAu_JS_tune_AA22_3d.xml</code></td>
+<td><code>/opt/glacier/production/config/AuAu_JS_tune_AA22_3d.xml</code></td>
+</tr>
+<tr>
+<td>Mac wheel</td>
+<td><code>--user-xml ../config/AuAu_JS_tune_AA22_3d.xml</code></td>
+<td>in the environment's <code>site-packages/pyglacier/_tree/production/config/</code>; <code>glacier-prod --list</code> shows where the drivers are, <code>config/</code> is beside their folders</td>
+</tr>
+<tr>
+<td>source build</td>
+<td><code>--user-xml ../config/AuAu_JS_tune_AA22_3d.xml</code></td>
+<td>the checkout's <code>production/config/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>glacier-prod</code> takes a <code>../X</code> that does not exist from the current folder as relative to the
+driver's folder and says so (<code>../config/AuAu_JS_tune_AA22_3d.xml: not found here, the
+driver's: …</code>); a <code>../config/</code> next to your current folder would come first. These XMLs are
+read-only in the container and part of the installation on the Mac: read them, but change a
+setting in a copy. Either way the job writes the XML it ran next to its output.</p>
+</div>
 <p>The driver picks p̂<sub>T</sub> between 30 and 40 GeV and regenerates the hard process until its
 leading parton is at |y| &lt; 1; <code>--seed 1</code> makes the file stem <code>single_jet_seed0001</code>. In the
 container on a GB10 the event took 6 s, 16 s with the start-up. <code>first_event.py</code> finds the files in the directory and
