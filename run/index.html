@@ -3515,7 +3515,8 @@ for campaigns. In the container they are under
   folder's driver: <code>hydro</code> in <code>prod_hydro</code>, <code>jet-wake</code> in <code>prod_jet</code>, <code>isr</code> in <code>prod_isr</code>. Two
   differences: without OUTDIR the files go to <code>./out</code> of the folder you are in (not the
   production folder's <code>out/</code>), and a relative path such as <code>../config/X.xml</code> that does not exist
-  from there is taken from the driver's folder (the runner prints a note); one that does exist
+  from there is taken from the driver's folder (the runner prints a note;
+  <a href="first-event/#without-a-copy">Without a copy from glacier-examples</a>); one that does exist
   from there is yours. Inside a production tree (your copy, a checkout's <code>production/</code>) the
   drivers are that tree's, edited ones too; elsewhere pyglacier's own (the checkout's, the
   installed package's or the image's <code>/opt/glacier/production</code>).

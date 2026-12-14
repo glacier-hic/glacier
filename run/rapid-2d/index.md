@@ -21,7 +21,7 @@ Use it for quick studies, many jets per configuration, and comparisons with JETS
 
 ## Running
 
-`glacier-prod jet` runs the driver from any folder (first tab; in the container inside the image, as on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md)); `python run_prod_jet_single.py` is the same in `prod_jet/` of the examples (second tab). Every job runs in its own working directory, so several can run at once:
+`glacier-prod jet` runs the driver from any folder (first tab; in the container inside the image, as on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md)); `python run_prod_jet_single.py` is the same in `prod_jet/` of the examples (second tab). `../config/X.xml` from any folder is the installation's XML (glacier-prod prints which: [Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy)); to change a setting, name your copy's, e.g. `~/glacier-work/production/config/X.xml`. Every job runs in its own working directory, so several can run at once:
 
 **From any folder:**
 

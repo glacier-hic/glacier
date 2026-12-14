@@ -127,7 +127,7 @@ python analysis/tutorials/first_event.py /path/to/out_auau
 
 `setup_analysis_env.sh` makes the venv `~/.venvs/glacier_analysis`, `check_env.py` checks it, and `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including files on the [OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md). See [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md).
 
-Without a copy
+Without a copy from glacier-examples
 
 The installation alone is complete: the production drivers and their XMLs are inside it, and `glacier-examples` only makes a copy you can edit. Without it, name the XML in the installation, either by the driver's relative path or by its absolute one:
 

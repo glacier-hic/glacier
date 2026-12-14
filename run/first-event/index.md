@@ -64,7 +64,7 @@ cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work
 
 In your built glacier checkout; the clone is needed once, and `use_tree.sh` points glacier-analysis at this checkout. In the environment it was built in, with the `pyglacier` package importable ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)); `glacier-prod` runs the checkout's driver. The driver finds the checkout it sits in and runs its build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR` overrides both).
 
-Without a copy
+Without a copy from glacier-examples
 
 The installation alone is complete: the production drivers and their XMLs are inside it, and `glacier-examples` only makes a copy you can edit. Without it, name the XML in the installation, either by the driver's relative path or by its absolute one:
 

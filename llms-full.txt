@@ -154,7 +154,7 @@ python analysis/tutorials/first_event.py /path/to/out_auau
 
 `setup_analysis_env.sh` makes the venv `~/.venvs/glacier_analysis`, `check_env.py` checks it, and `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including files on the [OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md). See [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md).
 
-Without a copy
+Without a copy from glacier-examples
 
 The installation alone is complete: the production drivers and their XMLs are inside it, and `glacier-examples` only makes a copy you can edit. Without it, name the XML in the installation, either by the driver's relative path or by its absolute one:
 
@@ -364,7 +364,7 @@ cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work
 
 In your built glacier checkout; the clone is needed once, and `use_tree.sh` points glacier-analysis at this checkout. In the environment it was built in, with the `pyglacier` package importable ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)); `glacier-prod` runs the checkout's driver. The driver finds the checkout it sits in and runs its build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR` overrides both).
 
-Without a copy
+Without a copy from glacier-examples
 
 The installation alone is complete: the production drivers and their XMLs are inside it, and `glacier-examples` only makes a copy you can edit. Without it, name the XML in the installation, either by the driver's relative path or by its absolute one:
 
@@ -1981,7 +1981,7 @@ The runner is the package's pyglacier.jobs (also the command `glacier-run-jobs`)
 
 E.g. in `prod_jet/` `./run_jobs.sh --driver vacuum -j 8 20 500 0 out_pp --user-xml ../config/pp19_200.xml`, or from any folder `glacier-run-jobs --driver vacuum -j 8 20 500 0 out_pp --user-xml ../config/pp19_200.xml`.
 
-**`glacier-run-jobs` instead of `./run_jobs.sh`.** Every `./run_jobs.sh` example on these pages runs from any folder as `glacier-run-jobs --driver D` with the same arguments, `D` the folder's driver: `hydro` in `prod_hydro`, `jet-wake` in `prod_jet`, `isr` in `prod_isr`. Two differences: without OUTDIR the files go to `./out` of the folder you are in (not the production folder's `out/`), and a relative path such as `../config/X.xml` that does not exist from there is taken from the driver's folder (the runner prints a note); one that does exist from there is yours. Inside a production tree (your copy, a checkout's `production/`) the drivers are that tree's, edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's or the image's `/opt/glacier/production`). Unless `TAG_PREFIX` says otherwise, the files of `jet` are named `single_jet_…` (`<system>_single_jet_…` for an XML that names nuclei), of `jet-wake-2d` `wake_2d_…` and of `vacuum` `pp_vacuum_…`. Without `--driver` the driver is `$PROD_SCRIPT`, as before. `--dry-run` prints every job's command and writes nothing.
+**`glacier-run-jobs` instead of `./run_jobs.sh`.** Every `./run_jobs.sh` example on these pages runs from any folder as `glacier-run-jobs --driver D` with the same arguments, `D` the folder's driver: `hydro` in `prod_hydro`, `jet-wake` in `prod_jet`, `isr` in `prod_isr`. Two differences: without OUTDIR the files go to `./out` of the folder you are in (not the production folder's `out/`), and a relative path such as `../config/X.xml` that does not exist from there is taken from the driver's folder (the runner prints a note; [Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy)); one that does exist from there is yours. Inside a production tree (your copy, a checkout's `production/`) the drivers are that tree's, edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's or the image's `/opt/glacier/production`). Unless `TAG_PREFIX` says otherwise, the files of `jet` are named `single_jet_…` (`<system>_single_jet_…` for an XML that names nuclei), of `jet-wake-2d` `wake_2d_…` and of `vacuum` `pp_vacuum_…`. Without `--driver` the driver is `$PROD_SCRIPT`, as before. `--dry-run` prints every job's command and writes nothing.
 
 - **Seeds.** `FIRST_SEED 0` gives every job a new seed drawn from OS entropy and checked against the seed registry `seeds_used.tsv` next to OUTDIR, so two campaigns never share a collision. `FIRST_SEED > 0` gives exactly those seeds, for reproducing a file or comparing settings on the same events. The seed that ran is stored in every file, and `--seed <it>` reproduces everything up to the hadronization bit for bit. The hadrons are seeded also from the job's file identifier, a new random one per job; `--file-uuid STORED.h5` gives a rerun the stored one, and then the hadron files repeat too ([Reproducing a job](https://glacier-hic.github.io/glacier/run/auau-jet/#reproducing-a-job)).
 - **Two stages, or the hadrons in the job.** The expensive part, hydro and jets, runs on a GPU. The two-stage way stores the freeze-out surfaces and final partons and hadronizes them later on CPUs (`glacier-hadronize`, or `run_hadronize.py`), as often as wanted: the most flexible way, for heavy oversampling (hundreds of iSS samples per surface, many fragmentations per event) and for changing the hadronization afterwards. The hadrons can also be made **in the GPU job**, with no stage 2 and no surface files: `run_prod_jet.py --hadrons-only`, the one-stage `run_prod_jet_single.py`, `run_prod_vacuum.py`, `run_prod_wake_2d.py` and O+O with `--bulk-hadrons`; the simpler way for little or no oversampling. Both ways write the same hadron files at the same decay level (`--decay-level`, default `base`: the box at the top), and with the same settings the same hadrons, bit for bit. Every way to make the hadrons, and to make them again from what a job stored: [Hadronization](https://glacier-hic.github.io/glacier/run/hadronization/index.md).
@@ -2056,7 +2056,7 @@ The stem is `AuAu_0_10_jet_seedNNNN` for an explicit seed and `AuAu_0_10_jet_<ca
 
 [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md) ran one driver by hand. A production uses a few more commands: one per step, from a single job to the files an analysis reads. This page lists them in the order a production uses them. Each step links to the page with the in-depth examples. Which commands an install has (container, Mac wheel, source build, analysis venv): [Commands](https://glacier-hic.github.io/glacier/reference/commands/index.md) in the Reference.
 
-**From where:** the `glacier-*` commands run from any folder. Inside a production tree (your copy from `glacier-examples DEST`, or a checkout's `production/`) they run that tree's drivers, edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's, the image's `/opt/glacier/production`). Without `--outdir` or OUTDIR they write to `./out`, and a `../config/X.xml` that is not there from the current folder is the production's. The scripts themselves (`python run_prod_jet.py`, `./run_jobs.sh`) run from their production folder.
+**From where:** the `glacier-*` commands run from any folder. Inside a production tree (your copy from `glacier-examples DEST`, or a checkout's `production/`) they run that tree's drivers, edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's, the image's `/opt/glacier/production`). Without `--outdir` or OUTDIR they write to `./out`, and a `../config/X.xml` that is not there from the current folder is the production's ([Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy): which file that is in the container, the Mac wheel and a source build); to change a setting, name the XML of your copy. The scripts themselves (`python run_prod_jet.py`, `./run_jobs.sh`) run from their production folder.
 
 ## 1. One job: a driver
 
@@ -2246,7 +2246,7 @@ Use it for quick studies, many jets per configuration, and comparisons with JETS
 
 ## Running
 
-`glacier-prod jet` runs the driver from any folder (first tab; in the container inside the image, as on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md)); `python run_prod_jet_single.py` is the same in `prod_jet/` of the examples (second tab). Every job runs in its own working directory, so several can run at once:
+`glacier-prod jet` runs the driver from any folder (first tab; in the container inside the image, as on [the container page](https://glacier-hic.github.io/glacier/install/container/index.md)); `python run_prod_jet_single.py` is the same in `prod_jet/` of the examples (second tab). `../config/X.xml` from any folder is the installation's XML (glacier-prod prints which: [Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy)); to change a setting, name your copy's, e.g. `~/glacier-work/production/config/X.xml`. Every job runs in its own working directory, so several can run at once:
 
 **From any folder:**
 
@@ -2571,6 +2571,8 @@ The driver builds the job XML from the user XML: it keeps the first `<Hydro><MUS
 Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The physics](https://glacier-hic.github.io/glacier/about/physics/#4-jet-energy-loss-matter-and-lbt)).
 
 ## Commands
+
+`../config/X.xml` from any folder is the installation's XML (glacier-prod prints which: [Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy)); to change a setting, name your copy's, e.g. `~/glacier-work/production/config/X.xml`.
 
 `glacier-prod jet` (and `vacuum`) from any folder, or the scripts in GLACIER's `prod_jet` (second tab), with your clone of [glacier-analysis](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its `analysis/AuAu-RHIC` holds the validation's options and hadronization XML). The paths are the Mac wheel's; in the container use `/work/production/prod_jet` and `/work/glacier-analysis`, in a source build the tree's `production/prod_jet` and your clone:
 
@@ -5637,7 +5639,7 @@ The `<Eloss><tStart>` of the user XML is the start of the medium interaction of 
 | hadronization | Colorless as released (close-pair shift on), π⁰, η and resonances decayed, weakly decaying strange hadrons not; the medium's holes hadronized in a negative pass and subtracted at hadron level (2204.01163 eq. 28)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | the same                                                                                                   |
 | driver        | `prod_jet/run_prod_jet_single.py` (one hydro leg, no liquefier) with [`config/AuAu_JS_tune_AA22_3d.xml`](https://github.com/glacier-hic/glacier/blob/main/production/config/AuAu_JS_tune_AA22_3d.xml)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `run_prod_vacuum.py` with `config/pp19_200.xml`                                                            |
 
-`config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly:
+`config/AuAu_JS_tune_AA22_3d.xml` holds all physics settings, so it can be used directly. `../config/X.xml` from any folder is the installation's XML (glacier-prod prints which: [Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy)); to change a setting, name your copy's, e.g. `~/glacier-work/production/config/X.xml`.
 
 **From any folder:**
 

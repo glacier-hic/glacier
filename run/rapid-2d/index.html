@@ -3389,7 +3389,9 @@ for dN/dη from it).</p>
 <h2 id="running">Running<a class="headerlink" href="#running" title="Permanent link">¶</a></h2>
 <p><code>glacier-prod jet</code> runs the driver from any folder (first tab; in the container inside the image,
 as on <a href="../../install/container/">the container page</a>); <code>python run_prod_jet_single.py</code> is the same
-in <code>prod_jet/</code> of the examples (second tab). Every job runs in its own working directory, so several can run at once:</p>
+in <code>prod_jet/</code> of the examples (second tab). <code>../config/X.xml</code> from any folder is the installation's XML (glacier-prod prints which:
+<a href="../first-event/#without-a-copy">Without a copy from glacier-examples</a>); to change a setting, name your copy's, e.g.
+<code>~/glacier-work/production/config/X.xml</code>. Every job runs in its own working directory, so several can run at once:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">From any folder</label><label for="__tabbed_1_2">In the production folder</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">

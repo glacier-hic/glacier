@@ -3337,7 +3337,8 @@ Which commands an install has (container, Mac wheel, source build, analysis venv
 copy from <code>glacier-examples DEST</code>, or a checkout's <code>production/</code>) they run that tree's drivers,
 edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's, the image's
 <code>/opt/glacier/production</code>). Without <code>--outdir</code> or OUTDIR they write to <code>./out</code>, and a
-<code>../config/X.xml</code> that is not there from the current folder is the production's. The scripts
+<code>../config/X.xml</code> that is not there from the current folder is the production's
+(<a href="../first-event/#without-a-copy">Without a copy from glacier-examples</a>: which file that is in the container, the Mac wheel and a source build); to change a setting, name the XML of your copy. The scripts
 themselves (<code>python run_prod_jet.py</code>, <code>./run_jobs.sh</code>) run from their production folder.</p>
 <h2 id="1-one-job-a-driver">1. One job: a driver<a class="headerlink" href="#1-one-job-a-driver" title="Permanent link">¶</a></h2>
 <p>A driver runs one job: one seed, N events, one set of files. Each production folder has one,

@@ -47,6 +47,8 @@ Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The phys
 
 ## Commands
 
+`../config/X.xml` from any folder is the installation's XML (glacier-prod prints which: [Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy)); to change a setting, name your copy's, e.g. `~/glacier-work/production/config/X.xml`.
+
 `glacier-prod jet` (and `vacuum`) from any folder, or the scripts in GLACIER's `prod_jet` (second tab), with your clone of [glacier-analysis](https://glacier-hic.github.io/glacier/install/#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its `analysis/AuAu-RHIC` holds the validation's options and hadronization XML). The paths are the Mac wheel's; in the container use `/work/production/prod_jet` and `/work/glacier-analysis`, in a source build the tree's `production/prod_jet` and your clone:
 
 **From any folder:**
