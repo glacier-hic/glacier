@@ -195,6 +195,15 @@ stack was js-contrib's: its release notes are in
   hadrons-only check fail quietly. It now raises `FileLockedError`, which names
   `live=True` and `HDF5_USE_FILE_LOCKING=FALSE`. `HadronFile` reads only the committed units
   of a file whose offsets run past `nunits_written` (a job that died mid-commit).
+- **The pyglacier wheel was built from a stale copy.** A setuptools `python/build/` (60 files,
+  older than 1.1.0's sources) was committed with the 1.1.0 changelog, and `build_pyglacier.sh`
+  copies every tracked file of `python/`: setuptools then packed that old copy, so a wheel built
+  from `v1.1.0` on lacked e.g. `pyglacier.paths.package_tree` and found no production drivers.
+  The released 1.1.0 wheel was built before and is fine; the images are not affected (they use
+  `python/` directly). `python/build/` is untracked and ignored, and `build_pyglacier.sh` removes
+  a `build/` from its copy. Found by the Mac wheel trial on GitHub's runner.
+- **The Mac wheel with a newer Pythia:** `build_wheel.sh` also copies Pythia's `tunes/` (Pythia
+  8.318 reads `tunes/Monash2013-ee.cmnd` next to `xmldoc/`).
 - **freestream-milne configures with CMake 4** (pin `2e56ac0` to `4fd81cd`): its
   `cmake_minimum_required` was 2.6, which CMake 4 refuses ("Compatibility with CMake < 3.5 has
   been removed"), so X-SCAPE did not configure with Homebrew's current CMake (4.5.1, also on

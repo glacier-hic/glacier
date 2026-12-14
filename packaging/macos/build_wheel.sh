@@ -122,6 +122,8 @@ case "$pythia_brew" in "$pythia_lib"*) ;; *)
   echo "Pythia xmldoc $pythia_lib does not match Homebrew pythia $pythia_brew" >&2; exit 1 ;; esac
 mkdir -p "$TREE/Pythia8"
 cp -R "$PYTHIA/share/Pythia8/xmldoc" "$PYTHIA/share/Pythia8/pdfdata" "$TREE/Pythia8/"
+# newer Pythia (8.318) reads its tunes (tunes/Monash2013-ee.cmnd, ...) from xmldoc/../tunes
+[ -d "$PYTHIA/share/Pythia8/tunes" ] && cp -R "$PYTHIA/share/Pythia8/tunes" "$TREE/Pythia8/"
 # glacier's production/, examples/ and tools/ are not here (up to 1.0.0 they were, in
 # share/xscape): from 1.1.0 the pyglacier wheel carries them (step 5), so they change with a
 # Python-only release
