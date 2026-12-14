@@ -104,6 +104,11 @@ stack was js-contrib's: its release notes are in
   X-SCAPE 2.1.1 (the 3.0 release candidate's fixes and listed features; no Python or
   O+O parts), and its RELEASE_NOTES name glacier-hic/X-SCAPE#2 for
   `<partonPtMin>` instead of the branch. The README links MUSIC4GPU and its DOI.
+- **The banner says GLACIER 1.2.0** (X-SCAPE pin `a59ef6c` to `2154005`,
+  [glacier-hic/X-SCAPE#4](https://github.com/glacier-hic/X-SCAPE/pull/4)), and the line below it
+  matches X-SCAPE's README: `based on X-SCAPE 2.1.1 with the back-ported fixes and features of
+  the X-SCAPE 3.0 release candidate (includes JETSCAPE 4.0.2)` instead of `based on X-SCAPE 3.0
+  RC`.
 
 ### Changed
 
