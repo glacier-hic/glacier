@@ -7,7 +7,16 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-14)
+
+New tools for campaigns and clusters, a smaller memory footprint, no physics change: the files of
+the gate's twelve short productions (Au+Au two-stage, particlize-only and hadrons-only, O+O,
+Pb+Pb Z+jet and its vacuum reference, the one-stage 2+1D and 3D cases, the 2+1D wake) hold the
+same datasets as 1.1.0's, every one identical (CUDA on a GB10, 2026-12-14, gate `rc120a`
+against 1.1.0's `rc3`). What differs is provenance: `iss_commit` (the iSS pin), the job XML
+(`<slim_bulk_info>` from the XML file rather than added by the driver, the same value) and the
+new `prod_bulk_info`; the one-stage 3D Au+Au case peaks at 5.0 instead of 9.1 GB (the slim copy
+by default). Level 1: 1,225 tests, all as before or new and passing.
 
 ### New
 

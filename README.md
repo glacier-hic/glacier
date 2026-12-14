@@ -16,6 +16,8 @@
   <a href="https://glacier-hic.github.io/glacier/about/references/">Citing</a>
 </p>
 
+<p align="center"><a href="https://doi.org/10.5281/zenodo.25210806"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25210806.svg" alt="DOI 10.5281/zenodo.25210806"></a></p>
+
 GLACIER (GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines) builds on the
 [JETSCAPE](https://github.com/JETSCAPE/JETSCAPE) /
 [X-SCAPE](https://github.com/JETSCAPE/X-SCAPE) framework (new feature releases will be included)

@@ -13,7 +13,7 @@ folders and adds the commands (`glacier-prod`, `glacier-run-jobs --driver`, `gla
 below plus the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no
 output.
 
-**1.2.0** (in preparation, branch `glacier-1.2.0-RC`):
+**1.2.0** (2026-12-14): no physics change (the gate's twelve productions give the same datasets as 1.1.0's):
 
 - **Productions:** the slim medium copy by default in every driver (`--bulk-info slim|full`,
   ~13 instead of ~30 GB for a 3D Pb+Pb job, identical files) and in the jet and Z+jet XMLs;
