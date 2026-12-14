@@ -110,6 +110,19 @@ stack was js-contrib's: its release notes are in
   the X-SCAPE 3.0 release candidate (includes JETSCAPE 4.0.2)` instead of `based on X-SCAPE 3.0
   RC`.
 
+- **`campaign.env` for every campaign, not only SLURM ones.** The runner (`run_jobs.sh`,
+  `glacier-run-jobs`, each GPU of `launch_2gpu.sh`, each SLURM task) writes
+  `OUTDIR/campaign.env` on a campaign's first run, in the format of `slurm_prod_array.sh`'s: the
+  driver by its script, events per job, the driver's arguments with the input files as resolved
+  paths and their checksums, `TAG_PREFIX`, the seed mode, the image build (or a GLACIER release;
+  a source checkout between releases records its git version only, `INFO_GLACIER`, so a pull
+  does not stop a campaign). A re-run whose settings differ stops with the lines that differ,
+  since finished jobs are skipped by seed and event count alone; `NJOBS`, `-j`, `--mps` and
+  `--stagger` may change. `MANIFEST=warn` only says so, `MANIFEST=off` skips it, `--dry-run`
+  reports it. The same campaign started with `glacier-run-jobs --driver jet-wake` or from
+  `prod_jet/run_jobs.sh`, from any folder, reads the same. Tests in `tests/pyglacier/test_jobs.py`
+  (the v1.8 parity cases run with `MANIFEST=off`).
+
 ### Changed
 
 - **The slim medium copy is the default in every production driver.** The drivers whose MUSIC

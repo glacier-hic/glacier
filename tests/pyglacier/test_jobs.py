@@ -91,8 +91,11 @@ def _runner(script, tmp, env, args):
     stub = tmp / "stub.py"
     if not stub.exists():
         stub.write_text(STUB)
+    # MANIFEST=off: the parity with v1.8 is about the runner; campaign.env (GLACIER 1.2.0) is
+    # new and has its own tests below
     e = dict(os.environ, PROD_SCRIPT=str(stub), PROD_OUTDIR=str(tmp / "default_out"),
-             PYTHIA8DATA="unused", PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
+             PYTHIA8DATA="unused", MANIFEST="off",
+             PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
     e.update(env)
     args = [str(tmp / a) if a in ("OUT", "OUT2") else a for a in args]
     return subprocess.run(["bash", str(script), *args], capture_output=True, text=True, env=e, cwd=tmp)
@@ -130,6 +133,55 @@ def test_dry_run_writes_nothing(tmp_path):
     assert "--events 5 --seed 0 --campaign c --index 2 --outdir" in lines[1]
     assert lines[1].endswith(f"{tmp_path}/OUT/AuAu_0_10_c_0002.log 2>&1")
     assert not (tmp_path / "OUT").exists() and not (tmp_path / "calls.txt").exists()
+
+
+def _env_lines(path):
+    return dict(ln.split("=", 1) for ln in path.read_text().splitlines())
+
+
+@needs_bash
+def test_campaign_env_written_and_checked(tmp_path):
+    (tmp_path / "tune.xml").write_text("<jetscape/>\n")
+    on = {"MANIFEST": "check"}
+    args = ["2", "5", "1", "OUT", "--user-xml", "tune.xml", "--grid", "g.yaml"]
+    r = _runner(NEW, tmp_path, on, args)
+    assert r.returncode == 0, r.stderr
+    mf = tmp_path / "OUT" / "campaign.env"
+    d = _env_lines(mf)
+    assert d["EVENTS"] == "5" and d["SEED_MODE"] == "fixed" and d["TAG_PREFIX"] == "AuAu_0_10_seed"
+    assert d["DRIVER_ARGS"].count(str((tmp_path / "tune.xml").resolve())) == 1
+    files = [ln.split("=", 1)[1] for ln in mf.read_text().splitlines() if ln.startswith("FILE_SHA256=")]
+    assert len(files) == 2 and files[1] == "'g.yaml missing'" and "INFO_WRITTEN" in d
+    assert re.fullmatch(r"'\S+/tune\.xml [0-9a-f]{16}'", files[0])
+    first = mf.read_text()
+    # the same settings, more jobs, another -j and the XML by its absolute path: a match
+    r = _runner(NEW, tmp_path, on, ["-j", "2", "3", "5", "1", "OUT", "--user-xml",
+                                    str(tmp_path / "tune.xml"), "--grid", "g.yaml"])
+    assert r.returncode == 0 and "settings match" in r.stdout, r.stderr
+    assert mf.read_text() == first                              # written once
+    # another option: refused, no job started
+    calls = (tmp_path / "OUT" / "calls.txt").read_text()
+    r = _runner(NEW, tmp_path, on, args + ["--particlize"])
+    assert r.returncode == 1 and "one campaign, one set of settings" in r.stderr
+    assert "> DRIVER_ARGS=" in r.stderr and (tmp_path / "OUT" / "calls.txt").read_text() == calls
+    # the dry run reports it and goes on
+    r = _runner(NEW, tmp_path, on, ["--dry-run"] + args + ["--particlize"])
+    assert r.returncode == 0 and "a real run would stop here" in r.stderr
+    # the tune changed: refused; MANIFEST=warn runs anyway
+    (tmp_path / "tune.xml").write_text("<jetscape><nEvents>3</nEvents></jetscape>\n")
+    r = _runner(NEW, tmp_path, on, args)
+    assert r.returncode == 1 and "FILE_SHA256" in r.stderr
+    r = _runner(NEW, tmp_path, {"MANIFEST": "warn"}, args)
+    assert r.returncode == 0 and "running anyway" in r.stderr
+    assert mf.read_text() == first
+
+
+@needs_bash
+def test_campaign_env_off_and_bad_mode(tmp_path):
+    r = _runner(NEW, tmp_path, {"MANIFEST": "off"}, ["1", "5", "1", "OUT"])
+    assert r.returncode == 0 and not (tmp_path / "OUT" / "campaign.env").exists()
+    r = _runner(NEW, tmp_path, {"MANIFEST": "maybe"}, ["1", "5", "1", "OUT"])
+    assert r.returncode == 2 and "check, warn or off" in r.stderr
 
 
 def test_run_commands_parallel_order_and_stagger(tmp_path):
@@ -177,7 +229,13 @@ def test_runner_is_standard_library_only():
     tree = ast.parse((ROOT / "python" / "pyglacier" / "jobs.py").read_text())
     top = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)} | \
           {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level == 0}
-    assert top - {"__future__", "pyglacier"} <= set(sys.stdlib_module_names)
+    # "version": pyglacier/version.py imported alone when run as a file (campaign.env's
+    # GLACIER version); it is standard library only too
+    assert top - {"__future__", "pyglacier", "version"} <= set(sys.stdlib_module_names)
+    vtree = ast.parse((ROOT / "python" / "pyglacier" / "version.py").read_text())
+    vtop = {n.names[0].name.split(".")[0] for n in ast.walk(vtree) if isinstance(n, ast.Import)} | \
+           {n.module.split(".")[0] for n in ast.walk(vtree) if isinstance(n, ast.ImportFrom) and n.level == 0}
+    assert vtop - {"__future__"} <= set(sys.stdlib_module_names)
     # pyglacier (paths) only when imported as the package, never when run as a file
     assert "if __package__:\n        from pyglacier import paths" in (ROOT / "python" / "pyglacier" / "jobs.py").read_text()
 

@@ -119,6 +119,7 @@ glacier-run-jobs --driver jet-wake ...    # the same arguments, from any folder 
   the first P jobs S seconds apart. Both are discussed in [Clusters](clusters.md#launch-settings).
 - At the end, `OUTDIR/run_jobs.finished` is written; each job leaves `<stem>.log`,
   `<stem>.json` and `<stem>.xml`.
+- **One campaign, one set of settings** (since 1.2.0): `OUTDIR/campaign.env`: the campaign's settings (the driver, events per job, its options, the input files' checksums, `TAG_PREFIX`, the seed mode, the image build or GLACIER release), written by the first run in the format of the SLURM script's. A re-run with other settings stops and shows the lines that differ, since finished jobs are skipped by seed and event count alone; `NJOBS`, `-j`, `--mps`, `--stagger` may change. `MANIFEST=warn` only says so, `MANIFEST=off` skips the check; `--dry-run` reports a difference without stopping. A source checkout between releases records its git version without comparing it.
 - `--eloss-threads -1` runs the showers of an event in parallel (X-SCAPE `<Eloss><nThreads>`;
   off by default here). It changes the showers of a seed, and gains nothing measurable here:
   the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_isr`),

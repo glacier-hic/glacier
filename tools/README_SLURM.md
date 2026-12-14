@@ -317,7 +317,9 @@ its seed and event count alone, so another XML or option would otherwise mix int
 unnoticed. `NJOBS`, `P`, `--array` and the resources may change. To go on anyway,
 `MANIFEST=warn` (only say so) or `MANIFEST=off`; for new settings, use a new `CAMPAIGN`.
 Campaigns started before 1.2.0 get the file at their first resubmission. Stage 2 reads the
-driver, the input binds and the hadronization XML from it.
+driver, the input binds and the hadronization XML from it. The runner inside each task also
+writes its own `WORK/CAMPAIGN/tNNN/campaign.env` in the same format (as local and 2-GPU runs
+do), so every campaign, local or SLURM, has its settings in a `campaign.env`.
 
 ## Stage 2: hadronization on CPUs
 

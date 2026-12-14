@@ -163,7 +163,8 @@ and the upload options (`--upload`, `--delete`, `--keep-free`, `--verify-every`;
 | further args | passed to every job: `run_prod_jet.py` options (`--pthat-bins`, `--write-particlize`, `--reuse`, `--grid`, …) and `run_jobs.sh`'s `--campaign NAME` |
 
 Output: `OUTBASE/gpu0/` and `OUTBASE/gpu1/`, each with per job `<stem>.h5`, `<stem>_particlize.h5`
-(with `--write-particlize`), `<stem>.json`, `<stem>.log`, `<stem>.xml`, and `run_jobs.finished` at the end.
+(with `--write-particlize`), `<stem>.json`, `<stem>.log`, `<stem>.xml`, `campaign.env` (the
+campaign's settings, below) and `run_jobs.finished` at the end.
 
 Environment overrides:
 
@@ -206,6 +207,7 @@ makespan, 951 per event ([10 jobs per GPU](#10-jobs-per-gpu)).
   the uploader then notices that the script is gone, does its last pass and exits.
 - **Resume:** run the same command again; jobs whose `.json` says complete are skipped, and a
   campaign (`FIRST_SEED 0`) keeps its name from `OUTBASE/gpuN/run_jobs.campaign`.
+- **The campaign's settings:** each GPU directory gets `OUTBASE/gpuN/campaign.env`: the campaign's settings (the driver, events per job, its options, the input files' checksums, `TAG_PREFIX`, the seed mode, the image build or GLACIER release), written by the first run in the format of the SLURM script's. A re-run with other settings stops and shows the lines that differ, since finished jobs are skipped by seed and event count alone; `NJOBS`, `-j`, `--mps`, `--stagger` may change. `MANIFEST=warn` only says so, `MANIFEST=off` skips the check; `--dry-run` reports a difference without stopping. A source checkout between releases records its git version without comparing it.
 - **File names with `FIRST_SEED 0`:** `AuAu_0_10_jet_<campaign>_<NNNN>.h5`, numbered from 0001 in
   *each* GPU directory, so `gpu0/` and `gpu1/` hold files of the same names (different seeds).
   Keep the two directories, or rename when merging.

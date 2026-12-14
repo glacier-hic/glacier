@@ -36,6 +36,14 @@ FIRST_SEED > 0: seeds FIRST_SEED.. as given, files named by seed.  Jobs whose .j
 are complete are skipped; a failed job is logged and the others go on.  OUTDIR/run_jobs.finished
 is written at the end (not on Ctrl-C).
 
+OUTDIR/campaign.env (GLACIER 1.2.0): the campaign's settings, in the format of
+tools/slurm_prod_array.sh's (KEY=VALUE, shell-quoted; INFO_* lines not compared): the driver by
+its script, events per job, the driver's arguments with input files as resolved paths, their
+checksums, TAG_PREFIX, the seed mode, the image build (or a release; a source checkout records
+its git version as INFO_GLACIER only).  Written by the campaign's first run; a re-run whose
+settings differ stops (MANIFEST=check, the default), only says so (warn) or is not checked (off).
+NJOBS, -j, --mps and --stagger may change.
+
 The driver and the file names come from the environment, as the wrappers set them:
 PROD_SCRIPT (the per-job driver, unless --driver; default prod_hydro/run_prod.py), TAG_PREFIX (files
 <prefix><seed>.*, ending in _seed; default: the one OUTDIR holds, else from the system of the
@@ -65,6 +73,7 @@ import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -509,6 +518,152 @@ def _registry_problem(outdir: str, args: list):
     return None
 
 
+# ─────────────────────────────────────────────────────── the campaign's settings (campaign.env)
+#: the driver options naming input files, whose checksums campaign.env records
+FILE_OPTIONS = ("--user-xml", "--main-xml", "--grid", "--hadronize-xml")
+#: OUTDIR/campaign.env: what makes the campaign's files, written by its first run; a re-run
+#: whose settings differ is refused (MANIFEST=check), only reported (warn) or not checked (off).
+#: The format of tools/slurm_prod_array.sh's WORK/CAMPAIGN/campaign.env: KEY=VALUE lines, the
+#: values shell-quoted, INFO_* lines not compared.
+MANIFEST_FILE = "campaign.env"
+
+
+def _sha16(path: str) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()[:16]
+
+
+def _resolve_file(val: str, script: str) -> str | None:
+    """A FILE_OPTIONS value as the jobs find it: from here, else from the driver's folder."""
+    cand = [val] if os.path.isabs(val) else [val, str(Path(script).parent / val)]
+    found = next((c for c in cand if os.path.isfile(c)), None)
+    return os.path.realpath(found) if found else None
+
+
+def _canonical_args(args: list, script: str) -> tuple:
+    """The driver arguments with every FILE_OPTIONS value as its resolved path (so the same
+    campaign started from another folder, or with glacier-run-jobs, reads the same), and
+    [(path, checksum or 'missing')] of those files."""
+    out, files, skip = [], [], False
+    for i, a in enumerate(args):
+        if skip:
+            skip = False
+            continue
+        opt, eq, v = a.partition("=")
+        if opt in FILE_OPTIONS and (eq or i + 1 < len(args)):
+            val = v if eq else args[i + 1]
+            path = _resolve_file(val, script)
+            files.append((path or val, _sha16(path) if path else "missing"))
+            out += [opt, path or val]
+            skip = not eq
+        else:
+            out.append(a)
+    return out, files
+
+
+def _build_id() -> tuple:
+    """(IMAGE_BUILD, the GLACIER version): the image's build (BUILD_INFO.txt's checksum, as
+    slurm_prod_array.sh records it), else a release's version; a source checkout between
+    releases (git describe: changes with every commit and edit) is "source checkout", its
+    version only recorded (INFO_GLACIER), so a pull does not stop the campaign."""
+    v = _glacier_version()
+    if os.path.isfile("/opt/X-SCAPE/BUILD_INFO.txt"):
+        return _sha16("/opt/X-SCAPE/BUILD_INFO.txt"), v
+    if v.startswith("git ") or v == "unknown":
+        return "source checkout", v
+    return "glacier " + v, v
+
+
+def _glacier_version() -> str:
+    try:
+        if __package__:                     # pyglacier.jobs (glacier-run-jobs): the package's
+            from .version import version
+        else:                               # run as a file by run_jobs.sh: its folder is first on
+            from version import version     # sys.path, so version.py alone, not the package
+        return version()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def manifest_text(*, driver: str, script: str, events: int, args: list, prefix: str,
+                  seed0: int, njobs: int, outdir: str, parallel: int) -> str:
+    """campaign.env's text for this run (see MANIFEST_FILE)."""
+    import shlex
+    q = shlex.quote
+    # the driver by its script (--driver jet-wake and prod_jet/run_jobs.sh name the same one)
+    name = (os.path.relpath(os.path.realpath(script), os.path.realpath(production_dir()))
+            if _inside(script, production_dir()) else os.path.realpath(script))
+    cargs, files = _canonical_args(args, script)
+    build, version = _build_id()
+    lines = [f"DRIVER={q(name)}",
+             f"EVENTS={q(str(events))}",
+             f"DRIVER_ARGS={q(' '.join(q(a) for a in cargs))}"]
+    lines += [f"FILE_SHA256={q(f'{f} {h}')}" for f, h in files]
+    lines += [f"TAG_PREFIX={q(prefix)}",
+              f"SEED_MODE={q('registry' if seed0 == 0 else 'fixed')}",
+              f"IMAGE_BUILD={q(build)}",
+              f"INFO_GLACIER={q(version)}",
+              f"INFO_RUNNER={q('run_jobs.sh (pyglacier.jobs)' + (f', --driver {driver}' if driver else ''))}",
+              f"INFO_OUTDIR={q(outdir)}",
+              f"INFO_FIRST_SEED={q(str(seed0))}",
+              f"INFO_NJOBS={q(str(njobs))}",
+              f"INFO_PARALLEL={q(str(parallel))}",
+              f"INFO_WRITTEN={q(time.strftime('%Y-%m-%d %H:%M:%S') + ', ' + socket.gethostname())}"]
+    return "\n".join(lines) + "\n"
+
+
+def _inside(path: str, root) -> bool:
+    try:
+        return Path(path).resolve().is_relative_to(Path(root).resolve())
+    except (OSError, ValueError):
+        return False
+
+
+def manifest_diff(stored: str, new: str) -> list:
+    """The non-INFO lines that differ: ['< stored', '> new', ...]; [] if they agree."""
+    def keep(t):
+        return [ln for ln in t.splitlines() if ln and not ln.startswith("INFO_")]
+    a, b = keep(stored), keep(new)
+    return [f"< {ln}" for ln in a if ln not in b] + [f"> {ln}" for ln in b if ln not in a]
+
+
+def check_manifest(outdir: str, text: str, mode: str, *, dry: bool = False) -> None:
+    """Write OUTDIR/campaign.env on the campaign's first run; on a re-run compare (mode check:
+    refuse a difference, warn: report it, off: neither).  dry: compare and report only."""
+    mf = os.path.join(outdir, MANIFEST_FILE)
+    if mode == "off":
+        return
+    if not os.path.isfile(mf):
+        if not dry:
+            Path(mf).write_text(text)
+            say(f"wrote the campaign's settings: {mf}")
+        return
+    d = manifest_diff(_read_all(mf), text)
+    if not d:
+        say(f"the campaign's settings match {mf}")
+        return
+    say(f"{mf} (the campaign's settings, <) differs from this run's (>):\n  " + "\n  ".join(d),
+        err=True)
+    if dry:
+        say("(dry run: a real run would " + ("stop here" if mode == "check" else "go on") + ")",
+            err=True)
+        return
+    if mode == "warn":
+        say("MANIFEST=warn: running anyway", err=True)
+        return
+    _fail("one campaign, one set of settings (finished jobs are skipped by seed and event count "
+          "alone, so other settings would mix into it): use another OUTDIR, or MANIFEST=warn", 1)
+
+
+def _read_all(p: str) -> str:
+    with open(p) as fh:
+        return fh.read()
+
+
 def _read(p: str) -> str:
     return Path(p).read_text().rstrip("\n")          # as $(cat p)
 
@@ -651,6 +806,15 @@ def main(argv=None) -> int:
             Path(cfile).write_text(campaign + "\n")
     camp = Campaign(script, prefix, njobs, events, seed0, outdir, campaign, passed,
                     python=shutil.which("python") or sys.executable)
+
+    # the campaign's settings: OUTDIR/campaign.env, as slurm_prod_array.sh writes one
+    mode = os.environ.get("MANIFEST", "check")
+    if mode not in ("check", "warn", "off"):
+        _fail(f"MANIFEST={mode}: check, warn or off")
+    check_manifest(outdir, manifest_text(driver=driver, script=script, events=events, args=passed,
+                                         prefix=prefix, seed0=seed0, njobs=njobs, outdir=outdir,
+                                         parallel=par),
+                   mode, dry=dry)
 
     if dry:
         for k in range(njobs):
