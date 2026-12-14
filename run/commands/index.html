@@ -15,7 +15,7 @@
         <link rel="prev" href="../first-event/">
       
       
-        <link rel="next" href="../rapid-2d/">
+        <link rel="next" href="../runjetscape/">
       
       
         
@@ -954,6 +954,8 @@
       
         
       
+        
+      
     
     
     
@@ -1175,6 +1177,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3395,6 +3425,17 @@ the terminal; <code>glacier-prod NAME --help</code> lists its options:</p>
   campaign of new seeds. Running the same command again skips finished jobs.</li>
 <li><code>glacier-run-jobs --driver D</code> takes the same arguments from any folder. Without OUTDIR it
   writes to <code>./out</code> there, and a <code>../config/X.xml</code> that is not there is the driver's.</li>
+<li><strong>The campaign's settings:</strong> the first run writes <code>OUTDIR/campaign.env</code> (the driver, events per
+  job, its options, the input files' checksums, <code>TAG_PREFIX</code>, the seed mode, the image build), and
+  a re-run with other settings stops; <code>NJOBS</code>, <code>-j</code>, <code>--mps</code>, <code>--stagger</code> may change
+  (<a href="../auau-jet/#run_jobssh">Au+Au jets</a>).</li>
+<li><strong>A campaign's settings again</strong> (a pilot, a test, more statistics):
+  <code>glacier-run-jobs -j 4 --like pilot/campaign.env 200 out_main</code> takes the driver, events per
+  job, options, <code>TAG_PREFIX</code> and seed mode from the file; you give <code>NJOBS</code>, <code>FIRST_SEED</code> for
+  fixed seeds (the same to repeat a pilot bit for bit, a new range for more statistics) and
+  <code>OUTDIR</code>. The input files must have the campaign's checksums; another image build stops it
+  (<code>MANIFEST=warn</code> to go on). Drawn seeds (<code>FIRST_SEED 0</code>) give new events with the same
+  settings: keep both under one output root, so they share a seed registry.</li>
 <li>Options, seeds and file names: <a href="../#the-general-shape">the general shape</a>. A campaign
   step by step: <a href="../auau-jet/#run_jobssh">Au+Au jets (two stages)</a>. Several GPUs, SLURM and
   Apptainer (<code>tools/launch_2gpu.sh</code>, <code>tools/slurm_prod_array.sh</code>):
@@ -3403,6 +3444,9 @@ the terminal; <code>glacier-prod NAME --help</code> lists its options:</p>
   <code>python tools/prodwizard.py --preset auau_jet --machine 2x3090 --events 2000</code>
   (<code>glacier-prodwizard</code> on a Mac; <a href="../../reference/tools/#planning-prodwizardpy">Tools</a>).</li>
 </ul>
+<p><strong>Without a driver:</strong> <code>runJetscape</code> on a user XML runs one job as the XML writes it, for one
+event or a test; what to set in the XML and what only the drivers give:
+<a href="../runjetscape/">Without a driver: runJetscape</a>.</p>
 <h2 id="3-watching-and-checking-it">3. Watching and checking it<a class="headerlink" href="#3-watching-and-checking-it" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># done, running, failed, events/h, ETA (on a Mac: glacier-jobmon)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>tools/jobmon.py<span class="w"> </span>out_c1<span class="w"> </span>--watch
@@ -3596,13 +3640,13 @@ the OSDF, also while a production runs: <a href="../osdf/">Data on the OSDF</a>.
         
         
           
-          <a href="../rapid-2d/" class="md-footer__link md-footer__link--next" aria-label="Next: Rapid: 2+1D hydro">
+          <a href="../runjetscape/" class="md-footer__link md-footer__link--next" aria-label="Next: Without a driver: runJetscape">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Rapid: 2+1D hydro
+                Without a driver: runJetscape
               </div>
             </div>
             <div class="md-footer__button md-icon">

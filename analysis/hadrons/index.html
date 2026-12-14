@@ -952,6 +952,8 @@
       
         
       
+        
+      
     
     
     
@@ -1049,6 +1051,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3440,7 +3470,7 @@ vetting; they are meant mainly as examples of how to use the simulation outputs.
 </div>
 <p>This page shows how to read the hadron files of a whole campaign as one data set, fill
 histograms with the right per-event statistics, pull out single events, weight pT̂ windows by
-their cross sections, and spot bad runs. The tool for almost all of it is <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>
+their cross sections, and spot bad runs. The tool for almost all of it is <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>
 from <a class="autorefs autorefs-internal" title="            pyglacier.hadrons_h5" href="../../python/api/analyse/#pyglacier.hadrons_h5"><code>pyglacier.hadrons_h5</code></a>; lower-level readers and the Pythonic <a class="autorefs autorefs-internal" title="              HadronArray(pid, pstat, p, x, mass, sample_offsets=None, info=None, *, parent=None, decayed=None, decayed_offsets=None, x_decay=None)" href="../../python/api/analyse/#pyglacier.hadron_array.HadronArray"><code>HadronArray</code></a> are at the end,
 for when you need one file, one sample or awkward arrays. It applies to the Au+Au jet
 productions (two stages or hadrons-only jobs), the Z+jet productions and the productions with
@@ -3474,6 +3504,12 @@ wake analyses with correlated sampling. The cost and the caveats are in the
   <code>HadronFileReader("/data/zjet_c00/gpu*/*_hadrons_jet_frag.h5")</code>.</li>
 <li><strong>a list</strong> of stems or particlize paths.</li>
 </ul>
+<p><strong>A campaign that is still running</strong> (since 1.2.0): the jobs keep their files locked, and the
+reader then stops with <code>FileLockedError</code> (<code>… is locked: a job is still writing it</code>).
+<code>HadronFileReader(source, live=True)</code> reads them anyway: without HDF5 file locking, which does
+not disturb the jobs, and only the events every file of a production file has committed
+(<code>bulk_bg</code> also needs the event's background). <code>r.incomplete()</code> lists the production files still
+being written; to see the events committed since, close the reader and open a new one.</p>
 <p>Events are numbered globally, in the sorted order of the files: <code>r.locate(g)</code> gives
 (file index, local event), <code>r.global_event(file, local)</code> the reverse, and <code>r.stems</code> lists the
 files.</p>

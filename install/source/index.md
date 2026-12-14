@@ -32,7 +32,7 @@ git clone https://github.com/glacier-hic/glacier.git
 cd glacier
 ```
 
-A tagged release (`git checkout v1.1.0`) pins the stack of that release; `main` is the latest tested stack.
+A tagged release (`git checkout v1.2.0`) pins the stack of that release; `main` is the latest tested stack.
 
 ## 2. Create the `js_fno` environment
 
@@ -89,7 +89,7 @@ python tools/glacier status           # the checkouts against the manifest: all 
 python tools/glacier verify-data      # the downloaded data against data/checksums.toml
 ```
 
-`fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`, the other components in its `external_packages/` (glacier-contrib as `external_packages/js-contrib`), glacier-analysis in `external/js-analysis`.
+`fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`, the other components in its `external_packages/` (glacier-contrib as `external_packages/js-contrib`). glacier-analysis is not fetched: it is not part of GLACIER (section 7).
 
 | component                                         | in                                                                 | used for                                                                       |
 | ------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
@@ -100,7 +100,6 @@ python tools/glacier verify-data      # the downloaded data against data/checksu
 | freestream-milne                                  | `.../external_packages/freestream-milne`                           | the 2+1D chain's free streaming                                                |
 | glacier-contrib                                   | `.../external_packages/js-contrib` (X-SCAPE's name for the folder) | FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions |
 | the LBT tables                                    | `.../external_packages/LBT-tables`                                 | LBT's scattering tables, needed at run time                                    |
-| glacier-analysis                                  | `external/js-analysis`                                             | the analyses at the commit this release was tested with                        |
 
 glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch has run. The script of step 2 installs them only when the fetch ran before it, so in this order install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib)):
 
@@ -180,7 +179,7 @@ Most of the Python tooling is tested without a build; the tests that need the co
 
 ## 7. The analyses (glacier-analysis)
 
-The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in glacier. `tools/glacier fetch` puts the tested commit in `external/js-analysis`; for your own work, clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`:
+The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in glacier, and it has versions of its own: `main`, and tags for publications. Clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`. (The manifest pins one of its commits only as a test fixture for GLACIER's gate: `tools/glacier fetch --only glacier-analysis` puts it in `external/glacier-analysis`; it is not the one to work with.)
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis

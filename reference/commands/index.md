@@ -61,13 +61,13 @@ The image's `glacier-examples` and `glacier-utils` are its own scripts with the 
 
 The source build's manager of the components that `glacier.lock.toml` pins ([Source build](https://glacier-hic.github.io/glacier/install/source/#3-fetch-the-components)):
 
-| command                          | does                                                                                                                                                    |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tools/glacier fetch`            | clones every component at its pinned commit, then the data and the builds; `--only NAME...`, `--override NAME=COMMIT`, `--no-post` (no data, no builds) |
-| `tools/glacier status`           | compares the checkouts with the manifest                                                                                                                |
-| `tools/glacier verify-data`      | checks the data against `data/checksums.toml` (`--record` writes it)                                                                                    |
-| `tools/glacier build --preset P` | configures and builds X-SCAPE with a preset                                                                                                             |
-| `tools/glacier pin NAME`         | prints a component's pinned commit                                                                                                                      |
+| command                          | does                                                                                                                                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tools/glacier fetch`            | clones every component at its pinned commit, then the data and the builds; `--only NAME...`, `--override NAME=COMMIT`, `--no-post` (no data, no builds), `--with-test-fixtures` (also glacier-analysis at the commit a release was tested with, for the gate) |
+| `tools/glacier status`           | compares the checkouts with the manifest                                                                                                                                                                                                                      |
+| `tools/glacier verify-data`      | checks the data against `data/checksums.toml` (`--record` writes it)                                                                                                                                                                                          |
+| `tools/glacier build --preset P` | configures and builds X-SCAPE with a preset                                                                                                                                                                                                                   |
+| `tools/glacier pin NAME`         | prints a component's pinned commit                                                                                                                                                                                                                            |
 
 ## Scripts, not commands
 

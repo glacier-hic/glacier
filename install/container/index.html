@@ -1175,6 +1175,8 @@
       
         
       
+        
+      
     
     
     
@@ -1272,6 +1274,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3604,7 +3634,7 @@ to expect between <code>cu124</code> and <code>cu126</code>.</p>
 <div class="admonition tip">
 <p class="admonition-title">For a campaign, pin the image</p>
 <p><code>cu126</code> is a <strong>moving</strong> tag: it always points at the latest build. For a production
-campaign take a fixed tag: a release's, <code>cu126-v1.1.0</code> (<code>cu130-v1.1.0</code>, <code>cu124-v1.1.0</code>; the
+campaign take a fixed tag: a release's, <code>cu126-v1.2.0</code> (<code>cu130-v1.2.0</code>, <code>cu124-v1.2.0</code>; the
 number is GLACIER's release, the same as the Mac wheel's), a dated one,
 <code>cu126-&lt;YYYYMMDD&gt;-&lt;glacier commit&gt;</code>, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images
 of different builds in one campaign, and record which image you used: the output files
@@ -4056,6 +4086,10 @@ production scripts.</p>
 <tr>
 <td>Jupyter page does not load</td>
 <td>Docker: <code>-p 8888:8888</code> missing; Apptainer: tunnel to the compute node, not the login node</td>
+</tr>
+<tr>
+<td>the GLACIER logo in a log shows as <code>&lt;E2&gt;&lt;95&gt;&lt;B1&gt;…</code> or boxes</td>
+<td>a viewer in a locale that is not UTF-8 (<code>less</code> under <code>LANG=C</code>); a job whose locale is not UTF-8 writes an ASCII logo, and <code>GLACIER_BANNER=ascii</code> or <code>off</code> forces it (e.g. <code>-e GLACIER_BANNER=ascii</code>, <code>--env GLACIER_BANNER=ascii</code>)</td>
 </tr>
 <tr>
 <td>Matter warnings <code>Second instance ... el_vector</code> for ISR partons</td>

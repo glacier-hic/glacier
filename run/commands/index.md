@@ -52,8 +52,12 @@ glacier-run-jobs --driver jet-wake --dry-run -j 4 20 25 0 out_c1
 
 - `NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR]`, then the driver's options. `FIRST_SEED 0` is a campaign of new seeds. Running the same command again skips finished jobs.
 - `glacier-run-jobs --driver D` takes the same arguments from any folder. Without OUTDIR it writes to `./out` there, and a `../config/X.xml` that is not there is the driver's.
+- **The campaign's settings:** the first run writes `OUTDIR/campaign.env` (the driver, events per job, its options, the input files' checksums, `TAG_PREFIX`, the seed mode, the image build), and a re-run with other settings stops; `NJOBS`, `-j`, `--mps`, `--stagger` may change ([Au+Au jets](https://glacier-hic.github.io/glacier/run/auau-jet/#run_jobssh)).
+- **A campaign's settings again** (a pilot, a test, more statistics): `glacier-run-jobs -j 4 --like pilot/campaign.env 200 out_main` takes the driver, events per job, options, `TAG_PREFIX` and seed mode from the file; you give `NJOBS`, `FIRST_SEED` for fixed seeds (the same to repeat a pilot bit for bit, a new range for more statistics) and `OUTDIR`. The input files must have the campaign's checksums; another image build stops it (`MANIFEST=warn` to go on). Drawn seeds (`FIRST_SEED 0`) give new events with the same settings: keep both under one output root, so they share a seed registry.
 - Options, seeds and file names: [the general shape](https://glacier-hic.github.io/glacier/run/#the-general-shape). A campaign step by step: [Au+Au jets (two stages)](https://glacier-hic.github.io/glacier/run/auau-jet/#run_jobssh). Several GPUs, SLURM and Apptainer (`tools/launch_2gpu.sh`, `tools/slurm_prod_array.sh`): [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md).
 - The wizard writes the command for a preset and a machine: `python tools/prodwizard.py --preset auau_jet --machine 2x3090 --events 2000` (`glacier-prodwizard` on a Mac; [Tools](https://glacier-hic.github.io/glacier/reference/tools/#planning-prodwizardpy)).
+
+**Without a driver:** `runJetscape` on a user XML runs one job as the XML writes it, for one event or a test; what to set in the XML and what only the drivers give: [Without a driver: runJetscape](https://glacier-hic.github.io/glacier/run/runjetscape/index.md).
 
 ## 3. Watching and checking it
 

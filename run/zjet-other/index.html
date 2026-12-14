@@ -954,6 +954,8 @@
       
         
       
+        
+      
     
     
     
@@ -1054,6 +1056,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3758,8 +3788,8 @@ the container sees it</strong>, as an absolute path:</p>
 </tr>
 <tr>
 <td>SLURM (<code>slurm_prod_array.sh</code>, <code>slurm_hadronize.sh</code>)</td>
-<td><code>BINDS="$PWD/xml:/xml"</code></td>
-<td>in <code>EXTRA_ARGS</code> (stage 1) or <code>HAD_ARGS</code> (stage 2)</td>
+<td>nothing: <code>XML=$PWD/xml/PbPb_0_10_jet.xml</code> (and <code>GRID=</code>, <code>HADRONIZE_XML=</code>) binds the file's folder itself; or <code>BINDS="$PWD/xml:/xml"</code></td>
+<td><code>XML=</code>, or <code>--user-xml /xml/…</code> after <code>--</code> (stage 1); stage 2 takes stage 1's <code>HADRONIZE_XML</code>, or <code>HAD_ARGS</code></td>
 </tr>
 </tbody>
 </table>
@@ -3858,16 +3888,20 @@ during a campaign.</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># from the folder holding xml/ and the .sif; the scripts are tools/ of a glacier checkout</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">G</span><span class="o">=</span>~/glacier<span class="w">                            </span><span class="c1"># your glacier checkout on the cluster</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">BINDS</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/xml:/xml"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nv">EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--user-xml /xml/PbPb_0_10_jet.xml --grid /xml/grid_PbPb.yaml --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">20</span><span class="w"> </span>--mem<span class="o">=</span>96G<span class="w"> </span><span class="nv">$G</span>/tools/slurm_prod_array.sh
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># stage 2</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>--mem<span class="o">=</span>48G<span class="w"> </span><span class="nv">$G</span>/tools/slurm_hadronize.sh
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># from the folder holding xml/ and the .sif; G: the folder with tools/slurm_prod_array.sh,</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># slurm_hadronize.sh and README_SLURM.md (a glacier checkout, or just those three files)</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">G</span><span class="o">=</span>~/glacier
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au; the XML's folder is bound</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># read-only; HADRONIZE=1 submits stage 2 with it, each task after its stage-1 task</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">XML</span><span class="o">=</span><span class="nv">$PWD</span>/xml/PbPb_0_10_jet.xml<span class="w"> </span><span class="nv">GRID</span><span class="o">=</span>grid_PbPb.yaml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="nv">HADRONIZE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">HAD_SBATCH</span><span class="o">=</span><span class="s2">"--mem=48G"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">20</span><span class="w"> </span>--mem<span class="o">=</span>96G<span class="w"> </span><span class="nv">$G</span>/tools/slurm_prod_array.sh<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span>--pthat-bins<span class="w"> </span><span class="m">40</span>-60,60-80,80-100<span class="w"> </span>--jets-per-bin<span class="w"> </span><span class="m">5</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span>--write-particlize<span class="w"> </span>both
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># stage 2 by hand instead (without HADRONIZE=1)</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>PbPb_c1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>--mem<span class="o">=</span>48G<span class="w"> </span><span class="nv">$G</span>/tools/slurm_hadronize.sh
 </code></pre></div>
 </div>
 </div>

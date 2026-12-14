@@ -952,6 +952,8 @@
       
         
       
+        
+      
     
     
     
@@ -1049,6 +1051,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3409,6 +3439,25 @@ folders and adds the commands (<code>glacier-prod</code>, <code>glacier-run-jobs
 <a href="https://github.com/glacier-hic/X-SCAPE">glacier-hic/X-SCAPE</a> <code>glacier</code>: the <code>contrib</code> commit
 below plus the build hook of pyglacier's bindings (<code>PYGLACIER_SOURCE_DIR</code>), which changes no
 output.</p>
+<p><strong>1.2.0</strong> (2026-12-14): no physics change (the gate's twelve productions give the same datasets as 1.1.0's):</p>
+<ul>
+<li><strong>Productions:</strong> the slim medium copy by default in every driver (<code>--bulk-info slim|full</code>,
+  ~13 instead of ~30 GB for a 3D Pb+Pb job, identical files) and in the jet and Z+jet XMLs;
+  <code>--parton-ptmin</code>, a pT cut on the hardest parton.</li>
+<li><strong>Campaigns:</strong> <code>campaign.env</code>, the campaign's settings, for every campaign (local, 2-GPU,
+  SLURM), so a re-run with other settings stops; <code>run_jobs.sh --like OLD/campaign.env</code> runs a
+  pilot's or a campaign's settings again.</li>
+<li><strong>Clusters:</strong> the SLURM scripts run every driver, chain stage 2 (<code>HADRONIZE=1</code>), load modules
+  (<code>MODULES=</code>), use node-local Apptainer folders, and take <code>OMP_THREADS</code>
+  (<a href="../../run/clusters/">Clusters</a>).</li>
+<li><strong>Data:</strong> <code>upload_follow.py --delete KINDS</code> for any kind of file; reading a running campaign
+  with <code>HadronFileReader(..., live=True)</code>.</li>
+<li><strong>Fixes:</strong> iSS's SMASH-list decays no longer kill a job; uploads include every hadron file.</li>
+<li><strong>X-SCAPE</strong> (glacier-hic/X-SCAPE <code>glacier</code>, X-SCAPE 2.1.1 with the back-ported fixes and
+  features of the 3.0 release candidate): the start-up banner in ASCII when the locale is not
+  UTF-8 (<code>GLACIER_BANNER</code>); <strong>MUSIC4GPU</strong> v1.4.1gpu with its Zenodo DOI.</li>
+</ul>
+<p>The details are in the CHANGELOG's 1.2.0 section.</p>
 <h2 id="x-scape-changes-since-21">X-SCAPE changes since 2.1<a class="headerlink" href="#x-scape-changes-since-21" title="Permanent link">¶</a></h2>
 <p>The same table is in the X-SCAPE repository as <a href="https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md"><code>RELEASE_NOTES.md</code></a>.</p>
 <p>Changes on the <code>contrib</code> branch (<a href="https://github.com/JETSCAPE/X-SCAPE/commit/0f81b9af"><code>0f81b9af</code></a>, 2026-12-08: the downloads from glacier-hic, <a href="https://github.com/JETSCAPE/X-SCAPE/pull/205">#205</a>; js-contrib v1.9's commit is <a href="https://github.com/JETSCAPE/X-SCAPE/commit/a5992989"><code>a5992989</code></a>, 2026-12-07, with the decay history and the HepMC writers of <a href="https://github.com/JETSCAPE/X-SCAPE/pull/203">#203</a>), relative to the X-SCAPE 2.1 release (tag <a href="https://github.com/JETSCAPE/X-SCAPE/tree/v2.1"><code>v2.1</code></a>, 2026-03-05). The third-party packages X-SCAPE fetches (iSS, 3dMCGlauber, MUSIC, trento, the LBT tables) are included. MUSIC4GPU's own changes are not listed here, except for physics bug fixes that X-SCAPE switches; see <a href="https://github.com/glacier-hic/MUSIC4GPU">glacier-hic/MUSIC4GPU</a>. Since 2026-12-02 <code>contrib</code> includes the HybridHadronization and iColored fixes, LBT's colour tags off by default and the AA22 settings of the two-stage example (merged from <code>hadronization_fixes</code>; the same code is the branch <code>XSCAPE-3.1-RC-draft</code>). They are not part of <code>XSCAPE-3.0-RC</code>.</p>
@@ -3605,6 +3654,12 @@ output.</p>
 <td><a href="https://github.com/JETSCAPE/X-SCAPE/commit/519e1a84"><code>519e1a84</code></a></td>
 </tr>
 <tr>
+<td>iSS (SMASH-list decays)</td>
+<td>Daughter masses must fit in the mother as the floats a hadron keeps them in (<code>iSS_Hadron::mass</code>): a Breit-Wigner draw that fits only in double is drawn again, a channel without room is re-drawn among the other open channels (the mother is kept if none is left), and the two- and three-body decays no longer <code>exit(1)</code> (a shortfall by rounding decays at rest). One summary line counts these cases (<code>mothers kept: N</code>). Output bit-identical unless the fix triggers. GLACIER pins iSS <code>fdf50d3</code> to <code>986900d</code>.</td>
+<td>Not in 2.1: since <code>&lt;decay_smash_list&gt;</code> (<a href="https://github.com/JETSCAPE/X-SCAPE/pull/172">#172</a>) about 1 in 10⁹ decays killed the job ("can not found decays!", e.g. f2(1270) → ρρ), a float sum equal to the mother's mass gave NaN momenta, and a daughter rounded onto its lowest mass stayed undecayed.</td>
+<td><a href="https://github.com/glacier-hic/iSS/pull/1">glacier-hic/iSS#1</a></td>
+</tr>
+<tr>
 <td>3dMCGlauber</td>
 <td>The draws for the target's hard-quark position are capped. Pinned from the <a href="https://github.com/jhputschke/3dMCGlauber">jhputschke/3dMCGlauber</a> fork; upstream PR <a href="https://github.com/chunshen1987/3dMCGlauber/pull/7">chunshen1987/3dMCGlauber#7</a> was merged on 2026-11-04.</td>
 <td>Endless loop in about 1 in 500-1300 O+O events with ISR (issue <a href="https://github.com/JETSCAPE/X-SCAPE/issues/169">#169</a>).</td>
@@ -3740,6 +3795,11 @@ output.</p>
 <td>PythiaGun</td>
 <td><code>&lt;partonYMax&gt;</code>: rapidity cut on the handed-over partons; the cross section is scaled by the acceptance.</td>
 <td><a href="https://github.com/JETSCAPE/X-SCAPE/pull/153">#153</a></td>
+</tr>
+<tr>
+<td>PythiaGun</td>
+<td><code>&lt;partonPtMin&gt;</code>: pT cut on the hardest handed-over parton (after ISR/MPI); rejected events are regenerated and counted with <code>&lt;partonYMax&gt;</code> and the trigger, the cross section is scaled by the acceptance of all cuts. <code>PYTHIAGUN_HAS_PARTON_PT_CUT</code>.</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/2">glacier-hic/X-SCAPE#2</a></td>
 </tr>
 <tr>
 <td>PythiaGun</td>

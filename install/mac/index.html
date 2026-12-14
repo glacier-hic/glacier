@@ -1230,6 +1230,8 @@
       
         
       
+        
+      
     
     
     
@@ -1327,6 +1329,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3646,14 +3676,14 @@ download.</p>
 <p class="admonition-title">Releases</p>
 <p>The wheels are attached to the
 <a href="https://github.com/glacier-hic/glacier/releases">glacier releases</a>.
-The current release is <strong>v1.1.0</strong>; check that page for the latest. Each release carries
+The current release is <strong>v1.2.0</strong>; check that page for the latest. Each release carries
 three files for the Mac: the <code>glacier-macos</code> wheel (X-SCAPE, 175 MB), the <code>pyglacier</code> wheel (the
 Python package), and a <strong>lock file</strong> <code>glacier-&lt;version&gt;-cp313.lock.txt</code>, which names every
 package of the environment with its exact version and checksum. You install from the lock
 file, so every Mac gets exactly the same software.</p>
-<p><strong>Version numbers:</strong> a release has GLACIER's number (glacier-macos 1.1.0 = glacier <code>v1.1.0</code> =
-pyglacier 1.1.0), the same number as the production containers of that release
-(<code>cu126-v1.1.0</code>, <code>cu130-v1.1.0</code>, <code>cu124-v1.1.0</code>), which are built from the same manifest.
+<p><strong>Version numbers:</strong> a release has GLACIER's number (glacier-macos 1.2.0 = glacier <code>v1.2.0</code> =
+pyglacier 1.2.0), the same number as the production containers of that release
+(<code>cu126-v1.2.0</code>, <code>cu130-v1.2.0</code>, <code>cu124-v1.2.0</code>), which are built from the same manifest.
 GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's <code>xscape</code>
 and <code>pyjetscape</code>, on <a href="https://github.com/jhputschke/xscape-macos/releases">jhputschke/xscape-macos</a>
 (xscape 1.9 = js-contrib <code>v1.9</code> = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).</p>
@@ -3682,7 +3712,7 @@ does steps 1–4 below for the latest release:</p>
 <p>It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded) and ends with <code>GLACIER VER is installed in ...</code> and
 the line that activates the environment. Then, line by line, the analyses, your first event
 and its analysis (steps 5 and 6):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.1.0/bin/activate
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.2.0/bin/activate
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-work/glacier-analysis
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau
@@ -3690,7 +3720,7 @@ and its analysis (steps 5 and 6):</p>
 <p>The <code>source</code> line is the one the script printed; it is needed in every new Terminal window. The
 clone of the analyses is needed once.</p>
 <p>Options go after <code>sh -s --</code>, for example
-<code>... | sh -s -- --version 1.1.0 --examples ~/glacier-work</code>:</p>
+<code>... | sh -s -- --version 1.2.0 --examples ~/glacier-work</code>:</p>
 <table>
 <thead>
 <tr>
@@ -3734,7 +3764,7 @@ shell's <code>PATH</code>), uv's cache and Python, and the LBT tables in <code>~
 Homebrew, <code>brew install uv</code> works too.</p>
 <h2 id="step-2-create-the-environment-from-the-lock-file">Step 2: create the environment from the lock file<a class="headerlink" href="#step-2-create-the-environment-from-the-lock-file" title="Permanent link">¶</a></h2>
 <p><code>VER</code> is the latest release on the <a href="https://github.com/glacier-hic/glacier/releases">Releases page</a>.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.1.0
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.2.0
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/glacier-work<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/glacier-work
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>curl<span class="w"> </span>-LO<span class="w"> </span>https://github.com/glacier-hic/glacier/releases/download/v<span class="nv">$VER</span>/glacier-<span class="nv">$VER</span>-cp313.lock.txt
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>venv<span class="w"> </span>--managed-python<span class="w"> </span>~/.venvs/glacier-<span class="nv">$VER</span><span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13
@@ -3748,7 +3778,7 @@ depending on the connection.</p>
   that happens to be installed, so nothing outside the environment is used.</li>
 <li><code>uv pip sync</code> installs exactly what the lock lists, hash-checked, and removes anything else.</li>
 <li><code>source ~/.venvs/glacier-$VER/bin/activate</code> is needed in <strong>every new Terminal window</strong> where
-  you use X-SCAPE. Your prompt then starts with <code>(glacier-1.1.0)</code>.</li>
+  you use X-SCAPE. Your prompt then starts with <code>(glacier-1.2.0)</code>.</li>
 </ul>
 <h2 id="step-3-fetch-the-lbt-tables">Step 3: fetch the LBT tables<a class="headerlink" href="#step-3-fetch-the-lbt-tables" title="Permanent link">¶</a></h2>
 <p>LBT, the jet energy-loss module, needs its scattering tables: a 240 MB download, 1.1 GB on

@@ -59,6 +59,8 @@ Exposes C++ classes and the module factory so that Python code can:
 
 ### `PYTHIA_GUN_HAS_EXTRA_HARD: bool = True`
 
+### `PYTHIA_GUN_HAS_PARTON_PT_CUT: bool = True`
+
 ### `PYTHIA_GUN_HAS_PARTON_Y_CUT: bool = True`
 
 ### `PYTHIA_GUN_HAS_PTHAT_BINS: bool = True`
@@ -3183,7 +3185,7 @@ PGun's (pT, rapidity) points (, else the one of /), the current event's point (i
 
 ### `pythia_gun_bins(task: JetScapeTask) -> dict`
 
-PythiaGun's or PythiaIsrGun's pTHat windows (; one window, pTHatMin-pTHatMax, without it): `n_bins`, `bins` [(min, max)], `active` (the current event's window: event i uses i mod n_bins), and per window `seeds` (Pythia's Random:seed), `sigma_gen`, `sigma_err` [mb] and `n_accepted` so far. After Init(): the windows and seeds; after the last event: the final cross sections. With PYTHIA_GUN_HAS_PARTON_Y_CUT also `y_max` (0 = no cut), `y_mode` and per window `n_tried` / `n_kept` (events reaching / passing the cut), `acceptance` and `sigma_gen_raw` / `sigma_err_raw` (Pythia's own, which counts the rejected events; `sigma_gen` is it times the acceptance). With PYTHIA_GUN_HAS_Z_TRIGGER also `min_partons`, `trigger` ('none' or 'Z') and the Z acceptance `trigger_y_max`, `lepton_pt_min`, `lepton_eta_max` (0 = no cut); with a trigger the per-window counts and the acceptance are those of both cuts.
+PythiaGun's or PythiaIsrGun's pTHat windows (; one window, pTHatMin-pTHatMax, without it): `n_bins`, `bins` [(min, max)], `active` (the current event's window: event i uses i mod n_bins), and per window `seeds` (Pythia's Random:seed), `sigma_gen`, `sigma_err` [mb] and `n_accepted` so far. After Init(): the windows and seeds; after the last event: the final cross sections. With PYTHIA_GUN_HAS_PARTON_Y_CUT also `y_max` (0 = no cut), `y_mode` and per window `n_tried` / `n_kept` (events reaching / passing the cut), `acceptance` and `sigma_gen_raw` / `sigma_err_raw` (Pythia's own, which counts the rejected events; `sigma_gen` is it times the acceptance). `pt_min` \[GeV\]: the cut on the hardest handed-over parton (0 = none, or a build without PYTHIA_GUN_HAS_PARTON_PT_CUT); the counts and the acceptance include it. With PYTHIA_GUN_HAS_Z_TRIGGER also `min_partons`, `trigger` ('none' or 'Z') and the Z acceptance `trigger_y_max`, `lepton_pt_min`, `lepton_eta_max` (0 = no cut); with a trigger the per-window counts and the acceptance are those of both cuts.
 
 ### `pythia_gun_trigger(task: JetScapeTask) -> dict`
 

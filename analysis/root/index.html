@@ -952,6 +952,8 @@
       
         
       
+        
+      
     
     
     
@@ -1049,6 +1051,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3601,7 +3631,7 @@ windows and the cross sections (exit 1 on a difference):</p>
 <p><strong><code>&lt;campaign&gt;_campaign.root</code>:</strong> <code>windows</code> with the campaign's <code>sigma_mb</code>, <code>sigma_err_mb</code>,
 <code>acceptance</code>, <code>n_events</code> and <strong><code>weight_mb = sigma_mb / n_events</code></strong>; <code>files</code> with <code>event_offset</code>
 per file (global event = <code>event_offset[file] + event</code>, the numbering of the Python
-<a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>); <code>provenance</code>.</p>
+<a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>); <code>provenance</code>.</p>
 <p><strong>Why one entry per oversample:</strong> one entry per event would hold ~2.8 M hadrons at 400
 oversamples, and one entry per hadron loses the event. One entry per oversample reads like an MC
 event. Remember that the oversamples of an event are samplings of one fluid, not independent

@@ -954,6 +954,8 @@
       
         
       
+        
+      
     
     
     
@@ -1054,6 +1056,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3449,7 +3479,7 @@ a few seconds), so it needs no conda env or venv of yours:</p>
 <code>glacier-osdf</code>, with the same commands and options, and <code>upload_follow.py</code> as
 <code>glacier-upload-follow</code>. They run in the wheel's environment, which has pelicanfs and
 google-crc32c: no checkout, no environment in <code>~/.cache/js_osdf</code>, nothing to install.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.1.0/bin/activate
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier-1.2.0/bin/activate
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>glacier-osdf<span class="w"> </span>ls<span class="w"> </span><span class="nb">test</span><span class="w">                                    </span><span class="c1"># as ./js_osdf.py ls test below</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>glacier-osdf<span class="w"> </span>download<span class="w"> </span>AuAu_c1<span class="w"> </span>--what<span class="w"> </span>h5<span class="w"> </span>--to<span class="w"> </span>~/data
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>glacier-osdf<span class="w"> </span>login<span class="w">                                      </span><span class="c1"># once, for uploads</span>
@@ -3484,7 +3514,7 @@ google-crc32c: no checkout, no environment in <code>~/.cache/js_osdf</code>, not
 <tr>
 <td><code>h5</code></td>
 <td><code>&lt;stem&gt;_particlize.h5</code>, <code>&lt;stem&gt;_hadrons_*.h5</code>, the hadronization logs</td>
-<td>the hadron analyses: <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a> needs the particlize files next to the hadron files, and <code>h5</code> brings them along</td>
+<td>the hadron analyses: <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a> needs the particlize files next to the hadron files, and <code>h5</code> brings them along</td>
 </tr>
 <tr>
 <td><code>root</code></td>
@@ -3582,7 +3612,9 @@ uploads each job as soon as its <code>&lt;stem&gt;.json</code> says complete and
 copies after a verified upload, so the local disk no longer limits the campaign:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>tools/upload_follow.py<span class="w"> </span>/data/AuAu_a<span class="w"> </span>AuAu_a<span class="w">                      </span><span class="c1"># one pass, upload only</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>tools/upload_follow.py<span class="w"> </span>/data/AuAu_a<span class="w"> </span>AuAu_a<span class="w"> </span>--follow<span class="w"> </span>--delete<span class="w"> </span>pair<span class="w">   </span><span class="c1"># while the campaign runs</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>touch<span class="w"> </span>/data/AuAu_a/.upload_final<span class="w">       </span><span class="c1"># when the campaign is done: a last pass, then it exits</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>tools/upload_follow.py<span class="w"> </span>/data/PbPb_dj<span class="w"> </span>PbPb_dj<span class="w"> </span>--follow<span class="w"> </span>--delete<span class="w"> </span>hadrons<span class="w"> </span>--keep-free<span class="w"> </span>100G
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">                                       </span><span class="c1"># a --hadrons-only campaign on a small disk</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>touch<span class="w"> </span>/data/AuAu_a/.upload_final<span class="w">       </span><span class="c1"># when the campaign is done: a last pass, then it exits</span>
 </code></pre></div>
 <table>
 <thead>
@@ -3593,12 +3625,12 @@ copies after a verified upload, so the local disk no longer limits the campaign:
 </thead>
 <tbody>
 <tr>
-<td><code>--delete none</code> (default) / <code>pair</code> / <code>all</code></td>
-<td>after a verified upload, delete nothing / <code>&lt;stem&gt;.h5</code> (the hydro) / also <code>&lt;stem&gt;_particlize.h5</code></td>
+<td><code>--delete KINDS</code></td>
+<td>after a verified upload, delete the local files of these kinds, a comma list (default <code>none</code>): <code>pair</code> (<code>&lt;stem&gt;.h5</code>, the hydro), <code>particlize</code>, <code>surfaces</code>, <code>hadrons</code> (every <code>&lt;stem&gt;_hadrons_*.h5</code>: <code>bulk_jet</code>, <code>bulk_bg</code>, <code>jet_frag</code>, <code>extra_frag</code>, …), <code>primaries</code> (<code>*_primary.h5</code>), <code>inline</code>, <code>root</code>, <code>hepmc</code>, <code>other</code>; the aliases <code>all</code> (= <code>pair,particlize</code>, as before GLACIER 1.2.0) and <code>data</code> (every kind)</td>
 </tr>
 <tr>
 <td><code>--keep-free SIZE</code></td>
-<td>with <code>pair</code>/<code>all</code>: delete only while the disk has less than SIZE free, the oldest uploads first</td>
+<td>with <code>--delete</code>: delete only while the disk has less than SIZE free, the oldest uploads first</td>
 </tr>
 <tr>
 <td><code>--verify-every N</code></td>
@@ -3611,13 +3643,20 @@ copies after a verified upload, so the local disk no longer limits the campaign:
 </tbody>
 </table>
 <ul>
+<li><strong>What goes up:</strong> every file of a finished job, whatever the job wrote: the pair, particlize
+  and hadron files (all of <code>&lt;stem&gt;_hadrons_*.h5</code>, the primaries), <code>&lt;stem&gt;_inline_*.h5</code>,
+  <code>&lt;stem&gt;_surfaces.h5</code>, ROOT and HepMC files named after the stem, the <code>.json</code>, <code>.log</code>, <code>.xml</code>.
+  Files written later next to a finished job (<code>hadronize.py</code>'s, <code>glacier-to-root</code>'s) go up
+  once they appear; a changed file goes up again. Files of a job that has not finished never
+  go up; files of no job (<code>run_jobs.campaign</code>, <code>&lt;campaign&gt;_campaign.root</code>, …) in the last pass.</li>
 <li><strong>Verified</strong> means: the origin holds a file of the local size, the manifest's CRC32C matches
   the local file, and every Nth file was downloaded and compared. The <code>.json</code>, <code>.log</code> and <code>.xml</code>
   files are never deleted (<code>run_jobs.sh</code> needs the <code>.json</code> to skip finished jobs).</li>
 <li><strong>It runs on the host</strong>, next to Docker or on a node that sees a SLURM campaign's
   directories, from a glacier checkout (on a Mac with the Mac wheel:
   <code>glacier-upload-follow</code>, no checkout); any directory of <code>run_jobs.sh</code> output directories
-  works (<code>OUTBASE/&lt;sub&gt;/</code> → <code>REMOTE/&lt;sub&gt;/</code>). Its state survives restarts
+  works (<code>OUTBASE/&lt;sub&gt;/</code> → <code>REMOTE/&lt;sub&gt;/</code>), and so does one <code>run_jobs.sh</code> output directory
+  itself (a one-GPU machine: <code>OUTDIR/</code> → <code>REMOTE/</code>). Its state survives restarts
   (<code>OUTBASE/upload_state.json</code>, log in <code>OUTBASE/upload.log</code>).</li>
 <li><strong>With <code>launch_2gpu.sh</code></strong>, <code>--upload REMOTE --delete pair</code> starts it with the campaign
   (<a href="../clusters/#several-gpus-in-one-machine">Clusters</a>). <code>launch_2gpu.sh --upload</code> refuses to

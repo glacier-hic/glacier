@@ -33,7 +33,7 @@ Keep it next to `transfer_core.py`, which it imports. Every command takes remote
 The [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (0.2.0 or later) has the tool as a command, `glacier-osdf`, with the same commands and options, and `upload_follow.py` as `glacier-upload-follow`. They run in the wheel's environment, which has pelicanfs and google-crc32c: no checkout, no environment in `~/.cache/js_osdf`, nothing to install.
 
 ```bash
-source ~/.venvs/glacier-1.1.0/bin/activate
+source ~/.venvs/glacier-1.2.0/bin/activate
 glacier-osdf ls test                                    # as ./js_osdf.py ls test below
 glacier-osdf download AuAu_c1 --what h5 --to ~/data
 glacier-osdf login                                      # once, for uploads
@@ -132,18 +132,21 @@ A campaign can write faster than a local disk holds. [`tools/upload_follow.py`](
 ```bash
 tools/upload_follow.py /data/AuAu_a AuAu_a                      # one pass, upload only
 tools/upload_follow.py /data/AuAu_a AuAu_a --follow --delete pair   # while the campaign runs
+tools/upload_follow.py /data/PbPb_dj PbPb_dj --follow --delete hadrons --keep-free 100G
+                                       # a --hadrons-only campaign on a small disk
 touch /data/AuAu_a/.upload_final       # when the campaign is done: a last pass, then it exits
 ```
 
-| option                                     |                                                                                                       |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `--delete none` (default) / `pair` / `all` | after a verified upload, delete nothing / `<stem>.h5` (the hydro) / also `<stem>_particlize.h5`       |
-| `--keep-free SIZE`                         | with `pair`/`all`: delete only while the disk has less than SIZE free, the oldest uploads first       |
-| `--verify-every N`                         | before deleting, download every Nth file and compare it byte by byte (default 20; 0: never)           |
-| `--follow`                                 | repeat every `--interval` s (default 60) until `OUTBASE/.upload_final` appears or `--follow-pid` ends |
+| option             |                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--delete KINDS`   | after a verified upload, delete the local files of these kinds, a comma list (default `none`): `pair` (`<stem>.h5`, the hydro), `particlize`, `surfaces`, `hadrons` (every `<stem>_hadrons_*.h5`: `bulk_jet`, `bulk_bg`, `jet_frag`, `extra_frag`, …), `primaries` (`*_primary.h5`), `inline`, `root`, `hepmc`, `other`; the aliases `all` (= `pair,particlize`, as before GLACIER 1.2.0) and `data` (every kind) |
+| `--keep-free SIZE` | with `--delete`: delete only while the disk has less than SIZE free, the oldest uploads first                                                                                                                                                                                                                                                                                                                     |
+| `--verify-every N` | before deleting, download every Nth file and compare it byte by byte (default 20; 0: never)                                                                                                                                                                                                                                                                                                                       |
+| `--follow`         | repeat every `--interval` s (default 60) until `OUTBASE/.upload_final` appears or `--follow-pid` ends                                                                                                                                                                                                                                                                                                             |
 
+- **What goes up:** every file of a finished job, whatever the job wrote: the pair, particlize and hadron files (all of `<stem>_hadrons_*.h5`, the primaries), `<stem>_inline_*.h5`, `<stem>_surfaces.h5`, ROOT and HepMC files named after the stem, the `.json`, `.log`, `.xml`. Files written later next to a finished job (`hadronize.py`'s, `glacier-to-root`'s) go up once they appear; a changed file goes up again. Files of a job that has not finished never go up; files of no job (`run_jobs.campaign`, `<campaign>_campaign.root`, …) in the last pass.
 - **Verified** means: the origin holds a file of the local size, the manifest's CRC32C matches the local file, and every Nth file was downloaded and compared. The `.json`, `.log` and `.xml` files are never deleted (`run_jobs.sh` needs the `.json` to skip finished jobs).
-- **It runs on the host**, next to Docker or on a node that sees a SLURM campaign's directories, from a glacier checkout (on a Mac with the Mac wheel: `glacier-upload-follow`, no checkout); any directory of `run_jobs.sh` output directories works (`OUTBASE/<sub>/` → `REMOTE/<sub>/`). Its state survives restarts (`OUTBASE/upload_state.json`, log in `OUTBASE/upload.log`).
+- **It runs on the host**, next to Docker or on a node that sees a SLURM campaign's directories, from a glacier checkout (on a Mac with the Mac wheel: `glacier-upload-follow`, no checkout); any directory of `run_jobs.sh` output directories works (`OUTBASE/<sub>/` → `REMOTE/<sub>/`), and so does one `run_jobs.sh` output directory itself (a one-GPU machine: `OUTDIR/` → `REMOTE/`). Its state survives restarts (`OUTBASE/upload_state.json`, log in `OUTBASE/upload.log`).
 - **With `launch_2gpu.sh`**, `--upload REMOTE --delete pair` starts it with the campaign ([Clusters](https://glacier-hic.github.io/glacier/run/clusters/#several-gpus-in-one-machine)). `launch_2gpu.sh --upload` refuses to start without a login.
 - Hadronization output is uploaded afterwards: `js_osdf.py upload OUTBASE/gpu0 --as REMOTE/gpu0 --what h5,root`.
 

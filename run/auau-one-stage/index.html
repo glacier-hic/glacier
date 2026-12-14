@@ -954,6 +954,8 @@
       
         
       
+        
+      
     
     
     
@@ -1054,6 +1056,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3629,6 +3659,11 @@ test of the chain in a few minutes:</p>
 <td><code>--parton-ymax Y</code>, <code>--parton-y-mode</code></td>
 <td>off, <code>leading</code></td>
 <td>regenerate the event until the hardest partons pass |y| &lt; Y (<code>leading</code>, <code>both</code> or <code>any</code>); the cross sections are corrected by the acceptance</td>
+</tr>
+<tr>
+<td><code>--parton-ptmin PT</code></td>
+<td>off</td>
+<td>regenerate the event until its hardest parton (after ISR/MPI) has pT &gt; PT [GeV]; counted with <code>--parton-ymax</code>, the cross sections corrected by the acceptance of both</td>
 </tr>
 <tr>
 <td><code>--trigger Z</code>, <code>--trigger-ymax</code>, <code>--lepton-ptmin</code>, <code>--lepton-etamax</code></td>

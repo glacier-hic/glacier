@@ -952,6 +952,8 @@
       
         
       
+        
+      
     
     
     
@@ -1049,6 +1051,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -2405,6 +2435,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PYTHIA_GUN_HAS_EXTRA_HARD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PYTHIA_GUN_HAS_PARTON_PT_CUT
       
     </span>
   </a>
@@ -13151,6 +13192,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pyglacier.pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;PYTHIA_GUN_HAS_PARTON_PT_CUT
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pyglacier.pyjetscape_core.PYTHIA_GUN_HAS_PARTON_Y_CUT" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -23080,6 +23132,22 @@ are installed on.</p>
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PYTHIA_GUN_HAS_EXTRA_HARD</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span></code>
 
 <a href="#pyglacier.pyjetscape_core.PYTHIA_GUN_HAS_EXTRA_HARD" class="headerlink" title="Permanent link">¶</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="pyglacier.pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">PYTHIA_GUN_HAS_PARTON_PT_CUT</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span></code>
+
+<a href="#pyglacier.pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT" class="headerlink" title="Permanent link">¶</a></h3>
 
 
     <div class="doc doc-contents ">
@@ -39768,11 +39836,13 @@ the last event: the final cross sections.  With PYTHIA_GUN_HAS_PARTON_Y_CUT
 also <code>y_max</code> (0 = no cut), <code>y_mode</code> and per window <code>n_tried</code> /
 <code>n_kept</code> (events reaching / passing the cut), <code>acceptance</code> and
 <code>sigma_gen_raw</code> / <code>sigma_err_raw</code> (Pythia's own, which counts the rejected
-events; <code>sigma_gen</code> is it times the acceptance).  With
-PYTHIA_GUN_HAS_Z_TRIGGER also <code>min_partons</code>, <code>trigger</code> ('none' or 'Z') and
+events; <code>sigma_gen</code> is it times the acceptance).  <code>pt_min</code> [GeV]: the
+<partonptmin> cut on the hardest handed-over parton (0 = none, or a build
+without PYTHIA_GUN_HAS_PARTON_PT_CUT); the counts and the acceptance include
+it.  With PYTHIA_GUN_HAS_Z_TRIGGER also <code>min_partons</code>, <code>trigger</code> ('none' or 'Z') and
 the Z acceptance <code>trigger_y_max</code>, <code>lepton_pt_min</code>, <code>lepton_eta_max</code> (0 =
 no cut); with a trigger the per-window counts and the acceptance are those of
-both cuts.</pthatbins></pythiagun></hard></p>
+both cuts.</partonptmin></pthatbins></pythiagun></hard></p>
 
 
     </div>

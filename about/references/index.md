@@ -4,18 +4,21 @@ If you publish results made with GLACIER, cite the repository and the papers of 
 
 ## How to cite GLACIER
 
-GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Until then, cite:
+GLACIER has no paper of its own; each release has a DOI on Zenodo (from 1.2.0). Cite:
 
-1. **the repository:** <https://github.com/glacier-hic/glacier>;
+1. **the GLACIER release you used**, by its DOI: 1.2.0 is [doi:10.5281/zenodo.25210807](https://doi.org/10.5281/zenodo.25210807); [doi:10.5281/zenodo.25210806](https://doi.org/10.5281/zenodo.25210806) names all versions and leads to the latest. Releases before 1.2.0 have no DOI: cite the repository, <https://github.com/glacier-hic/glacier>, with the version;
 1. **the JETSCAPE framework paper** ([arXiv:1903.07706](https://arxiv.org/abs/1903.07706)), always;
-1. **the papers of the modules you used**, from the table below and the lists on this page.
+1. **the papers of the modules you used**, from the table below and the lists on this page; for the hydro on the GPU also MUSIC4GPU ([doi:10.5281/zenodo.25202789](https://doi.org/10.5281/zenodo.25202789)).
 
 ```bibtex
-@misc{glacier,
-  author       = {Putschke, Joern and others},
-  title        = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, built on the {JETSCAPE}/{X-SCAPE} framework},
-  howpublished = {\url{https://github.com/glacier-hic/glacier}},
-  year         = {2026}
+@software{glacier,
+  author    = {Putschke, Joern},
+  title     = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines},
+  version   = {1.2.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25210807},
+  url       = {https://doi.org/10.5281/zenodo.25210807},
+  year      = {2026}
 }
 ```
 
@@ -75,6 +78,7 @@ Cite the paper of the PYTHIA version in your build. PYTHIA also does the string 
 - B. Schenke, S. Jeon and C. Gale, *Elliptic and triangular flow in event-by-event (3+1)D viscous hydrodynamics*, Phys. Rev. Lett. 106, 042301 (2011), [arXiv:1009.3244](https://arxiv.org/abs/1009.3244) (MUSIC).
 - B. Schenke, S. Jeon and C. Gale, *Higher flow harmonics from (3+1)D event-by-event viscous hydrodynamics*, Phys. Rev. C 85, 024901 (2012), [arXiv:1109.6289](https://arxiv.org/abs/1109.6289) (MUSIC's Kurganov–Tadmor scheme).
 - J.-F. Paquet, C. Shen, G. S. Denicol, M. Luzum, B. Schenke, S. Jeon and C. Gale, *Production of photons in relativistic heavy-ion collisions*, Phys. Rev. C 93, 044906 (2016), [arXiv:1509.06738](https://arxiv.org/abs/1509.06738) (MUSIC with shear and bulk viscosity).
+- J. Putschke, B. Schenke, S. Jeon, C. Gale, J.-F. Paquet, C. Shen, G. S. Denicol and M. Luzum, *MUSIC4GPU: MUSIC 3+1D viscous hydrodynamics with CUDA and Metal back-ends*, Zenodo, [doi:10.5281/zenodo.25202789](https://doi.org/10.5281/zenodo.25202789) (all versions; [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)): MUSIC on the GPU, the hydro of every GLACIER production. Cite it with the MUSIC papers above.
 - A. Bazavov *et al.* (HotQCD), *The equation of state in (2+1)-flavor QCD*, Phys. Rev. D 90, 094503 (2014), [arXiv:1407.6387](https://arxiv.org/abs/1407.6387).
 - The JETSCAPE Collaboration (D. Everett *et al.*), *Multisystem Bayesian constraints on the transport coefficients of QCD matter*, Phys. Rev. C 103, 054904 (2021), [arXiv:2011.01430](https://arxiv.org/abs/2011.01430) (the `$\eta/s(T)$` and `$\zeta/s(T)$` parametrizations).
 - The JETSCAPE Collaboration (B. Mankolli, C. Shen *et al.*), the 3D Bayesian calibration of 3D Glauber + MUSIC + iSS + UrQMD at 200 GeV, with a Pb+Pb 5.02 TeV refit, [arXiv:2601.17234](https://arxiv.org/abs/2601.17234) (the bulk settings of the productions: its RHIC best fit, Table IV).
@@ -122,13 +126,6 @@ The 3+1D FNO work that the background/jet pair productions are made for has no p
 
 - M. Cacciari, G. P. Salam and G. Soyez, *FastJet user manual*, Eur. Phys. J. C 72, 1896 (2012), [arXiv:1111.6097](https://arxiv.org/abs/1111.6097).
 - M. Cacciari, G. P. Salam and G. Soyez, *The anti-`$k_t$` jet clustering algorithm*, JHEP 04 (2008) 063, [arXiv:0802.1189](https://arxiv.org/abs/0802.1189).
-
-## Measurements the Z+jet setup is built for
-
-- CMS Collaboration, *Study of jet quenching with Z+jet correlations in PbPb and pp collisions at `$\sqrt{s_{NN}}$` = 5.02 TeV*, Phys. Rev. Lett. 119, 082301 (2017), [arXiv:1702.01060](https://arxiv.org/abs/1702.01060).
-- CMS Collaboration, *Using Z boson events to study parton-medium interactions in PbPb collisions*, Phys. Rev. Lett. 128, 122301 (2022), [arXiv:2103.04377](https://arxiv.org/abs/2103.04377).
-- CMS Collaboration, *Evidence of medium response to hard probes using correlations of Z bosons with hadrons in heavy ion collisions*, Phys. Lett. B 874, 140120 (2026), [arXiv:2507.09307](https://arxiv.org/abs/2507.09307).
-- ATLAS Collaboration, *Medium-induced modification of Z-tagged charged particle yields in Pb+Pb collisions at 5.02 TeV with the ATLAS detector*, Phys. Rev. Lett. 126, 072301 (2021), [arXiv:2008.09811](https://arxiv.org/abs/2008.09811).
 
 ## Next steps
 

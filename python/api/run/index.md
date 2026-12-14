@@ -292,7 +292,7 @@ XSCAPE, BUILD and MAIN_XML are the drivers' defaults (pyglacier.paths: $XSCAPE, 
 
 ### `pyglacier.prod.options`
 
-pyglacier.prod.options -- the production drivers' shared command-line options, their checks and how they reach the job XML: the HDF5 output, the energy loss's threads and start, MUSIC's active region and hydro fixes, the strings on the GPU, the environment check. Until js-contrib v1.9 in example/prod_AuAu_0_10/run_prod.py, which the drivers loaded by its path.
+pyglacier.prod.options -- the production drivers' shared command-line options, their checks and how they reach the job XML: the HDF5 output, the energy loss's threads and start, MUSIC's active region and hydro fixes, the strings on the GPU, the framework's copy of the medium (--bulk-info), the environment check. Until js-contrib v1.9 in example/prod_AuAu_0_10/run_prod.py, which the drivers loaded by its path.
 
 #### `add_h5_args(p: argparse.ArgumentParser) -> None`
 
@@ -313,6 +313,22 @@ Put --active-region into the job XML's first block (every MUSIC instance reads i
 #### `add_string_gpu_arg(p: argparse.ArgumentParser) -> None`
 
 --string-gpu for the drivers (MUSIC4GPU ).
+
+#### `add_bulk_info_arg(p: argparse.ArgumentParser) -> None`
+
+--bulk-info for the drivers whose MUSIC hands its evolution to the framework (Matter, LBT and the liquefier read it): MUSIC's , slim by default. run_prod_jet.py and run_prod_oo_isr.py have their own (the same choices and default).
+
+#### `apply_bulk_info(a, music, xml_set=()) -> list`
+
+Put --bulk-info into a block (); returns problems. An --xml-set of the tag must agree with the option (e.g. slim_bulk_info=1 with the default): the option sets it.
+
+#### `preeq_in_memory(root, main_xml: str | None = None) -> bool`
+
+of the job (user XML, else the main XML, which has 1): with it on, MUSIC hands over the full copy whatever says.
+
+#### `check_bulk_info(a, music_task, prog: str, preeq: bool = False) -> str`
+
+After Init: the copy MUSIC hands over -> 'slim' or 'full', printed; exits if it is not the one asked for, unless a pre-equilibrium history in memory (preeq) explains the full copy.
 
 #### `eloss_start_rule(user_xml, main_xml: str | None = None) -> tuple`
 
@@ -366,7 +382,7 @@ The job's system: 3dMCGlauber (b range) or TRENTo (centrality, free streaming, M
 
 ### `pyglacier.prod.hard`
 
-pyglacier.prod.hard -- the hard process of the production drivers: PythiaGun's pTHat windows (parse, check, open, the final cross sections), the parton rapidity cut, the triggers (Z, photon), the particle guns (single, dijet), and the checks a hard-process job's options pass. Until js-contrib v1.9 in example/prod_AuAu_0_10_jet/run_prod_jet.py (check_hard_job_args: run_prod_vacuum.py's check_args).
+pyglacier.prod.hard -- the hard process of the production drivers: PythiaGun's pTHat windows (parse, check, open, the final cross sections), the parton rapidity and pT cuts, the triggers (Z, photon), the particle guns (single, dijet), and the checks a hard-process job's options pass. Until js-contrib v1.9 in example/prod_AuAu_0_10_jet/run_prod_jet.py (check_hard_job_args: run_prod_vacuum.py's check_args).
 
 #### `parse_pthat_bins(text: str) -> list`
 
@@ -392,7 +408,19 @@ PythiaGun hands the edges to Pythia with one decimal (as for pTHatMin/pTHatMax),
 
 #### `check_parton_ycut(a) -> None`
 
---parton-ymax / --parton-y-mode against the other options.
+--parton-ymax / --parton-y-mode (and --parton-ptmin, `check_parton_ptcut`) against the other options.
+
+#### `check_parton_ptcut(a) -> None`
+
+--parton-ptmin against the other options (a driver without the option passes).
+
+#### `parton_cut_desc(a) -> str`
+
+', partons |y| < 1 (both), hardest parton pT > 115 GeV', or ''.
+
+#### `parton_cut_attrs(a) -> dict`
+
+The parton cuts as file attributes: parton_ymax, parton_y_mode, parton_ptmin.
 
 #### `check_trigger(a) -> None`
 
@@ -404,13 +432,13 @@ The text: 'min max min max ...'.
 
 #### `configure_pythia_gun(a, pg) -> list`
 
-This job's settings in a block, in place: the pTHat range or windows, the parton rapidity cut, the trigger and its cuts (a template's windows and cuts only with the options). Sets `a.trigger_kind` and `a.min_partons` (the block's , ) -> the problems found. Also run_prod_vacuum.py's.
+This job's settings in a block, in place: the pTHat range or windows, the parton rapidity and pT cuts, the trigger and its cuts (a template's windows and cuts only with the options). Sets `a.trigger_kind` and `a.min_partons` (the block's , ) -> the problems found. Also run_prod_vacuum.py's.
 
 #### `open_pthat_bins(a, jetscape)`
 
---pthat-bins / --parton-ymax / trigger Z / : the PythiaGun task, after checking that it runs exactly these windows, cuts and trigger.
+--pthat-bins / --parton-ymax / --parton-ptmin / trigger Z / : the PythiaGun task, after checking that it runs exactly these windows, cuts and trigger.
 
-A PythiaGun without , or would refuse the XML (no default in its main XML) or, built otherwise, ignore it, so the build is checked here rather than trusted.
+A PythiaGun without , , or would refuse the XML (no default in its main XML) or, built otherwise, ignore it, so the build is checked here rather than trusted.
 
 #### `trigger_desc(a) -> str`
 
@@ -483,13 +511,17 @@ pyglacier.jobs -- the campaign runner: N production jobs on one GPU, one seed (a
 ```text
 glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--driver D] [--dry-run]
                 NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
+glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
+                --like CAMPAIGN.ENV NJOBS [FIRST_SEED] [OUTDIR]
 ```
 
 This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three run_jobs.sh (prod_hydro, prod_jet, prod_isr) are thin wrappers over it with the same options, messages and files:
 
--j P P jobs at a time (default 1), each in its own working directory: the driver makes OUTDIR/work/ and changes into it, after making its path options absolute (relative paths: from where the runner was started) --mps the jobs as clients of a CUDA MPS daemon started for this campaign, stopped at the end, also on Ctrl-C; its socket directory $MPS_DIR, default ${XDG_RUNTIME_DIR:-/tmp}/xscape-mps. (UNIX sockets: ~100 characters at most) --stagger S the first P jobs start S seconds apart, so their memory peaks do not coincide --campaign NAME files \_*NNNN (FIRST_SEED 0) or* \_seed; taken out of the driver arguments wherever it stands --driver D the per-job driver by name or path: hydro (the 3+1D medium alone, FNO training data), jet-wake (the jet and its wake, two hydro legs), jet (one leg: recoils and holes, no wake), jet-wake-2d (the wake approximated in 2+1D), vacuum (p+p), isr (O+O, p+p) (DRIVERS); looked for in the wrapper's production tree, then the current folder's, then pyglacier's (driver_roots). Instead of PROD_SCRIPT, with OUTDIR's default its folder's out/ (from a wrapper); taken out of the driver arguments wherever it stands. So every driver of prod_jet/ runs with its run_jobs.sh: ./run_jobs.sh --driver vacuum 20 500 0 --user-xml ../config/pp19_200.xml One job of a driver, from any folder: glacier-prod NAME (pyglacier.glacier_prod). --dry-run print each job's command and stop: no files written, nothing started
+-j P P jobs at a time (default 1), each in its own working directory: the driver makes OUTDIR/work/ and changes into it, after making its path options absolute (relative paths: from where the runner was started) --mps the jobs as clients of a CUDA MPS daemon started for this campaign, stopped at the end, also on Ctrl-C; its socket directory $MPS_DIR, default ${XDG_RUNTIME_DIR:-/tmp}/xscape-mps. (UNIX sockets: ~100 characters at most) --stagger S the first P jobs start S seconds apart, so their memory peaks do not coincide --campaign NAME files \_*NNNN (FIRST_SEED 0) or* \_seed; taken out of the driver arguments wherever it stands --driver D the per-job driver by name or path: hydro (the 3+1D medium alone, FNO training data), jet-wake (the jet and its wake, two hydro legs), jet (one leg: recoils and holes, no wake), jet-wake-2d (the wake approximated in 2+1D), vacuum (p+p), isr (O+O, p+p) (DRIVERS); looked for in the wrapper's production tree, then the current folder's, then pyglacier's (driver_roots). Instead of PROD_SCRIPT, with OUTDIR's default its folder's out/ (from a wrapper); taken out of the driver arguments wherever it stands. So every driver of prod_jet/ runs with its run_jobs.sh: ./run_jobs.sh --driver vacuum 20 500 0 --user-xml ../config/pp19_200.xml One job of a driver, from any folder: glacier-prod NAME (pyglacier.glacier_prod). --dry-run print each job's command and stop: no files written, nothing started --like FILE another campaign's settings, from its campaign.env (a pilot, a test, a campaign to top up): its driver, events per job, driver options, TAG_PREFIX and seed mode; give NJOBS, FIRST_SEED for fixed seeds (the same to repeat them, a new range for more statistics; nothing for drawn ones) and OUTDIR (default: the driver's out/). Its input files are found here (the same path, else the same place under this production/) and must have the campaign's checksums; a run whose settings or image build differ from the file's stops (MANIFEST=warn: go on). Settings, not events: drawn seeds give new events. OUTDIR's own campaign.env is written and checked as always
 
 FIRST_SEED 0 (a campaign): every job draws its own seed (the driver's --seed 0, recorded in the seed registry), and the files are numbered 1..NJOBS under the campaign name (--campaign, else the start time), which OUTDIR/run_jobs.campaign keeps, so the same command resumes it. FIRST_SEED > 0: seeds FIRST_SEED.. as given, files named by seed. Jobs whose .json says they are complete are skipped; a failed job is logged and the others go on. OUTDIR/run_jobs.finished is written at the end (not on Ctrl-C).
+
+OUTDIR/campaign.env (GLACIER 1.2.0): the campaign's settings, in the format of tools/slurm_prod_array.sh's (KEY=VALUE, shell-quoted; INFO\_\* lines not compared): the driver by its script, events per job, the driver's arguments with input files as resolved paths, their checksums, TAG_PREFIX, the seed mode, the image build (or a release; a source checkout records its git version as INFO_GLACIER only). Written by the campaign's first run; a re-run whose settings differ stops (MANIFEST=check, the default), only says so (warn) or is not checked (off). NJOBS, -j, --mps and --stagger may change.
 
 The driver and the file names come from the environment, as the wrappers set them: PROD_SCRIPT (the per-job driver, unless --driver; default prod_hydro/run_prod.py), TAG_PREFIX (files .\*, ending in \_seed; default: the one OUTDIR holds, else from the system of the --user-xml (system_base: PbPb_0_30_jet_seed, OO_isr_seed, pp_isr_seed, ...), else by the driver's name) and PROD_OUTDIR (the default OUTDIR: the wrapper's folder's out/; with --driver that driver's folder's out/).
 
@@ -556,6 +588,26 @@ Where a driver (DRIVERS' path `rel`) is looked for, in order: the production fol
 #### `driver_relative(args: list, script: str) -> list`
 
 The driver arguments with a relative path that starts with ../ and exists from the driver's folder but not from here (the examples' ../config/X.xml) made that file, with a note: glacier-run-jobs takes run_jobs.sh's arguments from any folder. A path that exists from here is kept as given.
+
+#### `manifest_text(*, driver: str, script: str, events: int, args: list, prefix: str, seed0: int, njobs: int, outdir: str, parallel: int) -> str`
+
+campaign.env's text for this run (see MANIFEST_FILE).
+
+#### `parse_manifest(text: str) -> list`
+
+campaign.env's lines as [(KEY, value)], the values unquoted (shell quoting).
+
+#### `manifest_diff(stored: str, new: str) -> list`
+
+The compared lines (\_compared) that differ: ['< stored', '> new', ...]; [] if they agree.
+
+#### `check_manifest(outdir: str, text: str, mode: str, *, dry: bool = False) -> None`
+
+Write OUTDIR/campaign.env on the campaign's first run; on a re-run compare (mode check: refuse a difference, warn: report it, off: neither). dry: compare and report only.
+
+#### `like_campaign(path: str) -> dict`
+
+A campaign's settings from its campaign.env (run_jobs.sh --like): the driver's script, events per job, the driver's arguments (input files found here: the same path, else the same place under this production/, checked against their checksums), TAG_PREFIX, the seed mode, and the file's text for the check.
 
 ## Working directory, seeds and paths
 

@@ -126,7 +126,7 @@ Au+Au: ../../data/auau_stats | p+p: ../../data/pp_ref
 import shutil
 import urllib.request
 
-ANALYSIS_ROOT = ("https://raw.githubusercontent.com/jhputschke/js-analysis/main/"
+ANALYSIS_ROOT = ("https://raw.githubusercontent.com/glacier-hic/glacier-analysis/main/"
                  "analysis_root/")
 
 def analysis_root_file(name):
@@ -885,7 +885,7 @@ All checks pass.
 
 ## Next steps
 
-- Everything about the ROOT files, the reader and the macros: [ROOT and C++](https://jhputschke.github.io/js-contrib/analysis/root/) and `analysis_root/README.md` in [glacier-analysis](https://github.com/jhputschke/js-analysis).
+- Everything about the ROOT files, the reader and the macros: [ROOT and C++](https://jhputschke.github.io/js-contrib/analysis/root/) and `analysis_root/README.md` in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).
 - Jets in Python, with embedding and the p+p reference: tutorial 08 and [Jets with FastJet](https://jhputschke.github.io/js-contrib/analysis/jets/).
 - The same files from Python, with uproot: tutorial 09.
 - The C++ map steps of the Z+jet analyses (FastJet, ρA, embedding): [ROOT and C++, section 6](https://jhputschke.github.io/js-contrib/analysis/root/#6-the-zjet-analyses-in-c).

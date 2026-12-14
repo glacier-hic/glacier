@@ -277,7 +277,7 @@ A whole campaign
 
 `HadronFileReader` reads the files of many production files (one per seed) as one data set, the way the hydro files of a campaign are read side by side rather than merged: events get a global index, `jet_event`/`background_event` work across seeds, and `hist`/`total`/`jet_minus_background` accumulate event by event over all files, with the background re-evaluated per event (jet-relative observables) and correct errors when a background is reused.
 
-### `pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO)`
+### `pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)`
 
 The hadron files of a whole campaign, read as one data set.
 
@@ -290,6 +290,8 @@ dN, err = reader.jet_minus_background(dphi_jet, bins, mask=soft_charged)
 ```
 
 `source` is a directory, a glob pattern (of particlize or hadron files), or a list of stems / particlize paths. Every production file needs its `<stem>_particlize.h5` (event count, the event -> background map, the file uuid) and whichever `<stem>_hadrons_<tag>.h5` hadronize.py made -- or, for run_prod_jet.py --hadrons-only, only its hadron files: the event record is then in the jet files' `units/` (`bg_unit`, `pthat_bin` ...) and the run's settings in their attributes (`hadrons_only`). With `check_uuid` a hadron file whose `source_uuid` is not its particlize file's `file_uuid` (hadrons-only: the jet file's) is refused: files renamed or mixed across runs cannot pair up silently.
+
+**Running campaigns.** A job holds its files locked while it writes them, and opening one then raises `FileLockedError`. `live=True` reads them anyway: without HDF5 file locking (the writers are not disturbed), and only the events every file of a production file has committed (`nunits_written`; bulk_bg also needs the event's background). `incomplete()` lists the production files still being written. To see the events committed since, close the reader and open a new one (HDF5 keeps one view of a file per process while it is open).
 
 **Tags.** The first argument of `hist` and `total` is one of `TAGS`, the four hadron files a production file can have, `<stem>_hadrons_<tag>.h5`:
 
@@ -319,6 +321,10 @@ True if every file's bulk_jet and bulk_bg were sampled correlated (hadronize.py 
 #### `duplicate_backgrounds()`
 
 Backgrounds found in more than one production file, as a list of `{"kind", "events"}`: `events` the global index of the first event using that background in each file. `kind` "identical": the same background leg bit for bit (particlize `events/bg_key`, a hash of it on the output grid); "probable": same production seed and the same number of freeze-out cells (`n_cells_bg`, which does not depend on the output grid) but another hash, as for the same collision written on another grid. Both come from campaigns run over the same seeds.
+
+#### `incomplete()`
+
+Stems of the production files whose particlize or hadron files are not marked complete: still being written (`live`), or from a job that did not finish.
 
 #### `precision(file_index)`
 
@@ -350,7 +356,7 @@ Window `k`'s cross section [mb] and its error over the whole campaign: the files
 
 #### `pthat_bin_acceptance(k)`
 
-Window `k`'s acceptance of the parton rapidity cut (run_prod_jet.py --parton-ymax) over the whole campaign: events kept / tried, and its binomial error. (1.0, 0.0) without a cut. The cross sections (`pthat_bin_sigma`) already include it (sigma_gen = Pythia's x kept/tried per file).
+Window `k`'s acceptance of the parton cuts (run_prod_jet.py --parton-ymax, --parton-ptmin, the trigger) over the whole campaign: events kept / tried, and its binomial error. (1.0, 0.0) without a cut. The cross sections (`pthat_bin_sigma`) already include it (sigma_gen = Pythia's x kept/tried per file).
 
 #### `events(selection=None)`
 

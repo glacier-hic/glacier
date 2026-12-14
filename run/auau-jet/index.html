@@ -954,6 +954,8 @@
       
         
       
+        
+      
     
     
     
@@ -1054,6 +1056,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -1289,6 +1319,17 @@
     <span class="md-ellipsis">
       
         The parton rapidity cut
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-parton-pt-cut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The parton pT cut
       
     </span>
   </a>
@@ -3396,6 +3437,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-parton-pt-cut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The parton pT cut
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#defaults-worth-knowing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3655,6 +3707,20 @@ the container <code>/opt/glacier/production/prod_jet</code>, Docker's start dire
   the first P jobs S seconds apart. Both are discussed in <a href="../clusters/#launch-settings">Clusters</a>.</li>
 <li>At the end, <code>OUTDIR/run_jobs.finished</code> is written; each job leaves <code>&lt;stem&gt;.log</code>,
   <code>&lt;stem&gt;.json</code> and <code>&lt;stem&gt;.xml</code>.</li>
+<li><strong>One campaign, one set of settings</strong> (since 1.2.0): <code>OUTDIR/campaign.env</code> holds the
+  campaign's settings (the driver, events per job, its options, the input files' checksums,
+  <code>TAG_PREFIX</code>, the seed mode, the image build or GLACIER release), written by the first run in
+  the format of the SLURM script's. A re-run with other settings stops and shows the lines that
+  differ, since finished jobs are skipped by seed and event count alone; <code>NJOBS</code>, <code>-j</code>, <code>--mps</code>,
+  <code>--stagger</code> may change. Input files are compared by checksum, so the same files under another
+  path (another machine, the container and a source checkout) match. <code>MANIFEST=warn</code> only says
+  so, <code>MANIFEST=off</code> skips the check; <code>--dry-run</code> reports a difference without stopping. A
+  source checkout between releases records its git version without comparing it.</li>
+<li><strong><code>--like OLD/campaign.env NJOBS [FIRST_SEED] [OUTDIR]</code></strong> runs another campaign's settings
+  again, e.g. the main run after a pilot: <code>./run_jobs.sh -j 4 --like pilot/campaign.env 200
+  out_main</code>. Fixed seeds need <code>FIRST_SEED</code> (the same repeats the pilot bit for bit, a new range
+  adds statistics); drawn seeds give new events, and should share the pilot's output root (one
+  seed registry), which the runner reminds you of.</li>
 <li><code>--eloss-threads -1</code> runs the showers of an event in parallel (X-SCAPE <code>&lt;Eloss&gt;&lt;nThreads&gt;</code>;
   off by default here). It changes the showers of a seed, and gains nothing measurable here:
   the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (<code>prod_isr</code>),
@@ -3763,6 +3829,19 @@ analysis acceptance: <code>--parton-ymax 0.6</code> (leading) is complete for je
 |η_jet| ≈ 0.4–0.5; for inclusive R = 0.4 jets at |η_jet| &lt; 0.6 use
 <code>--parton-ymax 0.7 --parton-y-mode any</code>. For wake hadrons at |η| &lt; η_max, about
 Y ≈ η_max + 1 with <code>any</code>.</p>
+<h3 id="the-parton-pt-cut">The parton pT cut<a class="headerlink" href="#the-parton-pt-cut" title="Permanent link">¶</a></h3>
+<p><code>--parton-ptmin PT</code> (GLACIER 1.2.0) keeps only events whose hardest shower-initiating parton
+has pT &gt; PT, cut after ISR and MPI. It is meant for a measurement with a high leading-jet
+threshold: the low p̂<sub>T</sub> windows needed for completeness (an ISR kick lifts their
+hardest parton above p̂<sub>T</sub>) then run only the events that can pass the trigger,
+instead of mostly events that cannot. Rejected events are regenerated before any shower or
+hydro, counted with <code>--parton-ymax</code> and the trigger, and the cross sections are Pythia's ×
+kept/tried of all cuts. As with the rapidity cut, PT must stay below the analysis threshold
+by the energy loss and the jet response it allows. Example, the CMS η-gap dijets (leading jet
+pT &gt; 130 GeV, glacier-analysis <code>analysis/dijet/README_pthat.md</code>):
+<code>--pthat-bins 60-105,105-125,125-150,150-600 --parton-ptmin 115</code> keeps 98.4 % of the selected
+cross section with about 2.6 times fewer events than the windows without it. In p+p (5.02
+TeV, no FSR) the cut keeps 4.2 % of 60–105 GeV and 72 % of 105–125 GeV.</p>
 <h3 id="defaults-worth-knowing">Defaults worth knowing<a class="headerlink" href="#defaults-worth-knowing" title="Permanent link">¶</a></h3>
 <ul>
 <li><strong>MUSIC's late time step.</strong> From τ = 3 fm/c MUSIC steps 0.05 fm/c instead of 0.02. The
@@ -3772,6 +3851,15 @@ Y ≈ η_max + 1 with <code>any</code>.</p>
   <code>--no-music2-restart</code> turns it off. Every job log says <code>restart</code> at the start, on or off.</li>
 <li><strong>EOS 91</strong> (hotQCD with the SMASH hadron list), which iSS decays itself; <code>--eos 9</code> only to
   rerun older campaigns.</li>
+<li><strong>The slim medium copy</strong> (since 1.2.0). MUSIC hands Matter, LBT and the liquefier a copy of
+  its evolution with e, s, T, vx, vy, vz per cell (24 instead of 112 bytes): a 3D Pb+Pb 0–10 %
+  job peaks at 12–13 GB instead of ~30, with bit-identical files. <code>--bulk-info full</code> gives the
+  whole <code>FluidCellInfo</code>, for modules that read P, π<sup>μν</sup>, Π or the μ's from the
+  framework's medium. The iSS, bulk and particlize files do not depend on it: MUSIC hands over
+  its own freeze-out surface. Every driver has the option (slim by default), and the jet and
+  Z+jet XMLs of <code>production/config/</code> set <code>&lt;slim_bulk_info&gt;1</code> for runs without a driver
+  (<code>runJetscape</code>, <code>glacier-run -u</code>). With a pre-equilibrium history in memory (the 2+1D
+  free-streaming chains) MUSIC keeps the full copy and the job says so.</li>
 <li><strong>The liquefier's frame</strong> is the Bjorken frame (<code>&lt;CausalLiquefier&gt;&lt;frame&gt;bjorken&lt;/frame&gt;</code>,
   <a href="../../about/physics/#5-energymomentum-deposition-the-causalliquefier">The physics</a>): forward
   droplets spread as midrapidity ones do. Campaigns made before 2026-11 used the lab frame,
@@ -3787,7 +3875,7 @@ Y ≈ η_max + 1 with <code>any</code>.</p>
     <code>run_jobs.sh</code>'s arguments (<code>./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid</code>, or
     from any folder <code>glacier-run-jobs --driver jet-wake -j 2 20 25 0 out_fluid --liquefier-frame fluid</code>).</li>
 <li><strong>Use a new output directory per frame:</strong> <code>run_jobs.sh</code> skips completed jobs whatever
-    their frame.</li>
+    their frame; its <code>campaign.env</code> stops a re-run with another frame in the same directory.</li>
 <li><strong>Needs an X-SCAPE with the option.</strong> The script refuses an older build; images from
     before 2026-11 have only the lab frame.</li>
 <li><strong>The frames compared</strong> on the same events (Au+Au, LHC Z+jet, single quarks at fixed
@@ -4022,8 +4110,8 @@ background sampled per window and the hadrons rounded:</p>
 <td><strong>2,160 events/h</strong> (1,080 per GPU), ~25 s per event in a loaded job</td>
 </tr>
 <tr>
-<td>GB10, <code>-j 4 --mps</code> (earlier code)</td>
-<td>336 events/h</td>
+<td>GB10, <code>-j 5 --mps</code>, <code>OMP_NUM_THREADS=4</code> (current code; not the campaign setting: one p̂<sub>T</sub> window, one background per 10 events, the AA22 3D grid of 87 × 87 × 60 cells, stage 2 in the job with <code>--hadrons-only</code>)</td>
+<td><strong>~1,240 events/h</strong>, ~14–15 s per event in a job, GPU ~95 % busy (2026-12; 336 with the code before the solver stop and the late time step)</td>
 </tr>
 <tr>
 <td>host memory per job</td>
@@ -4087,7 +4175,7 @@ settings (<code>config/AuAu_JS_tune_AA22_3d.xml</code>), options, outputs and co
   less than the rest: <a href="../clusters/#monitoring-a-campaign">Clusters, GPUs and monitoring</a>.</li>
 <li><strong>Move the files:</strong> <code>--what h5</code> (particlize + hadron files) for the analysis,
   <code>--what pair</code> for FNO training: <a href="../osdf/">Data on the OSDF</a>.</li>
-<li><strong>Analyse:</strong> <a href="../../analysis/hadrons/">Hadrons</a> (<a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>, cross-section weights,
+<li><strong>Analyse:</strong> <a href="../../analysis/hadrons/">Hadrons</a> (<a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>, cross-section weights,
   jet − background), <a href="../../analysis/jets/">Jets with FastJet</a>,
   <a href="../../analysis/root/">ROOT and C++</a> (<code>glacier-to-root</code>), <a href="../../analysis/bulk/">Bulk and flow</a>
   (Nch, [pT], vₙ{2}).</li>

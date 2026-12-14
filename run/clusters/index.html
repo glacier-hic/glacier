@@ -954,6 +954,8 @@
       
         
       
+        
+      
     
     
     
@@ -1054,6 +1056,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -1362,6 +1392,17 @@
   
     <nav class="md-nav" aria-label="SLURM: one GPU per array task">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#drivers-and-setups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drivers and setups
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#stage-2-on-cpu-nodes" class="md-nav__link">
@@ -3280,6 +3321,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#drivers-and-setups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drivers and setups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#stage-2-on-cpu-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3487,34 +3539,54 @@ rule holds without MPS: <code>OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOC
 <h2 id="slurm-one-gpu-per-array-task">SLURM: one GPU per array task<a class="headerlink" href="#slurm-one-gpu-per-array-task" title="Permanent link">¶</a></h2>
 <p><a href="https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh"><code>tools/slurm_prod_array.sh</code></a>
 runs a campaign as a job array in the production container: each task gets one GPU and runs
-<code>P</code> jobs on it with the launch settings above. SLURM gives whole GPUs, and only jobs in one
-allocation can share a GPU, so one SLURM job per production job would leave the GPUs mostly
-idle.</p>
-<p><strong>1. Pull the image</strong> once, on a login node (a <code>.sif</code> holds one CPU architecture; on x86
-login nodes with arm64 GPU nodes such as GH200, add <code>--arch arm64</code>):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>apptainer<span class="w"> </span>pull<span class="w"> </span>glacier_prod.sif<span class="w"> </span>docker://ghcr.io/glacier-hic/glacier-prod:cu126-&lt;date&gt;-&lt;commit&gt;
+<code>P</code> jobs on it with the launch settings above, with any production driver.
+<a href="https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh"><code>tools/slurm_hadronize.sh</code></a>
+is stage 2 on CPU nodes. SLURM gives whole GPUs, and only jobs in one allocation can share a
+GPU, so one SLURM job per production job would leave the GPUs mostly idle.</p>
+<p>The complete guide, with every setting, the resources per GPU type and examples for each
+production, is
+<a href="https://github.com/glacier-hic/glacier/blob/main/tools/README_SLURM.md"><code>tools/README_SLURM.md</code></a>.
+Copy the two scripts and that README to the cluster: nothing else from a checkout is needed,
+the drivers, XMLs and tools are in the image.</p>
+<p><strong>1. Set up the site and pull the image</strong> once, on a login node. Apptainer is a module on most
+clusters (<code>module spider apptainer</code>; the name may differ); <code>MODULES=apptainer</code> makes every
+task load it in its own shell too. The pull's cache and the output belong on scratch, not in
+<code>$HOME</code> (<code>WORK</code> is bound to <code>/work</code> and gets the campaign's files; sites name their scratch
+space differently, so set it yourself). A <code>.sif</code> holds one CPU architecture; on x86 login
+nodes with arm64 GPU nodes such as GH200, add <code>--arch arm64</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ml<span class="w"> </span>apptainer
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">MODULES</span><span class="o">=</span>apptainer<span class="w"> </span><span class="nv">WORK</span><span class="o">=</span><span class="nv">$SCRATCH</span>/xscape_prod
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">APPTAINER_CACHEDIR</span><span class="o">=</span><span class="nv">$SCRATCH</span>/.apptainer<span class="w"> </span><span class="nv">APPTAINER_TMPDIR</span><span class="o">=</span><span class="nv">$SCRATCH</span>/.apptainer/tmp
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$APPTAINER_TMPDIR</span><span class="w">                 </span><span class="c1"># for the pull; the jobs use the node's own disk</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>apptainer<span class="w"> </span>pull<span class="w"> </span>glacier_prod.sif<span class="w"> </span>docker://ghcr.io/glacier-hic/glacier-prod:cu126-&lt;date&gt;-&lt;commit&gt;
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif
 </code></pre></div>
+<p>On the compute nodes each task points <code>APPTAINER_TMPDIR</code> at the node's own disk (<code>NODE_TMP</code>,
+default the job's <code>$SLURM_TMPDIR</code> or <code>$TMPDIR</code>, else <code>/tmp</code>) and removes its folder at the end.
+Most sites mount the <code>.sif</code> as it is; where a site's Apptainer converts it into a temporary
+folder on every exec (<code>INFO: Converting SIF file to temporary sandbox...</code>, ~5 GB and ~1 min
+each), the task unpacks it once there and runs from the copy (<code>UNPACK=auto</code>, the default;
+<code>UNPACK=1</code> at once, <code>0</code> never). <code>--check</code> says which kind your site is.</p>
 <p><strong>2. Make the LBT table cache once</strong> with one 1-event job (otherwise 20 tasks starting
 together each write their own copy; add your site's <code>-p</code>/<code>-A</code>):</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">From any folder</label><label for="__tabbed_1_2">In the production folder</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">PROD</span><span class="o">=</span>/opt/glacier/production/prod_jet
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">WORK</span><span class="o">=</span><span class="nv">$SCRATCH</span>/xscape_prod<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>srun<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mem<span class="o">=</span>16G<span class="w"> </span>--time<span class="o">=</span><span class="m">0</span>:20:00<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK</span><span class="s2">:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/lbt_cache/init<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span>--seed-registry<span class="w"> </span>none<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"LBT:"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>rm<span class="w"> </span>-r<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache/init<span class="w">                 </span><span class="c1"># the test event, not needed</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>srun<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mem<span class="o">=</span>16G<span class="w"> </span>--time<span class="o">=</span><span class="m">0</span>:20:00<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK</span><span class="s2">:/work"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SIF</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/lbt_cache/init<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span>--seed-registry<span class="w"> </span>none<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"LBT:"</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>rm<span class="w"> </span>-r<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache/init<span class="w">                 </span><span class="c1"># the test event, not needed</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">PROD</span><span class="o">=</span>/opt/glacier/production/prod_jet
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">WORK</span><span class="o">=</span><span class="nv">$SCRATCH</span>/xscape_prod<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>srun<span class="w"> </span>--gres<span class="o">=</span>gpu:1<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--mem<span class="o">=</span>16G<span class="w"> </span>--time<span class="o">=</span><span class="m">0</span>:20:00<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK</span><span class="s2">:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK</span><span class="s2">:/work"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SIF</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>/work/lbt_cache/init<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span>--seed-registry<span class="w"> </span>none<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"LBT:"</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>rm<span class="w"> </span>-r<span class="w"> </span><span class="nv">$WORK</span>/lbt_cache/init<span class="w">                 </span><span class="c1"># the test event, not needed</span>
@@ -3525,26 +3597,116 @@ together each write their own copy; add your site's <code>-p</code>/<code>-A</co
 <p>The <code>grep</code> shows <code>LBT: wrote the table cache /work/lbt_cache/lbt_tables_v1.bin</code>. Where arm64
 and amd64 nodes share a file system, keep one file per architecture
 (<code>LBT_CACHE=/work/lbt_cache/lbt_tables_v1_arm64.bin</code>).</p>
-<p><strong>3. A trial, then the campaign</strong> (from a glacier checkout):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># trial: 2 tasks, 2 jobs of 15 events each</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nv">EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-1<span class="w"> </span>--time<span class="o">=</span><span class="m">2</span>:00:00<span class="w"> </span>tools/slurm_prod_array.sh
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nv">EXTRA_ARGS</span><span class="o">=</span><span class="s2">"--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>tools/slurm_prod_array.sh
+<p><strong>3. Check, try, run.</strong> <code>--dry-run</code> prints a task's settings and container command on the
+login node; <code>--check</code> also asks the image (the driver, every input file, the first jobs'
+commands). Everything after <code>--</code> goes to every job's driver:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">ARGS</span><span class="o">=</span><span class="s2">"--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span>bash<span class="w"> </span>tools/slurm_prod_array.sh<span class="w"> </span>--check<span class="w"> </span>--<span class="w"> </span><span class="nv">$ARGS</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># trial: 2 tasks, 2 jobs of 15 events each</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">CAMPAIGN</span><span class="o">=</span>trial<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="nv">P</span><span class="o">=</span><span class="m">2</span><span class="w"> </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-1<span class="w"> </span>--time<span class="o">=</span><span class="m">2</span>:00:00<span class="w"> </span>tools/slurm_prod_array.sh<span class="w"> </span>--<span class="w"> </span><span class="nv">$ARGS</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># stage 2 submitted with it (each stage-2 task starts when its stage-1 task has finished)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="nv">NJOBS</span><span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="nv">HADRONIZE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">HAD_SBATCH</span><span class="o">=</span><span class="s2">"-p cpu"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>tools/slurm_prod_array.sh<span class="w"> </span>--<span class="w"> </span><span class="nv">$ARGS</span>
 </code></pre></div>
-<p>The defaults, <code>P=10</code> jobs per GPU with <code>--gres=gpu:1 --cpus-per-task=20 --mem=96G</code>, are an
-A100's or A40's share of a node; for other GPUs pass <code>P</code> and the <code>sbatch</code> options (e.g. V100s:
-<code>P=8 … sbatch --cpus-per-task=16 --mem=64G</code>). The script sets <code>OMP_NUM_THREADS = cpus / P</code>
-itself (and warns below 2). At the 3090's measured rate, that 12,000-event campaign is ~11
+<p><code>PRESET=auau_jet</code> takes the same driver options (and 45 events per job) from
+<code>tools/prod_presets.json</code>, the presets of <a href="../../reference/tools/"><code>prodwizard.py</code></a>. The defaults,
+<code>P=10</code> jobs per GPU with <code>--gres=gpu:1 --cpus-per-task=20 --mem=96G</code>, are an A100's or A40's
+share of a node; for other GPUs pass <code>P</code> and the <code>sbatch</code> options (e.g. V100s:
+<code>P=8 … sbatch --cpus-per-task=16 --mem=64G</code>). Pb+Pb jobs need ~11 GB each (plan): about half
+as many per GPU at the same <code>--mem</code>, ~350–550 events/h on an A40 or A100 (estimate; the table
+per GPU type is in <code>README_SLURM.md</code>). The script sets <code>OMP_NUM_THREADS = cpus / P</code>
+itself, the CPUs shared equally (and warns below 2); <code>OMP_THREADS=3</code> sets it instead, also above
+the share (10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box). At the 3090's measured rate, that 12,000-event campaign is ~11
 GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.</p>
+<h3 id="drivers-and-setups">Drivers and setups<a class="headerlink" href="#drivers-and-setups" title="Permanent link">¶</a></h3>
+<p><code>DRIVER=</code> picks what runs (<code>run_jobs.sh --driver</code>), with its own defaults; <code>XML=</code>, <code>GRID=</code> and
+<code>HADRONIZE_XML=</code> pick the setup by its name in the image's <code>config/</code>, or a file of yours given
+with a path (<code>XML=./my.xml</code>, <code>XML=$HOME/xml/my.xml</code>: its folder is bound read-only into the
+container; it must be on a file system the compute nodes see; a bare name is always the
+image's, with a warning if a file of that name is in the current folder), and <code>XML_SET=</code> edits
+it (<code>--xml-set</code>):</p>
 <table>
 <thead>
 <tr>
-<th>variable</th>
+<th><code>DRIVER</code></th>
+<th>runs</th>
+<th><code>EVENTS</code></th>
+<th>GPU</th>
+<th>LBT cache</th>
+<th>stage 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jet-wake</code> (default; <code>PROD=auau</code>)</td>
+<td>the jet and its wake, two hydro legs</td>
+<td>45</td>
+<td>yes</td>
+<td>yes</td>
+<td>with <code>--write-particlize</code></td>
+</tr>
+<tr>
+<td><code>jet</code></td>
+<td>one hydro leg, recoils and holes, no wake</td>
+<td>40</td>
+<td>yes</td>
+<td>yes</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>jet-wake-2d</code></td>
+<td>the wake in 2+1D hydro</td>
+<td>100</td>
+<td>yes</td>
+<td>yes</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>vacuum</code></td>
+<td>the p+p reference</td>
+<td>500</td>
+<td><strong>no</strong>: submit with <code>--gres=none</code></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>hydro</code></td>
+<td>the 3+1D medium alone (FNO training data)</td>
+<td>25</td>
+<td>yes</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>isr</code> (<code>PROD=oo</code>)</td>
+<td>O+O and p+p with ISR</td>
+<td>60</td>
+<td>yes</td>
+<td>with <code>--eloss matter+lbt</code></td>
+<td>the bulk</td>
+</tr>
+</tbody>
+</table>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Pb+Pb with one hydro leg, 10 jets per hydro event</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">DRIVER</span><span class="o">=</span>jet<span class="w"> </span><span class="nv">XML</span><span class="o">=</span>PbPb_0_10_jet.xml<span class="w"> </span><span class="nv">GRID</span><span class="o">=</span>grid_PbPb.yaml<span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">40</span><span class="w"> </span>sbatch<span class="w"> </span>tools/slurm_prod_array.sh<span class="w"> </span>--<span class="w"> </span>--reuse<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># its p+p reference, on CPUs</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">DRIVER</span><span class="o">=</span>vacuum<span class="w"> </span><span class="nv">XML</span><span class="o">=</span>pp19_5020.xml<span class="w"> </span><span class="nv">EVENTS</span><span class="o">=</span><span class="m">5000</span><span class="w"> </span>sbatch<span class="w"> </span>--gres<span class="o">=</span>none<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">32</span><span class="w"> </span>tools/slurm_prod_array.sh
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># your own XML (on a shared file system), with an energy-loss change</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">XML</span><span class="o">=</span><span class="nv">$PWD</span>/xml/AuAu_mine.xml<span class="w"> </span><span class="nv">XML_SET</span><span class="o">=</span><span class="s2">"Eloss/Matter/Q0=1.5"</span><span class="w"> </span>sbatch<span class="w"> </span>tools/slurm_prod_array.sh<span class="w"> </span>--<span class="w"> </span>--write-particlize<span class="w"> </span>both
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># O+O, hadron files only</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nv">DRIVER</span><span class="o">=</span>isr<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>OO_c1<span class="w"> </span>sbatch<span class="w"> </span>--mem<span class="o">=</span>40G<span class="w"> </span>tools/slurm_prod_array.sh<span class="w"> </span>--<span class="w"> </span>--bulk-hadrons<span class="w"> </span><span class="m">10</span><span class="w"> </span>--no-particlize<span class="w"> </span>--no-hydro-file
+</code></pre></div>
+<p>The script refuses, before anything is submitted, events per job that are not a multiple of
+the reuse (<code>--reuse N</code>, or pT̂ windows × <code>--jets-per-bin</code>: <code>jet-wake</code> reuses its background
+leg for those events), and warns where setup and driver don't fit (an A+A XML for <code>vacuum</code>, a
+Pb+Pb XML without <code>grid_PbPb.yaml</code>, …).</p>
+<table>
+<thead>
+<tr>
+<th>setting</th>
 <th>default</th>
 <th></th>
 </tr>
@@ -3558,59 +3720,89 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.</p>
 <tr>
 <td><code>WORK</code></td>
 <td><code>$SCRATCH/xscape_prod</code></td>
-<td>bound to <code>/work</code>; writable, shared by the tasks</td>
+<td>bound to <code>/work</code>; writable, shared by the tasks: set it to the site's scratch space</td>
 </tr>
 <tr>
-<td><code>PROD</code></td>
-<td><code>auau</code></td>
-<td><code>oo</code> runs <code>prod_isr</code></td>
+<td><code>MODULES</code></td>
+<td></td>
+<td>modules each task loads first, e.g. <code>apptainer</code></td>
+</tr>
+<tr>
+<td><code>NODE_TMP</code>, <code>UNPACK</code></td>
+<td>the job's <code>$SLURM_TMPDIR</code>/<code>$TMPDIR</code>, <code>auto</code></td>
+<td>node-local folder for Apptainer's temporary files; unpack the image once per task where the site converts the SIF on every exec</td>
+</tr>
+<tr>
+<td><code>DRIVER</code>, <code>PRESET</code></td>
+<td><code>jet-wake</code></td>
+<td>the driver; or a production of <code>prod_presets.json</code></td>
+</tr>
+<tr>
+<td><code>XML</code>, <code>GRID</code>, <code>HADRONIZE_XML</code>, <code>XML_SET</code></td>
+<td>the driver's</td>
+<td>the setup (a name in <code>config/</code>, a file here, or a container path) and its edits</td>
 </tr>
 <tr>
 <td><code>CAMPAIGN</code>, <code>NJOBS</code>, <code>EVENTS</code>, <code>P</code></td>
-<td></td>
+<td>per driver, 40, per driver, 10</td>
 <td>campaign name, jobs per task, events per job, jobs at once per GPU</td>
 </tr>
 <tr>
-<td><code>EXTRA_ARGS</code></td>
-<td></td>
-<td>options for the driver (<code>run_prod_jet.py</code> / <code>run_prod_oo_isr.py</code>)</td>
-</tr>
-<tr>
-<td><code>BINDS</code></td>
-<td></td>
-<td>more binds, e.g. <code>"$PWD/xml:/xml"</code> for your own XML</td>
+<td><code>OMP_THREADS</code></td>
+<td><code>--cpus-per-task</code> / <code>P</code></td>
+<td>threads per job (<code>OMP_NUM_THREADS</code>)</td>
 </tr>
 <tr>
 <td><code>TAG_PREFIX</code></td>
-<td>the production's</td>
+<td>the XML's system</td>
 <td>file names, e.g. <code>PbPb_0_30_seed</code></td>
 </tr>
 <tr>
 <td><code>SEED_MODE</code></td>
 <td><code>registry</code></td>
-<td><code>ranges</code> with <code>SEED_BASE</code>: task t runs seeds <code>SEED_BASE + t·NJOBS …</code>, no cross-node lock needed</td>
+<td><code>ranges</code> with <code>SEED_BASE</code>: task t runs seeds <code>SEED_BASE + t·NJOBS …</code>, no cross-node lock needed; the same <code>SEED_BASE</code> in two campaigns gives paired comparisons</td>
 </tr>
 <tr>
 <td><code>MUSIC_CUDA_SYNC</code>, <code>LBT_CACHE</code>, <code>STAGGER</code>, <code>USE_MPS</code></td>
-<td><code>block</code>, <code>/work/lbt_cache/lbt_tables_v1.bin</code>, 12, 0</td>
+<td><code>block</code>, per driver, 12 for <code>jet-wake</code>/<code>jet</code>, 0</td>
 <td>the launch settings (<code>LBT_CACHE=none</code>, <code>STAGGER=0</code> to turn off)</td>
 </tr>
 <tr>
-<td><code>CHECK_DEPOSITION</code></td>
-<td>1</td>
-<td>after the jobs, flag jobs whose droplets per event fall below half the median</td>
+<td><code>HADRONIZE</code>, <code>HAD_SBATCH</code>, <code>HAD_ARGS</code></td>
+<td>0</td>
+<td>1: submit stage 2 with it</td>
+</tr>
+<tr>
+<td><code>BINDS</code></td>
+<td></td>
+<td>more binds, e.g. <code>"$PWD/xml:/xml"</code></td>
+</tr>
+<tr>
+<td><code>MANIFEST</code></td>
+<td><code>check</code></td>
+<td>refuse a resubmission whose settings differ from the campaign's <code>campaign.env</code> (<code>warn</code>, <code>off</code>)</td>
 </tr>
 <tr>
 <td><code>DRY_RUN</code></td>
 <td>0</td>
-<td>1 (or <code>--dry-run</code> as the argument): print the task's settings and container command, run nothing; on the login node, <code>DRY_RUN=1 bash tools/slurm_prod_array.sh</code></td>
+<td>1 (<code>--dry-run</code>), 2 (<code>--check</code>)</td>
 </tr>
 </tbody>
 </table>
+<p>Settings can also be given as <code>NAME=VALUE</code> arguments before <code>--</code>
+(<code>sbatch tools/slurm_prod_array.sh DRIVER=jet EVENTS=40 -- --reuse 10</code>); <code>EXTRA_ARGS="…"</code>, the
+driver options as one string, works as before.</p>
 <ul>
 <li><strong>Output:</strong> <code>WORK/CAMPAIGN/t000/</code>, <code>t001/</code>, … with one shared seed registry
   <code>WORK/CAMPAIGN/seeds_used.tsv</code>. The script checks that file locks work across nodes, or use
   <code>SEED_MODE=ranges</code>.</li>
+<li><strong>One campaign, one set of settings:</strong> the first task writes <code>WORK/CAMPAIGN/campaign.env</code>
+  (driver, options, the input files' checksums, the image build); a resubmission with other
+  settings stops and shows the difference, since finished jobs are skipped by seed and event
+  count alone. Each task's directory also gets the runner's own (<code>tNNN/campaign.env</code>), the same
+  file as local and 2-GPU runs write. <code>run_jobs.sh --like WORK/CAMPAIGN/campaign.env NJOBS
+  [FIRST_SEED] OUTDIR</code> repeats a SLURM campaign's settings on one machine
+  (<a href="../commands/#2-a-campaign-run_jobssh-or-glacier-run-jobs">The run commands</a>).</li>
 <li><strong>Restarting:</strong> submit the same command again; each task skips its finished jobs. A task
   that runs out of time resumes.</li>
 <li><strong>Time:</strong> at ~25 s per event in a loaded job, a 15-event job takes ~6–7 min; allow 2× on
@@ -3620,22 +3812,23 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.</p>
 <li><strong>Disk:</strong> one fast GPU can write more than an OSDF upload takes (an L40S up to ~0.7 TB/h
   with pair files). Use <code>--particlize-only</code> unless the hydro history is needed, and
   <code>upload_follow.py</code> (<a href="../osdf/#uploading-while-a-production-runs">Data on the OSDF</a>).</li>
-<li><strong>O+O:</strong> <code>PROD=oo CAMPAIGN=OO_c1 EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G tools/slurm_prod_array.sh</code>.</li>
 </ul>
 <h3 id="stage-2-on-cpu-nodes">Stage 2 on CPU nodes<a class="headerlink" href="#stage-2-on-cpu-nodes" title="Permanent link">¶</a></h3>
-<p><a href="https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh"><code>tools/slurm_hadronize.sh</code></a>
-hadronizes the campaign with the same image, without a GPU: task <em>t</em> runs <code>run_hadronize.py</code>
-on <code>WORK/CAMPAIGN/t&lt;ttt&gt;/</code>, the directory of stage-1 task <em>t</em>, one process per core.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">SIF</span><span class="o">=</span><span class="nv">$PWD</span>/glacier_prod.sif<span class="w"> </span><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>tools/slurm_hadronize.sh
+<p><code>slurm_hadronize.sh</code> hadronizes the campaign with the same image, without a GPU: task <em>t</em> runs
+<code>run_hadronize.py</code> on <code>WORK/CAMPAIGN/t&lt;ttt&gt;/</code>, the directory of stage-1 task <em>t</em>, one process
+per core. <code>HADRONIZE=1</code> in stage 1 submits it; by hand:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">CAMPAIGN</span><span class="o">=</span>pth10-40_eta06_c2<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nv">HAD_ARGS</span><span class="o">=</span><span class="s2">"--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-19<span class="w"> </span>tools/slurm_hadronize.sh
 </code></pre></div>
 <ul>
 <li>Defaults: <code>--cpus-per-task=16 --mem=32G</code>; <code>HAD_ARGS</code> defaults to
   <code>--oversample 400 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8</code>. <strong>Keep <code>HAD_ARGS</code> the same
   for every task and resubmission.</strong></li>
-<li><code>PROD=oo</code> hadronizes the O+O bulk (<code>--tags bulk_bg</code> is added); <code>INPUTS="/work/…"</code> takes other
-  inputs (directories, particlize files or quoted globs, as paths inside the container).</li>
+<li>The campaign's driver comes from its <code>campaign.env</code>: an <code>isr</code> campaign hadronizes the O+O bulk
+  (<code>--tags bulk_bg</code> is added), and stage 1's <code>HADRONIZE_XML</code> is passed on. <code>INPUTS="/work/…"</code>
+  takes other inputs (directories, particlize files or quoted globs, as paths inside the
+  container); <code>--check</code> shows <code>run_hadronize.py</code>'s plan.</li>
 <li>Memory ~1.6–1.7 GB per process: ask for ~2 GB per core. One process does ~340 Au+Au
   events/h at 500 oversamples, so ~6–7 cores keep up with 2,000 events/h of stage 1.</li>
 </ul>
@@ -3649,29 +3842,33 @@ starts one container per GPU, each running <code>run_jobs.sh</code> with MPS, gu
 upload every finished job to the OSDF while the campaign runs.
 <a href="https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh"><code>tools/launch_2gpu_oo.sh</code></a>
 does the same for O+O. Run them from <code>tools/</code> of a glacier checkout:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">cd</span><span class="w"> </span>glacier/tools
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># Au+Au with the defaults: 10 jobs per GPU, 3 threads, shared LBT tables, staggered start,</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># blocking CUDA sync; 60 jobs x 45 events (a multiple of 20 jobs)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>nohup<span class="w"> </span>./launch_2gpu.sh<span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="m">45</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/data/camp_pth3<span class="w"> </span>--campaign<span class="w"> </span>pth3<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span>--pthat-bins<span class="w"> </span><span class="m">10</span>-20,20-30,30-40<span class="w"> </span>--jets-per-bin<span class="w"> </span><span class="m">5</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>&gt;<span class="w"> </span>/data/camp_pth3.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># O+O, hadron files only (defaults: 8 jobs per GPU, 3 threads, MUSIC_CUDA_SYNC=block, MPS)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>nohup<span class="w"> </span>./launch_2gpu_oo.sh<span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/data/OO_had<span class="w"> </span>--campaign<span class="w"> </span>had1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span>--bulk-hadrons<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-particlize<span class="w"> </span>--no-hydro-file<span class="w"> </span>&gt;<span class="w"> </span>/data/OO_had.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>glacier/tools
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Au+Au with the defaults: 10 jobs per GPU, 3 threads, shared LBT tables, staggered start,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># blocking CUDA sync; 60 jobs x 45 events (a multiple of 20 jobs)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-prod:cu126<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>nohup<span class="w"> </span>./launch_2gpu.sh<span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="m">45</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/data/camp_pth3<span class="w"> </span>--campaign<span class="w"> </span>pth3<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span>--pthat-bins<span class="w"> </span><span class="m">10</span>-20,20-30,30-40<span class="w"> </span>--jets-per-bin<span class="w"> </span><span class="m">5</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span>--write-particlize<span class="w"> </span>both<span class="w"> </span>&gt;<span class="w"> </span>/data/camp_pth3.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># O+O, hadron files only (defaults: 8 jobs per GPU, 3 threads, MUSIC_CUDA_SYNC=block, MPS)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>nohup<span class="w"> </span>./launch_2gpu_oo.sh<span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>/data/OO_had<span class="w"> </span>--campaign<span class="w"> </span>had1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span>--bulk-hadrons<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-particlize<span class="w"> </span>--no-hydro-file<span class="w"> </span>&gt;<span class="w"> </span>/data/OO_had.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
 </code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>./launch_2gpu.sh [options] NJOBS EVENTS_PER_JOB [FIRST_SEED] [OUTBASE] [driver / run_jobs.sh options]
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>./launch_2gpu.sh [options] NJOBS EVENTS_PER_JOB [FIRST_SEED] [OUTBASE] [driver / run_jobs.sh options]
 </code></pre></div>
 <ul>
 <li><strong>NJOBS</strong> is the total: GPU0 gets the first half, GPU1 the rest. Output goes to
   <code>OUTBASE/gpu0/</code> and <code>OUTBASE/gpu1/</code>, with a shared seed registry. With <code>FIRST_SEED 0</code> both
   directories hold files of the same names (different seeds): keep the directories.</li>
+<li><strong>The campaign's settings</strong> (since 1.2.0): each GPU's directory gets a <code>campaign.env</code> (the
+  driver, events per job, its options, the input files' checksums, the image build); a re-run
+  with other settings stops and shows the difference (<code>MANIFEST=warn</code> to go on). NJOBS may
+  grow.</li>
 <li><strong>Options before NJOBS:</strong> <code>--lbt-cache FILE</code> (Au+Au default <code>/work/lbt_cache/lbt_tables_v1.bin</code>,
   made first if missing, ~1 min; <code>none</code> turns it off), <code>--stagger S</code> (Au+Au default 12; <code>0</code> off),
   <code>--min-free SIZE</code> (the disk guard: stops both containers below SIZE free, default <code>50G</code>),
   <code>--dry-run</code> (prints the containers' commands, and the LBT cache job if the file is missing,
-  and starts nothing; no docker needed), and the upload options <code>--upload REMOTE</code>, <code>--delete none|pair|all</code>, <code>--keep-free SIZE</code>,
+  and starts nothing; no docker needed), and the upload options <code>--upload REMOTE</code>, <code>--delete KINDS</code> (<code>none</code>, <code>pair</code>, <code>all</code>, <code>hadrons</code>, …: <a href="../osdf/#uploading-while-a-production-runs">the kinds</a>), <code>--keep-free SIZE</code>,
   <code>--verify-every N</code> (<a href="../osdf/#uploading-while-a-production-runs">Data on the OSDF</a>).</li>
 <li><strong>Environment:</strong> <code>IMAGE</code>, <code>JOBS_PER_GPU</code> (default 10; O+O 8), <code>OMP_THREADS</code> (default 3),
   <code>WORKDIR</code> (mounted as <code>/work</code>, default <code>$HOME/prod_test</code>), <code>MUSIC_CUDA_SYNC</code> (default
@@ -3687,23 +3884,23 @@ files only. Details: <a href="https://github.com/glacier-hic/glacier/blob/main/t
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">From any folder</label><label for="__tabbed_2_2">In the production folder</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">3</span>,OMP_WAIT_POLICY<span class="o">=</span>passive,MUSIC_CUDA_SYNC<span class="o">=</span>block<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s1">  trap "kill \$(jobs -p) 2&gt;/dev/null; wait" INT TERM</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="s1">  CUDA_VISIBLE_DEVICES=0 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &amp;</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="s1">  CUDA_VISIBLE_DEVICES=1 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &amp;</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="s1">  wait'</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">3</span>,OMP_WAIT_POLICY<span class="o">=</span>passive,MUSIC_CUDA_SYNC<span class="o">=</span>block<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="s1">  trap "kill \$(jobs -p) 2&gt;/dev/null; wait" INT TERM</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="s1">  CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &amp;</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s1">  CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &amp;</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="s1">  CUDA_VISIBLE_DEVICES=0 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &amp;</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s1">  CUDA_VISIBLE_DEVICES=1 glacier-run-jobs --driver jet-wake -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &amp;</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s1">  wait'</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>apptainer<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--nv<span class="w"> </span>--env<span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">3</span>,OMP_WAIT_POLICY<span class="o">=</span>passive,MUSIC_CUDA_SYNC<span class="o">=</span>block<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>--env<span class="w"> </span><span class="nv">LBT_TABLE_CACHE</span><span class="o">=</span>/work/lbt_cache/lbt_tables_v1.bin<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span>--pwd<span class="w"> </span><span class="s2">"</span><span class="nv">$PROD</span><span class="s2">"</span><span class="w"> </span>--bind<span class="w"> </span><span class="s2">"</span><span class="nv">$SCRATCH</span><span class="s2">/prod:/work"</span><span class="w"> </span>glacier_prod.sif<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="s1">  trap "kill \$(jobs -p) 2&gt;/dev/null; wait" INT TERM</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="s1">  CUDA_VISIBLE_DEVICES=0 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu0 24 45 0 /work/AuAu/gpu0 --write-particlize both &amp;</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="s1">  CUDA_VISIBLE_DEVICES=1 ./run_jobs.sh -j 8 --stagger 12 --campaign AuAu_gpu1 24 45 0 /work/AuAu/gpu1 --write-particlize both &amp;</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="s1">  wait'</span>
 </code></pre></div>
 </div>
 </div>
@@ -3715,11 +3912,11 @@ what the jobs write (their logs, <code>.json</code> summaries and the <code>run_
 done / running / failed, events, events/h, the ETA, disk per event, the failed jobs with their
 last log lines, the deposition check, edge hits, skipped events and the most frequent
 warnings. It works on Docker, SLURM and Mac output alike, during a run or after.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w">                  </span><span class="c1"># OUTBASE: its gpu0/, gpu1/, ... (or t000/, ...) are taken</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--njobs<span class="w"> </span><span class="m">100</span><span class="w">      </span><span class="c1"># count the jobs not started yet too</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--watch<span class="w">          </span><span class="c1"># live view, every 10 s</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--tui<span class="w">            </span><span class="c1"># terminal UI: sort, filter, a job's details and live log</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--all<span class="w">            </span><span class="c1"># every job; exit code 1 if one failed or is flagged</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w">                  </span><span class="c1"># OUTBASE: its gpu0/, gpu1/, ... (or t000/, ...) are taken</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--njobs<span class="w"> </span><span class="m">100</span><span class="w">      </span><span class="c1"># count the jobs not started yet too</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--watch<span class="w">          </span><span class="c1"># live view, every 10 s</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--tui<span class="w">            </span><span class="c1"># terminal UI: sort, filter, a job's details and live log</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>tools/jobmon.py<span class="w"> </span>/data/c1<span class="w"> </span>--all<span class="w">            </span><span class="c1"># every job; exit code 1 if one failed or is flagged</span>
 </code></pre></div>
 <p>With the Mac wheel the command is <code>glacier-jobmon</code>. It needs only the standard library; <code>--watch</code> uses <code>rich</code> if installed and <code>--tui</code> needs
 <code>textual</code> (both in the <a href="../../install/analysis-env/">analysis environment</a>). For a workshop,
@@ -3732,16 +3929,20 @@ the TUI runs in a browser: <code>textual serve "tools/jobmon.py /data/c1 --tui"<
 <li>The drivers' <code>event … done in</code> lines reach the log in blocks, so event counts jump by
   ~10–15 at a time; <code>PYTHONUNBUFFERED=1</code> in the jobs' environment avoids it. The s per event
   are exact.</li>
+<li>The hadron files of a running campaign hold every finished event (<code>--hadrons-only</code> commits
+  each one), but the jobs keep them locked: read them with <code>HadronFileReader(OUTDIR,
+  live=True)</code>, which takes the events every file has committed and leaves the jobs
+  undisturbed. Close it and open a new one to see later events.</li>
 </ul>
 <p><strong>The deposition check.</strong> Once, in ~250 campaign jobs, all events of one job lost almost no
 jet energy (1–5 droplets per event instead of 13–34), with a correct background and no
 warning in the log; the same seed alone was normal. Check every campaign for it:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>tools/check_deposition.py<span class="w"> </span>/work/AuAu_a<span class="w">                     </span><span class="c1"># every job summary below it</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>tools/check_deposition.py<span class="w"> </span>/data/c1/gpu0<span class="w"> </span>/data/c1/gpu1<span class="w">      </span><span class="c1"># one campaign in two directories</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>tools/check_deposition.py<span class="w"> </span>/work/AuAu_a<span class="w">                     </span><span class="c1"># every job summary below it</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>tools/check_deposition.py<span class="w"> </span>/data/c1/gpu0<span class="w"> </span>/data/c1/gpu1<span class="w">      </span><span class="c1"># one campaign in two directories</span>
 </code></pre></div>
 <p>It flags a job whose droplets per event fall below half the campaign's median (<code>--fraction</code>)
 and exits 1 if one is flagged. To redo it, move its files (<code>&lt;stem&gt;.*</code>) out of OUTDIR and run
-the campaign's command again. <code>slurm_prod_array.sh</code> runs it on each task's directory.</p>
+the campaign's command again. <code>slurm_prod_array.sh</code> runs it on each <code>jet-wake</code> task's directory.</p>
 <h2 id="checking-a-run">Checking a run<a class="headerlink" href="#checking-a-run" title="Permanent link">¶</a></h2>
 <p>In a job log, <code>OUTDIR/&lt;stem&gt;.log</code>:</p>
 <div class="wrap-first">
@@ -3859,6 +4060,14 @@ the campaign's command again. <code>slurm_prod_array.sh</code> runs it on each t
 <tr>
 <td><code>unrecognized arguments: --late-dtau</code> (or <code>--no-music2-restart</code>)</td>
 <td>an older image without the option: drop it</td>
+</tr>
+<tr>
+<td>the logo at the top of a job log shows as <code>&lt;E2&gt;&lt;95&gt;&lt;B1&gt;…</code> or boxes</td>
+<td>the log is viewed in a locale that is not UTF-8 (<code>less</code> under <code>LANG=C</code>: <code>LESSCHARSET=utf-8</code>). A job whose own locale is not UTF-8 writes an ASCII logo; <code>GLACIER_BANNER=ascii</code> (or <code>off</code>, no logo) in the jobs' environment forces it</td>
+</tr>
+<tr>
+<td><code>… is locked: a job is still writing it</code> when reading the hadron files</td>
+<td>the jobs are still running: <code>HadronFileReader(OUTDIR, live=True)</code> reads the events they have committed (<code>incomplete()</code> lists the files still being written), or set <code>HDF5_USE_FILE_LOCKING=FALSE</code></td>
 </tr>
 <tr>
 <td>a failed job</td>

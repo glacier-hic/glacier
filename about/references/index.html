@@ -898,17 +898,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#measurements-the-zjet-setup-is-built-for" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Measurements the Z+jet setup is built for
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1164,6 +1153,8 @@
       
         
       
+        
+      
     
     
     
@@ -1261,6 +1252,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3439,17 +3458,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#measurements-the-zjet-setup-is-built-for" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Measurements the Z+jet setup is built for
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3493,19 +3501,28 @@ number below links to the paper's abstract page. For BibTeX entries, look up the
 on <a href="https://inspirehep.net">INSPIRE-HEP</a>. Which module does what is explained in
 <a href="../physics/">The physics</a>.</p>
 <h2 id="how-to-cite-glacier">How to cite GLACIER<a class="headerlink" href="#how-to-cite-glacier" title="Permanent link">¶</a></h2>
-<p>GLACIER has no paper of its own; a DOI for each release (Zenodo) is planned. Until then, cite:</p>
+<p>GLACIER has no paper of its own; each release has a DOI on Zenodo (from 1.2.0). Cite:</p>
 <ol>
-<li><strong>the repository:</strong> <a href="https://github.com/glacier-hic/glacier">https://github.com/glacier-hic/glacier</a>;</li>
+<li><strong>the GLACIER release you used</strong>, by its DOI: 1.2.0 is
+   <a href="https://doi.org/10.5281/zenodo.25210807">doi:10.5281/zenodo.25210807</a>;
+   <a href="https://doi.org/10.5281/zenodo.25210806">doi:10.5281/zenodo.25210806</a> names all versions and
+   leads to the latest. Releases before 1.2.0 have no DOI: cite the repository,
+   <a href="https://github.com/glacier-hic/glacier">https://github.com/glacier-hic/glacier</a>, with the version;</li>
 <li><strong>the JETSCAPE framework paper</strong> (<a href="https://arxiv.org/abs/1903.07706">arXiv:1903.07706</a>),
    always;</li>
-<li><strong>the papers of the modules you used</strong>, from the table below and the lists on this page.</li>
+<li><strong>the papers of the modules you used</strong>, from the table below and the lists on this page;
+   for the hydro on the GPU also MUSIC4GPU
+   (<a href="https://doi.org/10.5281/zenodo.25202789">doi:10.5281/zenodo.25202789</a>).</li>
 </ol>
-<div class="language-bibtex highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nc">@misc</span><span class="p">{</span><span class="nl">glacier</span><span class="p">,</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="na">author</span><span class="w">       </span><span class="p">=</span><span class="w"> </span><span class="s">{Putschke, Joern and others}</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="na">title</span><span class="w">        </span><span class="p">=</span><span class="w"> </span><span class="s">{{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines, built on the {JETSCAPE}/{X-SCAPE} framework}</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="na">howpublished</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{\url{https://github.com/glacier-hic/glacier}}</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="na">year</span><span class="w">         </span><span class="p">=</span><span class="w"> </span><span class="s">{2026}</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+<div class="language-bibtex highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nc">@software</span><span class="p">{</span><span class="nl">glacier</span><span class="p">,</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="na">author</span><span class="w">    </span><span class="p">=</span><span class="w"> </span><span class="s">{Putschke, Joern}</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="na">title</span><span class="w">     </span><span class="p">=</span><span class="w"> </span><span class="s">{{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines}</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="na">version</span><span class="w">   </span><span class="p">=</span><span class="w"> </span><span class="s">{1.2.0}</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="na">publisher</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Zenodo}</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="na">doi</span><span class="w">       </span><span class="p">=</span><span class="w"> </span><span class="s">{10.5281/zenodo.25210807}</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="na">url</span><span class="w">       </span><span class="p">=</span><span class="w"> </span><span class="s">{https://doi.org/10.5281/zenodo.25210807}</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="na">year</span><span class="w">      </span><span class="p">=</span><span class="w"> </span><span class="s">{2026}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
 </code></pre></div>
 <p>Results made with js-contrib (up to v1.9) cite <a href="https://github.com/glacier-hic/glacier-contrib">https://github.com/glacier-hic/glacier-contrib</a> with
 its version; GLACIER 1.0.0 reproduces v1.9's production files.</p>
@@ -3624,6 +3641,11 @@ of the jet hadronization.</p>
   <em>Production of photons in relativistic heavy-ion collisions</em>, Phys. Rev. C 93, 044906
   (2016), <a href="https://arxiv.org/abs/1509.06738">arXiv:1509.06738</a> (MUSIC with shear and bulk
   viscosity).</li>
+<li>J. Putschke, B. Schenke, S. Jeon, C. Gale, J.-F. Paquet, C. Shen, G. S. Denicol and
+  M. Luzum, <em>MUSIC4GPU: MUSIC 3+1D viscous hydrodynamics with CUDA and Metal back-ends</em>,
+  Zenodo, <a href="https://doi.org/10.5281/zenodo.25202789">doi:10.5281/zenodo.25202789</a> (all
+  versions; <a href="https://github.com/glacier-hic/MUSIC4GPU">glacier-hic/MUSIC4GPU</a>): MUSIC on the
+  GPU, the hydro of every GLACIER production. Cite it with the MUSIC papers above.</li>
 <li>A. Bazavov <em>et al.</em> (HotQCD), <em>The equation of state in (2+1)-flavor QCD</em>, Phys. Rev. D 90,
   094503 (2014), <a href="https://arxiv.org/abs/1407.6387">arXiv:1407.6387</a>.</li>
 <li>The JETSCAPE Collaboration (D. Everett <em>et al.</em>), <em>Multisystem Bayesian constraints on the
@@ -3692,21 +3714,6 @@ yet.</p>
   (2012), <a href="https://arxiv.org/abs/1111.6097">arXiv:1111.6097</a>.</li>
 <li>M. Cacciari, G. P. Salam and G. Soyez, <em>The anti-<span class="arithmatex">\(k_t\)</span> jet clustering algorithm</em>, JHEP 04
   (2008) 063, <a href="https://arxiv.org/abs/0802.1189">arXiv:0802.1189</a>.</li>
-</ul>
-<h2 id="measurements-the-zjet-setup-is-built-for">Measurements the Z+jet setup is built for<a class="headerlink" href="#measurements-the-zjet-setup-is-built-for" title="Permanent link">¶</a></h2>
-<ul>
-<li>CMS Collaboration, <em>Study of jet quenching with Z+jet correlations in PbPb and pp collisions
-  at <span class="arithmatex">\(\sqrt{s_{NN}}\)</span> = 5.02 TeV</em>, Phys. Rev. Lett. 119, 082301 (2017),
-  <a href="https://arxiv.org/abs/1702.01060">arXiv:1702.01060</a>.</li>
-<li>CMS Collaboration, <em>Using Z boson events to study parton-medium interactions in PbPb
-  collisions</em>, Phys. Rev. Lett. 128, 122301 (2022),
-  <a href="https://arxiv.org/abs/2103.04377">arXiv:2103.04377</a>.</li>
-<li>CMS Collaboration, <em>Evidence of medium response to hard probes using correlations of Z bosons
-  with hadrons in heavy ion collisions</em>, Phys. Lett. B 874, 140120 (2026),
-  <a href="https://arxiv.org/abs/2507.09307">arXiv:2507.09307</a>.</li>
-<li>ATLAS Collaboration, <em>Medium-induced modification of Z-tagged charged particle yields in
-  Pb+Pb collisions at 5.02 TeV with the ATLAS detector</em>, Phys. Rev. Lett. 126, 072301 (2021),
-  <a href="https://arxiv.org/abs/2008.09811">arXiv:2008.09811</a>.</li>
 </ul>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>

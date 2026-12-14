@@ -1198,6 +1198,8 @@
       
         
       
+        
+      
     
     
     
@@ -1295,6 +1297,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -4018,8 +4048,15 @@ hardware before you size a campaign.</p>
 <td><strong>NVIDIA GB10</strong>, 20 cores, 121 GB unified memory; native build</td>
 <td>Au+Au, campaign setting, older code¹</td>
 <td>4 jobs, MPS, <code>OMP_NUM_THREADS=5</code>, passive, blocking sync</td>
-<td><strong>381</strong> (~750–800 expected with the current code, not measured)</td>
+<td><strong>381</strong> (~750–800 expected with the current code in this setting, not measured; see the next row)</td>
 <td>34–37 s in a job of 4</td>
+</tr>
+<tr>
+<td></td>
+<td>Au+Au two-stage, current code (2026-12), <strong>not</strong> the campaign setting: one p̂<sub>T</sub> window, one background per 10 jet events, <code>config/AuAu_JS_tune_AA22_3d.xml</code> (MUSIC grid 87 × 87 × 60 instead of 100 × 100 × 60), stage 2 in the job (<code>--hadrons-only</code>: iSS 2 × 50 oversamples, Colorless 10 fragmentations)</td>
+<td>5 jobs, MPS, <code>OMP_NUM_THREADS=4</code>, blocking sync, stagger 15 s</td>
+<td><strong>~1,240</strong> (1,187–1,235 by makespan)</td>
+<td>14.3–15.0 s in a job of 5; GPU ~95 % busy, ~5 of 20 cores; 4.4–5.7 GB per job</td>
 </tr>
 <tr>
 <td></td>

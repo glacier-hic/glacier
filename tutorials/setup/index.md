@@ -55,7 +55,7 @@ Open the `http://127.0.0.1:8888/lab?token=...` line it prints.
 **Mac (wheel):**
 
 ```bash
-source ~/.venvs/glacier-1.1.0/bin/activate        # the line install.sh printed
+source ~/.venvs/glacier-1.2.0/bin/activate        # the line install.sh printed
 jupyter lab pyjetscape-tutorials
 ```
 

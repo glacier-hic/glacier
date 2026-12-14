@@ -29,6 +29,8 @@ Every reader on this page takes `decay_to`. The default `"auto"` decays files st
 - **a glob pattern** (quoted, of particlize or hadron files): the way to read a campaign spread over subdirectories, e.g. the per-GPU output of a multi-GPU run: `HadronFileReader("/data/zjet_c00/gpu*/*_hadrons_jet_frag.h5")`.
 - **a list** of stems or particlize paths.
 
+**A campaign that is still running** (since 1.2.0): the jobs keep their files locked, and the reader then stops with `FileLockedError` (`… is locked: a job is still writing it`). `HadronFileReader(source, live=True)` reads them anyway: without HDF5 file locking, which does not disturb the jobs, and only the events every file of a production file has committed (`bulk_bg` also needs the event's background). `r.incomplete()` lists the production files still being written; to see the events committed since, close the reader and open a new one.
+
 Events are numbered globally, in the sorted order of the files: `r.locate(g)` gives (file index, local event), `r.global_event(file, local)` the reverse, and `r.stems` lists the files.
 
 **What it checks on open:**

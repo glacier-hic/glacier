@@ -216,7 +216,14 @@ The O+O production is in development and not ready for physics.
 
 ## 13. Z+jet in Pb+Pb
 
-The Z+jet input (`PbPb_0_30_ZJet.xml`) is the Pb+Pb jet setup at 5.02 TeV, 0–30 %, with a Z in place of the dijet. It is set up for comparisons with the CMS Z+jet ([arXiv:1702.01060](https://arxiv.org/abs/1702.01060)) and Z–hadron ([arXiv:2103.04377](https://arxiv.org/abs/2103.04377), [arXiv:2507.09307](https://arxiv.org/abs/2507.09307)) and ATLAS Z-tagged hadron ([arXiv:2008.09811](https://arxiv.org/abs/2008.09811)) measurements.
+The Z+jet input (`PbPb_0_30_ZJet.xml`) is the Pb+Pb jet setup at 5.02 TeV, 0–30 %, with a Z in place of the dijet. It is set up for comparisons with these measurements:
+
+- CMS Collaboration, *Study of jet quenching with Z+jet correlations in PbPb and pp collisions at `$\sqrt{s_{NN}}$` = 5.02 TeV*, Phys. Rev. Lett. 119, 082301 (2017), [arXiv:1702.01060](https://arxiv.org/abs/1702.01060).
+- CMS Collaboration, *Using Z boson events to study parton-medium interactions in PbPb collisions*, Phys. Rev. Lett. 128, 122301 (2022), [arXiv:2103.04377](https://arxiv.org/abs/2103.04377).
+- CMS Collaboration, *Evidence of medium response to hard probes using correlations of Z bosons with hadrons in heavy ion collisions*, Phys. Lett. B 874, 140120 (2026), [arXiv:2507.09307](https://arxiv.org/abs/2507.09307).
+- ATLAS Collaboration, *Medium-induced modification of Z-tagged charged particle yields in Pb+Pb collisions at 5.02 TeV with the ATLAS detector*, Phys. Rev. Lett. 126, 072301 (2021), [arXiv:2008.09811](https://arxiv.org/abs/2008.09811).
+
+The setup:
 
 - **Hard process:** `$q\bar q \to Z g$` and `$qg \to Z q$`, a pure Z (no `$\gamma^*$`), decaying to `$e^+e^-$` or `$\mu^+\mu^-$`; Pythia's ISR and MPI on, FSR off. One parton is required next to the Z, and an event is kept only with the Z's lepton pair (`<trigger>Z`).
 - **Acceptance in the generator:** both leptons `$p_T > 20$` GeV and `$|\eta| < 2.5$` (`--lepton-ptmin`, `--lepton-etamax`); failing events are regenerated before any hydro. Further cuts (Z rapidity, mass window, `$p_T^Z$`, jet `$\eta$`) are left to the analysis.

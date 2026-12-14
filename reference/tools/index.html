@@ -952,6 +952,8 @@
       
         
       
+        
+      
     
     
     
@@ -1049,6 +1051,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3413,7 +3443,7 @@ environment, the wizard picks <code>mac_wheel</code> by itself; the settings are
 <tbody>
 <tr>
 <td><code>run_jobs.sh</code> (in each production folder)</td>
-<td>runs a campaign of jobs with unique seeds, several at a time on one GPU; see <a href="../../run/">the productions</a>. A thin wrapper around the package's runner <a class="autorefs autorefs-internal" title="            pyglacier.jobs" href="../../python/api/run/#pyglacier.jobs"><code>pyglacier.jobs</code></a>, also the command <code>glacier-run-jobs</code> (from any folder, <code>--driver D</code>; <a href="../../run/commands/#2-a-campaign-run_jobssh-or-glacier-run-jobs">The run commands</a>); <code>--dry-run</code> prints every job's command</td>
+<td>runs a campaign of jobs with unique seeds, several at a time on one GPU; see <a href="../../run/">the productions</a>. A thin wrapper around the package's runner <a class="autorefs autorefs-internal" title="            pyglacier.jobs" href="../../python/api/run/#pyglacier.jobs"><code>pyglacier.jobs</code></a>, also the command <code>glacier-run-jobs</code> (from any folder, <code>--driver D</code>; <a href="../../run/commands/#2-a-campaign-run_jobssh-or-glacier-run-jobs">The run commands</a>); <code>--dry-run</code> prints every job's command; writes <code>OUTDIR/campaign.env</code> (the campaign's settings; a re-run with others stops) and takes <code>--like OLD/campaign.env NJOBS [FIRST_SEED] [OUTDIR]</code> (a campaign's settings again)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu.sh"><code>launch_2gpu.sh</code></a>, <a href="https://github.com/glacier-hic/glacier/blob/main/tools/launch_2gpu_oo.sh"><code>launch_2gpu_oo.sh</code></a></td>
@@ -3421,11 +3451,15 @@ environment, the wizard picks <code>mac_wheel</code> by itself; the settings are
 </tr>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh"><code>slurm_prod_array.sh</code></a></td>
-<td>stage 1 (hydro + jets) as a SLURM array in the production container, one GPU per task; <code>PROD=oo</code> for O+O</td>
+<td>stage 1 as a SLURM array in the production container, one GPU per task, with any driver (<code>DRIVER=jet-wake</code>, <code>jet</code>, <code>jet-wake-2d</code>, <code>vacuum</code>, <code>hydro</code>, <code>isr</code>), the setup by name (<code>XML=</code>, <code>GRID=</code>, <code>XML_SET=</code>) or a preset (<code>PRESET=</code>); <code>--dry-run</code> / <code>--check</code> before submitting; <code>HADRONIZE=1</code> chains stage 2</td>
 </tr>
 <tr>
 <td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh"><code>slurm_hadronize.sh</code></a></td>
 <td>stage 2 (hadronization) as a SLURM array on a CPU partition</td>
+</tr>
+<tr>
+<td><a href="https://github.com/glacier-hic/glacier/blob/main/tools/README_SLURM.md"><code>README_SLURM.md</code></a></td>
+<td>the guide to both: copy the two scripts and it to a cluster, nothing else is needed</td>
 </tr>
 </tbody>
 </table>

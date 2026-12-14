@@ -1147,6 +1147,8 @@
       
         
       
+        
+      
     
     
     
@@ -1244,6 +1246,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../run/runjetscape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without a driver: runJetscape
   
 
     
@@ -3503,7 +3533,7 @@ environment runs.</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier.git
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>glacier
 </code></pre></div>
-<p>A tagged release (<code>git checkout v1.1.0</code>) pins the stack of that release; <code>main</code> is the latest
+<p>A tagged release (<code>git checkout v1.2.0</code>) pins the stack of that release; <code>main</code> is the latest
 tested stack.</p>
 <h2 id="2-create-the-js_fno-environment">2. Create the <code>js_fno</code> environment<a class="headerlink" href="#2-create-the-js_fno-environment" title="Permanent link">¶</a></h2>
 <p>Run the scripts from the glacier checkout: they finish with an editable <code>pip install -e</code> of
@@ -3611,7 +3641,8 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the
 environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in <code>external/xscape</code>,
 the other components in its <code>external_packages/</code> (glacier-contrib as
-<code>external_packages/js-contrib</code>), glacier-analysis in <code>external/js-analysis</code>.</p>
+<code>external_packages/js-contrib</code>). glacier-analysis is not fetched: it is not part of GLACIER
+(section 7).</p>
 <table>
 <thead>
 <tr>
@@ -3655,11 +3686,6 @@ the other components in its <code>external_packages/</code> (glacier-contrib as
 <td>the LBT tables</td>
 <td><code>.../external_packages/LBT-tables</code></td>
 <td>LBT's scattering tables, needed at run time</td>
-</tr>
-<tr>
-<td>glacier-analysis</td>
-<td><code>external/js-analysis</code></td>
-<td>the analyses at the commit this release was tested with</td>
 </tr>
 </tbody>
 </table>
@@ -3786,8 +3812,10 @@ transfer scripts in <code>tools/remote_transfer/test</code>. <code>tools/gate.py
 productions and the analyses against a reference run: the check every change to GLACIER passes.</p>
 <h2 id="7-the-analyses-glacier-analysis">7. The analyses (glacier-analysis)<a class="headerlink" href="#7-the-analyses-glacier-analysis" title="Permanent link">¶</a></h2>
 <p>The physics analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>, not in
-glacier. <code>tools/glacier fetch</code> puts the tested commit in <code>external/js-analysis</code>; for your own work,
-clone it anywhere and point a shell at the checkout with its <code>env/use_tree.sh</code>:</p>
+glacier, and it has versions of its own: <code>main</code>, and tags for publications. Clone it anywhere
+and point a shell at the checkout with its <code>env/use_tree.sh</code>. (The manifest pins one of its
+commits only as a test fixture for GLACIER's gate: <code>tools/glacier fetch --only glacier-analysis</code>
+puts it in <code>external/glacier-analysis</code>; it is not the one to work with.)</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>/path/to/glacier<span class="w">        </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
