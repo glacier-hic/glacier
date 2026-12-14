@@ -1,7 +1,8 @@
 name: Mac wheel (build on GitHub's Apple silicon runner)
 
 # Builds the glacier-macos and pyglacier wheels on GitHub's macos-26 runner (arm64, 3 vCPUs,
-# 7 GB RAM, 14 GB disk; free for public repositories), as packaging/macos/release.sh does on a
+# 7 GB RAM, ~96 GB free disk, Xcode 26 with the Metal toolchain installed; free for public
+# repositories), as packaging/macos/release.sh does on a
 # Mac: every component at its glacier.lock.toml commit (tools/glacier fetch), the data checked
 # (verify-data), build_wheel.sh (CMake with USE_METAL, the metallib compiled by Xcode's Metal
 # toolchain, delocate, the pyglacier wheel, a hashed lock). Then the wheels installed from the
@@ -56,20 +57,6 @@ jobs:
           echo "cores $(sysctl -n hw.ncpu), memory $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
           df -h /
 
-      - name: Free disk space (other Xcode versions, simulators, Android, .NET)
-        run: |
-          sel=$(xcode-select -p); sel=$(cd "${sel%/Contents/Developer}" && pwd -P)   # resolved
-          echo "keeping $sel"
-          for x in /Applications/Xcode*.app; do
-            [ -L "$x" ] && continue                          # a link (Xcode.app -> Xcode_N.app)
-            [ "$(cd "$x" && pwd -P)" = "$sel" ] || sudo rm -rf "$x"
-          done
-          xcodebuild -version                                # still the selected one
-          xcrun simctl delete all 2>/dev/null || true
-          sudo rm -rf ~/Library/Android /usr/local/share/dotnet ~/.dotnet \
-            "/Library/Developer/CoreSimulator/Profiles/Runtimes" 2>/dev/null || true
-          df -h /
-
       - name: Xcode's Metal toolchain
         run: |
           if ! xcrun -f metal > /dev/null 2>&1 || ! xcrun metal --version > /dev/null 2>&1; then
@@ -112,6 +99,9 @@ jobs:
       - name: Build (build_wheel.sh)
         run: |
           start=$(date +%s)
+          # Homebrew's CMake 4 refuses projects that declare compatibility with CMake < 3.5
+          # (freestream-milne's cmake_minimum_required): accept them as 3.5
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
           JOBS=$(sysctl -n hw.ncpu) packaging/macos/build_wheel.sh
           echo "build: $(( ($(date +%s) - start) / 60 )) min"
           du -sh packaging/macos/build 2>/dev/null || true
