@@ -66,6 +66,10 @@ Since 2026-12-02 the two-stage XMLs carry the same energy-loss values ([The phys
 
 ## Commands
 
+`../config/X.xml` from any folder is the installation's XML (glacier-prod prints which:
+[Without a copy from glacier-examples](first-event.md#without-a-copy)); to change a setting, name your copy's, e.g.
+`~/glacier-work/production/config/X.xml`.
+
 `glacier-prod jet` (and `vacuum`) from any folder, or the scripts in GLACIER's `prod_jet`
 (second tab), with your clone of
 [glacier-analysis](../install/index.md#two-folders-of-yours-the-examples-and-the-analyses) as `JSA` (its

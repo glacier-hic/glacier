@@ -192,7 +192,9 @@ iSS for the medium's hadrons.
     `/path/to/out_auau` is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including
     files on the [OSDF](run/osdf.md). See [Analysis environment](install/analysis-env.md).
 
-!!! note "Without a copy"
+<a id="without-a-copy"></a>
+
+??? note "Without a copy from glacier-examples"
     The installation alone is complete: the production drivers and their XMLs are inside it, and
     `glacier-examples` only makes a copy you can edit. Without it, name the XML in the
     installation, either by the driver's relative path or by its absolute one:

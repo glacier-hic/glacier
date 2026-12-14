@@ -192,7 +192,8 @@ Every production works the same way.
   folder's driver: `hydro` in `prod_hydro`, `jet-wake` in `prod_jet`, `isr` in `prod_isr`. Two
   differences: without OUTDIR the files go to `./out` of the folder you are in (not the
   production folder's `out/`), and a relative path such as `../config/X.xml` that does not exist
-  from there is taken from the driver's folder (the runner prints a note); one that does exist
+  from there is taken from the driver's folder (the runner prints a note;
+  [Without a copy from glacier-examples](first-event.md#without-a-copy)); one that does exist
   from there is yours. Inside a production tree (your copy, a checkout's `production/`) the
   drivers are that tree's, edited ones too; elsewhere pyglacier's own (the checkout's, the
   installed package's or the image's `/opt/glacier/production`).

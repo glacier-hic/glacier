@@ -10,7 +10,8 @@ Which commands an install has (container, Mac wheel, source build, analysis venv
 copy from `glacier-examples DEST`, or a checkout's `production/`) they run that tree's drivers,
 edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's, the image's
 `/opt/glacier/production`). Without `--outdir` or OUTDIR they write to `./out`, and a
-`../config/X.xml` that is not there from the current folder is the production's. The scripts
+`../config/X.xml` that is not there from the current folder is the production's
+([Without a copy from glacier-examples](first-event.md#without-a-copy): which file that is in the container, the Mac wheel and a source build); to change a setting, name the XML of your copy. The scripts
 themselves (`python run_prod_jet.py`, `./run_jobs.sh`) run from their production folder.
 
 ## 1. One job: a driver

@@ -37,7 +37,9 @@ for dN/dη from it).
 
 `glacier-prod jet` runs the driver from any folder (first tab; in the container inside the image,
 as on [the container page](../install/container.md)); `python run_prod_jet_single.py` is the same
-in `prod_jet/` of the examples (second tab). Every job runs in its own working directory, so several can run at once:
+in `prod_jet/` of the examples (second tab). `../config/X.xml` from any folder is the installation's XML (glacier-prod prints which:
+[Without a copy from glacier-examples](first-event.md#without-a-copy)); to change a setting, name your copy's, e.g.
+`~/glacier-work/production/config/X.xml`. Every job runs in its own working directory, so several can run at once:
 
 === "From any folder"
 
