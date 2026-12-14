@@ -2,13 +2,16 @@
 """glacier: fetch, check and build the GLACIER component stack from glacier.lock.toml.
 
     tools/glacier fetch [--only NAME ...] [--override NAME=COMMIT ...] [--no-post]
+                        [--with-test-fixtures]
     tools/glacier status
     tools/glacier verify-data [--record]
     tools/glacier build --preset cuda|metal|cpu [--xscape DIR] [--jobs N]
     tools/glacier pin NAME
 
 `fetch` clones each component at its pinned commit into its `path` and runs its `post` steps
-(the data downloads and builds of X-SCAPE's get_*.sh scripts). `--override NAME=COMMIT` tests
+(the data downloads and builds of X-SCAPE's get_*.sh scripts). A component marked
+`test_fixture` (glacier-analysis: the commit a release was tested with, for the gate) is not part
+of GLACIER and is skipped unless `--with-test-fixtures` or `--only` names it. `--override NAME=COMMIT` tests
 another commit of one component inside the otherwise pinned stack. `status` compares the
 checkouts with the manifest. `verify-data` checks the downloaded data against
 data/checksums.toml (`--record` writes that file from the current tree). `build` configures and
@@ -86,12 +89,30 @@ def save_state(state: dict) -> None:
     STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
 
 
+#: old component names that still work until 2.0
+ALIASES = {"js-analysis": "glacier-analysis"}
+
+
+def resolve(name: str, comps: dict) -> str:
+    """A component's name, an old name (ALIASES) mapped to its new one with a notice."""
+    if name in ALIASES and name not in comps:
+        print(f"glacier: note: {name!r} is now {ALIASES[name]!r} (the old name works until 2.0)",
+              file=sys.stderr)
+        return ALIASES[name]
+    return name
+
+
+def is_fixture(comp: dict) -> bool:
+    return bool(comp.get("test_fixture", False))
+
+
 def parse_overrides(items: list[str], comps: dict) -> dict[str, str]:
     out = {}
     for item in items:
         name, sep, commit = item.partition("=")
         if not sep or not commit:
             raise GlacierError(f"--override expects NAME=COMMIT, got {item!r}")
+        name = resolve(name, comps)
         if name not in comps:
             raise GlacierError(f"--override: unknown component {name!r} "
                                f"(known: {', '.join(comps)})")
@@ -104,6 +125,12 @@ def parse_overrides(items: list[str], comps: dict) -> dict[str, str]:
 def checkout(name: str, comp: dict, want: str) -> str:
     """Bring the component's checkout to commit `want`; return the full commit hash."""
     dest = ROOT / comp["path"]
+    for old in comp.get("old_paths", []):        # a checkout under the component's old path
+        src = ROOT / old
+        if not dest.exists() and (src / ".git").exists():
+            say(f"{name}: moving {old} -> {comp['path']}")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            src.rename(dest)
     fresh = not (dest / ".git").exists()
     if fresh:
         if dest.exists() and any(dest.iterdir()):
@@ -196,11 +223,17 @@ def cmd_fetch(args) -> int:
     man = load_manifest()
     comps = man["components"]
     overrides = parse_overrides(args.override, comps)
-    names = args.only or list(comps)
+    if args.only:
+        names = [resolve(n, comps) for n in args.only]
+    else:
+        names = [n for n, c in comps.items() if args.with_test_fixtures or not is_fixture(c)]
     for n in names:
         if n not in comps:
             raise GlacierError(f"unknown component {n!r} (known: {', '.join(comps)})")
     state = load_state()
+    for old, new in ALIASES.items():                # state written under an old name
+        if old in state and new not in state:
+            state[new] = state.pop(old)
     for name in names:
         comp = comps[name]
         want = overrides.get(name, comp["commit"])
@@ -225,14 +258,17 @@ def cmd_status(args) -> int:
     for name, comp in man["components"].items():
         dest = ROOT / comp["path"]
         if not (dest / ".git").exists():
-            print(f"  {name:12s} missing     ({comp['path']})")
+            if is_fixture(comp):                    # not part of GLACIER: fetched for the gate
+                print(f"  {name:16s} not fetched (test fixture; tools/glacier fetch --only {name})")
+                continue
+            print(f"  {name:16s} missing     ({comp['path']})")
             bad += 1
             continue
         head = git(dest, "rev-parse", "HEAD")
         dirty = git(dest, "status", "--porcelain", "--untracked-files=no")
         ok = head == comp["commit"]
         bad += (not ok) or bool(dirty)
-        print(f"  {name:12s} {'ok   ' if ok else 'DRIFT'} {head[:12]}"
+        print(f"  {name:16s} {'ok   ' if ok else 'DRIFT'} {head[:12]}"
               + ("" if ok else f" (manifest {comp['commit'][:12]})")
               + ("  modified files" if dirty else ""))
     return 1 if bad else 0
@@ -330,9 +366,10 @@ def cmd_build(args) -> int:
 
 def cmd_pin(args) -> int:
     comps = load_manifest()["components"]
-    if args.name not in comps:
+    name = resolve(args.name, comps)
+    if name not in comps:
         raise GlacierError(f"unknown component {args.name!r} (known: {', '.join(comps)})")
-    print(comps[args.name]["commit"])
+    print(comps[name]["commit"])
     return 0
 
 
@@ -346,6 +383,8 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--override", action="append", default=[], metavar="NAME=COMMIT",
                    help="use COMMIT for component NAME instead of the pin")
     f.add_argument("--no-post", action="store_true", help="skip the data downloads and builds")
+    f.add_argument("--with-test-fixtures", action="store_true",
+                   help="also the test fixtures (glacier-analysis, for tools/gate.py)")
     sub.add_parser("status", help="compare the checkouts with the manifest")
     v = sub.add_parser("verify-data", help="check the data against data/checksums.toml")
     v.add_argument("--record", action="store_true", help="write data/checksums.toml")

@@ -130,6 +130,7 @@ def parse_args(argv=None) -> argparse.Namespace:
                         "(default ../config/AuAu_SIMS_2d_AA22_v2.xml)")
     p.add_argument("--xml-set", action="append", default=[], dest="xml_set", metavar="PATH=VALUE",
                    help="set an element of the user XML first (path below <jetscape>); repeatable")
+    jsopt.add_bulk_info_arg(p)
     m = p.add_argument_group("moment legs")
     m.add_argument("--moments", type=int, choices=(2, 3), default=2,
                    help="highest eta moment: 2 = legs A, B+, B-, C (default); 3 adds D+ and D-")
@@ -161,6 +162,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     g.add_argument("--parton-ymax", type=float, default=None, dest="parton_ymax")
     g.add_argument("--parton-y-mode", choices=("leading", "both", "any"), default="leading",
                    dest="parton_y_mode")
+    g.add_argument("--parton-ptmin", type=float, default=None, dest="parton_ptmin", metavar="PT")
     g.add_argument("--trigger", choices=("none", "Z"), default=None)
     g.add_argument("--trigger-ymax", type=float, default=None, dest="trigger_ymax", metavar="Y")
     g.add_argument("--lepton-ptmin", type=float, default=None, dest="lepton_ptmin")
@@ -254,8 +256,10 @@ def check_args(a) -> None:
             jshard.check_trigger(a)
         else:
             a.pthat_windows = None
-            if a.pthat_bins or a.parton_ymax is not None or a.trigger not in (None, "none"):
-                raise ValueError("--pthat-bins / --parton-ymax / --trigger go with --hard pythia")
+            if (a.pthat_bins or a.parton_ymax is not None or a.parton_ptmin is not None
+                    or a.trigger not in (None, "none")):
+                raise ValueError("--pthat-bins / --parton-ymax / --parton-ptmin / --trigger go "
+                                 "with --hard pythia")
             jshard.check_pgun(a)
     except ValueError as exc:
         problems.append(str(exc))
@@ -362,6 +366,9 @@ def job_xml(a, stem: str):
     jsxml.set_value(mb, "freeze_out_surface", 1)
     jsxml.set_value(mb, "skip_surface", 0)
     jsxml.set_value(mb, "surface_in_memory", 1)
+    bad = jsopt.apply_bulk_info(a, mb, a.xml_set)        # --bulk-info (slim by default)
+    if bad:
+        sys.exit("run_prod_wake_2d.py: " + "; ".join(bad))
     for tag in ("restart_from", "checkpoint_tau", "droplet_weight", "droplet_weight_eta_c"):
         if mb.find(tag) is not None:
             mb.remove(mb.find(tag))
@@ -550,8 +557,7 @@ def main(argv=None) -> int:
                      if a.pthat_windows else
                      f"PythiaGun pTHat {jsxml.text(root, 'Hard/PythiaGun/pTHatMin')}-"
                      f"{jsxml.text(root, 'Hard/PythiaGun/pTHatMax')} GeV")
-        if a.parton_ymax is not None:
-            hard_desc += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+        hard_desc += jshard.parton_cut_desc(a)
         if a.trigger_kind != "none":
             hard_desc += f", trigger {jshard.trigger_desc(a)}"
     elif a.hard == "pgun":
@@ -628,6 +634,9 @@ def main(argv=None) -> int:
     missing = [mid for mid in [BG_ID] + [m for m, _, _ in legs] if mid not in tasks]
     if missing:
         sys.exit(f"run_prod_wake_2d.py: no task(s) {missing} (tasks: {sorted(tasks)})")
+    a.bulk_info_used = jsopt.check_bulk_info(a, tasks[BG_ID], "run_prod_wake_2d.py",
+                                             jsopt.preeq_in_memory(ET.parse(xml).getroot(), main_xml))
+    provenance["prod_bulk_info"] = a.bulk_info_used   # the copy MUSIC hands over
     for mid, w, _ in legs:
         if tasks[mid].get_droplet_weight() != w:
             sys.exit(f"run_prod_wake_2d.py: {mid} runs droplet weight "
@@ -772,6 +781,7 @@ def main(argv=None) -> int:
                "m2": a.m2, "kernel_moments": a.kernel_moments,
                "eta_c": a.eta_c, "y_window": a.y_window, "oversample": a.oversample,
                "correlated": a.correlated, "n_frag": a.n_frag, "xml_set": a.xml_set,
+               "bulk_info": a.bulk_info_used,
                "events_requested": a.events, "events_written": n,
                "droplets_per_event": round(sums["droplets"] / max(n, 1), 1),
                "e_droplets_per_event": round(sums["e_droplets"] / max(n, 1), 2),

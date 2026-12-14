@@ -24,6 +24,9 @@ grid YAMLs, grid checks and environment checks this reuses.
                                      # one background per 3 jets, one in each pTHat window
     python run_prod_jet.py --events 30 --seed 1 --pthat-bins 10-20,20-30,30-40 --parton-ymax 0.6
                                      # only events whose hardest parton has |y| < 0.6
+    python run_prod_jet.py --events 40 --seed 1 --pthat-bins 60-105,105-125,125-150,150-600 \
+        --jets-per-bin 10 --parton-ptmin 115
+                                     # only events whose hardest parton has pT > 115 GeV
     python run_prod_jet.py --events 24 --seed 1 --user-xml ../config/PbPb_0_30_ZJet.xml \
         --grid ../config/grid_PbPb.yaml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \
         --jets-per-bin 4 --lepton-ptmin 20 --lepton-etamax 2.5 --hadrons-only
@@ -87,7 +90,7 @@ from pyglacier.prod.xmledit import (apply_xml_set, check_xml_set,  # noqa: E402,
                                    xml_path as _xml_path)
 from pyglacier.prod.hard import (DIJET_ONLY, FIRE_CODE, LEPTON_PIDS, TRIGGER_CUTS,  # noqa: E402,F401
                                 check_parton_ycut, check_pgun, check_pthat_bins, check_trigger,
-                                configure_pythia_gun, open_pgun, open_pgun_dijet, open_pthat_bins,
+                                configure_pythia_gun, parton_cut_attrs, parton_cut_desc, open_pgun, open_pgun_dijet, open_pthat_bins,
                                 parse_pthat_bins, pgun_diag, phi_arg as _phi_arg, pthat_bins_text,
                                 pthat_diag, pthat_windows_final, recoil_id as _recoil_id,
                                 trigger_desc)
@@ -205,6 +208,15 @@ def parse_args() -> argparse.Namespace:
                    dest="parton_y_mode",
                    help="with --parton-ymax: 'leading' the hardest parton (default), "
                         "'both' the two hardest, 'any' either of the two hardest")
+    p.add_argument("--parton-ptmin", type=float, default=None, dest="parton_ptmin",
+                   metavar="PT",
+                   help="PythiaGun: keep only events whose hardest parton handed to the "
+                        "framework (as --parton-ymax: after ISR/MPI, leptons do not count) "
+                        "has pT > PT [GeV]. A low pTHat window then keeps the events an ISR "
+                        "kick pushed above PT. Rejected events are regenerated before any "
+                        "shower or hydro and counted with --parton-ymax and the trigger "
+                        "(cross sections Pythia's x kept/tried of all cuts). Needs X-SCAPE's "
+                        "PythiaGun with <partonPtMin>")
     p.add_argument("--trigger", choices=("none", "Z"), default=None,
                    help="PythiaGun's trigger (<trigger>; default: the XML's, else none). 'Z': "
                         "an event needs an e+e- or mu+mu- pair among the particles handed "
@@ -475,6 +487,7 @@ def check_extra_hard(a) -> None:
     if a.hard == "none":
         bad = [o for o, v in (("--pthat-bins", a.pthat_bins), ("--pthat-min", a.pthat_min),
                               ("--pthat-max", a.pthat_max), ("--parton-ymax", a.parton_ymax),
+                              ("--parton-ptmin", a.parton_ptmin),
                               ("--trigger", a.trigger),
                               *((f"--{k.replace('_', '-')}", getattr(a, k))
                                 for k in TRIGGER_CUTS)) if v is not None]
@@ -1239,8 +1252,7 @@ def main() -> int:
         hard_desc += (", phi random per event" if a.pgun_phi == "random"
                       else f", phi {a.pgun_phi:g}" if a.pgun_phi else "") \
             + (f", parID {a.pgun_id}" if a.pgun_id is not None and a.hard == "pgun" else "")
-    if a.parton_ymax is not None:
-        hard_desc += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+    hard_desc += parton_cut_desc(a)
     if a.trigger_kind != "none":
         hard_desc += f", trigger {trigger_desc(a)}"
     if a.extra_hard:
@@ -1335,8 +1347,7 @@ def main() -> int:
             "pgun_per_point": a.pgun_per_point} if a.pgun_points else {}),
         **({f"pgun_{k}": getattr(a, f"pgun_{k}") for k in ("y", "phi", "id")
             if getattr(a, f"pgun_{k}") is not None}),
-        **({"parton_ymax": a.parton_ymax, "parton_y_mode": a.parton_y_mode}
-           if a.parton_ymax is not None else {}),
+        **parton_cut_attrs(a),
         **({"trigger": a.trigger_kind,
             **{k: getattr(a, k) for k in TRIGGER_CUTS if getattr(a, k) is not None}}
            if a.trigger_kind != "none" else {}),
@@ -1557,10 +1568,9 @@ def main() -> int:
                        extra_hard=True, extra_hadronize=a.extra_hadronize,
                        n_extra_total=int(n_extra_total))
     if windows is not None and "pthat_bins" in windows:
-        if a.parton_ymax is not None:
-            summary.update(parton_ymax=a.parton_ymax, parton_y_mode=a.parton_y_mode)
+        summary.update(parton_cut_attrs(a))
         if "pthat_bin_acceptance" in windows:
-            # of every cut (--parton-ymax, the trigger): kept / tried per window
+            # of every cut (--parton-ymax, --parton-ptmin, the trigger): kept / tried per window
             summary.update(pthat_bin_acceptance=[round(float(x), 4) for x in
                                                  windows["pthat_bin_acceptance"]],
                            pthat_bin_n_tried=[int(x) for x in windows["pthat_bin_n_tried"]])

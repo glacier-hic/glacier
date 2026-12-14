@@ -26,14 +26,19 @@
 #   ./launch_2gpu.sh --upload AuAu_pth3_c1 --delete pair 64 45 0 /data/c1 ...
 #                    # + upload finished jobs to osdf:///fno4hic/AuAu_pth3_c1/gpuN while running,
 #                    # deleting the verified pair files locally
+#   ./launch_2gpu.sh --upload PbPb_dijet_c1 --delete hadrons --keep-free 100G 64 40 0 /data/dj ... --hadrons-only
+#                    # a hadrons-only campaign: the verified hadron files deleted while the
+#                    # disk has less than 100G free
 #
 # Upload options (before NJOBS; see upload_follow.py, README_launch.md):
 #   --upload REMOTE      upload each finished job to osdf:///fno4hic/REMOTE/gpu0|gpu1 while the
 #                        campaign runs (host side, upload_follow.py; log OUTBASE/upload.log).
 #                        Needs ./remote_transfer/js_osdf.py login once.
-#   --delete MODE        none (default) | pair (<stem>.h5) | all (+ <stem>_particlize.h5):
-#                        delete those local files once their upload is verified
-#   --keep-free SIZE     with pair/all: delete only while OUTBASE's disk has less free (e.g. 200G)
+#   --delete KINDS       what to delete locally once its upload is verified, a comma list of
+#                        pair (<stem>.h5), particlize, surfaces, hadrons (<stem>_hadrons_*.h5),
+#                        primaries (*_primary.h5), inline, root, hepmc, other; or none (default),
+#                        all (= pair,particlize) or data (every kind). .json/.log/.xml always stay
+#   --keep-free SIZE     with --delete: delete only while OUTBASE's disk has less free (e.g. 200G)
 #   --verify-every N     download every Nth file before deleting it and compare (default 20; 0 off)
 #
 # Memory options (before NJOBS; what lets 10 jobs/GPU with particlize fit, see above):
@@ -106,6 +111,11 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ ${#upargs[@]} -eq 0 ] || [ -n "$REMOTE" ] || { echo "--delete/--keep-free/--verify-every need --upload" >&2; exit 2; }
+for ((i = 0; i < ${#upargs[@]}; i += 2)); do         # --delete's kinds, before anything starts
+  [ "${upargs[i]}" = --delete ] || continue
+  python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import transfer_core as t; t.parse_delete(sys.argv[2])' \
+    "$HERE/remote_transfer" "${upargs[i+1]}" 2>&1 | grep -o "\-\-delete: .*" >&2 && exit 2
+done
 case $STAGGER in ''|[0-9]|[0-9][0-9]|[0-9][0-9][0-9]) ;;
   *) echo "--stagger needs whole seconds, got '$STAGGER'" >&2; exit 2 ;; esac
 [ "$STAGGER" != 0 ] || STAGGER=                  # --stagger 0: off

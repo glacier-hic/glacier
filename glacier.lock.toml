@@ -16,13 +16,13 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
-commit = "80741eebe205420f8e7e39d95e473ea4e855e99d"
+commit = "2154005130585076f5cdd3a98b13aee54cabdbca"
 path = "external/xscape"
 
 [components.music4gpu]
 repo = "https://github.com/glacier-hic/MUSIC4GPU.git"
 ref = "glacier"
-commit = "a4fd188fa3aba1afe11d237c454b9e14f47ecef0"
+commit = "bee75ea40a3dfc7c805ab709564d23e6858a587a"
 path = "external/xscape/external_packages/music4gpu"
 post = [
   "cd EOS && bash download_hotQCD.sh SMASH_binary",
@@ -33,7 +33,7 @@ data = ["EOS/hotQCD/*.dat"]
 [components.iss]
 repo = "https://github.com/glacier-hic/iSS.git"
 ref = "glacier"
-commit = "fdf50d39eb4d00dbc320d0f1b99e4c0aabfac2ed"
+commit = "986900d59daf607cb5eb5b65462b9089664d2465"
 path = "external/xscape/external_packages/iSS"
 post = [
   "cd iSS_tables/EOS_tables && bash download_HRG4D.sh",
@@ -52,7 +52,7 @@ data = ["LHAPDF_Lib/share/LHAPDF/CT10nnlo/*"]
 [components.freestream]
 repo = "https://github.com/glacier-hic/freestream-milne.git"
 ref = "glacier"
-commit = "2e56ac0a2ff01d7d50d9f6b5e3816958e1a69ea2"
+commit = "4fd81cd500d82612487e7aa3a09569b8591bf205"
 path = "external/xscape/external_packages/freestream-milne"
 
 [components.js-contrib]
@@ -70,9 +70,15 @@ path = "external/xscape/external_packages/LBT-tables-repo"
 post = ["builtin:lbt-unsplit"]
 data = ["../LBT-tables/*"]
 
-[components.js-analysis]
-# the analyses, split from js-contrib (step 4); fetched, never built; the gate runs its tests
+[components.glacier-analysis]
+# A TEST FIXTURE, not part of GLACIER: the glacier-analysis commit this release was tested with
+# (tools/gate.py --analysis, packaging/macos/smoke_wheel.sh). `tools/glacier fetch` skips it
+# unless asked (--with-test-fixtures, or --only glacier-analysis); the container and the Mac
+# wheel never contain it. Users clone glacier-analysis themselves and follow its main.
+# Called js-analysis up to 1.1.0 (the name still works until 2.0, its old path is moved).
 repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
-commit = "44c8a89aa22b19d87e749d3a20fd6338948918d3"
-path = "external/js-analysis"
+commit = "3021339649a4bced0f75a72f85b0d894dbaa5e62"
+path = "external/glacier-analysis"
+old_paths = ["external/js-analysis"]
+test_fixture = true

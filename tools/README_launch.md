@@ -139,7 +139,7 @@ Measured on 2 × RTX 3090 (2026-10-11):
   | hadrons only, 100 oversamples | roughly 1.3 (estimate) | ~5 GB | ~120 GB |
 
   With the default outputs, use `--upload … --delete all` (or `pair`) and `--min-free`.
-- **`--upload`:** the hadron files (`_hadrons_bulk_bg.h5`, `_hadrons_jet_frag.h5`) are uploaded with the job and never deleted. `--delete pair` deletes `<stem>.h5`, here the hydro evolution. A job with skipped events (`events_skipped`, see the O+O README) counts as finished.
+- **`--upload`:** the hadron files (`_hadrons_bulk_bg.h5`, `_hadrons_jet_frag.h5`) are uploaded with the job; `--delete hadrons` deletes them too once verified. `--delete pair` deletes `<stem>.h5`, here the hydro evolution. A job with skipped events (`events_skipped`, see the O+O README) counts as finished.
 
 ## Usage
 
@@ -163,7 +163,8 @@ and the upload options (`--upload`, `--delete`, `--keep-free`, `--verify-every`;
 | further args | passed to every job: `run_prod_jet.py` options (`--pthat-bins`, `--write-particlize`, `--reuse`, `--grid`, …) and `run_jobs.sh`'s `--campaign NAME` |
 
 Output: `OUTBASE/gpu0/` and `OUTBASE/gpu1/`, each with per job `<stem>.h5`, `<stem>_particlize.h5`
-(with `--write-particlize`), `<stem>.json`, `<stem>.log`, `<stem>.xml`, and `run_jobs.finished` at the end.
+(with `--write-particlize`), `<stem>.json`, `<stem>.log`, `<stem>.xml`, `campaign.env` (the
+campaign's settings, below) and `run_jobs.finished` at the end.
 
 Environment overrides:
 
@@ -206,6 +207,7 @@ makespan, 951 per event ([10 jobs per GPU](#10-jobs-per-gpu)).
   the uploader then notices that the script is gone, does its last pass and exits.
 - **Resume:** run the same command again; jobs whose `.json` says complete are skipped, and a
   campaign (`FIRST_SEED 0`) keeps its name from `OUTBASE/gpuN/run_jobs.campaign`.
+- **The campaign's settings:** each GPU directory gets `OUTBASE/gpuN/campaign.env`: the campaign's settings (the driver, events per job, its options, the input files' checksums, `TAG_PREFIX`, the seed mode, the image build or GLACIER release), written by the first run in the format of the SLURM script's. A re-run with other settings stops and shows the lines that differ, since finished jobs are skipped by seed and event count alone; `NJOBS`, `-j`, `--mps`, `--stagger` may change. `MANIFEST=warn` only says so, `MANIFEST=off` skips the check; `--dry-run` reports a difference without stopping. A source checkout between releases records its git version without comparing it.
 - **File names with `FIRST_SEED 0`:** `AuAu_0_10_jet_<campaign>_<NNNN>.h5`, numbered from 0001 in
   *each* GPU directory, so `gpu0/` and `gpu1/` hold files of the same names (different seeds).
   Keep the two directories, or rename when merging.
@@ -294,8 +296,10 @@ to the origin's admins.
 | `--upload REMOTE` | – | remote folder in `/fno4hic`; `OUTBASE/gpuN` → `REMOTE/gpuN`, `OUTBASE/seeds_used.tsv` → `REMOTE/seeds_used.tsv` |
 | `--delete none` | ✓ | upload only, keep every local file |
 | `--delete pair` | | delete `<stem>.h5` (the hydro history, 162 MB/event) after a verified upload; keep `<stem>_particlize.h5` for `hadronize.py` |
-| `--delete all` | | delete `<stem>.h5` and `<stem>_particlize.h5` |
-| `--keep-free SIZE` | – | with `pair`/`all`: delete only while OUTBASE's disk has less than SIZE free (e.g. `300G`), the oldest uploads first; local copies stay as long as there is room |
+| `--delete all` | | delete `<stem>.h5` and `<stem>_particlize.h5` (as before GLACIER 1.2.0) |
+| `--delete hadrons` | | delete every `<stem>_hadrons_*.h5` (`bulk_jet`, `bulk_bg`, `jet_frag`, `extra_frag`, …): a `--hadrons-only` campaign |
+| `--delete KINDS` | | any comma list of `pair`, `particlize`, `surfaces`, `hadrons`, `primaries` (`*_primary.h5`), `inline`, `root`, `hepmc`, `other`; `data` = every kind. The `.json`, `.log`, `.xml` always stay |
+| `--keep-free SIZE` | – | with `--delete`: delete only while OUTBASE's disk has less than SIZE free (e.g. `300G`), the oldest uploads first; local copies stay as long as there is room |
 | `--verify-every N` | 20 | before deleting, download every Nth file and compare it byte by byte; `0`: never |
 
 ```bash
@@ -319,12 +323,18 @@ nohup ./launch_2gpu.sh --upload AuAu_pth3_test5k --delete pair 112 45 0 /data/te
 ```
 
 **What is uploaded, and when:** a job once its `<stem>.json` says complete (the test
-`run_jobs.sh` uses) and its files have not changed for 30 s: `<stem>.h5`, `<stem>_particlize.h5`,
-`<stem>.json`, `.log`, `.xml`. A pass runs every 60 s; after the containers end, a last pass
-also uploads `run_jobs.campaign`, `run_jobs.finished` and `seeds_used.tsv`. The upload is
-remote_transfer's own (the stored size is checked, the CRC32C goes into the remote manifest).
-Hadronization output is not uploaded by it: `./remote_transfer/js_osdf.py upload OUTBASE/gpuN
---as REMOTE/gpuN --what h5,root` later.
+`run_jobs.sh` uses) and its files have not changed for 30 s: every file of the job
+(`<stem>.h5`, `<stem>_particlize.h5`, every `<stem>_hadrons_*.h5`, the primaries,
+`<stem>_inline_*.h5`, `<stem>_surfaces.h5`, ROOT and HepMC files named after the stem,
+`<stem>.json`, `.log`, `.xml`). A file belongs to the job with the longest stem it starts with.
+Files written later next to a finished job (`hadronize.py`'s, `glacier-to-root`'s) go up once
+they appear and settle, while the uploader still follows; a changed file goes up again. A pass
+runs every 60 s; after the containers end, a last pass also uploads the files of no job
+(`run_jobs.campaign`, `run_jobs.finished`, `<campaign>_campaign.root`, …) and
+`seeds_used.tsv`; the files of an unfinished job never go up. The upload is remote_transfer's
+own (the stored size is checked, the CRC32C goes into the remote manifest). Hadronization run
+after the uploader has stopped: run it once more (below), or `./remote_transfer/js_osdf.py
+upload OUTBASE/gpuN --as REMOTE/gpuN --what h5,root`.
 
 **What "verified" means before a file is deleted**, re-checked right before deleting:
 - the origin holds a file of the local size;
@@ -354,6 +364,8 @@ same `launch_2gpu.sh` command continues both.
 ```bash
 ./upload_follow.py /data/c1 AuAu_pth3_c1                         # one pass, upload only
 ./upload_follow.py /data/c1 AuAu_pth3_c1 --delete pair           # ... and delete pair files
+./upload_follow.py /data/dj PbPb_dj --follow --delete hadrons --keep-free 100G
+                       # one run_jobs.sh directory (a one-GPU machine), hadrons only
 ./upload_follow.py /data/c1 AuAu_pth3_c1 --follow                # until /data/c1/.upload_final
 ```
 

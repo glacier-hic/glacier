@@ -8,30 +8,50 @@ runs, and optionally delete the uploaded HDF5 files locally.
 
 OUTBASE is the production's output root on the host (launch_2gpu.sh: OUTBASE/gpu0, OUTBASE/gpu1;
 any subdirectory holding run_jobs.sh output is taken).  Each subdirectory SUB goes to
-REMOTE/SUB in the namespace; OUTBASE/seeds_used.tsv to REMOTE/seeds_used.tsv.
+REMOTE/SUB in the namespace; OUTBASE/seeds_used.tsv to REMOTE/seeds_used.tsv.  OUTBASE may
+also be one run_jobs.sh output directory itself (run_jobs.sh on a one-GPU machine): its files
+then go to REMOTE/ (this tool's own upload_state.json and upload.log stay local).
 
 A job is uploaded once its <stem>.json says it is complete (the test run_jobs.sh uses to skip
-it) and its files have not changed for --settle seconds: <stem>.h5 (pair), <stem>_particlize.h5,
-<stem>_hadrons_{bulk_jet,bulk_bg,jet_frag}.h5 and their *_primary.h5 (when a job writes them:
-prod_isr, run_prod_jet.py --hadrons-only),
-<stem>.json, .log, .xml.  Events a driver skipped on purpose (events_skipped) count as done.  The upload is the tool's own (remote_transfer/js_osdf.py: the size the
-origin stores is checked, the CRC32C goes into the remote manifest).
+it) and its files have not changed for --settle seconds: every file of the job, whatever it
+writes (<stem>.h5, <stem>_particlize.h5, every <stem>_hadrons_*.h5 and *_primary.h5,
+<stem>_inline_*.h5, <stem>_surfaces.h5, ROOT and HepMC files named after the stem, ...), and
+<stem>.json, .log, .xml.  A file belongs to the job with the longest stem it starts with
+(<stem>.* or <stem>_*); a job is a <stem>.json with events_requested, or a <stem>.xml (the job
+XML, written at its start).  Files written later next to a finished job (hadronize.py's
+hadron files and log, glacier-to-root's) are uploaded once they appear and settle; a changed
+file is uploaded again.  Events a driver skipped on purpose (events_skipped) count as done.
+HDF5 files whose `complete` attribute is false and *.part / *.tmp / hidden files are left
+out.  The upload is the tool's own (remote_transfer/js_osdf.py: the size the origin stores is
+checked, the CRC32C goes into the remote manifest).
 
-Deleting (--delete, default none) removes only HDF5 files that are VERIFIED: re-checked right
+Deleting (--delete, default none) removes only files that are VERIFIED: re-checked right
 before deletion, the origin holds a file of the local size and the remote manifest has the CRC32C
 of the local file.  --verify-every N also downloads every Nth file to be deleted and compares it
 byte by byte first.  The .json/.log/.xml always stay: run_jobs.sh needs the .json to skip
-finished jobs on a re-run; the hadron files are never deleted.
+finished jobs on a re-run.
 
-    --delete none     keep everything (default)
-    --delete pair     delete <stem>.h5 (the hydro history); keep <stem>_particlize.h5
-    --delete all      delete <stem>.h5 and <stem>_particlize.h5
-    --keep-free SIZE  with pair/all: delete only while the free space of OUTBASE's disk is below
+    --delete KINDS    a comma list of the kinds to delete locally once verified:
+                        pair        <stem>.h5, the hydro history
+                        particlize  <stem>_particlize.h5
+                        surfaces    <stem>_surfaces.h5
+                        hadrons     <stem>_hadrons_*.h5 (bulk_jet, bulk_bg, jet_frag, extra_frag, ...)
+                        primaries   <stem>_hadrons_*_primary.h5
+                        inline      <stem>_inline_*.h5
+                        root        *.root
+                        hepmc       *.hepmc*
+                        other       any other file (not .json/.log/.xml)
+                      and the aliases none (default: keep everything), all (= pair,particlize,
+                      as before GLACIER 1.2.0) and data (every kind).  E.g. --delete hadrons for
+                      a --hadrons-only campaign, --delete pair,particlize,hadrons,primaries.
+    --keep-free SIZE  with --delete: delete only while the free space of OUTBASE's disk is below
                       SIZE (e.g. 200G), the oldest uploads first; otherwise right after upload
 
 Modes: one pass (default), or --follow: a pass every --interval s until OUTBASE/.upload_final
 exists or the process --follow-pid has ended, then a last pass that also uploads the
-directories' other files (run_jobs.campaign, run_jobs.finished) and seeds_used.tsv.
+directories' files of no job (run_jobs.campaign, run_jobs.finished, <campaign>_campaign.root,
+...) and seeds_used.tsv.  Files of an unfinished job (a job XML without a complete .json) are
+never uploaded.
 
 State: OUTBASE/upload_state.json (what was uploaded, verified, deleted).  Needs
 ./remote_transfer/js_osdf.py login once (or --token-file).  Runs in js_osdf's environment.
@@ -66,26 +86,12 @@ core.PROG = PROG
 STATE = "upload_state.json"
 FINAL = ".upload_final"
 VERIFY_DIR = ".upload_verify"
-SMALL = (".json", ".log", ".xml")
-# written in the job (prod_isr, run_prod_jet.py --hadrons-only); the primaries with
-# --keep-primaries
-HADRONS = ("_hadrons_bulk_jet.h5", "_hadrons_bulk_bg.h5", "_hadrons_jet_frag.h5",
-           "_hadrons_bulk_jet_primary.h5", "_hadrons_bulk_bg_primary.h5")
-DELETE_KINDS = {"none": (), "pair": ("pair",), "all": ("pair", "particlize")}
-DIR_EXTRAS = ("run_jobs.campaign", "run_jobs.finished")
+SKIP_SUFFIXES = (".part", ".tmp")                  # being written
+OWN_FILES = (STATE, "upload.log")                  # this tool's (launch_2gpu.sh's log), never sent
 
 
 def log(msg):
     print(f"[{time.strftime('%F %T')}] {msg}", flush=True)
-
-
-def kind(p):
-    """pair (<stem>.h5), particlize (<stem>_particlize.h5), hadrons (<stem>_hadrons_*.h5) or other."""
-    if p.name.endswith("_particlize.h5"):
-        return "particlize"
-    if "_hadrons_" in p.name and p.suffix == ".h5":
-        return "hadrons"
-    return "pair" if p.suffix == ".h5" else "other"
 
 
 def parse_size(text):
@@ -106,7 +112,7 @@ class Follower:
         if not self.base.is_dir():
             sys.exit(f"{PROG}: {self.base} is not a directory")
         self.remote = a.remote.strip("/")
-        self.delete_kinds = DELETE_KINDS[a.delete]
+        self.delete_kinds = a.delete
         self.state_path = self.base / STATE
         self.state = self._load_state()
         self.n_deleted_total = sum(1 for e in self.state.values() if e.get("deleted"))
@@ -137,42 +143,68 @@ class Follower:
 
     # ── what to upload ───────────────────────────────────────────────────────────
     def subdirs(self):
+        """The directories of jobs: OUTBASE's subdirectories with run_jobs.sh output, and
+        OUTBASE itself when it holds jobs (one run_jobs.sh directory given directly)."""
         out = []
+        if (self.base / "run_jobs.campaign").exists() or self.job_layout(self.base)[0]:
+            out.append(self.base)
         for d in sorted(self.base.iterdir()):
             if d.is_dir() and not d.name.startswith(".") and (
                     (d / "run_jobs.campaign").exists() or any(d.glob("*.json"))):
                 out.append(d)
         return out
 
+    @staticmethod
+    def job_layout(d):
+        """The jobs of d and their files: ({stem: finished}, {file name: its job's stem or None}).
+        A job is a <stem>.json with events_requested (finished: run_jobs.sh's test) or a
+        <stem>.xml (the job XML, there from the job's start); a file belongs to the job with the
+        longest stem it starts with, followed by '.' or '_'."""
+        names = sorted(p.name for p in d.iterdir()
+                       if p.is_file() and not p.name.startswith(".")
+                       and not p.name.endswith(SKIP_SUFFIXES) and p.name not in OWN_FILES)
+        jobs = {}
+        for n in names:
+            if n.endswith(".xml"):
+                jobs.setdefault(n[:-4], False)
+            elif n.endswith(".json"):
+                try:
+                    r = json.loads((d / n).read_text())
+                    ev, sk = r["events_requested"], r.get("events_skipped", 0)
+                except (ValueError, KeyError, TypeError, OSError):
+                    continue                          # not a job summary, or being written
+                pw = r.get("particlize_events_written")
+                jobs[n[:-5]] = (r.get("events_written", -1) + sk == ev
+                                and (pw is None or pw + sk == ev))
+        owner = {}
+        for n in names:
+            owner[n] = None
+            for i in range(len(n) - 1, 0, -1):         # the longest stem first
+                if n[i] in "._" and n[:i] in jobs:
+                    owner[n] = n[:i]
+                    break
+        return jobs, owner
+
     def finished_jobs(self, d):
         """Stems of the jobs in d whose .json says complete (run_jobs.sh's test)."""
-        stems = []
-        for j in sorted(d.glob("*.json")):
-            try:
-                r = json.loads(j.read_text())
-                ev, sk = r["events_requested"], r.get("events_skipped", 0)
-                pw = r.get("particlize_events_written")
-                if r["events_written"] + sk == ev and (pw is None or pw + sk == ev):
-                    stems.append(j.name[:-5])
-            except (ValueError, KeyError, OSError):
-                continue                              # not a job summary, or being written
-        return stems
+        return sorted(s for s, done in self.job_layout(d)[0].items() if done)
 
     def candidates(self, final):
         """{local path: remote name} of files to upload now (new or changed since uploaded)."""
         now, out = time.time(), {}
+        self.kinds = {}                                # path -> kind, stored with the upload
         for d in self.subdirs():
-            names = []
-            for stem in self.finished_jobs(d):
-                names += [stem + s for s in (".h5", "_particlize.h5") + HADRONS + SMALL]
-            if final:
-                names += list(DIR_EXTRAS)
-            for n in names:
+            jobs, owner = self.job_layout(d)
+            for n, stem in owner.items():
+                if (stem is None and not final) or (stem is not None and not jobs[stem]):
+                    continue                          # no job's (final pass only), or unfinished
                 p = d / n
-                out[p] = f"{self.remote}/{d.name}/{n}"
+                out[p] = "/".join([self.remote] + ([d.name] if d != self.base else []) + [n])
+                self.kinds[p] = core.job_file_kind(n, stem if stem is not None else "")
         if final:
             p = self.base / "seeds_used.tsv"
             out[p] = f"{self.remote}/seeds_used.tsv"
+            self.kinds[p] = "meta"
         todo = {}
         for p, name in out.items():
             try:
@@ -208,7 +240,8 @@ class Follower:
             st = stats[p]
             self.state[str(p)] = {"remote": name, "size": st.st_size, "mtime_ns": st.st_mtime_ns,
                                   "crc32c": r["crc32c"], "uploaded": time.time(),
-                                  "deleted": None}
+                                  "deleted": None,
+                                  "kind": self.kinds.get(p) or core.job_file_kind(p.name)}
             ok += 1
         self._save_state()
         if interrupted:
@@ -248,7 +281,8 @@ class Follower:
         cands = []
         for k, e in self.state.items():
             p = Path(k)
-            if not e.get("deleted") and kind(p) in self.delete_kinds and p.exists():
+            k = e.get("kind") or core.job_file_kind(p.name)   # state of an older version: by name
+            if not e.get("deleted") and k in self.delete_kinds and p.exists():
                 cands.append((e["uploaded"], p, e))
         cands.sort(key=lambda c: c[0])                # oldest uploads first
         n, freed, requeued, manifests = 0, 0, 0, {}
@@ -320,9 +354,10 @@ class Follower:
         return False
 
     def run(self):
-        log(f"{self.base} -> {self.store.label}/{self.remote}/  delete={self.a.delete}"
+        log(f"{self.base} -> {self.store.label}/{self.remote}/  delete="
+            + (",".join(self.delete_kinds) or "none")
             + (f" keep-free={fmt(self.a.keep_free)}" if self.a.keep_free is not None else "")
-            + (f" verify-every={self.a.verify_every}" if self.a.delete != "none" else ""))
+            + (f" verify-every={self.a.verify_every}" if self.delete_kinds else ""))
         if self.a.follow:
             while not self.stop_requested():
                 self.one_pass()
@@ -346,9 +381,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("outbase", help="the production's output root on the host")
     p.add_argument("remote", help="remote folder in the namespace, e.g. AuAu_pth3_c1")
-    p.add_argument("--delete", choices=tuple(DELETE_KINDS), default="none")
+    p.add_argument("--delete", type=core.parse_delete, default=(), metavar="KINDS",
+                   help="comma list of the kinds to delete once verified: "
+                        + ", ".join(core.JOB_KINDS) + "; or none (default), all "
+                        "(= pair,particlize) or data (every kind); .json/.log/.xml always stay")
     p.add_argument("--keep-free", type=parse_size, default=None, metavar="SIZE",
-                   help="with --delete pair/all: delete only while free space < SIZE")
+                   help="with --delete: delete only while free space < SIZE")
     p.add_argument("--verify-every", type=int, default=20, metavar="N",
                    help="download every Nth file before deleting it and compare (default 20; "
                         "0: never)")
@@ -363,8 +401,8 @@ def main():
     p.add_argument("--federation", default=js_osdf.OSDF)
     p.add_argument("--token-file", default=None)
     a = p.parse_args()
-    if a.keep_free is not None and a.delete == "none":
-        p.error("--keep-free needs --delete pair or --delete all")
+    if a.keep_free is not None and not a.delete:
+        p.error("--keep-free needs --delete (e.g. --delete hadrons)")
     def on_term(*_):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, on_term)

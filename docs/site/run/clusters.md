@@ -65,16 +65,39 @@ rule holds without MPS: `OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME
 
 [`tools/slurm_prod_array.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_prod_array.sh)
 runs a campaign as a job array in the production container: each task gets one GPU and runs
-`P` jobs on it with the launch settings above. SLURM gives whole GPUs, and only jobs in one
-allocation can share a GPU, so one SLURM job per production job would leave the GPUs mostly
-idle.
+`P` jobs on it with the launch settings above, with any production driver.
+[`tools/slurm_hadronize.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh)
+is stage 2 on CPU nodes. SLURM gives whole GPUs, and only jobs in one allocation can share a
+GPU, so one SLURM job per production job would leave the GPUs mostly idle.
 
-**1. Pull the image** once, on a login node (a `.sif` holds one CPU architecture; on x86
-login nodes with arm64 GPU nodes such as GH200, add `--arch arm64`):
+The complete guide, with every setting, the resources per GPU type and examples for each
+production, is
+[`tools/README_SLURM.md`](https://github.com/glacier-hic/glacier/blob/main/tools/README_SLURM.md).
+Copy the two scripts and that README to the cluster: nothing else from a checkout is needed,
+the drivers, XMLs and tools are in the image.
+
+**1. Set up the site and pull the image** once, on a login node. Apptainer is a module on most
+clusters (`module spider apptainer`; the name may differ); `MODULES=apptainer` makes every
+task load it in its own shell too. The pull's cache and the output belong on scratch, not in
+`$HOME` (`WORK` is bound to `/work` and gets the campaign's files; sites name their scratch
+space differently, so set it yourself). A `.sif` holds one CPU architecture; on x86 login
+nodes with arm64 GPU nodes such as GH200, add `--arch arm64`:
 
 ```bash
+ml apptainer
+export MODULES=apptainer WORK=$SCRATCH/xscape_prod
+export APPTAINER_CACHEDIR=$SCRATCH/.apptainer APPTAINER_TMPDIR=$SCRATCH/.apptainer/tmp
+mkdir -p $APPTAINER_TMPDIR                 # for the pull; the jobs use the node's own disk
 apptainer pull glacier_prod.sif docker://ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>
+export SIF=$PWD/glacier_prod.sif
 ```
+
+On the compute nodes each task points `APPTAINER_TMPDIR` at the node's own disk (`NODE_TMP`,
+default the job's `$SLURM_TMPDIR` or `$TMPDIR`, else `/tmp`) and removes its folder at the end.
+Most sites mount the `.sif` as it is; where a site's Apptainer converts it into a temporary
+folder on every exec (`INFO: Converting SIF file to temporary sandbox...`, ~5 GB and ~1 min
+each), the task unpacks it once there and runs from the copy (`UNPACK=auto`, the default;
+`UNPACK=1` at once, `0` never). `--check` says which kind your site is.
 
 **2. Make the LBT table cache once** with one 1-event job (otherwise 20 tasks starting
 together each write their own copy; add your site's `-p`/`-A`):
@@ -82,11 +105,10 @@ together each write their own copy; add your site's `-p`/`-A`):
 === "From any folder"
 
     ```bash
-    PROD=/opt/glacier/production/prod_jet
-    WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
+    mkdir -p $WORK/lbt_cache
     srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
       apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-      --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
+      --bind "$WORK:/work" "$SIF" \
       glacier-prod jet-wake --events 1 --seed 1 --outdir /work/lbt_cache/init \
         --seed-registry none 2>&1 | grep "LBT:"
     rm -r $WORK/lbt_cache/init                 # the test event, not needed
@@ -96,10 +118,10 @@ together each write their own copy; add your site's `-p`/`-A`):
 
     ```bash
     PROD=/opt/glacier/production/prod_jet
-    WORK=$SCRATCH/xscape_prod; mkdir -p $WORK/lbt_cache
+    mkdir -p $WORK/lbt_cache
     srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0:20:00 \
       apptainer exec --nv --env LBT_TABLE_CACHE=/work/lbt_cache/lbt_tables_v1.bin \
-      --pwd "$PROD" --bind "$WORK:/work" glacier_prod.sif \
+      --pwd "$PROD" --bind "$WORK:/work" "$SIF" \
       python run_prod_jet.py --events 1 --seed 1 --outdir /work/lbt_cache/init \
         --seed-registry none 2>&1 | grep "LBT:"
     rm -r $WORK/lbt_cache/init                 # the test event, not needed
@@ -109,43 +131,100 @@ The `grep` shows `LBT: wrote the table cache /work/lbt_cache/lbt_tables_v1.bin`.
 and amd64 nodes share a file system, keep one file per architecture
 (`LBT_CACHE=/work/lbt_cache/lbt_tables_v1_arm64.bin`).
 
-**3. A trial, then the campaign** (from a glacier checkout):
+**3. Check, try, run.** `--dry-run` prints a task's settings and container command on the
+login node; `--check` also asks the image (the driver, every input file, the first jobs'
+commands). Everything after `--` goes to every job's driver:
 
 ```bash
-# trial: 2 tasks, 2 jobs of 15 events each
-SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=2 EVENTS=15 P=2 \
-  EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-  sbatch --array=0-1 --time=2:00:00 tools/slurm_prod_array.sh
+ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both"
+CAMPAIGN=pth10-40_eta06_c2 bash tools/slurm_prod_array.sh --check -- $ARGS
 
-# the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds
-SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 NJOBS=40 EVENTS=15 \
-  EXTRA_ARGS="--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-  sbatch --array=0-19 tools/slurm_prod_array.sh
+# trial: 2 tasks, 2 jobs of 15 events each
+CAMPAIGN=trial NJOBS=2 EVENTS=15 P=2 sbatch --array=0-1 --time=2:00:00 tools/slurm_prod_array.sh -- $ARGS
+
+# the campaign: 20 tasks x 40 jobs x 15 events = 12,000 events on 800 backgrounds,
+# stage 2 submitted with it (each stage-2 task starts when its stage-1 task has finished)
+CAMPAIGN=pth10-40_eta06_c2 NJOBS=40 EVENTS=15 HADRONIZE=1 HAD_SBATCH="-p cpu" \
+  sbatch --array=0-19 tools/slurm_prod_array.sh -- $ARGS
 ```
 
-The defaults, `P=10` jobs per GPU with `--gres=gpu:1 --cpus-per-task=20 --mem=96G`, are an
-A100's or A40's share of a node; for other GPUs pass `P` and the `sbatch` options (e.g. V100s:
-`P=8 … sbatch --cpus-per-task=16 --mem=64G`). The script sets `OMP_NUM_THREADS = cpus / P`
-itself (and warns below 2). At the 3090's measured rate, that 12,000-event campaign is ~11
+`PRESET=auau_jet` takes the same driver options (and 45 events per job) from
+`tools/prod_presets.json`, the presets of [`prodwizard.py`](../reference/tools.md). The defaults,
+`P=10` jobs per GPU with `--gres=gpu:1 --cpus-per-task=20 --mem=96G`, are an A100's or A40's
+share of a node; for other GPUs pass `P` and the `sbatch` options (e.g. V100s:
+`P=8 … sbatch --cpus-per-task=16 --mem=64G`). Pb+Pb jobs need ~11 GB each (plan): about half
+as many per GPU at the same `--mem`, ~350–550 events/h on an A40 or A100 (estimate; the table
+per GPU type is in `README_SLURM.md`). The script sets `OMP_NUM_THREADS = cpus / P`
+itself, the CPUs shared equally (and warns below 2); `OMP_THREADS=3` sets it instead, also above
+the share (10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box). At the 3090's measured rate, that 12,000-event campaign is ~11
 GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 
-| variable | default | |
+### Drivers and setups
+
+`DRIVER=` picks what runs (`run_jobs.sh --driver`), with its own defaults; `XML=`, `GRID=` and
+`HADRONIZE_XML=` pick the setup by its name in the image's `config/`, or a file of yours given
+with a path (`XML=./my.xml`, `XML=$HOME/xml/my.xml`: its folder is bound read-only into the
+container; it must be on a file system the compute nodes see; a bare name is always the
+image's, with a warning if a file of that name is in the current folder), and `XML_SET=` edits
+it (`--xml-set`):
+
+| `DRIVER` | runs | `EVENTS` | GPU | LBT cache | stage 2 |
+|---|---|---|---|---|---|
+| `jet-wake` (default; `PROD=auau`) | the jet and its wake, two hydro legs | 45 | yes | yes | with `--write-particlize` |
+| `jet` | one hydro leg, recoils and holes, no wake | 40 | yes | yes | – |
+| `jet-wake-2d` | the wake in 2+1D hydro | 100 | yes | yes | – |
+| `vacuum` | the p+p reference | 500 | **no**: submit with `--gres=none` | – | – |
+| `hydro` | the 3+1D medium alone (FNO training data) | 25 | yes | – | – |
+| `isr` (`PROD=oo`) | O+O and p+p with ISR | 60 | yes | with `--eloss matter+lbt` | the bulk |
+
+```bash
+# Pb+Pb with one hydro leg, 10 jets per hydro event
+DRIVER=jet XML=PbPb_0_10_jet.xml GRID=grid_PbPb.yaml EVENTS=40 sbatch tools/slurm_prod_array.sh -- --reuse 10
+# its p+p reference, on CPUs
+DRIVER=vacuum XML=pp19_5020.xml EVENTS=5000 sbatch --gres=none --cpus-per-task=32 tools/slurm_prod_array.sh
+# your own XML (on a shared file system), with an energy-loss change
+XML=$PWD/xml/AuAu_mine.xml XML_SET="Eloss/Matter/Q0=1.5" sbatch tools/slurm_prod_array.sh -- --write-particlize both
+# O+O, hadron files only
+DRIVER=isr CAMPAIGN=OO_c1 sbatch --mem=40G tools/slurm_prod_array.sh -- --bulk-hadrons 10 --no-particlize --no-hydro-file
+```
+
+The script refuses, before anything is submitted, events per job that are not a multiple of
+the reuse (`--reuse N`, or pT̂ windows × `--jets-per-bin`: `jet-wake` reuses its background
+leg for those events), and warns where setup and driver don't fit (an A+A XML for `vacuum`, a
+Pb+Pb XML without `grid_PbPb.yaml`, …).
+
+| setting | default | |
 |---|---|---|
 | `SIF` | `$HOME/glacier_prod.sif` | the image |
-| `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks |
-| `PROD` | `auau` | `oo` runs `prod_isr` |
-| `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | | campaign name, jobs per task, events per job, jobs at once per GPU |
-| `EXTRA_ARGS` | | options for the driver (`run_prod_jet.py` / `run_prod_oo_isr.py`) |
-| `BINDS` | | more binds, e.g. `"$PWD/xml:/xml"` for your own XML |
-| `TAG_PREFIX` | the production's | file names, e.g. `PbPb_0_30_seed` |
-| `SEED_MODE` | `registry` | `ranges` with `SEED_BASE`: task t runs seeds `SEED_BASE + t·NJOBS …`, no cross-node lock needed |
-| `MUSIC_CUDA_SYNC`, `LBT_CACHE`, `STAGGER`, `USE_MPS` | `block`, `/work/lbt_cache/lbt_tables_v1.bin`, 12, 0 | the launch settings (`LBT_CACHE=none`, `STAGGER=0` to turn off) |
-| `CHECK_DEPOSITION` | 1 | after the jobs, flag jobs whose droplets per event fall below half the median |
-| `DRY_RUN` | 0 | 1 (or `--dry-run` as the argument): print the task's settings and container command, run nothing; on the login node, `DRY_RUN=1 bash tools/slurm_prod_array.sh` |
+| `WORK` | `$SCRATCH/xscape_prod` | bound to `/work`; writable, shared by the tasks: set it to the site's scratch space |
+| `MODULES` | | modules each task loads first, e.g. `apptainer` |
+| `NODE_TMP`, `UNPACK` | the job's `$SLURM_TMPDIR`/`$TMPDIR`, `auto` | node-local folder for Apptainer's temporary files; unpack the image once per task where the site converts the SIF on every exec |
+| `DRIVER`, `PRESET` | `jet-wake` | the driver; or a production of `prod_presets.json` |
+| `XML`, `GRID`, `HADRONIZE_XML`, `XML_SET` | the driver's | the setup (a name in `config/`, a file here, or a container path) and its edits |
+| `CAMPAIGN`, `NJOBS`, `EVENTS`, `P` | per driver, 40, per driver, 10 | campaign name, jobs per task, events per job, jobs at once per GPU |
+| `OMP_THREADS` | `--cpus-per-task` / `P` | threads per job (`OMP_NUM_THREADS`) |
+| `TAG_PREFIX` | the XML's system | file names, e.g. `PbPb_0_30_seed` |
+| `SEED_MODE` | `registry` | `ranges` with `SEED_BASE`: task t runs seeds `SEED_BASE + t·NJOBS …`, no cross-node lock needed; the same `SEED_BASE` in two campaigns gives paired comparisons |
+| `MUSIC_CUDA_SYNC`, `LBT_CACHE`, `STAGGER`, `USE_MPS` | `block`, per driver, 12 for `jet-wake`/`jet`, 0 | the launch settings (`LBT_CACHE=none`, `STAGGER=0` to turn off) |
+| `HADRONIZE`, `HAD_SBATCH`, `HAD_ARGS` | 0 | 1: submit stage 2 with it |
+| `BINDS` | | more binds, e.g. `"$PWD/xml:/xml"` |
+| `MANIFEST` | `check` | refuse a resubmission whose settings differ from the campaign's `campaign.env` (`warn`, `off`) |
+| `DRY_RUN` | 0 | 1 (`--dry-run`), 2 (`--check`) |
+
+Settings can also be given as `NAME=VALUE` arguments before `--`
+(`sbatch tools/slurm_prod_array.sh DRIVER=jet EVENTS=40 -- --reuse 10`); `EXTRA_ARGS="…"`, the
+driver options as one string, works as before.
 
 - **Output:** `WORK/CAMPAIGN/t000/`, `t001/`, … with one shared seed registry
   `WORK/CAMPAIGN/seeds_used.tsv`. The script checks that file locks work across nodes, or use
   `SEED_MODE=ranges`.
+- **One campaign, one set of settings:** the first task writes `WORK/CAMPAIGN/campaign.env`
+  (driver, options, the input files' checksums, the image build); a resubmission with other
+  settings stops and shows the difference, since finished jobs are skipped by seed and event
+  count alone. Each task's directory also gets the runner's own (`tNNN/campaign.env`), the same
+  file as local and 2-GPU runs write. `run_jobs.sh --like WORK/CAMPAIGN/campaign.env NJOBS
+  [FIRST_SEED] OUTDIR` repeats a SLURM campaign's settings on one machine
+  ([The run commands](commands.md#2-a-campaign-run_jobssh-or-glacier-run-jobs)).
 - **Restarting:** submit the same command again; each task skips its finished jobs. A task
   that runs out of time resumes.
 - **Time:** at ~25 s per event in a loaded job, a 15-event job takes ~6–7 min; allow 2× on
@@ -155,16 +234,15 @@ GPU-hours, ~2.9 TB of stage-1 files and ~0.9 TB of hadrons.
 - **Disk:** one fast GPU can write more than an OSDF upload takes (an L40S up to ~0.7 TB/h
   with pair files). Use `--particlize-only` unless the hydro history is needed, and
   `upload_follow.py` ([Data on the OSDF](osdf.md#uploading-while-a-production-runs)).
-- **O+O:** `PROD=oo CAMPAIGN=OO_c1 EXTRA_ARGS="--bulk-hadrons 10 --no-particlize --no-hydro-file" sbatch --mem=40G tools/slurm_prod_array.sh`.
 
 ### Stage 2 on CPU nodes
 
-[`tools/slurm_hadronize.sh`](https://github.com/glacier-hic/glacier/blob/main/tools/slurm_hadronize.sh)
-hadronizes the campaign with the same image, without a GPU: task *t* runs `run_hadronize.py`
-on `WORK/CAMPAIGN/t<ttt>/`, the directory of stage-1 task *t*, one process per core.
+`slurm_hadronize.sh` hadronizes the campaign with the same image, without a GPU: task *t* runs
+`run_hadronize.py` on `WORK/CAMPAIGN/t<ttt>/`, the directory of stage-1 task *t*, one process
+per core. `HADRONIZE=1` in stage 1 submits it; by hand:
 
 ```bash
-SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 \
+CAMPAIGN=pth10-40_eta06_c2 \
   HAD_ARGS="--oversample 400 --oversample-bg per-pthat-bin --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
   sbatch --array=0-19 tools/slurm_hadronize.sh
 ```
@@ -172,8 +250,10 @@ SIF=$PWD/glacier_prod.sif CAMPAIGN=pth10-40_eta06_c2 \
 - Defaults: `--cpus-per-task=16 --mem=32G`; `HAD_ARGS` defaults to
   `--oversample 400 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8`. **Keep `HAD_ARGS` the same
   for every task and resubmission.**
-- `PROD=oo` hadronizes the O+O bulk (`--tags bulk_bg` is added); `INPUTS="/work/…"` takes other
-  inputs (directories, particlize files or quoted globs, as paths inside the container).
+- The campaign's driver comes from its `campaign.env`: an `isr` campaign hadronizes the O+O bulk
+  (`--tags bulk_bg` is added), and stage 1's `HADRONIZE_XML` is passed on. `INPUTS="/work/…"`
+  takes other inputs (directories, particlize files or quoted globs, as paths inside the
+  container); `--check` shows `run_hadronize.py`'s plan.
 - Memory ~1.6–1.7 GB per process: ask for ~2 GB per core. One process does ~340 Au+Au
   events/h at 500 oversamples, so ~6–7 cores keep up with 2,000 events/h of stage 1.
 
@@ -211,11 +291,15 @@ nohup ./launch_2gpu_oo.sh 64 100 0 /data/OO_had --campaign had1 \
 - **NJOBS** is the total: GPU0 gets the first half, GPU1 the rest. Output goes to
   `OUTBASE/gpu0/` and `OUTBASE/gpu1/`, with a shared seed registry. With `FIRST_SEED 0` both
   directories hold files of the same names (different seeds): keep the directories.
+- **The campaign's settings** (since 1.2.0): each GPU's directory gets a `campaign.env` (the
+  driver, events per job, its options, the input files' checksums, the image build); a re-run
+  with other settings stops and shows the difference (`MANIFEST=warn` to go on). NJOBS may
+  grow.
 - **Options before NJOBS:** `--lbt-cache FILE` (Au+Au default `/work/lbt_cache/lbt_tables_v1.bin`,
   made first if missing, ~1 min; `none` turns it off), `--stagger S` (Au+Au default 12; `0` off),
   `--min-free SIZE` (the disk guard: stops both containers below SIZE free, default `50G`),
   `--dry-run` (prints the containers' commands, and the LBT cache job if the file is missing,
-  and starts nothing; no docker needed), and the upload options `--upload REMOTE`, `--delete none|pair|all`, `--keep-free SIZE`,
+  and starts nothing; no docker needed), and the upload options `--upload REMOTE`, `--delete KINDS` (`none`, `pair`, `all`, `hadrons`, …: [the kinds](osdf.md#uploading-while-a-production-runs)), `--keep-free SIZE`,
   `--verify-every N` ([Data on the OSDF](osdf.md#uploading-while-a-production-runs)).
 - **Environment:** `IMAGE`, `JOBS_PER_GPU` (default 10; O+O 8), `OMP_THREADS` (default 3),
   `WORKDIR` (mounted as `/work`, default `$HOME/prod_test`), `MUSIC_CUDA_SYNC` (default
@@ -283,6 +367,10 @@ the TUI runs in a browser: `textual serve "tools/jobmon.py /data/c1 --tui"` (pac
 - The drivers' `event … done in` lines reach the log in blocks, so event counts jump by
   ~10–15 at a time; `PYTHONUNBUFFERED=1` in the jobs' environment avoids it. The s per event
   are exact.
+- The hadron files of a running campaign hold every finished event (`--hadrons-only` commits
+  each one), but the jobs keep them locked: read them with `HadronFileReader(OUTDIR,
+  live=True)`, which takes the events every file has committed and leaves the jobs
+  undisturbed. Close it and open a new one to see later events.
 
 **The deposition check.** Once, in ~250 campaign jobs, all events of one job lost almost no
 jet energy (1–5 droplets per event instead of 13–34), with a correct background and no
@@ -295,7 +383,7 @@ tools/check_deposition.py /data/c1/gpu0 /data/c1/gpu1      # one campaign in two
 
 It flags a job whose droplets per event fall below half the campaign's median (`--fraction`)
 and exits 1 if one is flagged. To redo it, move its files (`<stem>.*`) out of OUTDIR and run
-the campaign's command again. `slurm_prod_array.sh` runs it on each task's directory.
+the campaign's command again. `slurm_prod_array.sh` runs it on each `jet-wake` task's directory.
 
 ## Checking a run
 
@@ -340,6 +428,8 @@ Each job also writes `<stem>.json` (seed, events written, settings, `events_hit_
 | the GPUs stay ~60 % busy whatever `-j` | expected: the cores per GPU set the rate. More cores per GPU help, more jobs don't |
 | one job's events have far fewer droplets than the rest | the rare failure of the deposition check: redo that job |
 | `unrecognized arguments: --late-dtau` (or `--no-music2-restart`) | an older image without the option: drop it |
+| the logo at the top of a job log shows as `<E2><95><B1>…` or boxes | the log is viewed in a locale that is not UTF-8 (`less` under `LANG=C`: `LESSCHARSET=utf-8`). A job whose own locale is not UTF-8 writes an ASCII logo; `GLACIER_BANNER=ascii` (or `off`, no logo) in the jobs' environment forces it |
+| `… is locked: a job is still writing it` when reading the hadron files | the jobs are still running: `HadronFileReader(OUTDIR, live=True)` reads the events they have committed (`incomplete()` lists the files still being written), or set `HDF5_USE_FILE_LOCKING=FALSE` |
 | a failed job | its `OUTDIR/<stem>.log`; rerun the same command (finished jobs are skipped) |
 
 </div>

@@ -91,8 +91,11 @@ def _runner(script, tmp, env, args):
     stub = tmp / "stub.py"
     if not stub.exists():
         stub.write_text(STUB)
+    # MANIFEST=off: the parity with v1.8 is about the runner; campaign.env (GLACIER 1.2.0) is
+    # new and has its own tests below
     e = dict(os.environ, PROD_SCRIPT=str(stub), PROD_OUTDIR=str(tmp / "default_out"),
-             PYTHIA8DATA="unused", PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
+             PYTHIA8DATA="unused", MANIFEST="off",
+             PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
     e.update(env)
     args = [str(tmp / a) if a in ("OUT", "OUT2") else a for a in args]
     return subprocess.run(["bash", str(script), *args], capture_output=True, text=True, env=e, cwd=tmp)
@@ -130,6 +133,126 @@ def test_dry_run_writes_nothing(tmp_path):
     assert "--events 5 --seed 0 --campaign c --index 2 --outdir" in lines[1]
     assert lines[1].endswith(f"{tmp_path}/OUT/AuAu_0_10_c_0002.log 2>&1")
     assert not (tmp_path / "OUT").exists() and not (tmp_path / "calls.txt").exists()
+
+
+def _env_lines(path):
+    return dict(ln.split("=", 1) for ln in path.read_text().splitlines())
+
+
+@needs_bash
+def test_campaign_env_written_and_checked(tmp_path):
+    (tmp_path / "tune.xml").write_text("<jetscape/>\n")
+    on = {"MANIFEST": "check"}
+    args = ["2", "5", "1", "OUT", "--user-xml", "tune.xml", "--grid", "g.yaml"]
+    r = _runner(NEW, tmp_path, on, args)
+    assert r.returncode == 0, r.stderr
+    mf = tmp_path / "OUT" / "campaign.env"
+    d = _env_lines(mf)
+    assert d["EVENTS"] == "5" and d["SEED_MODE"] == "fixed" and d["TAG_PREFIX"] == "AuAu_0_10_seed"
+    assert d["DRIVER_ARGS"].count(str((tmp_path / "tune.xml").resolve())) == 1
+    files = [ln.split("=", 1)[1] for ln in mf.read_text().splitlines() if ln.startswith("FILE_SHA256=")]
+    assert len(files) == 2 and files[1] == "'g.yaml missing'" and "INFO_WRITTEN" in d
+    assert re.fullmatch(r"'\S+/tune\.xml [0-9a-f]{16}'", files[0])
+    first = mf.read_text()
+    # the same settings, more jobs, another -j and the XML by its absolute path: a match
+    r = _runner(NEW, tmp_path, on, ["-j", "2", "3", "5", "1", "OUT", "--user-xml",
+                                    str(tmp_path / "tune.xml"), "--grid", "g.yaml"])
+    assert r.returncode == 0 and "settings match" in r.stdout, r.stderr
+    assert mf.read_text() == first                              # written once
+    # another option: refused, no job started
+    calls = (tmp_path / "OUT" / "calls.txt").read_text()
+    r = _runner(NEW, tmp_path, on, args + ["--particlize"])
+    assert r.returncode == 1 and "one campaign, one set of settings" in r.stderr
+    assert "> DRIVER_ARGS=" in r.stderr and (tmp_path / "OUT" / "calls.txt").read_text() == calls
+    # the dry run reports it and goes on
+    r = _runner(NEW, tmp_path, on, ["--dry-run"] + args + ["--particlize"])
+    assert r.returncode == 0 and "a real run would stop here" in r.stderr
+    # the tune changed: refused; MANIFEST=warn runs anyway
+    (tmp_path / "tune.xml").write_text("<jetscape><nEvents>3</nEvents></jetscape>\n")
+    r = _runner(NEW, tmp_path, on, args)
+    assert r.returncode == 1 and "FILE_SHA256" in r.stderr
+    r = _runner(NEW, tmp_path, {"MANIFEST": "warn"}, args)
+    assert r.returncode == 0 and "running anyway" in r.stderr
+    assert mf.read_text() == first
+
+
+@needs_bash
+def test_campaign_env_off_and_bad_mode(tmp_path):
+    r = _runner(NEW, tmp_path, {"MANIFEST": "off"}, ["1", "5", "1", "OUT"])
+    assert r.returncode == 0 and not (tmp_path / "OUT" / "campaign.env").exists()
+    r = _runner(NEW, tmp_path, {"MANIFEST": "maybe"}, ["1", "5", "1", "OUT"])
+    assert r.returncode == 2 and "check, warn or off" in r.stderr
+
+
+def _calls_in(d):
+    import json
+    p = d / "calls.txt"
+    return [json.loads(ln) for ln in p.read_text().splitlines()] if p.exists() else []
+
+
+@needs_bash
+def test_like_repeats_a_pilot(tmp_path):
+    (tmp_path / "tune.xml").write_text("<jetscape/>\n")
+    on = {"MANIFEST": "check"}
+    r = _runner(NEW, tmp_path, on, ["2", "5", "1", "OUT", "--user-xml", "tune.xml", "--grid", "g.yaml"])
+    assert r.returncode == 0, r.stderr
+    like = str(tmp_path / "OUT" / "campaign.env")
+    # fixed seeds: FIRST_SEED needed
+    r = _runner(NEW, tmp_path, on, ["--like", like, "3", "OUT2"])
+    assert r.returncode == 2 and "give FIRST_SEED" in r.stderr
+    # a new range with the same settings, from another folder
+    sub = tmp_path / "elsewhere"
+    sub.mkdir()
+    r = _runner(NEW, sub, on, ["-j", "2", "--like", like, "3", "10", str(tmp_path / "OUT2")])
+    assert r.returncode == 0, r.stderr
+    assert "the same settings" in r.stdout
+    calls = _calls_in(tmp_path / "OUT2")
+    assert sorted(c[c.index("--seed") + 1] for c in calls) == ["10", "11", "12"]
+    assert all(c[c.index("--events") + 1] == "5" for c in calls)
+    tune = str((tmp_path / "tune.xml").resolve())
+    assert all(c[c.index("--user-xml") + 1] == tune and "--grid" in c for c in calls)
+    assert (tmp_path / "OUT2" / "campaign.env").is_file()
+    # no driver options of its own; a changed input file or build is refused
+    r = _runner(NEW, sub, on, ["--like", like, "1", "20", str(tmp_path / "OUT3"), "--particlize"])
+    assert r.returncode == 2 and "come from the file" in r.stderr
+    (tmp_path / "tune.xml").write_text("<jetscape><x/></jetscape>\n")
+    r = _runner(NEW, sub, on, ["--like", like, "1", "20", str(tmp_path / "OUT3")])
+    assert r.returncode == 2 and "checksum differs" in r.stderr
+    (tmp_path / "tune.xml").write_text("<jetscape/>\n")
+    other = tmp_path / "other.env"
+    other.write_text(re.sub(r"IMAGE_BUILD=.*", "IMAGE_BUILD='glacier 9.9.9'", Path(like).read_text()))
+    r = _runner(NEW, sub, on, ["--like", str(other), "1", "20", str(tmp_path / "OUT3")])
+    assert r.returncode == 1 and "IMAGE_BUILD" in r.stderr
+    r = _runner(NEW, sub, {"MANIFEST": "warn"}, ["--like", str(other), "1", "20", str(tmp_path / "OUT3")])
+    assert r.returncode == 0, r.stderr
+
+
+@needs_bash
+def test_like_drawn_seeds_and_the_registry_note(tmp_path):
+    on = {"MANIFEST": "check"}
+    r = _runner(NEW, tmp_path, on, ["2", "5", "0", str(tmp_path / "A" / "pilot")])
+    assert r.returncode == 0, r.stderr
+    like = str(tmp_path / "A" / "pilot" / "campaign.env")
+    r = _runner(NEW, tmp_path, on, ["--like", like, "2", "7", str(tmp_path / "A" / "x")])
+    assert r.returncode == 2 and "drew its seeds" in r.stderr
+    r = _runner(NEW, tmp_path, on, ["--like", like, "2", str(tmp_path / "A" / "main")])
+    assert r.returncode == 0 and "seeds can repeat" not in r.stderr, r.stderr
+    r = _runner(NEW, tmp_path, on, ["--like", like, "1", str(tmp_path / "B" / "main")])
+    assert r.returncode == 0 and "seeds can repeat" in r.stderr
+
+
+def test_manifest_compares_input_files_by_checksum():
+    sys.path.insert(0, str(ROOT / "python"))
+    from pyglacier import jobs
+    a = ("DRIVER=prod_jet/run_prod_jet.py\nEVENTS=10\n"
+         "DRIVER_ARGS='--user-xml /opt/glacier/production/config/X.xml --reuse 4'\n"
+         "FILE_SHA256='/opt/glacier/production/config/X.xml 0123456789abcdef'\n"
+         "IMAGE_BUILD='glacier 1.2.0'\nINFO_OUTDIR=/a\n")
+    b = a.replace("/opt/glacier", "/home/u/glacier").replace("INFO_OUTDIR=/a", "INFO_OUTDIR=/b")
+    assert jobs.manifest_diff(a, b) == []
+    c = b.replace("0123456789abcdef", "fedcba9876543210")
+    assert any("FILE_SHA256" in ln for ln in jobs.manifest_diff(a, c))
+    assert jobs.manifest_diff(a, a.replace("--reuse 4", "--reuse 2"))
 
 
 def test_run_commands_parallel_order_and_stagger(tmp_path):
@@ -177,7 +300,13 @@ def test_runner_is_standard_library_only():
     tree = ast.parse((ROOT / "python" / "pyglacier" / "jobs.py").read_text())
     top = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)} | \
           {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.level == 0}
-    assert top - {"__future__", "pyglacier"} <= set(sys.stdlib_module_names)
+    # "version": pyglacier/version.py imported alone when run as a file (campaign.env's
+    # GLACIER version); it is standard library only too
+    assert top - {"__future__", "pyglacier", "version"} <= set(sys.stdlib_module_names)
+    vtree = ast.parse((ROOT / "python" / "pyglacier" / "version.py").read_text())
+    vtop = {n.names[0].name.split(".")[0] for n in ast.walk(vtree) if isinstance(n, ast.Import)} | \
+           {n.module.split(".")[0] for n in ast.walk(vtree) if isinstance(n, ast.ImportFrom) and n.level == 0}
+    assert vtop - {"__future__"} <= set(sys.stdlib_module_names)
     # pyglacier (paths) only when imported as the package, never when run as a file
     assert "if __package__:\n        from pyglacier import paths" in (ROOT / "python" / "pyglacier" / "jobs.py").read_text()
 
@@ -228,6 +357,211 @@ def test_slurm_dry_run(tmp_path):
     cmd = [ln for ln in r.stdout.splitlines() if " exec --nv " in ln]
     assert len(cmd) == 1 and "./run_jobs.sh -j 10 --stagger 12 --campaign AuAu_0_10_jet_t002 40 45 81" in cmd[0]
     assert not (tmp_path / "w").exists()
+
+
+def _slurm(tmp_path, env, args=()):
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("SLURM_")},
+           "WORK": str(tmp_path / "w"), "SIF": str(tmp_path / "missing.sif"), "SLURM_CPUS_PER_TASK": "20",
+           "PATH": "/usr/bin:/bin", **env}
+    return subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run", *args], capture_output=True,
+                          text=True, env=env)
+
+
+def _container_cmd(r):
+    cmd = [ln for ln in r.stdout.splitlines() if " exec " in ln and "run_jobs.sh" in ln]
+    assert len(cmd) == 1, r.stdout + r.stderr
+    return cmd[0]
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_drivers(tmp_path):
+    """1.2.0: DRIVER= picks the driver (run_jobs.sh --driver), XML=/GRID= a config file by name,
+    the driver's options after --, the old PROD= names still work."""
+    r = _slurm(tmp_path, {"DRIVER": "jet", "XML": "PbPb_0_10_jet.xml", "GRID": "grid_PbPb.yaml"},
+               ["--", "--reuse", "10"])
+    assert r.returncode == 0, r.stderr
+    c = _container_cmd(r)
+    assert " exec --nv " in c and "./run_jobs.sh -j 10 --driver jet --stagger 12" in c
+    assert "--campaign PbPb_0_10_jet_t000 40 40 0 /work/PbPb_0_10_jet/t000" in c
+    assert "--user-xml /opt/glacier/production/config/PbPb_0_10_jet.xml" in c and "--reuse 10" in c
+    assert "LBT_TABLE_CACHE=/work/lbt_cache" in c
+    # vacuum: no GPU, one job per CPU, no LBT cache, no --nv
+    r = _slurm(tmp_path, {"DRIVER": "vacuum", "XML": "pp19_200.xml", "SLURM_CPUS_PER_TASK": "8"})
+    c = _container_cmd(r)
+    assert " --nv " not in c and "-j 8 --driver vacuum" in c and "LBT_TABLE_CACHE" not in c
+    # the folder's own drivers run without --driver; PROD=oo is DRIVER=isr
+    c = _container_cmd(_slurm(tmp_path, {"PROD": "oo"}))
+    assert "--pwd /opt/glacier/production/prod_isr" in c and "--driver" not in c and " 40 60 0 " in c
+    assert _slurm(tmp_path, {"PROD": "oo", "DRIVER": "jet"}).returncode == 1
+    c = _container_cmd(_slurm(tmp_path, {"DRIVER": "hydro"}))
+    assert "--pwd /opt/glacier/production/prod_hydro" in c and "--campaign AuAu_0_10_t000 40 25 0" in c
+    # the old EXTRA_ARGS and the options after -- go to the driver in that order
+    c = _container_cmd(_slurm(tmp_path, {"EXTRA_ARGS": "--write-particlize both"}, ["--", "--parton-ymax", "0.6"]))
+    assert c.endswith("--write-particlize both --parton-ymax 0.6 ")
+    assert not (tmp_path / "w").exists()
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_checks(tmp_path):
+    """Refused before anything is submitted: events per job against the reuse, --pthat-bins with
+    --reuse, XML= with --user-xml, --xml-set for a driver without it, unknown settings."""
+    r = _slurm(tmp_path, {}, ["--", "--pthat-bins", "10-20,20-30", "--jets-per-bin", "5"])   # 45 % 10
+    assert r.returncode == 1 and "not a multiple of 10" in r.stderr
+    r = _slurm(tmp_path, {"EVENTS": "40"}, ["--", "--pthat-bins", "10-20,20-30", "--reuse", "2"])
+    assert r.returncode == 1 and "sets --reuse itself" in r.stderr
+    r = _slurm(tmp_path, {"DRIVER": "jet", "EVENTS": "30"}, ["--", "--reuse", "4"])
+    assert r.returncode == 1 and "multiple of 4" in r.stderr
+    r = _slurm(tmp_path, {"XML": "PbPb_0_10_jet.xml"}, ["--", "--user-xml", "x.xml"])
+    assert r.returncode == 1 and "give one" in r.stderr
+    r = _slurm(tmp_path, {"DRIVER": "vacuum", "XML_SET": "a/b=1"})
+    assert r.returncode == 1 and "no --xml-set" in r.stderr
+    r = _slurm(tmp_path, {}, ["NOPE=1"])
+    assert r.returncode == 1 and "unknown setting" in r.stderr
+    r = _slurm(tmp_path, {"HADRONIZE": "1"})
+    assert r.returncode == 1 and "--write-particlize" in r.stderr
+    # warnings only: a PP19 file belongs to vacuum, Pb+Pb wants its grid
+    r = _slurm(tmp_path, {"DRIVER": "vacuum", "XML": "PbPb_0_10_jet.xml"})
+    assert r.returncode == 0 and "PP19" in r.stderr
+    r = _slurm(tmp_path, {"XML": "PbPb_0_10_jet.xml"})
+    assert r.returncode == 0 and "grid_PbPb.yaml" in r.stderr
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_settings_and_files(tmp_path):
+    """NAME=VALUE arguments, XML_SET, a file of this machine bound read-only, PRESET from
+    prod_presets.json, HADRONIZE=1's stage-2 submission."""
+    xml = tmp_path / "xml" / "mine.xml"
+    xml.parent.mkdir()
+    xml.write_text("<jetscape/>")
+    r = _slurm(tmp_path, {}, ["DRIVER=jet", f"XML={xml}", "XML_SET=Eloss/Matter/Q0=1.5;Eloss/Lbt/alphas=0.28",
+                              "EVENTS=20"])
+    c = _container_cmd(r)
+    assert f"{xml.parent}:/glacier_in/0:ro" in c and "--user-xml /glacier_in/0/mine.xml" in c
+    assert "--xml-set Eloss/Matter/Q0=1.5 --xml-set Eloss/Lbt/alphas=0.28" in c
+    assert "--campaign mine_jet_t000 40 20 0" in c
+    # a bare name is the image's config/ file, also when a file of that name is here: warned
+    (tmp_path / "PbPb_0_10_jet.xml").write_text("<jetscape/>")
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run", "XML=PbPb_0_10_jet.xml"],
+                       capture_output=True, text=True, cwd=tmp_path,
+                       env={**os.environ, "WORK": str(tmp_path / "w"), "SIF": "x", "SLURM_CPUS_PER_TASK": "20"})
+    assert r.returncode == 0 and "XML=./PbPb_0_10_jet.xml" in r.stderr, r.stderr
+    assert "--user-xml /opt/glacier/production/config/PbPb_0_10_jet.xml" in r.stdout
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run", "XML=./PbPb_0_10_jet.xml"],
+                       capture_output=True, text=True, cwd=tmp_path,
+                       env={**os.environ, "WORK": str(tmp_path / "w"), "SIF": "x", "SLURM_CPUS_PER_TASK": "20"})
+    assert "bare name" not in r.stderr and "--user-xml /glacier_in/0/PbPb_0_10_jet.xml" in r.stdout
+    r = _slurm(tmp_path, {"PRESET": "pbpb_zjet", "P": "3"})
+    c = _container_cmd(r)
+    assert "TAG_PREFIX=PbPb_0_30_seed" in c and "--user-xml /opt/glacier/production/config/PbPb_0_30_ZJet.xml" in c
+    assert "--campaign pbpb_zjet_t000 40 96 0" in c and "--jets-per-bin 4" in c
+    r = _slurm(tmp_path, {"HADRONIZE": "1", "HAD_SBATCH": "-p cpu"}, ["--", "--write-particlize", "both"])
+    assert r.returncode == 0, r.stderr
+    assert "--dependency=aftercorr:" in r.stdout and "-p cpu" in r.stdout and "slurm_hadronize.sh" in r.stdout
+    assert not (tmp_path / "w").exists()
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_omp_threads(tmp_path):
+    """OMP_NUM_THREADS: the task's CPUs shared equally between the P jobs, unless OMP_THREADS sets it
+    (more than the share is a note, fewer than 2 a warning, not a number an error)."""
+    c = _container_cmd(_slurm(tmp_path, {"SLURM_CPUS_PER_TASK": "24"}))
+    assert "OMP_NUM_THREADS=2\\," in c
+    r = _slurm(tmp_path, {"SLURM_CPUS_PER_TASK": "24", "OMP_THREADS": "3"})
+    assert "OMP_NUM_THREADS=3\\," in _container_cmd(r) and "30 on 24 CPUs" in r.stderr
+    r = _slurm(tmp_path, {"OMP_THREADS": "1"})
+    assert "OMP_NUM_THREADS=1\\," in _container_cmd(r) and "at least 2" in r.stderr
+    assert _slurm(tmp_path, {"OMP_THREADS": "x"}).returncode == 1
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_modules_and_work(tmp_path):
+    """MODULES= loads apptainer in the job's shell (here a stand-in module system, found through
+    MODULESHOME); a failed load stops with the module system's message; WORK without $SCRATCH warns."""
+    mods = tmp_path / "mods"
+    (mods / "init").mkdir(parents=True)
+    (mods / "apptainer" / "bin").mkdir(parents=True)
+    app = mods / "apptainer" / "bin" / "apptainer"
+    app.write_text("#!/bin/sh\nexit 0\n")
+    app.chmod(0o755)
+    (mods / "init" / "bash").write_text(
+        'module() { [ "$1" = load ] || return 1; shift; for m in "$@"; do\n'
+        f'  [ -d "{mods}/$m/bin" ] || {{ echo "unknown module $m" >&2; return 1; }}\n'
+        f'  PATH="{mods}/$m/bin:$PATH"; done; }}\n')
+    r = _slurm(tmp_path, {"MODULES": "apptainer", "MODULESHOME": str(mods)})
+    assert r.returncode == 0, r.stderr
+    assert f"modules: apptainer ({app})" in r.stdout and _container_cmd(r).startswith(str(app))
+    r = _slurm(tmp_path, {"MODULES": "tacc-apptainer", "MODULESHOME": str(mods)})
+    assert r.returncode == 1 and "unknown module tacc-apptainer" in r.stderr and "failed" in r.stderr
+    r = _slurm(tmp_path, {"MODULES": "apptainer"})                     # no module command at all
+    assert r.returncode == 1 and "no module command" in r.stderr
+    env = {k: v for k, v in os.environ.items() if k not in ("WORK", "SCRATCH") and not k.startswith("SLURM_")}
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh"), "--dry-run"], capture_output=True, text=True,
+                       env={**env, "HOME": str(tmp_path), "SIF": "x", "SLURM_CPUS_PER_TASK": "20"})
+    assert r.returncode == 0 and "set WORK to your scratch space" in r.stderr
+
+
+APPTAINER_STUB = r"""#!/bin/bash
+# a stand-in for apptainer: build --sandbox makes the folder; exec runs sh/test natively (the
+# image's production/ is the checkout's, EXAMPLE=), logs everything else and succeeds.
+# CONVERT=1 prints Apptainer's message of a site that converts a SIF file on every exec.
+if [ "$1" = build ]; then mkdir -p "$3"; echo "unpack $4" >> "$LOG"; exit 0; fi
+shift; pwd=.
+while [[ $1 == --* ]]; do case $1 in --nv) shift ;; --pwd) pwd=$2; shift 2 ;; *) shift 2 ;; esac; done
+img=$1; shift
+[ -d "$img" ] && kind=sandbox || kind=sif
+[ "$kind" = sif ] && [ "${CONVERT:-0}" = 1 ] && echo "INFO:    Converting SIF file to temporary sandbox..." >&2
+echo "exec $kind $1 tmp=$APPTAINER_TMPDIR" >> "$LOG"
+case $1 in sh|test) cd "$pwd" 2>/dev/null; exec "$@" ;; esac
+exit 0
+"""
+
+
+@pytest.mark.skipif(sys.platform != "linux" or shutil.which("bash") is None, reason="needs bash, df -P")
+@pytest.mark.parametrize("convert,unpack,want", [("0", "auto", 0), ("1", "auto", 1), ("1", "1", 1), ("1", "0", 0),
+                                                 ("0", "1", 1)])
+def test_slurm_unpack(tmp_path, convert, unpack, want):
+    """Apptainer's temporary folder is node-local (NODE_TMP) and removed at the end; the image is
+    unpacked once per task where the site converts the SIF on every exec (UNPACK=auto), or with
+    UNPACK=1, and every later exec runs the unpacked copy."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "apptainer").write_text(APPTAINER_STUB)
+    (bin_ / "apptainer").chmod(0o755)
+    sif = tmp_path / "img.sif"
+    sif.write_text("x")
+    log, node = tmp_path / "log", tmp_path / "node"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("SLURM_", "APPTAINER_"))}
+    env.update(PATH=f"{bin_}:/usr/bin:/bin", LOG=str(log), CONVERT=convert, UNPACK=unpack, SIF=str(sif),
+               WORK=str(tmp_path / "w"), NODE_TMP=str(node), EXAMPLE=str(EXAMPLE), SLURM_CPUS_PER_TASK="4",
+               DRIVER="vacuum", NJOBS="1", EVENTS="10", SEED_MODE="ranges", SLURM_JOB_ID="7", MANIFEST="off")
+    r = subprocess.run(["bash", str(UTILS / "slurm_prod_array.sh")], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    lines = log.read_text().splitlines()
+    assert sum(ln.startswith("unpack") for ln in lines) == want, lines
+    runs = [ln for ln in lines if " ./run_jobs.sh " in ln or ln.split()[2:3] == ["./run_jobs.sh"]]
+    assert len(runs) == 1 and runs[0].startswith("exec sandbox" if want else "exec sif"), lines
+    assert all(f"tmp={node}/glacier-apptainer.7.0" in ln for ln in lines if ln.startswith("exec")), lines
+    assert ("the image unpacked there" in r.stdout) == bool(want)
+    assert list(node.iterdir()) == []                                # removed at the end
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_slurm_hadronize_dry_run(tmp_path):
+    """Stage 2 takes the driver (and the binds and --hadronize-xml) from the campaign's campaign.env."""
+    camp = tmp_path / "w" / "c1"
+    (camp / "t000").mkdir(parents=True)
+    (camp / "campaign.env").write_text("DRIVER=isr\nINFO_IN_BINDS=/x:/glacier_in/0:ro\n"
+                                       "INFO_HADRONIZE_XML=/glacier_in/0/had.xml\n")
+    env = dict(os.environ, WORK=str(tmp_path / "w"), SIF=str(tmp_path / "missing.sif"), CAMPAIGN="c1",
+               SLURM_CPUS_PER_TASK="4", PATH="/usr/bin:/bin")
+    r = subprocess.run(["bash", str(UTILS / "slurm_hadronize.sh"), "--dry-run"], capture_output=True, text=True,
+                       env=env)
+    assert r.returncode == 0, r.stderr
+    assert "--tags bulk_bg --oversample 100 --hadronize-xml /glacier_in/0/had.xml" in r.stdout
+    assert "/x:/glacier_in/0:ro" in r.stdout and "/work/c1/t000 -j 4" in r.stdout
+    r = subprocess.run(["bash", str(UTILS / "slurm_hadronize.sh"), "--dry-run", "DRIVER=jet-wake"],
+                       capture_output=True, text=True, env=env)
+    assert r.returncode == 1 and "the campaign ran isr" in r.stderr
 
 
 # ── 1.1.0: the default file names follow the job XML's system ─────────────────────────────

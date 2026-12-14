@@ -7,6 +7,265 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
+## 1.2.0 (2026-12-14)
+
+New tools for campaigns and clusters, a smaller memory footprint, no physics change: the files of
+the gate's twelve short productions (Au+Au two-stage, particlize-only and hadrons-only, O+O,
+Pb+Pb Z+jet and its vacuum reference, the one-stage 2+1D and 3D cases, the 2+1D wake) hold the
+same datasets as 1.1.0's, every one identical (CUDA on a GB10, 2026-12-14, gate `rc120a`
+against 1.1.0's `rc3`). What differs is provenance: `iss_commit` (the iSS pin), the job XML
+(`<slim_bulk_info>` from the XML file rather than added by the driver, the same value) and the
+new `prod_bulk_info`; the one-stage 3D Au+Au case peaks at 5.0 instead of 9.1 GB (the slim copy
+by default). Level 1: 1,225 tests, all as before or new and passing.
+
+### New
+
+- **The SLURM scripts run every production driver.** `tools/slurm_prod_array.sh` takes
+  `DRIVER=jet-wake|jet|jet-wake-2d|vacuum|hydro|isr` (`run_jobs.sh --driver`; `PROD=auau|oo` keep
+  working as `jet-wake` / `isr`), each with its own defaults: events per job, the LBT cache
+  (also for `isr --eloss matter+lbt`), the stagger, the deposition check (`jet-wake` only), the
+  campaign's name; `vacuum` runs without a GPU, one job per CPU. The setup: `XML=`, `GRID=`,
+  `HADRONIZE_XML=` by name from the image's `config/`, or a file of yours given with a path
+  (`./my.xml`; its folder is bound read-only; a bare name that is also a file in the current
+  folder is warned about), and `XML_SET="PATH=VALUE;…"` (`--xml-set`); `PRESET=` a production of
+  `tools/prod_presets.json`. The driver's options go after `--` (`sbatch slurm_prod_array.sh
+  DRIVER=jet -- --reuse 10`; settings also as `NAME=VALUE` arguments); `EXTRA_ARGS` still works.
+  Refused before submitting: events per job that are not a multiple of the reuse (`--reuse`, or
+  pT̂ windows × `--jets-per-bin`), `--reuse` with `--pthat-bins`, `XML=` together with
+  `--user-xml`; warnings where setup and driver don't fit (an A+A XML for `vacuum`, a Pb+Pb XML
+  without `grid_PbPb.yaml`, …). `--check` (`DRY_RUN=2`) asks the image before submitting: the
+  driver, every input file, the runner's own `--dry-run`. Images before 1.1.0 run `jet`,
+  `jet-wake-2d` and `vacuum` through `PROD_SCRIPT`.
+- **`campaign.env`:** the first task writes the campaign's settings (driver, events, options,
+  the input files' checksums, `TAG_PREFIX`, seeds, the image build) to `WORK/CAMPAIGN/`; a
+  resubmission with other settings stops and shows the difference (`MANIFEST=warn|off`), since
+  finished jobs are skipped by seed and event count alone. Every task ends with
+  `jobs complete: N of NJOBS`.
+- **Stage 2 chained:** `HADRONIZE=1` makes the first stage-1 task submit `slurm_hadronize.sh`
+  for the same array with `--dependency=aftercorr` (`HAD_SBATCH`, `HAD_ARGS`).
+  `slurm_hadronize.sh` takes the driver, the input binds and the hadronization XML from
+  `campaign.env`, accepts `DRIVER=`, `NAME=VALUE` arguments, `--dry-run` and `--check`
+  (`run_hadronize.py --dry-run` in the image).
+- **`MODULES="apptainer"`** (both scripts): every task loads the modules in its own shell,
+  setting up `module` itself (Lmod or Environment Modules), for sites that start jobs with a
+  clean environment; a failed load stops with the module system's message. `WORK` falling back
+  to `$HOME` (no `$SCRATCH`) is warned about.
+- **Apptainer on the nodes** (both scripts): each task points `APPTAINER_TMPDIR` at the node's
+  own disk (`NODE_TMP`, default the job's `$SLURM_TMPDIR`/`$TMPDIR`, else `/tmp`; a login-node
+  value passed on by `sbatch` is not used) and removes its folder at the end, also on `scancel`.
+  Where the site's Apptainer converts the SIF into a temporary folder on every exec, the task
+  unpacks it once there (`apptainer build --sandbox`) and runs every later exec from the copy:
+  `UNPACK=auto` (default, detected from Apptainer's message), `1`, `0`.
+- **`OMP_THREADS=N`** (`slurm_prod_array.sh`): the threads per job; without it the task's CPUs
+  are shared equally between the `P` jobs as before. More than the share is allowed (with a note):
+  10 jobs × 3 threads on 24 hardware threads ran best on the 3090 box.
+- **`--parton-ptmin PT`: a pT cut on the hardest parton** (`run_prod_jet.py`,
+  `run_prod_vacuum.py`, `run_prod_jet_single.py`, `run_prod_wake_2d.py`; X-SCAPE PythiaGun
+  `<partonPtMin>`, X-SCAPE pin `80741ee` to `67fd124`, [glacier-hic/X-SCAPE#2](https://github.com/glacier-hic/X-SCAPE/pull/2)).
+  PythiaGun keeps only events whose hardest handed-over parton (status 62 after ISR/MPI, or the
+  final partons with FSR on; leptons do not count) has pT > PT; a rejected event is regenerated
+  before any shower or hydro, as with `--parton-ymax`. The rejected events are counted with
+  `--parton-ymax` and the trigger, so the per-window cross sections are Pythia's × kept/tried of
+  all cuts (`pthat_bin_acceptance`, `pthat_bin_n_tried`, `pthat_bin_n_kept`,
+  `pthat_bin_sigma_gen_raw`). Files record `parton_ptmin`; `parton_pt_lead` per event was
+  recorded already. For a measurement with a high leading-jet threshold: the low p̂<sub>T</sub>
+  windows that completeness needs run only the events an ISR kick lifts above the cut. CMS
+  η-gap dijets (leading jet > 130 GeV): windows 60-105,105-125,125-150,150-600 with
+  `--parton-ptmin 115` keep 98.4 % of the selected cross section with ~65k events instead of
+  ~170k (glacier-analysis `analysis/dijet/README_pthat.md`). Checked in p+p (5.02 TeV, 4,000
+  events): acceptance 4.24 ± 0.09 % in 60–105 GeV and 72.3 ± 0.9 % in 105–125 GeV, against
+  4.15 % and 73.5 % in a standalone Pythia sample; every kept event above the cut; σ = σ_raw ×
+  acceptance. Without the option nothing changes. `pyjetscape_core.PYTHIA_GUN_HAS_PARTON_PT_CUT`
+  and `pythia_gun_bins()["pt_min"]` tell a build that has it.
+- **`upload_follow.py --delete KINDS`: delete any kind of file once its upload is verified**
+  (also `launch_2gpu.sh --delete`, `prodwizard.py --delete`). A comma list of `pair`,
+  `particlize`, `surfaces`, `hadrons` (every `<stem>_hadrons_*.h5`), `primaries`, `inline`,
+  `root`, `hepmc`, `other`, or `none`, `all` (= `pair,particlize`, unchanged) and `data` (every
+  kind); the `.json`, `.log`, `.xml` still always stay. `--delete hadrons` lets a
+  `--hadrons-only` campaign run on a disk smaller than its output (before, hadron files were
+  never deleted). The uploader now takes every file of a finished job, whatever its suffix: a
+  file belongs to the job with the longest stem it starts with (a job is a `<stem>.json` with
+  `events_requested` or a `<stem>.xml`), files written later next to a finished job
+  (`hadronize.py`, `glacier-to-root`) go up once they settle, the files of an unfinished job
+  never, the files of no job in the last pass. OUTBASE may be one `run_jobs.sh` directory
+  itself (a one-GPU machine; before, only its subdirectories were looked at, so nothing went
+  up). The upload state records each file's kind; an older state is read by file name.
+  `launch_2gpu.sh` checks `--delete` before it starts anything; the wizard's disk check knows
+  which kind holds a preset's output. Tests: `tools/remote_transfer/test/test_upload_follow.py`.
+- **`tools/README_SLURM.md`:** the guide to both scripts (drivers, setups, resources per GPU,
+  seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
+  needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.
+
+- **Reading a campaign while its jobs run:** `HadronFileReader(OUTDIR, live=True)` opens the
+  hadron (and particlize) files without HDF5 file locking, which does not disturb the jobs,
+  and reads the events every file of a production file has committed (`nunits_written`;
+  `bulk_bg` also needs the event's background). `incomplete()` lists the production files
+  still being written; a new reader sees the events committed since. `pyglacier.h5_live`:
+  `open_h5`, `FileLockedError`. Tests: `tests/pyglacier/test_hadron_live.py` (the writer in
+  a child process, so the lock is real).
+- **The start-up banner in logs that are not UTF-8** (X-SCAPE pin `67fd124` to `a59ef6c`,
+  [glacier-hic/X-SCAPE#3](https://github.com/glacier-hic/X-SCAPE/pull/3)): the
+  GLACIER logo is drawn with Unicode line and block characters, which show as garbage under
+  `LANG=C` or a legacy character set. A job whose locale (`LC_ALL`, `LC_CTYPE`, `LANG`) is
+  not UTF-8 now writes an ASCII logo; `GLACIER_BANNER=color|plain|ascii|off` chooses it
+  (`off`: no logo; the version and citation lines always show). X-SCAPE unit test
+  `glacier_banner`. The same X-SCAPE branch rewrites its README as GLACIER's extension of
+  X-SCAPE 2.1.1 (the 3.0 release candidate's fixes and listed features; no Python or
+  O+O parts), and its RELEASE_NOTES name glacier-hic/X-SCAPE#2 for
+  `<partonPtMin>` instead of the branch. The README links MUSIC4GPU and its DOI.
+- **The banner says GLACIER 1.2.0** (X-SCAPE pin `a59ef6c` to `2154005`,
+  [glacier-hic/X-SCAPE#4](https://github.com/glacier-hic/X-SCAPE/pull/4)), and the line below it
+  matches X-SCAPE's README: `based on X-SCAPE 2.1.1 with the back-ported fixes and features of
+  the X-SCAPE 3.0 release candidate (includes JETSCAPE 4.0.2)` instead of `based on X-SCAPE 3.0
+  RC`.
+
+- **`campaign.env` for every campaign, not only SLURM ones.** The runner (`run_jobs.sh`,
+  `glacier-run-jobs`, each GPU of `launch_2gpu.sh`, each SLURM task) writes
+  `OUTDIR/campaign.env` on a campaign's first run, in the format of `slurm_prod_array.sh`'s: the
+  driver by its script, events per job, the driver's arguments with the input files as resolved
+  paths and their checksums, `TAG_PREFIX`, the seed mode, the image build (or a GLACIER release;
+  a source checkout between releases records its git version only, `INFO_GLACIER`, so a pull
+  does not stop a campaign). A re-run whose settings differ stops with the lines that differ,
+  since finished jobs are skipped by seed and event count alone; `NJOBS`, `-j`, `--mps` and
+  `--stagger` may change. `MANIFEST=warn` only says so, `MANIFEST=off` skips it, `--dry-run`
+  reports it. The same campaign started with `glacier-run-jobs --driver jet-wake` or from
+  `prod_jet/run_jobs.sh`, from any folder, reads the same. Tests in `tests/pyglacier/test_jobs.py`
+  (the v1.8 parity cases run with `MANIFEST=off`). Input files are compared by checksum, not
+  path, so the same files under another prefix (another machine, the container and a source
+  checkout) match.
+- **`run_jobs.sh --like OLD/campaign.env NJOBS [FIRST_SEED] [OUTDIR]`** (also
+  `glacier-run-jobs`): another campaign's settings again, a pilot's for the main run, a test's,
+  a campaign's for more statistics. The driver, events per job, its options, `TAG_PREFIX` and the
+  seed mode come from the file (a SLURM campaign's too); its input files are found here (the
+  same path, else the same place under this `production/`) and must have its checksums. Fixed
+  seeds need `FIRST_SEED` (the same repeats it bit for bit, a new range adds statistics); drawn
+  seeds give new events, with a note when the new OUTDIR has another seed registry. A run whose
+  settings or image build differ from the file stops (`MANIFEST=warn` to go on); the driver's
+  own options are refused with it.
+
+### Changed
+
+- **The slim medium copy is the default in every production driver.** The drivers whose MUSIC
+  hands its evolution to the framework (the medium Matter, LBT and the liquefier read) now all
+  have `--bulk-info slim|full`, `slim` by default: `run_prod_jet_single.py` (`glacier-prod jet`,
+  `run_jobs.sh --driver jet`) and `run_prod_wake_2d.py` (`jet-wake-2d`) get it, as
+  `run_prod_jet.py` and `run_prod_oo_isr.py` already had (`pyglacier.prod.options`:
+  `add_bulk_info_arg`, `apply_bulk_info`, `check_bulk_info`). Until now the single-leg driver
+  took X-SCAPE's default, the full copy: a 3D Pb+Pb 0–10 % job (`config/PbPb_0_10_jet.xml`)
+  peaked at 30.5 GB, with the slim copy at 12.0–13.3 GB (184 jobs, GB10, 2026-12-10), and its
+  files are bit-identical (all 26 datasets of a job, 255,816 hadrons, with the same
+  `--file-uuid`). The slim copy keeps e, s, T, vx, vy, vz per cell (24 instead of 112 bytes):
+  everything Matter, LBT and the liquefier read.
+- The job says which copy ran (`medium   MUSIC -> framework: slim copy (e, s, T, vx, vy, vz)`)
+  and records it: `bulk_info` in the job's `.json` and `prod_bulk_info` in the files'
+  provenance. With a pre-equilibrium history in memory (`<Preequilibrium><evolutionInMemory>`
+  1, the 2+1D TRENTo + free-streaming chains such as `config/PbPb_SIMS_2d_AA22.xml`) MUSIC keeps
+  the full copy, as before; the job then says `full copy (a pre-equilibrium history in memory)`
+  and records `full`. An `--xml-set Hydro/MUSIC/slim_bulk_info=…` must agree with
+  `--bulk-info` (e.g. `=1` with the default, as campaigns started before this change pass it);
+  a contradicting one is refused.
+
+- **The slim copy is also the default in the XML files.** `<slim_bulk_info>1` in the first
+  `<Hydro><MUSIC>` block of `AuAu_JS_tune_AA22_3d.xml`, `AuAu_MCGlauber_MUSIC_0_10_jet.xml`,
+  `NeNe_5360_jet.xml`, `OO_5360_jet.xml`, `PbPb_0_10_jet.xml` and `PbPb_0_30_ZJet.xml`, as the
+  three ISR files already had: a run without a production driver (`runJetscape`,
+  `glacier-run -u`, a main of your own) gets the 24-byte-per-cell copy too, instead of
+  X-SCAPE's full copy (a 3D Pb+Pb 0–10 % job ~13 instead of ~30 GB, the same output). The
+  drivers set it from `--bulk-info` as before, so productions do not change. Not set: the
+  2+1D `*_SIMS_2d_AA22*.xml` (the free-streaming history in memory keeps the full copy, and
+  MUSIC would warn), `AuAu_MCGlauber_MUSIC_0_10_fast.xml` (`dump_hydro_only` 1: no framework
+  copy) and `bulk_info_test.xml`.
+
+- **glacier-analysis is a test fixture of the manifest, named glacier-analysis.** The component
+  `js-analysis` of `glacier.lock.toml` is now `glacier-analysis`, in `external/glacier-analysis`,
+  marked `test_fixture`: the glacier-analysis commit a release was tested with (`tools/gate.py
+  --analysis`, `packaging/macos/smoke_wheel.sh`), not part of GLACIER. `tools/glacier fetch`
+  skips it unless `--with-test-fixtures` or `--only glacier-analysis` asks for it, and
+  `tools/glacier status` reports it as "not fetched (test fixture)". The container fetches an
+  explicit list and the Mac wheel never used it: neither changes. The old name works until 2.0
+  (`tools/glacier pin js-analysis`, `--only`, `--override`, `gate.py compare --expect-change`,
+  with a notice); `fetch` moves an old `external/js-analysis` checkout to the new path, and
+  `gate.py compare` reads results stored under the old name. `smoke_wheel.sh` takes
+  `GLACIER_ANALYSIS=DIR` (the old `JS_ANALYSIS` still works). glacier-analysis has versions of
+  its own (`main`, publication tags; its README's "Versions"). Tests:
+  `tests/pyglacier/test_glacier_tool_fixture.py`. Docs: the source build's section 7, the
+  living links to the old `jhputschke/js-analysis` address, and the Mac guide's tarball folder
+  (`glacier-analysis-main`).
+
+### Fixed
+
+- **Uploads left hadron files out.** `upload_follow.py` uploaded only `bulk_jet`, `bulk_bg`,
+  `jet_frag` and their primaries, not `<stem>_hadrons_extra_frag.h5` (`--extra-hard`),
+  `<stem>_inline_*.h5`, `<stem>_surfaces.h5` or `hadronize.py`'s and `glacier-to-root`'s output;
+  `js_osdf.py` / `js_gcs.py --what h5` missed `extra_frag`, the primaries, `jet_neg`, the inline
+  and surface files. Both now take every `<stem>_hadrons_*.h5` (see `--delete KINDS` above).
+- **A hadron file locked by a running job no longer reads as missing.** `HadronFileReader`
+  stopped with "no particlize file (or --hadrons-only jet file)": the lock made the
+  hadrons-only check fail quietly. It now raises `FileLockedError`, which names
+  `live=True` and `HDF5_USE_FILE_LOCKING=FALSE`. `HadronFile` reads only the committed units
+  of a file whose offsets run past `nunits_written` (a job that died mid-commit).
+- **The pyglacier wheel was built from a stale copy.** A setuptools `python/build/` (60 files,
+  older than 1.1.0's sources) was committed with the 1.1.0 changelog, and `build_pyglacier.sh`
+  copies every tracked file of `python/`: setuptools then packed that old copy, so a wheel built
+  from `v1.1.0` on lacked e.g. `pyglacier.paths.package_tree` and found no production drivers.
+  The released 1.1.0 wheel was built before and is fine; the images are not affected (they use
+  `python/` directly). `python/build/` is untracked and ignored, and `build_pyglacier.sh` removes
+  a `build/` from its copy. Found by the Mac wheel trial on GitHub's runner.
+- **The Mac wheel with a newer Pythia:** `build_wheel.sh` also copies Pythia's `tunes/` (Pythia
+  8.318 reads `tunes/Monash2013-ee.cmnd` next to `xmldoc/`).
+- **freestream-milne configures with CMake 4** (pin `2e56ac0` to `4fd81cd`): its
+  `cmake_minimum_required` was 2.6, which CMake 4 refuses ("Compatibility with CMake < 3.5 has
+  been removed"), so X-SCAPE did not configure with Homebrew's current CMake (4.5.1, also on
+  GitHub's macos-26 runner). Now 3.5, as X-SCAPE's own. Compile flags unchanged.
+- **iSS: SMASH-list decays no longer kill a job** (iSS pin `fdf50d3` to `986900d`,
+  [glacier-hic/iSS#1](https://github.com/glacier-hic/iSS/pull/1)). A hadron keeps its mass as a
+  float (`iSS_Hadron::mass`); with `<decay_smash_list> 1` (EOS 91) the Breit-Wigner masses of
+  daughters in channels closed at the pole masses were accepted when their sum in double was
+  below the mother's mass, but stored as floats they could reach it, and
+  `perform_two_body_decay` called `exit(1)` ("can not found decays!", e.g. f2(1270) at 1.276
+  GeV to ρρ). About 1 in 10⁹ decays, so rare per event, but it lost the whole job: a two-leg
+  `run_prod_jet.py` job with 50 iSS samples per leg died in its first central Au+Au event. The
+  same rounding gave a float sum exactly equal to the mother's mass NaN momenta (about 6
+  daughters in 10⁹ decays) and left a daughter rounded onto its lowest mass undecayed (the
+  "mothers left undecayed" warnings).
+- Now the daughters' masses must fit as floats (a draw that fits only in double is drawn
+  again), a channel without room is re-drawn among the other open channels (the mother is kept
+  if none is left), and the two- and three-body decays no longer exit: a shortfall by rounding
+  decays at rest. One summary line at the end counts these cases and ends with
+  `mothers kept: N`. The output is bit-identical unless the fix triggers: identical hadron
+  files for `run_prod_jet.py` with the same `--file-uuid` (rhicML), identical decays in every
+  test seed where it did not trigger, and no crash, NaN or undecayed mother in 10¹⁰ test decays
+  (before: 11 crashes, 18 undecayed). The GB10 job that died reproduces the crash with its
+  `--file-uuid` on the old pin. Only `decay_smash_list 1` runs (the SMASH hadron list decayed by
+  iSS) were affected; finished files of such runs may hold a few NaN-momentum or undecayed
+  hadrons per 10⁹ decays.
+
+### Notes
+
+- **GLACIER gets a DOI per release** (Zenodo): `CITATION.cff` (GitHub's "Cite this repository")
+  and `.zenodo.json` (what Zenodo reads: the creators, GPL-3.0-or-later, the JETSCAPE framework
+  paper arXiv:1903.07706 as a reference, MUSIC4GPU's DOI 10.5281/zenodo.25202789 as required
+  software, X-SCAPE as what GLACIER derives from). The repository's Zenodo webhook is on; the
+  GitHub Release of v1.2.0 makes the first record. `version` and `date-released` in
+  `CITATION.cff` follow each release.
+- **MUSIC4GPU has a DOI** (pin `a4fd188` to `bee75ea`, its release
+  [v1.4.1gpu](https://github.com/glacier-hic/MUSIC4GPU/releases/tag/v1.4.1gpu)): the release adds
+  `CITATION.cff` (the MUSIC authors and papers, Cornelius, GPL-2.0-or-later) and nothing else, so
+  the source is the 1.1.0 pin's. Zenodo archives it as
+  [10.5281/zenodo.25202790](https://doi.org/10.5281/zenodo.25202790); the DOI of all its versions
+  is [10.5281/zenodo.25202789](https://doi.org/10.5281/zenodo.25202789).
+- **iSS, bulk and particlize files are complete with the slim copy.** MUSIC finds its
+  freeze-out surface on its own full fields during the evolution and hands those cells over
+  (π^μν, Π and the μ's included): the bulk hadrons (`--bulk-hadrons`) and the particlize files
+  (`run_prod_jet.py --write-particlize`) do not depend on `--bulk-info`. Only a surface the
+  framework builds from the copy (`FindSurfaceFromEvolution`) needs the full copy, and it is
+  refused on a slim one.
+- Unchanged: X-SCAPE's `jetscape_main.xml` keeps `<slim_bulk_info> 0`, the safe default for
+  modules that read P, π^μν, Π or the μ's from the framework's medium, or build a surface from
+  it; `--bulk-info full` gives them the full copy. `prod_hydro/run_prod.py` has no option: it
+  writes from MUSIC's own store (`dump_hydro_only`), no framework copy. `run_prod_vacuum.py`
+  has no medium.
+
 ## 1.1.0 (2026-12-10)
 
 Layout and names, no physics change: the files of the gate's eleven short productions (Au+Au

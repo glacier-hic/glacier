@@ -19,8 +19,9 @@
 #              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by glacier-jobmon);
 #              glacier-run-jobs --dry-run (also --driver), glacier-prod --list and a driver's
 #              --help; the Au+Au event as HepMC3 (glacier-to-hepmc3), its graphs checked
-#   js-analysis  the guide's step 6: a clone (JS_ANALYSIS=DIR: yours; else a fresh clone at the
-#              commit of glacier.lock.toml) in the environment: env/check_env.py,
+#   glacier-analysis  the guide's step 6: a clone (GLACIER_ANALYSIS=DIR, or the old JS_ANALYSIS:
+#              yours; else a fresh clone at the test fixture's commit in glacier.lock.toml) in the
+#              environment: env/check_env.py,
 #              analysis/tutorials/first_event.py on oo_workflow's event (the first event),
 #              wake_hadrons.py --help, analysis/bulk/bulk_obs.py on the O+O campaign.  No
 #              tutorial notebooks (left out of every test until their refresh)
@@ -164,13 +165,14 @@ check hepmc3_graphs 0 "$O" bash -c "python -m pyglacier.hepmc3_check '$O'/hepmc/
 grep_log hepmc3_graphs " 0 problem"
 
 echo "== glacier-analysis (the guide's step 6)"
-if [ -n "${JS_ANALYSIS:-}" ]; then
-  JSA=$(cd "$JS_ANALYSIS" && pwd)
+GLACIER_ANALYSIS=${GLACIER_ANALYSIS:-${JS_ANALYSIS:-}}
+if [ -n "$GLACIER_ANALYSIS" ]; then
+  JSA=$(cd "$GLACIER_ANALYSIS" && pwd)
 else
-  JSA=$OUT/js-analysis
-  # the manifest's component is js-analysis (the repository glacier-analysis); an empty pin fails
-  # the check instead of leaving the clone on its default branch
-  JSA_PIN=$(python "$HERE/../../tools/glacier" pin js-analysis) || JSA_PIN=
+  JSA=$OUT/glacier-analysis
+  # the manifest's test fixture glacier-analysis; an empty pin fails the check instead of
+  # leaving the clone on its default branch
+  JSA_PIN=$(python "$HERE/../../tools/glacier" pin glacier-analysis) || JSA_PIN=
   check jsa_clone 0 "$OUT" bash -c "test -n '$JSA_PIN' && git clone -q https://github.com/glacier-hic/glacier-analysis.git '$JSA' && git -C '$JSA' checkout -q '$JSA_PIN'"
 fi
 check jsa_check_env 0 "$JSA" python env/check_env.py

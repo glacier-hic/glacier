@@ -443,6 +443,7 @@ production scripts.
 | `ModuleNotFoundError: No module named 'pyglacier'` in a glacier-analysis script, or `AttributeError: module 'jetscape.hadrons_h5' has no attribute ...` | the image is older than the readers glacier-analysis needs: glacier-analysis's main runs on GLACIER (`pyglacier`), so take a GLACIER image; for a js-contrib v1.9 image check out glacier-analysis's tag `v1.9` |
 | `can't open file '/work/glacier-analysis/...'` | glacier-analysis is not cloned into the directory mounted at `/work`: `git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis` |
 | Jupyter page does not load | Docker: `-p 8888:8888` missing; Apptainer: tunnel to the compute node, not the login node |
+| the GLACIER logo in a log shows as `<E2><95><B1>…` or boxes | a viewer in a locale that is not UTF-8 (`less` under `LANG=C`); a job whose locale is not UTF-8 writes an ASCII logo, and `GLACIER_BANNER=ascii` or `off` forces it (e.g. `-e GLACIER_BANNER=ascii`, `--env GLACIER_BANNER=ascii`) |
 | Matter warnings `Second instance ... el_vector` for ISR partons | harmless: an ISR parton before t = 0 outside the light cone, where there is no medium |
 
 </div>

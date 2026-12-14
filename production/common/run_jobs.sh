@@ -40,6 +40,10 @@
 #   OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 ./run_jobs.sh -j 3 ...
 # (OMP_NUM_THREADS ~ cores / P).  See ../../docs/notes/BENCHMARK_M3MAX.md.
 #
+# OUTDIR/campaign.env (since 1.2.0): the campaign's settings, written by the first run in the
+# format of slurm_prod_array.sh's; a re-run with other settings stops (MANIFEST=check, the
+# default; warn: only say so; off: no check).  See pyglacier.jobs.
+#
 # A failed job is logged and the others continue; re-run just that seed later.
 # Jobs whose .json summary already says complete are skipped (with --write-particlize the
 # particlize file must be complete too; events a driver skipped on purpose, its

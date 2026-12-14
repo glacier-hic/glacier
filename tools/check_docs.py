@@ -2,24 +2,24 @@
 """
 tools/check_docs.py -- every code snippet and link of the website against the code as it is.
 
-    python tools/check_docs.py --site ~/JetScape/js-contrib --analysis ~/JetScape/js-analysis \
+    python tools/check_docs.py --site ~/JetScape/js-contrib --analysis ~/JetScape/glacier-analysis \
         [--tree <X-SCAPE tree with a build>] [--json report.json] [--page analysis/jets.md]
         [--readmes [--extra-repo ~/FNO4d]]
 
 The site is GLACIER's mkdocs site when --site is a glacier checkout (the pages under
 mkdocs.yml's docs_dir, docs/site; the repositories glacier, glacier-contrib as tools/glacier
-fetch put it in external/xscape/external_packages/js-contrib, and js-analysis), else js-contrib's
+fetch put it in external/xscape/external_packages/js-contrib, and glacier-analysis), else js-contrib's
 (the pages under website/, up to v1.9); plus the notebooks mkdocs-jupyter renders (mkdocs.yml
 notebook_dirs).  Per page and notebook it checks
 
   paths    every file or folder a snippet names (scripts, configs, example folders, js-contrib
-           and js-analysis paths) exists in js-contrib or js-analysis
+           and glacier-analysis paths) exists in js-contrib or glacier-analysis
   imports  every `import` / `from ... import` of a Python snippet or notebook cell resolves:
            pyglacier.* (or jetscape.*) against the tree's package (module and names), the analysis modules
-           against js-analysis
+           against glacier-analysis
   options  every --option a shell command passes to a script is in that script's --help
            (Python scripts, run with the tree's environment) or, for shell scripts, in its text
-  links    relative links resolve to a page or file, GitHub links of js-contrib and js-analysis
+  links    relative links resolve to a page or file, GitHub links of js-contrib and glacier-analysis
            to a file in that repository
 
 With --readmes also js-contrib's READMEs and docs/ (docs/Plans left out).  There, paths of the
@@ -157,8 +157,8 @@ class Checker:
         cfg = (self.site / "mkdocs.yml").read_text()
         m = re.search(r"^docs_dir:\s*(\S+)", cfg, re.M)
         self.web = self.site / (m.group(1) if m else "website")
-        self.jsa = Repo(self.analysis_root, "js-analysis")
-        if self.glacier:                        # GLACIER: glacier, glacier-contrib, js-analysis
+        self.jsa = Repo(self.analysis_root, "glacier-analysis")
+        if self.glacier:                        # GLACIER: glacier, glacier-contrib, glacier-analysis
             self.gl = Repo(self.site, "glacier")
             contrib = self.site / "external" / "xscape" / "external_packages" / "js-contrib"
             self.jsc = Repo(contrib, "js-contrib") if (contrib / ".git").exists() else self.gl
@@ -413,7 +413,7 @@ class Checker:
             if Path(tok).name in getattr(self, "written", ()) or self.path_ok(tok):
                 continue
             line = prose.count("\n", 0, m.start()) + 1
-            out.append(f"{label}:{line}: path {tok}: in neither js-contrib nor js-analysis")
+            out.append(f"{label}:{line}: path {tok}: in neither js-contrib nor glacier-analysis")
         return out
 
     def check_text(self, label, text, page=None, lang_default=""):
@@ -441,7 +441,7 @@ class Checker:
                 continue                        # in Python a bare name.py is an attribute
             seen.add(p)
             if not self.path_ok(p):
-                out.append(f"{where}: path {p}: in neither js-contrib nor js-analysis")
+                out.append(f"{where}: path {p}: in neither js-contrib nor glacier-analysis")
         if lang in SH_LANGS or lang in PY_LANGS:
             # folders the block's own commands write (--out hepmc/x.gz, OUTDIR out_mb_x, ...)
             made = {seg for m in re.finditer(r"(?:--out(?:dir|-dir)?|-o)[=\s]+[\"']?([\w./-]+)", body)
@@ -458,7 +458,7 @@ class Checker:
                     continue
                 seen.add(tok)
                 if not self.path_ok(tok):
-                    out.append(f"{where}: path {tok}: in neither js-contrib nor js-analysis")
+                    out.append(f"{where}: path {tok}: in neither js-contrib nor glacier-analysis")
         if lang in PY_LANGS:
             imps = python_imports(body)
             if imps:
@@ -496,13 +496,13 @@ def readme_pages(site: Path):
 
 
 def analysis_pages(analysis: Path):
-    """js-analysis's own Markdown (its READMEs and AGENTS.md), which the site and js-contrib's
-    AGENTS.md point to; labelled js-analysis/<path>."""
+    """glacier-analysis's own Markdown (its READMEs and AGENTS.md), which the site and js-contrib's
+    AGENTS.md point to; labelled glacier-analysis/<path>."""
     files = subprocess.run(["git", "-C", str(analysis), "ls-files", "*.md"], capture_output=True,
                            text=True, check=True).stdout.splitlines()
     for f in sorted(files):
         if "/node_modules/" not in f:
-            yield analysis / f, f"js-analysis/{f}"
+            yield analysis / f, f"glacier-analysis/{f}"
 
 
 def pages(site: Path):
@@ -525,13 +525,13 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--site", required=True, type=Path,
                     help="a glacier checkout (GLACIER's site), or a js-contrib checkout (up to v1.9)")
-    ap.add_argument("--analysis", required=True, type=Path, help="js-analysis checkout")
+    ap.add_argument("--analysis", required=True, type=Path, help="glacier-analysis checkout")
     ap.add_argument("--tree", type=Path, default=None,
                     help="X-SCAPE tree with a build (XSCAPE, JETSCAPE_BUILD for the scripts' --help)")
     ap.add_argument("--page", action="append", default=[], help="only these pages (repeatable)")
     ap.add_argument("--readmes", action="store_true",
                     help="also js-contrib's READMEs and docs/ (the Markdown the site links to), and "
-                         "js-analysis's Markdown (its READMEs, AGENTS.md)")
+                         "glacier-analysis's Markdown (its READMEs, AGENTS.md)")
     ap.add_argument("--extra-repo", action="append", default=[], type=Path,
                     help="another checkout whose paths the READMEs name (e.g. FNO4d; repeatable)")
     ap.add_argument("--json", type=Path, default=None, help="write the report as JSON")

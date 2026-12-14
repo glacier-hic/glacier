@@ -13,6 +13,26 @@ folders and adds the commands (`glacier-prod`, `glacier-run-jobs --driver`, `gla
 below plus the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no
 output.
 
+**1.2.0** (2026-12-14): no physics change (the gate's twelve productions give the same datasets as 1.1.0's):
+
+- **Productions:** the slim medium copy by default in every driver (`--bulk-info slim|full`,
+  ~13 instead of ~30 GB for a 3D Pb+Pb job, identical files) and in the jet and Z+jet XMLs;
+  `--parton-ptmin`, a pT cut on the hardest parton.
+- **Campaigns:** `campaign.env`, the campaign's settings, for every campaign (local, 2-GPU,
+  SLURM), so a re-run with other settings stops; `run_jobs.sh --like OLD/campaign.env` runs a
+  pilot's or a campaign's settings again.
+- **Clusters:** the SLURM scripts run every driver, chain stage 2 (`HADRONIZE=1`), load modules
+  (`MODULES=`), use node-local Apptainer folders, and take `OMP_THREADS`
+  ([Clusters](../run/clusters.md)).
+- **Data:** `upload_follow.py --delete KINDS` for any kind of file; reading a running campaign
+  with `HadronFileReader(..., live=True)`.
+- **Fixes:** iSS's SMASH-list decays no longer kill a job; uploads include every hadron file.
+- **X-SCAPE** (glacier-hic/X-SCAPE `glacier`, X-SCAPE 2.1.1 with the back-ported fixes and
+  features of the 3.0 release candidate): the start-up banner in ASCII when the locale is not
+  UTF-8 (`GLACIER_BANNER`); **MUSIC4GPU** v1.4.1gpu with its Zenodo DOI.
+
+The details are in the CHANGELOG's 1.2.0 section.
+
 ## X-SCAPE changes since 2.1
 
 The same table is in the X-SCAPE repository as [`RELEASE_NOTES.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md).
@@ -61,6 +81,7 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | --- | --- | --- | --- |
 | Build (CMake) | `USE_ROOT` is a plain option, on by default: `-DUSE_ROOT=OFF` is honoured. | A `set(USE_ROOT ON)` before the option overrode it, so ROOT was always on; with HepMC3 found but without its ROOT I/O (conda-forge `hepmc3`) the ROOT HepMC writer did not compile and the build failed. | [#203](https://github.com/JETSCAPE/X-SCAPE/pull/203) |
 | FluidDynamics | A hydro whose id contains `MUSIC` (`MUSIC_1`, `MUSIC_2` of the two-stage chain) is recognized as MUSIC when it checks for a pre-equilibrium module. | A warning that no pre-equilibrium module was found for `MUSIC_1`. | [`519e1a84`](https://github.com/JETSCAPE/X-SCAPE/commit/519e1a84) |
+| iSS (SMASH-list decays) | Daughter masses must fit in the mother as the floats a hadron keeps them in (`iSS_Hadron::mass`): a Breit-Wigner draw that fits only in double is drawn again, a channel without room is re-drawn among the other open channels (the mother is kept if none is left), and the two- and three-body decays no longer `exit(1)` (a shortfall by rounding decays at rest). One summary line counts these cases (`mothers kept: N`). Output bit-identical unless the fix triggers. GLACIER pins iSS `fdf50d3` to `986900d`. | Not in 2.1: since `<decay_smash_list>` ([#172](https://github.com/JETSCAPE/X-SCAPE/pull/172)) about 1 in 10⁹ decays killed the job ("can not found decays!", e.g. f2(1270) → ρρ), a float sum equal to the mother's mass gave NaN momenta, and a daughter rounded onto its lowest mass stayed undecayed. | [glacier-hic/iSS#1](https://github.com/glacier-hic/iSS/pull/1) |
 | 3dMCGlauber | The draws for the target's hard-quark position are capped. Pinned from the [jhputschke/3dMCGlauber](https://github.com/jhputschke/3dMCGlauber) fork; upstream PR [chunshen1987/3dMCGlauber#7](https://github.com/chunshen1987/3dMCGlauber/pull/7) was merged on 2026-11-04. | Endless loop in about 1 in 500-1300 O+O events with ISR (issue [#169](https://github.com/JETSCAPE/X-SCAPE/issues/169)). | [`21a06787`](https://github.com/JETSCAPE/X-SCAPE/commit/21a06787), [3dMCGlauber `b99d680`](https://github.com/jhputschke/3dMCGlauber/commit/b99d680) |
 | EvolutionHistory | `get` on an empty history returns a vacuum cell. | `std::out_of_range` stopped the job, in about 5% of O+O events (events without a medium). | [`be68bc85`](https://github.com/JETSCAPE/X-SCAPE/commit/be68bc85) ([#165](https://github.com/JETSCAPE/X-SCAPE/pull/165)) |
 | EvolutionHistory | `clear_up_evolution_data()` also resets the grid information (sizes, steps, minima). | The grid of the previous event stayed set on a cleared history. | [#127](https://github.com/JETSCAPE/X-SCAPE/pull/127) |
@@ -89,6 +110,7 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | --- | --- | --- |
 | PythiaGun | `<pTHatBins>`: several pTHat windows per run, each with its own Pythia, seed and cross section. | [#152](https://github.com/JETSCAPE/X-SCAPE/pull/152) |
 | PythiaGun | `<partonYMax>`: rapidity cut on the handed-over partons; the cross section is scaled by the acceptance. | [#153](https://github.com/JETSCAPE/X-SCAPE/pull/153) |
+| PythiaGun | `<partonPtMin>`: pT cut on the hardest handed-over parton (after ISR/MPI); rejected events are regenerated and counted with `<partonYMax>` and the trigger, the cross section is scaled by the acceptance of all cuts. `PYTHIAGUN_HAS_PARTON_PT_CUT`. | [glacier-hic/X-SCAPE#2](https://github.com/glacier-hic/X-SCAPE/pull/2) |
 | PythiaGun | Z+jet: `<trigger>Z` with lepton acceptance cuts, `<minPartons>`. Final-state leptons are handed over and pass through energy loss like photons. | [#173](https://github.com/JETSCAPE/X-SCAPE/pull/173) |
 | PythiaGun | `<extraHard>`: the event's other hard scatterings, each with its own stream; minimum-bias mode. | [#187](https://github.com/JETSCAPE/X-SCAPE/pull/187) |
 | Trento | `<Trento><Averaging>`: an initial-state profile averaged over many Trento events (`<enableAveraging>`, `<nEvents>`), with progress output. Off by default. | [#134](https://github.com/JETSCAPE/X-SCAPE/pull/134) |

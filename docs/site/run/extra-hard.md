@@ -71,7 +71,7 @@ IS (3dMCGlauber) -> Hard (PythiaGun: the trigger, then N ~ Poisson(N_coll sigma/
 | `--extra-n N` | exactly N extras per event instead of Poisson (tests) |
 | `--extra-warmup N` | Pythia events for their cross section at Init (default 20,000, ~1 s at the LHC) |
 | `--extra-hadronize {groups,per_scattering}` | with `--hadrons-only`: all extras' showers in one Colorless call (default), or one call per scattering, with each hadron's scattering kept |
-| `--hard none` | no trigger: the **minimum-bias** event, the bulk and its extras (N may be 0), weight 1. Needs `--extra-hard`; refuses `--pthat-*`, `--parton-ymax`, `--trigger`. No `jet_frag` |
+| `--hard none` | no trigger: the **minimum-bias** event, the bulk and its extras (N may be 0), weight 1. Needs `--extra-hard`; refuses `--pthat-*`, `--parton-ymax`, `--parton-ptmin`, `--trigger`. No `jet_frag` |
 
 Everything else works as without extras: `--reuse`, `--pthat-bins`, `--trigger Z`,
 `--hadrons-only`, `--write-particlize`, `--correlated`, `run_jobs.sh` and the container

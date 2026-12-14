@@ -33,7 +33,8 @@ environment, which has pelicanfs, and makes none in ~/.cache/js_osdf.
 What (``--what``, a comma list; default all) -- by file name, as for js_gcs.py:
 
     pair    <stem>.h5, the hydro pair file, with its <stem>.json, .xml, .log
-    h5      <stem>_particlize.h5, <stem>_hadrons_{bulk_jet,bulk_bg,jet_frag}.h5,
+    h5      <stem>_particlize.h5, every <stem>_hadrons_*.h5 (bulk_jet, bulk_bg, jet_frag,
+            extra_frag, the *_primary.h5, ...), <stem>_inline_*.h5, <stem>_surfaces.h5,
             <stem>_hadronize.log
     root    <stem>_hadrons.root, <campaign>_campaign.root
     all     the three, plus every other file of the directory

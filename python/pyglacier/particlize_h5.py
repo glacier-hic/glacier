@@ -491,8 +491,10 @@ class ParticlizeFile:
 
         from . import h5_compression  # noqa: F401  (registers the Blosc filter)
 
+        from .h5_live import open_h5
+
         self.path = str(path)
-        self.f = h5py.File(self.path, "r")
+        self.f = open_h5(self.path)
         if self.f.attrs.get("format") != FORMAT:
             raise ValueError(f"{self.path}: not a {FORMAT} file "
                              f"(format={self.f.attrs.get('format')!r})")

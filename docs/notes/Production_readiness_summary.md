@@ -343,7 +343,7 @@ The GPU saturates at ~86% busy on the GB10, with a ceiling of ~225 events/h with
 | HDF5 compression | [`README_h5_optim.md`](README_h5_optim.md) |
 | output grid and wake | [`Wake_grid_comparison.md`](Wake_grid_comparison.md) |
 | GPU vs CPU | [`MUSIC_CPU_vs_GPU.md`](MUSIC_CPU_vs_GPU.md); MUSIC4GPU [`docs/VacReset_BUG.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/VacReset_BUG.md), [`docs/PORT_GPU.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/PORT_GPU.md), [`README_CUDA.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/README_CUDA.md), [`docs/MUSIC_CPU_vs_GPU.md`](https://github.com/jhputschke/MUSIC4GPU/blob/XSCAPE/docs/MUSIC_CPU_vs_GPU.md) |
-| history vs surface hadrons | [`hydro_hist_vs_surface/README.md`](https://github.com/jhputschke/js-analysis/blob/main/validation/hydro_hist_vs_surface/README.md) |
+| history vs surface hadrons | [`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md) |
 | FastHydro | [`contribs/FastHydro/README.md`](https://github.com/jhputschke/js-contrib/blob/main/contribs/FastHydro/README.md) |
 | the FNO writer consolidation (not done) | [`PLAN_consolidate_h5_writer.md`](Plans/PLAN_consolidate_h5_writer.md) |
 | X-SCAPE fast writers | X-SCAPE `README_BulkFast.md`, `config/FVvsMUSIC/README.md` |

@@ -250,7 +250,7 @@ the container sees it**, as an absolute path:
 |---|---|---|
 | Docker | `-v "$PWD/xml:/xml:ro"` | `--user-xml /xml/PbPb_0_10_jet.xml` |
 | Apptainer | `--bind "$PWD/xml:/xml"`, or nothing for a file under `$HOME` | `--user-xml /xml/PbPb_0_10_jet.xml` |
-| SLURM (`slurm_prod_array.sh`, `slurm_hadronize.sh`) | `BINDS="$PWD/xml:/xml"` | in `EXTRA_ARGS` (stage 1) or `HAD_ARGS` (stage 2) |
+| SLURM (`slurm_prod_array.sh`, `slurm_hadronize.sh`) | nothing: `XML=$PWD/xml/PbPb_0_10_jet.xml` (and `GRID=`, `HADRONIZE_XML=`) binds the file's folder itself; or `BINDS="$PWD/xml:/xml"` | `XML=`, or `--user-xml /xml/…` after `--` (stage 1); stage 2 takes stage 1's `HADRONIZE_XML`, or `HAD_ARGS` |
 
 The same holds for `--grid`, `--main-xml` and `--hadronize-xml`. The file is read when a job
 starts, and each job stores the XML it ran (`<stem>.xml`, `prod_user_xml`): don't edit it
@@ -317,13 +317,17 @@ The campaign is the Au+Au one with the XML (and the grid) passed after OUTDIR:
 === "SLURM"
 
     ```bash
-    # from the folder holding xml/ and the .sif; the scripts are tools/ of a glacier checkout
-    G=~/glacier                            # your glacier checkout on the cluster
-    # stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au
-    SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb_c1 P=5 BINDS="$PWD/xml:/xml" \
-      EXTRA_ARGS="--user-xml /xml/PbPb_0_10_jet.xml --grid /xml/grid_PbPb.yaml --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both" \
-      sbatch --array=0-19 --cpus-per-task=20 --mem=96G $G/tools/slurm_prod_array.sh
-    # stage 2
+    # from the folder holding xml/ and the .sif; G: the folder with tools/slurm_prod_array.sh,
+    # slurm_hadronize.sh and README_SLURM.md (a glacier checkout, or just those three files)
+    G=~/glacier
+    # stage 1: ~16 GB per job, so fewer jobs per GPU than for Au+Au; the XML's folder is bound
+    # read-only; HADRONIZE=1 submits stage 2 with it, each task after its stage-1 task
+    SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb_c1 P=5 XML=$PWD/xml/PbPb_0_10_jet.xml GRID=grid_PbPb.yaml \
+      HADRONIZE=1 HAD_SBATCH="--mem=48G" \
+      HAD_ARGS="--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
+      sbatch --array=0-19 --cpus-per-task=20 --mem=96G $G/tools/slurm_prod_array.sh -- \
+      --pthat-bins 40-60,60-80,80-100 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both
+    # stage 2 by hand instead (without HADRONIZE=1)
     SIF=$PWD/glacier_prod.sif CAMPAIGN=PbPb_c1 \
       HAD_ARGS="--oversample 200 --n-frag 50 --keep-bits-p 12 --keep-bits-x 8" \
       sbatch --array=0-19 --mem=48G $G/tools/slurm_hadronize.sh

@@ -1,6 +1,7 @@
 """pyglacier.prod.options -- the production drivers' shared command-line options, their checks
 and how they reach the job XML: the HDF5 output, the energy loss's threads and start, MUSIC's
-active region and hydro fixes, the strings on the GPU, the environment check.  Until js-contrib
+active region and hydro fixes, the strings on the GPU, the framework's copy of the medium
+(--bulk-info), the environment check.  Until js-contrib
 v1.9 in example/prod_AuAu_0_10/run_prod.py, which the drivers loaded by its path."""
 
 from __future__ import annotations
@@ -85,6 +86,78 @@ def add_string_gpu_arg(p: argparse.ArgumentParser) -> None:
                         "(Include_Rhob 0) and pre-flow; otherwise MUSIC keeps the CPU fill "
                         "and says why. Needs X-SCAPE with <string_source_gpu> in its main "
                         "XML (X-SCAPE PR #200)")
+
+
+def add_bulk_info_arg(p: argparse.ArgumentParser) -> None:
+    """--bulk-info for the drivers whose MUSIC hands its evolution to the framework (Matter, LBT
+    and the liquefier read it): MUSIC's <slim_bulk_info>, slim by default.  run_prod_jet.py and
+    run_prod_oo_isr.py have their own (the same choices and default)."""
+    p.add_argument("--bulk-info", choices=("slim", "full"), default="slim", dest="bulk_info",
+                   help="MUSIC's framework copy of the evolution, which Matter, LBT and the "
+                        "liquefier read: 'slim' (default) keeps e, s, T, vx, vy, vz per cell "
+                        "(24 instead of 112 bytes; a 3D Pb+Pb 0-10%% job peaks at ~13 GB "
+                        "instead of ~30), the same output; 'full' the whole FluidCellInfo, for "
+                        "modules that read P, pi^{mu nu}, Pi or the mu's from it, or build a "
+                        "surface from it (<Hydro><MUSIC><slim_bulk_info>).  MUSIC's own "
+                        "freeze-out surface (iSS, the bulk and particlize files) is complete "
+                        "either way.  With a pre-equilibrium history in memory "
+                        "(<Preequilibrium><evolutionInMemory> 1, the 2+1D free-streaming "
+                        "chains) MUSIC keeps the full copy and says so")
+
+
+def apply_bulk_info(a, music, xml_set=()) -> list:
+    """Put --bulk-info into a <Hydro><MUSIC> block (<slim_bulk_info>); returns problems.  An
+    --xml-set of the tag must agree with the option (e.g. slim_bulk_info=1 with the default):
+    the option sets it."""
+    want = int(a.bulk_info == "slim")
+    for s in xml_set:
+        path, _, val = s.partition("=")
+        if path.strip().rstrip("/").endswith("slim_bulk_info"):
+            try:
+                ok = int(float(val)) == want
+            except ValueError:
+                ok = False
+            if not ok:
+                return [f"--xml-set {s} contradicts --bulk-info {a.bulk_info}: use --bulk-info "
+                        "slim|full (slim is the default)"]
+    node = music.find("slim_bulk_info")
+    if node is None:
+        node = ET.SubElement(music, "slim_bulk_info")
+    node.text = f" {int(a.bulk_info == 'slim')} "
+    return []
+
+
+def preeq_in_memory(root, main_xml: str | None = None) -> bool:
+    """<Preequilibrium><evolutionInMemory> of the job (user XML, else the main XML, which has 1):
+    with it on, MUSIC hands over the full copy whatever <slim_bulk_info> says."""
+    for r in (root, *([ET.parse(main_xml).getroot()] if main_xml else [])):
+        v = (r.findtext("Preequilibrium/evolutionInMemory") or "").strip()
+        if v:
+            return v not in ("0", "0.0")
+    return False
+
+
+def check_bulk_info(a, music_task, prog: str, preeq: bool = False) -> str:
+    """After Init: the copy MUSIC hands over -> 'slim' or 'full', printed; exits if it is not the
+    one asked for, unless a pre-equilibrium history in memory (preeq) explains the full copy."""
+    get = getattr(music_task, "get_slim_bulk_info", None) if music_task is not None else None
+    if get is None:
+        if a.bulk_info == "slim":
+            sys.exit(f"{prog}: --bulk-info slim needs X-SCAPE with <Hydro><MUSIC><slim_bulk_info> "
+                     "and pyglacier built against it; use --bulk-info full with this build")
+        used = "full"
+    else:
+        used = "slim" if get() else "full"
+    why = ""
+    if used != a.bulk_info:
+        if a.bulk_info == "slim" and preeq:
+            why = " (a pre-equilibrium history in memory: MUSIC keeps the full copy)"
+        else:
+            sys.exit(f"{prog}: MUSIC runs slim_bulk_info = {int(used == 'slim')}, not "
+                     f"--bulk-info {a.bulk_info}")
+    print(f"  medium   MUSIC -> framework: {used} copy"
+          + (" (e, s, T, vx, vy, vz)" if used == "slim" else "") + why)
+    return used
 
 
 def eloss_start_rule(user_xml, main_xml: str | None = None) -> tuple:

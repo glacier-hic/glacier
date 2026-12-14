@@ -138,6 +138,7 @@ import numpy as np
 from .fno_h5_writer import RaggedGroup
 from .h5_compression import DEFAULT as DEFAULT_COMPRESSION
 from .h5_compression import dataset_keep_bits, h5_filter_kwargs, round_mantissa, tag_dataset
+from .h5_live import FileLockedError, is_lock_error, open_h5, register_live
 from .showers import INITIATOR_COLUMNS
 from .version import version as _glacier_version
 
@@ -260,7 +261,7 @@ def hadron_precision(f):
     import h5py
 
     if not isinstance(f, h5py.File):
-        with h5py.File(f, "r") as h:
+        with open_h5(f) as h:
             return hadron_precision(h)
     return {k: dataset_keep_bits(f["hadrons"][k]) if k in f["hadrons"] else None
             for k in ROUNDABLE}
@@ -271,7 +272,7 @@ def hadron_eta_max(f):
     import h5py
 
     if not isinstance(f, h5py.File):
-        with h5py.File(f, "r") as h:
+        with open_h5(f) as h:
             return hadron_eta_max(h)
     v = f.attrs.get("eta_max")
     return None if v is None else float(v)
@@ -472,7 +473,7 @@ def hadron_selection(f):
     import h5py
 
     if not isinstance(f, h5py.File):
-        with h5py.File(f, "r") as h:
+        with open_h5(f) as h:
             return hadron_selection(h)
     return {"eta_max": hadron_eta_max(f),
             "charged_only": bool(f.attrs.get("charged_only", False)),
@@ -1004,7 +1005,7 @@ class Hadrons:
 
         from . import h5_compression  # noqa: F401  (Blosc filter)
 
-        with h5py.File(path, "r") as f:
+        with open_h5(path) as f:
             if f.attrs.get("format") != FORMAT:
                 raise ValueError(f"{path}: not a {FORMAT} file")
             attrs = dict(f.attrs)
@@ -1114,7 +1115,7 @@ class HadronFile:
         from . import h5_compression  # noqa: F401  (Blosc filter)
 
         self.path = str(path)
-        self.f = h5py.File(self.path, "r")
+        self.f = open_h5(self.path)
         if self.f.attrs.get("format") != FORMAT:
             raise ValueError(f"{self.path}: not a {FORMAT} file")
         self.attrs = dict(self.f.attrs)
@@ -1128,6 +1129,13 @@ class HadronFile:
         self.unit_offsets = g["unit_offsets"][:]
         self.units = ({k: self.f["units"][k][:] for k in self.f["units"]}
                       if "units" in self.f else {})
+        # only the committed units: a file a job is still writing (HadronFileReader live)
+        # or one whose job died can hold offsets past nunits_written
+        n = self.attrs.get("nunits_written")
+        if n is not None and int(n) < len(self.unit_offsets) - 1:
+            n = int(n)
+            self.unit_offsets = self.unit_offsets[:n + 1]
+            self.units = {k: v[:n] for k, v in self.units.items()}
 
     def __enter__(self):
         return self
@@ -1467,7 +1475,7 @@ def pair_initiators(path, nevents=None):
 
     if not path or not os.path.exists(path):
         return None
-    with h5py.File(path, "r") as f:
+    with open_h5(path) as f:
         if "shower/initiators" not in f or "shower/initiator_offsets" not in f:
             return None
         cols = f["shower"].attrs.get("initiator_columns")
@@ -1657,6 +1665,14 @@ class HadronFileReader:
     particlize file's ``file_uuid`` (hadrons-only: the jet file's) is refused: files renamed
     or mixed across runs cannot pair up silently.
 
+    **Running campaigns.**  A job holds its files locked while it writes them, and opening
+    one then raises :class:`FileLockedError`.  ``live=True`` reads them anyway: without
+    HDF5 file locking (the writers are not disturbed), and only the events every file of a
+    production file has committed (``nunits_written``; bulk_bg also needs the event's
+    background).  ``incomplete()`` lists the production files still being written.  To see
+    the events committed since, close the reader and open a new one (HDF5 keeps one view
+    of a file per process while it is open).
+
     **Tags.**  The first argument of ``hist`` and ``total`` is one of ``TAGS``, the four
     hadron files a production file can have, ``<stem>_hadrons_<tag>.h5``:
 
@@ -1712,15 +1728,29 @@ class HadronFileReader:
         ``decay_to`` dict the levels differ between the types."""
         return decay_levels(self.decay_to, self.tags())
 
-    def __init__(self, source, *, check_uuid=True, decay_to=AUTO):
+    def __init__(self, source, *, check_uuid=True, decay_to=AUTO, live=False):
         #: decay the hadrons when reading (decay_sample; required for base-level files)
         self.decay_to = decay_to
+        #: read files that jobs are still writing: no file locking, committed events only
+        self.live = bool(live)
         self._files = []
-        for stem in _find_stems(source):
-            self._files.append(self._open_stem(stem, check_uuid, decay_to))
+        for stem in _find_stems(source, live=self.live):
+            if self.live:
+                _register_stem(stem)
+            info = self._open_stem(stem, check_uuid, decay_to)
+            if self.live:
+                _limit_to_committed(info)
+            self._files.append(info)
         if not self._files:
             raise FileNotFoundError(f"no *_particlize.h5 (or --hadrons-only jet file) found for "
                                     f"{source!r}")
+        if self.live and self.incomplete():
+            import warnings
+            n_live = sum(f["nevents"] for f in self._files if not f["complete"])
+            warnings.warn(f"HadronFileReader(live=True): {len(self.incomplete())} of "
+                          f"{len(self._files)} production files are still being written; "
+                          f"reading their {n_live} committed events", RuntimeWarning,
+                          stacklevel=2)
         for tag in TAGS:
             precs = {tuple(f["precision"][tag].items()) for f in self._files
                      if tag in f["precision"]}
@@ -1808,6 +1838,8 @@ class HadronFileReader:
                 v = pf.attrs.get(attr)
                 info[key] = None if v is None else np.asarray(v)
             info["parton_ymax"] = pf.attrs.get("parton_ymax")
+            info["parton_ptmin"] = pf.attrs.get("parton_ptmin")
+            info["complete"] = bool(pf.attrs.get("complete", True))
         return HadronFileReader._open_tags(stem, info, check_uuid, decay_to)
 
     @staticmethod
@@ -1819,11 +1851,13 @@ class HadronFileReader:
         source = info.get("source", f"{stem}_particlize.h5")
         info["tags"], info["precision"], info["correlated"], info["eta_max"] = {}, {}, {}, {}
         info["selection"], info["common_seeds"] = {}, {}
+        info.setdefault("complete", True)
+        info["committed_units"] = {}
         for tag in TAGS:
             path = f"{stem}_hadrons_{tag}.h5"
             if not os.path.exists(path):
                 continue
-            with h5py.File(path, "r") as f:
+            with open_h5(path) as f:
                 check_decay_to(path, f.attrs, decay_to)
                 ftag, src = str(f.attrs.get("tag", "")), str(f.attrs.get("source_uuid", ""))
                 info["precision"][tag] = hadron_precision(f)
@@ -1832,6 +1866,13 @@ class HadronFileReader:
                 info["correlated"][tag] = bool(f.attrs.get("correlated_sampling", False))
                 info["common_seeds"][tag] = bool(f.attrs.get("common_seeds", False)
                                                  or info["correlated"][tag])
+                info["complete"] = info["complete"] and bool(f.attrs.get("complete", True))
+                n_units = f.attrs.get("nunits_written")
+                if n_units is not None:
+                    n_units = int(n_units)
+                    ids = (f["units"]["unit"][:n_units]
+                           if "units" in f and "unit" in f["units"] else np.arange(n_units))
+                    info["committed_units"][tag] = set(int(u) for u in ids)
             if ftag != tag:
                 raise ValueError(f"{path} holds tag {ftag!r}, not {tag!r}")
             if check_uuid and src != uuid:
@@ -1885,6 +1926,11 @@ class HadronFileReader:
     @property
     def n_files(self):
         return len(self._files)
+
+    def incomplete(self):
+        """Stems of the production files whose particlize or hadron files are not marked
+        complete: still being written (``live``), or from a job that did not finish."""
+        return [f["stem"] for f in self._files if not f["complete"]]
 
     @property
     def stems(self):
@@ -1976,8 +2022,8 @@ class HadronFileReader:
                 float(np.sqrt(np.sum((n * err) ** 2)) / n.sum()))
 
     def pthat_bin_acceptance(self, k):
-        """Window ``k``'s acceptance of the parton rapidity cut (run_prod_jet.py
-        --parton-ymax) over the whole campaign: events kept / tried, and its binomial
+        """Window ``k``'s acceptance of the parton cuts (run_prod_jet.py --parton-ymax,
+        --parton-ptmin, the trigger) over the whole campaign: events kept / tried, and its binomial
         error.  (1.0, 0.0) without a cut.  The cross sections (:meth:`pthat_bin_sigma`)
         already include it (sigma_gen = Pythia's x kept/tried per file)."""
         if self.pthat_bins is None:
@@ -2186,7 +2232,7 @@ class HadronFileReader:
         if positions is None or positions:
             has_x = []
             for path in paths.values():
-                with h5py.File(path, "r") as f:
+                with open_h5(path) as f:
                     has_x.append("x" in f["hadrons"])
             if positions and not all(has_x):
                 raise ValueError(f"hadron_array({tag!r}, positions=True): some files were "
@@ -2199,7 +2245,7 @@ class HadronFileReader:
         for i, path in paths.items():
             local = g[files == i] - int(self._offsets[i])
             units = [self._unit_of(i, tag, e) for e in local]
-            with h5py.File(path, "r") as f:
+            with open_h5(path) as f:
                 ids = f["units"]["unit"][:] if "units" in f and "unit" in f["units"] else None
                 n_units = len(f["hadrons"]["unit_offsets"]) - 1
                 pos = {}
@@ -2538,15 +2584,45 @@ class HadronFileReader:
 EVENT_RECORD_TAGS = ("jet_frag", "bulk_jet")
 
 
-def _is_hadrons_only(path):
-    """True if ``path`` is a hadron file of a run_prod_jet.py --hadrons-only job."""
-    import h5py
-
+def _is_hadrons_only(path, live=False):
+    """True if ``path`` is a hadron file of a run_prod_jet.py --hadrons-only job.  A file
+    locked by a running job raises FileLockedError (unless ``live``), rather than counting
+    as not hadrons-only: that would end in a misleading "no particlize file"."""
     try:
-        with h5py.File(path, "r") as f:
+        with open_h5(path, live=live or None) as f:
             return bool(f.attrs.get("hadrons_only", False))
+    except FileLockedError:
+        raise
     except OSError:
         return False
+
+
+def _register_stem(stem):
+    """Open every HDF5 file of production file ``stem`` without file locking (live)."""
+    import glob
+
+    register_live(glob.glob(glob.escape(stem) + "_*.h5") + [f"{stem}.h5"])
+
+
+def _limit_to_committed(info):
+    """A production file's info cut to its leading events whose units every hadron file
+    has committed (``nunits_written``): bulk_bg needs the event's background."""
+    n0 = n = int(info["nevents"])
+    units = info.get("committed_units", {})
+    bg = info.get("bg_unit")
+    for e in range(n0):
+        if any((int(bg[e]) if tag == "bulk_bg" and bg is not None else e) not in have
+               for tag, have in units.items()):
+            n = e
+            break
+    if n < n0:
+        info["complete"] = False
+    info["nevents"] = n
+    for key in ("bg_unit", "bg_key", "n_cells_bg", "pthat_bin", "pthat", "n_coll"):
+        if info.get(key) is not None:
+            info[key] = info[key][:n]
+    if info.get("z"):
+        info["z"] = {k: v[:n] for k, v in info["z"].items()}
 
 
 def _hadrons_only_info(stem):
@@ -2558,7 +2634,7 @@ def _hadrons_only_info(stem):
         path = f"{stem}_hadrons_{tag}.h5"
         if not os.path.exists(path):
             continue
-        with h5py.File(path, "r") as f:
+        with open_h5(path) as f:
             if not f.attrs.get("hadrons_only"):
                 raise FileNotFoundError(f"no particlize file for {stem}, and {path} is not "
                                         "from a run_prod_jet.py --hadrons-only job")
@@ -2583,11 +2659,13 @@ def _hadrons_only_info(stem):
                 v = f.attrs.get(attr)
                 info[key] = None if v is None else np.asarray(v)
             info["parton_ymax"] = f.attrs.get("parton_ymax")
+            info["parton_ptmin"] = f.attrs.get("parton_ptmin")
+            info["complete"] = bool(f.attrs.get("complete", True))
             return info
     raise FileNotFoundError(f"no particlize file and no --hadrons-only jet file for {stem}")
 
 
-def _find_stems(source):
+def _find_stems(source, live=False):
     import glob
     import os
 
@@ -2599,7 +2677,7 @@ def _find_stems(source):
             # run_prod_jet.py --hadrons-only jobs have no particlize file
             paths += [p for t in EVENT_RECORD_TAGS
                       for p in glob.glob(os.path.join(src, f"*_hadrons_{t}.h5"))
-                      if _is_hadrons_only(p)]
+                      if _is_hadrons_only(p, live)]
         elif any(c in src for c in "*?["):
             paths = glob.glob(src)
         else:
@@ -2614,7 +2692,8 @@ def _find_stems(source):
                 break
         stems.add(p)
     missing = [s for s in stems if not os.path.exists(f"{s}_particlize.h5")
-               and not any(_is_hadrons_only(f"{s}_hadrons_{t}.h5") for t in EVENT_RECORD_TAGS)]
+               and not any(_is_hadrons_only(f"{s}_hadrons_{t}.h5", live)
+                           for t in EVENT_RECORD_TAGS)]
     if missing:
         raise FileNotFoundError(f"no particlize file (or --hadrons-only jet file) for "
                                 f"{sorted(missing)[:3]}")

@@ -31,6 +31,9 @@
  *   PYTHIA_GUN_HAS_PARTON_Y_CUT True if it has <partonYMax> / <partonYMode>; then
  *                             pythia_gun_bins also gives the cut, per window the events
  *                             tried / kept, the acceptance and Pythia's raw sigma.
+ *   PYTHIA_GUN_HAS_PARTON_PT_CUT True if it has <partonPtMin> (pT cut on the hardest
+ *                             handed-over parton); then pythia_gun_bins gives ``pt_min``
+ *                             and the per-window counts include this cut.
  *   PYTHIA_GUN_HAS_Z_TRIGGER  True if it hands over final-state leptons and has
  *                             <minPartons> and <trigger>Z (+ <triggerYMax>, <leptonPtMin>,
  *                             <leptonEtaMax>); then pythia_gun_bins also gives these
@@ -188,6 +191,11 @@ void bind_hard_process(py::module_ &m) {
 #else
   m.attr("PYTHIA_GUN_HAS_PARTON_Y_CUT") = false;
 #endif
+#ifdef PYTHIAGUN_HAS_PARTON_PT_CUT
+  m.attr("PYTHIA_GUN_HAS_PARTON_PT_CUT") = true;
+#else
+  m.attr("PYTHIA_GUN_HAS_PARTON_PT_CUT") = false;
+#endif
 #ifdef PYTHIAGUN_HAS_Z_TRIGGER
   m.attr("PYTHIA_GUN_HAS_Z_TRIGGER") = true;
 #else
@@ -273,6 +281,7 @@ void bind_hard_process(py::module_ &m) {
 #else
           d["y_max"] = 0.0;                        // no rapidity cut in this PythiaIsrGun
 #endif
+          d["pt_min"] = 0.0;                       // PythiaIsrGun has no pT cut
           d["isr"] = true;
           return d;
         }
@@ -315,6 +324,11 @@ void bind_hard_process(py::module_ &m) {
         d["sigma_gen_raw"] = raw;                // Pythia's, incl. the rejected events
         d["sigma_err_raw"] = raw_err;
 #endif
+#ifdef PYTHIAGUN_HAS_PARTON_PT_CUT
+        d["pt_min"] = gun->GetPartonPtMin();     // [GeV], 0: no cut
+#else
+        d["pt_min"] = 0.0;                       // no pT cut in this PythiaGun
+#endif
 #ifdef PYTHIAGUN_HAS_Z_TRIGGER
         d["min_partons"] = gun->GetMinPartons();
         d["trigger"] = gun->GetTrigger();        // none | Z
@@ -341,8 +355,10 @@ void bind_hard_process(py::module_ &m) {
         also ``y_max`` (0 = no cut), ``y_mode`` and per window ``n_tried`` /
         ``n_kept`` (events reaching / passing the cut), ``acceptance`` and
         ``sigma_gen_raw`` / ``sigma_err_raw`` (Pythia's own, which counts the rejected
-        events; ``sigma_gen`` is it times the acceptance).  With
-        PYTHIA_GUN_HAS_Z_TRIGGER also ``min_partons``, ``trigger`` ('none' or 'Z') and
+        events; ``sigma_gen`` is it times the acceptance).  ``pt_min`` [GeV]: the
+        <partonPtMin> cut on the hardest handed-over parton (0 = none, or a build
+        without PYTHIA_GUN_HAS_PARTON_PT_CUT); the counts and the acceptance include
+        it.  With PYTHIA_GUN_HAS_Z_TRIGGER also ``min_partons``, ``trigger`` ('none' or 'Z') and
         the Z acceptance ``trigger_y_max``, ``lepton_pt_min``, ``lepton_eta_max`` (0 =
         no cut); with a trigger the per-window counts and the acceptance are those of
         both cuts.

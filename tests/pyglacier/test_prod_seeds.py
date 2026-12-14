@@ -155,7 +155,9 @@ def _run_jobs(tmp_path, *args):
     stub.write_text(STUB)
     stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
     # PROD_OUTDIR: a job without OUTDIR must never land in a real data directory
-    env = dict(os.environ, PROD_SCRIPT=str(stub), PYTHIA8DATA="unused",
+    # MANIFEST=off: these resume campaigns with other driver arguments on purpose (seeds and
+    # names are tested here; campaign.env in test_jobs.py)
+    env = dict(os.environ, PROD_SCRIPT=str(stub), PYTHIA8DATA="unused", MANIFEST="off",
                PROD_OUTDIR=str(tmp_path / "default_out"),
                PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
     return subprocess.run(["/bin/bash", str(EXAMPLE / "prod_hydro" / "run_jobs.sh"), *args],

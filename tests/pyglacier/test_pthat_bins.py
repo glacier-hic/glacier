@@ -82,3 +82,45 @@ def test_check_parton_ycut():
 def test_check_parton_ycut_refuses(kw):
     with pytest.raises(ValueError):
         rpj.check_parton_ycut(_args(**kw))
+
+
+def test_check_parton_ptcut():
+    rpj.check_parton_ycut(_args(parton_ptmin=115.0))                 # via check_parton_ycut
+    rpj.check_parton_ycut(_args(parton_ptmin=115.0, parton_ymax=1.0, parton_y_mode="both",
+                                pthat_bins="60-105,105-125"))
+    rpj.check_parton_ycut(_args())                                   # a driver without it
+
+
+@pytest.mark.parametrize("kw", [
+    dict(parton_ptmin=115.0, hard="pgun"),
+    dict(parton_ptmin=0.0),
+    dict(parton_ptmin=-5.0),
+])
+def test_check_parton_ptcut_refuses(kw):
+    with pytest.raises(ValueError):
+        rpj.check_parton_ycut(_args(**kw))
+
+
+def test_parton_cut_desc_and_attrs():
+    a = _args(parton_ptmin=115.0, parton_ymax=1.0, parton_y_mode="both")
+    assert rpj.parton_cut_desc(a) == ", partons |y| < 1 (both), hardest parton pT > 115 GeV"
+    assert rpj.parton_cut_attrs(a) == {"parton_ymax": 1.0, "parton_y_mode": "both",
+                                       "parton_ptmin": 115.0}
+    assert rpj.parton_cut_desc(_args()) == "" and rpj.parton_cut_attrs(_args()) == {}
+
+
+def test_configure_pythia_gun_parton_ptmin():
+    import xml.etree.ElementTree as ET
+
+    def gun(xml="<PythiaGun><pTHatMin>10</pTHatMin><pTHatMax>20</pTHatMax></PythiaGun>"):
+        return ET.fromstring(xml)
+
+    base = dict(trigger=None, trigger_ymax=None, lepton_ptmin=None, lepton_etamax=None,
+                pthat_windows=[(60.0, 105.0), (105.0, 125.0)])
+    pg = gun()
+    assert rpj.configure_pythia_gun(_args(parton_ptmin=115.0, **base), pg) == []
+    assert pg.findtext("partonPtMin").strip() == "115"
+    # a template's cut goes without the option
+    pg = gun("<PythiaGun><partonPtMin>90</partonPtMin></PythiaGun>")
+    assert rpj.configure_pythia_gun(_args(**base), pg) == []
+    assert pg.find("partonPtMin") is None

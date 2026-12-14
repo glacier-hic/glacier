@@ -41,6 +41,11 @@ free-streaming + MUSIC history does not line up is reported:
     python run_prod_jet_single.py --events 20 --seed 1 --reuse 20 --pthat-bins 10-20,20-30 \\
         --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --no-bulk-hadrons
 
+The medium Matter and LBT read is MUSIC's framework copy, slim by default (--bulk-info slim: e, s,
+T, vx, vy, vz per cell; a 3D Pb+Pb 0-10 % job peaks at ~13 GB instead of ~30 GB with --bulk-info
+full, the same output).  MUSIC's freeze-out surface for iSS is its own and complete either way.
+With free streaming kept in memory (the 2+1D chains) MUSIC keeps the full copy and the job says so.
+
 --xml-set PATH=VALUE changes an element of the user XML first (e.g.
 Eloss/Matter/QhatParametrizationType=5).  Event i uses pTHat window i mod K and hydro event
 i // reuse, so --events must be a multiple of the windows and of --reuse.
@@ -141,6 +146,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--parton-ymax", type=float, default=None, dest="parton_ymax")
     p.add_argument("--parton-y-mode", choices=("leading", "both", "any"), default="leading",
                    dest="parton_y_mode")
+    p.add_argument("--parton-ptmin", type=float, default=None, dest="parton_ptmin", metavar="PT")
     p.add_argument("--trigger", choices=("none", "Z"), default=None)
     p.add_argument("--trigger-ymax", type=float, default=None, dest="trigger_ymax", metavar="Y")
     p.add_argument("--lepton-ptmin", type=float, default=None, dest="lepton_ptmin", metavar="PT")
@@ -210,6 +216,7 @@ def parse_args() -> argparse.Namespace:
                    help="bulk file: no positions")
     p.add_argument("--dry-run", action="store_true", dest="dry_run")
     jsopt.add_string_gpu_arg(p)
+    jsopt.add_bulk_info_arg(p)
     jswd.add_seed_args(p, "Pythia, the initial state, MUSIC, Matter, LBT")
     jswd.add_workdir_args(p)
     return p.parse_args()
@@ -223,8 +230,10 @@ def check_args(a) -> None:
     problems = []
     if a.bulk_only:
         a.bulk_hadrons = True
-        if a.reuse != 1 or a.pthat_bins or a.parton_ymax is not None or a.trigger not in (None, "none"):
-            problems.append("--bulk-only runs no jets: no --reuse, --pthat-bins, --parton-ymax, --trigger")
+        if (a.reuse != 1 or a.pthat_bins or a.parton_ymax is not None or a.parton_ptmin is not None
+                or a.trigger not in (None, "none")):
+            problems.append("--bulk-only runs no jets: no --reuse, --pthat-bins, --parton-ymax, "
+                            "--parton-ptmin, --trigger")
         a.trigger_kind, a.pthat_windows = "none", None     # (set by configure_pythia_gun with jets)
     elif a.bulk_oversample != 1 and not a.bulk_hadrons:
         problems.append("--bulk-oversample goes with --bulk-hadrons or --bulk-only")
@@ -286,6 +295,7 @@ def job_xml(a, stem: str):
         jsxml.set_value(m, "output_evolution_to_memory", 1)  # Matter and LBT read the medium
         jsxml.set_value(m, "dump_hydro_only", 0)
         problems += jsopt.apply_string_gpu(a, m, a.main_xml)
+        problems += jsopt.apply_bulk_info(a, m, a.xml_set)   # --bulk-info (slim by default)
         # the surface only for iSS (--bulk-hadrons); MUSIC's evolution is the same either way
         jsxml.set_value(m, "freeze_out_surface", int(a.bulk_hadrons))
         if jsxml.text(m, "skip_surface") is not None or a.bulk_hadrons:
@@ -442,8 +452,7 @@ def main() -> int:
     else:
         hard_desc = (f"PythiaGun pTHat {jsxml.text(root, 'Hard/PythiaGun/pTHatMin')}-"
                      f"{jsxml.text(root, 'Hard/PythiaGun/pTHatMax')} GeV")
-    if a.parton_ymax is not None:
-        hard_desc += f", partons |y| < {a.parton_ymax:g} ({a.parton_y_mode})"
+    hard_desc += jshard.parton_cut_desc(a)
     if a.trigger_kind != "none":
         hard_desc += f", trigger {jshard.trigger_desc(a)}"
     if a.bulk_only:
@@ -498,8 +507,7 @@ def main() -> int:
         "reuse": a.reuse,
         "vacuum": False,
         **({"pthat_bins": np.asarray(a.pthat_windows, dtype=np.float64)} if a.pthat_windows else {}),
-        **({"parton_ymax": a.parton_ymax, "parton_y_mode": a.parton_y_mode}
-           if a.parton_ymax is not None else {}),
+        **jshard.parton_cut_attrs(a),
         **({"trigger": a.trigger_kind,
             **{k: getattr(a, k) for k in jshard.TRIGGER_CUTS if getattr(a, k) is not None}}
            if a.trigger_kind != "none" else {}),
@@ -515,6 +523,10 @@ def main() -> int:
     jetscape.SetXMLUserFileName(xml)
     jetscape.Init()
     tasks = {t.GetId(): t for t in jetscape.GetTaskList()}
+    a.bulk_info_used = jsopt.check_bulk_info(
+        a, next((t for k, t in sorted(tasks.items()) if k.startswith("MUSIC")), None),
+        "run_prod_jet_single.py", jsopt.preeq_in_memory(ET.parse(xml).getroot(), main_xml))
+    provenance["prod_bulk_info"] = a.bulk_info_used   # the copy MUSIC hands over
     hydro = iss = None
     if out_bulk:
         # iSS took one task number in Init: set the counter back, so the tasks made later (the
@@ -713,6 +725,7 @@ def main() -> int:
     summary = {"out": out_frag or out_bulk, "seed": a.seed, "seed_source": a.seed_source,
                "campaign": a.campaign, "index": a.index, "system": system, "hard": hard_desc,
                "jet": provenance["jet"], "reuse": a.reuse, "xml_set": a.xml_set,
+               "bulk_info": a.bulk_info_used,
                **({"bulk_bg": out_bulk, "bulk_samples_per_hydro": n_bulk,
                    "bulk_samples_per_unit": a.bulk_oversample,
                    "bulk_hadrons_per_unit": round(n_bulk_had / max(n, 1), 1),

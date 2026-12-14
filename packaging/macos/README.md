@@ -404,7 +404,7 @@ git pull                                                                # later:
 ```
 
 Without git (macOS offers it with the Command Line Tools on first use):
-`curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/glacier-work && mv ~/glacier-work/js-analysis-main ~/glacier-work/glacier-analysis`.
+`curl -L https://github.com/glacier-hic/glacier-analysis/archive/refs/heads/main.tar.gz | tar xz -C ~/glacier-work && mv ~/glacier-work/glacier-analysis-main ~/glacier-work/glacier-analysis`.
 The installed `pyglacier` points the analyses at this environment's drivers, so the scripts that
 make their own input files run the wheel's X-SCAPE on the GPU, with no `JS_EXAMPLE` to set.
 glacier-analysis needs the readers of 1.9 or later: any GLACIER release.

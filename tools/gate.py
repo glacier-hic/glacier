@@ -49,7 +49,8 @@ MEM_TOL = {"metal": 0.20}
 # component folders under external_packages, as the manifest names them
 COMPONENT_DIRS = {"music4gpu": "music4gpu", "iss": "iSS", "mcglauber": "3dMCGlauber",
                   "freestream": "freestream-milne", "js-contrib": "js-contrib"}
-SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|\.pid|\.png|\.pdf|\.svg)$")
+# campaign.env (1.2.0): the campaign's settings, with host and time in its INFO_ lines
+SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|^campaign\.env|\.pid|\.png|\.pdf|\.svg)$")
 
 
 def say(msg: str) -> None:
@@ -75,7 +76,8 @@ def git_head(d: Path) -> str:
 class Tree:
     def __init__(self, xscape: Path, platform: str, analysis: Path | None = None):
         self.xscape = xscape.resolve()
-        # js-analysis (step 4 on): the analyses' own repository, tested against this tree
+        # glacier-analysis (js-analysis up to 1.1.0): the analyses' own repository, a test
+        # fixture pinned in glacier.lock.toml, tested against this tree
         self.analysis = analysis.resolve() if analysis else None
         self.ext = self.xscape / "external_packages"
         self.jsc = self.ext / "js-contrib"
@@ -103,7 +105,7 @@ class Tree:
         env["PYTHONPATH"] = os.pathsep.join(paths + ([env["PYTHONPATH"]]
                                                      if env.get("PYTHONPATH") else []))
         env["JETSCAPE_BUILD"] = str(self.build)
-        env["JS_EXAMPLE"] = str(self.example)      # js-analysis finds js-contrib through it
+        env["JS_EXAMPLE"] = str(self.example)      # glacier-analysis finds the drivers through it
         # Pythia needs its xmldoc; a login shell may set it (the Mac's ~/.zshrc), a
         # non-interactive one does not: take it from pythia8-config
         if not env.get("PYTHIA8DATA") and shutil.which("pythia8-config", path=env.get("PATH")):
@@ -119,7 +121,7 @@ class Tree:
             out[name] = git_head(self.ext / d)
         out["lbt-tables"] = git_head(self.ext / "LBT-tables-repo")
         if self.analysis:
-            out["js-analysis"] = git_head(self.analysis)
+            out["glacier-analysis"] = git_head(self.analysis)
         return out
 
 
@@ -197,7 +199,7 @@ def level1(tree: Tree, resdir: Path, with_tutorials: bool) -> dict:
               "fasthydro": tree.jsc / "contribs" / "FastHydro" / "tests",
               "visualization": tree.jsc / "contribs" / "Visualization" / "tests"}
     if tree.analysis:
-        suites["js-analysis"] = tree.analysis / "tests"
+        suites["glacier-analysis"] = tree.analysis / "tests"
     if (ROOT / "tools" / "remote_transfer" / "test").is_dir():    # GLACIER's tools (step 6.4)
         suites["tools"] = ROOT / "tools" / "remote_transfer" / "test"
     if (tree.jsc / "contribs" / "PyFNOHydro" / "tests").is_dir():  # glacier-contrib (GLACIER 1.0)
@@ -307,7 +309,7 @@ def level2(tree: Tree, resdir: Path, only: list[str] | None, with_gate: bool) ->
 
 
 def analysis_root(tree: Tree) -> Path:
-    """The analyses: a js-analysis checkout's analysis/, else the tree's js-contrib's (up to
+    """The analyses: a glacier-analysis checkout's analysis/, else the tree's js-contrib's (up to
     the split, the reference)."""
     return tree.analysis / "analysis" if tree.analysis else tree.example / "analysis"
 
@@ -467,7 +469,7 @@ class Side:
     def __init__(self, xscape: str, out: Path, ana: str | None = None, pyj: str | None = None,
                  example: str | None = None):
         self.subs = [(str(out.resolve()), "{OUT}")]
-        if ana:  # the analyses: in the reference tree's js-contrib, or a js-analysis checkout
+        if ana:  # the analyses: in the reference tree's js-contrib, or a glacier-analysis checkout
             self.subs.append((str(Path(ana).resolve()), "{ANA}"))
         # PyJetscape and its drivers' folder: js-contrib's contribs/PyJetscape(/example) inside
         # the tree, glacier's python/(example) (step 5), or python/ and production/ (step 6) --
@@ -578,6 +580,14 @@ def gate_only(name: str) -> bool:
         return tomllib.load(fh)["case"].get(name, {}).get("when", "every") == "gate"
 
 
+#: components renamed since a stored result was made: old name -> new
+COMPONENT_ALIASES = {"js-analysis": "glacier-analysis"}
+
+
+def _renamed(commits: dict) -> dict:
+    return {COMPONENT_ALIASES.get(k, k): v for k, v in commits.items()}
+
+
 def cmd_compare(args) -> int:
     ra, rb = Path(args.ref), Path(args.new)
     ma = json.loads((ra / "meta.json").read_text())
@@ -588,9 +598,11 @@ def cmd_compare(args) -> int:
     mem_tol = args.mem_tol if args.mem_tol is not None else \
         MEM_TOL.get(mb.get("platform"), args.perf_tol)
     print(f"reference: {ra}  ({ma['xscape']})\nnew:       {rb}  ({mb['xscape']})")
-    # level 0: same commits, same data
-    ca, cb = ma.get("level0", {}).get("commits", {}), mb.get("level0", {}).get("commits", {})
-    expected = set(args.expect_change.split(",")) if args.expect_change else set()
+    # level 0: same commits, same data; results made before a component was renamed carry its
+    # old name (COMPONENT_ALIASES), compared under the new one
+    ca, cb = (_renamed(m.get("level0", {}).get("commits", {})) for m in (ma, mb))
+    expected = {COMPONENT_ALIASES.get(k, k)
+                for k in (args.expect_change.split(",") if args.expect_change else [])}
     for k in sorted(set(ca) | set(cb)):
         if k in expected:
             print(f"level 0: {k}: {ca.get(k, '-')[:12]} -> {cb.get(k, '-')[:12]} (expected)")
@@ -701,7 +713,9 @@ def main(argv=None) -> int:
     r.add_argument("--platform", required=True, choices=sorted(BUILD_DIRS))
     r.add_argument("--levels", default="0,1,2")
     r.add_argument("--analysis", default="",
-                   help="a js-analysis checkout to test against the tree (step 4 on)")
+                   help="a glacier-analysis checkout to test against the tree: the pinned test "
+                        "fixture is tools/glacier fetch --only glacier-analysis, in "
+                        "external/glacier-analysis")
     r.add_argument("--cases", default="", help="comma-separated level-2 cases (default all)")
     r.add_argument("--with-gate-cases", action="store_true",
                    help="also the cases marked when = \"gate\" (the step-3 gate, releases)")
@@ -715,7 +729,7 @@ def main(argv=None) -> int:
     i = sub.add_parser("inputs", help="make the analyses' fixed inputs (once, with the reference)")
     i.add_argument("--xscape", required=True)
     i.add_argument("--platform", required=True, choices=sorted(BUILD_DIRS))
-    i.add_argument("--analysis", default="", help="a js-analysis checkout (default: the tree's)")
+    i.add_argument("--analysis", default="", help="a glacier-analysis checkout")
     i.add_argument("--label", default="ainputs")
     i.add_argument("--cases", default="")
     c = sub.add_parser("compare")
@@ -727,7 +741,8 @@ def main(argv=None) -> int:
                    help="peak memory threshold (default: 0.20 on Metal, else --perf-tol)")
     c.add_argument("--strict-perf", action="store_true", help="slower = failure")
     c.add_argument("--expect-change", default="",
-                   help="components whose commit is meant to differ, e.g. js-contrib,js-analysis")
+                   help="components whose commit is meant to differ, e.g. "
+                        "js-contrib,glacier-analysis")
     args = ap.parse_args(argv)
     return {"run": cmd_run, "inputs": cmd_inputs, "compare": cmd_compare}[args.cmd](args)
 

@@ -46,6 +46,9 @@ xy() { echo "$1" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/'; }
 say "pyglacier $PYGLACIER_VERSION: python/ + production/, examples/, tools/ -> $SRC"
 rm -rf "$SRC"; mkdir -p "$SRC" "$DIST"
 (cd "$GLACIER_ROOT/python" && git ls-files -z . | tar --null -T - -cf -) | tar -C "$SRC" -xf -
+# a setuptools build/ in the copy would be built instead of the sources (its files are newer
+# than or as new as theirs): a stale python/build/ was tracked from v1.1.0 to 1.2.0
+rm -rf "$SRC/build"
 "$PYTHON_BIN" "$GLACIER_ROOT/packaging/stage_pyglacier_tree.py" "$GLACIER_ROOT" "$SRC/pyglacier"
 # tracked files only, so nothing local (a credentials file in remote_transfer/) comes along;
 # and no key that was committed by mistake either

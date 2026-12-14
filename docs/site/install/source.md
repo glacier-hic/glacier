@@ -120,7 +120,8 @@ python tools/glacier verify-data      # the downloaded data against data/checksu
 tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the
 environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`,
 the other components in its `external_packages/` (glacier-contrib as
-`external_packages/js-contrib`), glacier-analysis in `external/js-analysis`.
+`external_packages/js-contrib`). glacier-analysis is not fetched: it is not part of GLACIER
+(section 7).
 
 | component | in | used for |
 |---|---|---|
@@ -131,7 +132,6 @@ the other components in its `external_packages/` (glacier-contrib as
 | freestream-milne | `.../external_packages/freestream-milne` | the 2+1D chain's free streaming |
 | glacier-contrib | `.../external_packages/js-contrib` (X-SCAPE's name for the folder) | FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions |
 | the LBT tables | `.../external_packages/LBT-tables` | LBT's scattering tables, needed at run time |
-| glacier-analysis | `external/js-analysis` | the analyses at the commit this release was tested with |
 
 glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch
 has run. The script of step 2 installs them only when the fetch ran before it, so in this order
@@ -251,8 +251,10 @@ productions and the analyses against a reference run: the check every change to 
 ## 7. The analyses (glacier-analysis)
 
 The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in
-glacier. `tools/glacier fetch` puts the tested commit in `external/js-analysis`; for your own work,
-clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`:
+glacier, and it has versions of its own: `main`, and tags for publications. Clone it anywhere
+and point a shell at the checkout with its `env/use_tree.sh`. (The manifest pins one of its
+commits only as a test fixture for GLACIER's gate: `tools/glacier fetch --only glacier-analysis`
+puts it in `external/glacier-analysis`; it is not the one to work with.)
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis

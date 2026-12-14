@@ -119,6 +119,20 @@ glacier-run-jobs --driver jet-wake ...    # the same arguments, from any folder 
   the first P jobs S seconds apart. Both are discussed in [Clusters](clusters.md#launch-settings).
 - At the end, `OUTDIR/run_jobs.finished` is written; each job leaves `<stem>.log`,
   `<stem>.json` and `<stem>.xml`.
+- **One campaign, one set of settings** (since 1.2.0): `OUTDIR/campaign.env` holds the
+  campaign's settings (the driver, events per job, its options, the input files' checksums,
+  `TAG_PREFIX`, the seed mode, the image build or GLACIER release), written by the first run in
+  the format of the SLURM script's. A re-run with other settings stops and shows the lines that
+  differ, since finished jobs are skipped by seed and event count alone; `NJOBS`, `-j`, `--mps`,
+  `--stagger` may change. Input files are compared by checksum, so the same files under another
+  path (another machine, the container and a source checkout) match. `MANIFEST=warn` only says
+  so, `MANIFEST=off` skips the check; `--dry-run` reports a difference without stopping. A
+  source checkout between releases records its git version without comparing it.
+- **`--like OLD/campaign.env NJOBS [FIRST_SEED] [OUTDIR]`** runs another campaign's settings
+  again, e.g. the main run after a pilot: `./run_jobs.sh -j 4 --like pilot/campaign.env 200
+  out_main`. Fixed seeds need `FIRST_SEED` (the same repeats the pilot bit for bit, a new range
+  adds statistics); drawn seeds give new events, and should share the pilot's output root (one
+  seed registry), which the runner reminds you of.
 - `--eloss-threads -1` runs the showers of an event in parallel (X-SCAPE `<Eloss><nThreads>`;
   off by default here). It changes the showers of a seed, and gains nothing measurable here:
   the showers take ~0.1 s of a ~19 s event. It pays for the O+O production with ISR (`prod_isr`),
@@ -187,6 +201,21 @@ analysis acceptance: `--parton-ymax 0.6` (leading) is complete for jets up to
 `--parton-ymax 0.7 --parton-y-mode any`. For wake hadrons at \|η\| < η_max, about
 Y ≈ η_max + 1 with `any`.
 
+### The parton pT cut
+
+`--parton-ptmin PT` (GLACIER 1.2.0) keeps only events whose hardest shower-initiating parton
+has pT > PT, cut after ISR and MPI. It is meant for a measurement with a high leading-jet
+threshold: the low p̂<sub>T</sub> windows needed for completeness (an ISR kick lifts their
+hardest parton above p̂<sub>T</sub>) then run only the events that can pass the trigger,
+instead of mostly events that cannot. Rejected events are regenerated before any shower or
+hydro, counted with `--parton-ymax` and the trigger, and the cross sections are Pythia's ×
+kept/tried of all cuts. As with the rapidity cut, PT must stay below the analysis threshold
+by the energy loss and the jet response it allows. Example, the CMS η-gap dijets (leading jet
+pT > 130 GeV, glacier-analysis `analysis/dijet/README_pthat.md`):
+`--pthat-bins 60-105,105-125,125-150,150-600 --parton-ptmin 115` keeps 98.4 % of the selected
+cross section with about 2.6 times fewer events than the windows without it. In p+p (5.02
+TeV, no FSR) the cut keeps 4.2 % of 60–105 GeV and 72 % of 105–125 GeV.
+
 ### Defaults worth knowing
 
 - **MUSIC's late time step.** From τ = 3 fm/c MUSIC steps 0.05 fm/c instead of 0.02. The
@@ -196,6 +225,15 @@ Y ≈ η_max + 1 with `any`.
   `--no-music2-restart` turns it off. Every job log says `restart` at the start, on or off.
 - **EOS 91** (hotQCD with the SMASH hadron list), which iSS decays itself; `--eos 9` only to
   rerun older campaigns.
+- **The slim medium copy** (since 1.2.0). MUSIC hands Matter, LBT and the liquefier a copy of
+  its evolution with e, s, T, vx, vy, vz per cell (24 instead of 112 bytes): a 3D Pb+Pb 0–10 %
+  job peaks at 12–13 GB instead of ~30, with bit-identical files. `--bulk-info full` gives the
+  whole `FluidCellInfo`, for modules that read P, π<sup>μν</sup>, Π or the μ's from the
+  framework's medium. The iSS, bulk and particlize files do not depend on it: MUSIC hands over
+  its own freeze-out surface. Every driver has the option (slim by default), and the jet and
+  Z+jet XMLs of `production/config/` set `<slim_bulk_info>1` for runs without a driver
+  (`runJetscape`, `glacier-run -u`). With a pre-equilibrium history in memory (the 2+1D
+  free-streaming chains) MUSIC keeps the full copy and the job says so.
 - **The liquefier's frame** is the Bjorken frame (`<CausalLiquefier><frame>bjorken</frame>`,
   [The physics](../about/physics.md#5-energymomentum-deposition-the-causalliquefier)): forward
   droplets spread as midrapidity ones do. Campaigns made before 2026-11 used the lab frame,
@@ -211,7 +249,7 @@ Y ≈ η_max + 1 with `any`.
     `run_jobs.sh`'s arguments (`./run_jobs.sh -j 2 20 25 0 out_fluid --liquefier-frame fluid`, or
     from any folder `glacier-run-jobs --driver jet-wake -j 2 20 25 0 out_fluid --liquefier-frame fluid`).
   - **Use a new output directory per frame:** `run_jobs.sh` skips completed jobs whatever
-    their frame.
+    their frame; its `campaign.env` stops a re-run with another frame in the same directory.
   - **Needs an X-SCAPE with the option.** The script refuses an older build; images from
     before 2026-11 have only the lab frame.
   - **The frames compared** on the same events (Au+Au, LHC Z+jet, single quarks at fixed
@@ -412,7 +450,7 @@ background sampled per window and the hadrons rounded:
 | | |
 |---|---|
 | 2 × RTX 3090 (24 cores), 10 jobs per GPU | **2,160 events/h** (1,080 per GPU), ~25 s per event in a loaded job |
-| GB10, `-j 4 --mps` (earlier code) | 336 events/h |
+| GB10, `-j 5 --mps`, `OMP_NUM_THREADS=4` (current code; not the campaign setting: one p̂<sub>T</sub> window, one background per 10 events, the AA22 3D grid of 87 × 87 × 60 cells, stage 2 in the job with `--hadrons-only`) | **~1,240 events/h**, ~14–15 s per event in a job, GPU ~95 % busy (2026-12; 336 with the code before the solver stop and the late time step) |
 | host memory per job | ~6–7 GB with the shared LBT tables; plan 7 GB (5 GB with `--particlize-only`) |
 | disk, stage 1 | **0.243 GB per event** (pair + particlize); 0.097 GB with `--particlize-only` |
 | stage 2 | ~340 events/h per core at 500 oversamples (10.6 s per event, both legs; 8.8 s with `--correlated`): ~6–7 cores keep up with 2,000 events/h |
