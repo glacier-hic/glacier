@@ -22,7 +22,7 @@ path = "external/xscape"
 [components.music4gpu]
 repo = "https://github.com/glacier-hic/MUSIC4GPU.git"
 ref = "glacier"
-commit = "a4fd188fa3aba1afe11d237c454b9e14f47ecef0"
+commit = "bee75ea40a3dfc7c805ab709564d23e6858a587a"
 path = "external/xscape/external_packages/music4gpu"
 post = [
   "cd EOS && bash download_hotQCD.sh SMASH_binary",

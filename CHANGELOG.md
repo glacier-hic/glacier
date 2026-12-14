@@ -141,6 +141,12 @@ stack was js-contrib's: its release notes are in
 
 ### Notes
 
+- **MUSIC4GPU has a DOI** (pin `a4fd188` to `bee75ea`, its release
+  [v1.4.1gpu](https://github.com/glacier-hic/MUSIC4GPU/releases/tag/v1.4.1gpu)): the release adds
+  `CITATION.cff` (the MUSIC authors and papers, Cornelius, GPL-2.0-or-later) and nothing else, so
+  the source is the 1.1.0 pin's. Zenodo archives it as
+  [10.5281/zenodo.25202790](https://doi.org/10.5281/zenodo.25202790); the DOI of all its versions
+  is [10.5281/zenodo.25202789](https://doi.org/10.5281/zenodo.25202789).
 - **iSS, bulk and particlize files are complete with the slim copy.** MUSIC finds its
   freeze-out surface on its own full fields during the evolution and hands those cells over
   (π^μν, Π and the μ's included): the bulk hadrons (`--bulk-hadrons`) and the particlize files
