@@ -72,6 +72,7 @@ shows what differs. See [Source build](../install/source.md).
 
 | glacier | components | Mac wheel | container | glacier-analysis |
 |---|---|---|---|---|
+| `v1.2.0` | the commits of its `glacier.lock.toml` | 1.2.0 | `cu126-v1.2.0` (`cu130-v1.2.0`, `cu124-v1.2.0`) | tested with the commit its manifest names; its own versions ([glacier-analysis's README](https://github.com/glacier-hic/glacier-analysis#versions)) |
 | `v1.1.0` | the commits of its `glacier.lock.toml` | 1.1.0 (glacier-macos; pyglacier 1.1.x on top: [Python-only patch releases](../install/mac.md)) | `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`) | the commit its manifest names |
 | `v1.0.0` | the commits of its `glacier.lock.toml` | 1.0.0 | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`) | the commit its manifest names |
 | `main` | the commits of its `glacier.lock.toml` | | `cu126` (moving) | `main` |
