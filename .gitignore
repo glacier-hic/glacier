@@ -13,6 +13,7 @@ __pycache__/
 /python/**/*_cxx.d
 /python/**/*_cpp.d
 /python/**/*.egg-info/
+/python/build/
 *.pyc
 .pytest_cache/
 .ruff_cache/

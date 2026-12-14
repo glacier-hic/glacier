@@ -1,0 +1,28 @@
+{
+  "upload_type": "software",
+  "title": "GLACIER: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines",
+  "description": "<p>GPU-accelerated X-SCAPE heavy-ion simulations with Python and PyTorch: GLACIER packages the JETSCAPE/X-SCAPE framework with MUSIC on the GPU (MUSIC4GPU, CUDA and Metal), the production drivers for jets and their wake in Au+Au, Pb+Pb, O+O and p+p, two-stage hadronization of stored freeze-out surfaces, the readers and tools for the production files, a production container and a wheel for Apple silicon Macs.</p><p>When you use GLACIER, please cite this software (the version you used), the JETSCAPE framework paper (arXiv:1903.07706), and MUSIC4GPU (doi:10.5281/zenodo.25202789) with the MUSIC papers for the hydro. The papers of the modules you used are listed at <a href=\"https://glacier-hic.github.io/glacier/about/references/\">https://glacier-hic.github.io/glacier/about/references/</a>.</p>",
+  "creators": [
+    {"name": "Putschke, Joern"}
+  ],
+  "license": "gpl-3.0-or-later",
+  "access_right": "open",
+  "keywords": [
+    "heavy-ion collisions",
+    "jet quenching",
+    "relativistic hydrodynamics",
+    "JETSCAPE",
+    "X-SCAPE",
+    "GPU"
+  ],
+  "related_identifiers": [
+    {"identifier": "arXiv:1903.07706", "relation": "references", "scheme": "arxiv", "resource_type": "publication-preprint"},
+    {"identifier": "10.5281/zenodo.25202789", "relation": "requires", "scheme": "doi", "resource_type": "software"},
+    {"identifier": "https://github.com/JETSCAPE/X-SCAPE", "relation": "isDerivedFrom", "scheme": "url", "resource_type": "software"},
+    {"identifier": "https://glacier-hic.github.io/glacier/", "relation": "isDocumentedBy", "scheme": "url", "resource_type": "publication-other"}
+  ],
+  "references": [
+    "The JETSCAPE Collaboration (J. H. Putschke et al.), \"The JETSCAPE framework\", arXiv:1903.07706 (2019)",
+    "J. Putschke et al., \"MUSIC4GPU: MUSIC 3+1D viscous hydrodynamics with CUDA and Metal back-ends\", Zenodo, doi:10.5281/zenodo.25202789"
+  ]
+}

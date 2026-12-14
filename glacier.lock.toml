@@ -52,7 +52,7 @@ data = ["LHAPDF_Lib/share/LHAPDF/CT10nnlo/*"]
 [components.freestream]
 repo = "https://github.com/glacier-hic/freestream-milne.git"
 ref = "glacier"
-commit = "2e56ac0a2ff01d7d50d9f6b5e3816958e1a69ea2"
+commit = "4fd81cd500d82612487e7aa3a09569b8591bf205"
 path = "external/xscape/external_packages/freestream-milne"
 
 [components.js-contrib]

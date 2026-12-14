@@ -90,6 +90,10 @@ glacier-run-jobs --driver jet-wake --dry-run -j 4 20 25 0 out_c1
   `python tools/prodwizard.py --preset auau_jet --machine 2x3090 --events 2000`
   (`glacier-prodwizard` on a Mac; [Tools](../reference/tools.md#planning-prodwizardpy)).
 
+**Without a driver:** `runJetscape` on a user XML runs one job as the XML writes it, for one
+event or a test; what to set in the XML and what only the drivers give:
+[Without a driver: runJetscape](runjetscape.md).
+
 ## 3. Watching and checking it
 
 ```bash
