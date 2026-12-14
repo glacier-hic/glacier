@@ -49,7 +49,8 @@ MEM_TOL = {"metal": 0.20}
 # component folders under external_packages, as the manifest names them
 COMPONENT_DIRS = {"music4gpu": "music4gpu", "iss": "iSS", "mcglauber": "3dMCGlauber",
                   "freestream": "freestream-milne", "js-contrib": "js-contrib"}
-SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|\.pid|\.png|\.pdf|\.svg)$")
+# campaign.env (1.2.0): the campaign's settings, with host and time in its INFO_ lines
+SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|^campaign\.env|\.pid|\.png|\.pdf|\.svg)$")
 
 
 def say(msg: str) -> None:
