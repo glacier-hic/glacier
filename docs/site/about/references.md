@@ -123,6 +123,11 @@ of the jet hadronization.
   *Production of photons in relativistic heavy-ion collisions*, Phys. Rev. C 93, 044906
   (2016), [arXiv:1509.06738](https://arxiv.org/abs/1509.06738) (MUSIC with shear and bulk
   viscosity).
+- J. Putschke, B. Schenke, S. Jeon, C. Gale, J.-F. Paquet, C. Shen, G. S. Denicol and
+  M. Luzum, *MUSIC4GPU: MUSIC 3+1D viscous hydrodynamics with CUDA and Metal back-ends*,
+  Zenodo, [doi:10.5281/zenodo.25202789](https://doi.org/10.5281/zenodo.25202789) (all
+  versions; [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)): MUSIC on the
+  GPU, the hydro of every GLACIER production. Cite it with the MUSIC papers above.
 - A. Bazavov *et al.* (HotQCD), *The equation of state in (2+1)-flavor QCD*, Phys. Rev. D 90,
   094503 (2014), [arXiv:1407.6387](https://arxiv.org/abs/1407.6387).
 - The JETSCAPE Collaboration (D. Everett *et al.*), *Multisystem Bayesian constraints on the
@@ -197,21 +202,6 @@ yet.
   (2012), [arXiv:1111.6097](https://arxiv.org/abs/1111.6097).
 - M. Cacciari, G. P. Salam and G. Soyez, *The anti-\(k_t\) jet clustering algorithm*, JHEP 04
   (2008) 063, [arXiv:0802.1189](https://arxiv.org/abs/0802.1189).
-
-## Measurements the Z+jet setup is built for
-
-- CMS Collaboration, *Study of jet quenching with Z+jet correlations in PbPb and pp collisions
-  at \(\sqrt{s_{NN}}\) = 5.02 TeV*, Phys. Rev. Lett. 119, 082301 (2017),
-  [arXiv:1702.01060](https://arxiv.org/abs/1702.01060).
-- CMS Collaboration, *Using Z boson events to study parton-medium interactions in PbPb
-  collisions*, Phys. Rev. Lett. 128, 122301 (2022),
-  [arXiv:2103.04377](https://arxiv.org/abs/2103.04377).
-- CMS Collaboration, *Evidence of medium response to hard probes using correlations of Z bosons
-  with hadrons in heavy ion collisions*, Phys. Lett. B 874, 140120 (2026),
-  [arXiv:2507.09307](https://arxiv.org/abs/2507.09307).
-- ATLAS Collaboration, *Medium-induced modification of Z-tagged charged particle yields in
-  Pb+Pb collisions at 5.02 TeV with the ATLAS detector*, Phys. Rev. Lett. 126, 072301 (2021),
-  [arXiv:2008.09811](https://arxiv.org/abs/2008.09811).
 
 ## Next steps
 

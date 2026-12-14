@@ -221,7 +221,10 @@ driver options as one string, works as before.
 - **One campaign, one set of settings:** the first task writes `WORK/CAMPAIGN/campaign.env`
   (driver, options, the input files' checksums, the image build); a resubmission with other
   settings stops and shows the difference, since finished jobs are skipped by seed and event
-  count alone.
+  count alone. Each task's directory also gets the runner's own (`tNNN/campaign.env`), the same
+  file as local and 2-GPU runs write. `run_jobs.sh --like WORK/CAMPAIGN/campaign.env NJOBS
+  [FIRST_SEED] OUTDIR` repeats a SLURM campaign's settings on one machine
+  ([The run commands](commands.md#2-a-campaign-run_jobssh-or-glacier-run-jobs)).
 - **Restarting:** submit the same command again; each task skips its finished jobs. A task
   that runs out of time resumes.
 - **Time:** at ~25 s per event in a loaded job, a 15-event job takes ~6–7 min; allow 2× on
@@ -288,6 +291,10 @@ nohup ./launch_2gpu_oo.sh 64 100 0 /data/OO_had --campaign had1 \
 - **NJOBS** is the total: GPU0 gets the first half, GPU1 the rest. Output goes to
   `OUTBASE/gpu0/` and `OUTBASE/gpu1/`, with a shared seed registry. With `FIRST_SEED 0` both
   directories hold files of the same names (different seeds): keep the directories.
+- **The campaign's settings** (since 1.2.0): each GPU's directory gets a `campaign.env` (the
+  driver, events per job, its options, the input files' checksums, the image build); a re-run
+  with other settings stops and shows the difference (`MANIFEST=warn` to go on). NJOBS may
+  grow.
 - **Options before NJOBS:** `--lbt-cache FILE` (Au+Au default `/work/lbt_cache/lbt_tables_v1.bin`,
   made first if missing, ~1 min; `none` turns it off), `--stagger S` (Au+Au default 12; `0` off),
   `--min-free SIZE` (the disk guard: stops both containers below SIZE free, default `50G`),

@@ -13,6 +13,26 @@ folders and adds the commands (`glacier-prod`, `glacier-run-jobs --driver`, `gla
 below plus the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no
 output.
 
+**1.2.0** (in preparation, branch `glacier-1.2.0-RC`):
+
+- **Productions:** the slim medium copy by default in every driver (`--bulk-info slim|full`,
+  ~13 instead of ~30 GB for a 3D Pb+Pb job, identical files) and in the jet and Z+jet XMLs;
+  `--parton-ptmin`, a pT cut on the hardest parton.
+- **Campaigns:** `campaign.env`, the campaign's settings, for every campaign (local, 2-GPU,
+  SLURM), so a re-run with other settings stops; `run_jobs.sh --like OLD/campaign.env` runs a
+  pilot's or a campaign's settings again.
+- **Clusters:** the SLURM scripts run every driver, chain stage 2 (`HADRONIZE=1`), load modules
+  (`MODULES=`), use node-local Apptainer folders, and take `OMP_THREADS`
+  ([Clusters](../run/clusters.md)).
+- **Data:** `upload_follow.py --delete KINDS` for any kind of file; reading a running campaign
+  with `HadronFileReader(..., live=True)`.
+- **Fixes:** iSS's SMASH-list decays no longer kill a job; uploads include every hadron file.
+- **X-SCAPE** (glacier-hic/X-SCAPE `glacier`, X-SCAPE 2.1.1 with the back-ported fixes and
+  features of the 3.0 release candidate): the start-up banner in ASCII when the locale is not
+  UTF-8 (`GLACIER_BANNER`); **MUSIC4GPU** v1.4.1gpu with its Zenodo DOI.
+
+The details are in the CHANGELOG's 1.2.0 section.
+
 ## X-SCAPE changes since 2.1
 
 The same table is in the X-SCAPE repository as [`RELEASE_NOTES.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md).

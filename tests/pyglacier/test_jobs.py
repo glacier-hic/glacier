@@ -184,6 +184,77 @@ def test_campaign_env_off_and_bad_mode(tmp_path):
     assert r.returncode == 2 and "check, warn or off" in r.stderr
 
 
+def _calls_in(d):
+    import json
+    p = d / "calls.txt"
+    return [json.loads(ln) for ln in p.read_text().splitlines()] if p.exists() else []
+
+
+@needs_bash
+def test_like_repeats_a_pilot(tmp_path):
+    (tmp_path / "tune.xml").write_text("<jetscape/>\n")
+    on = {"MANIFEST": "check"}
+    r = _runner(NEW, tmp_path, on, ["2", "5", "1", "OUT", "--user-xml", "tune.xml", "--grid", "g.yaml"])
+    assert r.returncode == 0, r.stderr
+    like = str(tmp_path / "OUT" / "campaign.env")
+    # fixed seeds: FIRST_SEED needed
+    r = _runner(NEW, tmp_path, on, ["--like", like, "3", "OUT2"])
+    assert r.returncode == 2 and "give FIRST_SEED" in r.stderr
+    # a new range with the same settings, from another folder
+    sub = tmp_path / "elsewhere"
+    sub.mkdir()
+    r = _runner(NEW, sub, on, ["-j", "2", "--like", like, "3", "10", str(tmp_path / "OUT2")])
+    assert r.returncode == 0, r.stderr
+    assert "the same settings" in r.stdout
+    calls = _calls_in(tmp_path / "OUT2")
+    assert sorted(c[c.index("--seed") + 1] for c in calls) == ["10", "11", "12"]
+    assert all(c[c.index("--events") + 1] == "5" for c in calls)
+    tune = str((tmp_path / "tune.xml").resolve())
+    assert all(c[c.index("--user-xml") + 1] == tune and "--grid" in c for c in calls)
+    assert (tmp_path / "OUT2" / "campaign.env").is_file()
+    # no driver options of its own; a changed input file or build is refused
+    r = _runner(NEW, sub, on, ["--like", like, "1", "20", str(tmp_path / "OUT3"), "--particlize"])
+    assert r.returncode == 2 and "come from the file" in r.stderr
+    (tmp_path / "tune.xml").write_text("<jetscape><x/></jetscape>\n")
+    r = _runner(NEW, sub, on, ["--like", like, "1", "20", str(tmp_path / "OUT3")])
+    assert r.returncode == 2 and "checksum differs" in r.stderr
+    (tmp_path / "tune.xml").write_text("<jetscape/>\n")
+    other = tmp_path / "other.env"
+    other.write_text(re.sub(r"IMAGE_BUILD=.*", "IMAGE_BUILD='glacier 9.9.9'", Path(like).read_text()))
+    r = _runner(NEW, sub, on, ["--like", str(other), "1", "20", str(tmp_path / "OUT3")])
+    assert r.returncode == 1 and "IMAGE_BUILD" in r.stderr
+    r = _runner(NEW, sub, {"MANIFEST": "warn"}, ["--like", str(other), "1", "20", str(tmp_path / "OUT3")])
+    assert r.returncode == 0, r.stderr
+
+
+@needs_bash
+def test_like_drawn_seeds_and_the_registry_note(tmp_path):
+    on = {"MANIFEST": "check"}
+    r = _runner(NEW, tmp_path, on, ["2", "5", "0", str(tmp_path / "A" / "pilot")])
+    assert r.returncode == 0, r.stderr
+    like = str(tmp_path / "A" / "pilot" / "campaign.env")
+    r = _runner(NEW, tmp_path, on, ["--like", like, "2", "7", str(tmp_path / "A" / "x")])
+    assert r.returncode == 2 and "drew its seeds" in r.stderr
+    r = _runner(NEW, tmp_path, on, ["--like", like, "2", str(tmp_path / "A" / "main")])
+    assert r.returncode == 0 and "seeds can repeat" not in r.stderr, r.stderr
+    r = _runner(NEW, tmp_path, on, ["--like", like, "1", str(tmp_path / "B" / "main")])
+    assert r.returncode == 0 and "seeds can repeat" in r.stderr
+
+
+def test_manifest_compares_input_files_by_checksum():
+    sys.path.insert(0, str(ROOT / "python"))
+    from pyglacier import jobs
+    a = ("DRIVER=prod_jet/run_prod_jet.py\nEVENTS=10\n"
+         "DRIVER_ARGS='--user-xml /opt/glacier/production/config/X.xml --reuse 4'\n"
+         "FILE_SHA256='/opt/glacier/production/config/X.xml 0123456789abcdef'\n"
+         "IMAGE_BUILD='glacier 1.2.0'\nINFO_OUTDIR=/a\n")
+    b = a.replace("/opt/glacier", "/home/u/glacier").replace("INFO_OUTDIR=/a", "INFO_OUTDIR=/b")
+    assert jobs.manifest_diff(a, b) == []
+    c = b.replace("0123456789abcdef", "fedcba9876543210")
+    assert any("FILE_SHA256" in ln for ln in jobs.manifest_diff(a, c))
+    assert jobs.manifest_diff(a, a.replace("--reuse 4", "--reuse 2"))
+
+
 def test_run_commands_parallel_order_and_stagger(tmp_path):
     from pyglacier import jobs
     cmds = [jobs.Command([sys.executable, "-c", f"import time; time.sleep({d})"], str(tmp_path / f"{i}.log"))

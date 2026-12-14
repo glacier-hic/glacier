@@ -4,6 +4,8 @@ files) per job, P at a time.
 
     glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--driver D] [--dry-run]
                     NJOBS EVENTS_PER_JOB FIRST_SEED [OUTDIR] [driver args...]
+    glacier-run-jobs [-j P] [--mps] [--stagger S] [--campaign NAME] [--dry-run]
+                    --like CAMPAIGN.ENV NJOBS [FIRST_SEED] [OUTDIR]
 
 This is what the productions' run_jobs.sh did in bash up to js-contrib v1.8; the three
 run_jobs.sh (prod_hydro, prod_jet, prod_isr) are thin wrappers over it with
@@ -28,6 +30,15 @@ the same options, messages and files:
                   run_jobs.sh: ./run_jobs.sh --driver vacuum 20 500 0 --user-xml ../config/pp19_200.xml
                   One job of a driver, from any folder: glacier-prod NAME (pyglacier.glacier_prod).
   --dry-run       print each job's command and stop: no files written, nothing started
+  --like FILE     another campaign's settings, from its campaign.env (a pilot, a test, a campaign
+                  to top up): its driver, events per job, driver options, TAG_PREFIX and seed
+                  mode; give NJOBS, FIRST_SEED for fixed seeds (the same to repeat them, a new
+                  range for more statistics; nothing for drawn ones) and OUTDIR (default: the
+                  driver's out/).  Its input files are found here (the same path, else the same
+                  place under this production/) and must have the campaign's checksums; a run
+                  whose settings or image build differ from the file's stops (MANIFEST=warn: go
+                  on).  Settings, not events: drawn seeds give new events.  OUTDIR's own
+                  campaign.env is written and checked as always
 
 FIRST_SEED 0 (a campaign): every job draws its own seed (the driver's --seed 0, recorded in the
 seed registry), and the files are numbered 1..NJOBS under the campaign name (--campaign, else
@@ -374,6 +385,7 @@ USAGE = """\
   run_jobs.sh -j 4 --mps 20 25 0              # four at a time, sharing the GPU via CUDA MPS
   run_jobs.sh 20 25 0 out_eta2p5 --grid ../config/grid_x10_eta2p5.yaml
   run_jobs.sh --driver vacuum 20 500 0        # another driver: hydro, jet-wake, jet, jet-wake-2d, vacuum, isr
+  run_jobs.sh -j 4 --like pilot/campaign.env 200 out_main   # a campaign's settings again: NJOBS [FIRST_SEED] [OUTDIR]
   (glacier-run-jobs, python -m pyglacier.jobs: the same; the driver is --driver, else $PROD_SCRIPT)"""
 
 
@@ -623,11 +635,60 @@ def _inside(path: str, root) -> bool:
         return False
 
 
+def parse_manifest(text: str) -> list:
+    """campaign.env's lines as [(KEY, value)], the values unquoted (shell quoting)."""
+    import shlex
+    out = []
+    for ln in text.splitlines():
+        if "=" not in ln or ln.startswith("#"):
+            continue
+        k, v = ln.split("=", 1)
+        try:
+            words = shlex.split(v)
+        except ValueError:
+            words = [v]
+        out.append((k, " ".join(words) if len(words) != 1 else words[0]))
+    return out
+
+
+def _compared(text: str) -> list:
+    """The lines a check compares: no INFO_*, input files by checksum rather than path (the
+    same files under another prefix, e.g. a container and a source checkout, compare equal)."""
+    import shlex
+    pairs = parse_manifest(text)
+    sha = {}
+    for k, v in pairs:
+        if k == "FILE_SHA256" and " " in v:
+            path, h = v.rsplit(" ", 1)
+            sha[path] = h
+    out = []
+    for k, v in pairs:
+        if k.startswith("INFO_"):
+            continue
+        if k == "FILE_SHA256":
+            v = v.rsplit(" ", 1)[-1] if " " in v else v
+        elif k == "DRIVER_ARGS":
+            words, norm, i = shlex.split(v), [], 0
+            while i < len(words):
+                w = words[i]
+                opt, eq, val = w.partition("=")
+                if opt in FILE_OPTIONS and eq:
+                    norm.append(f"{opt}=<{sha.get(val, val)}>")
+                elif w in FILE_OPTIONS and i + 1 < len(words):
+                    norm += [w, f"<{sha.get(words[i + 1], words[i + 1])}>"]
+                    i += 1
+                else:
+                    norm.append(w)
+                i += 1
+            v = " ".join(norm)
+        out.append(f"{k}={v}")
+    return out
+
+
 def manifest_diff(stored: str, new: str) -> list:
-    """The non-INFO lines that differ: ['< stored', '> new', ...]; [] if they agree."""
-    def keep(t):
-        return [ln for ln in t.splitlines() if ln and not ln.startswith("INFO_")]
-    a, b = keep(stored), keep(new)
+    """The compared lines (_compared) that differ: ['< stored', '> new', ...]; [] if they
+    agree."""
+    a, b = _compared(stored), _compared(new)
     return [f"< {ln}" for ln in a if ln not in b] + [f"> {ln}" for ln in b if ln not in a]
 
 
@@ -659,6 +720,69 @@ def check_manifest(outdir: str, text: str, mode: str, *, dry: bool = False) -> N
           "alone, so other settings would mix into it): use another OUTDIR, or MANIFEST=warn", 1)
 
 
+def like_campaign(path: str) -> dict:
+    """A campaign's settings from its campaign.env (run_jobs.sh --like): the driver's script,
+    events per job, the driver's arguments (input files found here: the same path, else the same
+    place under this production/, checked against their checksums), TAG_PREFIX, the seed mode,
+    and the file's text for the check."""
+    import shlex
+    if not os.path.isfile(path):
+        _fail(f"--like {path}: no such file")
+    text = _read_all(path)
+    d = {}
+    for k, v in parse_manifest(text):
+        d.setdefault(k, []).append(v)
+    one = lambda k: (d.get(k) or [""])[0]      # noqa: E731
+    for k in ("DRIVER", "EVENTS", "SEED_MODE"):
+        if not one(k):
+            _fail(f"--like {path}: no {k} (not a campaign.env)")
+    name = one("DRIVER")
+    if name in DRIVERS:                          # slurm_prod_array.sh's: a driver's name
+        script = driver_script(name, what="--like: DRIVER")
+    elif os.path.isabs(name):
+        script = name
+    else:
+        script = str(production_dir() / name)
+    if not os.path.isfile(script):
+        _fail(f"--like {path}: the driver {name} is not in this installation ({script})")
+    sha = dict(v.rsplit(" ", 1) for v in d.get("FILE_SHA256", []) if " " in v)
+
+    def here(p):                                 # an input file of the campaign, found here
+        cands = [p]
+        if "/production/" in p:
+            cands.append(str(production_dir() / p.rsplit("/production/", 1)[1]))
+        cands.append(str(Path(script).parent / p))
+        for c in cands:
+            if os.path.isfile(c):
+                if p in sha and sha[p] not in ("missing", "?") and _sha16(c) != sha[p]:
+                    _fail(f"--like {path}: {c} is not the campaign's {Path(p).name} (its checksum "
+                          f"differs from {sha[p]}): another version of the file")
+                return c
+        if sha.get(p) == "missing":
+            return p                             # missing then too: as the campaign ran
+        _fail(f"--like {path}: input file {p} not found here (nor under {production_dir()})")
+
+    words, args, i = shlex.split(one("DRIVER_ARGS")), [], 0
+    while i < len(words):
+        w = words[i]
+        opt, eq, val = w.partition("=")
+        if opt in FILE_OPTIONS and eq:
+            args.append(f"{opt}={here(val)}")
+        elif w in FILE_OPTIONS and i + 1 < len(words):
+            args += [w, here(words[i + 1])]
+            i += 1
+        else:
+            args.append(w)
+        i += 1
+    mode = one("SEED_MODE")
+    if mode not in ("registry", "fixed", "ranges"):
+        _fail(f"--like {path}: SEED_MODE {mode!r}")
+    return {"script": script, "events": int(one("EVENTS")), "args": args,
+            "prefix": one("TAG_PREFIX") or None, "seed_mode": mode, "text": text,
+            "first_seed": one("INFO_FIRST_SEED"), "outdir": one("INFO_OUTDIR"),
+            "parallel": one("INFO_PARALLEL")}
+
+
 def _read_all(p: str) -> str:
     with open(p) as fh:
         return fh.read()
@@ -670,7 +794,7 @@ def _read(p: str) -> str:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    par, mps, stagger, campaign, dry, driver = "1", False, "0", "", False, ""
+    par, mps, stagger, campaign, dry, driver, like = "1", False, "0", "", False, "", ""
     while argv:
         a = argv[0]
         if a == "-j":
@@ -703,6 +827,13 @@ def main(argv=None) -> int:
             argv = argv[2:] if a == "--driver" else argv[1:]
             if not driver:
                 usage()
+        elif a == "--like" or a.startswith("--like="):
+            if a == "--like" and len(argv) < 2:
+                usage()
+            like = argv[1] if a == "--like" else a.split("=", 1)[1]
+            argv = argv[2:] if a == "--like" else argv[1:]
+            if not like:
+                usage()
         elif a in ("-h", "--help"):
             say(USAGE)
             return 0
@@ -713,6 +844,39 @@ def main(argv=None) -> int:
     if not stagger.isdigit():
         _fail(f"--stagger needs whole seconds, got '{stagger}'")
     par, stagger = int(par), int(stagger)
+    like_info = None
+    if like:
+        # --like FILE NJOBS [FIRST_SEED] [OUTDIR]: the campaign's driver, events, options, prefix
+        if driver:
+            _fail("--like takes the driver from the file: no --driver")
+        like_info = like_campaign(like)
+        if not argv or not argv[0].isdigit():
+            _fail("--like FILE NJOBS [FIRST_SEED] [OUTDIR]: NJOBS missing")
+        rest_like, seed_arg = argv[1:], None
+        if rest_like and rest_like[0].isdigit():
+            seed_arg, rest_like = rest_like[0], rest_like[1:]
+        if len(rest_like) > 1 or (rest_like and rest_like[0].startswith("-")):
+            _fail("--like: the driver's options come from the file; give only NJOBS "
+                  "[FIRST_SEED] [OUTDIR] (runner options such as -j before them)")
+        if like_info["seed_mode"] == "registry":
+            if seed_arg not in (None, "0"):
+                _fail("--like: the campaign drew its seeds (FIRST_SEED 0); a fixed FIRST_SEED "
+                      "would be other settings")
+            seed_arg = "0"
+        elif seed_arg in (None, "0"):
+            _fail(f"--like: the campaign ran fixed seeds (from {like_info['first_seed'] or '?'}): "
+                  "give FIRST_SEED, the same to repeat it, a new range for more statistics")
+        if os.environ.get("TAG_PREFIX") and like_info["prefix"] and \
+                os.environ["TAG_PREFIX"] != like_info["prefix"]:
+            _fail(f"--like: TAG_PREFIX={os.environ['TAG_PREFIX']}, the campaign's is "
+                  f"{like_info['prefix']}")
+        if like_info["prefix"]:
+            os.environ["TAG_PREFIX"] = like_info["prefix"]
+        os.environ["PROD_SCRIPT"] = like_info["script"]
+        argv = [argv[0], str(like_info["events"]), seed_arg] + rest_like + like_info["args"]
+        say(f"--like {like}: {like_info['script']}, {like_info['events']} events per job, "
+            f"{like_info['seed_mode']} seeds" + (f" (it ran -j {like_info['parallel']})"
+                                                 if like_info["parallel"] else ""))
     if len(argv) < 3:
         usage()
     for name, v in zip(("NJOBS", "EVENTS_PER_JOB", "FIRST_SEED"), argv[:3]):
@@ -763,7 +927,7 @@ def main(argv=None) -> int:
         script = driver_script(driver, os.environ.get("PROD_SCRIPT"))
     wrapper_out = os.environ.get("PROD_OUTDIR")    # set by every run_jobs.sh, for its own driver
     if wrapper_out:
-        outdir = str(Path(script).parent / "out") if driver else wrapper_out
+        outdir = str(Path(script).parent / "out") if (driver or like) else wrapper_out
     else:                          # glacier-run-jobs: the folder it is started in, not the driver's
         outdir = "out"             # (in an installed package that is inside site-packages)
     if passed and not passed[0].startswith("-"):       # an optional OUTDIR before the options
@@ -811,10 +975,27 @@ def main(argv=None) -> int:
     mode = os.environ.get("MANIFEST", "check")
     if mode not in ("check", "warn", "off"):
         _fail(f"MANIFEST={mode}: check, warn or off")
-    check_manifest(outdir, manifest_text(driver=driver, script=script, events=events, args=passed,
-                                         prefix=prefix, seed0=seed0, njobs=njobs, outdir=outdir,
-                                         parallel=par),
-                   mode, dry=dry)
+    text = manifest_text(driver=driver, script=script, events=events, args=passed, prefix=prefix,
+                         seed0=seed0, njobs=njobs, outdir=outdir, parallel=par)
+    if like_info is not None:
+        # the campaign it is like: the same settings (input files by checksum), the same build
+        d = manifest_diff(like_info["text"], text)
+        if d and mode != "off":
+            say(f"--like {like}: the campaign's settings (<) and this run's (>) differ:\n  "
+                + "\n  ".join(d), err=True)
+            if mode == "check" and not dry:
+                _fail("--like repeats a campaign's settings exactly: MANIFEST=warn to run anyway "
+                      "(e.g. another image build, on purpose)", 1)
+        elif not d:
+            say(f"--like {like}: the same settings")
+        old = like_info["outdir"]
+        if (like_info["seed_mode"] == "registry" and old
+                and os.path.dirname(os.path.normpath(old)) != os.path.dirname(outdir)):
+            say(f"note: {outdir} draws its seeds against {os.path.dirname(outdir)}/seeds_used.tsv, "
+                f"the campaign against {os.path.dirname(os.path.normpath(old))}/seeds_used.tsv: "
+                "seeds can repeat between the two (a few percent for thousands of jobs); keep "
+                "both under one output root, or use fixed, separate seed ranges", err=True)
+    check_manifest(outdir, text, mode, dry=dry)
 
     if dry:
         for k in range(njobs):

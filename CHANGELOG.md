@@ -121,7 +121,18 @@ stack was js-contrib's: its release notes are in
   `--stagger` may change. `MANIFEST=warn` only says so, `MANIFEST=off` skips it, `--dry-run`
   reports it. The same campaign started with `glacier-run-jobs --driver jet-wake` or from
   `prod_jet/run_jobs.sh`, from any folder, reads the same. Tests in `tests/pyglacier/test_jobs.py`
-  (the v1.8 parity cases run with `MANIFEST=off`).
+  (the v1.8 parity cases run with `MANIFEST=off`). Input files are compared by checksum, not
+  path, so the same files under another prefix (another machine, the container and a source
+  checkout) match.
+- **`run_jobs.sh --like OLD/campaign.env NJOBS [FIRST_SEED] [OUTDIR]`** (also
+  `glacier-run-jobs`): another campaign's settings again, a pilot's for the main run, a test's,
+  a campaign's for more statistics. The driver, events per job, its options, `TAG_PREFIX` and the
+  seed mode come from the file (a SLURM campaign's too); its input files are found here (the
+  same path, else the same place under this `production/`) and must have its checksums. Fixed
+  seeds need `FIRST_SEED` (the same repeats it bit for bit, a new range adds statistics); drawn
+  seeds give new events, with a note when the new OUTDIR has another seed registry. A run whose
+  settings or image build differ from the file stops (`MANIFEST=warn` to go on); the driver's
+  own options are refused with it.
 
 ### Changed
 
