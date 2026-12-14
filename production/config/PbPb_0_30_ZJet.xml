@@ -302,6 +302,8 @@
       <surface_in_memory>1</surface_in_memory>
       <!--0: MUSIC_1 fills the framework medium for Matter/LBT; MUSIC_2 is switched to 1 in Python-->
       <dump_hydro_only>0</dump_hydro_only>
+      <!--1: MUSIC's framework copy keeps e, s, T, vx, vy, vz only (24 instead of 112 bytes per cell), all Matter, LBT and the liquefier read; the production drivers set it from their bulk-info option-->
+      <slim_bulk_info>1</slim_bulk_info>
       <!--do not export a freeze-out surface to the framework-->
       <skip_surface>1</skip_surface>
       <!--0: MUSIC builds no freeze-out surface and stops on max e < e_fo instead (same

@@ -360,6 +360,10 @@ the TUI runs in a browser: `textual serve "tools/jobmon.py /data/c1 --tui"` (pac
 - The drivers' `event … done in` lines reach the log in blocks, so event counts jump by
   ~10–15 at a time; `PYTHONUNBUFFERED=1` in the jobs' environment avoids it. The s per event
   are exact.
+- The hadron files of a running campaign hold every finished event (`--hadrons-only` commits
+  each one), but the jobs keep them locked: read them with `HadronFileReader(OUTDIR,
+  live=True)`, which takes the events every file has committed and leaves the jobs
+  undisturbed. Close it and open a new one to see later events.
 
 **The deposition check.** Once, in ~250 campaign jobs, all events of one job lost almost no
 jet energy (1–5 droplets per event instead of 13–34), with a correct background and no
@@ -417,6 +421,8 @@ Each job also writes `<stem>.json` (seed, events written, settings, `events_hit_
 | the GPUs stay ~60 % busy whatever `-j` | expected: the cores per GPU set the rate. More cores per GPU help, more jobs don't |
 | one job's events have far fewer droplets than the rest | the rare failure of the deposition check: redo that job |
 | `unrecognized arguments: --late-dtau` (or `--no-music2-restart`) | an older image without the option: drop it |
+| the logo at the top of a job log shows as `<E2><95><B1>…` or boxes | the log is viewed in a locale that is not UTF-8 (`less` under `LANG=C`: `LESSCHARSET=utf-8`). A job whose own locale is not UTF-8 writes an ASCII logo; `GLACIER_BANNER=ascii` (or `off`, no logo) in the jobs' environment forces it |
+| `… is locked: a job is still writing it` when reading the hadron files | the jobs are still running: `HadronFileReader(OUTDIR, live=True)` reads the events they have committed (`incomplete()` lists the files still being written), or set `HDF5_USE_FILE_LOCKING=FALSE` |
 | a failed job | its `OUTDIR/<stem>.log`; rerun the same command (finished jobs are skipped) |
 
 </div>

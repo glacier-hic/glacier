@@ -87,6 +87,23 @@ stack was js-contrib's: its release notes are in
   seeds, stage 2, checks, examples per production); the two scripts and it are all a cluster
   needs. The site's [Clusters](https://glacier-hic.github.io/glacier/run/clusters/) page follows it.
 
+- **Reading a campaign while its jobs run:** `HadronFileReader(OUTDIR, live=True)` opens the
+  hadron (and particlize) files without HDF5 file locking, which does not disturb the jobs,
+  and reads the events every file of a production file has committed (`nunits_written`;
+  `bulk_bg` also needs the event's background). `incomplete()` lists the production files
+  still being written; a new reader sees the events committed since. `pyglacier.h5_live`:
+  `open_h5`, `FileLockedError`. Tests: `tests/pyglacier/test_hadron_live.py` (the writer in
+  a child process, so the lock is real).
+- **The start-up banner in logs that are not UTF-8** (X-SCAPE `glacier_banner_ascii`): the
+  GLACIER logo is drawn with Unicode line and block characters, which show as garbage under
+  `LANG=C` or a legacy character set. A job whose locale (`LC_ALL`, `LC_CTYPE`, `LANG`) is
+  not UTF-8 now writes an ASCII logo; `GLACIER_BANNER=color|plain|ascii|off` chooses it
+  (`off`: no logo; the version and citation lines always show). X-SCAPE unit test
+  `glacier_banner`. The same X-SCAPE branch rewrites its README as GLACIER's extension of
+  X-SCAPE 2.1.1 (the 3.0 release candidate's fixes and listed features; no Python or
+  O+O parts), and its RELEASE_NOTES name glacier-hic/X-SCAPE#2 for
+  `<partonPtMin>` instead of the branch.
+
 ### Changed
 
 - **The slim medium copy is the default in every production driver.** The drivers whose MUSIC
@@ -109,6 +126,17 @@ stack was js-contrib's: its release notes are in
   `--bulk-info` (e.g. `=1` with the default, as campaigns started before this change pass it);
   a contradicting one is refused.
 
+- **The slim copy is also the default in the XML files.** `<slim_bulk_info>1` in the first
+  `<Hydro><MUSIC>` block of `AuAu_JS_tune_AA22_3d.xml`, `AuAu_MCGlauber_MUSIC_0_10_jet.xml`,
+  `NeNe_5360_jet.xml`, `OO_5360_jet.xml`, `PbPb_0_10_jet.xml` and `PbPb_0_30_ZJet.xml`, as the
+  three ISR files already had: a run without a production driver (`runJetscape`,
+  `glacier-run -u`, a main of your own) gets the 24-byte-per-cell copy too, instead of
+  X-SCAPE's full copy (a 3D Pb+Pb 0–10 % job ~13 instead of ~30 GB, the same output). The
+  drivers set it from `--bulk-info` as before, so productions do not change. Not set: the
+  2+1D `*_SIMS_2d_AA22*.xml` (the free-streaming history in memory keeps the full copy, and
+  MUSIC would warn), `AuAu_MCGlauber_MUSIC_0_10_fast.xml` (`dump_hydro_only` 1: no framework
+  copy) and `bulk_info_test.xml`.
+
 ### Fixed
 
 - **Uploads left hadron files out.** `upload_follow.py` uploaded only `bulk_jet`, `bulk_bg`,
@@ -116,6 +144,11 @@ stack was js-contrib's: its release notes are in
   `<stem>_inline_*.h5`, `<stem>_surfaces.h5` or `hadronize.py`'s and `glacier-to-root`'s output;
   `js_osdf.py` / `js_gcs.py --what h5` missed `extra_frag`, the primaries, `jet_neg`, the inline
   and surface files. Both now take every `<stem>_hadrons_*.h5` (see `--delete KINDS` above).
+- **A hadron file locked by a running job no longer reads as missing.** `HadronFileReader`
+  stopped with "no particlize file (or --hadrons-only jet file)": the lock made the
+  hadrons-only check fail quietly. It now raises `FileLockedError`, which names
+  `live=True` and `HDF5_USE_FILE_LOCKING=FALSE`. `HadronFile` reads only the committed units
+  of a file whose offsets run past `nunits_written` (a job that died mid-commit).
 - **iSS: SMASH-list decays no longer kill a job** (iSS pin `fdf50d3` to `986900d`,
   [glacier-hic/iSS#1](https://github.com/glacier-hic/iSS/pull/1)). A hadron keeps its mass as a
   float (`iSS_Hadron::mass`); with `<decay_smash_list> 1` (EOS 91) the Breit-Wigner masses of
