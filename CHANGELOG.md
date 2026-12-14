@@ -94,7 +94,8 @@ stack was js-contrib's: its release notes are in
   still being written; a new reader sees the events committed since. `pyglacier.h5_live`:
   `open_h5`, `FileLockedError`. Tests: `tests/pyglacier/test_hadron_live.py` (the writer in
   a child process, so the lock is real).
-- **The start-up banner in logs that are not UTF-8** (X-SCAPE `glacier_banner_ascii`): the
+- **The start-up banner in logs that are not UTF-8** (X-SCAPE pin `67fd124` to `a59ef6c`,
+  [glacier-hic/X-SCAPE#3](https://github.com/glacier-hic/X-SCAPE/pull/3)): the
   GLACIER logo is drawn with Unicode line and block characters, which show as garbage under
   `LANG=C` or a legacy character set. A job whose locale (`LC_ALL`, `LC_CTYPE`, `LANG`) is
   not UTF-8 now writes an ASCII logo; `GLACIER_BANNER=color|plain|ascii|off` chooses it
@@ -102,7 +103,7 @@ stack was js-contrib's: its release notes are in
   `glacier_banner`. The same X-SCAPE branch rewrites its README as GLACIER's extension of
   X-SCAPE 2.1.1 (the 3.0 release candidate's fixes and listed features; no Python or
   O+O parts), and its RELEASE_NOTES name glacier-hic/X-SCAPE#2 for
-  `<partonPtMin>` instead of the branch.
+  `<partonPtMin>` instead of the branch. The README links MUSIC4GPU and its DOI.
 
 ### Changed
 
