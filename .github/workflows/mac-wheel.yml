@@ -1,0 +1,149 @@
+name: Mac wheel (build on GitHub's Apple silicon runner)
+
+# Builds the glacier-macos and pyglacier wheels on GitHub's macos-26 runner (arm64, 3 vCPUs,
+# 7 GB RAM, 14 GB disk; free for public repositories), as packaging/macos/release.sh does on a
+# Mac: every component at its glacier.lock.toml commit (tools/glacier fetch), the data checked
+# (verify-data), build_wheel.sh (CMake with USE_METAL, the metallib compiled by Xcode's Metal
+# toolchain, delocate, the pyglacier wheel, a hashed lock). Then the wheels installed from the
+# lock into a fresh environment and glacier-selftest (no GPU: the bindings, HDF5 filters, one
+# synthetic event, MUSIC's EoS table). The wheels, the lock and BUILD_INFO.txt are an artifact.
+#
+# NOT tested here: MUSIC on Metal. The runner is a VM, where Metal/MPS is unreliable; the
+# Metal test (packaging/macos/test_wheel.sh: Au+Au on Metal, bit for bit against a checkout)
+# stays on a real Mac, run on this artifact before a release is published.
+#
+# Trial (2026-12): runs on a push to the branch mac-wheel-trial, to settle the Metal toolchain,
+# the disk space and the build time. Later: workflow_dispatch only, on protected branches,
+# never on pull requests (a public repository).
+#
+#   gh workflow run mac-wheel.yml -f glacier_ref=glacier-1.2.0-RC     # once on the default branch
+#   gh run watch
+
+on:
+  push:
+    branches: [mac-wheel-trial]
+  workflow_dispatch:
+    inputs:
+      untagged:
+        description: "build a commit that is not tag v<PYGLACIER_VERSION> (a test build)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-wheel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  wheel:
+    runs-on: macos-26
+    timeout-minutes: 340
+    env:
+      PYGLACIER_UNTAGGED: ${{ (github.event_name == 'push' || inputs.untagged) && '1' || '0' }}
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # pyglacier's version comes from the tags (setuptools-scm)
+
+      - name: The runner
+        run: |
+          sw_vers
+          xcodebuild -version
+          echo "cores $(sysctl -n hw.ncpu), memory $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
+          df -h /
+
+      - name: Free disk space (other Xcode versions, simulators, Android, .NET)
+        run: |
+          sel=$(xcode-select -p); sel=$(cd "${sel%/Contents/Developer}" && pwd -P)   # resolved
+          echo "keeping $sel"
+          for x in /Applications/Xcode*.app; do
+            [ -L "$x" ] && continue                          # a link (Xcode.app -> Xcode_N.app)
+            [ "$(cd "$x" && pwd -P)" = "$sel" ] || sudo rm -rf "$x"
+          done
+          xcodebuild -version                                # still the selected one
+          xcrun simctl delete all 2>/dev/null || true
+          sudo rm -rf ~/Library/Android /usr/local/share/dotnet ~/.dotnet \
+            "/Library/Developer/CoreSimulator/Profiles/Runtimes" 2>/dev/null || true
+          df -h /
+
+      - name: Xcode's Metal toolchain
+        run: |
+          if ! xcrun -f metal > /dev/null 2>&1 || ! xcrun metal --version > /dev/null 2>&1; then
+            echo "downloading the Metal toolchain"
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun -f metal
+          xcrun metal --version
+          xcrun -f metallib
+
+      - name: Homebrew packages
+        run: |
+          brew install gsl boost hdf5 pythia libomp
+          brew list --versions gsl boost hdf5 pythia libomp cmake
+
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: "3.13"
+
+      - name: Python tools
+        run: |
+          python -m pip install --upgrade pip "pybind11>=3"
+          python -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install uv delocate wheel
+          echo "TOOLS_BIN=$RUNNER_TEMP/tools/bin" >> "$GITHUB_ENV"
+          echo "PYTHON_BIN=$(command -v python)" >> "$GITHUB_ENV"
+
+      - name: Components and data (tools/glacier fetch)
+        run: |
+          start=$(date +%s)
+          python tools/glacier fetch
+          packaging/fetch_iss_deltaf.sh external/xscape/external_packages/iSS
+          python tools/glacier status
+          python tools/glacier verify-data
+          echo "fetch: $(( ($(date +%s) - start) / 60 )) min"
+          du -sh external 2>/dev/null || true
+          df -h /
+
+      - name: Build (build_wheel.sh)
+        run: |
+          start=$(date +%s)
+          JOBS=$(sysctl -n hw.ncpu) packaging/macos/build_wheel.sh
+          echo "build: $(( ($(date +%s) - start) / 60 )) min"
+          du -sh packaging/macos/build 2>/dev/null || true
+          df -h /
+
+      - name: The build logs' tails (on failure)
+        if: failure()
+        run: |
+          for f in packaging/macos/build/*.log; do
+            [ -f "$f" ] && { echo "== $f"; tail -60 "$f"; }
+          done
+          df -h /
+
+      - name: Install from the lock, glacier-selftest (no GPU)
+        run: |
+          . packaging/macos/versions.env
+          lock=$(ls packaging/macos/dist/glacier-*-cp*.lock.txt)
+          "$TOOLS_BIN/uv" venv "$RUNNER_TEMP/t" --python "$PYTHON_BIN"
+          VIRTUAL_ENV="$RUNNER_TEMP/t" "$TOOLS_BIN/uv" pip sync "$lock" \
+            --find-links packaging/macos/dist
+          "$RUNNER_TEMP/t/bin/python" -c "import pyglacier, xscape; print('pyglacier core:', pyglacier.HAS_CORE)"
+          "$RUNNER_TEMP/t/bin/glacier-selftest"
+
+      - name: Upload the wheels and the lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-wheels-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            packaging/macos/dist/*.whl
+            packaging/macos/dist/*.lock.txt
+            packaging/macos/build/stage/xscape/share/xscape/BUILD_INFO.txt
+            packaging/macos/build/*.log
