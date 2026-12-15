@@ -150,8 +150,10 @@ Writing to `/fno4hic` needs write access to the namespace: a browser login, or a
 ./js_osdf.py rm -r AuAu_c1 --dry-run                         # what would be removed
 ```
 
-- **The login** lasts until the issuer refuses a renewal; since 2026-12 it doesn't say when
-  (`status` shows when you logged in; before, it was 15 days). Log in afresh before a long
+- **The login** lasts until the issuer refuses a renewal; since 2026-12 it doesn't say when.
+  Each renewal hands out a new refresh token, and Pelican's default lifetime is 7 days, so
+  `status` shows that estimate after the last renewal (the origin may set another; before
+  2026-12 it was 15 days from the login). Log in afresh before a long
   run, and again if a renewal is refused. It is kept in `~/.config/js_osdf/web/` and used
   by every later command. Each renewal replaces its refresh token, and the issuer revokes
   the login if an old one is used again: log in on each machine, don't copy the file.

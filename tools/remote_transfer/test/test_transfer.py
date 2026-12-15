@@ -686,7 +686,14 @@ def test_status(tmp_path, monkeypatch, capsys):
     w._save()                                         # Pelican's issuer: an opaque token
     assert status() == 0
     out = capsys.readouterr().out
-    assert "the issuer doesn't say" in out and "(3.0 days ago)" in out
+    end = js_osdf.time.strftime("%Y-%m-%d %H:%M",     # no renewal recorded: from the login
+                                js_osdf.time.localtime(int(now) - 3 * 86400 + 7 * 86400))
+    assert "rotates with each renewal" in out and "(3.0 days ago)" in out
+    assert f"Pelican's default: until {end} (7 days after the last renewal" in out
+    w.state.update(renewed_at=int(now) - 8 * 86400, login_at=int(now) - 9 * 86400)
+    w._save()                                         # past Pelican's default: say so
+    assert status() == 0
+    assert "Pelican's default: ran out" in capsys.readouterr().out
     w.state.update(expires_at=0, refresh_token=refresh(now - 20 * 86400, 15 * 86400))
     w._save()
     assert status() == 1 and "./js_osdf.py login" in capsys.readouterr().out
@@ -713,6 +720,7 @@ def test_web_login_rotation(tmp_path, monkeypatch, capsys):
         st = json.loads(w.file.read_text())
         assert st["refresh_token"] == f"refresh-{n}" and "refresh_token_rotated" not in st
     assert issuer.reused == [] and w.state["login_at"] == login_at
+    assert abs(w.state["renewed_at"] - js_osdf.time.time()) < 5    # each renewal is stamped
     # refused (revoked, or the login ran out): the issuer's answer is reported
     issuer.refuse.add("refresh-5")
     w.state["expires_at"] = 0
