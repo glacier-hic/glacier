@@ -153,7 +153,8 @@ Writing to `/fno4hic` needs write access to the namespace: a browser login, or a
 - **The login** lasts until the issuer refuses a renewal; since 2026-12 it doesn't say when
   (`status` shows when you logged in; before, it was 15 days). Log in afresh before a long
   run, and again if a renewal is refused. It is kept in `~/.config/js_osdf/web/` and used
-  by every later command.
+  by every later command. Each renewal replaces its refresh token, and the issuer revokes
+  the login if an old one is used again: log in on each machine, don't copy the file.
   `logout` revokes it. A bearer token works too (`--token-file`, `$BEARER_TOKEN_FILE`, …).
 - **Uploads** of a directory go to `osdf:///fno4hic/[PREFIX/]<directory name>/` (`--as NAME`
   for another name, `--prefix` for a parent folder). Only the files directly in the directory
