@@ -127,6 +127,10 @@ def namespace_path(text):
 # ── the browser login (OAuth2 device flow) ────────────────────────────────────────
 WEB_DIR = "~/.config/js_osdf/web"         # the logins, one file per federation + namespace
 MARGIN = 120                              # s: a token with less left is renewed
+#: Pelican's default lifetime of a refresh token (Issuer.RefreshTokenLifetime, 168 h); each
+#: renewal hands out a new one, so the login lasts this long after the last renewal, unless
+#: the origin sets another lifetime (its opaque tokens don't tell)
+PELICAN_REFRESH_LIFETIME = 7 * 86400
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 # the device flow is still waiting for the browser: Pelican's issuer says consent_required
 # from the login until the approval (its own client polls on, as here)
@@ -309,6 +313,7 @@ class WebLogin:
         s.pop("refresh_token_rotated", None)
         if not renewal:
             s["login_at"] = int(time.time())
+        s["renewed_at"] = int(time.time())     # a login or renewal: a new refresh token
         s["expires_at"] = int(claims.get("exp") or time.time() + int(tok.get("expires_in", 600)))
         s["scope"] = claims.get("scope") or tok.get("scope", "")
         s["sub"] = claims.get("sub", s.get("sub", ""))
@@ -468,8 +473,13 @@ class WebLogin:
                        if rexp > time.time() else
                        f"expired {when(rexp)}: {CMD} login")
         else:                  # an opaque token (Pelican's issuer): its expiry isn't in it
-            refresh = ("kept; when it expires the issuer doesn't say (the token doesn't "
-                       f"carry it): when a renewal is refused, {CMD} login")
+            refresh = "rotates with each renewal"
+            last = s.get("renewed_at") or s.get("login_at")
+            if last:
+                end = last + PELICAN_REFRESH_LIFETIME
+                refresh += (f"; Pelican's default: {'until' if end > time.time() else 'ran out'} "
+                            f"{when(end)} (7 days after the last renewal; the origin may set "
+                            f"another)" + ("" if end > time.time() else f": {CMD} login"))
         login_at = s.get("login_at")
         return [
             ("user", s.get("sub") or "?"),

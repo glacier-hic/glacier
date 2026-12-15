@@ -270,8 +270,9 @@ to `/fno4hic` can be read by everyone.
   (`…:8455/api/v1.0/issuer/ns/fno4hic`), whose refresh tokens are opaque, and its
   introspection reports the access token's expiry only. Pelican's default is 7 days per
   refresh token (`Issuer.RefreshTokenLifetime`, 168 h), but the origin can set another.
-  `status` shows when you logged in, so the lifetime shows itself the first time a renewal
-  is refused. (The OA4MP issuer
+  Each renewal hands out a new refresh token, so `status` estimates the end as Pelican's
+  default after the last renewal, and shows when you logged in; the real lifetime shows
+  itself the first time a renewal is refused. (The OA4MP issuer
   before it wrote the expiry into the token: 15 days, which `status` still shows for such
   a token, with "renewals don't extend it: login again before then".)
 - **Renewals use the newest refresh token, one process at a time.** Pelican's issuer
@@ -304,7 +305,7 @@ to `/fno4hic` can be read by everyone.
     issuer   https://wayne-origin.nationalresearchplatform.org:8455/api/v1.0/issuer/ns/fno4hic
     scopes   offline_access wlcg storage.read:/ storage.create:/ storage.modify:/
     token    valid until 2026-12-14 22:45 (59 min left)
-    refresh  kept; when it expires the issuer doesn't say (the token doesn't carry it): when a renewal is refused, ./js_osdf.py login
+    refresh  rotates with each renewal; Pelican's default: until 2026-12-21 21:39 (7 days after the last renewal; the origin may set another)
     login    2026-12-14 21:39 (7 min ago)
     file     ~/.config/js_osdf/web/osg-htc.org_fno4hic.json
   ```

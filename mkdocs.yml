@@ -233,7 +233,7 @@ plugins:
           - python/api/run.md: per_event, JobDir, run_jetscape, modules in Python (@js.module), with examples
           - python/api/write.md: HadronH5Writer for your own runs, and the production writers (particlize, hadronize, hydro pair)
           - python/api/analyse.md: HadronFileReader (histograms, the wake, single events, pT-hat windows), FastJet, HadronArray and awkward, ParticlizeFile, the hydro pair, the decay levels (decay_to, jetscape.decays) and the HepMC3 converter, with examples
-          - python/api/bulk.md: the ROOT bulk reader and writer, the FNO4d HDF5 schema and compression, PyFNOHydro, numpy and torch conversions
+          - python/api/bulk.md: the ROOT bulk reader and writer, the FNO4d HDF5 schema, its layout for readers (evolution_layout), compression and rechunking, PyFNOHydro, numpy and torch conversions
           - python/api/core.md: pyjetscape_core, the C++ bindings with every class and method, and the methods the Pythonic layer adds
         Rivet / HepMC:
           - rivet/index.md: the hadron files as HepMC3 with decay history and Rivet on them, a quick start, what the decay history gives (pi0 from the record, prompt photons)
