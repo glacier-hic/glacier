@@ -253,8 +253,8 @@ to `/fno4hic` can be read by everyone.
   lets `--force` and the manifest overwrite files. It is the login the `pelican` CLI does,
   without the CLI.
 - **Kept:** in `~/.config/js_osdf/web/<federation>_<namespace>.json` (mode 600), with the
-  refresh token. The token (20 min on `/fno4hic`) is renewed by itself before every
-  request, also in the middle of a long upload. When the issuer no longer renews it,
+  refresh token. The token (60 min on `/fno4hic`, 20 min before 2026-12) is renewed by
+  itself before every request, also in the middle of a long upload. When the issuer no longer renews it,
   `login` again: a command already running picks the new login up from the file at its
   next renewal; one that fails before reports its files FAILED (re-run it). A new command
   says so, with the issuer's answer, and goes on without a token.
@@ -265,28 +265,34 @@ to `/fno4hic` can be read by everyone.
     and waits); without `--web` the command says so and goes on without credentials, so
     an upload then fails;
   - it uses the browser login even if there is a bearer token.
-- **How long:** until the login's refresh token expires (15 days on `/fno4hic`), or
-  `logout`. **Log in again before a long run would pass that date:** renewals don't extend
-  it, see the next point.
-- **Renewals keep the login's refresh token.** The `/fno4hic` issuer hands out a new
-  refresh token with every renewal, but crashes when that one is used (HTTP 500
+- **How long:** until the login's refresh token expires, or `logout`. On `/fno4hic` that
+  date is no longer known: since 2026-12 its issuer is Pelican's own for the namespace
+  (`…:8455/api/v1.0/issuer/ns/fno4hic`), whose refresh tokens are opaque, and its
+  introspection reports the access token's expiry only. `status` shows when you logged in,
+  so the lifetime shows itself the first time a renewal is refused. (The OA4MP issuer
+  before it wrote the expiry into the token: 15 days, which `status` still shows for such
+  a token, with "renewals don't extend it: login again before then".)
+- **Renewals keep the login's refresh token.** The old `/fno4hic` issuer handed out a new
+  refresh token with every renewal, but crashed when that one was used (HTTP 500
   `server_error`, "Null pointer"; OA4MP at the Wayne origin, found 2026-10-05), while the
-  login's own refresh token renews any number of times. Switching to the new one, as
+  login's own refresh token renewed any number of times. The present one (2026-12-14)
+  renews with either, also with the login's after newer ones were used. Switching to the new one, as
   js_osdf.py did before, ended every login after ~40 min (one renewal). So the login's is
   kept, and the issuer's latest only noted (`refresh_token_rotated` in the login file): it
   is used when the kept one is refused, e.g. once the issuer is fixed and invalidates old
   refresh tokens, and then kept instead. A failed renewal prints the issuer's answer.
 - **`status`** shows the login without asking the issuer: the user, the issuer, the
-  scopes, the time left of the token and of the refresh token, and a bearer token that
-  would come first. It exits 1 when there is nothing to write with.
+  scopes, the time left of the token and of the refresh token (where the token tells it),
+  when you logged in, and a bearer token that would come first. It exits 1 when there is nothing to write with.
 
   ```text
   js_osdf: browser login for /fno4hic:
-    user     Joern Putschke
-    issuer   https://wayne-origin.nationalresearchplatform.org:8455
-    scopes   storage.modify:/ storage.create:/ storage.read:/
-    token    valid until 2026-10-01 20:58 (20 min left)
-    refresh  valid until 2026-10-16 20:38 (15.0 days); renewals don't extend it: login again before then
+    user     joern.putschke@wayne.edu
+    issuer   https://wayne-origin.nationalresearchplatform.org:8455/api/v1.0/issuer/ns/fno4hic
+    scopes   offline_access wlcg storage.read:/ storage.create:/ storage.modify:/
+    token    valid until 2026-12-14 22:45 (59 min left)
+    refresh  kept; when it expires the issuer doesn't say (the token doesn't carry it): when a renewal is refused, ./js_osdf.py login
+    login    2026-12-14 21:39 (7 min ago)
     file     ~/.config/js_osdf/web/osg-htc.org_fno4hic.json
   ```
 - **Which credential:** without `--web` a bearer token found as below comes first, then the
@@ -336,7 +342,7 @@ upload needs one that lasts.
 
 ## Tested
 
-- **Offline:** `pytest tools/remote_transfer/test` (35 tests, in
+- **Offline:** `pytest tools/remote_transfer/test` (49 tests, in
   [`test/test_transfer.py`](test/test_transfer.py)). Every command runs against two
   stores: an in-memory GCS bucket, and `OsdfStore` on fsspec's in-memory file system in
   place of pelicanfs. The tests cover:
@@ -350,7 +356,8 @@ upload needs one that lasts.
     refused renewal, `--web`, `logout`, and `status`; the `/fno4hic` issuer's renewal bug
     (refresh tokens from renewals answered with HTTP 500: the login's is kept and renews
     again and again; the latest used once the kept one is refused; both refused: the
-    issuer's answer reported), and a running process taking up a login made meanwhile;
+    issuer's answer reported), the present issuer's renewals with any of its refresh
+    tokens, and a running process taking up a login made meanwhile;
   - `du`: totals per directory at each depth, the files directly in the prefix, the
     manifests counted, `--what`, `--sort`, patterns and a single file;
   - `rm`: files, patterns, directories with their manifests and empty directories below,
@@ -381,5 +388,9 @@ upload needs one that lasts.
     refresh token unchanged, then an upload and an `rm`.
   - uploads of production files (4 GB) at ~80 MB/s (4 or 8 files at once alike), a download
     at ~69 MB/s, byte-identical; a second upload skipped every file.
+- **On `/fno4hic`, 2026-12-14 (macOS), the new issuer:** a login, then four renewals by
+  hand: with the login's refresh token, with the issuer's new one, with the login's again,
+  and with the newest. All four worked (access tokens of 60 min, a new refresh token each
+  time). Introspecting the refresh token gave the access token's expiry.
 - **Not tested yet:** real uploads, downloads and `rm` on `gs://test_fno` (only dry runs),
-  and uploads to `/fno4hic` over hours (a login now lasts its 15 days, see above).
+  uploads to `/fno4hic` over hours, and how long a login on the new issuer lasts.

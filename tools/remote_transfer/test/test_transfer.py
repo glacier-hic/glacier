@@ -673,12 +673,37 @@ def test_status(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "user@wayne" in out and "storage.read:/" in out and "10 min left" in out
     assert "15.0 days" in out
+    w.state.update(refresh_token="opaque.token", login_at=int(now) - 3 * 86400)
+    w._save()                                         # Pelican's issuer: an opaque token
+    assert status() == 0
+    out = capsys.readouterr().out
+    assert "the issuer doesn't say" in out and "(3.0 days ago)" in out
     w.state.update(expires_at=0, refresh_token=refresh(now - 20 * 86400, 15 * 86400))
     w._save()
     assert status() == 1 and "./js_osdf.py login" in capsys.readouterr().out
     monkeypatch.setenv("BEARER_TOKEN", _jwt(sub="robot", scope="storage.create:/",
                                             exp=int(now) + 7200))
     assert status() == 0 and "a bearer token comes first" in capsys.readouterr().out
+
+
+def test_web_login_renewal_any_token(tmp_path, monkeypatch):
+    """Pelican's issuer for /fno4hic (2026-12-14) renews with the login's refresh token
+    and with the newer ones alike: the login's is kept, the time of the login noted."""
+    issuer = FakeIssuer()
+    monkeypatch.setattr(js_osdf, "_http", issuer)
+    monkeypatch.setattr(js_osdf, "WEB_DIR", str(tmp_path / "web"))
+    monkeypatch.setattr(js_osdf.time, "sleep", lambda s: None)
+    w = js_osdf.WebLogin("/fno4hic")
+    w.login(out=sys.stderr)
+    login_at = w.state["login_at"]
+    assert abs(login_at - js_osdf.time.time()) < 5
+    for _ in range(3):
+        w.state["expires_at"] = 0
+        assert w.token()
+    assert w.state["refresh_token"] == "refresh-1" and w.state["login_at"] == login_at
+    issuer.refuse.add("refresh-1")                    # should it one day refuse the old one
+    w.state["expires_at"] = 0
+    assert w.token() and w.state["refresh_token"] == "refresh-4"
 
 
 def test_web_login_renewal_bug(tmp_path, monkeypatch, capsys):

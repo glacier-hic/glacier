@@ -150,8 +150,10 @@ Writing to `/fno4hic` needs write access to the namespace: a browser login, or a
 ./js_osdf.py rm -r AuAu_c1 --dry-run                         # what would be removed
 ```
 
-- **The login** lasts 15 days (renewals don't extend it): log in again before a long run
-  would pass that date. It is kept in `~/.config/js_osdf/web/` and used by every later command.
+- **The login** lasts until the issuer refuses a renewal; since 2026-12 it doesn't say when
+  (`status` shows when you logged in; before, it was 15 days). Log in afresh before a long
+  run, and again if a renewal is refused. It is kept in `~/.config/js_osdf/web/` and used
+  by every later command.
   `logout` revokes it. A bearer token works too (`--token-file`, `$BEARER_TOKEN_FILE`, …).
 - **Uploads** of a directory go to `osdf:///fno4hic/[PREFIX/]<directory name>/` (`--as NAME`
   for another name, `--prefix` for a parent folder). Only the files directly in the directory
