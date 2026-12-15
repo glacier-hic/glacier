@@ -55,6 +55,28 @@ listed under `EvolutionHistory` on [C++ bindings](core.md).
 
 ::: pyglacier.repad_h5
 
+### The layout, for readers
+
+`pyglacier.evolution_layout` is what a reader needs to know about these files: which dataset
+holds which evolution (`arr`, `arr_bg`, `both`), their freeze-out vectors and the file's
+freeze-out convention (`live_frames`), the grid attributes, and the shared-background row
+views with the events that own each background. `PairFile` reads through it, and so does
+glacier-ml-fno's `EvolutionArray`, the lazy reader its training uses.
+`tests/pyglacier/test_evolution_layout.py` writes a small file with each writer and reads it
+back through this module.
+
+::: pyglacier.evolution_layout
+
+### One frame per chunk
+
+`python -m pyglacier.rechunk_h5` rewrites files that store a whole event per chunk (the FNO4d
+data files, fast_data and FastHydro output, files converted from ROOT) with one τ frame per
+chunk, as glacier's writers do, so that reading a few frames, a crop or one channel no longer
+decompresses the whole event. On a 25-event FNO4d file (65 × 65 × 33 × 39): 939 → 658 MiB
+with Blosc-zstd, and a 5-frame window read 5× faster.
+
+::: pyglacier.rechunk_h5
+
 ## The PyTorch hydro module
 
 `PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro`

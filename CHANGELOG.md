@@ -7,6 +7,22 @@ MUSIC4GPU's in [glacier-hic/MUSIC4GPU](https://github.com/glacier-hic/MUSIC4GPU)
 stack was js-contrib's: its release notes are in
 [`docs/notes/RELEASE_v1.9.md`](docs/notes/RELEASE_v1.9.md).
 
+## Unreleased
+
+### New
+
+- **`pyglacier.evolution_layout`: the layout of the hydro-evolution files, for readers.** Which
+  dataset holds which evolution (`arr`, `arr_bg`, `both`), their freeze-out vectors and the
+  file's freeze-out convention (`live_frames`), the grid attributes, the shared-background row
+  views and the events that own each background, in one module of pure h5py. `PairFile` reads
+  through it; so does glacier-ml-fno's lazy training reader. A new test writes a small file with
+  each writer (`FnoH5Writer` as `H5BulkWriter` uses it, a pair, `PairH5Writer` with full and
+  shared backgrounds) and reads it back through the module.
+- **`python -m pyglacier.rechunk_h5`** rewrites files that store a whole event per chunk (the
+  FNO4d data files, fast_data and FastHydro output) with one τ frame per chunk, as the writers do,
+  rebuilding row views; everything else is copied unchanged. On a 25-event FNO4d file:
+  939 → 658 MiB, a 5-frame window read 5× faster.
+
 ## 1.2.0 (2026-12-14)
 
 New tools for campaigns and clusters, a smaller memory footprint, no physics change: the files of

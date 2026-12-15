@@ -63,14 +63,16 @@ import re
 
 import numpy as np
 
+from .evolution_layout import freezeout_names, freezeout_offset
+
 __all__ = ["PairFile", "PairFileReader", "EOS_TABLES", "find_eos_table", "file_eos",
            "LEGS"]
 
 #: MUSIC's hotQCD tables per <EOS> (music/src/eos_hotQCD.cpp): columns e, P, s, T
 EOS_TABLES = {"9": "hrg_hotqcd_eos_binary.dat", "91": "hrg_hotqcd_eos_SMASH_binary.dat"}
-#: the two legs and their datasets
-LEGS = {"jet": ("arr", "ntau_freezeout", "tau_freezeout"),
-        "bg": ("arr_bg", "ntau_freezeout_bg", "tau_freezeout_bg")}
+#: the two legs and their datasets (evolution, ntau_freezeout, tau_freezeout)
+LEGS = {"jet": ("arr",) + freezeout_names("arr"),
+        "bg": ("arr_bg",) + freezeout_names("arr_bg")}
 
 
 def _str(v):
@@ -168,8 +170,7 @@ class PairFile:
         self._ntau_fo = {leg: f[n][:] for leg, (_, n, _) in LEGS.items() if n in f}
         self._tau_fo = {leg: f[t][:] for leg, (_, _, t) in LEGS.items() if t in f}
         # MUSIC pairs count the frames written; fast_data / FastHydro files one more
-        cid = _str(a.get("freezeout_convention_id", "legacy_plus_one"))
-        self._fo_offset = 0 if cid == "frames_written" else 1
+        self._fo_offset = freezeout_offset(a)
         self._eos_table = eos_table
         self._eos = None
         self._drop_off = None
