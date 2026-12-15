@@ -289,8 +289,14 @@ since `123ac76` (PR #43): renewals keep the login's refresh token (the issuer's 
 as a fallback), a failed renewal prints the issuer's error, and a running process re-reads the
 login file after a failed renewal, so a `login` in another terminal reaches a running uploader.
 The copies inside the published images predate it; the uploader runs on the host from the
-checkout, so this matters only for `js_osdf.py` run inside a container. Pelican's issuer for
-the namespace, which replaced OA4MP, renews with any of its refresh tokens (checked 2026-12-14).
+checkout, so this matters only for `js_osdf.py` run inside a container.
+
+**Since 2026-12, rotating refresh tokens:** Pelican's issuer for the namespace, which replaced
+OA4MP, hands out a new refresh token at every renewal and revokes the whole login when a
+retired one is used more than 5 min later (its default `Issuer.RefreshTokenGracePeriod`).
+`js_osdf.py` therefore keeps only the newest refresh token again, and renews under a lock on
+the login file after reading it, so the uploader and a transfer sharing the login never reuse a
+retired token. Don't copy a login file between machines: log in on each.
 
 | Option | Default | |
 |---|---|---|

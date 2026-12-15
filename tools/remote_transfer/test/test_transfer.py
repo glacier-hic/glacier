@@ -434,18 +434,22 @@ def _jwt(**claims):
     return f"e30.{body}.sig"
 
 
+real_sleep = js_osdf.time.sleep
+
+
 class FakeIssuer:
     """The OSDF's pelican-configuration, its director and a Pelican token issuer, in place
     of js_osdf._http.  refuse_refresh: the refresh token is no longer accepted.
-    rotated_broken: the /fno4hic issuer's bug (2026-10-05): a refresh token handed out by a
-    renewal fails with HTTP 500 "Null pointer" when it is used; the login's keeps working.
-    refuse: these refresh tokens are refused (invalid_grant)."""
+    refuse: these refresh tokens are refused (invalid_grant).  Refresh tokens rotate as with
+    Pelican's issuer (fosite): a renewal retires the token used; reused while grace is
+    True (Issuer.RefreshTokenGracePeriod) it still works, after that the whole login is
+    revoked (reused records it).  delay: seconds each renewal takes (for the lock test)."""
 
     ISS = "https://origin.example.org:8455"
 
     def __init__(self):
         self.calls, self.pending, self.n, self.refuse_refresh = [], 2, 0, False
-        self.rotated_broken, self.from_renewal, self.refuse = False, set(), set()
+        self.refuse, self.used, self.reused, self.grace, self.delay = set(), set(), [], False, 0
 
     def token(self):
         self.n += 1
@@ -483,13 +487,17 @@ class FakeIssuer:
                         "authorization_pending" if self.pending else "consent_required")}).encode()
                 return 200, {}, json.dumps(self.token()).encode()
             assert form["grant_type"] == "refresh_token"
-            if self.refuse_refresh or form["refresh_token"] in self.refuse:
-                return 400, {}, b'{"error": "invalid_grant"}'
-            if self.rotated_broken and form["refresh_token"] in self.from_renewal:
-                return 500, {}, b'error="server_error"\nerror_description="Null+pointer"\n'
-            tok = self.token()
-            self.from_renewal.add(tok["refresh_token"])
-            return 200, {}, json.dumps(tok).encode()
+            rt = form["refresh_token"]
+            if rt in self.used and not self.grace:      # reuse detection: revoke the login
+                self.reused.append(rt)
+                self.refuse_refresh = True
+            if self.refuse_refresh or rt in self.refuse:
+                return 400, {}, json.dumps({"error": "invalid_grant", "error_description":
+                                            "Token is inactive"}).encode()
+            if self.delay:
+                real_sleep(self.delay)
+            self.used.add(rt)
+            return 200, {}, json.dumps(self.token()).encode()
         if url == f"{self.ISS}/revocation_endpoint":
             return 200, {}, b""
         raise AssertionError(url)
@@ -524,10 +532,11 @@ def test_web_login(tmp_path, monkeypatch, capsys):
     w.file.write_text(json.dumps(st))
     cred = js_osdf.credential(js_osdf.parse_args(["ls"]))
     s = js_osdf.OsdfStore("/fno4hic", token=cred, fs=fs)
-    kept = json.loads(w.file.read_text())         # the login's refresh token is kept
-    assert kept["refresh_token"] == "refresh-1" and kept["refresh_token_rotated"] == "refresh-2"
+    kept = json.loads(w.file.read_text())         # only the issuer's newest refresh token
+    assert kept["refresh_token"] == "refresh-2" and "refresh_token_rotated" not in kept
     first = s._headers["Authorization"]
     cred.login.state["expires_at"] = 0           # expires mid-run
+    cred.login._save()
     s.list("")
     assert s._headers["Authorization"] != first and fs.token == s._headers["Authorization"]
     # the refresh token refused: a run already going fails its requests, a new one goes on
@@ -686,9 +695,9 @@ def test_status(tmp_path, monkeypatch, capsys):
     assert status() == 0 and "a bearer token comes first" in capsys.readouterr().out
 
 
-def test_web_login_renewal_any_token(tmp_path, monkeypatch):
-    """Pelican's issuer for /fno4hic (2026-12-14) renews with the login's refresh token
-    and with the newer ones alike: the login's is kept, the time of the login noted."""
+def test_web_login_rotation(tmp_path, monkeypatch, capsys):
+    """Pelican's issuer for /fno4hic (2026-12) rotates refresh tokens and revokes the login
+    when a retired one is used after its grace period: each renewal uses the newest."""
     issuer = FakeIssuer()
     monkeypatch.setattr(js_osdf, "_http", issuer)
     monkeypatch.setattr(js_osdf, "WEB_DIR", str(tmp_path / "web"))
@@ -697,48 +706,92 @@ def test_web_login_renewal_any_token(tmp_path, monkeypatch):
     w.login(out=sys.stderr)
     login_at = w.state["login_at"]
     assert abs(login_at - js_osdf.time.time()) < 5
-    for _ in range(3):
+    for n in range(2, 6):                          # hours apart: no grace for the old ones
         w.state["expires_at"] = 0
+        w._save()
         assert w.token()
-    assert w.state["refresh_token"] == "refresh-1" and w.state["login_at"] == login_at
-    issuer.refuse.add("refresh-1")                    # should it one day refuse the old one
+        st = json.loads(w.file.read_text())
+        assert st["refresh_token"] == f"refresh-{n}" and "refresh_token_rotated" not in st
+    assert issuer.reused == [] and w.state["login_at"] == login_at
+    # refused (revoked, or the login ran out): the issuer's answer is reported
+    issuer.refuse.add("refresh-5")
     w.state["expires_at"] = 0
-    assert w.token() and w.state["refresh_token"] == "refresh-4"
+    w._save()
+    assert w.token() is None
+    err = capsys.readouterr().err
+    assert "renewing the token for /fno4hic failed: HTTP 400 invalid_grant" in err
+    assert "Token is inactive" in err
 
 
-def test_web_login_renewal_bug(tmp_path, monkeypatch, capsys):
-    """The /fno4hic issuer crashes (HTTP 500) on a refresh token handed out by a renewal:
-    renewals keep the login's refresh token, so a login lasts its 15 days."""
+def test_web_login_rotation_old_file(tmp_path, monkeypatch):
+    """A login file of f6267c5 or earlier keeps the login's refresh token, already used, and
+    the newest as refresh_token_rotated: the newest is used, the file then holds only it."""
     issuer = FakeIssuer()
-    issuer.rotated_broken = True
     monkeypatch.setattr(js_osdf, "_http", issuer)
     monkeypatch.setattr(js_osdf, "WEB_DIR", str(tmp_path / "web"))
     monkeypatch.setattr(js_osdf.time, "sleep", lambda s: None)
     w = js_osdf.WebLogin("/fno4hic")
-    w.login(out=sys.stdout)
-    assert w.state["refresh_token"] == "refresh-1"
-    tokens = set()
-    for _ in range(4):                             # each would have failed from the 2nd on
+    w.login(out=sys.stderr)                        # refresh-1
+    issuer.used.add("refresh-1")                   # renewed by the old js_osdf: refresh-2
+    w.state.update(refresh_token="refresh-1", refresh_token_rotated="refresh-2", expires_at=0)
+    w._save()
+    assert w.token()
+    assert issuer.calls[-1][1]["refresh_token"] == "refresh-2" and issuer.reused == []
+    st = json.loads(w.file.read_text())
+    assert st["refresh_token"] == "refresh-2" and "refresh_token_rotated" not in st
+
+
+def test_web_login_shared(tmp_path, monkeypatch):
+    """Two processes sharing a login (e.g. upload_follow and a transfer): the one renewing
+    second reads the file and uses the token the first one got, never a retired one."""
+    issuer = FakeIssuer()
+    monkeypatch.setattr(js_osdf, "_http", issuer)
+    monkeypatch.setattr(js_osdf, "WEB_DIR", str(tmp_path / "web"))
+    monkeypatch.setattr(js_osdf.time, "sleep", lambda s: None)
+    a = js_osdf.WebLogin("/fno4hic")
+    a.login(out=sys.stderr)                        # refresh-1
+    b = js_osdf.WebLogin("/fno4hic")
+    for w in (a, b):                               # both see it expire
         w.state["expires_at"] = 0
-        tokens.add(w.token())
-        assert w.state["refresh_token"] == "refresh-1"
-    assert None not in tokens and len(tokens) == 4
-    assert json.loads(w.file.read_text())["refresh_token"] == "refresh-1"
-    # the issuer's latest is used when the kept one is refused (a fixed issuer that
-    # invalidates old refresh tokens), and then kept itself
-    issuer.rotated_broken, latest = False, w.state["refresh_token_rotated"]
-    issuer.refuse.add("refresh-1")
-    w.state["expires_at"] = 0
-    assert w.token() and w.state["refresh_token"] == latest
-    # both refused: the issuer's answer is reported, not just "expired"
-    issuer.rotated_broken = True
-    issuer.refuse.add(latest)
-    issuer.from_renewal.add(w.state["refresh_token_rotated"])
-    w.state["expires_at"] = 0
-    w._save()                                      # (else the file's valid token is reloaded)
-    assert w.token() is None
-    err = capsys.readouterr().err
-    assert "invalid_grant" in err and "HTTP 500" in err and "Null" in err
+    a._save()
+    assert a.token() and a.state["refresh_token"] == "refresh-2"
+    n = len(issuer.calls)
+    assert b.token() == a.state["access_token"]    # from the file, no renewal
+    assert len(issuer.calls) == n and b.state["refresh_token"] == "refresh-2"
+    # the next renewal is b's, with a's token, and a then takes b's
+    b.state["expires_at"] = 0
+    b._save()
+    a.state["expires_at"] = 0
+    assert b.token() and b.state["refresh_token"] == "refresh-3"
+    assert a.token() == b.state["access_token"] and issuer.reused == []
+
+
+def test_web_login_lock(tmp_path, monkeypatch):
+    """Two processes renewing at the same moment: the login file's lock lets one renew, the
+    other waits and takes its token (both reused the same token before the lock)."""
+    issuer = FakeIssuer()
+    monkeypatch.setattr(js_osdf, "_http", issuer)
+    monkeypatch.setattr(js_osdf, "WEB_DIR", str(tmp_path / "web"))
+    monkeypatch.setattr(js_osdf.time, "sleep", lambda s: None)
+    js_osdf.WebLogin("/fno4hic").login(out=sys.stderr)
+    st = json.loads(js_osdf.WebLogin("/fno4hic").file.read_text())
+    st["expires_at"] = 0
+    js_osdf.WebLogin("/fno4hic").file.write_text(json.dumps(st))
+    ws = [js_osdf.WebLogin("/fno4hic") for _ in range(4)]   # own thread locks: processes
+    issuer.delay = 0.2
+    got = [None] * len(ws)
+
+    def run(i):
+        got[i] = ws[i].token()
+
+    threads = [threading.Thread(target=run, args=(i,)) for i in range(len(ws))]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    renewals = [c for c in issuer.calls if (c[1] or {}).get("grant_type") == "refresh_token"]
+    assert len(renewals) == 1 and len(set(got)) == 1 and None not in got
+    assert issuer.reused == []
 
 
 def test_web_login_reload(tmp_path, monkeypatch):

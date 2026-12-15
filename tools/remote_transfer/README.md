@@ -268,19 +268,32 @@ to `/fno4hic` can be read by everyone.
 - **How long:** until the login's refresh token expires, or `logout`. On `/fno4hic` that
   date is no longer known: since 2026-12 its issuer is Pelican's own for the namespace
   (`…:8455/api/v1.0/issuer/ns/fno4hic`), whose refresh tokens are opaque, and its
-  introspection reports the access token's expiry only. `status` shows when you logged in,
-  so the lifetime shows itself the first time a renewal is refused. (The OA4MP issuer
+  introspection reports the access token's expiry only. Pelican's default is 7 days per
+  refresh token (`Issuer.RefreshTokenLifetime`, 168 h), but the origin can set another.
+  `status` shows when you logged in, so the lifetime shows itself the first time a renewal
+  is refused. (The OA4MP issuer
   before it wrote the expiry into the token: 15 days, which `status` still shows for such
   a token, with "renewals don't extend it: login again before then".)
-- **Renewals keep the login's refresh token.** The old `/fno4hic` issuer handed out a new
-  refresh token with every renewal, but crashed when that one was used (HTTP 500
-  `server_error`, "Null pointer"; OA4MP at the Wayne origin, found 2026-10-05), while the
-  login's own refresh token renewed any number of times. The present one (2026-12-14)
-  renews with either, also with the login's after newer ones were used. Switching to the new one, as
-  js_osdf.py did before, ended every login after ~40 min (one renewal). So the login's is
-  kept, and the issuer's latest only noted (`refresh_token_rotated` in the login file): it
-  is used when the kept one is refused, e.g. once the issuer is fixed and invalidates old
-  refresh tokens, and then kept instead. A failed renewal prints the issuer's answer.
+- **Renewals use the newest refresh token, one process at a time.** Pelican's issuer
+  (since Pelican v26.0.0 the only one; it replaced OA4MP, see
+  [PR #3737](https://github.com/PelicanPlatform/pelican/pull/3737)) rotates refresh tokens:
+  each renewal hands out a new one and retires the one used. A retired one still works for
+  `Issuer.RefreshTokenGracePeriod` (5 min by default); used after that, the issuer takes it
+  for a stolen token and revokes the whole login, the newer refresh tokens too (fosite's
+  reuse detection, `oauth2/issuer/storage.go`). So the login file keeps only the issuer's
+  newest refresh token, and a renewal holds a lock on the login file
+  (`<login file>.lock`), reads the file first (another process may have renewed, and its
+  token is then the only valid one) and writes the new token before letting go. Processes
+  sharing a login, e.g. `upload_follow.py` and a transfer, so never reuse a retired token.
+  A failed renewal prints the issuer's answer. **Don't copy a login file to another machine
+  or restore an old one** while the original is in use: the two would renew with the same
+  token, and the second renewal more than 5 min after the first revokes the login. Log in
+  on each machine instead.
+  - Before (`f6267c5` and earlier) renewals kept the login's refresh token, for the OA4MP
+    issuer's bug: it crashed (HTTP 500 `server_error`, "Null pointer"; found 2026-10-05) on
+    a refresh token handed out by a renewal, while the login's own one renewed any number
+    of times. With rotation that would revoke a login at its second renewal (~2 h). A login
+    file from then, with `refresh_token_rotated`, is renewed with that (the newest) token.
 - **`status`** shows the login without asking the issuer: the user, the issuer, the
   scopes, the time left of the token and of the refresh token (where the token tells it),
   when you logged in, and a bearer token that would come first. It exits 1 when there is nothing to write with.
@@ -342,7 +355,7 @@ upload needs one that lasts.
 
 ## Tested
 
-- **Offline:** `pytest tools/remote_transfer/test` (49 tests, in
+- **Offline:** `pytest tools/remote_transfer/test` (51 tests, in
   [`test/test_transfer.py`](test/test_transfer.py)). Every command runs against two
   stores: an in-memory GCS bucket, and `OsdfStore` on fsspec's in-memory file system in
   place of pelicanfs. The tests cover:
@@ -353,11 +366,12 @@ upload needs one that lasts.
   - the key and token lookup, remote names, and that the CRC32C matches GCS's;
   - the browser login against a fake Pelican issuer: the login (pending, consent_required,
     then the token), the login file, renewal before a request and in the middle of a run, a
-    refused renewal, `--web`, `logout`, and `status`; the `/fno4hic` issuer's renewal bug
-    (refresh tokens from renewals answered with HTTP 500: the login's is kept and renews
-    again and again; the latest used once the kept one is refused; both refused: the
-    issuer's answer reported), the present issuer's renewals with any of its refresh
-    tokens, and a running process taking up a login made meanwhile;
+    refused renewal, `--web`, `logout`, and `status`; rotating refresh tokens as Pelican's
+    issuer hands them out (a retired one used after the grace period revokes the login):
+    each renewal uses the newest, a refused one reports the issuer's answer, a login file
+    of `f6267c5` (`refresh_token_rotated`) renews with its newest token, two processes
+    sharing a login take each other's renewals from the file, four renewing at the same
+    moment renew once (the lock), and a running process takes up a login made meanwhile;
   - `du`: totals per directory at each depth, the files directly in the prefix, the
     manifests counted, `--what`, `--sort`, patterns and a single file;
   - `rm`: files, patterns, directories with their manifests and empty directories below,
@@ -391,6 +405,10 @@ upload needs one that lasts.
 - **On `/fno4hic`, 2026-12-14 (macOS), the new issuer:** a login, then four renewals by
   hand: with the login's refresh token, with the issuer's new one, with the login's again,
   and with the newest. All four worked (access tokens of 60 min, a new refresh token each
-  time). Introspecting the refresh token gave the access token's expiry.
+  time). Introspecting the refresh token gave the access token's expiry. These renewals
+  were minutes apart, inside the 5-min grace period for a retired refresh token; Pelican's
+  code revokes the login when one is reused after it (see above), which is why renewals
+  now use the newest token.
 - **Not tested yet:** real uploads, downloads and `rm` on `gs://test_fno` (only dry runs),
-  uploads to `/fno4hic` over hours, and how long a login on the new issuer lasts.
+  uploads to `/fno4hic` over hours, a login on the new issuer over several renewals (each
+  an hour apart), and how long it lasts.
