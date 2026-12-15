@@ -273,23 +273,24 @@ containers. It uploads every finished job to `osdf:///fno4hic/REMOTE/gpu0|gpu1/`
 campaign runs, and can delete the uploaded HDF5 files locally, so a campaign is no longer
 limited by the local disk.
 
-**Once per 15 days:** `./remote_transfer/js_osdf.py login` (prints a link; approve in any
-browser). `launch_2gpu.sh --upload` refuses to start without a login. `./remote_transfer/js_osdf.py
-status` shows how long it lasts. The 20-min tokens are renewed by themselves, but the login
-itself ends 15 days after `login` (it no longer slides): **log in again before a campaign that
-would run past that date**.
+**Log in:** `./remote_transfer/js_osdf.py login` (prints a link; approve in any browser).
+`launch_2gpu.sh --upload` refuses to start without a login. The 60-min tokens are renewed by
+themselves; the login lasts until the issuer refuses a renewal. Since 2026-12 the `/fno4hic`
+issuer no longer says when that is (with the old one it was 15 days after `login`), so
+`./remote_transfer/js_osdf.py status` shows when you logged in: **log in afresh before a long
+campaign**, and log in again if a renewal is refused (a running upload picks the new login up).
 
-**Issuer bug (2026-10-05):** the `/fno4hic` issuer (OA4MP at the Wayne origin) crashes
-(HTTP 500 `server_error`, "Null pointer") when a renewal uses a refresh token that was itself
-handed out by a renewal, while the login's own refresh token renews any number of times. Older
-`js_osdf.py` versions switched to the new token at every renewal, so their login broke after
+**Issuer bug (2026-10-05, gone with the new issuer of 2026-12):** the `/fno4hic` issuer
+(OA4MP at the Wayne origin) crashed (HTTP 500 `server_error`, "Null pointer") when a renewal
+used a refresh token that was itself handed out by a renewal, while the login's own refresh
+token renewed any number of times. Older `js_osdf.py` versions switched to the new token at every renewal, so their login broke after
 ~40 min (one renewal) and reported this as "expired". js-contrib's `js_osdf.py` works around it
 since `123ac76` (PR #43): renewals keep the login's refresh token (the issuer's new one is kept
 as a fallback), a failed renewal prints the issuer's error, and a running process re-reads the
 login file after a failed renewal, so a `login` in another terminal reaches a running uploader.
 The copies inside the published images predate it; the uploader runs on the host from the
-checkout, so this matters only for `js_osdf.py` run inside a container. Still worth reporting
-to the origin's admins.
+checkout, so this matters only for `js_osdf.py` run inside a container. Pelican's issuer for
+the namespace, which replaced OA4MP, renews with any of its refresh tokens (checked 2026-12-14).
 
 | Option | Default | |
 |---|---|---|

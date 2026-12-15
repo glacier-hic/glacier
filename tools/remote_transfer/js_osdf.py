@@ -191,6 +191,11 @@ def _left(t):
             else f"{d / 86400:.1f} days")
 
 
+def _ago(t):
+    """'5 min', '3.2 h', '14.9 days' since unix time t."""
+    return _left(2 * time.time() - t + 1)            # _left of as long after now
+
+
 def token_issuer(federation, namespace):
     """(issuer URL, the namespace's path for the scopes) from the director's
     X-Pelican-Token-Generation header for the namespace."""
@@ -284,9 +289,11 @@ class WebLogin:
     def _take(self, tok, renewal=False):
         """Keep a token response.  On a renewal the refresh token we have is kept and the
         issuer's new one only noted (refresh_token_rotated): the /fno4hic issuer (OA4MP at
-        the Wayne origin, 2026-10-05) answers a renewal with a refresh token that was itself
+        the Wayne origin, 2026-10-05) answered a renewal with a refresh token that was itself
         handed out by a renewal with HTTP 500 "Null pointer", while the login's refresh token
-        renews any number of times."""
+        renewed any number of times.  Its successor (Pelican's issuer for the namespace,
+        .../api/v1.0/issuer/ns/fno4hic, 2026-12-14) renews with either: the login's token
+        again after the issuer's newer ones, and those newer ones after that."""
         s, claims = self.state, _claims(tok["access_token"])
         s["access_token"] = tok["access_token"]
         if tok.get("refresh_token"):
@@ -295,6 +302,8 @@ class WebLogin:
             else:
                 s["refresh_token"] = tok["refresh_token"]
                 s.pop("refresh_token_rotated", None)
+        if not renewal:
+            s["login_at"] = int(time.time())
         s["expires_at"] = int(claims.get("exp") or time.time() + int(tok.get("expires_in", 600)))
         s["scope"] = claims.get("scope") or tok.get("scope", "")
         s["sub"] = claims.get("sub", s.get("sub", ""))
@@ -437,8 +446,10 @@ class WebLogin:
                        "it: login again before then"
                        if rexp > time.time() else
                        f"expired {when(rexp)}: {CMD} login")
-        else:
-            refresh = "kept (its expiry is the issuer's)"
+        else:                  # an opaque token (Pelican's issuer): its expiry isn't in it
+            refresh = ("kept; when it expires the issuer doesn't say (the token doesn't "
+                       f"carry it): when a renewal is refused, {CMD} login")
+        login_at = s.get("login_at")
         return [
             ("user", s.get("sub") or "?"),
             ("issuer", s.get("issuer", "?")),
@@ -447,6 +458,7 @@ class WebLogin:
                        else (f"expired {when(exp)}" if exp else "expired")
                        + (": renewed by the next command" if s.get("refresh_token") else ""))),
             ("refresh", refresh),
+            *([("login", f"{when(login_at)} ({_ago(login_at)} ago)")] if login_at else []),
             ("file", str(self.file)),
         ]
 
