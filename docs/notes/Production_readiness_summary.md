@@ -268,7 +268,7 @@ The GPU saturates at ~86% busy on the GB10, with a ceiling of ~225 events/h with
   - `slurm_prod_array.sh` (one GPU per task, `--mem=48G` for 4 jobs);
   - **`launch_2gpu.sh`** (J#49): Docker on two GPUs, one MPS daemon per container, disk guard.
 - **Transfer:**
-  - `js_gcs.py` and `js_osdf.py`: size + CRC32C checks, resumable. The `/fno4hic` issuer bug is fixed in J#43; logins last 15 days.
+  - `js_gcs.py` and `js_osdf.py`: size + CRC32C checks, resumable. The OA4MP issuer's bug was worked around in J#43; since 2026-12 Pelican's own issuer rotates refresh tokens, and `js_osdf.py` renews with the newest under a lock on the login file.
   - **`upload_follow.py`** (J#49): uploads while a campaign runs and deletes local files only after a verified upload, so a campaign is no longer limited by the local disk (~80 MB/s up against ~57 MB/s produced on the 3090 machine).
 
 ---

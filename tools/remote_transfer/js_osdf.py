@@ -68,6 +68,7 @@ The namespace: --namespace, else $JS_OSDF_NAMESPACE, else /fno4hic; the federati
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import logging
 import os
@@ -79,6 +80,11 @@ import urllib.parse
 import urllib.request
 import warnings
 from pathlib import Path
+
+try:
+    import fcntl                          # the login file's lock (POSIX)
+except ImportError:                       # pragma: no cover
+    fcntl = None
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import transfer_core as core  # noqa: E402
@@ -287,21 +293,20 @@ class WebLogin:
         return {"client_id": s["client_id"], "client_secret": s["client_secret"]}
 
     def _take(self, tok, renewal=False):
-        """Keep a token response.  On a renewal the refresh token we have is kept and the
-        issuer's new one only noted (refresh_token_rotated): the /fno4hic issuer (OA4MP at
-        the Wayne origin, 2026-10-05) answered a renewal with a refresh token that was itself
-        handed out by a renewal with HTTP 500 "Null pointer", while the login's refresh token
-        renewed any number of times.  Its successor (Pelican's issuer for the namespace,
-        .../api/v1.0/issuer/ns/fno4hic, 2026-12-14) renews with either: the login's token
-        again after the issuer's newer ones, and those newer ones after that."""
+        """Keep a token response, with the issuer's newest refresh token.  Pelican's issuer
+        for the namespace (.../api/v1.0/issuer/ns/fno4hic since 2026-12; it replaced OA4MP,
+        Pelican v26.0.0) rotates refresh tokens: a renewal hands out a new one and retires
+        the one used, which then works only for Issuer.RefreshTokenGracePeriod (5 min by
+        default).  Used again after that, the issuer takes it for a stolen token and revokes
+        the whole login (fosite's refresh-token reuse detection).  So only the newest one is
+        kept; the login file holds no other.  (The OA4MP issuer before it crashed on a
+        refresh token from a renewal, 2026-10-05, so f6267c5 and earlier kept the login's
+        one and noted the newest as refresh_token_rotated; see refresh.)"""
         s, claims = self.state, _claims(tok["access_token"])
         s["access_token"] = tok["access_token"]
         if tok.get("refresh_token"):
-            if renewal and s.get("refresh_token"):
-                s["refresh_token_rotated"] = tok["refresh_token"]
-            else:
-                s["refresh_token"] = tok["refresh_token"]
-                s.pop("refresh_token_rotated", None)
+            s["refresh_token"] = tok["refresh_token"]
+        s.pop("refresh_token_rotated", None)
         if not renewal:
             s["login_at"] = int(time.time())
         s["expires_at"] = int(claims.get("exp") or time.time() + int(tok.get("expires_in", 600)))
@@ -348,32 +353,45 @@ class WebLogin:
         raise RuntimeError("login timed out: the link was not used in time")
 
     def refresh(self):
-        """A new token from the refresh token (the kept one, else the issuer's latest, see
-        _take); False if there is none or it is refused (the reason in self.last_error)."""
+        """A new token from the newest refresh token (see _take); False if there is none or
+        it is refused (the reason in self.last_error).  Call it holding _file_lock, after
+        reload: the token on disk may be newer than ours."""
         s = self.state
         self.last_error = None
-        if not s.get("refresh_token") or not s.get("token_endpoint"):
+        # a login file of f6267c5 or earlier: refresh_token_rotated is the newest
+        rt = s.get("refresh_token_rotated") or s.get("refresh_token")
+        if not rt or not s.get("token_endpoint"):
             self.last_error = "no refresh token"
             return False
-        errors = []
-        for key in ("refresh_token", "refresh_token_rotated"):
-            rt = s.get(key)
-            if not rt:
-                continue
-            st, _, body = _http(s["token_endpoint"], form={
-                **self._client(), "grant_type": "refresh_token", "refresh_token": rt})
-            tok = _json(body)
-            if st == 200 and "access_token" in tok:
-                if key == "refresh_token_rotated":     # the kept one is refused, this one not
-                    s["refresh_token"] = rt
-                self._take(tok, renewal=True)
-                return True
-            err = tok.get("error") or " ".join(
-                (body[:160].decode(errors="replace") if isinstance(body, bytes)
-                 else str(body)[:160]).split())
-            errors.append(f"{key}: HTTP {st} {err} {tok.get('error_description', '')}".strip())
-        self.last_error = "; ".join(errors)
+        st, _, body = _http(s["token_endpoint"], form={
+            **self._client(), "grant_type": "refresh_token", "refresh_token": rt})
+        tok = _json(body)
+        if st == 200 and "access_token" in tok:
+            self._take(tok, renewal=True)
+            return True
+        err = tok.get("error") or " ".join(
+            (body[:160].decode(errors="replace") if isinstance(body, bytes)
+             else str(body)[:160]).split())
+        self.last_error = f"HTTP {st} {err} {tok.get('error_description', '')}".strip()
         return False
+
+    @contextlib.contextmanager
+    def _file_lock(self):
+        """Hold the login's lock file (another process sharing the login, e.g. upload_follow
+        and a transfer, waits): with rotating refresh tokens only one may renew at a time,
+        and only with the newest token, which the one before it wrote to the file."""
+        if fcntl is None:                          # pragma: no cover (not POSIX)
+            yield
+            return
+        self.file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd = os.open(self.file.with_name(self.file.name + ".lock"), os.O_RDWR | os.O_CREAT,
+                     0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
 
     def reload(self):
         """Read the login file again (another process may have logged in or renewed);
@@ -389,19 +407,22 @@ class WebLogin:
 
     def token(self, interactive=False):
         """A token with at least MARGIN left: kept, renewed, or (interactive) a new login;
-        else None."""
-        with self._lock:
+        else None.  Renewals hold the login file's lock and read the file first: another
+        process may have renewed (its refresh token is then the only valid one) or logged
+        in meanwhile."""
+        def fresh():
             s = self.state
-            if s.get("access_token") and s.get("expires_at", 0) > time.time() + MARGIN:
-                return s["access_token"]
-            if self.refresh():
-                return s["access_token"]
-            if self.reload():                          # e.g. a login in another terminal
-                s = self.state
-                if s.get("access_token") and s.get("expires_at", 0) > time.time() + MARGIN:
-                    return s["access_token"]
+            return s.get("access_token") and s.get("expires_at", 0) > time.time() + MARGIN
+
+        with self._lock:
+            if fresh():
+                return self.state["access_token"]
+            with self._file_lock():
+                self.reload()
+                if fresh():
+                    return self.state["access_token"]
                 if self.refresh():
-                    return s["access_token"]
+                    return self.state["access_token"]
             if self.last_error:
                 print(f"js_osdf: renewing the token for {self.ns} failed: {self.last_error}",
                       file=sys.stderr, flush=True)
