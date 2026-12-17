@@ -40,7 +40,7 @@ and [Writing an analysis](analysis/writing.md).
 *A Pb+Pb Z+jet event at 5.02 TeV, 3 fm/c after the collision: the medium without the jet's
 deposit, with it, and the difference, the jet's wake. The Z (white arrow, its muons in green)
 recoils against the parton shower. Drawn by `wake_pyvista.py` from the
-[example on the OSDF](python/visualization.md#example-data-a-pbpb-zjet-event-on-the-osdf).*
+[example on the OSDF](contribs/visualization.md#example-data-a-pbpb-zjet-event-on-the-osdf).*
 
 <div class="grid cards" markdown>
 
@@ -251,7 +251,10 @@ From there, the site follows the order you work in:
    scripts are work in progress and need further vetting: examples of how to use the outputs,
    not validated results.
 4. **[Extend in Python](python/index.md):** the [Pythonic interface](python/pythonic.md),
-   [your own modules](python/modules.md), and the [live PyTorch FNO hydro](python/fno.md).
+   [your own modules](python/modules.md), and the [contribs](contribs/index.md): the
+   [3+1D FNO hydro](contribs/fno3d.md) (models from
+   [glacier-ml-fno](https://glacier-hic.github.io/glacier-ml-fno/)), the
+   [2+1D FNO hydro](contribs/fno.md), FastHydro and the 3D visualization.
 5. **[Rivet / HepMC](rivet/index.md):** the hadron files as [HepMC3 files](rivet/hepmc.md) with
    the full decay history, analysed with [Rivet](rivet/rivet.md) in a conda environment of its
    own.
@@ -294,7 +297,7 @@ simulations in a publication, cite the papers listed in
     freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.2.0**; the
     Mac wheel, the `pyglacier` package and the production images carry its number: the images
     are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.2.0` etc.
-    See [Contribs and repositories](reference/contribs.md) for the full list of components.
+    See [Repositories and versions](reference/contribs.md) for the full list of components, and [Contribs](contribs/index.md) for the modules on top.
 
     GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical
     production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What

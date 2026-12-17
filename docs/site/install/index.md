@@ -75,7 +75,7 @@ re-hadronization. ROOT can be added next to it from conda.
 manifest's components fetched (`tools/glacier fetch`) and built from source (`tools/glacier
 build`). This is the setup for changing C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the
 bindings or the `pyglacier` package, for the C++ FNO hydro (FnoHydro, through LibTorch), the
-live PyTorch FNO hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container
+2+1D FNO hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container
 `ghcr.io/glacier-hic/glacier-dev` provides the same build environment.
 
 !!! note "Keep them apart"

@@ -37,7 +37,7 @@ All are in [`pyglacier.pyjetscape_core`][pyglacier.pyjetscape_core] (below `core
 | initial state | `InitialState` | `ExecuteTask` (+ `GetNcoll`, `GetNpart`, `SampleABinaryCollisionPoint`; 3D: `GetQCDStringList`, `Get_remnant_proj`, ...) | `set_entropy_density_from_numpy`, `set_num_of_binary_collisions_from_numpy` |
 | hard process | `HardProcess` | `ExecuteTask` (+ `GetSigmaGen`, `GetSigmaErr`, `GetPtHat`, `GetEventWeight`) | `self.AddParton(...)`, `self.AddHadron(...)`; ISR: `self.SetTotalMomentumPositive(...)`, ... |
 | pre-equilibrium | `PreequilibriumDynamics` | `InitializePreequilibrium`, `EvolvePreequilibrium` | `set_e_numpy`, `set_utau_numpy`, ... |
-| hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | `store_fluid_cells_from_numpy`, the freeze-out surface ([example](fno.md)) |
+| hydro | `FluidDynamics` | `InitializeHydro`, `EvolveHydro` | `store_fluid_cells_from_numpy`, the freeze-out surface ([example](../contribs/fno.md)) |
 | energy loss | `JetEnergyLoss` | `DoEnergyLoss(deltaT, time, Q2, pIn, pOut)` | the parton in `pIn`; the partons at `time` out |
 | jet hadronization | `Hadronization` | `DoHadronization(shower, hOut, pOut)` | one list of final partons per shower; hadrons out |
 | soft particlization | `SoftParticlization` | `ExecuteTask` | `self.GetHydroHyperSurface()`; `self.set_hadron_list([[Hadron, ...], ...])` |
@@ -343,8 +343,8 @@ time step up to `<Eloss><maxT>`, in steps of `<Eloss><deltaT>` (fm/c).
   `core.JetScapeReaderAscii(name)` reads its file back.
 - **Initial state, pre-equilibrium, hydro, liquefier**: examples in
   `examples/inspect_bulk_info.py` (`GaussianIC`), glacier-contrib's `pyfnohydro`
-  ([PyFNOHydro](fno.md)), `python/pyglacier/surface_replay.py`, FastHydro's `hydro.py` and
-  `initial_state.py` ([FastHydro](fasthydro.md)).
+  ([PyFNOHydro](../contribs/fno.md)), `python/pyglacier/surface_replay.py`, FastHydro's `hydro.py` and
+  `initial_state.py` ([FastHydro](../contribs/fasthydro.md)).
 
 ## Particles and lists
 
@@ -410,7 +410,7 @@ one thread (each call takes the GIL).
 
 ## Next steps
 
-- [Live PyTorch FNO hydro](fno.md): a complete Python hydro module backed by a neural network.
+- [2+1D FNO hydro](../contribs/fno.md): a complete Python hydro module backed by a neural network.
 - [The Pythonic interface](pythonic.md): reading what your module produced.
 - [Python API → C++ bindings](api/core.md): every base class and its methods, and
   [Run events](api/run.md) for `@js.module`.

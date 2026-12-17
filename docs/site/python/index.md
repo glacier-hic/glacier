@@ -35,8 +35,9 @@ flowchart TB
   arrays instead of column indices, hadrons as one array per field, awkward views with `vector`
   kinematics, an event loop that is a context manager, and modules that declare their XML
   parameters. It only adds names, so code written against the bare bindings keeps working.
-- **glacier-contrib's Python modules** build on the package: [PyFNOHydro](fno.md) (`pyfnohydro`,
-  the live PyTorch FNO hydro, `pip install -e ".[fno]"` in a glacier-contrib clone) and [FastHydro](fasthydro.md).
+- **glacier-contrib's Python modules** build on the package: the FNO hydros
+  ([3+1D](../contribs/fno3d.md), [2+1D](../contribs/fno.md)), [FastHydro](../contribs/fasthydro.md)
+  and the [3D visualization](../contribs/visualization.md); see [Contribs](../contribs/index.md).
 
 In code, `import pyglacier as js` gives the package and the Pythonic layer; the bound classes
 themselves are in `pyglacier.pyjetscape_core`:
@@ -180,10 +181,8 @@ event's data still in memory when your code runs.
   FastJet, showers.
 - [Writing modules in Python](modules.md): your own hard process, energy loss, hadronization,
   afterburner or writer, with a worked example.
-- [Live PyTorch FNO hydro](fno.md): a PyTorch Fourier neural operator as the hydro module.
-- [FastHydro](fasthydro.md): MC-Glauber and a 3+1D hydro solver in PyTorch, with jet-deposition
-  pairs.
-- [3D visualization](visualization.md): the medium and the parton shower in PyVista.
+- [Contribs](../contribs/index.md): the FNO hydros (3+1D and 2+1D), FastHydro and the 3D
+  visualization, built on this package.
 - [Python API](api/index.md): every class and function with its signature and documentation,
   generated from the source.
 

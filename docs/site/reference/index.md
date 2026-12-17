@@ -8,8 +8,9 @@ Look-up pages. They are not meant to be read in order:
   inspecting and moving productions.
 - **[AI assistants](ai-assistants.md):** using Claude Code, other coding agents and chat
   assistants with GLACIER: the instruction file in the examples, `llms.txt`.
-- **[Contribs and repositories](contribs.md):** the four contribs, the repositories and
-  images that make up a working setup, and the versions that belong together.
+- **[Repositories and versions](contribs.md):** the repositories and images that make up a
+  working setup, and the versions that belong together. The contribs themselves are in
+  [Contribs](../contribs/index.md).
 - **[X-SCAPE changes since 2.1](changes.md):** the physics and technical bug fixes and the
   new features of X-SCAPE `contrib` relative to the 2.1 release, third-party packages included.
 - **[Building this site](site.md):** how to preview and change these pages.

@@ -416,7 +416,7 @@ Each CUDA tag comes in flavours, marked by a suffix; suffixes combine (`cu126-sl
 |---|---|---|
 | (none) | the full image: productions, analysis packages, JupyterLab, the helpers | everything on this page |
 | `-slim` | no analysis packages and no Jupyter; 0.6 GB smaller | production runs only |
-| `-viz` | adds pyvista/vtk with off-screen rendering | [3D visualization](../python/visualization.md) |
+| `-viz` | adds pyvista/vtk with off-screen rendering | [3D visualization](../contribs/visualization.md) |
 | `-gcs` | adds Google Cloud Storage for Python (`gcsfs`, `google-cloud-storage`) | reading and writing `gs://` |
 
 Which variants are published at a given time is visible on

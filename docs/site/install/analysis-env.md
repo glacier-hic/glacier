@@ -132,7 +132,7 @@ env/setup_analysis_env.sh [VENV_DIR] [options]
 | `--js-contrib DIR` | stops with a pointer: js-contrib up to v1.9 takes glacier-analysis's tag `v1.9` (`git checkout v1.9`), whose script installs that js-contrib's PyJetscape |
 | `--no-viz` | leave out pyvista/vtk/ffmpeg (about 0.6 GB of the 1.6 GB) |
 | `--no-pythia` | leave out Pythia's Python module (`pythia8mc`); the readers then cannot decay base-level files when reading |
-| `--with-fasthydro` | also install [FastHydro](../python/fasthydro.md) (glacier-contrib, at the commit glacier's manifest pins), for FastHydro's own files and readers; **not needed for the production files**. Its solver also needs `pip install torch` |
+| `--with-fasthydro` | also install [FastHydro](../contribs/fasthydro.md) (glacier-contrib, at the commit glacier's manifest pins), for FastHydro's own files and readers; **not needed for the production files**. Its solver also needs `pip install torch` |
 | `--system-site-packages` | let the venv see the packages of the Python it is made from, e.g. PyROOT of a conda env ([ROOT](#root-next-to-it)); on an existing venv it switches this on |
 | `--with-gcs` | add Google Cloud Storage (`gcsfs`, `google-cloud-storage`, the `gcs` extra): `gs://` URLs for fsspec, h5py and uproot |
 | `--no-pelican` | ignored: pelicanfs (`osdf://` and `pelican://` URLs) is part of the analysis list since 2026-11 |
@@ -157,7 +157,7 @@ cd ~/glacier-work/glacier-analysis && python analysis/wake_hadrons.py /path/to/o
 
 The installed `pyglacier` points the analyses at the wheel's drivers, so no `JS_EXAMPLE` is
 needed; the scripts that make data run them with the wheel's X-SCAPE on the Mac's GPU. The
-wheel has no PyVista: for the [3D visualization](../python/visualization.md) on a Mac, make the
+wheel has no PyVista: for the [3D visualization](../contribs/visualization.md) on a Mac, make the
 analysis venv next to it.
 
 ## The production container

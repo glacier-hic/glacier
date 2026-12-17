@@ -429,14 +429,14 @@ To analyse on another computer (Linux, an Intel Mac, a cluster) you need only th
 package, not X-SCAPE: see [the analysis environment](analysis-env.md#without-a-checkout-the-pyglacier-wheel).
 
 !!! important "3D visualization is not in the wheel"
-    The wheel has neither PyVista nor the [3D visualization](../python/visualization.md)
+    The wheel has neither PyVista nor the [3D visualization](../contribs/visualization.md)
     scripts (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`). For movies of the medium,
     the jet wake and the hadrons, create the [analysis environment](analysis-env.md) next to
     this one, from your glacier-analysis clone (it clones glacier, and glacier-contrib for the
     scripts):
     `~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3`
     (a Python 3.10 or later; Apple's `python3` is 3.9). Its visualization stack is installed by
-    default. [How, step by step](../python/visualization.md#requirements).
+    default. [How, step by step](../contribs/visualization.md#requirements).
 
 ## Jupyter and VS Code
 
