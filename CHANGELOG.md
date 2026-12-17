@@ -11,6 +11,16 @@ stack was js-contrib's: its release notes are in
 
 ### New
 
+- **A Contribs section on the site** (`contribs/`) for glacier-contrib's modules:
+  - an overview, with where the models come from and how to install glacier-contrib;
+  - a new page, *3+1D FNO hydro* (PyFnoHydro3d: the FNO as the hydro of a job, MATTER + LBT in
+    its medium, the file and live routes, log, time and GPU memory, limits);
+  - *2+1D FNO hydro* (renamed from "Live PyTorch FNO hydro", with the publication), *FastHydro*
+    and *3D visualization*, moved from Python.
+
+  The old `python/...` addresses redirect (`mkdocs-redirects`, added to
+  `docs/site/requirements.txt`). Reference › glacier-contrib is now *Repositories and versions*,
+  with glacier-ml-fno. The pages link to glacier-ml-fno's site where it covers the models.
 - **`pyglacier.evolution_layout`: the layout of the hydro-evolution files, for readers.** Which
   dataset holds which evolution (`arr`, `arr_bg`, `both`), their freeze-out vectors and the
   file's freeze-out convention (`live_frames`), the grid attributes, the shared-background row

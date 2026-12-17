@@ -160,6 +160,12 @@ plugins:
   # one line, each page is also written as Markdown next to its HTML (run/auau-jet/index.md), and
   # /llms-full.txt holds all of them in one file. A page added to the nav needs a line here
   # too; docs/site/_tools/llms_nav_check.py warns (an error with --strict) when one is missing.
+  # pages that moved: their old addresses forward to the new ones
+  - redirects:
+      redirect_maps:
+        python/fno.md: contribs/fno.md
+        python/fasthydro.md: contribs/fasthydro.md
+        python/visualization.md: contribs/visualization.md
   - llmstxt:
       full_output: llms-full.txt
       # the cleaning is done in the preprocess module, which keeps the labels of content tabs
@@ -225,9 +231,6 @@ plugins:
           - python/index.md: overview of pyglacier, the Python package
           - python/pythonic.md: the Pythonic interface, events in a Python loop as numpy arrays
           - python/modules.md: writing X-SCAPE modules (energy loss, hydro, writers, ...) in Python
-          - python/fno.md: a PyTorch FNO as live hydro module
-          - python/fasthydro.md: the fast finite-volume hydro with the real jet energy-loss chain
-          - python/visualization.md: 3D rendering of events with PyVista
         Python API:
           - python/api/index.md: the API pages in the order of the site (run, write, analyse, ROOT/bulk/FNO, C++) and how to read them
           - python/api/run.md: per_event, JobDir, run_jetscape, modules in Python (@js.module), with examples
@@ -235,6 +238,12 @@ plugins:
           - python/api/analyse.md: HadronFileReader (histograms, the wake, single events, pT-hat windows), FastJet, HadronArray and awkward, ParticlizeFile, the hydro pair, the decay levels (decay_to, jetscape.decays) and the HepMC3 converter, with examples
           - python/api/bulk.md: the ROOT bulk reader and writer, the FNO4d HDF5 schema, its layout for readers (evolution_layout), compression and rechunking, PyFNOHydro, numpy and torch conversions
           - python/api/core.md: pyjetscape_core, the C++ bindings with every class and method, and the methods the Pythonic layer adds
+        Contribs:
+          - contribs/index.md: glacier-contrib's modules (the FNO hydros, FastHydro, Visualization), where the FNO models come from (Zenodo, glacier-ml-fno) and installing glacier-contrib
+          - contribs/fno3d.md: the 3+1D FNO of glacier-ml-fno as the hydro of a job (PyFnoHydro3d's CustomModuleFnoHydro3d) with 3D MC-Glauber, the string stage in MUSIC to tau = 0.5 fm/c, the FNO, SurfaceFinder and iSS; run_fno_live.py, its XML and options, the models on the OSDF, time and GPU memory, checks against MUSIC, limits
+          - contribs/fno.md: the published 2+1D FNO hydro (Phys. Rev. C 113, 014904), a PyTorch FNO as live hydro module (PyFNOHydro), the C++ FnoHydro, the Zenodo models
+          - contribs/fasthydro.md: the fast finite-volume hydro with the real jet energy-loss chain
+          - contribs/visualization.md: 3D rendering of events with PyVista
         Rivet / HepMC:
           - rivet/index.md: the hadron files as HepMC3 with decay history and Rivet on them, a quick start, what the decay history gives (pi0 from the record, prompt photons)
           - rivet/hepmc.md: glacier-to-hepmc3, its options, what an event holds (statuses, holes, beams, weights, cross sections, heavy-ion record), sample 0 only, the decay level, the graph checks
@@ -265,7 +274,7 @@ plugins:
           - reference/index.md: index of the look-up pages
           - reference/commands.md: every command GLACIER installs and which install has it (pyglacier's glacier-* commands everywhere, glacier-prod among them, the container's, the Mac wheel's, a checkout's tools/glacier), and the scripts in production/ and tools/
           - reference/tools.md: prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
-          - reference/contribs.md: the contribs, repositories, images and versions that belong together
+          - reference/contribs.md: the repositories and images of a working setup (glacier-ml-fno among them) and the versions that belong together
           - reference/changes.md: GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
           - reference/site.md: building and publishing this site
 
@@ -331,9 +340,6 @@ nav:
       - python/index.md
       - The Pythonic interface: python/pythonic.md
       - Writing modules in Python: python/modules.md
-      - Live PyTorch FNO hydro: python/fno.md
-      - FastHydro: python/fasthydro.md
-      - 3D visualization: python/visualization.md
       - Python API:
           - python/api/index.md
           - Run events: python/api/run.md
@@ -341,6 +347,12 @@ nav:
           - Analyse the files: python/api/analyse.md
           - ROOT, bulk and FNO files: python/api/bulk.md
           - C++ bindings: python/api/core.md
+  - Contribs:
+      - contribs/index.md
+      - 3+1D FNO hydro: contribs/fno3d.md
+      - "2+1D FNO hydro": contribs/fno.md
+      - FastHydro: contribs/fasthydro.md
+      - 3D visualization: contribs/visualization.md
   - Rivet / HepMC:
       - rivet/index.md
       - HepMC3 from the hadron files: rivet/hepmc.md
@@ -366,6 +378,6 @@ nav:
       - Commands: reference/commands.md
       - Tools: reference/tools.md
       - AI assistants: reference/ai-assistants.md
-      - Contribs and repositories: reference/contribs.md
+      - Repositories and versions: reference/contribs.md
       - Changes: reference/changes.md
       - Building this site: reference/site.md

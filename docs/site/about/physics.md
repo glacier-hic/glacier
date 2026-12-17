@@ -545,7 +545,7 @@ MUSIC's own surface for 100 Au+Au events
   flow harmonics.
 - The jet wake keeps its shape but comes out about 10 % low.
 
-The fast finite-volume solver [FastHydro](../python/fasthydro.md) agrees with MUSIC to about
+The fast finite-volume solver [FastHydro](../contribs/fasthydro.md) agrees with MUSIC to about
 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It
 samples hadrons with ideal Cooper–Frye only.
 

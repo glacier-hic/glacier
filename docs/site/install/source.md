@@ -6,7 +6,7 @@ freestream-milne, glacier-contrib, the LBT tables), `tools/glacier fetch` puts e
 under `external/`, and `tools/glacier build` compiles X-SCAPE with pyglacier's bindings in the
 `js_fno` conda environment. You need it to change C++ (X-SCAPE modules, MUSIC4GPU, iSS,
 3dMCGlauber), the bindings or the `pyglacier` package, to use the C++ FNO hydro (FnoHydro,
-through LibTorch) or the live PyTorch FNO hydro, and for ROOT output. If you only want to run
+through LibTorch) or the 2+1D FNO hydro, and for ROOT output. If you only want to run
 productions, write scripts and Python modules, or analyse, the [container](container.md) or the
 [Mac wheel](mac.md) gets you there without compiling.
 
@@ -135,7 +135,7 @@ the other components in its `external_packages/` (glacier-contrib as
 
 glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch
 has run. The script of step 2 installs them only when the fetch ran before it, so in this order
-install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](../reference/contribs.md#installing-glacier-contrib)):
+install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](../contribs/index.md#installing-glacier-contrib)):
 
 ```bash
 pip install -e "external/xscape/external_packages/js-contrib[fno]"
@@ -196,9 +196,9 @@ export TORCH_CMAKE=$(python -c 'import torch; print(torch.utils.cmake_prefix_pat
 python tools/glacier build --preset cuda-fno
 ```
 
-The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro),
+The 2+1D FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro),
 glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment,
-which `js_fno` has: [Live PyTorch FNO hydro](../python/fno.md).
+which `js_fno` has: [2+1D FNO hydro](../contribs/fno.md).
 
 ## 5. Install and check `pyglacier`
 

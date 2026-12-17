@@ -2,8 +2,8 @@
 
 The hydro evolution itself, cell by cell and frame by frame, as ROOT files or as the HDF5 schema
 the FNO models train on, and the PyTorch hydro module that runs such a model inside X-SCAPE. The
-guides are [ROOT and C++](../../analysis/root.md), [Live PyTorch FNO hydro](../fno.md) and
-[FastHydro](../fasthydro.md).
+guides are [ROOT and C++](../../analysis/root.md), [2+1D FNO hydro](../../contribs/fno.md) and
+[FastHydro](../../contribs/fasthydro.md).
 
 ## Examples
 
@@ -61,7 +61,7 @@ listed under `EvolutionHistory` on [C++ bindings](core.md).
 holds which evolution (`arr`, `arr_bg`, `both`), their freeze-out vectors and the file's
 freeze-out convention (`live_frames`), the grid attributes, and the shared-background row
 views with the events that own each background. `PairFile` reads through it, and so does
-glacier-ml-fno's `EvolutionArray`, the lazy reader its training uses.
+glacier-ml-fno's [`EvolutionArray`](https://glacier-hic.github.io/glacier-ml-fno/data/reader/), the lazy reader its training uses.
 `tests/pyglacier/test_evolution_layout.py` writes a small file with each writer and reads it
 back through this module.
 
@@ -82,7 +82,7 @@ with Blosc-zstd, and a 5-frame window read 5× faster.
 `PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro`
 ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro),
 `pip install -e ".[fno]"` in a glacier-contrib clone); `pyglacier.fno_hydro` forwards to it with a
-DeprecationWarning. The guide: [Live PyTorch FNO hydro](../fno.md).
+DeprecationWarning. The guide: [2+1D FNO hydro](../../contribs/fno.md).
 
 ## Conversions
 

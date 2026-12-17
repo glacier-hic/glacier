@@ -1,4 +1,18 @@
-# Live PyTorch FNO hydro
+# 2+1D FNO hydro
+
+!!! abstract "Published"
+    The 2+1D FNO hydro, its models and their comparison with MUSIC are published:
+    D. Stewart and J. Putschke, *Fast prediction of the hydrodynamic QGP evolution in
+    ultrarelativistic heavy-ion collisions using Fourier neural operators*,
+    [Phys. Rev. C 113, 014904 (2026)](https://doi.org/10.1103/jsh8-6tm7),
+    [arXiv:2507.23598](https://arxiv.org/abs/2507.23598). The trained models and their training
+    data are on [Zenodo](https://doi.org/10.5281/zenodo.16647726)
+    ([below](#where-the-models-come-from)). If you use them, cite the paper
+    ([Publications and citing](../about/references.md)).
+
+!!! tip "3+1D"
+    The 3+1D FNO of glacier-ml-fno, with 3D MC-Glauber and the string deposition, is on
+    [3+1D FNO hydro](fno3d.md). It has no publication yet.
 
 [`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) is a hydro module written in Python and backed by a PyTorch Fourier neural operator
 (FNO). It takes the initial condition from the pre-equilibrium stage, predicts the whole
@@ -7,9 +21,7 @@ and builds the freeze-out surface, so Matter, LBT and iSS run on the prediction 
 would on MUSIC. Use it to test a surrogate model against the full event: jet quenching and
 hadron observables on the predicted medium, side by side with MUSIC. Because the model can be a
 live `torch.nn.Module`, you can do this in the same Python session in which you train it, with no
-export step. The method and the 2+1D models are described in
-[Phys. Rev. C 113, 014904 (2026)](https://doi.org/10.1103/jsh8-6tm7)
-(arXiv:2507.23598).
+export step.
 
 ## How it works
 
@@ -79,14 +91,14 @@ evo = bulk_info_to_numpy(hydro.get_bulk_info(), n_features=4)  # (ntau+1, nx, ny
 surface = hydro.get_surface_cells()                             # what iSS samples
 ```
 
-Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](pythonic.md#running-events)):
+Run it from the X-SCAPE build directory (or inside a [`js.JobDir`](../python/pythonic.md#running-events)):
 TrentoInitial and the other C++ modules read their tables from there. [`run_manual`][pyglacier.run_jetscape.run_manual] takes a
 pipeline built in Python; the user XML must set
 `<enableAutomaticTaskListDetermination>false</enableAutomaticTaskListDetermination>`. FnoHydro's
 [`config/jetscape_user_root_bulk_test.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/FnoHydro/config/jetscape_user_root_bulk_test.xml)
 is such a file, with a Trento initial state and a `<Hydro><FNO>` block. For jet
 energy loss and hadronization on the predicted medium, add the managers by hand as on
-[Writing modules in Python](modules.md#a-worked-example-an-energy-loss-module), with
+[Writing modules in Python](../python/modules.md#a-worked-example-an-energy-loss-module), with
 `create_module("Matter")` and `create_module("ColorlessHadronization")` inside them, or use
 `js.per_event(..., tasks=[...])` to read each event's results.
 
@@ -173,7 +185,7 @@ python ../external_packages/js-contrib/contribs/PyFNOHydro/example/python_fno_te
 `--no-plots` skips matplotlib.
 
 PyTorch is not part of the [container](../install/container.md) or the
-[Mac wheel](../install/mac.md) environment: glacier-contrib's `fno` extra adds PyFNOHydro and PyTorch ([Installing glacier-contrib](../reference/contribs.md#installing-glacier-contrib);
+[Mac wheel](../install/mac.md) environment: glacier-contrib's `fno` extra adds PyFNOHydro and PyTorch ([Installing glacier-contrib](../contribs/index.md#installing-glacier-contrib);
 it is not on PyPI), or use the `js_fno` conda environment of a [source build](../install/source.md),
 which has both (its install script installs glacier-contrib).
 
@@ -264,8 +276,9 @@ ROOT step in between:
 
 ## Next steps
 
-- [Writing modules in Python](modules.md): the module interface `PyFNOHydro` is built on.
+- [3+1D FNO hydro](fno3d.md): the 3+1D FNO of glacier-ml-fno as the hydro of a job.
+- [Writing modules in Python](../python/modules.md): the module interface `PyFNOHydro` is built on.
 - [FastHydro](fasthydro.md): a 3+1D hydro solver in PyTorch with the jet-deposition workflow.
 - [Au+Au jets (two stages)](../run/auau-jet.md): the GPU production of training pairs.
-- [Python API → ROOT, bulk and FNO files](api/bulk.md): `PyFNOHydro`, the FNO4d schema
+- [Python API → ROOT, bulk and FNO files](../python/api/bulk.md): `PyFNOHydro`, the FNO4d schema
   writers and the numpy and torch conversions, class by class.

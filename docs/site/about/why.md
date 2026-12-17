@@ -60,11 +60,11 @@ GLACIER provides both sides of this:
 - **Training data.** The productions resample MUSIC's evolution (energy density and flow
   velocity, every 0.1 fm/c) onto a fixed output grid chosen in a YAML file, and store
   background/jet pairs, so a 3+1D surrogate can learn both the medium and the jet's wake.
-  [FastHydro](../python/fasthydro.md), a fast 3+1D finite-volume solver running the same
+  [FastHydro](../contribs/fasthydro.md), a fast 3+1D finite-volume solver running the same
   jet-deposition chain, produces such pairs cheaply.
 - **Using a trained model in the chain.** `FnoHydro` replaces MUSIC with an FNO in C++
   (through LibTorch), and [`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) runs a PyTorch model live from Python. See
-  [Python and machine learning](python-ml.md) and [Live PyTorch FNO hydro](../python/fno.md).
+  [Python and machine learning](python-ml.md) and [2+1D FNO hydro](../contribs/fno.md).
 
 ### 4. Python access to the whole framework
 
@@ -115,7 +115,7 @@ puts them together; pyglacier's bindings are built inside X-SCAPE's tree. The co
 (FastHydro, FnoHydro, PyFNOHydro, Visualization) live in [glacier-contrib](https://github.com/glacier-hic/glacier-contrib), to X-SCAPE what
 fastjet-contrib is to FastJet: contributions in their own repository that plug into the
 framework. Up to v1.9 this was js-contrib, fetched by X-SCAPE's `get_js_contrib.sh`. The full list of components and repositories is in
-[Contribs and repositories](../reference/contribs.md).
+[Repositories and versions](../reference/contribs.md).
 
 ```mermaid
 flowchart TB
