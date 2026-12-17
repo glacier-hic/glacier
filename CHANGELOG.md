@@ -25,6 +25,15 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **X-SCAPE pinned at `0ddf8a7`** ([glacier-hic/X-SCAPE#6](https://github.com/glacier-hic/X-SCAPE/pull/6)).
+  When the SurfaceFinder's lattice is the stored grid (same steps and node count, as for the FNO
+  grid at its own spacing), the node temperatures are read from the stored cells instead of
+  interpolated at them: that table was 83 % of the 3+1D search (profiled), 2.2 s → 0.5 s per
+  surface on the GB10. The surface is the same up to float rounding (cell count and energy per η
+  window equal, flow within 1e-5 at |η| < 3; smooth Cooper–Frye spectra and v_n within 1e-8), not
+  bit for bit: hadron files made before (e.g. the FNO hadronic validation's A5, with `c3d66ae`) are
+  reproduced to that precision. Other lattices are unchanged bit for bit. Rebuild with
+  `tools/glacier build --preset cuda`.
 - **X-SCAPE pinned at `c3d66ae`** ([glacier-hic/X-SCAPE#5](https://github.com/glacier-hic/X-SCAPE/pull/5)).
   The SurfaceFinder's 3+1D search reads each cube's corners from a table computed once per
   lattice node: 30 s → 2.2 s per surface on the 64 × 64 × 32 × 112 grid (GB10), the surface the
