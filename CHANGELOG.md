@@ -23,6 +23,16 @@ stack was js-contrib's: its release notes are in
   rebuilding row views; everything else is copied unchanged. On a 25-event FNO4d file:
   939 → 658 MiB, a 5-frame window read 5× faster.
 
+### Changed
+
+- **X-SCAPE pinned at `c3d66ae`** ([glacier-hic/X-SCAPE#5](https://github.com/glacier-hic/X-SCAPE/pull/5)).
+  The SurfaceFinder's 3+1D search reads each cube's corners from a table computed once per
+  lattice node: 30 s → 2.2 s per surface on the 64 × 64 × 32 × 112 grid (GB10), the surface the
+  same up to float rounding. Its surface cells now carry net baryon, charge and strangeness
+  densities of 0; they were uninitialised, and iSS read the garbage (up to 1e18) as its baryon
+  density for every surface built from a stored evolution. Rebuild with
+  `tools/glacier build --preset cuda`.
+
 ## 1.2.0 (2026-12-14)
 
 New tools for campaigns and clusters, a smaller memory footprint, no physics change: the files of
