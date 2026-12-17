@@ -31,7 +31,12 @@ stack was js-contrib's: its release notes are in
   same up to float rounding. Its surface cells now carry net baryon, charge and strangeness
   densities of 0; they were uninitialised, and iSS read the garbage (up to 1e18) as its baryon
   density for every surface built from a stored evolution. Rebuild with
-  `tools/glacier build --preset cuda`.
+  `tools/glacier build --preset cuda` (done for the GB10's `build_gpu` on 2026-12-17: glacier's
+  tests pass, the surface bit for bit as the PR's build). Both came up in the hadronic validation
+  of glacier-ml-fno's 3+1D FNO (MUSIC and FNO evolutions through the same SurfaceFinder and iSS,
+  glacier-contrib's PyFnoHydro3d), which zeroes the three densities itself for older builds.
+  X-SCAPE's `RELEASE_NOTES.md` lists both under #5 (its commit `de3bf51`, notes only, is not
+  pinned).
 
 ## 1.2.0 (2026-12-14)
 
