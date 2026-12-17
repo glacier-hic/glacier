@@ -1,6 +1,6 @@
 # ROOT, bulk and FNO files
 
-The hydro evolution itself, cell by cell and frame by frame, as ROOT files or as the HDF5 schema the FNO models train on, and the PyTorch hydro module that runs such a model inside X-SCAPE. The guides are [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md), [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md) and [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
+The hydro evolution itself, cell by cell and frame by frame, as ROOT files or as the HDF5 schema the FNO models train on, and the PyTorch hydro module that runs such a model inside X-SCAPE. The guides are [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md), [2+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno/index.md) and [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md).
 
 ## Examples
 
@@ -618,9 +618,117 @@ python -m pyglacier.repad_h5 run*/hydro_evo.h5 --dry-run
 
 This is the h5-to-h5 counterpart of `root2hdf5/root_to_hdf5.py --global-ntau`. It lives in its own module rather than in `fno_h5_writer` so that `python -m` does not re-import a module the package `__init__` has already loaded.
 
+### The layout, for readers
+
+`pyglacier.evolution_layout` is what a reader needs to know about these files: which dataset holds which evolution (`arr`, `arr_bg`, `both`), their freeze-out vectors and the file's freeze-out convention (`live_frames`), the grid attributes, and the shared-background row views with the events that own each background. `PairFile` reads through it, and so does glacier-ml-fno's [`EvolutionArray`](https://glacier-hic.github.io/glacier-ml-fno/data/reader/), the lazy reader its training uses. `tests/pyglacier/test_evolution_layout.py` writes a small file with each writer and reads it back through this module.
+
+### `pyglacier.evolution_layout`
+
+python/pyglacier/evolution_layout.py
+
+The layout of glacier's hydro-evolution HDF5 files (the FNO4d schema), in one place: which datasets hold which evolution, their freeze-out vectors, the grid attributes, the freeze-out convention, and the shared-background views. Facts about the files only -- no reading policy (batches, caches, windows): that belongs to the readers, `pyglacier.pair_h5.PairFile` here and glacier-ml-fno's `EvolutionArray`.
+
+The writers (`pyglacier.fno_h5_writer.FnoH5Writer`, `H5BulkWriter`, `PairH5Writer`) produce this layout; `tests/pyglacier/test_evolution_layout.py` writes a small file with each and reads it back through this module, so a format change shows up there first. Pure h5py and numpy.
+
+Evolutions
+
+`arr` the evolution of a hydro file, or the jet leg of a pair file `arr_bg` the background leg of a pair file: the same initial condition, no jet
+
+Both are `(nevents, 4, nx, ny, neta, ntau)`, channels (e, vx, vy, vz); `key="both"` stands for `("arr_bg", "arr")`, read interleaved event by event. Each has its own freeze-out vectors (`freezeout_names`).
+
+Shared backgrounds (`bg_layout = "shared"`): with X-SCAPE's setReuseHydro several jet events share one background. `arr_bg_store` then holds each background once, in the row of its first event, `arr_bg_rows` maps every event to its row, and `arr_bg` is a virtual dataset (a *row view*, attributes `row_view_of` and `row_view_rows`) that reads like the full layout. Read `arr_bg`, never the store. `diag/bg_id` names, per event, the event that owns its background (`background_ids`, `unique_bg_indices`).
+
+Freeze-out convention (root attribute `freezeout_convention_id`)
+
+`frames_written` `ntau_freezeout` = the frames that hold fluid (glacier's writers) `legacy_plus_one` one more than that (RootBulkWriter, fast_data, the FNO4d data files); also what a file without the attribute is taken to be `live_frames` gives the frames that hold fluid either way; after them every frame of the event is zero.
+
+#### `resolve_keys(key) -> tuple`
+
+A key as given in a config -> the tuple of evolutions to read.
+
+`"arr"` -> `("arr",)`; `"both"` -> `BOTH_KEYS`; a list -> as given.
+
+#### `resolve_unique_bg(keys, unique_bg) -> tuple`
+
+One bool per key: keep only the events that own their background.
+
+None = on for `arr_bg`, off otherwise; a bool applies to every key; a dict `{key: bool | None}` sets it per key (keys it leaves out follow the None rule).
+
+#### `key_label(keys) -> str`
+
+A readable name of a key tuple: `"arr_bg"` or `"arr_bg+arr"`.
+
+#### `freezeout_names(key) -> tuple`
+
+(ntau_freezeout name, tau_freezeout name) of evolution `key`.
+
+`arr` -> no suffix; `arr_bg` -> `_bg`; any other key K -> `_K`.
+
+#### `freezeout_convention(attrs) -> str`
+
+The file's freeze-out convention (see the module docstring); `attrs` is a file's root attributes or a dict of them.
+
+#### `freezeout_offset(attrs) -> int`
+
+What `ntau_freezeout` counts beyond the frames that hold fluid: 0 or 1.
+
+#### `live_frames(f, key=DEFAULT_KEY, events=None)`
+
+The frames of evolution `key` that hold fluid, per event, from its `ntau_freezeout` and the file's convention, clipped to [0, ntau]; `events` selects file-local events (default all). None if the file has no freeze-out vector for `key` (then derive it from the data).
+
+#### `grid(attrs) -> dict`
+
+The grid attributes present (`GRID_KEYS`), as plain Python numbers.
+
+#### `evolution_names(f) -> list`
+
+The 6-D evolutions of an open file that can be read as a key. Leaves out the stores behind row views (`arr_bg_store`): read the view.
+
+#### `check_evolution(f, path, key)`
+
+Raise if `key` is not a readable evolution of the open file `f`.
+
+KeyError: missing (lists the evolutions present). ValueError: `key` is the store behind a row view, or a row view out of step with its store (a file whose writer did not finish, or a store resized by a tool that does not rebuild views).
+
+#### `background_ids(f, n)`
+
+File-local index of the event that owns each event's background, (n,) float64.
+
+From `diag/bg_id`; for a shared-layout file without it, from `arr_bg_rows` (the store row is the owner's index). NaN where neither says (diag not written for that event). None if the file records no background sharing (fast_data / FastHydro files, glacier files without hydro reuse).
+
+#### `unique_bg_indices(f, n)`
+
+File-local indices of the events that own their background, or None ("keep all": the file records no sharing). An event whose bg_id is NaN is kept.
+
+### One frame per chunk
+
+`python -m pyglacier.rechunk_h5` rewrites files that store a whole event per chunk (the FNO4d data files, fast_data and FastHydro output, files converted from ROOT) with one τ frame per chunk, as glacier's writers do, so that reading a few frames, a crop or one channel no longer decompresses the whole event. On a 25-event FNO4d file (65 × 65 × 33 × 39): 939 → 658 MiB with Blosc-zstd, and a 5-frame window read 5× faster.
+
+### `pyglacier.rechunk_h5`
+
+python/pyglacier/rechunk_h5.py
+
+Rewrite evolution HDF5 files with one tau frame per chunk, `(1, 4, nx, ny, neta, 1)`, the layout glacier's writers produce. A reader that asks for a few frames, a crop or one channel then decompresses only those. Files that store a whole event per chunk (the FNO4d data files, fast_data and FastHydro output, files converted from ROOT) decompress the whole event for any read.
+
+```text
+python -m pyglacier.rechunk_h5 data/dAu_25ev_mb.h5 -o data/rechunked/
+python -m pyglacier.rechunk_h5 run*/*.h5 --in-place
+python -m pyglacier.rechunk_h5 FILE --compression lzf --dry-run
+```
+
+Every stored 6-D evolution (`arr`, `arr_bg`, `arr_bg_store`) is rewritten event by event (memory: one event) with `--compression` (default: the writers' default, Blosc-zstd with byte shuffle); frames after an event's last non-zero frame are left unwritten (they read as 0, as in the writers' files). The datasets keep their attributes; `compression` names the new filter, `tau_axis` is set. Row views (`arr_bg` over `arr_bg_store`) are rebuilt over the rechunked store. Everything else -- root attributes, freeze-out vectors, `diag/`, `source/`, `shower/` -- is copied unchanged. `--in-place` writes `<file>.rechunk.part` and replaces the file at the end. Files whose evolutions are already one frame per chunk are skipped unless `--force`.
+
+#### `frame_chunked(f) -> bool`
+
+True if every stored evolution of the open file is one tau frame per chunk.
+
+#### `rechunk(src, dst, *, compression=DEFAULT, force=False, verbose=True) -> bool`
+
+Write `src` to `dst` with frame chunks; False (nothing written) if `src` is already frame-chunked and not `force`. `dst` may equal `src` (in place).
+
 ## The PyTorch hydro module
 
-`PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro` ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), `pip install -e ".[fno]"` in a glacier-contrib clone); `pyglacier.fno_hydro` forwards to it with a DeprecationWarning. The guide: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
+`PyFNOHydro` and `fno_config_from_xml` are glacier-contrib's `pyfnohydro` ([`contribs/PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), `pip install -e ".[fno]"` in a glacier-contrib clone); `pyglacier.fno_hydro` forwards to it with a DeprecationWarning. The guide: [2+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno/index.md).
 
 ## Conversions
 

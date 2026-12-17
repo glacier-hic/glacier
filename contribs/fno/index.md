@@ -1,6 +1,14 @@
-# Live PyTorch FNO hydro
+# 2+1D FNO hydro
 
-[`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) is a hydro module written in Python and backed by a PyTorch Fourier neural operator (FNO). It takes the initial condition from the pre-equilibrium stage, predicts the whole space-time evolution of the medium in one forward pass, stores it in X-SCAPE's evolution history and builds the freeze-out surface, so Matter, LBT and iSS run on the prediction exactly as they would on MUSIC. Use it to test a surrogate model against the full event: jet quenching and hadron observables on the predicted medium, side by side with MUSIC. Because the model can be a live `torch.nn.Module`, you can do this in the same Python session in which you train it, with no export step. The method and the 2+1D models are described in [Phys. Rev. C 113, 014904 (2026)](https://doi.org/10.1103/jsh8-6tm7) (arXiv:2507.23598).
+Published
+
+The 2+1D FNO hydro, its models and their comparison with MUSIC are published: D. Stewart and J. Putschke, *Fast prediction of the hydrodynamic QGP evolution in ultrarelativistic heavy-ion collisions using Fourier neural operators*, [Phys. Rev. C 113, 014904 (2026)](https://doi.org/10.1103/jsh8-6tm7), [arXiv:2507.23598](https://arxiv.org/abs/2507.23598). The trained models and their training data are on [Zenodo](https://doi.org/10.5281/zenodo.16647726) ([below](#where-the-models-come-from)). If you use them, cite the paper ([Publications and citing](https://glacier-hic.github.io/glacier/about/references/index.md)).
+
+3+1D
+
+The 3+1D FNO of glacier-ml-fno, with 3D MC-Glauber and the string deposition, is on [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md). It has no publication yet.
+
+[`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro) (glacier-contrib's `pyfnohydro`) is a hydro module written in Python and backed by a PyTorch Fourier neural operator (FNO). It takes the initial condition from the pre-equilibrium stage, predicts the whole space-time evolution of the medium in one forward pass, stores it in X-SCAPE's evolution history and builds the freeze-out surface, so Matter, LBT and iSS run on the prediction exactly as they would on MUSIC. Use it to test a surrogate model against the full event: jet quenching and hadron observables on the predicted medium, side by side with MUSIC. Because the model can be a live `torch.nn.Module`, you can do this in the same Python session in which you train it, with no export step.
 
 ## How it works
 
@@ -73,7 +81,7 @@ Pitfalls of the live model
 - **The grid must be the model's.** `nx`, `ny`, `ntau`, `x_min`, `y_min`, `dtau` and `n_features` must match what the model was trained on; nothing checks this for you. `dx = -2 x_min / nx`.
 - **The model runs on `config["device"]`**, and `PyFNOHydro` moves your model there (`net.to(device)` moves the object itself, not a copy).
 - **A pre-equilibrium module is required** before `PyFNOHydro` (`NullPreDynamics` will do); τ₀ is its end time, not a config key.
-- **The evolution is 2+1D, boost-invariant.** Higher-dimensional models need their own module (see [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md) for a 3+1D Python hydro).
+- **The evolution is 2+1D, boost-invariant.** Higher-dimensional models need their own module (see [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md) for a 3+1D Python hydro).
 - The log line `Unrecognized hydro module id:PyFNOHydro` is a harmless warning.
 - One forward pass per event runs with the GIL held; the heavy work is inside torch.
 
@@ -129,7 +137,7 @@ python ../external_packages/js-contrib/contribs/PyFNOHydro/example/python_fno_te
 
 `--config-source dict|python-xml|jetscape-xml` picks one of the three configuration routes above, `--user` another user XML (default: FnoHydro's `config/jetscape_user_root_bulk_test.xml`), `--no-plots` skips matplotlib.
 
-PyTorch is not part of the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) environment: glacier-contrib's `fno` extra adds PyFNOHydro and PyTorch ([Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib); it is not on PyPI), or use the `js_fno` conda environment of a [source build](https://glacier-hic.github.io/glacier/install/source/index.md), which has both (its install script installs glacier-contrib).
+PyTorch is not part of the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) environment: glacier-contrib's `fno` extra adds PyFNOHydro and PyTorch ([Installing glacier-contrib](https://glacier-hic.github.io/glacier/contribs/#installing-glacier-contrib); it is not on PyPI), or use the `js_fno` conda environment of a [source build](https://glacier-hic.github.io/glacier/install/source/index.md), which has both (its install script installs glacier-contrib).
 
 ## Utilities: the evolution as arrays and tensors
 
@@ -187,11 +195,12 @@ A model is only as good as its training set, and GLACIER's productions write it 
 
 - **Hydro only:** `prod_hydro` writes one MUSIC evolution per event (`H5BulkWriter`). Its medium's string parameters became the RHIC bulk tune on 2026-12-02: Hydro evolutions made before and after are not the same medium: do not mix them in one training set.
 - **Jet + medium pairs:** `prod_jet` runs the two-stage hydro: MUSIC_1 evolves the background, Matter + LBT lose energy in it, and MUSIC_2 evolves the **same** initial condition with the lost energy deposited. Each event is written as a pair: `arr` (with the jet), `arr_bg` (without), the droplets that were deposited (`source/droplets`) and the parton shower (`shower/`). `arr - arr_bg` is the jet's effect alone, the target of a deposition model. How to run it, also on clusters: [Au+Au jets (two stages)](https://glacier-hic.github.io/glacier/run/auau-jet/index.md).
-- **FastHydro** writes the same pair layout with a fast PyTorch solver, for large samples: [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
+- **FastHydro** writes the same pair layout with a fast PyTorch solver, for large samples: [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md).
 
 ## Next steps
 
+- [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md): the 3+1D FNO of glacier-ml-fno as the hydro of a job.
 - [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/index.md): the module interface `PyFNOHydro` is built on.
-- [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md): a 3+1D hydro solver in PyTorch with the jet-deposition workflow.
+- [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md): a 3+1D hydro solver in PyTorch with the jet-deposition workflow.
 - [Au+Au jets (two stages)](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): the GPU production of training pairs.
 - [Python API → ROOT, bulk and FNO files](https://glacier-hic.github.io/glacier/python/api/bulk/index.md): `PyFNOHydro`, the FNO4d schema writers and the numpy and torch conversions, class by class.

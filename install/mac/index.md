@@ -293,7 +293,7 @@ To analyse on another computer (Linux, an Intel Mac, a cluster) you need only th
 
 3D visualization is not in the wheel
 
-The wheel has neither PyVista nor the [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md) scripts (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`). For movies of the medium, the jet wake and the hadrons, create the [analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md) next to this one, from your glacier-analysis clone (it clones glacier, and glacier-contrib for the scripts): `~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3` (a Python 3.10 or later; Apple's `python3` is 3.9). Its visualization stack is installed by default. [How, step by step](https://glacier-hic.github.io/glacier/python/visualization/#requirements).
+The wheel has neither PyVista nor the [3D visualization](https://glacier-hic.github.io/glacier/contribs/visualization/index.md) scripts (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`). For movies of the medium, the jet wake and the hadrons, create the [analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/index.md) next to this one, from your glacier-analysis clone (it clones glacier, and glacier-contrib for the scripts): `~/glacier-work/glacier-analysis/env/setup_analysis_env.sh --python /opt/homebrew/bin/python3` (a Python 3.10 or later; Apple's `python3` is 3.9). Its visualization stack is installed by default. [How, step by step](https://glacier-hic.github.io/glacier/contribs/visualization/#requirements).
 
 ## Jupyter and VS Code
 

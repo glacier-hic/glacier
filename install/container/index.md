@@ -314,12 +314,12 @@ For the second form start Jupyter with `apptainer exec --env JUPYTER_IP=0.0.0.0 
 
 Each CUDA tag comes in flavours, marked by a suffix; suffixes combine (`cu126-slim-gcs`).
 
-| suffix  | what changes                                                            | for                                                                                     |
-| ------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| (none)  | the full image: productions, analysis packages, JupyterLab, the helpers | everything on this page                                                                 |
-| `-slim` | no analysis packages and no Jupyter; 0.6 GB smaller                     | production runs only                                                                    |
-| `-viz`  | adds pyvista/vtk with off-screen rendering                              | [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md) |
-| `-gcs`  | adds Google Cloud Storage for Python (`gcsfs`, `google-cloud-storage`)  | reading and writing `gs://`                                                             |
+| suffix  | what changes                                                            | for                                                                                       |
+| ------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| (none)  | the full image: productions, analysis packages, JupyterLab, the helpers | everything on this page                                                                   |
+| `-slim` | no analysis packages and no Jupyter; 0.6 GB smaller                     | production runs only                                                                      |
+| `-viz`  | adds pyvista/vtk with off-screen rendering                              | [3D visualization](https://glacier-hic.github.io/glacier/contribs/visualization/index.md) |
+| `-gcs`  | adds Google Cloud Storage for Python (`gcsfs`, `google-cloud-storage`)  | reading and writing `gs://`                                                               |
 
 Which variants are published at a given time is visible on [Docker Hub](https://hub.docker.com/r/ghcr.io/glacier-hic/glacier-prod/tags). Every image has Pelican/OSDF support (`pelicanfs` and the `pelican` command-line tool). The images contain neither ROOT nor PyTorch.
 

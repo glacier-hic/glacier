@@ -240,7 +240,7 @@ The pair files keep only `$e$` and `$\vec v$` on the output grid, without viscou
 - `$dN_{\rm ch}/d\eta$` agrees (+0.2 %), but identified yields, `$\langle p_T\rangle$` and `$v_n$` are off by 5–30 %, almost entirely from the missing `$\delta f$`: bulk `$\delta f$` sets the proton yield (−29 % without it) and `$\langle p_T\rangle$`, shear `$\delta f$` the flow harmonics.
 - The jet wake keeps its shape but comes out about 10 % low.
 
-The fast finite-volume solver [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md) agrees with MUSIC to about 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It samples hadrons with ideal Cooper–Frye only.
+The fast finite-volume solver [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md) agrees with MUSIC to about 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It samples hadrons with ideal Cooper–Frye only.
 
 ## 15. The event's other hard scatterings
 

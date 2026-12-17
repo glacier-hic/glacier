@@ -130,4 +130,4 @@ The 3+1D FNO work that the background/jet pair productions are made for has no p
 ## Next steps
 
 - [The physics](https://glacier-hic.github.io/glacier/about/physics/index.md): where each of these models enters.
-- [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md): all code repositories involved.
+- [Repositories and versions](https://glacier-hic.github.io/glacier/reference/contribs/index.md): all code repositories involved.

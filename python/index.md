@@ -16,7 +16,7 @@ flowchart TB
 - **pyjetscape_core** is the compiled extension: pybind11 bindings of X-SCAPE's classes (`JetScape`, `JetScapePerEvent`, `Parton`, `FourVector`, `PartonShower`, the module base classes, MUSIC, iSS access, ...) with their C++ names and argument order, so C++ code ports line by line. Every module base class has a *trampoline*: a Python subclass runs as a real JETSCAPE module.
 - **The `pyglacier` package** is pure Python around it: event-loop drivers (pyglacier.run_jetscape), the shared code of the production drivers (pyglacier.prod) and their campaign runner (pyglacier.jobs), the HDF5 writers and readers of the productions, the analyses' building blocks ([Writing an analysis](https://glacier-hic.github.io/glacier/analysis/writing/index.md)), conversion helpers (pyglacier.utils), and pyglacier.paths / JobDir, which find the X-SCAPE tree and give each run a working directory. The HDF5 readers work without the compiled extension; `pyglacier.HAS_CORE` says whether it is there. `import jetscape` gives the same package (its name up to js-contrib v1.9), with a `DeprecationWarning`.
 - **The Pythonic layer** is installed onto the bound classes by `import pyglacier`: numpy record arrays instead of column indices, hadrons as one array per field, awkward views with `vector` kinematics, an event loop that is a context manager, and modules that declare their XML parameters. It only adds names, so code written against the bare bindings keeps working.
-- **glacier-contrib's Python modules** build on the package: [PyFNOHydro](https://glacier-hic.github.io/glacier/python/fno/index.md) (`pyfnohydro`, the live PyTorch FNO hydro, `pip install -e ".[fno]"` in a glacier-contrib clone) and [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md).
+- **glacier-contrib's Python modules** build on the package: the FNO hydros ([3+1D](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md), [2+1D](https://glacier-hic.github.io/glacier/contribs/fno/index.md)), [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md) and the [3D visualization](https://glacier-hic.github.io/glacier/contribs/visualization/index.md); see [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md).
 
 In code, `import pyglacier as js` gives the package and the Pythonic layer; the bound classes themselves are in `pyglacier.pyjetscape_core`:
 
@@ -132,9 +132,7 @@ Mode C is the one to use for analysis and for anything that reads results: only 
 
 - [The Pythonic interface](https://glacier-hic.github.io/glacier/python/pythonic/index.md): running events, the result arrays, hadrons, awkward, FastJet, showers.
 - [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/index.md): your own hard process, energy loss, hadronization, afterburner or writer, with a worked example.
-- [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md): a PyTorch Fourier neural operator as the hydro module.
-- [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md): MC-Glauber and a 3+1D hydro solver in PyTorch, with jet-deposition pairs.
-- [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md): the medium and the parton shower in PyVista.
+- [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md): the FNO hydros (3+1D and 2+1D), FastHydro and the 3D visualization, built on this package.
 - [Python API](https://glacier-hic.github.io/glacier/python/api/index.md): every class and function with its signature and documentation, generated from the source.
 
 The full reference of the bindings and the package is [`python/README.md`](https://github.com/glacier-hic/glacier/blob/main/python/README.md); all examples are listed in [`examples/README.md`](https://github.com/glacier-hic/glacier/blob/main/examples/README.md).

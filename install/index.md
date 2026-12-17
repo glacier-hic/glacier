@@ -44,7 +44,7 @@ The analyses are in their own repository
 
 The physics analyses (RAA, the jet wake, Z+jet, bulk and flow, O+O, Pb+Pb, the ROOT readers and the Rivet analyses) live in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), split from js-contrib with their history. Whichever setup you use, clone it and run the analyses from the clone: the analysis venv, the Mac wheel and the production container all carry the analysis packages, and a source build points it at its tree ([Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#the-three-environments)).
 
-**[Source build](https://glacier-hic.github.io/glacier/install/source/index.md)** (the `js_fno` conda environment). A glacier checkout: its manifest's components fetched (`tools/glacier fetch`) and built from source (`tools/glacier build`). This is the setup for changing C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the bindings or the `pyglacier` package, for the C++ FNO hydro (FnoHydro, through LibTorch), the live PyTorch FNO hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container `ghcr.io/glacier-hic/glacier-dev` provides the same build environment.
+**[Source build](https://glacier-hic.github.io/glacier/install/source/index.md)** (the `js_fno` conda environment). A glacier checkout: its manifest's components fetched (`tools/glacier fetch`) and built from source (`tools/glacier build`). This is the setup for changing C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the bindings or the `pyglacier` package, for the C++ FNO hydro (FnoHydro, through LibTorch), the 2+1D FNO hydro, and ROOT output. On Linux with an NVIDIA GPU, the dev container `ghcr.io/glacier-hic/glacier-dev` provides the same build environment.
 
 Keep them apart
 

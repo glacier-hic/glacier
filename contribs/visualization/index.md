@@ -222,6 +222,6 @@ The full documentation, with the reasoning behind every visual choice: [`contrib
 
 ## Next steps
 
-- [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md): make a pair file for `wake_pyvista.py` in minutes.
+- [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md): make a pair file for `wake_pyvista.py` in minutes.
 - [Au+Au jets (two stages)](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): MUSIC pairs and their hadron files.
 - [Hydro and hadrons together](https://glacier-hic.github.io/glacier/analysis/hydro-hadrons/index.md): the same files, analysed.

@@ -71,9 +71,6 @@ campaign and `glacier-hadronize` stage 2; every driver prints its options with `
 - [Python](https://glacier-hic.github.io/glacier/python/index.md): overview of pyglacier, the Python package
 - [The Pythonic interface](https://glacier-hic.github.io/glacier/python/pythonic/index.md): the Pythonic interface, events in a Python loop as numpy arrays
 - [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/index.md): writing X-SCAPE modules (energy loss, hydro, writers, ...) in Python
-- [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md): a PyTorch FNO as live hydro module
-- [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md): the fast finite-volume hydro with the real jet energy-loss chain
-- [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md): 3D rendering of events with PyVista
 
 ## Python API
 
@@ -81,8 +78,16 @@ campaign and `glacier-hadronize` stage 2; every driver prints its options with `
 - [Run events](https://glacier-hic.github.io/glacier/python/api/run/index.md): per_event, JobDir, run_jetscape, modules in Python (@js.module), with examples
 - [Write the files](https://glacier-hic.github.io/glacier/python/api/write/index.md): HadronH5Writer for your own runs, and the production writers (particlize, hadronize, hydro pair)
 - [Analyse the files](https://glacier-hic.github.io/glacier/python/api/analyse/index.md): HadronFileReader (histograms, the wake, single events, pT-hat windows), FastJet, HadronArray and awkward, ParticlizeFile, the hydro pair, the decay levels (decay_to, jetscape.decays) and the HepMC3 converter, with examples
-- [ROOT, bulk and FNO files](https://glacier-hic.github.io/glacier/python/api/bulk/index.md): the ROOT bulk reader and writer, the FNO4d HDF5 schema and compression, PyFNOHydro, numpy and torch conversions
+- [ROOT, bulk and FNO files](https://glacier-hic.github.io/glacier/python/api/bulk/index.md): the ROOT bulk reader and writer, the FNO4d HDF5 schema, its layout for readers (evolution_layout), compression and rechunking, PyFNOHydro, numpy and torch conversions
 - [C++ bindings](https://glacier-hic.github.io/glacier/python/api/core/index.md): pyjetscape_core, the C++ bindings with every class and method, and the methods the Pythonic layer adds
+
+## Contribs
+
+- [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md): glacier-contrib's modules (the FNO hydros, FastHydro, Visualization), where the FNO models come from (Zenodo, glacier-ml-fno) and installing glacier-contrib
+- [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md): the 3+1D FNO of glacier-ml-fno as the hydro of a job (PyFnoHydro3d's CustomModuleFnoHydro3d) with 3D MC-Glauber, the string stage in MUSIC to tau = 0.5 fm/c, the FNO, SurfaceFinder and iSS; run_fno_live.py, its XML and options, the models on the OSDF, time and GPU memory, checks against MUSIC, limits
+- [2+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno/index.md): the published 2+1D FNO hydro (Phys. Rev. C 113, 014904), a PyTorch FNO as live hydro module (PyFNOHydro), the C++ FnoHydro, the Zenodo models
+- [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md): the fast finite-volume hydro with the real jet energy-loss chain
+- [3D visualization](https://glacier-hic.github.io/glacier/contribs/visualization/index.md): 3D rendering of events with PyVista
 
 ## Rivet / HepMC
 
@@ -121,7 +126,7 @@ campaign and `glacier-hadronize` stage 2; every driver prints its options with `
 - [Reference](https://glacier-hic.github.io/glacier/reference/index.md): index of the look-up pages
 - [Commands](https://glacier-hic.github.io/glacier/reference/commands/index.md): every command GLACIER installs and which install has it (pyglacier's glacier-* commands everywhere, glacier-prod among them, the container's, the Mac wheel's, a checkout's tools/glacier), and the scripts in production/ and tools/
 - [Tools](https://glacier-hic.github.io/glacier/reference/tools/index.md): prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
-- [Contribs and repositories](https://glacier-hic.github.io/glacier/reference/contribs/index.md): the contribs, repositories, images and versions that belong together
+- [Repositories and versions](https://glacier-hic.github.io/glacier/reference/contribs/index.md): the repositories and images of a working setup (glacier-ml-fno among them) and the versions that belong together
 - [Changes](https://glacier-hic.github.io/glacier/reference/changes/index.md): GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
 - [Building this site](https://glacier-hic.github.io/glacier/reference/site/index.md): building and publishing this site
 

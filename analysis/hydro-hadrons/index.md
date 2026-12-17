@@ -108,7 +108,7 @@ with PairBrowser("AuAu_0_10_jet_seed0001.h5") as p:
     de = p.diff(0, 20)       # arr - arr_bg, energy density, frame 20: (nx, ny, neta)
 ```
 
-More about FastHydro and its notebooks: [FastHydro](https://glacier-hic.github.io/glacier/python/fasthydro/index.md). 3D views and movies of a pair file (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`): [3D visualization](https://glacier-hic.github.io/glacier/python/visualization/index.md).
+More about FastHydro and its notebooks: [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md). 3D views and movies of a pair file (`wake_pyvista.py`, `hydro_jet_particles_pyvista.py`): [3D visualization](https://glacier-hic.github.io/glacier/contribs/visualization/index.md).
 
 ## 3. The wake in the fluid, for a whole campaign
 
@@ -304,6 +304,6 @@ The study also lists its limits (the output grid ends at `$|\eta_s|$` = 5, where
 ## Next steps
 
 - Jets in the same events, and what the wake does to them: [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md).
-- The live FNO hydro these files train: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
+- The live FNO hydro these files train: [2+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno/index.md).
 - Making pair files: [Au+Au jets (two stages)](https://glacier-hic.github.io/glacier/run/auau-jet/index.md).
 - Every reader class and method, with examples: [Python API → Analyse the files](https://glacier-hic.github.io/glacier/python/api/analyse/index.md).

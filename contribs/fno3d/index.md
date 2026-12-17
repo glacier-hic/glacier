@@ -1,0 +1,215 @@
+# 3+1D FNO hydro
+
+[`PyFnoHydro3d`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFnoHydro3d) (glacier-contrib's `pyfnohydro3d`) runs a 3+1D Fourier neural operator (FNO) as the hydro of a GLACIER job. It works like MUSIC in the job: the 3D MC-Glauber strings go in, and out come the medium (the `bulk_info` that MATTER and LBT read) and the freeze-out surface that iSS samples. In between, the module deposits the strings up to τ = 0.5 fm/c and then predicts the whole evolution to τ = 11.6 fm/c in one forward pass on the GPU.
+
+The models come from [glacier-ml-fno](https://glacier-hic.github.io/glacier-ml-fno/), which trains them on GLACIER's MUSIC productions. Its site covers the models, the training, the evaluation and the trained runs. This page covers running one of them in a job.
+
+What it is valid for
+
+A model predicts the system it was trained on. The runs available now were trained on **Au+Au 0–10 % at 200 GeV** (the production `AuAu_0_10_v1`: 3D MC-Glauber with the RHIC bulk tune, MUSIC with the hotQCD EoS). Other systems, centralities or initial-state settings need a model trained on them. The freeze-out is ideal (no viscous corrections); see [Limits](#limits).
+
+## How it works
+
+```mermaid
+flowchart LR
+    IS["3D MC-Glauber<br/>(strings)"] --> PE["NullPreDynamics"]
+    PE --> F
+    subgraph F["CustomModuleFnoHydro3d"]
+        direction TB
+        M["string stage: MUSIC<br/>InitialProfile 131, τ = 0.4 → 0.7 fm/c"] --> H["the frame at τ = 0.5 fm/c<br/>on the FNO grid"]
+        H --> N["FNO: e, vx, vy, vz<br/>τ = 0.5 → 11.6 fm/c"]
+    end
+    F --> S["SurfaceFinder<br/>T_sw = 150 MeV"]
+    S --> ISS["iSS<br/>(bulk hadrons)"]
+    HP["PythiaGun"] --> J
+    F -- "medium" --> J["MATTER + LBT"]
+    J --> C["Colorless<br/>(jet hadrons)"]
+```
+
+Per event, `EvolveHydro()` of `FnoHydro3d`:
+
+1. **The string stage.** With 3D MC-Glauber, the strings deposit their energy into the fluid as they decelerate, from τ = 0.4 fm/c on. MUSIC does this deposition itself (`InitialProfile 131`), so the module runs its own MUSIC with the settings of the model's training production, for 0.3 fm/c only. This MUSIC is not a task of the job: you don't add it to the XML, and the jets, iSS and the writers never see it.
+1. **The hand-off.** It puts MUSIC's frame at τ = 0.5 fm/c on the FNO grid with the resampling the production writer used for the training files (`pyglacier.bulk_sources.event_array`). With the CPU string fill this input equals the training file's first frame bit for bit.
+1. **The prediction.** The FNO predicts e, vx, vy and vz on the grid of the training production (64 × 64 × 32 cells in x, y and ηs, 112 frames, dτ = 0.1 fm/c). The module undoes the training's normalization and crops what the training cropped (glacierfno's `FnoPredictor`).
+1. **The medium and its surface.** T, P and s come from the production's EoS (hotQCD, `EOS 91`). The evolution becomes the module's `bulk_info`, and X-SCAPE's SurfaceFinder builds the freeze-out surface at Tsw.
+
+## What you need
+
+- **A source build** of GLACIER with PyTorch and a GPU: the `js_fno` conda environment ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)). The container and the Mac wheel have no PyTorch.
+
+- **glacier-contrib** at GLACIER's pin (`glacier.lock.toml`), installed into that environment. `tools/glacier fetch` checks it out in `external/xscape/external_packages/js-contrib`, and the `js_fno` install scripts install it editable. For an existing environment:
+
+  ```bash
+  tools/glacier fetch
+  pip install -e "external/xscape/external_packages/js-contrib[fno]"
+  ```
+
+- **glacierfno**, the inference code of glacier-ml-fno. `run_fno_live.py` looks for a checkout at `~/Glacier/glacier-ml-fno` (`--glacier-ml-fno DIR` for another place):
+
+  ```bash
+  git clone https://github.com/glacier-hic/glacier-ml-fno.git ~/Glacier/glacier-ml-fno
+  ```
+
+- **A trained run.** The runs are public on the OSDF; reading needs no login. Of a run's checkpoints you need three files (1.2 GB); skip `last_model.pt` (3.6 GB). The best run so far is `MV_s2`:
+
+  ```bash
+  RUN=MV_s2
+  SRC=osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/$RUN/checkpoints
+  mkdir -p models/$RUN/checkpoints
+  for f in config.yaml normalizer.npz best_model_state_dict.pt; do
+      pelican object get $SRC/$f models/$RUN/checkpoints/
+  done
+  ```
+
+  Streaming the weights instead of downloading them is possible but not worth it: the model is read once per job.
+
+## Run it
+
+```bash
+conda activate js_fno
+P3D=<your glacier checkout>/external/xscape/external_packages/js-contrib/contribs/PyFnoHydro3d
+OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+python $P3D/example/run_fno_live.py \
+    --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 --out-dir fno_live
+```
+
+It writes `fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons.h5`, a pyglacier hadron file (tag `bulk_bg`) that the [hadron readers](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md) read like a production's. Per event, `units/` holds the time of each stage and the GPU memory. The job's working directory is removed at the end, as in the production drivers (`--keep-workdir` keeps it).
+
+| option                                     | default                         | what                                                                                                             |
+| ------------------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--run DIR`                                |                                 | the glacier-ml-fno run: the folder with `checkpoints/`                                                           |
+| `--checkpoint`                             | `best`                          | `best` or `last`                                                                                                 |
+| `--events N`                               | 5                               | events of the job                                                                                                |
+| `--seed S`                                 | 1                               | the job's `<Random><seed>`                                                                                       |
+| `--iss-seed S`                             | 1                               | iSS's base seed (the productions' default)                                                                       |
+| `--oversample N`                           | 10                              | iSS samples per event                                                                                            |
+| `--string-gpu`                             | off                             | the string deposition on the GPU (MUSIC's `string_source_gpu`); much faster, input within 2·10−5 of the CPU fill |
+| `--user-xml FILE`                          | `config/AuAu_0_10_fno_live.xml` | the user XML                                                                                                     |
+| `--grid FILE`                              | `config/grid_AuAu_0_10_v1.yaml` | the training production's grid                                                                                   |
+| `--task-offset N`                          | 0                               | 1 reproduces the per-task seeds of `run_prod.py` ([below](#reproducing-a-training-event))                        |
+| `--out-dir`, `--workdir`, `--keep-workdir` | `fno_live`                      | where the output and the working directory go                                                                    |
+
+The `ParameterReader::getVal error: JSechoLevel` message that iSS prints is harmless.
+
+## The user XML
+
+[`config/AuAu_0_10_fno_live.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/PyFnoHydro3d/config/AuAu_0_10_fno_live.xml) is the training production's user XML with the hydro replaced. Its `<IS>` and `<Preequilibrium>` blocks are the production's, so the initial states are drawn as in training. The hydro block:
+
+```xml
+<Hydro>
+  <CustomModuleFnoHydro3d>
+    <run></run>                  <!-- the glacier-ml-fno run (run_fno_live.py: --run) -->
+    <checkpoint>best</checkpoint>
+    <grid></grid>                <!-- the training production's grid YAML -->
+    <T_sw>0.15</T_sw>            <!-- switching temperature [GeV] -->
+  </CustomModuleFnoHydro3d>
+</Hydro>
+```
+
+There is no MUSIC block. The string stage's MUSIC settings are the training production's, copied unchanged into [`config/string_stage_AuAu_0_10_v1.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/PyFnoHydro3d/config/string_stage_AuAu_0_10_v1.xml). `prepare_job` puts them into the job's main XML, writes MUSIC's input file for the 0.3 fm/c and refuses a user XML that has its own `<Hydro><MUSIC>`. In your own driver, call `pyfnohydro3d.framework.register()` before the job's `Init()` and `prepare_job()` for the XMLs.
+
+## With jets
+
+Jets go in as in the other productions: MATTER and LBT read the module's `bulk_info`. [`config/AuAu_0_10_fno_live_jet.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/PyFnoHydro3d/config/AuAu_0_10_fno_live_jet.xml) is the user XML above plus `<Hard><PythiaGun>` and `<Eloss>` with MATTER + LBT, both taken from the one-leg Au+Au jet validation (`config/AuAu_JS_tune_AA22_3d.xml`, JETSCAPE's AA22 Type 3). It has no liquefier and no second hydro leg. With `<Eloss>` in the user XML, `run_fno_live.py` also hadronizes the final partons with Colorless, as `run_prod_jet_single.py` does, into a second file next to the bulk one:
+
+```bash
+OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+python $P3D/example/run_fno_live.py \
+    --user-xml $P3D/config/AuAu_0_10_fno_live_jet.xml \
+    --run models/MV_s2 --pthat 30 40 --events 5 --seed 7 --string-gpu --out-dir fno_jet
+# -> fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons.h5            (bulk_bg)
+#    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)
+```
+
+| Option             | Default                                     | What it does                                                  |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------------- |
+| `--pthat MIN MAX`  | the XML's (50–70)                           | PythiaGun's p̂T window [GeV]                                   |
+| `--n-frag`         | 1                                           | Colorless passes per event                                    |
+| `--hadronize-seed` | 1                                           | Colorless's base seed (per event and pass, with the job seed) |
+| `--hadronize-xml`  | glacier's `production/config/hadronize.xml` | the `<JetHadronization>` block                                |
+
+The jet file is a regular `jet_frag` hadron file (with the initiators and the final partons); its `bulk_bg` attribute names the bulk file of the same events.
+
+In a test with `MV_s2` (2 events, p̂T 30–40 GeV), each event had about 180 final partons, 70 of them holes (recoils), and 220–300 jet hadrons per fragmentation. The same job with MATTER and LBT in vacuum (`in_vac 1`) gave 5–7 final partons and no holes, with the same bulk hadrons, so the energy loss reads the FNO's medium. Jet observables have not yet been compared with the same jets in MUSIC's medium.
+
+## What the log shows
+
+At `Init`, the module says what it runs:
+
+```text
+[Info] [PyFno3d] Initialize FnoHydro3d: the 3+1D FNO as the hydro (glacier-contrib PyFnoHydro3d ...)
+[Info] [PyFno3d]   run:         .../models/MV_s2
+[Info] [PyFno3d]   weights:     .../models/MV_s2/checkpoints/best_model_state_dict.pt (best checkpoint)
+[Info] [PyFno3d]   model:       fno, normalization etau75_3d, vz target minus_tanh_eta
+[Info] [PyFno3d]   glacierfno:  0.2.0, torch 2.11.0+cu130, device cuda:0
+[Info] [PyFno3d]   grid:        x -12.2063 .. 12.2063 fm (64, dx 0.3875), y -12.2063 .. 12.2063 fm (64), eta_s -4.84375 .. 4.84375 (32, deta 0.3125)
+[Info] [PyFno3d]                tau 0.5 .. 11.6 fm/c (112 frames, dtau 0.1): the FNO's input is the frame at 0.5 fm/c
+[Info] [PyFno3d]   string stage: MUSIC InitialProfile 131, tau_0 0.424 fm/c, runs for 0.3 fm/c, string source on the GPU
+[Info] [PyFno3d]   EoS:         91 (.../EOS/hotQCD/hrg_hotqcd_eos_SMASH_binary.dat)
+[Info] [PyFno3d]   freeze-out:  T_sw 0.15 GeV, speed limit 0.9 in the local Bjorken frame, surface on
+```
+
+and per event:
+
+```text
+[Info] [PyFno3d] String stage done: MUSIC 0.400 .. 0.700 fm/c (0.48 s); the frame at 0.5 fm/c on the FNO grid
+[Info] [PyFno3d] Predicting Hydro Evolution ... (112 frames to 11.6 fm/c)
+[Info] [PyFno3d] Hydro evolution predicted in 4.82 s, GPU peak 10.1 GB; freeze-out surface at T = 0.15 GeV: 547119 cells (1.92 s)
+```
+
+The first event's prediction includes the warm-up of the GPU (1.6 s from the second event on). MUSIC's own messages in between report a native store of 2,400,000 cells: the four stored frames from 0.4 to 0.7 fm/c, 600,000 cells each.
+
+## Time and GPU memory
+
+Per event on the GB10 (NVIDIA Grace Blackwell), `MV_s2`, 5 OpenMP threads, GPU string fill, 10 iSS samples:
+
+| stage                                    | time                                                       |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| string stage (MUSIC to 0.7 fm/c)         | 0.25–0.35 s (2.0–2.4 s with the CPU fill)                  |
+| hand-off to the FNO grid                 | 0.06 s                                                     |
+| FNO prediction                           | 1.6 s                                                      |
+| freeze-out surface (with the EoS lookup) | 1.7 s (1.0 s of it the SurfaceFinder; 0.5 s at 20 threads) |
+| iSS, 10 samples                          | 1.6 s (2.2 s at 100)                                       |
+
+The first event adds about 3 s for loading the model.
+
+GPU memory for `MV_s2` (an FNO with 16 hidden channels and 32 × 32 × 16 × 16 modes), one event at a time:
+
+|                | default allocator | `expandable_segments:True` |
+| -------------- | ----------------- | -------------------------- |
+| weights        | 1.45 GB           | 1.45 GB                    |
+| peak allocated | 10.1 GB           | 10.1 GB                    |
+| peak reserved  | 15.0 GB           | 11.4 GB                    |
+
+MUSIC's string stage needs about 0.8 GB more. On a 24 GB card (RTX 3090, 4090) one job fits with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (about 13 GB in all); two jobs on one such card do not. Two events per forward pass (as `predict.py` does) take 18.7 GB allocated, 27.7 GB reserved; the job predicts one at a time.
+
+## Reproducing a training event
+
+With the training production's seed, the job draws the same collisions as the production's file, provided `--task-offset 1`: `run_prod.py` creates its writer task before the job, which moves every module's seed by one task. Checked on test file 0001 of `AuAu_0_10_v1` (`--seed 657179486 --task-offset 1`, without `--string-gpu`): the FNO's input frame equals the file's first frame bit for bit in all 5 events, and an event predicted on its own gives the same hadrons as the file route. With `--string-gpu` the input differs by a median relative 7·10−7, at most 2·10−5.
+
+## From evolution files
+
+The same surface and hadronization also run on stored evolutions: a MUSIC production file, a prediction file of glacier-ml-fno's `predict.py`, or the FNO predicting live from each event's first stored frame:
+
+```bash
+python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001.h5 AuAu_0_10_v1_test_0001_MV_s2_best.h5 \
+    --oversample 100 --out-dir hadrons/
+python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001.h5 --fno-run models/MV_s2 --out-dir hadrons/
+```
+
+A MUSIC event and its prediction then go through the same SurfaceFinder, the same iSS settings and the same iSS seed, so their hadrons differ only through the predicted e and v. This is how the models are validated against MUSIC: for `MV_s2` on test file 0001, dNch/dη at |η| < 0.5 is 574 (MUSIC) and 586 (FNO), 1–2 % apart at every |η| up to 4; π+ ⟨pT⟩ 0.495 and 0.491 GeV; v2 within the sampling noise. The validation of all runs is in glacier-ml-fno.
+
+## Limits
+
+- **Ideal freeze-out.** The FNO predicts e and v only, not the viscous stress, so the surface has πμν = Π = 0 and iSS samples without δf. MUSIC's own production surfaces carry δf. Compare FNO and MUSIC through the same route ([From evolution files](#from-evolution-files)), not FNO hadrons against a MUSIC production's hadrons.
+- **The grid edges.** The grid ends at |ηs| = 4.84, where MUSIC's ran to 6; matter that reaches the η edges leaves the grid. Hadrons at mid-rapidity come from |ηs| < 4.
+- **The speed of light.** About 0.1 % of an FNO prediction's hot cells come out at or past c, near the η edges. They are capped at 0.9 in the local Bjorken frame; MUSIC cells are never changed by this.
+- **No medium response.** The FNO has no jet source, so the jets' lost energy does not go back into the fluid (no liquefier, no second hydro leg). The medium is the one the model predicts from the initial state alone. Outside the training grid (τ > 11.6 fm/c, |x|, |y| > 12.2 fm, |ηs| > 4.84) MATTER and LBT see vacuum.
+- **The system.** Only what the model was trained on: Au+Au 0–10 % at 200 GeV for now.
+
+## Next steps
+
+- [glacier-ml-fno](https://glacier-hic.github.io/glacier-ml-fno/): the models, their training and evaluation, and how to train your own.
+- [2+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno/index.md): the 2+1D FNO, also live from a training session.
+- [Writing modules in Python](https://glacier-hic.github.io/glacier/python/modules/index.md): the module interface `FnoHydro3d` is built on.
+- [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md): reading the hadron files.

@@ -1,6 +1,6 @@
 # Source build (conda)
 
-The source build is a checkout of the [glacier repository](https://github.com/glacier-hic/glacier): its manifest, `glacier.lock.toml`, pins every component (X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib, the LBT tables), `tools/glacier fetch` puts each at its commit under `external/`, and `tools/glacier build` compiles X-SCAPE with pyglacier's bindings in the `js_fno` conda environment. You need it to change C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the bindings or the `pyglacier` package, to use the C++ FNO hydro (FnoHydro, through LibTorch) or the live PyTorch FNO hydro, and for ROOT output. If you only want to run productions, write scripts and Python modules, or analyse, the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) gets you there without compiling.
+The source build is a checkout of the [glacier repository](https://github.com/glacier-hic/glacier): its manifest, `glacier.lock.toml`, pins every component (X-SCAPE, MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib, the LBT tables), `tools/glacier fetch` puts each at its commit under `external/`, and `tools/glacier build` compiles X-SCAPE with pyglacier's bindings in the `js_fno` conda environment. You need it to change C++ (X-SCAPE modules, MUSIC4GPU, iSS, 3dMCGlauber), the bindings or the `pyglacier` package, to use the C++ FNO hydro (FnoHydro, through LibTorch) or the 2+1D FNO hydro, and for ROOT output. If you only want to run productions, write scripts and Python modules, or analyse, the [container](https://glacier-hic.github.io/glacier/install/container/index.md) or the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) gets you there without compiling.
 
 **Why conda.** One conda prefix holds every C++ dependency (Boost, Pythia8, HDF5, GSL, HepMC3, FastJet, ROOT) next to Python, PyTorch, pybind11 and the analysis packages, so CMake finds them all without system packages. That matters most on Apple Silicon (native ARM builds, PyTorch with MPS) and on Linux `aarch64` (AWS Graviton, ARM servers, GB10), where several JETSCAPE dependencies are missing from the usual package managers; conda-forge has native builds of all of them.
 
@@ -101,7 +101,7 @@ python tools/glacier verify-data      # the downloaded data against data/checksu
 | glacier-contrib                                   | `.../external_packages/js-contrib` (X-SCAPE's name for the folder) | FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions |
 | the LBT tables                                    | `.../external_packages/LBT-tables`                                 | LBT's scattering tables, needed at run time                                    |
 
-glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch has run. The script of step 2 installs them only when the fetch ran before it, so in this order install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](https://glacier-hic.github.io/glacier/reference/contribs/#installing-glacier-contrib)):
+glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch has run. The script of step 2 installs them only when the fetch ran before it, so in this order install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](https://glacier-hic.github.io/glacier/contribs/#installing-glacier-contrib)):
 
 ```bash
 pip install -e "external/xscape/external_packages/js-contrib[fno]"
@@ -145,7 +145,7 @@ export TORCH_CMAKE=$(python -c 'import torch; print(torch.utils.cmake_prefix_pat
 python tools/glacier build --preset cuda-fno
 ```
 
-The live PyTorch FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment, which `js_fno` has: [Live PyTorch FNO hydro](https://glacier-hic.github.io/glacier/python/fno/index.md).
+The 2+1D FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro), glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment, which `js_fno` has: [2+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno/index.md).
 
 ## 5. Install and check `pyglacier`
 
