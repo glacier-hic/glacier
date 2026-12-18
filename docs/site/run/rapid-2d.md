@@ -102,7 +102,7 @@ and every jet event gets its own sample of the unmodified medium (the medium doe
 |---|---|
 | (default, `--bulk-hadrons`) | one bulk sample per jet event |
 | `--no-bulk-hadrons` | no bulk file: no freeze-out surface, no iSS (jets only, the cheapest) |
-| `--bulk-oversample N` | N independent bulk samples per jet event (sample 0 is the N = 1 sample; the others come from further iSS passes over the same surface); with `--bulk-only` N samples per medium |
+| `--bulk-oversample N` | N independent bulk samples per jet event, all from the job's one iSS pass (reuse × N samples per medium); with `--bulk-only` N samples per medium. `--bulk-sample0-compat` restores the earlier layout (sample 0 bit for bit the N = 1 sample, N − 1 extra passes) |
 | `--bulk-only` | the medium and its bulk hadrons alone: no hard process, no energy loss, no jet file |
 | `--decay-level base\|legacy` | the jets' decay level, default `base` ([Run](index.md), the box at the top) |
 | `--bulk-eta-max X`, `--bulk-charged` | keep only hadrons with \|η\| < X (default: the jet file's `--eta-max`), only charged ones |
@@ -125,7 +125,9 @@ and every jet event gets its own sample of the unmodified medium (the medium doe
     ```
 
 - **Cost:** one bulk sample adds about 0.1 s per jet event on an M3 Max; with `--bulk-oversample 5` a
-  2+1D jet event takes about 1.1 s (a new medium every event), 1.2 s on the GB10.
+  2+1D jet event took about 1.1 s (a new medium every event), 1.2 s on the GB10, with the earlier
+  layout of one iSS pass per sample. All samples now come from one pass, which costs about as much as
+  one sample.
 - **A complete event at \|η\| < 1:** the 2+1D medium is boost-invariant. For it iSS runs in its
   boost-invariant mode and samples the primary hadrons in \|y\| < Y + 2 (`--bulk-2d-ymax Y`, default 1,
   RHIC's usual jet acceptance), so that resonance decays fill \|η\| < Y from both sides; the bulk file

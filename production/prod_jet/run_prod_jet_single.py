@@ -57,12 +57,18 @@ event.  They cost about +28 % time and ~200 kB per jet event and sample at full 
 stable, Colorless with tau0 < 10 mm decays them):
 
     --bulk-hadrons (default)     <stem>_hadrons_bulk_bg.h5: MUSIC builds its freeze-out surface
-                                 (the evolution is bit-identical), iSS samples it in the job once
-                                 per hydro event with reuse oversamples, and jet event i gets
-                                 sample i mod reuse as its own unit; with --bulk-oversample B > 1,
-                                 B - 1 further iSS passes over the same surface cells (own seeds)
-                                 give samples 1 .. B - 1 the same way, so sample 0 is the B = 1
-                                 sample.  units/bg_unit = i in the jet file, so
+                                 (the evolution is bit-identical), and iSS samples it in the job,
+                                 once per hydro event, reuse x B times (B = --bulk-oversample):
+                                 jet event i gets the B samples b * reuse + i mod reuse, b = 0 ..
+                                 B - 1, as its own unit.  Each sample is an independent event of
+                                 the same surface, as embedding and mixing need.  One iSS pass, so
+                                 about the cost of one sample (B = 10 on a 3D Au+Au event: ~0.9 s
+                                 instead of ~8 s for ten passes).  --bulk-sample0-compat: the layout
+                                 before (sample 0 from the job's pass of reuse samples, samples 1 ..
+                                 B - 1 from B - 1 further passes with their own seeds), so sample 0
+                                 is bit for bit the B = 1 sample; for regressions and comparisons
+                                 with older files.  The file records which (bulk_sampling_mode
+                                 one_pass | sample0_compat).  units/bg_unit = i in the jet file, so
                                  pyglacier.hadrons_h5.HadronFileReader reads the two together.
                                  Acceptance: --bulk-eta-max, default the jet file's --eta-max.
                                  Pairing with F fragmentations (--n-frag): combined sample k uses
@@ -188,10 +194,15 @@ def parse_args() -> argparse.Namespace:
                    help="no hard process, no energy loss, no jet file: the medium's bulk hadrons only "
                         "(implies --bulk-hadrons; --reuse 1)")
     b.add_argument("--bulk-oversample", type=int, default=1, dest="bulk_oversample", metavar="N",
-                   help="bulk samples per unit (default 1): with jets N independent samples per jet event "
-                        "(sample 0 is the N = 1 sample; samples 1.. come from further iSS passes over the "
-                        "same surface with their own seeds); with --bulk-only N per hydro event. With F "
-                        "fragmentations, combined sample k uses fragmentation k mod F and bulk sample k mod N")
+                   help="bulk samples per unit (default 1): with jets N independent samples per jet event, "
+                        "drawn in the job's one iSS pass (reuse x N samples per hydro event); with --bulk-only N "
+                        "per hydro event. With F fragmentations, combined sample k uses fragmentation k mod F "
+                        "and bulk sample k mod N")
+    b.add_argument("--bulk-sample0-compat", action="store_true", dest="bulk_sample0_compat",
+                   help="with jets and --bulk-oversample N > 1: the layout before the one-pass default, the "
+                        "job's pass draws reuse samples and N - 1 further iSS passes (own seeds) the rest, so "
+                        "sample 0 is bit for bit the N = 1 sample (regressions, comparisons with older files; "
+                        "about N - 1 times the iSS cost)")
     b.add_argument("--bulk-2d-ymax", type=float, default=1.0, dest="bulk_2d_ymax", metavar="Y",
                    help="2+1D (boost-invariant) media: the bulk file holds the hadrons of a complete "
                         "boost-invariant event at |eta| < Y (default 1, RHIC's usual jet acceptance): iSS in its "
@@ -339,7 +350,7 @@ def job_xml(a, stem: str):
         a.bulk_y_sampled = a.bulk_y_window + BULK_2D_Y_MARGIN if a.bulk_y_window > 0 else 0.0
         if a.bulk_y_window > 0 and (a.bulk_eta_max is None or a.bulk_eta_max > a.bulk_y_window):
             a.bulk_eta_max = a.bulk_y_window            # complete only there
-        add_inline_iss(root, a.iss_xml, a.bulk_oversample if a.bulk_only else a.reuse, a.bulk_y_sampled)
+        add_inline_iss(root, a.iss_xml, bulk_in_task(a), a.bulk_y_sampled)
     path = stem + ".xml"
     bad = jsxml.check_xml_set(root, xml_set_applied)
     if bad:
@@ -384,6 +395,22 @@ def bulk_seed(seed: int, hydro_event: int, b: int = 0) -> int:
     key = f"{seed}:bulk_bg:{hydro_event}" + (f":{b}" if b else "")
     h = hashlib.sha256(key.encode()).digest()
     return int.from_bytes(h[:4], "little") % 2147483646 + 1
+
+
+def bulk_in_task(a) -> int:
+    """iSS samples the job's own pass draws per hydro event: --bulk-only N; with jets reuse x N
+    (one pass, the default) or reuse (--bulk-sample0-compat: N - 1 further passes follow)."""
+    if a.bulk_only:
+        return int(a.bulk_oversample)
+    if getattr(a, "bulk_sample0_compat", False):
+        return int(a.reuse)
+    return int(a.reuse) * int(a.bulk_oversample)
+
+
+def bulk_sampling_mode(a) -> str:
+    """The file's bulk_sampling_mode: one_pass (the default) or sample0_compat."""
+    return ("sample0_compat" if getattr(a, "bulk_sample0_compat", False) and not a.bulk_only
+            and a.bulk_oversample > 1 else "one_pass")
 
 
 #: 3dMCGlauber's per-event summary in the working directory (Npart, Ncoll, strings, b)
@@ -443,7 +470,7 @@ def main() -> int:
     file_uuid, uuid_reuse = jswd.resolve_file_uuid(
         a, [p for p in (None if a.bulk_only else f"{stem}_hadrons_jet_frag.h5", out_bulk, f"{stem}.json") if p],
         "run_prod_jet_single.py")
-    n_bulk = a.bulk_oversample if a.bulk_only else a.reuse   # samples of the in-task iSS run
+    n_bulk = bulk_in_task(a)                                 # samples of the in-task iSS run
     if a.bulk_only:
         hard_desc = "none (--bulk-only)"
     elif a.pthat_windows:
@@ -601,11 +628,18 @@ def main() -> int:
                    "iss_decays": iss_decays, "decayed": iss_decays != "none",
                    "bulk_sampling": ("--bulk-only: one unit per hydro event, "
                                      f"{n_bulk} samples" if a.bulk_only else
+                                     f"one unit per jet event with {a.bulk_oversample} sample(s): iSS in the "
+                                     f"task (seed bulk_seed(seed, hydro)) samples each hydro event {n_bulk} times "
+                                     "in one pass, and sample b of jet event i is sample b * reuse + i mod reuse; "
+                                     "with F fragmentations and B bulk samples, combined sample k uses "
+                                     "fragmentation k mod F and bulk sample k mod B"
+                                     if bulk_sampling_mode(a) == "one_pass" else
                                      f"one unit per jet event with {a.bulk_oversample} sample(s): iSS pass b "
                                      f"(b = 0 in the task, b > 0 on the same surface cells, seed bulk_seed(seed, "
                                      f"hydro, b)) samples each hydro event {n_bulk} times, and sample b of jet event "
                                      "i is sample i mod reuse of pass b; with F fragmentations and B bulk samples, "
                                      "combined sample k uses fragmentation k mod F and bulk sample k mod B"),
+                   "bulk_sampling_mode": bulk_sampling_mode(a),
                    "medium_responds_to_jet": False, "hadrons_only": bool(a.bulk_only),
                    **level_attrs, **provenance})
 
@@ -647,10 +681,10 @@ def main() -> int:
                 empty = {"pid": np.zeros(0, np.int64), "pstat": np.zeros(0, np.int64),
                          "p": np.zeros((0, 4)), "x": np.zeros((0, 4))}
                 bulk_samples = split_samples(bulk, n_bulk) if bulk is not None else [empty] * n_bulk
-                for b in range(1, 1 if a.bulk_only else a.bulk_oversample):
-                    # further passes over the same cells, each with its own seed: iSS draws all
-                    # samples of a species from one stream, so one pass with reuse x B samples would
-                    # not keep pass 0 equal to the B = 1 bulk
+                # --bulk-sample0-compat only: further passes over the same cells, each with its
+                # own seed (iSS draws all samples of a species from one stream, so the one-pass
+                # default's sample 0 is not the B = 1 bulk; these passes keep it)
+                for b in range(1, a.bulk_oversample if bulk_sampling_mode(a) == "sample0_compat" else 1):
                     extra = (core.soft_sample_cells(iss, cells, bulk_seed(a.seed, i // a.reuse, b), a.reuse)
                              if n_cells else None)
                     bulk_samples += split_samples(extra, a.reuse) if extra is not None else [empty] * a.reuse
@@ -727,6 +761,7 @@ def main() -> int:
                "jet": provenance["jet"], "reuse": a.reuse, "xml_set": a.xml_set,
                "bulk_info": a.bulk_info_used,
                **({"bulk_bg": out_bulk, "bulk_samples_per_hydro": n_bulk,
+                   "bulk_sampling_mode": bulk_sampling_mode(a),
                    "bulk_samples_per_unit": a.bulk_oversample,
                    "bulk_hadrons_per_unit": round(n_bulk_had / max(n, 1), 1),
                    "bulk_wall_s_extraction": round(t_bulk, 2),
