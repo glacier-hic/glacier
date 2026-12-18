@@ -100,8 +100,8 @@ python $P3D/example/run_fno_live.py \
     --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 --out-dir fno_live
 ```
 
-It writes `fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons.h5`, a pyglacier hadron file
-(tag `bulk_bg`) that the [hadron readers](../analysis/hadrons.md) read like a production's. Per
+It writes `fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons_bulk_bg.h5`, a pyglacier hadron
+file (tag `bulk_bg`) that the [hadron readers](../analysis/hadrons.md) read like a production's. Per
 event, `units/` holds the time of each stage and the GPU memory. The job's working directory is
 removed at the end, as in the production drivers (`--keep-workdir` keeps it).
 
@@ -161,9 +161,12 @@ OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 python $P3D/example/run_fno_live.py \
     --user-xml $P3D/config/AuAu_0_10_fno_live_jet.xml \
     --run models/MV_s2 --pthat 30 40 --events 5 --seed 7 --string-gpu --out-dir fno_jet
-# -> fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons.h5            (bulk_bg)
+# -> fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)
 #    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)
 ```
+
+The two files are named and paired as `run_prod_jet_single.py`'s, so `HadronFileReader("fno_jet")`
+reads the job as a `--hadrons-only` one (`hist` on `bulk_bg` and `jet_frag`, `background_event`).
 
 | Option | Default | What it does |
 |---|---|---|

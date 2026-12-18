@@ -50,7 +50,7 @@ stack was js-contrib's: its release notes are in
     JSON summary does too.
   - B = 1 and `--bulk-only` are unchanged, so the regression cases are too.
 
-- **glacier-contrib pinned at `125dfa2`** ([glacier-hic/glacier-contrib#115](https://github.com/glacier-hic/glacier-contrib/pull/115),
+- **glacier-contrib pinned at `7e920d7`** ([glacier-hic/glacier-contrib#115](https://github.com/glacier-hic/glacier-contrib/pull/115),
   [#116](https://github.com/glacier-hic/glacier-contrib/pull/116),
   [#117](https://github.com/glacier-hic/glacier-contrib/pull/117)): PyFnoHydro3d, the 3+1D FNO of
   glacier-ml-fno as a hydro module (`<Hydro><CustomModuleFnoHydro3d>`).
@@ -65,6 +65,10 @@ stack was js-contrib's: its release notes are in
     (1.6 → 0.4 s per event). Hadron yields change by 0.2–3 %. `isothermal_surface: 0` (or
     `--no-isothermal` in the examples) restores the interpolated values. The job reports the EoS
     load and the SurfaceFinder times separately.
+  - `run_fno_live.py` names and pairs its hadron files as `run_prod_jet_single.py` does:
+    `<stem>_hadrons_bulk_bg.h5` (was `<stem>_hadrons.h5`), one `source_uuid` for both files, and
+    the jet file `hadrons_only` with `units/bg_unit`. `HadronFileReader` reads a live jet job as
+    a `--hadrons-only` one.
   - It needs PyTorch and glacier-ml-fno's `glacierfno`; see the site's
     [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/).
   - Nothing else in glacier-contrib changed. After `tools/glacier fetch`, reinstall it editable
