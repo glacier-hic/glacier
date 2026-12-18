@@ -2285,6 +2285,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Run it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-the-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the container
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3465,6 +3482,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Run it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-the-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the container
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3649,8 +3683,10 @@ a model trained on them. The freeze-out is ideal (no viscous corrections); see
 </ol>
 <h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">¶</a></h2>
 <ul>
-<li><strong>A source build</strong> of GLACIER with PyTorch and a GPU: the <code>js_fno</code> conda environment
-  (<a href="../../install/source/">Source build</a>). The container and the Mac wheel have no PyTorch.</li>
+<li><strong>The glacier-ml-fno container</strong>, which has all of the below but the trained run
+  (<a href="#in-the-container">In the container</a>), <strong>or a source build</strong> of GLACIER with PyTorch and a
+  GPU: the <code>js_fno</code> conda environment (<a href="../../install/source/">Source build</a>). GLACIER's own
+  container and the Mac wheel have no PyTorch.</li>
 <li>
 <p><strong>glacier-contrib</strong> at GLACIER's pin (<code>glacier.lock.toml</code>), installed into that environment.
   <code>tools/glacier fetch</code> checks it out in <code>external/xscape/external_packages/js-contrib</code>, and the
@@ -3758,19 +3794,42 @@ removed at the end, as in the production drivers (<code>--keep-workdir</code> ke
 </tbody>
 </table>
 <p>The <code>ParameterReader::getVal error: JSechoLevel</code> message that iSS prints is harmless.</p>
+<h3 id="in-the-container">In the container<a class="headerlink" href="#in-the-container" title="Permanent link">¶</a></h3>
+<p>glacier-ml-fno's image is GLACIER's production image plus PyTorch, glacierfno and
+glacier-contrib, so it needs no source build: <code>glacier-fno-live</code> is <code>run_fno_live.py</code> with the
+same options, and <code>--jets</code> stands for the jet user XML (<a href="#with-jets">With jets</a>). Download the
+run's three checkpoint files into <code>models/</code> as above (the image has <code>pelican</code> too), then, in that
+directory:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-ml-fno:cu130-glacier-v0.4.0<span class="w">   </span><span class="c1"># cu126-…: A100, H100, GH200</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">RUN</span><span class="o">=</span><span class="s2">"docker run --rm --gpus all --ipc=host --user </span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2"> -v </span><span class="nv">$PWD</span><span class="s2">:/work</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s2">     -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True </span><span class="nv">$IMAGE</span><span class="s2">"</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>--out-dir<span class="w"> </span>fno_live
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--jets<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span>--out-dir<span class="w"> </span>fno_jet
+</code></pre></div>
+<p>The output lands in <code>fno_live/</code> and <code>fno_jet/</code> of the current directory (the container's
+<code>/work</code>). <code>cu130</code> is for Blackwell and the GB10, <code>cu126</code> for A100, H100 and GH200; Apptainer and
+the image's other commands are on glacier-ml-fno's
+<a href="https://glacier-hic.github.io/glacier-ml-fno/start/container/">container page</a>. Checked on the
+GB10: the same hadrons as the source build at the same glacier-contrib.</p>
+<p>The 0.4.0 image has glacier-contrib <code>888849f</code>, from before the isothermal surface cells and the
+<code>_bulk_bg</code> file name: its iSS takes about 1.6 s per event instead of 0.4 s, and the bulk file is
+<code>…_hadrons.h5</code>, which <code>HadronFileReader</code> does not pair with the jet file. The next image takes
+GLACIER's current pin.</p>
 <h2 id="the-user-xml">The user XML<a class="headerlink" href="#the-user-xml" title="Permanent link">¶</a></h2>
 <p><a href="https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/PyFnoHydro3d/config/AuAu_0_10_fno_live.xml"><code>config/AuAu_0_10_fno_live.xml</code></a>
 is the training production's user XML with the hydro replaced. Its <code>&lt;IS&gt;</code> and
 <code>&lt;Preequilibrium&gt;</code> blocks are the production's, so the initial states are drawn as in training.
 The hydro block:</p>
-<div class="language-xml highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">&lt;Hydro&gt;</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">&lt;CustomModuleFnoHydro3d&gt;</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">&lt;run&gt;&lt;/run&gt;</span><span class="w">                  </span><span class="cm">&lt;!-- the glacier-ml-fno run (run_fno_live.py: --run) --&gt;</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nt">&lt;checkpoint&gt;</span>best<span class="nt">&lt;/checkpoint&gt;</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nt">&lt;grid&gt;&lt;/grid&gt;</span><span class="w">                </span><span class="cm">&lt;!-- the training production's grid YAML --&gt;</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">&lt;T_sw&gt;</span>0.15<span class="nt">&lt;/T_sw&gt;</span><span class="w">            </span><span class="cm">&lt;!-- switching temperature [GeV] --&gt;</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">&lt;/CustomModuleFnoHydro3d&gt;</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nt">&lt;/Hydro&gt;</span>
+<div class="language-xml highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">&lt;Hydro&gt;</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">&lt;CustomModuleFnoHydro3d&gt;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">&lt;run&gt;&lt;/run&gt;</span><span class="w">                  </span><span class="cm">&lt;!-- the glacier-ml-fno run (run_fno_live.py: --run) --&gt;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">&lt;checkpoint&gt;</span>best<span class="nt">&lt;/checkpoint&gt;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">&lt;grid&gt;&lt;/grid&gt;</span><span class="w">                </span><span class="cm">&lt;!-- the training production's grid YAML --&gt;</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nt">&lt;T_sw&gt;</span>0.15<span class="nt">&lt;/T_sw&gt;</span><span class="w">            </span><span class="cm">&lt;!-- switching temperature [GeV] --&gt;</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">&lt;/CustomModuleFnoHydro3d&gt;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nt">&lt;/Hydro&gt;</span>
 </code></pre></div>
 <p>There is no MUSIC block. The string stage's MUSIC settings are the training production's,
 copied unchanged into
@@ -3786,12 +3845,12 @@ the one-leg Au+Au jet validation (<code>config/AuAu_JS_tune_AA22_3d.xml</code>, 
 It has no liquefier and no second hydro leg. With <code>&lt;Eloss&gt;</code> in the user XML,
 <code>run_fno_live.py</code> also hadronizes the final partons with Colorless, as
 <code>run_prod_jet_single.py</code> does, into a second file next to the bulk one:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">PYTORCH_CUDA_ALLOC_CONF</span><span class="o">=</span>expandable_segments:True<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>--user-xml<span class="w"> </span><span class="nv">$P3D</span>/config/AuAu_0_10_fno_live_jet.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>fno_jet
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># -&gt; fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">PYTORCH_CUDA_ALLOC_CONF</span><span class="o">=</span>expandable_segments:True<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>--user-xml<span class="w"> </span><span class="nv">$P3D</span>/config/AuAu_0_10_fno_live_jet.xml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>fno_jet
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># -&gt; fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1">#    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)</span>
 </code></pre></div>
 <p>The two files are named and paired as <code>run_prod_jet_single.py</code>'s, so <code>HadronFileReader("fno_jet")</code>
 reads the job as a <code>--hadrons-only</code> one (<code>hist</code> on <code>bulk_bg</code> and <code>jet_frag</code>, <code>background_event</code>).</p>
@@ -3835,21 +3894,21 @@ bulk hadrons, so the energy loss reads the FNO's medium. Jet observables have no
 compared with the same jets in MUSIC's medium.</p>
 <h2 id="what-the-log-shows">What the log shows<a class="headerlink" href="#what-the-log-shows" title="Permanent link">¶</a></h2>
 <p>At <code>Init</code>, the module says what it runs:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>[Info] [PyFno3d] Initialize FnoHydro3d: the 3+1D FNO as the hydro (glacier-contrib PyFnoHydro3d ...)
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>[Info] [PyFno3d]   run:         .../models/MV_s2
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>[Info] [PyFno3d]   weights:     .../models/MV_s2/checkpoints/best_model_state_dict.pt (best checkpoint)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>[Info] [PyFno3d]   model:       fno, normalization etau75_3d, vz target minus_tanh_eta
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>[Info] [PyFno3d]   glacierfno:  0.2.0, torch 2.11.0+cu130, device cuda:0
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>[Info] [PyFno3d]   grid:        x -12.2063 .. 12.2063 fm (64, dx 0.3875), y -12.2063 .. 12.2063 fm (64), eta_s -4.84375 .. 4.84375 (32, deta 0.3125)
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>[Info] [PyFno3d]                tau 0.5 .. 11.6 fm/c (112 frames, dtau 0.1): the FNO's input is the frame at 0.5 fm/c
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>[Info] [PyFno3d]   string stage: MUSIC InitialProfile 131, tau_0 0.424 fm/c, runs for 0.3 fm/c, string source on the GPU
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>[Info] [PyFno3d]   EoS:         91 (.../EOS/hotQCD/hrg_hotqcd_eos_SMASH_binary.dat)
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>[Info] [PyFno3d]   freeze-out:  T_sw 0.15 GeV, speed limit 0.9 in the local Bjorken frame, surface on
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[Info] [PyFno3d] Initialize FnoHydro3d: the 3+1D FNO as the hydro (glacier-contrib PyFnoHydro3d ...)
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>[Info] [PyFno3d]   run:         .../models/MV_s2
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>[Info] [PyFno3d]   weights:     .../models/MV_s2/checkpoints/best_model_state_dict.pt (best checkpoint)
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>[Info] [PyFno3d]   model:       fno, normalization etau75_3d, vz target minus_tanh_eta
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>[Info] [PyFno3d]   glacierfno:  0.2.0, torch 2.11.0+cu130, device cuda:0
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>[Info] [PyFno3d]   grid:        x -12.2063 .. 12.2063 fm (64, dx 0.3875), y -12.2063 .. 12.2063 fm (64), eta_s -4.84375 .. 4.84375 (32, deta 0.3125)
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>[Info] [PyFno3d]                tau 0.5 .. 11.6 fm/c (112 frames, dtau 0.1): the FNO's input is the frame at 0.5 fm/c
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>[Info] [PyFno3d]   string stage: MUSIC InitialProfile 131, tau_0 0.424 fm/c, runs for 0.3 fm/c, string source on the GPU
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>[Info] [PyFno3d]   EoS:         91 (.../EOS/hotQCD/hrg_hotqcd_eos_SMASH_binary.dat)
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>[Info] [PyFno3d]   freeze-out:  T_sw 0.15 GeV, speed limit 0.9 in the local Bjorken frame, surface on
 </code></pre></div>
 <p>and per event:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[Info] [PyFno3d] String stage done: MUSIC 0.400 .. 0.700 fm/c (0.48 s); the frame at 0.5 fm/c on the FNO grid
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>[Info] [PyFno3d] Predicting Hydro Evolution ... (112 frames to 11.6 fm/c)
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>[Info] [PyFno3d] Hydro evolution predicted in 4.82 s, GPU peak 10.1 GB; freeze-out surface at T = 0.15 GeV: 547119 cells (1.92 s)
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[Info] [PyFno3d] String stage done: MUSIC 0.400 .. 0.700 fm/c (0.48 s); the frame at 0.5 fm/c on the FNO grid
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[Info] [PyFno3d] Predicting Hydro Evolution ... (112 frames to 11.6 fm/c)
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>[Info] [PyFno3d] Hydro evolution predicted in 4.82 s, GPU peak 10.1 GB; freeze-out surface at T = 0.15 GeV: 547119 cells (1.92 s)
 </code></pre></div>
 <p>The first event's prediction includes the warm-up of the GPU (1.6 s from the second event on).
 MUSIC's own messages in between report a native store of 2,400,000 cells: the four stored
@@ -4050,9 +4109,9 @@ same hadrons as the file route. With <code>--string-gpu</code> the input differs
 <p>The same surface and hadronization also run on stored evolutions: a MUSIC production file, a
 prediction file of glacier-ml-fno's <code>predict.py</code>, or the FNO predicting live from each event's
 first stored frame:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>AuAu_0_10_v1_test_0001_MV_s2_best.h5<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span>--oversample<span class="w"> </span><span class="m">100</span><span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>--fno-run<span class="w"> </span>models/MV_s2<span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>AuAu_0_10_v1_test_0001_MV_s2_best.h5<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span>--oversample<span class="w"> </span><span class="m">100</span><span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>--fno-run<span class="w"> </span>models/MV_s2<span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
 </code></pre></div>
 <p>A MUSIC event and its prediction then go through the same SurfaceFinder, the same iSS settings
 and the same iSS seed, so their hadrons differ only through the predicted e and v. This is how
