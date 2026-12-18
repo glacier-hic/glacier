@@ -50,8 +50,9 @@ stack was js-contrib's: its release notes are in
     JSON summary does too.
   - B = 1 and `--bulk-only` are unchanged, so the regression cases are too.
 
-- **glacier-contrib pinned at `888849f`** ([glacier-hic/glacier-contrib#115](https://github.com/glacier-hic/glacier-contrib/pull/115),
-  [#116](https://github.com/glacier-hic/glacier-contrib/pull/116)): PyFnoHydro3d, the 3+1D FNO of
+- **glacier-contrib pinned at `125dfa2`** ([glacier-hic/glacier-contrib#115](https://github.com/glacier-hic/glacier-contrib/pull/115),
+  [#116](https://github.com/glacier-hic/glacier-contrib/pull/116),
+  [#117](https://github.com/glacier-hic/glacier-contrib/pull/117)): PyFnoHydro3d, the 3+1D FNO of
   glacier-ml-fno as a hydro module (`<Hydro><CustomModuleFnoHydro3d>`).
   - Per event, its own MUSIC deposits the 3D MC-Glauber strings to τ = 0.5 fm/c, and the FNO
     predicts the evolution.
@@ -59,6 +60,11 @@ stack was js-contrib's: its release notes are in
   - The same freeze-out runs on MUSIC and FNO evolution files, for the hadronic validation.
   - The examples are `run_fno_live.py` (also for jets, with `config/AuAu_0_10_fno_live_jet.xml`),
     `hadronize_evolution.py` and `live_fno_hadrons.py`.
+  - The surface cells are isothermal (#117): e, P and T are set to the switching isotherm, as
+    MUSIC writes them, instead of the values interpolated from the grid. iSS gets about 4× faster
+    (1.6 → 0.4 s per event). Hadron yields change by 0.2–3 %. `isothermal_surface: 0` (or
+    `--no-isothermal` in the examples) restores the interpolated values. The job reports the EoS
+    load and the SurfaceFinder times separately.
   - It needs PyTorch and glacier-ml-fno's `glacierfno`; see the site's
     [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/).
   - Nothing else in glacier-contrib changed. After `tools/glacier fetch`, reinstall it editable

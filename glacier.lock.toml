@@ -58,7 +58,7 @@ path = "external/xscape/external_packages/freestream-milne"
 [components.js-contrib]
 repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
-commit = "888849f98650d9b7b14464b7afef06e5ffaa6973"
+commit = "125dfa29049c5f8b4e7586e3f05fbd4f5ca2bad8"
 path = "external/xscape/external_packages/js-contrib"
 
 [components.lbt-tables]
