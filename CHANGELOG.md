@@ -11,6 +11,16 @@ stack was js-contrib's: its release notes are in
 
 ### New
 
+- **The Mac wheel's FNO hooks** (`packaging/macos/src/xscape/cli.py`, in the compiled wheel
+  from 1.3.0, so that the FNO itself can follow in Python-only releases):
+  - `glacier-fetch-data fno [RUN]`: a trained FNO run for the live FNO hydro (MV_s2, U_s2;
+    1.2 GB) into `~/Library/Caches/xscape/fno`, through glacierfno's `models.fetch` (config,
+    normalizer, MLX weights checked against their export record); no RUN lists the offered runs.
+  - `glacier-selftest` runs glacierfno's FNO check when glacierfno is installed: a tiny run on
+    MLX (Metal and CPU), the backend choice, PyTorch not needed, PyFnoHydro3d, the cached runs.
+  Without glacierfno both say so and go on. Checked in a 1.2.0 environment with glacierfno and
+  glacier-contrib added and PyTorch removed.
+
 - **A Contribs section on the site** (`contribs/`) for glacier-contrib's modules:
   - an overview, with where the models come from and how to install glacier-contrib;
   - a new page, *3+1D FNO hydro* (PyFnoHydro3d: the FNO as the hydro of a job, MATTER + LBT in

@@ -8,8 +8,12 @@ The Mac wheel's commands:
                                        XML as it is; checks modules, tags and inputs first
     glacier-fetch-data lbt [--from DIR] the LBT tables (236 MB download, 1.1 GB unpacked) into
                                        ~/Library/Caches/xscape, linked into this install
+    glacier-fetch-data fno [RUN]        a trained FNO run for the live FNO hydro (1.2 GB) into
+                                       ~/Library/Caches/xscape/fno (glacierfno.models; no RUN:
+                                       the offered runs)
     glacier-selftest                    the environment: bindings, HDF5 filters, pelicanfs,
-                                       paths, EOS table, LBT tables, one synthetic event
+                                       paths, EOS table, LBT tables, the FNO (glacierfno.selftest),
+                                       one synthetic event
 
 GLACIER's tools (its tools/), run from the copy the pyglacier wheel carries (pyglacier/_tree/utils,
 from 1.1.0; share/xscape/utils in the wheels up to 1.0.0; glacier-utils copies it), in this
@@ -190,11 +194,28 @@ def selftest() -> None:
     else:
         print("glacier-selftest: note  LBT tables not fetched yet: glacier-fetch-data lbt "
               "(needed by LBT and Matter's recoil)")
+    # the FNO (GLACIER 1.3 on: glacierfno, pyfnohydro3d and mlx come with the wheel's lock):
+    # glacierfno does the checks, so they change with a Python-only release
+    fno = _fno_module("selftest")
+    if fno is None:
+        print("glacier-selftest: note  FNO packages not installed (glacierfno): no live FNO hydro")
+    else:
+        os.environ.setdefault("GLACIERFNO_CACHE", str(_cache() / "fno"))
+        if not fno.check(log=lambda line: print(f"glacier-selftest: {line}")):
+            sys.exit("glacier-selftest: FAIL  the FNO check above (glacierfno-selftest repeats it)")
     _tool("container/image_check.py", args=["--analysis"])
 
 
 def _cache() -> Path:
     return Path(os.environ.get("XSCAPE_CACHE", Path.home() / "Library" / "Caches" / "xscape"))
+
+
+def _fno_module(name: str):
+    """glacierfno's module ``name`` (the FNO packages of the wheel's lock, GLACIER 1.3 on), or
+    None when glacierfno is not installed."""
+    if importlib.util.find_spec("glacierfno") is None:
+        return None
+    return importlib.import_module(f"glacierfno.{name}")
 
 
 def _check_lbt(tables: Path) -> list[str]:
@@ -219,11 +240,23 @@ def _check_lbt(tables: Path) -> list[str]:
 def fetch_data(argv=None) -> int:
     p = argparse.ArgumentParser(prog="glacier-fetch-data",
                                 description="Fetch the data that is not in the wheel.")
-    p.add_argument("what", choices=["lbt"], help="lbt: the LBT tables")
+    p.add_argument("what", choices=["lbt", "fno"],
+                   help="lbt: the LBT tables; fno: a trained FNO run (glacierfno.models)")
+    p.add_argument("run", nargs="?", help="fno: the run (no RUN: the offered runs)")
     p.add_argument("--from", dest="src", metavar="DIR",
                    help="use LBT tables already on disk (e.g. a checkout's "
                         "external_packages/LBT-tables): checked, then linked, not copied")
     a = p.parse_args(argv)
+    if a.what == "fno":
+        models = _fno_module("models")
+        if models is None:
+            print("glacier-fetch-data: the FNO packages (glacierfno) are not installed in this "
+                  "environment", file=sys.stderr)
+            return 1
+        args = [a.run] if a.run else ["--list"]
+        return models.main(args + ["--cache-dir", str(_cache() / "fno")])
+    if a.run:
+        p.error("lbt takes no RUN")
     if a.src:
         target = Path(a.src).expanduser().resolve()
     else:
