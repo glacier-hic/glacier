@@ -56,8 +56,10 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
 
 ## What you need
 
-- **A source build** of GLACIER with PyTorch and a GPU: the `js_fno` conda environment
-  ([Source build](../install/source.md)). The container and the Mac wheel have no PyTorch.
+- **The glacier-ml-fno container**, which has all of the below but the trained run
+  ([In the container](#in-the-container)), **or a source build** of GLACIER with PyTorch and a
+  GPU: the `js_fno` conda environment ([Source build](../install/source.md)). GLACIER's own
+  container and the Mac wheel have no PyTorch.
 - **glacier-contrib** at GLACIER's pin (`glacier.lock.toml`), installed into that environment.
   `tools/glacier fetch` checks it out in `external/xscape/external_packages/js-contrib`, and the
   `js_fno` install scripts install it editable. For an existing environment:
@@ -120,6 +122,35 @@ removed at the end, as in the production drivers (`--keep-workdir` keeps it).
 | `--out-dir`, `--workdir`, `--keep-workdir` | `fno_live` | where the output and the working directory go |
 
 The `ParameterReader::getVal error: JSechoLevel` message that iSS prints is harmless.
+
+### In the container
+
+glacier-ml-fno's image is GLACIER's production image plus PyTorch, glacierfno and
+glacier-contrib, so it needs no source build: `glacier-fno-live` is `run_fno_live.py` with the
+same options, and `--jets` stands for the jet user XML ([With jets](#with-jets)). Download the
+run's three checkpoint files into `models/` as above (the image has `pelican` too), then, in that
+directory:
+
+```bash
+IMAGE=ghcr.io/glacier-hic/glacier-ml-fno:cu130-glacier-v0.4.0   # cu126-…: A100, H100, GH200
+RUN="docker run --rm --gpus all --ipc=host --user $(id -u):$(id -g) -v $PWD:/work
+     -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $IMAGE"
+$RUN glacier-fno-live --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 \
+    --out-dir fno_live
+$RUN glacier-fno-live --run models/MV_s2 --jets --pthat 30 40 --events 5 --seed 7 --string-gpu \
+    --out-dir fno_jet
+```
+
+The output lands in `fno_live/` and `fno_jet/` of the current directory (the container's
+`/work`). `cu130` is for Blackwell and the GB10, `cu126` for A100, H100 and GH200; Apptainer and
+the image's other commands are on glacier-ml-fno's
+[container page](https://glacier-hic.github.io/glacier-ml-fno/start/container/). Checked on the
+GB10: the same hadrons as the source build at the same glacier-contrib.
+
+The 0.4.0 image has glacier-contrib `888849f`, from before the isothermal surface cells and the
+`_bulk_bg` file name: its iSS takes about 1.6 s per event instead of 0.4 s, and the bulk file is
+`…_hadrons.h5`, which `HadronFileReader` does not pair with the jet file. The next image takes
+GLACIER's current pin.
 
 ## The user XML
 
