@@ -138,7 +138,7 @@ has run. The script of step 2 installs them only when the fetch ran before it, s
 install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](../contribs/index.md#installing-glacier-contrib)):
 
 ```bash
-pip install -e "external/xscape/external_packages/js-contrib[fno]"
+pip install -e "external/glacier-contrib[fno]"
 ```
 
 !!! tip "After `git pull` of glacier"
@@ -181,20 +181,15 @@ The flags behind the presets:
 | `-DUSE_3DGlauber=ON` | 3dMCGlauber; **required** for the bindings: without it iColoredHadronization and iMATTER are not compiled and [`pyjetscape_core`][pyglacier.pyjetscape_core] fails to load (`undefined symbol ... iColoredHadronization`) |
 | `-DUSE_FREESTREAM=ON` | free streaming, for the 2+1D chain |
 | `-DPYGLACIER_SOURCE_DIR=<glacier>/python` | pyglacier's bindings `pyjetscape_core`, written into `python/pyglacier/` |
-| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); the preset `cuda-fno`, see below |
+| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); no preset builds it since 1.3, see below |
 | ROOT | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False` |
 
 After a change to the bindings only, rebuild just them:
 `cmake --build external/xscape/build_gpu --target pyjetscape_core`.
 
-**FnoHydro (C++ FNO hydro).** The preset `cuda-fno` builds X-SCAPE with glacier-contrib's
-FnoHydro, in a tree of its own (`external/xscape/build_fno`, so `build_gpu` stays as it is), with
-PyTorch's CMake files from `TORCH_CMAKE`:
-
-```bash
-export TORCH_CMAKE=$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')
-python tools/glacier build --preset cuda-fno
-```
+**FnoHydro (C++ FNO hydro).** The preset `cuda-fno`, which built X-SCAPE with glacier-contrib's
+C++ FnoHydro (LibTorch), was dropped in 1.3: PyFNOHydro (2+1D) and PyFnoHydro3d (3+1D) replace
+it, and glacier-contrib no longer sits in X-SCAPE's tree. GLACIER 1.2 still has it.
 
 The 2+1D FNO hydro ([`PyFNOHydro`](https://github.com/glacier-hic/glacier-contrib/tree/glacier/contribs/PyFNOHydro),
 glacier-contrib's `pyfnohydro`) needs no extra flag, only PyTorch in the Python environment,
@@ -244,7 +239,7 @@ pytest tests/pyglacier -q
 
 Most of the Python tooling is tested without a build; the tests that need the compiled core
 are skipped when it doesn't load. glacier-contrib's FastHydro, PyFNOHydro and Visualization have
-their own suites in `external/xscape/external_packages/js-contrib/contribs/*/tests`, the tools'
+their own suites in `external/glacier-contrib/contribs/*/tests`, the tools'
 transfer scripts in `tools/remote_transfer/test`. `tools/gate.py` runs all of them, short
 productions and the analyses against a reference run: the check every change to GLACIER passes.
 

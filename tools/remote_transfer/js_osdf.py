@@ -296,6 +296,20 @@ class WebLogin:
                      client_secret_expires_at=reg.get("client_secret_expires_at", 0))
         return {"client_id": s["client_id"], "client_secret": s["client_secret"]}
 
+    def _forget_client(self):
+        """Drop the registered client: the issuer answers ``invalid_client`` once it no
+        longer knows it (its client store was reset), and _client then registers a new one.
+        Without this a login file kept the dead client_id and every renewal and every new
+        login failed with HTTP 401 "Unknown client" (seen 2026-12-18)."""
+        for k in ("client_id", "client_secret", "client_secret_expires_at"):
+            self.state.pop(k, None)
+        self._save()
+
+    @staticmethod
+    def _unknown_client(st, body):
+        return st in (400, 401) and b"invalid_client" in (
+            body if isinstance(body, bytes) else str(body).encode())
+
     def _take(self, tok, renewal=False):
         """Keep a token response, with the issuer's newest refresh token.  Pelican's issuer
         for the namespace (.../api/v1.0/issuer/ns/fno4hic since 2026-12; it replaced OA4MP,
@@ -327,6 +341,11 @@ class WebLogin:
         s = self.state
         st, _, body = _http(s["device_authorization_endpoint"],
                             form={**client, "scope": self._scopes()})
+        if self._unknown_client(st, body):           # a client the issuer forgot: register anew
+            self._forget_client()
+            client = self._client()
+            st, _, body = _http(s["device_authorization_endpoint"],
+                                form={**client, "scope": self._scopes()})
         dev = _json(body)
         if st != 200 or "device_code" not in dev:
             raise RuntimeError(f"{s['issuer']}: device authorization failed (HTTP {st}: "
@@ -374,6 +393,12 @@ class WebLogin:
         if st == 200 and "access_token" in tok:
             self._take(tok, renewal=True)
             return True
+        if self._unknown_client(st, body):
+            # the refresh token belongs to the forgotten client: only a new login helps
+            self._forget_client()
+            self.last_error = (f"HTTP {st} invalid_client: the issuer no longer knows this "
+                               f"login's client; log in again (js_osdf.py login --web)")
+            return False
         err = tok.get("error") or " ".join(
             (body[:160].decode(errors="replace") if isinstance(body, bytes)
              else str(body)[:160]).split())

@@ -35,6 +35,14 @@ if _WHEEL_CORE:
     if _xmldoc.is_dir():
         _os.environ["PYTHIA8DATA"] = str(_xmldoc)
 
+# An overlay in the production image (glacier-overlay, GLACIER 1.3 on): a newer glacier tree's
+# python/ first on PYTHONPATH has no compiled core; the image's (GLACIER_CORE_DIR) is taken, if
+# it is the same X.Y (paths.image_core: the bindings change only between minor releases).
+_IMAGE_CORE = None if _WHEEL_CORE else _paths.image_core(_Path(__file__).parent)
+if _IMAGE_CORE is not None and _IMAGE_CORE[0] is None:
+    import warnings as _warnings
+    _warnings.warn(f"pyglacier: no compiled core: {_IMAGE_CORE[1]}", RuntimeWarning, stacklevel=2)
+
 # NOTE: do not reorder these imports.  On macOS the scientific stack (numpy, torch) and
 # ROOT (loaded by the extension) each ship a libomp, and the process aborts with "OMP:
 # Error #15: Initializing libomp.dylib, but found libomp.dylib already initialized" when
@@ -55,6 +63,18 @@ try:
         import numpy  # noqa: F401
         pyjetscape_core = _sys.modules[__name__ + ".pyjetscape_core"] = (
             _importlib.import_module("xscape.pyjetscape_core"))
+    if _IMAGE_CORE is not None and _IMAGE_CORE[0] is not None:
+        # the image's core (a compiled extension, loaded by its file) as pyglacier.pyjetscape_core,
+        # after numpy
+        import importlib.machinery as _ilm
+        import importlib.util as _ilu
+
+        import numpy  # noqa: F401
+        _name = __name__ + ".pyjetscape_core"
+        _loader = _ilm.ExtensionFileLoader(_name, str(_IMAGE_CORE[0]))
+        pyjetscape_core = _ilu.module_from_spec(_ilu.spec_from_loader(_name, _loader))
+        _sys.modules[_name] = pyjetscape_core
+        _loader.exec_module(pyjetscape_core)
     from .utils import shower_to_networkx  # noqa: F401
 
     from .pyjetscape_core import (  # noqa: F401

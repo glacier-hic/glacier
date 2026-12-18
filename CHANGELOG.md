@@ -11,6 +11,43 @@ stack was js-contrib's: its release notes are in
 
 ### New
 
+- **Python-only updates in an existing image (`glacier-overlay`).** A patch release's tree, or a
+  checkout of one's own, of the image's X.Y runs in the image already pulled, so a Python fix
+  needs no new image (an Apptainer `.sif` is several GB):
+  `glacier-overlay [--contrib DIR] [--fno DIR] TREE CMD...` puts the tree's `python/` (and
+  newer glacier-contrib or glacier-ml-fno checkouts) first on `PYTHONPATH`.
+  - pyglacier takes the image's compiled core (`GLACIER_CORE_DIR`, set in the image) when its
+    own tree has none, only for the image's own X.Y (`pyglacier.paths.image_core`; another X.Y:
+    no core, with a warning, and the helper stops). A tree without git reports its
+    `versions.env` version (`1.3.1 (tree)`).
+  - `campaign.env` records it: `IMAGE_BUILD` gets `+ overlay <versions>` (compared: a campaign
+    stops when its overlay changes), `INFO_OVERLAY` the paths.
+  - `packaging/macos/check_python_only.sh --image` also checks the image's own files
+    (`Dockerfile.prod`, `python/pyproject.toml`, `packaging/container/`): whether an overlay is
+    enough for a patch.
+  - Not yet: `tools/slurm_prod_array.sh` does not wrap its jobs in an overlay.
+
+- **The FNO in the Mac wheel's lock, by default** (decided 2026-12-18: MLX and the FNO
+  install with every Mac wheel, PyTorch stays an optional extra outside the lock).
+  `packaging/macos/fno_requirements.sh` adds glacierfno (glacier-ml-fno's release wheel, with
+  neuralop_mlx), glacier-contrib (its release wheel: pyfnohydro3d) and `mlx` pinned exactly to
+  every lock: `build_wheel.sh`, `build_pyglacier.sh --lock` and both modes of `release.sh`. The
+  versions are in `versions.env` (`GLACIERFNO_VERSION`, `GLACIER_CONTRIB_VERSION`,
+  `MLX_VERSION`); a Python-only release may move them. `FNO_WHEELS=<dir>` takes the two wheels
+  from a directory (a test build before their releases), `FNO=0` leaves the FNO out. The FNO
+  adds 83 MB to the download (mlx-metal), no PyTorch. The model weights stay on demand
+  (`glacier-fetch-data fno RUN`, 1.2 GB a run).
+
+- **The Mac wheel's FNO hooks** (`packaging/macos/src/xscape/cli.py`, in the compiled wheel
+  from 1.3.0, so that the FNO itself can follow in Python-only releases):
+  - `glacier-fetch-data fno [RUN]`: a trained FNO run for the live FNO hydro (MV_s2, U_s2;
+    1.2 GB) into `~/Library/Caches/xscape/fno`, through glacierfno's `models.fetch` (config,
+    normalizer, MLX weights checked against their export record); no RUN lists the offered runs.
+  - `glacier-selftest` runs glacierfno's FNO check when glacierfno is installed: a tiny run on
+    MLX (Metal and CPU), the backend choice, PyTorch not needed, PyFnoHydro3d, the cached runs.
+  Without glacierfno both say so and go on. Checked in a 1.2.0 environment with glacierfno and
+  glacier-contrib added and PyTorch removed.
+
 - **A Contribs section on the site** (`contribs/`) for glacier-contrib's modules:
   - an overview, with where the models come from and how to install glacier-contrib;
   - a new page, *3+1D FNO hydro* (PyFnoHydro3d: the FNO as the hydro of a job, MATTER + LBT in
@@ -33,7 +70,47 @@ stack was js-contrib's: its release notes are in
   rebuilding row views; everything else is copied unchanged. On a 25-event FNO4d file:
   939 → 658 MiB, a 5-frame window read 5× faster.
 
+### Fixed
+
+- **`js_osdf.py` (`glacier-osdf`) after the issuer forgets its client.** The browser login
+  kept the OAuth client it registered at the namespace's issuer; once the issuer no longer knew
+  it (seen 2026-12-18: HTTP 401 `invalid_client`, "Unknown client"), every renewal and every new
+  login reused the dead client and failed, and only deleting the login file helped. Now a
+  renewal that gets `invalid_client` drops the client and says to log in again (its refresh
+  token belongs to that client), and a login registers a new client and goes on.
+  `tests/pyglacier/test_js_osdf_client.py` (a fake issuer).
+
 ### Changed
+
+- **X-SCAPE pinned at `ede5356`** ([glacier-hic/X-SCAPE#7](https://github.com/glacier-hic/X-SCAPE/pull/7)):
+  the start-up banner says GLACIER 1.3.0.
+
+- **Version 1.3.0** in `packaging/macos/versions.env` (glacier-macos and pyglacier); the Mac
+  release notes `packaging/macos/release_notes/1.3.0.md`; the Mac README and site: the 3+1D FNO
+  hydro runs with the wheel (`glacier-fetch-data fno`, glacier-contrib's `run_fno_live.py`).
+
+- **glacier-contrib pinned at its release 1.3.0** (`glacier-v1.3.0`, `fb089ae`): PyFnoHydro3d
+  without PyTorch on the Mac (#118); the wheel on that release is the one the Mac lock names.
+
+- **glacier-contrib out of X-SCAPE's tree.** The component `js-contrib` is now
+  `glacier-contrib`, in `external/glacier-contrib` instead of X-SCAPE's
+  `external_packages/js-contrib`, where it sat for X-SCAPE's in-tree build
+  (`USE_JS_CONTRIB=ON`), which no preset uses any more. It is pure Python and pip-installed:
+  - `tools/glacier fetch` moves an existing checkout to the new path; the old name works until
+    2.0 (`tools/glacier pin js-contrib`, `--only js-contrib`, the gate's stored results).
+  - The production image installs it (`pip install --no-deps -e /opt/glacier/external/glacier-contrib`:
+    FastHydro, PyFNOHydro, PyFnoHydro3d) instead of putting FastHydro and PyFNOHydro on
+    `PYTHONPATH`, records its commit in `BUILD_INFO.txt`, and keeps the old path
+    (`/opt/X-SCAPE/external_packages/js-contrib`) as a link until 2.0. The `js_fno` install
+    scripts take the new path (the old one for an older checkout); the Mac wheel's
+    `BUILD_INFO.txt` and `release.sh` record its pin from there.
+  - The preset `cuda-fno` (the C++ 2+1D FnoHydro with LibTorch, the last in-tree build) is
+    dropped: PyFNOHydro and PyFnoHydro3d replace it.
+  - `packaging/macos/check_python_only.sh` compares `glacier.lock.toml` component by component:
+    a change of glacier-contrib's or glacier-analysis's pin alone (not in the wheel) no longer
+    asks for a new glacier-macos wheel.
+  - glacier-analysis's `env/setup_analysis_env.sh` reads the component under either name
+    (glacier-analysis's main, needed for the analysis venv on 1.3).
 
 - **`run_prod_jet_single.py`: all bulk samples in one iSS pass.**
   - With jets and `--bulk-oversample B`, the job's iSS task now draws reuse × B samples per

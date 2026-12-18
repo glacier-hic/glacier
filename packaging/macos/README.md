@@ -520,10 +520,24 @@ It opens in your browser. The notebooks run with the environment's Python ("Pyth
 
 ## What runs with the wheel
 
-The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma, the FNO
-hydro (torch), LHAPDF6 for Pythia, Martini's data and X-SCAPE's test hydro files. What needs
+The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma, PyTorch (and so the 2+1D FNO
+hydro), LHAPDF6 for Pythia, Martini's data and X-SCAPE's test hydro files. What needs
 them stops with a message naming what is missing; for those, use a source build or the
 production container.
+
+**The 3+1D FNO hydro** runs (from 1.3): glacierfno with MLX on Metal and glacier-contrib's
+PyFnoHydro3d come with the wheel, no PyTorch. Fetch a trained model once, then run the live
+FNO with glacier-contrib's driver (from a clone at its release tag):
+
+```bash
+glacier-fetch-data fno MV_s2                     # 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
+python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
+```
+
+It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune) and freezes
+out ideally (no δf): the website's 3+1D FNO hydro page has the details and the validation.
 
 **X-SCAPE's test XMLs** (`xscape.TREE / "config"`), with `glacier-run`:
 
@@ -540,7 +554,7 @@ production container.
 
 | example | needs |
 |---|---|
-| `python_fno_test.py` | torch, the FNO hydro |
+| `python_fno_test.py` | PyTorch, the 2+1D FNO hydro (the 3+1D FNO runs: see above) |
 | `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, glacier-analysis's `analysis_root/` | ROOT (PyROOT); `glacier-to-root` writes the ROOT files with uproot instead |
 | `music_cpu_gpu_hydro.py` | a CPU MUSIC build next to the GPU one |
 | `hadro_compare/run_hadro_compare.sh` | two builds |

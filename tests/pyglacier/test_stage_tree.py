@@ -185,3 +185,39 @@ def test_compiled_changes_need_a_new_mac_wheel(repo, path, text):
     r = _check(repo)
     assert r.returncode == 1, r.stdout + r.stderr
     assert path in r.stdout
+
+
+_LOCK = """[components.xscape]
+commit = "{x}"
+path = "external/xscape"
+
+[components.glacier-contrib]
+commit = "{c}"
+path = "external/glacier-contrib"
+"""
+
+
+def test_a_glacier_contrib_pin_alone_needs_no_new_mac_wheel(repo):
+    """1.3: glacier-contrib is pip-installed, not in the wheel; X-SCAPE still counts."""
+    _commit(repo, "glacier.lock.toml", _LOCK.format(x="aaa", c="ccc"))
+    _git(repo, "tag", "-f", "v1.1.0")
+    _commit(repo, "glacier.lock.toml", _LOCK.format(x="aaa", c="ddd"))
+    r = _check(repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    _commit(repo, "glacier.lock.toml", _LOCK.format(x="bbb", c="ddd"))
+    r = _check(repo)
+    assert r.returncode == 1 and "component xscape" in r.stdout, r.stdout + r.stderr
+
+
+def test_image_files_need_new_images_but_not_a_new_wheel(repo):
+    """--image (GLACIER 1.3): the image's own files count too (glacier-overlay is not enough)."""
+    (repo / "packaging" / "container").mkdir(parents=True)
+    (repo / "packaging" / "container" / "Dockerfile.prod").write_text("a\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "image")
+    _git(repo, "tag", "-f", "v1.1.0")
+    _commit(repo, "packaging/container/Dockerfile.prod", "b\n")
+    assert _check(repo).returncode == 0                       # the wheel: Python-only
+    r = subprocess.run(["bash", str(repo / "packaging" / "macos" / "check_python_only.sh"),
+                        "--image"], capture_output=True, text=True)
+    assert r.returncode == 1 and "Dockerfile.prod" in r.stdout and "new images" in r.stdout

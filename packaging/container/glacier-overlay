@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# glacier-overlay [--contrib DIR] [--fno DIR] TREE CMD [ARGS...] -- run CMD in this image with
+# the Python code of a newer glacier tree of the same X.Y (GLACIER 1.3 on): a Python-only patch
+# without pulling a new image.
+#
+#   docker run --rm -v ~/glacier-1.3.1:/overlay:ro IMAGE glacier-overlay /overlay \
+#       python /overlay/production/prod_jet/run_prod_jet.py ...
+#   apptainer exec --bind ~/glacier-1.3.1:/overlay glacier_prod.sif glacier-overlay /overlay \
+#       glacier-run-jobs ...
+#
+# TREE (a glacier checkout or a release's tree) gives pyglacier, the production drivers and the
+# tools: its python/ goes first on PYTHONPATH, so `import pyglacier` and pyglacier.paths (the
+# production and tools directories, glacier-run-jobs, glacier-hadronize, ...) are the tree's.
+# X-SCAPE, MUSIC4GPU, iSS and the compiled core stay the image's: pyglacier takes the image's core
+# (GLACIER_CORE_DIR) for a tree of the image's own X.Y, and refuses any other (the bindings
+# change only between minor releases). Run the tree's drivers (TREE/production/...), not the
+# image's /opt/glacier/production: those put the image's pyglacier first themselves.
+#
+#   --contrib DIR   a glacier-contrib checkout (FastHydro, PyFNOHydro, PyFnoHydro3d) first too;
+#                   default: TREE/external/glacier-contrib when the tree has it
+#   --fno DIR       a glacier-ml-fno checkout (glacierfno) first too (the glacier-ml-fno image)
+#
+# It exports GLACIER_OVERLAY (what is overlaid) and GLACIER_OVERLAY_VERSION, which campaign.env
+# records with the image's build: a campaign stops if its overlay changes, as for a new image.
+set -euo pipefail
+prog=glacier-overlay
+die() { echo "$prog: $*" >&2; exit 2; }
+usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; }
+
+CONTRIB="" FNO="" C="" F=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    --contrib) [ $# -ge 2 ] || die "--contrib needs a directory"; CONTRIB=$2; shift 2 ;;
+    --fno)     [ $# -ge 2 ] || die "--fno needs a directory"; FNO=$2; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    --)        shift; break ;;
+    -*)        die "unknown option $1 (--help)" ;;
+    *)         break ;;
+  esac
+done
+[ $# -ge 2 ] || { usage >&2; exit 2; }
+TREE=$(cd "$1" 2>/dev/null && pwd) || die "$1: no such directory"
+shift
+[ -f "$TREE/python/pyglacier/__init__.py" ] || die "$TREE is not a glacier tree (no python/pyglacier)"
+[ -n "${GLACIER_CORE_DIR:-}" ] || die "this image sets no GLACIER_CORE_DIR: an overlay needs an image of GLACIER 1.3 or later"
+
+# The same rule as pyglacier (paths.image_core): the tree's X.Y must be the image's
+tree_version=$(python3 "$TREE/python/pyglacier/version.py" --tree "$TREE/python/pyglacier")
+image_version=$(cat "$GLACIER_CORE_DIR/_build_version.txt" 2>/dev/null || echo unknown)
+xy() { sed -nE 's/^v?([0-9]+)\.([0-9]+)([.][0-9]+)*([+ ].*)?$/\1.\2/p' <<< "$1"; }
+txy=$(xy "$tree_version") ixy=$(xy "$image_version")
+if [ -n "$txy" ] && [ -n "$ixy" ] && [ "$txy" != "$ixy" ]; then
+  echo "$prog: the tree is GLACIER $tree_version, this image $image_version: an overlay runs only on an" \
+       "image of its own X.Y ($txy); pull that image" >&2
+  exit 3
+fi
+
+desc() {  # a checkout's git version, else 'tree'
+  git -C "$1" describe --tags --always --dirty 2>/dev/null || echo tree
+}
+PP="$TREE/python" OVL="glacier $tree_version"
+[ -n "$CONTRIB" ] || { [ -d "$TREE/external/glacier-contrib/contribs" ] && CONTRIB=$TREE/external/glacier-contrib; } || true
+if [ -n "$CONTRIB" ]; then
+  C=$(cd "$CONTRIB" 2>/dev/null && pwd) || die "--contrib $CONTRIB: no such directory"
+  [ -d "$C/contribs" ] || die "$C is not a glacier-contrib checkout (no contribs/)"
+  for d in FastHydro PyFNOHydro PyFnoHydro3d; do
+    [ -d "$C/contribs/$d/python" ] && PP="$PP:$C/contribs/$d/python"
+  done
+  OVL="$OVL; glacier-contrib $(desc "$C")"
+fi
+if [ -n "$FNO" ]; then
+  F=$(cd "$FNO" 2>/dev/null && pwd) || die "--fno $FNO: no such directory"
+  [ -d "$F/python/glacierfno" ] || die "$F is not a glacier-ml-fno checkout (no python/glacierfno)"
+  PP="$PP:$F/python"
+  OVL="$OVL; glacierfno $(desc "$F")"
+fi
+export PYTHONPATH="$PP${PYTHONPATH:+:$PYTHONPATH}"
+export GLACIER_OVERLAY="$TREE${C:+ + $C}${F:+ + $F}"
+export GLACIER_OVERLAY_VERSION="$OVL"
+echo "$prog: $OVL over this image (GLACIER $image_version)" >&2
+exec "$@"

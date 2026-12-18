@@ -6,8 +6,9 @@ pyglacier.fno_hydro, pyglacier.PyFNOHydro / fno_config_from_xml, pyglacier.utils
 bulk_info_to_tensor, tensor_to_bulk_info and rebin_preeq_to_fno_grid, and their jetscape.*
 twins -- forward there for one or two releases, with a DeprecationWarning.
 
-pyfnohydro is taken from the environment, else from the js-contrib (glacier-contrib) of a
-glacier checkout or of $XSCAPE (the image): contribs/PyFNOHydro/python.
+pyfnohydro is taken from the environment, else from glacier-contrib's checkout in a glacier
+checkout (external/glacier-contrib; X-SCAPE's external_packages/js-contrib up to 1.2) or in
+$XSCAPE (the images): contribs/PyFNOHydro/python.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ def _candidates():
     roots = []
     glacier = paths._glacier_root()
     if glacier is not None:
+        # glacier-contrib's own checkout (GLACIER 1.3 on), then X-SCAPE's tree (up to 1.2)
+        yield glacier / "external" / "glacier-contrib" / "contribs" / "PyFNOHydro" / "python"
         roots.append(glacier / "external" / "xscape")
     if os.environ.get("XSCAPE"):
         roots.append(Path(os.path.abspath(os.environ["XSCAPE"])))

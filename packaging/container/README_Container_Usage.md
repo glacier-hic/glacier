@@ -113,7 +113,7 @@ Where things are:
 |---|---|
 | GLACIER | `/opt/glacier` (its `production/`, `examples/`, `tools/`, `python/`) |
 | X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
-| glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
+| glacier-contrib | `/opt/glacier/external/glacier-contrib` |
 | the examples and production scripts | `/opt/glacier/production` and `/opt/glacier/examples` (`$EX` below: the production) |
 | Docker's start directory | `$EX/prod_jet` (Apptainer: the directory you start it from) |
 | your files | `/work` (you mount it) |
@@ -243,7 +243,7 @@ Install them into `/work`, once, and put that directory on the path:
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
-P=/opt/X-SCAPE/external_packages/js-contrib/contribs
+P=/opt/glacier/external/glacier-contrib/contribs
 docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
 ```
 
@@ -254,20 +254,38 @@ numpy or h5py this way: `pyjetscape_core` is compiled against the image's numpy.
 For a group, a small Dockerfile of your own is cleaner:
 `FROM ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>` + `RUN pip install --no-cache-dir seaborn`.
 
-### 2.4 Changing GLACIER's Python code
+### 2.4 Changing GLACIER's Python code: glacier-overlay
 
-The image's `pyglacier` package is used unless yours comes first on the path. Mount your
-glacier checkout and put its `python/` in front:
+From GLACIER 1.3, `glacier-overlay` runs newer Python code in the image you already have:
+your glacier checkout, or a patch release's tree of the image's X.Y (a 1.3.2 tree in a 1.3.0
+image). The tree's `python/` comes first on the path. X-SCAPE, MUSIC4GPU, iSS and the compiled
+core stay the image's (`GLACIER_CORE_DIR`). A tree of another X.Y is refused, because the
+bindings change between minor releases: pull that release's image instead.
 
 ```bash
-docker run ... -v "$HOME/glacier:/src/glacier:ro" \
-  -e PYTHONPATH=/src/glacier/python ...
+git clone -b v1.3.1 https://github.com/glacier-hic/glacier.git ~/glacier-1.3.1   # or your checkout
+docker run --rm --gpus all -v "$HOME/glacier-1.3.1:/overlay:ro" -v "$PWD:/work" IMAGE \
+  glacier-overlay /overlay python /overlay/production/prod_jet/run_prod_jet.py ...
+apptainer exec --nv --bind "$HOME/glacier-1.3.1:/overlay" glacier_prod.sif \
+  glacier-overlay /overlay glacier-run-jobs ...
 ```
 
-This works for pure-Python changes only, and only if your checkout is close to the image's
-glacier commit (`BUILD_INFO.txt`): the compiled `pyjetscape_core` comes from the image
-(copy `pyjetscape_core*.so` from the image's `/opt/glacier/python/pyglacier/` into your
-checkout's).
+- Run the tree's drivers (`/overlay/production/...`) or the `glacier-*` commands, not
+  `/opt/glacier/production`: the image's drivers put the image's `pyglacier` first themselves.
+- `--contrib DIR` puts a newer glacier-contrib checkout first too (default: the tree's
+  `external/glacier-contrib`, after `tools/glacier fetch`); `--fno DIR` does the same for a
+  glacier-ml-fno checkout (in the glacier-ml-fno image).
+- `campaign.env` records the overlay with the image's build (`IMAGE_BUILD ... + overlay ...`,
+  `INFO_OVERLAY`), so a campaign stops when its overlay changes, as for a new image. The files'
+  `glacier_version` is the overlay's.
+- Whether a patch release's overlay is enough: `packaging/macos/check_python_only.sh --image
+  vX.Y.0 vX.Y.Z`. New conda or pip packages, or changes to the image's own scripts, need new
+  images.
+- `tools/slurm_prod_array.sh` does not yet wrap its jobs in an overlay.
+
+An image before 1.3 has no `GLACIER_CORE_DIR`: there, put your checkout's `python/` first on
+`PYTHONPATH` yourself and copy the image's `pyjetscape_core*.so` into it.
+
 Changes to C++ (X-SCAPE, the bindings) need a build of your own: the development image
 ([`BuildContainerDev.md`](BuildContainerDev.md)) or a native build.
 
@@ -437,6 +455,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 |---|---|
 | `glacier-examples [DEST]` | copies the production and the examples to `DEST/production` and `DEST/examples` (default `DEST` `/work`); never overwrites |
 | `glacier-utils [DEST]` | copies GLACIER's tools to `DEST` (default `/work/utils`) |
+| `glacier-overlay [--contrib DIR] [--fno DIR] TREE CMD...` | runs CMD with a newer glacier tree's Python code of this image's X.Y (1.3 on; [2.4](#24-changing-glaciers-python-code-glacier-overlay)) |
 | `glacier-jupyter [DIR] [options]` | JupyterLab in `DIR` (default `/work`), port `$JUPYTER_PORT` (8888); 0.0.0.0 in Docker, 127.0.0.1 in Apptainer (`$JUPYTER_IP`) |
 | `glacier-entry` | the entrypoint: a writable `HOME` for `docker --user`, then your command |
 | `glacier-to-root`, `glacier-to-hepmc3` | hadron files → ROOT (a campaign), → HepMC3 (images from GLACIER 1.1 on; before: `python -m pyglacier.h5_to_root`, `python -m pyglacier.hepmc3_out`) |
@@ -451,7 +470,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 |---|---|---|
 | `XSCAPE` | `/opt/X-SCAPE` | `pyglacier.paths`, the production scripts: the tree |
 | `JETSCAPE_BUILD` | unset (→ `$XSCAPE/build_gpu`) | `pyglacier.paths`: another build |
-| `PYTHONPATH` | `/opt/glacier/python`, glacier-contrib's FastHydro and PyFNOHydro | `import pyglacier`, `import fasthydro`, `import pyfnohydro` |
+| `PYTHONPATH` | `/opt/glacier/python` (glacier-contrib is pip-installed: `import fasthydro`, `pyfnohydro`, `pyfnohydro3d`) | `import pyglacier` |
 | `PYTHIA8DATA` | Pythia's xmldoc | Pythia |
 | `MUSIC_EOS_TABLE` | MUSIC's EoS 9 table | e → T for pair files (analysis) |
 | `MPLBACKEND` | `Agg` | matplotlib without a display (Jupyter shows plots inline anyway) |

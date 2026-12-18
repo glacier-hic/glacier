@@ -483,8 +483,8 @@ same options; `--help` shows them under the command's name. Every command and wh
 
 ## What runs with the wheel
 
-The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and the FNO
-hydro (PyTorch); its Pythia has no LHAPDF6, and Martini's data and X-SCAPE's test hydro files
+The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and PyTorch (the 2+1D FNO
+hydro; the 3+1D FNO hydro runs, on MLX: [3+1D FNO hydro](../contribs/fno3d.md)); its Pythia has no LHAPDF6, and Martini's data and X-SCAPE's test hydro files
 are not installed. `glacier-run` names what an XML needs of these and stops. For them use the
 [production container](container.md) or a [source build](source.md).
 

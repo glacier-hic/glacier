@@ -123,7 +123,7 @@ ARG ACT=". /opt/miniforge3/etc/profile.d/conda.sh && conda activate xscape"
 RUN eval "$ACT" \
   && git clone -q "$GLACIER_REPO" /opt/glacier && cd /opt/glacier \
   && git checkout -q "$GLACIER_REF" && git log --oneline -1 \
-  && python tools/glacier fetch --only xscape music4gpu iss mcglauber freestream js-contrib lbt-tables \
+  && python tools/glacier fetch --only xscape music4gpu iss mcglauber freestream glacier-contrib lbt-tables \
   && packaging/fetch_iss_deltaf.sh external/xscape/external_packages/iSS \
   && python tools/glacier verify-data \
   && git -C external/xscape/external_packages/LBT-tables-repo rev-parse HEAD > /tmp/lbt_tables_commit \
@@ -159,8 +159,10 @@ RUN cd /opt/X-SCAPE && eval "$ACT" \
   && { echo "# GLACIER production image build $(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
        echo "glacier $(git -C /opt/glacier rev-parse HEAD) $(git -C /opt/glacier status --porcelain --untracked-files=no | wc -l) modified"; \
        for d in . external_packages/music4gpu external_packages/iSS \
-                external_packages/3dMCGlauber external_packages/freestream-milne external_packages/js-contrib; do \
+                external_packages/3dMCGlauber external_packages/freestream-milne; do \
          echo "$d $(git -C $d rev-parse HEAD) $(git -C $d status --porcelain --untracked-files=no | wc -l) modified"; done; \
+       C=/opt/glacier/external/glacier-contrib; \
+       echo "glacier-contrib $(git -C $C rev-parse HEAD) $(git -C $C status --porcelain --untracked-files=no | wc -l) modified"; \
        echo "LBT-tables $(cat /tmp/lbt_tables_commit)"; \
        echo "CUDA $CUDA_VERSION, CMAKE_CUDA_ARCHITECTURES=$CUDA_ARCHITECTURES"; \
        echo "nvcc: $(nvcc --version | tail -1)"; \
@@ -274,9 +276,14 @@ COPY --from=build /opt/glacier /opt/glacier
 # (the entrypoint: a writable HOME for docker --user), glacier-examples and glacier-utils (the
 # production and examples, the tools, into writable directories: pyglacier.copy_examples),
 # glacier-jupyter; linked from /opt/glacier/packaging/container.  /opt/X-SCAPE: the X-SCAPE
-# tree under its old name.
+# tree under its old name.  glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d), pip-installed
+# from /opt/glacier/external/glacier-contrib (GLACIER 1.3 on; its dependencies are already in
+# the env, so --no-deps), and reachable under its old path in X-SCAPE's tree
+# (external_packages/js-contrib) until GLACIER 2.0.
 RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
-  && for s in glacier-entry glacier-examples glacier-utils glacier-jupyter; do \
+  && ln -s /opt/glacier/external/glacier-contrib /opt/glacier/external/xscape/external_packages/js-contrib \
+  && /opt/miniforge3/envs/xscape/bin/pip install --no-cache-dir --no-deps -e /opt/glacier/external/glacier-contrib \
+  && for s in glacier-entry glacier-examples glacier-utils glacier-jupyter glacier-overlay; do \
       chmod 755 "/opt/glacier/packaging/container/$s" \
       && ln -s "/opt/glacier/packaging/container/$s" /usr/local/bin/ \
       && ln -s "/opt/glacier/packaging/container/$s" "/usr/local/bin/xscape-${s#glacier-}" ; done \
@@ -287,16 +294,18 @@ RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
 # glacier-to-hepmc3, glacier-rehadronize, glacier-run-jobs), which pip would write if pyglacier
 # were pip-installed here (it is on PYTHONPATH)
 
-# PYTHONPATH: `import pyglacier` (and `import jetscape`, its shim), glacier-contrib's
-# FastHydro and PyFNOHydro from anywhere; the production scripts put pyglacier first on
-# sys.path themselves.  MUSIC_EOS_TABLE: e -> T for the analysis of pair files (as
+# PYTHONPATH: `import pyglacier` (and `import jetscape`, its shim) from anywhere (glacier-contrib
+# is pip-installed above); the production scripts put pyglacier first on sys.path themselves.
+# GLACIER_CORE_DIR: this image's compiled core, for an overlay (glacier-overlay: a newer glacier
+# tree of the same X.Y, its python/ first on PYTHONPATH, which has no core of its own).  MUSIC_EOS_TABLE: e -> T for the analysis of pair files (as
 # glacier-analysis's env sets it).
 ENV CONDA_ENV=/opt/miniforge3/envs/xscape \
     PATH=/opt/miniforge3/envs/xscape/bin:/opt/miniforge3/bin:$PATH \
     LD_LIBRARY_PATH=/opt/miniforge3/envs/xscape/lib:$LD_LIBRARY_PATH \
     PYTHIA8DATA=/opt/miniforge3/envs/xscape/share/Pythia8/xmldoc \
     XSCAPE=/opt/X-SCAPE \
-    PYTHONPATH=/opt/glacier/python:/opt/X-SCAPE/external_packages/js-contrib/contribs/FastHydro/python:/opt/X-SCAPE/external_packages/js-contrib/contribs/PyFNOHydro/python \
+    PYTHONPATH=/opt/glacier/python \
+    GLACIER_CORE_DIR=/opt/glacier/python/pyglacier \
     MPLBACKEND=Agg \
     MUSIC_EOS_TABLE=/opt/X-SCAPE/build_gpu/EOS/hotQCD/hrg_hotqcd_eos_binary.dat
 

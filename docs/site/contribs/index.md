@@ -46,9 +46,9 @@ The FNO contribs run models trained outside GLACIER:
 
 | setup | glacier-contrib |
 |---|---|
-| [production image](../install/container.md) | included: FastHydro and PyFNOHydro on `PYTHONPATH` (the image has no PyTorch) |
+| [production image](../install/container.md) | included: pip-installed from `/opt/glacier/external/glacier-contrib` (FastHydro, PyFNOHydro, PyFnoHydro3d; the image has no PyTorch, the glacier-ml-fno image has) |
 | [analysis venv](../install/analysis-env.md) | the Visualization scripts, cloned into the venv's glacier checkout; FastHydro with `--with-fasthydro` |
-| [source build](../install/source.md) (the conda environment, `js_fno` by default) | `tools/glacier fetch` puts it in `external/xscape/external_packages/js-contrib` (X-SCAPE's name for the folder; its CMake option `USE_JS_CONTRIB`, the preset `cuda-fno`, builds FnoHydro from there). The environment's install script installs it only if the fetch ran first; in the guide's order, install it after the fetch: `pip install -e "external/xscape/external_packages/js-contrib[fno]"` |
+| [source build](../install/source.md) (the conda environment, `js_fno` by default) | `tools/glacier fetch` puts it in `external/glacier-contrib` (in X-SCAPE's `external_packages/js-contrib` up to 1.2; the fetch moves such a checkout). The environment's install script installs it only if the fetch ran first; in the guide's order, install it after the fetch: `pip install -e "external/glacier-contrib[fno]"` |
 | [Mac wheel](../install/mac.md) | not included: clone glacier-contrib and install it into the wheel's environment, as below |
 
 glacier-contrib is not on PyPI. From a clone (branch `glacier`), into an environment that has

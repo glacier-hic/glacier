@@ -90,7 +90,7 @@ def save_state(state: dict) -> None:
 
 
 #: old component names that still work until 2.0
-ALIASES = {"js-analysis": "glacier-analysis"}
+ALIASES = {"js-analysis": "glacier-analysis", "js-contrib": "glacier-contrib"}
 
 
 def resolve(name: str, comps: dict) -> str:

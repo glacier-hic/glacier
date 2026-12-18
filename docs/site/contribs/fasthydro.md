@@ -17,7 +17,7 @@ The solver and the initial state are FNO4d's `fast_data`, vendored unchanged und
 
 - A GLACIER build with pyglacier's bindings ([source build](../install/source.md)); FastHydro is
   glacier-contrib's, fetched with the other components into
-  `external/xscape/external_packages/js-contrib/contribs/FastHydro`. It is pure Python: it compiles
+  `external/glacier-contrib/contribs/FastHydro`. It is pure Python: it compiles
   nothing and needs no CMake option of its own.
 - **The Python that [`pyjetscape_core`][pyglacier.pyjetscape_core] was built with**, with numpy, scipy, h5py, hdf5plugin,
   pyyaml, and PyTorch ≥ 2.0 for the solver. The `js_fno` conda environment has all of them; glacier-contrib (FastHydro, PyFNOHydro)
@@ -25,9 +25,9 @@ The solver and the initial state are FNO4d's `fast_data`, vendored unchanged und
   production container.
 
 ```bash
-pip install -e "external/xscape/external_packages/js-contrib[fno]"      # glacier-contrib, from the glacier checkout
+pip install -e "external/glacier-contrib[fno]"      # glacier-contrib, from the glacier checkout
 # or without installing:
-export PYTHONPATH=$PWD/external/xscape/external_packages/js-contrib/contribs/FastHydro/python:$PYTHONPATH
+export PYTHONPATH=$PWD/external/glacier-contrib/contribs/FastHydro/python:$PYTHONPATH
 ```
 
 The example scripts find their own paths, so they also run from a checkout without the install.
