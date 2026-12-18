@@ -35,6 +35,21 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **`run_prod_jet_single.py`: all bulk samples in one iSS pass.**
+  - With jets and `--bulk-oversample B`, the job's iSS task now draws reuse × B samples per
+    hydro event in one pass. Jet event i takes samples b · reuse + i mod reuse, the same
+    assignment as before, so readers, embedding and mixing are unchanged. Each sample is still
+    an independent event of the same surface.
+  - Before, samples 1 … B − 1 came from B − 1 further iSS passes over the same cells, about 0.85 s
+    each on a 3D Au+Au event (GB10, 5 threads). At B = 10 that was about 7 of the 12.5 s of a jet
+    event (profiled 2026-12-17); one pass costs about as much as one sample.
+  - Only sample 0 changes: before, it was bit for bit the B = 1 sample of the same seed (iSS
+    draws all samples of a species from one stream). `--bulk-sample0-compat` keeps that layout,
+    for regressions and comparisons with older files.
+  - The bulk file records `bulk_sampling_mode` (`one_pass` | `sample0_compat`), and the job's
+    JSON summary does too.
+  - B = 1 and `--bulk-only` are unchanged, so the regression cases are too.
+
 - **glacier-contrib pinned at `888849f`** ([glacier-hic/glacier-contrib#115](https://github.com/glacier-hic/glacier-contrib/pull/115),
   [#116](https://github.com/glacier-hic/glacier-contrib/pull/116)): PyFnoHydro3d, the 3+1D FNO of
   glacier-ml-fno as a hydro module (`<Hydro><CustomModuleFnoHydro3d>`).
