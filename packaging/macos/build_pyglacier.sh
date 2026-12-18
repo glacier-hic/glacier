@@ -89,7 +89,8 @@ elif [ ! -f "$DIST/$XWHL" ]; then
   curl -fL -o "$DIST/$XWHL" "https://github.com/$REPO/releases/download/v$XSCAPE_VERSION/$XWHL" \
     || { echo "no $XWHL in release v$XSCAPE_VERSION of $REPO (BASE_WHEEL=<file> to give it)" >&2; exit 1; }
 fi
-printf 'glacier-macos==%s\npyglacier==%s\n' "$XSCAPE_VERSION" "$PYGLACIER_VERSION" \
+. "$HERE/fno_requirements.sh"
+{ printf 'glacier-macos==%s\npyglacier==%s\n' "$XSCAPE_VERSION" "$PYGLACIER_VERSION"; fno_requirements; } \
   | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --find-links "$DIST" \
       --generate-hashes --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin \
       -o "$DIST/glacier-$PYGLACIER_VERSION-$PYTAG.lock.txt" -q

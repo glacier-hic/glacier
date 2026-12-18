@@ -207,7 +207,9 @@ DIST=$DIST TOOLS_BIN=$TOOLS_BIN PYTHON_BIN=$PYTHON_BIN "$HERE/build_pyglacier.sh
 
 say "6. lock"
 # uv takes the target macOS from MACOSX_DEPLOYMENT_TARGET (default 13.0 for arm64)
-echo "glacier-macos==$XSCAPE_VERSION" | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --find-links "$DIST" --generate-hashes \
+. "$HERE/fno_requirements.sh"
+{ echo "glacier-macos==$XSCAPE_VERSION"; fno_requirements; } \
+  | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --find-links "$DIST" --generate-hashes \
   --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin \
   -o "$DIST/glacier-$XSCAPE_VERSION-$PYTAG.lock.txt" -q
 ls -la "$DIST"

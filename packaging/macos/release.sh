@@ -31,6 +31,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 GLACIER_ROOT=$(cd "$HERE/../.." && pwd)
 . "$HERE/versions.env"
+. "$HERE/fno_requirements.sh"
 UPLOAD=0; PYONLY=0
 for a in "$@"; do
   case $a in
@@ -90,9 +91,9 @@ if [ "$PYONLY" = 1 ]; then
     --notes-file "$HERE/build/release_notes.md" "$HERE/dist/$PWHL"
   LOCK=$HERE/dist/release/glacier-$PYGLACIER_VERSION-$PYTAG.lock.txt
   mkdir -p "$HERE/dist/release"
-  printf 'glacier-macos @ %s/%s\npyglacier @ %s/%s\n' \
+  { printf 'glacier-macos @ %s/%s\npyglacier @ %s/%s\n' \
       "https://github.com/$REPO/releases/download/v$XSCAPE_VERSION" "$XWHL" \
-      "https://github.com/$REPO/releases/download/$PTAG" "$PWHL" \
+      "https://github.com/$REPO/releases/download/$PTAG" "$PWHL"; fno_requirements; } \
     | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --generate-hashes \
         --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin -o "$LOCK" -q
   gh release upload "$PTAG" --repo "$REPO" "$LOCK"
@@ -196,7 +197,7 @@ gh release create "$TAG" --repo "$REPO" $PRE --title "$TITLE" \
 BASE=https://github.com/$REPO/releases/download/$TAG
 LOCK=$HERE/dist/release/glacier-$XSCAPE_VERSION-$PYTAG.lock.txt
 mkdir -p "$HERE/dist/release"
-printf 'glacier-macos @ %s/%s\npyglacier @ %s/%s\n' "$BASE" "$XWHL" "$BASE" "$PWHL" \
+{ printf 'glacier-macos @ %s/%s\npyglacier @ %s/%s\n' "$BASE" "$XWHL" "$BASE" "$PWHL"; fno_requirements; } \
   | MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET "$UV" pip compile - --generate-hashes \
       --python-version "$PYTHON_VERSION" --python-platform aarch64-apple-darwin -o "$LOCK" -q
 gh release upload "$TAG" --repo "$REPO" "$LOCK"

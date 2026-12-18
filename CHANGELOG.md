@@ -11,6 +11,17 @@ stack was js-contrib's: its release notes are in
 
 ### New
 
+- **The FNO in the Mac wheel's lock, by default** (decided 2026-12-18: MLX and the FNO
+  install with every Mac wheel, PyTorch stays an optional extra outside the lock).
+  `packaging/macos/fno_requirements.sh` adds glacierfno (glacier-ml-fno's release wheel, with
+  neuralop_mlx), glacier-contrib (its release wheel: pyfnohydro3d) and `mlx` pinned exactly to
+  every lock: `build_wheel.sh`, `build_pyglacier.sh --lock` and both modes of `release.sh`. The
+  versions are in `versions.env` (`GLACIERFNO_VERSION`, `GLACIER_CONTRIB_VERSION`,
+  `MLX_VERSION`); a Python-only release may move them. `FNO_WHEELS=<dir>` takes the two wheels
+  from a directory (a test build before their releases), `FNO=0` leaves the FNO out. The FNO
+  adds 83 MB to the download (mlx-metal), no PyTorch. The model weights stay on demand
+  (`glacier-fetch-data fno RUN`, 1.2 GB a run).
+
 - **The Mac wheel's FNO hooks** (`packaging/macos/src/xscape/cli.py`, in the compiled wheel
   from 1.3.0, so that the FNO itself can follow in Python-only releases):
   - `glacier-fetch-data fno [RUN]`: a trained FNO run for the live FNO hydro (MV_s2, U_s2;
