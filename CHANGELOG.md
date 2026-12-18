@@ -33,6 +33,16 @@ stack was js-contrib's: its release notes are in
   rebuilding row views; everything else is copied unchanged. On a 25-event FNO4d file:
   939 → 658 MiB, a 5-frame window read 5× faster.
 
+### Fixed
+
+- **`js_osdf.py` (`glacier-osdf`) after the issuer forgets its client.** The browser login
+  kept the OAuth client it registered at the namespace's issuer; once the issuer no longer knew
+  it (seen 2026-12-18: HTTP 401 `invalid_client`, "Unknown client"), every renewal and every new
+  login reused the dead client and failed, and only deleting the login file helped. Now a
+  renewal that gets `invalid_client` drops the client and says to log in again (its refresh
+  token belongs to that client), and a login registers a new client and goes on.
+  `tests/pyglacier/test_js_osdf_client.py` (a fake issuer).
+
 ### Changed
 
 - **`run_prod_jet_single.py`: all bulk samples in one iSS pass.**
