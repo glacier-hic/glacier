@@ -11,6 +11,22 @@ stack was js-contrib's: its release notes are in
 
 ### New
 
+- **Python-only updates in an existing image (`glacier-overlay`).** A patch release's tree, or a
+  checkout of one's own, of the image's X.Y runs in the image already pulled, so a Python fix
+  needs no new image (an Apptainer `.sif` is several GB):
+  `glacier-overlay [--contrib DIR] [--fno DIR] TREE CMD...` puts the tree's `python/` (and
+  newer glacier-contrib or glacier-ml-fno checkouts) first on `PYTHONPATH`.
+  - pyglacier takes the image's compiled core (`GLACIER_CORE_DIR`, set in the image) when its
+    own tree has none, only for the image's own X.Y (`pyglacier.paths.image_core`; another X.Y:
+    no core, with a warning, and the helper stops). A tree without git reports its
+    `versions.env` version (`1.3.1 (tree)`).
+  - `campaign.env` records it: `IMAGE_BUILD` gets `+ overlay <versions>` (compared: a campaign
+    stops when its overlay changes), `INFO_OVERLAY` the paths.
+  - `packaging/macos/check_python_only.sh --image` also checks the image's own files
+    (`Dockerfile.prod`, `python/pyproject.toml`, `packaging/container/`): whether an overlay is
+    enough for a patch.
+  - Not yet: `tools/slurm_prod_array.sh` does not wrap its jobs in an overlay.
+
 - **The FNO in the Mac wheel's lock, by default** (decided 2026-12-18: MLX and the FNO
   install with every Mac wheel, PyTorch stays an optional extra outside the lock).
   `packaging/macos/fno_requirements.sh` adds glacierfno (glacier-ml-fno's release wheel, with

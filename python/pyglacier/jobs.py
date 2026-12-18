@@ -584,7 +584,11 @@ def _build_id() -> tuple:
     version only recorded (INFO_GLACIER), so a pull does not stop the campaign."""
     v = _glacier_version()
     if os.path.isfile("/opt/X-SCAPE/BUILD_INFO.txt"):
-        return _sha16("/opt/X-SCAPE/BUILD_INFO.txt"), v
+        build = _sha16("/opt/X-SCAPE/BUILD_INFO.txt")
+        # an overlay (glacier-overlay: newer Python code in this image) is part of the build:
+        # a campaign stops if it changes, as for a new image
+        overlay = os.environ.get("GLACIER_OVERLAY_VERSION")
+        return (f"{build} + overlay {overlay}" if overlay else build), v
     if v.startswith("git ") or v == "unknown":
         return "source checkout", v
     return "glacier " + v, v
@@ -619,6 +623,8 @@ def manifest_text(*, driver: str, script: str, events: int, args: list, prefix: 
               f"SEED_MODE={q('registry' if seed0 == 0 else 'fixed')}",
               f"IMAGE_BUILD={q(build)}",
               f"INFO_GLACIER={q(version)}",
+              *([f"INFO_OVERLAY={q(os.environ['GLACIER_OVERLAY'])}"]
+                if os.environ.get("GLACIER_OVERLAY") else []),
               f"INFO_RUNNER={q('run_jobs.sh (pyglacier.jobs)' + (f', --driver {driver}' if driver else ''))}",
               f"INFO_OUTDIR={q(outdir)}",
               f"INFO_FIRST_SEED={q(str(seed0))}",

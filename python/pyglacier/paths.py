@@ -71,6 +71,50 @@ def installed_package() -> Path | None:
     return Path(os.path.abspath(list(spec.submodule_search_locations)[0]))
 
 
+def release_xy(version: str):
+    """(X, Y) of a version string ('1.3.0', 'v1.3.1', '1.3.0 (tree)', '1.3.0+ (git ...)': a
+    checkout after that release), or None for one without a release number ('git 12f330d',
+    'unknown')."""
+    import re
+    m = re.match(r"^v?(\d+)\.(\d+)(?:\.\d+)*(?:[+\s]|$)", (version or "").strip())
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def image_core(package_dir, core_dir=None):
+    """The production image's compiled core for an overlay (GLACIER 1.3 on), or None.
+
+    An overlay is a newer glacier tree whose python/ comes first on PYTHONPATH in an existing
+    image (glacier-overlay): its pyglacier has no compiled core, and the image's
+    (GLACIER_CORE_DIR, which the image sets) is used instead, if it is the same X.Y. Within a
+    minor release the bindings do not change (a Python-only patch never needs new ones), so a
+    1.3.2 tree runs on a 1.3.0 image but not on a 1.2 or 1.4 one. Returns
+    ``(core_file, note)``: the file (None when refused) and why, or None when not an overlay
+    (the package has its own core, or no GLACIER_CORE_DIR)."""
+    package_dir = Path(package_dir)
+    core_dir = core_dir if core_dir is not None else os.environ.get("GLACIER_CORE_DIR")
+    if not core_dir or any(package_dir.glob("pyjetscape_core*.so")):
+        return None
+    core_dir = Path(core_dir)
+    if core_dir.resolve() == package_dir.resolve():
+        return None
+    cores = sorted(core_dir.glob("pyjetscape_core*.so"))
+    if not cores:
+        return None
+    from .version import release_of_tree
+    try:
+        image = (core_dir / "_build_version.txt").read_text().strip()
+    except OSError:
+        image = "unknown"
+    tree = release_of_tree(package_dir)
+    a, b = release_xy(image), release_xy(tree)
+    if a and b and a != b:
+        return (None, f"the image's compiled core is GLACIER {image}, this tree {tree}: an overlay "
+                      f"runs only on an image of its own X.Y ({b[0]}.{b[1]}); pull that image")
+    note = (f"the image's compiled core (GLACIER {image}) for this tree ({tree})"
+            + ("" if a and b else ": no release number on one side, so no version check"))
+    return (cores[0], note)
+
+
 def installed_tree() -> Path | None:
     """The Mac wheel's X-SCAPE tree (<package>/share/xscape), or None."""
     pkg = installed_package()

@@ -283,7 +283,7 @@ COPY --from=build /opt/glacier /opt/glacier
 RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
   && ln -s /opt/glacier/external/glacier-contrib /opt/glacier/external/xscape/external_packages/js-contrib \
   && /opt/miniforge3/envs/xscape/bin/pip install --no-cache-dir --no-deps -e /opt/glacier/external/glacier-contrib \
-  && for s in glacier-entry glacier-examples glacier-utils glacier-jupyter; do \
+  && for s in glacier-entry glacier-examples glacier-utils glacier-jupyter glacier-overlay; do \
       chmod 755 "/opt/glacier/packaging/container/$s" \
       && ln -s "/opt/glacier/packaging/container/$s" /usr/local/bin/ \
       && ln -s "/opt/glacier/packaging/container/$s" "/usr/local/bin/xscape-${s#glacier-}" ; done \
@@ -295,7 +295,9 @@ RUN ln -s /opt/glacier/external/xscape /opt/X-SCAPE \
 # were pip-installed here (it is on PYTHONPATH)
 
 # PYTHONPATH: `import pyglacier` (and `import jetscape`, its shim) from anywhere (glacier-contrib
-# is pip-installed above); the production scripts put pyglacier first on sys.path themselves.  MUSIC_EOS_TABLE: e -> T for the analysis of pair files (as
+# is pip-installed above); the production scripts put pyglacier first on sys.path themselves.
+# GLACIER_CORE_DIR: this image's compiled core, for an overlay (glacier-overlay: a newer glacier
+# tree of the same X.Y, its python/ first on PYTHONPATH, which has no core of its own).  MUSIC_EOS_TABLE: e -> T for the analysis of pair files (as
 # glacier-analysis's env sets it).
 ENV CONDA_ENV=/opt/miniforge3/envs/xscape \
     PATH=/opt/miniforge3/envs/xscape/bin:/opt/miniforge3/bin:$PATH \
@@ -303,6 +305,7 @@ ENV CONDA_ENV=/opt/miniforge3/envs/xscape \
     PYTHIA8DATA=/opt/miniforge3/envs/xscape/share/Pythia8/xmldoc \
     XSCAPE=/opt/X-SCAPE \
     PYTHONPATH=/opt/glacier/python \
+    GLACIER_CORE_DIR=/opt/glacier/python/pyglacier \
     MPLBACKEND=Agg \
     MUSIC_EOS_TABLE=/opt/X-SCAPE/build_gpu/EOS/hotQCD/hrg_hotqcd_eos_binary.dat
 

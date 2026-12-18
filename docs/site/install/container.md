@@ -251,20 +251,39 @@ front of the image's. Don't upgrade numpy or h5py this way:
 For a group, a small Dockerfile of your own is cleaner:
 `FROM ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>` plus `RUN pip install --no-cache-dir seaborn`.
 
-### Changing GLACIER's Python code
+### Changing GLACIER's Python code: glacier-overlay
 
-The image uses its own `pyglacier` package unless yours comes first on the path. For changes to
-pure Python, mount your glacier checkout and put its package in front:
+From GLACIER 1.3, `glacier-overlay` runs newer Python code in the image you already have:
+your glacier checkout, or a patch release's tree of the image's X.Y (a 1.3.2 tree in a 1.3.0
+image). The tree's `python/` comes first on the path. X-SCAPE, MUSIC4GPU, iSS and the compiled
+core stay the image's (`GLACIER_CORE_DIR`). A tree of another X.Y is refused, because the
+bindings change between minor releases: pull that release's image instead.
 
 ```bash
-docker run ... -v "$HOME/glacier:/src/glacier:ro" \
-  -e PYTHONPATH=/src/glacier/python ...
+git clone -b v1.3.1 https://github.com/glacier-hic/glacier.git ~/glacier-1.3.1   # or your checkout
+docker run --rm --gpus all -v "$HOME/glacier-1.3.1:/overlay:ro" -v "$PWD:/work" IMAGE \
+  glacier-overlay /overlay python /overlay/production/prod_jet/run_prod_jet.py ...
+apptainer exec --nv --bind "$HOME/glacier-1.3.1:/overlay" glacier_prod.sif \
+  glacier-overlay /overlay glacier-run-jobs ...
 ```
 
-This works only if your checkout is close to the image's glacier commit (`BUILD_INFO.txt`),
-and the compiled `pyjetscape_core*.so` must come from the image (copy it from the image's
-`/opt/glacier/python/pyglacier/` into your checkout's). Changes to C++ need the
-[source build](source.md).
+- Run the tree's drivers (`/overlay/production/...`) or the `glacier-*` commands, not
+  `/opt/glacier/production`: the image's drivers put the image's `pyglacier` first themselves.
+- `--contrib DIR` puts a newer glacier-contrib checkout first too (default: the tree's
+  `external/glacier-contrib`, after `tools/glacier fetch`); `--fno DIR` does the same for a
+  glacier-ml-fno checkout (in the glacier-ml-fno image).
+- `campaign.env` records the overlay with the image's build (`IMAGE_BUILD ... + overlay ...`,
+  `INFO_OVERLAY`), so a campaign stops when its overlay changes, as for a new image. The files'
+  `glacier_version` is the overlay's.
+- Whether a patch release's overlay is enough: `packaging/macos/check_python_only.sh --image
+  vX.Y.0 vX.Y.Z`. New conda or pip packages, or changes to the image's own scripts, need new
+  images.
+- `tools/slurm_prod_array.sh` does not yet wrap its jobs in an overlay.
+
+An image before 1.3 has no `GLACIER_CORE_DIR`: there, put your checkout's `python/` first on
+`PYTHONPATH` yourself and copy the image's `pyjetscape_core*.so` into it.
+
+Changes to C++ need the [source build](source.md).
 
 ## 7. The analyses (glacier-analysis), and analysis without a GPU
 

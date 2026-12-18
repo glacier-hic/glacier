@@ -25,6 +25,12 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 GLACIER_ROOT=$(cd "$HERE/../.." && pwd)
 . "$HERE/versions.env"
+# --image: also the production image's own files (GLACIER 1.3 on, for glacier-overlay): its
+# Dockerfile (the conda packages), python/pyproject.toml (the pip packages: its extras) and the
+# image's scripts in packaging/container/. A patch that changes one of them needs new images;
+# an overlay (newer Python code in an existing image of the same X.Y) is enough otherwise.
+IMAGE=0
+if [ "${1:-}" = "--image" ]; then IMAGE=1; shift; fi
 BASE=${1:-v$XSCAPE_VERSION}
 REV=${2:-HEAD}
 git -C "$GLACIER_ROOT" rev-parse -q --verify "$BASE^{commit}" > /dev/null \
@@ -33,6 +39,11 @@ git -C "$GLACIER_ROOT" rev-parse -q --verify "$BASE^{commit}" > /dev/null \
 COMPILED=(data python/src python/CMakeLists.txt packaging/macos/src
           packaging/macos/build_wheel.sh packaging/fetch_iss_deltaf.sh)
 changed=$(git -C "$GLACIER_ROOT" diff --name-only "$BASE" "$REV" -- "${COMPILED[@]}")
+if [ "$IMAGE" = 1 ]; then
+  img=$(git -C "$GLACIER_ROOT" diff --name-only "$BASE" "$REV" -- packaging/container/Dockerfile.prod \
+          python/pyproject.toml packaging/container | grep -vE '\.md$' || true)
+  [ -z "$img" ] || changed+=$'\n'"$img"
+fi
 # glacier.lock.toml: every component built into the wheel, and the manifest's other keys
 lock_changes=$(python3 - "$GLACIER_ROOT" "$BASE" "$REV" <<'PY'
 import subprocess, sys, tomllib
@@ -69,7 +80,9 @@ done
 changed=$(echo "$changed" | sed '/^$/d')
 
 if [ -n "$changed" ]; then
-  echo "check_python_only: $REV needs a new glacier-macos wheel (build_wheel.sh / release.sh): changed since $BASE:"
+  what="a new glacier-macos wheel (build_wheel.sh / release.sh)"
+  [ "$IMAGE" = 1 ] && what="a new glacier-macos wheel and new images (an overlay is not enough)"
+  echo "check_python_only: $REV needs $what: changed since $BASE:"
   echo "$changed" | sed 's/^/  /'
   exit 1
 fi
