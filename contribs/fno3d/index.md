@@ -163,13 +163,16 @@ The first event's prediction includes the warm-up of the GPU (1.6 s from the sec
 
 Per event on the GB10 (NVIDIA Grace Blackwell), `MV_s2`, 5 OpenMP threads, GPU string fill, 10 iSS samples:
 
-| stage                                    | time                                                       |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| string stage (MUSIC to 0.7 fm/c)         | 0.25–0.35 s (2.0–2.4 s with the CPU fill)                  |
-| hand-off to the FNO grid                 | 0.06 s                                                     |
-| FNO prediction                           | 1.6 s                                                      |
-| freeze-out surface (with the EoS lookup) | 1.7 s (1.0 s of it the SurfaceFinder; 0.5 s at 20 threads) |
-| iSS, 10 samples                          | 1.6 s (2.2 s at 100)                                       |
+| stage                                   | time                                      |
+| --------------------------------------- | ----------------------------------------- |
+| string stage (MUSIC to 0.7 fm/c)        | 0.25–0.35 s (2.0–2.4 s with the CPU fill) |
+| hand-off to the FNO grid                | 0.06 s                                    |
+| FNO prediction                          | 1.6 s                                     |
+| load: the medium's T, P, s from the EoS | 0.77 s                                    |
+| SurfaceFinder                           | 1.07 s (about 0.5 s at 20 threads)        |
+| iSS, 10 samples                         | 0.46 s                                    |
+
+The iSS time needs the isothermal surface cells of glacier-contrib's PyFnoHydro3d (from 2026-12-17). Before, the cells carried the energy density interpolated at the surface element, and iSS took about 1.6 s (see [Limits](#limits)).
 
 The first event adds about 3 s for loading the model.
 
@@ -182,6 +185,44 @@ GPU memory for `MV_s2` (an FNO with 16 hidden channels and 32 × 32 × 16 × 16 
 | peak reserved  | 15.0 GB           | 11.4 GB                    |
 
 MUSIC's string stage needs about 0.8 GB more. On a 24 GB card (RTX 3090, 4090) one job fits with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (about 13 GB in all); two jobs on one such card do not. Two events per forward pass (as `predict.py` does) take 18.7 GB allocated, 27.7 GB reserved; the job predicts one at a time.
+
+### Compared with MUSIC
+
+Jet events (pTHat 30–40 GeV, MATTER + LBT) with 10 bulk samples each, one medium per jet event, 5 OpenMP threads per job, GPU string fill. MUSIC's route is `run_prod_jet_single.py` with `config/AuAu_JS_tune_AA22_3d.xml`; the FNO route is `run_fno_live.py` with the jet user XML and `MV_s2`. The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-17.
+
+**One job alone, per event:**
+
+| stage                   | MUSIC route                                     | FNO route                              |
+| ----------------------- | ----------------------------------------------- | -------------------------------------- |
+| 3dMCGlauber + Pythia    | 0.02 s                                          | (in the rest)                          |
+| string deposition       | 0.11 s (inside MUSIC, to τ = 0.44 fm/c)         | 0.26 s (string stage, to τ = 0.7 fm/c) |
+| hand-off                | –                                               | 0.06 s                                 |
+| hydro                   | 3.48 s (MUSIC4GPU, with its freeze-out surface) | 1.60 s (FNO)                           |
+| medium for MATTER + LBT | 0.22 s (copy to the framework)                  | 0.77 s (EoS fill)                      |
+| freeze-out surface      | inside MUSIC                                    | 1.07 s (SurfaceFinder)                 |
+| MATTER + LBT            | 0.28 s                                          | about 0.5 s                            |
+| iSS, 10 samples         | 0.86 s                                          | 0.46 s                                 |
+| Colorless + writing     | 0.06 s                                          | about 0.2 s                            |
+| **per event**           | **5.0 s**                                       | **5.0 s**                              |
+
+The hydro stage, from the strings to a medium for the jets and a surface for iSS, takes 3.81 s with MUSIC and 3.76 s with the FNO. The FNO alone is faster than MUSIC, but MUSIC finds its freeze-out surface on the fly, while the FNO route needs the EoS fill and the SurfaceFinder afterwards.
+
+**Events per hour on one machine:** 4 jobs side by side, 5 threads each (all 20 cores, one GPU), 8 jet events per job:
+
+|                                | MUSIC route | FNO route |
+| ------------------------------ | ----------- | --------- |
+| events per hour (steady state) | 1,310       | 1,590     |
+| per job, per event             | 11.0 s      | 9.1 s     |
+| GPU utilization (mean)         | 79 %        | 61 %      |
+
+Side by side, MUSIC's jobs share the GPU for their hydro. The FNO jobs need less GPU time, and their extra CPU work spreads over the cores, so the FNO route makes about 20 % more events per hour. It is then limited by the CPU: the SurfaceFinder, the EoS fill and iSS.
+
+What would speed up the FNO route:
+
+- **The EoS fill on the GPU** (0.77 s of CPU time per event).
+- **A GPU SurfaceFinder.** That is X-SCAPE code; more threads per job do not raise the throughput of a full machine.
+
+The FNO itself has GPU time to spare. A finer FNO grid makes the FNO route slower: the prediction, the fill, the surface and iSS grow with the cell count, while MATTER + LBT's lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
 
 ## Reproducing a training event
 
@@ -201,6 +242,7 @@ A MUSIC event and its prediction then go through the same SurfaceFinder, the sam
 
 ## Limits
 
+- **Isothermal cells.** By default every surface cell carries the isotherm's e, P and T, as MUSIC writes its own freeze-out cells. X-SCAPE's SurfaceFinder interpolates e at a point of each surface element that is not exactly on the isotherm: 0.236–0.42 GeV/fm³ for esw = 0.243. iSS takes a cell's T from its e, so those cells were sampled hotter, and the yields came out 0.2–3 % high. It also recomputed its thermal integrals cell by cell (1.6 s instead of 0.46 s). `--no-isothermal` (and `<isothermal_surface>0`) keeps the interpolated values.
 - **Ideal freeze-out.** The FNO predicts e and v only, not the viscous stress, so the surface has πμν = Π = 0 and iSS samples without δf. MUSIC's own production surfaces carry δf. Compare FNO and MUSIC through the same route ([From evolution files](#from-evolution-files)), not FNO hadrons against a MUSIC production's hadrons.
 - **The grid edges.** The grid ends at |ηs| = 4.84, where MUSIC's ran to 6; matter that reaches the η edges leaves the grid. Hadrons at mid-rapidity come from |ηs| < 4.
 - **The speed of light.** About 0.1 % of an FNO prediction's hot cells come out at or past c, near the η edges. They are capped at 0.9 in the local Bjorken frame; MUSIC cells are never changed by this.

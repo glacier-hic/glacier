@@ -77,15 +77,15 @@ glacier-run-jobs --driver jet -j 10 100 200 0 OUT/campaign2d \
 
 The jobs write the medium's bulk hadrons by default, next to the jet file (`<stem>_hadrons_bulk_bg.h5`, read together with it by `pyglacier.hadrons_h5.HadronFileReader`): iSS samples MUSIC's freeze-out surface, and every jet event gets its own sample of the unmodified medium (the medium does not respond to the jet).
 
-| option                               | what                                                                                                                                                                            |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (default, `--bulk-hadrons`)          | one bulk sample per jet event                                                                                                                                                   |
-| `--no-bulk-hadrons`                  | no bulk file: no freeze-out surface, no iSS (jets only, the cheapest)                                                                                                           |
-| `--bulk-oversample N`                | N independent bulk samples per jet event (sample 0 is the N = 1 sample; the others come from further iSS passes over the same surface); with `--bulk-only` N samples per medium |
-| `--bulk-only`                        | the medium and its bulk hadrons alone: no hard process, no energy loss, no jet file                                                                                             |
-| `--decay-level base\|legacy`         | the jets' decay level, default `base` ([Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top)                                                           |
-| `--bulk-eta-max X`, `--bulk-charged` | keep only hadrons with                                                                                                                                                          |
-| `--bulk-2d-ymax Y`                   | 2+1D media: the bulk file is a complete boost-invariant event at                                                                                                                |
+| option                               | what                                                                                                                                                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| (default, `--bulk-hadrons`)          | one bulk sample per jet event                                                                                                                                                                                                                                      |
+| `--no-bulk-hadrons`                  | no bulk file: no freeze-out surface, no iSS (jets only, the cheapest)                                                                                                                                                                                              |
+| `--bulk-oversample N`                | N independent bulk samples per jet event, all from the job's one iSS pass (reuse × N samples per medium); with `--bulk-only` N samples per medium. `--bulk-sample0-compat` restores the earlier layout (sample 0 bit for bit the N = 1 sample, N − 1 extra passes) |
+| `--bulk-only`                        | the medium and its bulk hadrons alone: no hard process, no energy loss, no jet file                                                                                                                                                                                |
+| `--decay-level base\|legacy`         | the jets' decay level, default `base` ([Run](https://glacier-hic.github.io/glacier/run/index.md), the box at the top)                                                                                                                                              |
+| `--bulk-eta-max X`, `--bulk-charged` | keep only hadrons with                                                                                                                                                                                                                                             |
+| `--bulk-2d-ymax Y`                   | 2+1D media: the bulk file is a complete boost-invariant event at                                                                                                                                                                                                   |
 
 **From any folder:**
 
@@ -103,7 +103,7 @@ python run_prod_jet_single.py --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gp
     --events 200 --reuse 20 --bulk-oversample 5 --seed 4 --outdir OUT/jets_bulk2d
 ```
 
-- **Cost:** one bulk sample adds about 0.1 s per jet event on an M3 Max; with `--bulk-oversample 5` a 2+1D jet event takes about 1.1 s (a new medium every event), 1.2 s on the GB10.
+- **Cost:** one bulk sample adds about 0.1 s per jet event on an M3 Max; with `--bulk-oversample 5` a 2+1D jet event took about 1.1 s (a new medium every event), 1.2 s on the GB10, with the earlier layout of one iSS pass per sample. All samples now come from one pass, which costs about as much as one sample.
 - **A complete event at |η| < 1:** the 2+1D medium is boost-invariant. For it iSS runs in its boost-invariant mode and samples the primary hadrons in |y| < Y + 2 (`--bulk-2d-ymax Y`, default 1, RHIC's usual jet acceptance), so that resonance decays fill |η| < Y from both sides; the bulk file keeps the hadrons at |η| < Y (or `--bulk-eta-max` if smaller). It is then counted as a 3D one: dN/dη at |η| < 1 directly. (Sampled only in |y| < 1, decays would empty its edges: −6.5 % at |η| < 1.) `--bulk-2d-ymax 0` gives the earlier files: the yield of one unit of ηs, emitted at ηs = 0, whose dN/dη at η = 0 is Σ pT/mT over a sample's hadrons (as in [`bulk_2d_vs_3d`](https://github.com/glacier-hic/glacier-analysis/tree/main/analysis/AuAu-RHIC/bulk_2d_vs_3d)).
 
 #### Which rapidities iSS samples
