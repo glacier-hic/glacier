@@ -22,7 +22,7 @@ with how to install them.
 | glacier-analysis | [glacier-hic/glacier-analysis](https://github.com/glacier-hic/glacier-analysis) | the physics analyses, their notebooks, the ROOT readers and the Rivet analyses; the manifest names the commit each release was tested with |
 | Production images | `ghcr.io/glacier-hic/glacier-prod` | everything above, built, for Linux with NVIDIA GPUs (amd64 and arm64) |
 | Development images | `ghcr.io/glacier-hic/glacier-dev` | the build environment without sources, for a source build on Linux with NVIDIA GPUs |
-| Mac wheel | the [glacier releases](https://github.com/glacier-hic/glacier/releases) | everything above except glacier-contrib, built for Apple Silicon with Metal, installed with uv |
+| Mac wheel | the [glacier releases](https://github.com/glacier-hic/glacier/releases) | everything above, built for Apple Silicon with Metal, installed with uv; from 1.3 its lock adds glacier-contrib and glacierfno (glacier-ml-fno) as wheels from their releases, and mlx: the 3+1D FNO hydro |
 | FNO models (2+1D) | [Zenodo record 16647726](https://doi.org/10.5281/zenodo.16647726) | the trained 2+1D FNO hydro models and their training data ([2+1D FNO hydro](../contribs/fno.md#where-the-models-come-from)) |
 | glacier-ml-fno | [glacier-hic/glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno), its site [glacier-hic.github.io/glacier-ml-fno](https://glacier-hic.github.io/glacier-ml-fno/) | the training code of the 3+1D FNO (`glacierfno`); the trained runs on the OSDF (`osdf:///fno4hic/RHIC/models/`); [3+1D FNO hydro](../contribs/fno3d.md) runs them in a job |
 
@@ -33,6 +33,7 @@ shows what differs. See [Source build](../install/source.md).
 
 | glacier | components | Mac wheel | container | glacier-analysis |
 |---|---|---|---|---|
+| `v1.3.0` | the commits of its `glacier.lock.toml`; glacier-contrib 1.3.0 (`glacier-v1.3.0`), glacierfno 0.5.0 (glacier-ml-fno `glacier-v0.5.0`) | 1.3.0 (with glacierfno 0.5.0, glacier-contrib 1.3.0, mlx 0.33.0) | `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`); glacier-ml-fno's `cu126-v0.5.0`, `cu130-v0.5.0` on them | the commit its manifest names |
 | `v1.2.0` | the commits of its `glacier.lock.toml` | 1.2.0 | `cu126-v1.2.0` (`cu130-v1.2.0`, `cu124-v1.2.0`) | tested with the commit its manifest names; its own versions ([glacier-analysis's README](https://github.com/glacier-hic/glacier-analysis#versions)) |
 | `v1.1.0` | the commits of its `glacier.lock.toml` | 1.1.0 (glacier-macos; pyglacier 1.1.x on top: [Python-only patch releases](../install/mac.md)) | `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`) | the commit its manifest names |
 | `v1.0.0` | the commits of its `glacier.lock.toml` | 1.0.0 | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`) | the commit its manifest names |

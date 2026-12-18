@@ -62,7 +62,7 @@ or the wheel).
 === "Mac"
 
     ```bash
-    source ~/.venvs/glacier-1.2.0/bin/activate
+    source ~/.venvs/glacier-1.3.0/bin/activate
     glacier-examples ~/glacier-work
     git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
     glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau

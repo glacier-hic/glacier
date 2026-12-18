@@ -9,6 +9,8 @@ stack was js-contrib's: its release notes are in
 
 ## Unreleased
 
+## 1.3.0 (2026-12-18), tag `v1.3.0`
+
 ### New
 
 - **Python-only updates in an existing image (`glacier-overlay`).** A patch release's tree, or a

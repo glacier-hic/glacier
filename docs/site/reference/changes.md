@@ -33,6 +33,26 @@ output.
 
 The details are in the CHANGELOG's 1.2.0 section.
 
+**1.3.0** (2026-12-18): the MUSIC route gives the same files as 1.2.0; the FNO route's surface is
+found about 15× faster:
+
+- **The 3+1D FNO hydro on a Mac:** the Mac wheel installs glacierfno 0.5.0 (MLX on Metal, no
+  PyTorch), glacier-contrib 1.3.0 (PyFnoHydro3d) and mlx 0.33.0 by default;
+  `glacier-fetch-data fno MV_s2` fetches a trained model, `glacier-selftest` checks the FNO
+  ([3+1D FNO hydro](../contribs/fno3d.md#on-a-mac-the-mac-wheel-from-13)).
+- **glacier-contrib out of X-SCAPE's tree:** `external/glacier-contrib`, pip-installed (the image,
+  the install scripts); the old name `js-contrib` works until 2.0; the `cuda-fno` preset is
+  dropped.
+- **Containers:** `glacier-overlay TREE CMD` runs a newer glacier tree of the image's X.Y in the
+  image you have, recorded in `campaign.env`
+  ([Changing GLACIER's Python code](../install/container.md#changing-glaciers-python-code-glacier-overlay)).
+- **The OSDF:** `glacier-osdf` registers a new client when the issuer has forgotten the old one.
+- **X-SCAPE** (glacier-hic/X-SCAPE `glacier` `ede5356`): the faster 3+1D SurfaceFinder (a node
+  table, temperatures from the stored cells on the stored grid: 30 s → 2 s per FNO surface), which
+  now sets the surface cells' charge densities (#5, #6); the banner says 1.3.0.
+
+The details are in the CHANGELOG's 1.3.0 section.
+
 ## X-SCAPE changes since 2.1
 
 The same table is in the X-SCAPE repository as [`RELEASE_NOTES.md`](https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md).

@@ -62,7 +62,7 @@ and the line that activates the environment. Then, line by line, the analyses
 analysis:
 
 ```bash
-source ~/.venvs/glacier-1.1.0/bin/activate
+source ~/.venvs/glacier-1.3.0/bin/activate
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-examples ~/glacier-work
 cd ~/glacier-work/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/glacier-work/out_oo
@@ -93,7 +93,7 @@ shell's `PATH`), uv's cache and Python, and the LBT tables in `~/Library/Caches/
 The same by hand, what the script does:
 
 **Releases** are on [glacier's Releases page](https://github.com/glacier-hic/glacier/releases).
-Each one carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 175 MB), the `pyglacier`
+Each one carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 168 MB), the `pyglacier`
 wheel (the Python package) and a **lock file**, `glacier-<version>-cp313.lock.txt`, which
 names every package of the environment with its exact version and checksum. You install
 from the lock file, so every Mac gets the same software. Below, `VER` is the release's
