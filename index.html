@@ -3495,26 +3495,40 @@ fetches the LBT tables (240 MB) and <code>glacier-selftest</code> checks the env
 </code></pre></div>
 <p>Then the last four lines of the block above (from <code>glacier-examples</code> on).</p>
 </details>
+<details class="tip">
+<summary>Next: the 3+1D FNO hydro on the Mac (1.3)</summary>
+<p>The wheel also runs a trained 3+1D Fourier neural operator as the hydro of a job, on the
+Mac's GPU with MLX (no PyTorch): MUSIC's string stage, the FNO's evolution, freeze-out and
+hadrons, a few seconds per Au+Au event. Fetch a model once (1.2 GB) and run glacier-contrib's
+driver:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>MV_s2
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>glacier-v1.3.0<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib.git<span class="w"> </span>~/glacier-work/glacier-contrib
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
+</code></pre></div>
+<p>It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune) and
+freezes out ideally: <a href="contribs/fno3d/#on-a-mac-the-mac-wheel-from-13">3+1D FNO hydro</a>.</p>
+</details>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>glacier
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>production/config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">cd</span><span class="w"> </span>glacier
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>production/config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau
 </code></pre></div>
 <p>In your glacier checkout, built (<code>tools/glacier fetch</code>, <code>tools/glacier build</code>), in its conda
 environment; the clone is needed once, and <code>use_tree.sh</code> points glacier-analysis at this checkout.
 Building it: <a href="install/source/">Source build</a>.</p>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>glacier-analysis
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>env/setup_analysis_env.sh
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>python<span class="w"> </span>env/check_env.py
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/path/to/out_auau
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>glacier-analysis
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>env/setup_analysis_env.sh
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">source</span><span class="w"> </span>~/.venvs/glacier_analysis/bin/activate
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>python<span class="w"> </span>env/check_env.py
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>/path/to/out_auau
 </code></pre></div>
 <p><code>setup_analysis_env.sh</code> makes the venv <code>~/.venvs/glacier_analysis</code>, <code>check_env.py</code> checks it, and
 <code>/path/to/out_auau</code> is an event run elsewhere. No GPU and no X-SCAPE build: only what reading and analysing the files needs, including
@@ -3566,11 +3580,11 @@ container on a GB10 the event took 6 s, 16 s with the start-up. <code>first_even
 prints the event's record, the charged-hadron multiplicity and mean p<sub>T</sub> of the medium,
 and the jets of the jet's hadrons, with the hadrons of the medium's holes subtracted inside each
 jet. One event on a GB10 (<code>cu130-v1.9</code>, 2026-12-08) gave:</p>
-<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>HadronArray(9131 hadrons in 1 samples) | HadronArray(267 hadrons in 1 samples)
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>event 0: pT-hat 30.3 GeV, b 4.23 fm, N_part 284, N_coll 852
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>medium: dN_ch/deta at |eta| &lt; 0.5 = 566.0 (one sample)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>medium: &lt;pT&gt; of those = 0.578 GeV
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>jet hadrons, sample 0: 3 anti-kT R=0.4 jets above 5 GeV, leading pT 20.5 GeV, 19.7 GeV after subtracting the holes' hadrons (76 in the event) at eta 1.10
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>HadronArray(9131 hadrons in 1 samples) | HadronArray(267 hadrons in 1 samples)
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>event 0: pT-hat 30.3 GeV, b 4.23 fm, N_part 284, N_coll 852
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>medium: dN_ch/deta at |eta| &lt; 0.5 = 566.0 (one sample)
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>medium: &lt;pT&gt; of those = 0.578 GeV
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>jet hadrons, sample 0: 3 anti-kT R=0.4 jets above 5 GeV, leading pT 20.5 GeV, 19.7 GeV after subtracting the holes' hadrons (76 in the event) at eta 1.10
 </code></pre></div>
 <p>Another GPU gives slightly different numbers. The script is a short one on pyglacier's readers
 (<code>HadronArray</code>, <code>select</code>) and glacier-analysis's jet tools (<code>analysis/common/jets.py</code>): read it, copy
