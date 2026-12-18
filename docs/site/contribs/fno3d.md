@@ -152,6 +152,28 @@ The 0.4.0 image has glacier-contrib `888849f`, from before the isothermal surfac
 `…_hadrons.h5`, which `HadronFileReader` does not pair with the jet file. The next image takes
 GLACIER's current pin.
 
+### On a Mac (the Mac wheel, from 1.3)
+
+The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose `FnoPredictor` runs the
+network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's
+PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the
+PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run
+glacier-contrib's driver from a clone at its release tag:
+
+```bash
+glacier-fetch-data fno MV_s2                     # or U_s2; 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
+python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
+```
+
+MUSIC's string stage runs on Metal, the FNO on MLX, SurfaceFinder and iSS on the CPU: about
+4.7 s per Au+Au event on an M3 Max (the FNO 1.5 s). Checked against the GB10 on the same input
+(2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions
+identical, the hadrons within sampling noise. A Mac job makes other events than a Linux job
+from the same seed (3dMCGlauber's random numbers), so the comparison is stage by stage.
+`glacier-selftest` checks the FNO part of the environment.
+
 ## The user XML
 
 [`config/AuAu_0_10_fno_live.xml`](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/PyFnoHydro3d/config/AuAu_0_10_fno_live.xml)
