@@ -82,6 +82,9 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **X-SCAPE pinned at `ede5356`** ([glacier-hic/X-SCAPE#7](https://github.com/glacier-hic/X-SCAPE/pull/7)):
+  the start-up banner says GLACIER 1.3.0.
+
 - **Version 1.3.0** in `packaging/macos/versions.env` (glacier-macos and pyglacier); the Mac
   release notes `packaging/macos/release_notes/1.3.0.md`; the Mac README and site: the 3+1D FNO
   hydro runs with the wheel (`glacier-fetch-data fno`, glacier-contrib's `run_fno_live.py`).
