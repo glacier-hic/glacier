@@ -3687,8 +3687,8 @@ is read once per job.</p>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--out-dir<span class="w"> </span>fno_live
 </code></pre></div>
-<p>It writes <code>fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons.h5</code>, a pyglacier hadron file
-(tag <code>bulk_bg</code>) that the <a href="../../analysis/hadrons/">hadron readers</a> read like a production's. Per
+<p>It writes <code>fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons_bulk_bg.h5</code>, a pyglacier hadron
+file (tag <code>bulk_bg</code>) that the <a href="../../analysis/hadrons/">hadron readers</a> read like a production's. Per
 event, <code>units/</code> holds the time of each stage and the GPU memory. The job's working directory is
 removed at the end, as in the production drivers (<code>--keep-workdir</code> keeps it).</p>
 <table>
@@ -3790,9 +3790,11 @@ It has no liquefier and no second hydro leg. With <code>&lt;Eloss&gt;</code> in 
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>--user-xml<span class="w"> </span><span class="nv">$P3D</span>/config/AuAu_0_10_fno_live_jet.xml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>fno_jet
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># -&gt; fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons.h5            (bulk_bg)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># -&gt; fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)</span>
 </code></pre></div>
+<p>The two files are named and paired as <code>run_prod_jet_single.py</code>'s, so <code>HadronFileReader("fno_jet")</code>
+reads the job as a <code>--hadrons-only</code> one (<code>hist</code> on <code>bulk_bg</code> and <code>jet_frag</code>, <code>background_event</code>).</p>
 <table>
 <thead>
 <tr>
