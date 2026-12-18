@@ -96,7 +96,7 @@ The `ParameterReader::getVal error: JSechoLevel` message that iSS prints is harm
 glacier-ml-fno's image is GLACIER's production image plus PyTorch, glacierfno and glacier-contrib, so it needs no source build: `glacier-fno-live` is `run_fno_live.py` with the same options, and `--jets` stands for the jet user XML ([With jets](#with-jets)). Download the run's three checkpoint files into `models/` as above (the image has `pelican` too), then, in that directory:
 
 ```bash
-IMAGE=ghcr.io/glacier-hic/glacier-ml-fno:cu130-glacier-v0.4.0   # cu126-…: A100, H100, GH200
+IMAGE=ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.5.0   # cu126-v0.5.0: A100, H100, GH200
 RUN="docker run --rm --gpus all --ipc=host --user $(id -u):$(id -g) -v $PWD:/work
      -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $IMAGE"
 $RUN glacier-fno-live --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 \
@@ -105,9 +105,9 @@ $RUN glacier-fno-live --run models/MV_s2 --jets --pthat 30 40 --events 5 --seed 
     --out-dir fno_jet
 ```
 
-The output lands in `fno_live/` and `fno_jet/` of the current directory (the container's `/work`). `cu130` is for Blackwell and the GB10, `cu126` for A100, H100 and GH200; Apptainer and the image's other commands are on glacier-ml-fno's [container page](https://glacier-hic.github.io/glacier-ml-fno/start/container/). Checked on the GB10: the same hadrons as the source build at the same glacier-contrib.
+The output lands in `fno_live/` and `fno_jet/` of the current directory (the container's `/work`). `cu130` is for Blackwell and the GB10, `cu126` for A100, H100 and GH200; Apptainer and the image's other commands are on glacier-ml-fno's [container page](https://glacier-hic.github.io/glacier-ml-fno/start/container/).
 
-The 0.4.0 image has glacier-contrib `888849f`, from before the isothermal surface cells and the `_bulk_bg` file name: its iSS takes about 1.6 s per event instead of 0.4 s, and the bulk file is `…_hadrons.h5`, which `HadronFileReader` does not pair with the jet file. The next image takes GLACIER's current pin.
+The 0.5.0 image is built on `glacier-prod:cu130-v1.3.0` (and `cu126-v1.3.0`), so it has GLACIER 1.3.0's glacier-contrib (`fb089ae`): the isothermal surface cells (iSS about 0.4 s per event) and the `…_hadrons_bulk_bg.h5` file that `HadronFileReader` pairs with the jet file. Checked on the GB10 for MV_s2 and U_s2: given the same hand-off, the FNO's prediction in the image is bit-identical to the source build's, and the cells and energy ratios are the same. (Image tags since 0.5.0 drop the `glacier-` prefix; the 0.4.0 image was `cu130-glacier-v0.4.0`.)
 
 ### On a Mac (the Mac wheel, from 1.3)
 
