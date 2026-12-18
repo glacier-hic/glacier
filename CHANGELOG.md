@@ -91,6 +91,32 @@ stack was js-contrib's: its release notes are in
   X-SCAPE's `RELEASE_NOTES.md` lists both under #5 (its commit `de3bf51`, notes only, is not
   pinned).
 
+### To do before 1.3.0
+
+- **glacier-contrib out of X-SCAPE's tree.** The component is still fetched as `js-contrib` into
+  `external/xscape/external_packages/js-contrib`, where upstream JETSCAPE's `get_js_contrib.sh`
+  put it for X-SCAPE's `add_subdirectory` (`USE_JS_CONTRIB=ON`). Production no longer needs
+  that: PyJetscape is now pyglacier in X-SCAPE, and every production preset (cuda, metal, cpu,
+  the images) builds with `USE_JS_CONTRIB=OFF`.
+  - Move it to `external/glacier-contrib` and rename the component `glacier-contrib`, with
+    `js-contrib` as an alias and the old path in `old_paths` (as for glacier-analysis).
+  - Install it with `pip install -e external/glacier-contrib` (its `pyproject.toml` packages
+    `fasthydro`, `fast_data`, `pyfnohydro` and `pyfnohydro3d`) in
+    `install_js_fno_build_minimal.sh` and in Dockerfile.prod, in place of the `PYTHONPATH`
+    entries under `/opt/X-SCAPE/external_packages/js-contrib/contribs/`. The provenance line in
+    `BUILD_INFO.txt` follows the new path. glacier-ml-fno's image then needs no `PYTHONPATH`
+    entry for PyFnoHydro3d either.
+  - The `cuda-fno` preset (the C++ 2+1D FnoHydro, LibTorch) is the one in-tree build left: build
+    it out of tree against `build_gpu`'s export (glacier-contrib's CMake finds an installed or
+    build-tree X-SCAPE), or drop the preset if that module is no longer needed.
+  - Keep `paths.utils_dir()`'s fallback to `$XSCAPE/external_packages/js-contrib/utils` for the
+    v1.9 images until 2.0. Update the js-contrib paths in the docs and in the comments of
+    `tools/slurm_hadronize.sh` and `tools/zjet/zjet_3090_campaign.sh`.
+- **Installation update with the contrib speed-ups.** Release with glacier-contrib's FNO-route
+  speed-ups (EoS fill on the GPU, SurfaceFinder, the time around MATTER + LBT), then
+  `tools/glacier fetch` and the editable reinstall, and the glacier-prod and glacier-ml-fno
+  images built from that pin.
+
 ## 1.2.0 (2026-12-14)
 
 New tools for campaigns and clusters, a smaller memory footprint, no physics change: the files of
