@@ -66,6 +66,9 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **glacier-contrib pinned at its release 1.3.0** (`glacier-v1.3.0`, `fb089ae`): PyFnoHydro3d
+  without PyTorch on the Mac (#118); the wheel on that release is the one the Mac lock names.
+
 - **glacier-contrib out of X-SCAPE's tree.** The component `js-contrib` is now
   `glacier-contrib`, in `external/glacier-contrib` instead of X-SCAPE's
   `external_packages/js-contrib`, where it sat for X-SCAPE's in-tree build
