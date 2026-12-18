@@ -752,6 +752,16 @@ The production drivers, examples and tools the pyglacier wheel carries (site-pac
 
 The Mac wheel's package directory (site-packages/xscape: bin, lib, share, the compiled core), or None when that wheel is not installed. Found without importing it.
 
+#### `release_xy(version: str)`
+
+(X, Y) of a version string ('1.3.0', 'v1.3.1', '1.3.0 (tree)', '1.3.0+ (git ...)': a checkout after that release), or None for one without a release number ('git 12f330d', 'unknown').
+
+#### `image_core(package_dir, core_dir=None)`
+
+The production image's compiled core for an overlay (GLACIER 1.3 on), or None.
+
+An overlay is a newer glacier tree whose python/ comes first on PYTHONPATH in an existing image (glacier-overlay): its pyglacier has no compiled core, and the image's (GLACIER_CORE_DIR, which the image sets) is used instead, if it is the same X.Y. Within a minor release the bindings do not change (a Python-only patch never needs new ones), so a 1.3.2 tree runs on a 1.3.0 image but not on a 1.2 or 1.4 one. Returns `(core_file, note)`: the file (None when refused) and why, or None when not an overlay (the package has its own core, or no GLACIER_CORE_DIR).
+
 #### `installed_tree() -> Path | None`
 
 The Mac wheel's X-SCAPE tree (/share/xscape), or None.

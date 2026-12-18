@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -3579,16 +3579,16 @@ at freeze-out). For production-grade pairs with MUSIC itself, use the
 <ul>
 <li>A GLACIER build with pyglacier's bindings (<a href="../../install/source/">source build</a>); FastHydro is
   glacier-contrib's, fetched with the other components into
-  <code>external/xscape/external_packages/js-contrib/contribs/FastHydro</code>. It is pure Python: it compiles
+  <code>external/glacier-contrib/contribs/FastHydro</code>. It is pure Python: it compiles
   nothing and needs no CMake option of its own.</li>
 <li><strong>The Python that <a class="autorefs autorefs-internal" title="            pyglacier.pyjetscape_core" href="../../python/api/core/#pyglacier.pyjetscape_core"><code>pyjetscape_core</code></a> was built with</strong>, with numpy, scipy, h5py, hdf5plugin,
   pyyaml, and PyTorch ≥ 2.0 for the solver. The <code>js_fno</code> conda environment has all of them; glacier-contrib (FastHydro, PyFNOHydro)
   goes in as an editable package with the line below (<a href="../#installing-glacier-contrib">Installing glacier-contrib</a>). PyTorch is not in the
   production container.</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">"external/xscape/external_packages/js-contrib[fno]"</span><span class="w">      </span><span class="c1"># glacier-contrib, from the glacier checkout</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">"external/glacier-contrib[fno]"</span><span class="w">      </span><span class="c1"># glacier-contrib, from the glacier checkout</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># or without installing:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="nv">$PWD</span>/external/xscape/external_packages/js-contrib/contribs/FastHydro/python:<span class="nv">$PYTHONPATH</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="nv">$PWD</span>/external/glacier-contrib/contribs/FastHydro/python:<span class="nv">$PYTHONPATH</span>
 </code></pre></div>
 <p>The example scripts find their own paths, so they also run from a checkout without the install.</p>
 <h2 id="the-pipeline">The pipeline<a class="headerlink" href="#the-pipeline" title="Permanent link">¶</a></h2>
@@ -4169,7 +4169,7 @@ deposit kernel matches the real C++ one.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       

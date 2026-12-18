@@ -33,7 +33,7 @@ Keep it next to `transfer_core.py`, which it imports. Every command takes remote
 The [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (0.2.0 or later) has the tool as a command, `glacier-osdf`, with the same commands and options, and `upload_follow.py` as `glacier-upload-follow`. They run in the wheel's environment, which has pelicanfs and google-crc32c: no checkout, no environment in `~/.cache/js_osdf`, nothing to install.
 
 ```bash
-source ~/.venvs/glacier-1.2.0/bin/activate
+source ~/.venvs/glacier-1.3.0/bin/activate
 glacier-osdf ls test                                    # as ./js_osdf.py ls test below
 glacier-osdf download AuAu_c1 --what h5 --to ~/data
 glacier-osdf login                                      # once, for uploads

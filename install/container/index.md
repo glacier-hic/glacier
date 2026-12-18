@@ -34,7 +34,7 @@ Each tag is a multi-architecture manifest: `docker pull` and `apptainer pull` ta
 
 For a campaign, pin the image
 
-`cu126` is a **moving** tag: it always points at the latest build. For a production campaign take a fixed tag: a release's, `cu126-v1.2.0` (`cu130-v1.2.0`, `cu124-v1.2.0`; the number is GLACIER's release, the same as the Mac wheel's), a dated one, `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images of different builds in one campaign, and record which image you used: the output files don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the components' commits it was built from. js-contrib's images up to v1.9 are `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
+`cu126` is a **moving** tag: it always points at the latest build. For a production campaign take a fixed tag: a release's, `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`; the number is GLACIER's release, the same as the Mac wheel's), a dated one, `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images of different builds in one campaign, and record which image you used: the output files don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the components' commits it was built from. js-contrib's images up to v1.9 are `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
 
 ## 2. Pull the image and check it
 
@@ -79,7 +79,7 @@ Where things are inside the container:
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | GLACIER                      | `/opt/glacier` (its `production/`, `examples/`, `tools/`, `python/`)                                       |
 | X-SCAPE tree, build          | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu`                                |
-| glacier-contrib              | `/opt/X-SCAPE/external_packages/js-contrib`                                                                |
+| glacier-contrib              | `/opt/glacier/external/glacier-contrib`                                                                    |
 | production scripts, examples | `/opt/glacier/production`, `/opt/glacier/examples`                                                         |
 | start directory              | Docker: `/opt/glacier/production/prod_jet`; Apptainer: the directory you start it from                     |
 | your files                   | `/work` (you mount it)                                                                                     |
@@ -179,22 +179,33 @@ Install them once into `/work` and put that directory in front of the image's ow
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
-P=/opt/X-SCAPE/external_packages/js-contrib/contribs
+P=/opt/glacier/external/glacier-contrib/contribs
 docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
 ```
 
 `--no-deps` installs the package alone: the image has its dependencies (numpy, pandas, matplotlib), and without it pip copies its own numpy and the rest into `/work/pylib`, in front of the image's. Don't upgrade numpy or h5py this way: pyjetscape_core is compiled against the image's numpy. The `PYTHONPATH` above is the image's own with `/work/pylib` in front. For a group, a small Dockerfile of your own is cleaner: `FROM ghcr.io/glacier-hic/glacier-prod:cu126-<date>-<commit>` plus `RUN pip install --no-cache-dir seaborn`.
 
-### Changing GLACIER's Python code
+### Changing GLACIER's Python code: glacier-overlay
 
-The image uses its own `pyglacier` package unless yours comes first on the path. For changes to pure Python, mount your glacier checkout and put its package in front:
+From GLACIER 1.3, `glacier-overlay` runs newer Python code in the image you already have: your glacier checkout, or a patch release's tree of the image's X.Y (a 1.3.2 tree in a 1.3.0 image). The tree's `python/` comes first on the path. X-SCAPE, MUSIC4GPU, iSS and the compiled core stay the image's (`GLACIER_CORE_DIR`). A tree of another X.Y is refused, because the bindings change between minor releases: pull that release's image instead.
 
 ```bash
-docker run ... -v "$HOME/glacier:/src/glacier:ro" \
-  -e PYTHONPATH=/src/glacier/python ...
+git clone -b v1.3.1 https://github.com/glacier-hic/glacier.git ~/glacier-1.3.1   # or your checkout
+docker run --rm --gpus all -v "$HOME/glacier-1.3.1:/overlay:ro" -v "$PWD:/work" IMAGE \
+  glacier-overlay /overlay python /overlay/production/prod_jet/run_prod_jet.py ...
+apptainer exec --nv --bind "$HOME/glacier-1.3.1:/overlay" glacier_prod.sif \
+  glacier-overlay /overlay glacier-run-jobs ...
 ```
 
-This works only if your checkout is close to the image's glacier commit (`BUILD_INFO.txt`), and the compiled `pyjetscape_core*.so` must come from the image (copy it from the image's `/opt/glacier/python/pyglacier/` into your checkout's). Changes to C++ need the [source build](https://glacier-hic.github.io/glacier/install/source/index.md).
+- Run the tree's drivers (`/overlay/production/...`) or the `glacier-*` commands, not `/opt/glacier/production`: the image's drivers put the image's `pyglacier` first themselves.
+- `--contrib DIR` puts a newer glacier-contrib checkout first too (default: the tree's `external/glacier-contrib`, after `tools/glacier fetch`); `--fno DIR` does the same for a glacier-ml-fno checkout (in the glacier-ml-fno image).
+- `campaign.env` records the overlay with the image's build (`IMAGE_BUILD ... + overlay ...`, `INFO_OVERLAY`), so a campaign stops when its overlay changes, as for a new image. The files' `glacier_version` is the overlay's.
+- Whether a patch release's overlay is enough: `packaging/macos/check_python_only.sh --image vX.Y.0 vX.Y.Z`. New conda or pip packages, or changes to the image's own scripts, need new images.
+- `tools/slurm_prod_array.sh` does not yet wrap its jobs in an overlay.
+
+An image before 1.3 has no `GLACIER_CORE_DIR`: there, put your checkout's `python/` first on `PYTHONPATH` yourself and copy the image's `pyjetscape_core*.so` into it.
+
+Changes to C++ need the [source build](https://glacier-hic.github.io/glacier/install/source/index.md).
 
 ## 7. The analyses (glacier-analysis), and analysis without a GPU
 

@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -3395,7 +3395,7 @@ classes and its tests. These pages are for running it.</p>
 <tbody>
 <tr>
 <td><a href="../install/container/">production image</a></td>
-<td>included: FastHydro and PyFNOHydro on <code>PYTHONPATH</code> (the image has no PyTorch)</td>
+<td>included: pip-installed from <code>/opt/glacier/external/glacier-contrib</code> (FastHydro, PyFNOHydro, PyFnoHydro3d; the image has no PyTorch, the glacier-ml-fno image has)</td>
 </tr>
 <tr>
 <td><a href="../install/analysis-env/">analysis venv</a></td>
@@ -3403,7 +3403,7 @@ classes and its tests. These pages are for running it.</p>
 </tr>
 <tr>
 <td><a href="../install/source/">source build</a> (the conda environment, <code>js_fno</code> by default)</td>
-<td><code>tools/glacier fetch</code> puts it in <code>external/xscape/external_packages/js-contrib</code> (X-SCAPE's name for the folder; its CMake option <code>USE_JS_CONTRIB</code>, the preset <code>cuda-fno</code>, builds FnoHydro from there). The environment's install script installs it only if the fetch ran first; in the guide's order, install it after the fetch: <code>pip install -e "external/xscape/external_packages/js-contrib[fno]"</code></td>
+<td><code>tools/glacier fetch</code> puts it in <code>external/glacier-contrib</code> (in X-SCAPE's <code>external_packages/js-contrib</code> up to 1.2; the fetch moves such a checkout). The environment's install script installs it only if the fetch ran first; in the guide's order, install it after the fetch: <code>pip install -e "external/glacier-contrib[fno]"</code></td>
 </tr>
 <tr>
 <td><a href="../install/mac/">Mac wheel</a></td>
@@ -3681,7 +3681,7 @@ checkout.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../assets/mathjax.js"></script>
       

@@ -37,11 +37,11 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
 
 - **The glacier-ml-fno container**, which has all of the below but the trained run ([In the container](#in-the-container)), **or a source build** of GLACIER with PyTorch and a GPU: the `js_fno` conda environment ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)). GLACIER's own container and the Mac wheel have no PyTorch.
 
-- **glacier-contrib** at GLACIER's pin (`glacier.lock.toml`), installed into that environment. `tools/glacier fetch` checks it out in `external/xscape/external_packages/js-contrib`, and the `js_fno` install scripts install it editable. For an existing environment:
+- **glacier-contrib** at GLACIER's pin (`glacier.lock.toml`), installed into that environment. `tools/glacier fetch` checks it out in `external/glacier-contrib`, and the `js_fno` install scripts install it editable. For an existing environment:
 
   ```bash
   tools/glacier fetch
-  pip install -e "external/xscape/external_packages/js-contrib[fno]"
+  pip install -e "external/glacier-contrib[fno]"
   ```
 
 - **glacierfno**, the inference code of glacier-ml-fno. `run_fno_live.py` looks for a checkout at `~/Glacier/glacier-ml-fno` (`--glacier-ml-fno DIR` for another place):
@@ -67,7 +67,7 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
 
 ```bash
 conda activate js_fno
-P3D=<your glacier checkout>/external/xscape/external_packages/js-contrib/contribs/PyFnoHydro3d
+P3D=<your glacier checkout>/external/glacier-contrib/contribs/PyFnoHydro3d
 OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 python $P3D/example/run_fno_live.py \
     --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 --out-dir fno_live
@@ -108,6 +108,19 @@ $RUN glacier-fno-live --run models/MV_s2 --jets --pthat 30 40 --events 5 --seed 
 The output lands in `fno_live/` and `fno_jet/` of the current directory (the container's `/work`). `cu130` is for Blackwell and the GB10, `cu126` for A100, H100 and GH200; Apptainer and the image's other commands are on glacier-ml-fno's [container page](https://glacier-hic.github.io/glacier-ml-fno/start/container/). Checked on the GB10: the same hadrons as the source build at the same glacier-contrib.
 
 The 0.4.0 image has glacier-contrib `888849f`, from before the isothermal surface cells and the `_bulk_bg` file name: its iSS takes about 1.6 s per event instead of 0.4 s, and the bulk file is `…_hadrons.h5`, which `HadronFileReader` does not pair with the jet file. The next image takes GLACIER's current pin.
+
+### On a Mac (the Mac wheel, from 1.3)
+
+The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose `FnoPredictor` runs the network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run glacier-contrib's driver from a clone at its release tag:
+
+```bash
+glacier-fetch-data fno MV_s2                     # or U_s2; 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
+python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
+```
+
+MUSIC's string stage runs on Metal, the FNO on MLX, SurfaceFinder and iSS on the CPU: about 4.7 s per Au+Au event on an M3 Max (the FNO 1.5 s). Checked against the GB10 on the same input (2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions identical, the hadrons within sampling noise. A Mac job makes other events than a Linux job from the same seed (3dMCGlauber's random numbers), so the comparison is stage by stage. `glacier-selftest` checks the FNO part of the environment.
 
 ## The user XML
 

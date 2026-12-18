@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -3584,6 +3584,25 @@ output.</p>
   UTF-8 (<code>GLACIER_BANNER</code>); <strong>MUSIC4GPU</strong> v1.4.1gpu with its Zenodo DOI.</li>
 </ul>
 <p>The details are in the CHANGELOG's 1.2.0 section.</p>
+<p><strong>1.3.0</strong> (2026-12-18): the MUSIC route gives the same files as 1.2.0; the FNO route's surface is
+found about 15× faster:</p>
+<ul>
+<li><strong>The 3+1D FNO hydro on a Mac:</strong> the Mac wheel installs glacierfno 0.5.0 (MLX on Metal, no
+  PyTorch), glacier-contrib 1.3.0 (PyFnoHydro3d) and mlx 0.33.0 by default;
+  <code>glacier-fetch-data fno MV_s2</code> fetches a trained model, <code>glacier-selftest</code> checks the FNO
+  (<a href="../../contribs/fno3d/#on-a-mac-the-mac-wheel-from-13">3+1D FNO hydro</a>).</li>
+<li><strong>glacier-contrib out of X-SCAPE's tree:</strong> <code>external/glacier-contrib</code>, pip-installed (the image,
+  the install scripts); the old name <code>js-contrib</code> works until 2.0; the <code>cuda-fno</code> preset is
+  dropped.</li>
+<li><strong>Containers:</strong> <code>glacier-overlay TREE CMD</code> runs a newer glacier tree of the image's X.Y in the
+  image you have, recorded in <code>campaign.env</code>
+  (<a href="../../install/container/#changing-glaciers-python-code-glacier-overlay">Changing GLACIER's Python code</a>).</li>
+<li><strong>The OSDF:</strong> <code>glacier-osdf</code> registers a new client when the issuer has forgotten the old one.</li>
+<li><strong>X-SCAPE</strong> (glacier-hic/X-SCAPE <code>glacier</code> <code>ede5356</code>): the faster 3+1D SurfaceFinder (a node
+  table, temperatures from the stored cells on the stored grid: 30 s → 2 s per FNO surface), which
+  now sets the surface cells' charge densities (#5, #6); the banner says 1.3.0.</li>
+</ul>
+<p>The details are in the CHANGELOG's 1.3.0 section.</p>
 <h2 id="x-scape-changes-since-21">X-SCAPE changes since 2.1<a class="headerlink" href="#x-scape-changes-since-21" title="Permanent link">¶</a></h2>
 <p>The same table is in the X-SCAPE repository as <a href="https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md"><code>RELEASE_NOTES.md</code></a>.</p>
 <p>Changes on the <code>contrib</code> branch (<a href="https://github.com/JETSCAPE/X-SCAPE/commit/0f81b9af"><code>0f81b9af</code></a>, 2026-12-08: the downloads from glacier-hic, <a href="https://github.com/JETSCAPE/X-SCAPE/pull/205">#205</a>; js-contrib v1.9's commit is <a href="https://github.com/JETSCAPE/X-SCAPE/commit/a5992989"><code>a5992989</code></a>, 2026-12-07, with the decay history and the HepMC writers of <a href="https://github.com/JETSCAPE/X-SCAPE/pull/203">#203</a>), relative to the X-SCAPE 2.1 release (tag <a href="https://github.com/JETSCAPE/X-SCAPE/tree/v2.1"><code>v2.1</code></a>, 2026-03-05). The third-party packages X-SCAPE fetches (iSS, 3dMCGlauber, MUSIC, trento, the LBT tables) are included. MUSIC4GPU's own changes are not listed here, except for physics bug fixes that X-SCAPE switches; see <a href="https://github.com/glacier-hic/MUSIC4GPU">glacier-hic/MUSIC4GPU</a>. Since 2026-12-02 <code>contrib</code> includes the HybridHadronization and iColored fixes, LBT's colour tags off by default and the AA22 settings of the two-stage example (merged from <code>hadronization_fixes</code>; the same code is the branch <code>XSCAPE-3.1-RC-draft</code>). They are not part of <code>XSCAPE-3.0-RC</code>.</p>
@@ -4518,7 +4537,7 @@ output.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       

@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -3792,7 +3792,7 @@ Check the decayer and its version, and run the decay tests of the glacier the ve
 <li>creates the venv (default <code>~/.venvs/glacier_analysis</code>; give another directory as the first
    argument). Re-running it on an existing venv updates it;</li>
 <li>clones the glacier repository into the venv (<code>VENV/src/glacier</code>, at <code>$GLACIER_REF</code>, default
-   <code>main</code>; <code>GLACIER_REF=v1.2.0</code> for a release), or takes your checkout with <code>--glacier DIR</code>;</li>
+   <code>main</code>; <code>GLACIER_REF=v1.3.0</code> for a release), or takes your checkout with <code>--glacier DIR</code>;</li>
 <li>installs that checkout's pyglacier (<code>python/</code>) in editable mode with its extras: <code>analysis</code>
    (pelicanfs for the OSDF among them), <code>viz</code> (pyvista and vtk, on by default) and <code>pythia</code>
    (Pythia's Python module, where a wheel exists), plus glacier-analysis's own
@@ -3923,7 +3923,7 @@ Clone glacier-analysis on the host into the directory you mount at <code>/work</
 land in your clone, and mount the production files next to it:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>work/glacier-analysis
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span>-v<span class="w"> </span>/data:/data:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126-v1.2.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-w<span class="w"> </span>/work/glacier-analysis<span class="w"> </span>ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/data/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
 </code></pre></div>
 <p>Inside, the image's <code>pyglacier</code> points the analyses at the image's drivers, so no
@@ -4078,7 +4078,7 @@ works. If it fails on a machine without a display, run under <code>xvfb-run</cod
 pure-Python wheel, part of every <a href="https://github.com/glacier-hic/glacier/releases">glacier release</a>.
 It installs on any platform,
 in any Python 3.10+ environment, instead of the setup script's glacier clone:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.2.0
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">VER</span><span class="o">=</span><span class="m">1</span>.3.0
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v</span><span class="nv">$VER</span><span class="s2">/pyglacier-</span><span class="nv">$VER</span><span class="s2">-py3-none-any.whl"</span>
 </code></pre></div>
 <p>Quote the argument: zsh treats <code>[...]</code> as a pattern. The readers, <a class="autorefs autorefs-internal" title="              HadronArray(pid, pstat, p, x, mass, sample_offsets=None, info=None, *, parent=None, decayed=None, decayed_offsets=None, x_decay=None)" href="../../python/api/analyse/#pyglacier.hadron_array.HadronArray"><code>HadronArray</code></a>, the awkward
@@ -4396,7 +4396,7 @@ a script of your own.</p><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: 
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       
