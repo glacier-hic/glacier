@@ -45,6 +45,26 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **glacier-contrib out of X-SCAPE's tree.** The component `js-contrib` is now
+  `glacier-contrib`, in `external/glacier-contrib` instead of X-SCAPE's
+  `external_packages/js-contrib`, where it sat for X-SCAPE's in-tree build
+  (`USE_JS_CONTRIB=ON`), which no preset uses any more. It is pure Python and pip-installed:
+  - `tools/glacier fetch` moves an existing checkout to the new path; the old name works until
+    2.0 (`tools/glacier pin js-contrib`, `--only js-contrib`, the gate's stored results).
+  - The production image installs it (`pip install --no-deps -e /opt/glacier/external/glacier-contrib`:
+    FastHydro, PyFNOHydro, PyFnoHydro3d) instead of putting FastHydro and PyFNOHydro on
+    `PYTHONPATH`, records its commit in `BUILD_INFO.txt`, and keeps the old path
+    (`/opt/X-SCAPE/external_packages/js-contrib`) as a link until 2.0. The `js_fno` install
+    scripts take the new path (the old one for an older checkout); the Mac wheel's
+    `BUILD_INFO.txt` and `release.sh` record its pin from there.
+  - The preset `cuda-fno` (the C++ 2+1D FnoHydro with LibTorch, the last in-tree build) is
+    dropped: PyFNOHydro and PyFnoHydro3d replace it.
+  - `packaging/macos/check_python_only.sh` compares `glacier.lock.toml` component by component:
+    a change of glacier-contrib's or glacier-analysis's pin alone (not in the wheel) no longer
+    asks for a new glacier-macos wheel.
+  - glacier-analysis's `env/setup_analysis_env.sh` reads the component under either name
+    (glacier-analysis's main, needed for the analysis venv on 1.3).
+
 - **`run_prod_jet_single.py`: all bulk samples in one iSS pass.**
   - With jets and `--bulk-oversample B`, the job's iSS task now draws reuse × B samples per
     hydro event in one pass. Jet event i takes samples b · reuse + i mod reuse, the same

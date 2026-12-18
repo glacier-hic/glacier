@@ -48,7 +48,7 @@ BUILD_DIRS = {"cuda": "build_gpu", "metal": "build_gpu", "cpu": "build_cpu"}
 MEM_TOL = {"metal": 0.20}
 # component folders under external_packages, as the manifest names them
 COMPONENT_DIRS = {"music4gpu": "music4gpu", "iss": "iSS", "mcglauber": "3dMCGlauber",
-                  "freestream": "freestream-milne", "js-contrib": "js-contrib"}
+                  "freestream": "freestream-milne"}
 # campaign.env (1.2.0): the campaign's settings, with host and time in its INFO_ lines
 SKIP_OUTPUT = re.compile(r"(\.log|^run_jobs\.[a-z]+|^campaign\.env|\.pid|\.png|\.pdf|\.svg)$")
 
@@ -80,10 +80,13 @@ class Tree:
         # fixture pinned in glacier.lock.toml, tested against this tree
         self.analysis = analysis.resolve() if analysis else None
         self.ext = self.xscape / "external_packages"
-        self.jsc = self.ext / "js-contrib"
         # PyJetscape: glacier's python/ for glacier's own tree (step 5 on), else (a reference
         # tree, js-contrib's layout) its js-contrib's contribs/PyJetscape
         own = self.xscape == (ROOT / "external" / "xscape").resolve()
+        # glacier-contrib: external/glacier-contrib from 1.3, before in X-SCAPE's tree (also
+        # every reference tree's js-contrib)
+        moved = ROOT / "external" / "glacier-contrib"
+        self.jsc = moved if own and (moved / ".git").exists() else self.ext / "js-contrib"
         if own and (ROOT / "python" / "pyglacier").is_dir():       # step 6: production/, examples/
             self.pyj, self.pkg = ROOT / "python", ROOT / "python"
             self.example, self.tests = ROOT / "production", ROOT / "tests" / "pyglacier"
@@ -119,6 +122,7 @@ class Tree:
         out = {"xscape": git_head(self.xscape)}
         for name, d in COMPONENT_DIRS.items():
             out[name] = git_head(self.ext / d)
+        out["glacier-contrib"] = git_head(self.jsc)
         out["lbt-tables"] = git_head(self.ext / "LBT-tables-repo")
         if self.analysis:
             out["glacier-analysis"] = git_head(self.analysis)
@@ -581,7 +585,7 @@ def gate_only(name: str) -> bool:
 
 
 #: components renamed since a stored result was made: old name -> new
-COMPONENT_ALIASES = {"js-analysis": "glacier-analysis"}
+COMPONENT_ALIASES = {"js-analysis": "glacier-analysis", "js-contrib": "glacier-contrib"}
 
 
 def _renamed(commits: dict) -> dict:

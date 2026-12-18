@@ -61,12 +61,12 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
   GPU: the `js_fno` conda environment ([Source build](../install/source.md)). GLACIER's own
   container and the Mac wheel have no PyTorch.
 - **glacier-contrib** at GLACIER's pin (`glacier.lock.toml`), installed into that environment.
-  `tools/glacier fetch` checks it out in `external/xscape/external_packages/js-contrib`, and the
+  `tools/glacier fetch` checks it out in `external/glacier-contrib`, and the
   `js_fno` install scripts install it editable. For an existing environment:
 
     ```bash
     tools/glacier fetch
-    pip install -e "external/xscape/external_packages/js-contrib[fno]"
+    pip install -e "external/glacier-contrib[fno]"
     ```
 
 - **glacierfno**, the inference code of glacier-ml-fno. `run_fno_live.py` looks for a checkout
@@ -96,7 +96,7 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
 
 ```bash
 conda activate js_fno
-P3D=<your glacier checkout>/external/xscape/external_packages/js-contrib/contribs/PyFnoHydro3d
+P3D=<your glacier checkout>/external/glacier-contrib/contribs/PyFnoHydro3d
 OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 python $P3D/example/run_fno_live.py \
     --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 --out-dir fno_live

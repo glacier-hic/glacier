@@ -4,7 +4,7 @@
 #   ./build_wheel.sh                                   # the tree tools/glacier fetch made
 #   XSCAPE_SRC=~/JetScape/X-SCAPE ./build_wheel.sh     # another X-SCAPE tree
 #
-# XSCAPE_SRC: an X-SCAPE tree with its external packages, js-contrib and freestream-milne
+# XSCAPE_SRC: an X-SCAPE tree with its external packages and freestream-milne
 # included; default: this repository's external/xscape, as `tools/glacier fetch` lays it out
 # from glacier.lock.toml (release.sh makes a fresh one).  The versions come from versions.env,
 # the LBT tables' commit from the manifest.  LBT_TABLES_DIR: the LBT tables the checksums come from (default: the checkout's).  The checkout is built in build/cmake (its own build_* trees are not touched;
@@ -131,9 +131,13 @@ cp -R "$PYTHIA/share/Pythia8/xmldoc" "$PYTHIA/share/Pythia8/pdfdata" "$TREE/Pyth
   echo "# xscape $XSCAPE_VERSION, built $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(hostname -s)"
   echo "glacier $(git -C "$GLACIER_ROOT" rev-parse HEAD) $(git -C "$GLACIER_ROOT" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   for d in . external_packages/music4gpu external_packages/iSS external_packages/3dMCGlauber \
-           external_packages/freestream-milne external_packages/js-contrib; do
+           external_packages/freestream-milne; do
     echo "$d $(git -C "$XSCAPE_SRC/$d" rev-parse HEAD) $(git -C "$XSCAPE_SRC/$d" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   done
+  # glacier-contrib: external/glacier-contrib from 1.3 (not built into the wheel; its pin is
+  # recorded), X-SCAPE's external_packages/js-contrib before
+  C="$GLACIER_ROOT/external/glacier-contrib"; [ -d "$C" ] || C="$XSCAPE_SRC/external_packages/js-contrib"
+  echo "glacier-contrib $(git -C "$C" rev-parse HEAD) $(git -C "$C" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   echo "LBT-tables $LBT_TABLES_COMMIT (not in the wheel: glacier-fetch-data lbt)"
   echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | tr '\n' ' ')"
   echo "deployment target $MACOSX_DEPLOYMENT_TARGET, Python $("$PYTHON_BIN" -V 2>&1 | cut -d' ' -f2)"

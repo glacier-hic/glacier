@@ -110,7 +110,7 @@ Where things are inside the container:
 |---|---|
 | GLACIER | `/opt/glacier` (its `production/`, `examples/`, `tools/`, `python/`) |
 | X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
-| glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
+| glacier-contrib | `/opt/glacier/external/glacier-contrib` |
 | production scripts, examples | `/opt/glacier/production`, `/opt/glacier/examples` |
 | start directory | Docker: `/opt/glacier/production/prod_jet`; Apptainer: the directory you start it from |
 | your files | `/work` (you mount it) |
@@ -239,7 +239,7 @@ Install them once into `/work` and put that directory in front of the image's ow
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
-P=/opt/X-SCAPE/external_packages/js-contrib/contribs
+P=/opt/glacier/external/glacier-contrib/contribs
 docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
 ```
 

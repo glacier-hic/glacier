@@ -160,7 +160,9 @@ class Checker:
         self.jsa = Repo(self.analysis_root, "glacier-analysis")
         if self.glacier:                        # GLACIER: glacier, glacier-contrib, glacier-analysis
             self.gl = Repo(self.site, "glacier")
-            contrib = self.site / "external" / "xscape" / "external_packages" / "js-contrib"
+            contrib = self.site / "external" / "glacier-contrib"           # 1.3 on
+            if not (contrib / ".git").exists():                                # up to 1.2
+                contrib = self.site / "external" / "xscape" / "external_packages" / "js-contrib"
             self.jsc = Repo(contrib, "js-contrib") if (contrib / ".git").exists() else self.gl
             self.repos = [self.gl] + ([self.jsc] if self.jsc is not self.gl else []) + [self.jsa]
             tree = tree or (self.site / "external" / "xscape")
@@ -211,6 +213,8 @@ class Checker:
             return True                         # an X-SCAPE build folder
         if "external_packages/js-contrib/" in p:   # js-contrib inside an X-SCAPE tree
             p = p.split("external_packages/js-contrib/", 1)[1]
+        if "external/glacier-contrib/" in p:       # glacier-contrib's checkout (1.3 on)
+            p = p.split("external/glacier-contrib/", 1)[1]
         if re.match(r"^(\.\./)*external_packages/[\w.-]+/?$", p):
             return True                         # a component folder of the X-SCAPE tree
         if not self.glacier and re.match(r"^(\./)?examples/", p) and not any(r.has_suffix(p) for r in self.repos):

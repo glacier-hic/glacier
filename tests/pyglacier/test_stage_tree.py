@@ -185,3 +185,25 @@ def test_compiled_changes_need_a_new_mac_wheel(repo, path, text):
     r = _check(repo)
     assert r.returncode == 1, r.stdout + r.stderr
     assert path in r.stdout
+
+
+_LOCK = """[components.xscape]
+commit = "{x}"
+path = "external/xscape"
+
+[components.glacier-contrib]
+commit = "{c}"
+path = "external/glacier-contrib"
+"""
+
+
+def test_a_glacier_contrib_pin_alone_needs_no_new_mac_wheel(repo):
+    """1.3: glacier-contrib is pip-installed, not in the wheel; X-SCAPE still counts."""
+    _commit(repo, "glacier.lock.toml", _LOCK.format(x="aaa", c="ccc"))
+    _git(repo, "tag", "-f", "v1.1.0")
+    _commit(repo, "glacier.lock.toml", _LOCK.format(x="aaa", c="ddd"))
+    r = _check(repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    _commit(repo, "glacier.lock.toml", _LOCK.format(x="bbb", c="ddd"))
+    r = _check(repo)
+    assert r.returncode == 1 and "component xscape" in r.stdout, r.stdout + r.stderr

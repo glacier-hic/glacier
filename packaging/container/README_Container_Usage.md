@@ -113,7 +113,7 @@ Where things are:
 |---|---|
 | GLACIER | `/opt/glacier` (its `production/`, `examples/`, `tools/`, `python/`) |
 | X-SCAPE tree, build | `/opt/X-SCAPE` (= `/opt/glacier/external/xscape`), `/opt/X-SCAPE/build_gpu` |
-| glacier-contrib | `/opt/X-SCAPE/external_packages/js-contrib` |
+| glacier-contrib | `/opt/glacier/external/glacier-contrib` |
 | the examples and production scripts | `/opt/glacier/production` and `/opt/glacier/examples` (`$EX` below: the production) |
 | Docker's start directory | `$EX/prod_jet` (Apptainer: the directory you start it from) |
 | your files | `/work` (you mount it) |
@@ -243,7 +243,7 @@ Install them into `/work`, once, and put that directory on the path:
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" ghcr.io/glacier-hic/glacier-prod:cu126 \
   pip install --no-deps --target /work/pylib seaborn
-P=/opt/X-SCAPE/external_packages/js-contrib/contribs
+P=/opt/glacier/external/glacier-contrib/contribs
 docker run ... -e PYTHONPATH=/work/pylib:/opt/glacier/python:$P/FastHydro/python:$P/PyFNOHydro/python ...
 ```
 
@@ -451,7 +451,7 @@ container kernel; the kernel's command is the image's `python -m ipykernel_launc
 |---|---|---|
 | `XSCAPE` | `/opt/X-SCAPE` | `pyglacier.paths`, the production scripts: the tree |
 | `JETSCAPE_BUILD` | unset (→ `$XSCAPE/build_gpu`) | `pyglacier.paths`: another build |
-| `PYTHONPATH` | `/opt/glacier/python`, glacier-contrib's FastHydro and PyFNOHydro | `import pyglacier`, `import fasthydro`, `import pyfnohydro` |
+| `PYTHONPATH` | `/opt/glacier/python` (glacier-contrib is pip-installed: `import fasthydro`, `pyfnohydro`, `pyfnohydro3d`) | `import pyglacier` |
 | `PYTHIA8DATA` | Pythia's xmldoc | Pythia |
 | `MUSIC_EOS_TABLE` | MUSIC's EoS 9 table | e → T for pair files (analysis) |
 | `MPLBACKEND` | `Agg` | matplotlib without a display (Jupyter shows plots inline anyway) |

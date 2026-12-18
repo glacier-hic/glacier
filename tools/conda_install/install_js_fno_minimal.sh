@@ -186,7 +186,8 @@ fi
 # PyFNOHydro; an older js-contrib: FastHydro alone)
 # ---------------------------------------------------------------------------
 _GLACIER="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-_CONTRIB="${_GLACIER}/external/xscape/external_packages/js-contrib"
+_CONTRIB="${_GLACIER}/external/glacier-contrib"                  # GLACIER 1.3 on
+[[ -d "${_CONTRIB}" ]] || _CONTRIB="${_GLACIER}/external/xscape/external_packages/js-contrib"   # up to 1.2
 if [[ -f "${_GLACIER}/python/pyproject.toml" && "${JS_FNO_NO_EDITABLE:-0}" != "1" ]]; then
     echo "==> pip install -e pyglacier from ${_GLACIER}/python"
     "${ENV_PY}" -m pip install -e "${_GLACIER}/python"

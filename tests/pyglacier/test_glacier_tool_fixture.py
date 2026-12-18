@@ -76,3 +76,32 @@ def test_pin_takes_the_old_name(glacier, capsys):
 def test_gate_compares_the_old_name_with_the_new(gate):
     assert gate._renamed({"js-analysis": "abc", "xscape": "x"}) == \
         {"glacier-analysis": "abc", "xscape": "x"}
+
+
+def test_glacier_contrib_left_xscapes_tree():
+    """1.3: glacier-contrib in external/glacier-contrib (pip-installed), its old checkout in
+    X-SCAPE's external_packages/js-contrib moved there by fetch, the old name an alias."""
+    with open(ROOT / "glacier.lock.toml", "rb") as fh:
+        comps = tomllib.load(fh)["components"]
+    assert "js-contrib" not in comps
+    c = comps["glacier-contrib"]
+    assert c["path"] == "external/glacier-contrib" and not c.get("test_fixture")
+    assert c["old_paths"] == ["external/xscape/external_packages/js-contrib"]
+
+
+def test_pin_takes_js_contrib(glacier, capsys):
+    glacier.cmd_pin(SimpleNamespace(name="js-contrib"))
+    old = capsys.readouterr()
+    glacier.cmd_pin(SimpleNamespace(name="glacier-contrib"))
+    assert old.out == capsys.readouterr().out and "is now 'glacier-contrib'" in old.err
+
+
+def test_gate_compares_js_contrib_with_glacier_contrib(gate):
+    assert gate._renamed({"js-contrib": "abc", "js-analysis": "d"}) == \
+        {"glacier-contrib": "abc", "glacier-analysis": "d"}
+    assert "js-contrib" not in gate.COMPONENT_DIRS          # no longer in X-SCAPE's tree
+
+
+def test_cuda_fno_preset_is_gone():
+    with open(ROOT / "tools" / "presets.toml", "rb") as fh:
+        assert "cuda-fno" not in tomllib.load(fh)

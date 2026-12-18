@@ -55,11 +55,18 @@ ref = "glacier"
 commit = "4fd81cd500d82612487e7aa3a09569b8591bf205"
 path = "external/xscape/external_packages/freestream-milne"
 
-[components.js-contrib]
+[components.glacier-contrib]
+# The contribs that ride on GLACIER (FastHydro, PyFNOHydro, PyFnoHydro3d, FnoHydro,
+# Visualization): pure Python, pip-installed (`pip install -e external/glacier-contrib`; the
+# image and the install scripts do it). Called js-contrib up to 1.2 and fetched into X-SCAPE's
+# external_packages/js-contrib for its in-tree build (USE_JS_CONTRIB=ON), which no preset
+# uses any more; `tools/glacier fetch` moves such a checkout here, and the old name works
+# until 2.0.
 repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
 commit = "7e920d78d9f7db570488b152ec537b3d6571a0a9"
-path = "external/xscape/external_packages/js-contrib"
+path = "external/glacier-contrib"
+old_paths = ["external/xscape/external_packages/js-contrib"]
 
 [components.lbt-tables]
 repo = "https://github.com/JETSCAPE/LBT-tables.git"

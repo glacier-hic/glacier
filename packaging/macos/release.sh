@@ -115,7 +115,7 @@ fi
 say "checkouts and data against the manifest"
 glacier status
 glacier verify-data
-XSCAPE_REF=$(glacier pin xscape); JS_CONTRIB_REF=$(glacier pin js-contrib)
+XSCAPE_REF=$(glacier pin xscape); CONTRIB_REF=$(glacier pin glacier-contrib)
 MUSIC4GPU_REF=$(glacier pin music4gpu); ISS_REF=$(glacier pin iss)
 GLAUBER_REF=$(glacier pin mcglauber); FREESTREAM_REF=$(glacier pin freestream)
 LBT_TABLES_COMMIT=$(glacier pin lbt-tables)
@@ -143,10 +143,11 @@ print("all tags known")
 LBT=$EP/LBT-tables            # unsplit by tools/glacier fetch at LBT_TABLES_COMMIT
 GLACIER_REF=$(git -C "$G" rev-parse HEAD)
 echo "glacier $GLACIER_REF"
-for d in . external_packages/js-contrib external_packages/music4gpu external_packages/iSS \
+for d in . external_packages/music4gpu external_packages/iSS \
          external_packages/3dMCGlauber external_packages/freestream-milne; do
   echo "$d $(git -C "$X/$d" rev-parse HEAD)"
 done
+echo "glacier-contrib $(git -C "$G/external/glacier-contrib" rev-parse HEAD)"
 
 say "build (a clean build tree)"
 rm -rf "$HERE/build/cmake"
@@ -174,7 +175,7 @@ JV=$(sed -n 's/.*JetScapeVersion = "\([^"]*\)".*/\1/p' "$X/src/framework/Version
   fi
   echo "Step-by-step guide: https://github.com/$REPO/blob/$TAG/packaging/macos/README.md"
   echo
-  echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyglacier $PYGLACIER_VERSION (glacier ${GLACIER_REF:0:7}); js-contrib ${JS_CONTRIB_REF:0:7}; MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; freestream-milne ${FREESTREAM_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
+  echo "Components: X-SCAPE $XV (JETSCAPE $JV), branch contrib at ${XSCAPE_REF:0:8}; pyglacier $PYGLACIER_VERSION (glacier ${GLACIER_REF:0:7}); glacier-contrib ${CONTRIB_REF:0:7}; MUSIC4GPU ${MUSIC4GPU_REF:0:7}; iSS ${ISS_REF:0:7}; 3dMCGlauber ${GLAUBER_REF:0:7}; freestream-milne ${FREESTREAM_REF:0:7}; LBT tables ${LBT_TABLES_COMMIT:0:7}."
   echo
   echo '```bash'
   echo "curl -LO https://github.com/$REPO/releases/download/$TAG/glacier-$XSCAPE_VERSION-$PYTAG.lock.txt"
