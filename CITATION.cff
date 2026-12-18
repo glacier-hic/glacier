@@ -18,8 +18,8 @@ abstract: >-
 authors:
   - given-names: Joern
     family-names: Putschke
-version: 1.2.0
-date-released: "2026-12-14"
+version: 1.3.0
+date-released: "2026-12-18"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/glacier-hic/glacier"
 url: "https://glacier-hic.github.io/glacier/"
