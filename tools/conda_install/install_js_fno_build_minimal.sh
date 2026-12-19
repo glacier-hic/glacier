@@ -213,11 +213,9 @@ if [[ "${CUDA_VERSION}" != "none" && "$(uname -s)" == "Linux" ]]; then
     echo "==> With CUDA ${CUDA_VERSION}: ${_CUDA_PKGS[*]} (pinned in ${_ENV_PREFIX}/conda-meta/pinned)"
 fi
 
-# macOS: ROOT and PyTorch in the compilers' solve (see _IS_MAC above); libcxx-devel puts
-# libc++.dylib into the env's lib/, so the build links the env's libc++ like conda's ROOT, Pythia
-# and HDF5 do, not the SDK's /usr/lib/libc++.1.dylib (two libc++ in one process crashed at exit).
+# macOS: ROOT and PyTorch in the compilers' solve (see _IS_MAC above); libcxx-devel follows below.
 _MAC_PKGS=()
-[[ "${_IS_MAC}" == "1" ]] && _MAC_PKGS=("root>=6.36,<6.38" pytorch torchvision libcxx-devel)
+[[ "${_IS_MAC}" == "1" ]] && _MAC_PKGS=("root>=6.36,<6.38" pytorch torchvision)
 
 echo "==> Installing JETSCAPE C++ build dependencies (conda-forge)"
 ${SOLVER} install -n "${ENV_NAME}" \
@@ -234,6 +232,23 @@ ${SOLVER} install -n "${ENV_NAME}" \
     gsl \
     openmpi \
     "${_CF[@]}" -y
+
+# macOS: libcxx-devel at the major version of the clang the solve took (18 with ROOT 6.36). It
+# puts libc++.dylib into the env's lib/, so the build links the env's libc++ like conda's ROOT,
+# Pythia and HDF5 do, not the SDK's /usr/lib/libc++.1.dylib (two libc++ in one process crashed at
+# exit). A newer libcxx-devel than the clang does not compile (libc++ 21's headers need
+# __builtin_ctzg, clang >= 19). Both are pinned, so no later install moves them apart.
+if [[ "${_IS_MAC}" == "1" ]]; then
+    _ENV_PREFIX="$(dirname "$(dirname "${ENV_PY}")")"
+    _CLANG_MAJOR="$("${_ENV_PREFIX}/bin/clang" --version 2>/dev/null | sed -n 's/.*clang version \([0-9][0-9]*\).*/\1/p' | head -1)"
+    if [[ -z "${_CLANG_MAJOR}" ]]; then
+        echo "Can't read the version of the environment's clang (${_ENV_PREFIX}/bin/clang)" >&2
+        exit 1
+    fi
+    echo "==> libcxx-devel ${_CLANG_MAJOR}.* for clang ${_CLANG_MAJOR}"
+    printf '%s\n' "clang ${_CLANG_MAJOR}.*" "libcxx-devel ${_CLANG_MAJOR}.*" >> "${_ENV_PREFIX}/conda-meta/pinned"
+    ${SOLVER} install -n "${ENV_NAME}" "libcxx-devel ${_CLANG_MAJOR}.*" "${_CF[@]}" -y
+fi
 
 # ---------------------------------------------------------------------------
 # ROOT — install before PyTorch so the solver sees all constraints at once

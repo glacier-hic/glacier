@@ -103,7 +103,7 @@ argument (`none` on a Mac). The install script then creates the environment (Pyt
 | CUDA (Linux) | conda-forge's `cuda-nvcc` and `cuda-cudart-dev` at PyTorch's CUDA version (`cuda-version=12.9` or `13.0`), pinned in the environment's `conda-meta/pinned` so later installs keep it; GCC 14 and ROOT 6.36 with either. A CUDA below 12.8 given as the argument (e.g. `12.6`) gets GCC 13, which its nvcc needs, and then ROOT 6.34: that reads RNTuple, but pyglacier's C++ RNTuple writers (`root_out`'s ROOT writers) need 6.36 |
 | ROOT | `root>=6.34,<6.38` from conda-forge |
 | PyTorch | torch, torchvision: CUDA wheels from download.pytorch.org (or CPU wheels with `none`) on Linux; conda-forge's `pytorch` on macOS, which shares the environment's OpenMP runtime |
-| macOS | ROOT ≥ 6.36, PyTorch and `libcxx-devel` solved together with the compilers (clang 18): the build then links the environment's `libc++`, as conda's ROOT, Pythia and HDF5 do |
+| macOS | ROOT ≥ 6.36 and PyTorch solved together with the compilers (clang 18), then `libcxx-devel` of the same major version as that clang (pinned with it): the build links the environment's `libc++`, as conda's ROOT, Pythia and HDF5 do |
 | analysis and tests | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio |
 | MLX | Apple Silicon only |
 | glacier | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d) |

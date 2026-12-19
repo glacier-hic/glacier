@@ -41,7 +41,8 @@ stack was js-contrib's: its release notes are in
 
 - **Every conda call is conda-forge only** (`--override-channels`): a Miniconda base without a
   `.condarc` also listed `defaults`, and libmamba 1.5 aborted the ROOT solve.
-- **PyTorch from conda-forge**, solved with ROOT ≥ 6.36 and `libcxx-devel` in the compilers' step:
+- **PyTorch from conda-forge**, solved with ROOT ≥ 6.36 in the compilers' step, then `libcxx-devel` at the
+  major version of that clang (both pinned; libc++ 21's headers don't compile with clang 18):
   PyPI's wheels bring their own libomp (`OMP: Error #15` next to the env's), `compilers` alone
   took clang 21 and then only ROOT 6.34, and the build linked the SDK's libc++ next to the env's
   (a crash at exit). The Accelerate BLAS step is gone (it existed for PyPI torch's libomp).

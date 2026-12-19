@@ -176,7 +176,7 @@ echo ""
 echo "=== 5. PyTorch wheels (pip) ==="
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
-    echo "     macOS: PyTorch from conda-forge (the env's OpenMP runtime), with libcxx-devel ..."
+    echo "     macOS: PyTorch from conda-forge (the env's OpenMP runtime), libcxx-devel ..."
     for pkg in pytorch torchvision libcxx-devel; do _check_conda "${pkg}"; done
 elif [[ "${CUDA_VERSION}" == "none" ]]; then
     echo "     Checking PyPI (CPU build) ..."
