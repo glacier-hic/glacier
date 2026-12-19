@@ -109,8 +109,8 @@ the next when a cache fails. No account is needed. When a notebook opens a file,
 local copy if there is one, and otherwise streams only the parts it reads, as an `osdf://`
 URL. Tutorial 01 introduces pelicanfs; [Data on the OSDF](../run/osdf.md) has the rest.
 
-Every setup has pelicanfs: the container, the Mac wheel and the analysis environment, and in
-Colab the first cell installs it. Where it is missing (the pure-Python pyjetscape wheel
+Every setup has pelicanfs: the container, the Mac wheel, the analysis environment and the
+source build's `js_fno` environment, and in Colab the first cell installs it. Where it is missing (the pure-Python pyjetscape wheel
 0.2.0), the tutorials read the same caches over plain HTTPS, with the standard library.
 
 To download a set once, for working offline or for the large files (the hydro pairs are

@@ -1,7 +1,7 @@
 # conda_install — the `js_fno` conda environment
 
 Scripts that create and check the `js_fno` conda env: the Python/ML stack of the contribs
-(PyTorch, ROOT, neuraloperator, uproot, …) and, in the `*_build_*` variants, the C++ tools
+(PyTorch, ROOT, glacierfno with its 4D neuraloperator, pelicanfs, uproot, …) and, in the `*_build_*` variants, the C++ tools
 and libraries to build GLACIER (X-SCAPE with pyglacier's bindings). The step-by-step guide
 (activate, fetch, build) is the site's [Source build](https://glacier-hic.github.io/glacier/install/source/);
 this page is the reference for the scripts themselves.
@@ -48,10 +48,15 @@ From the glacier root:
 
 ```bash
 bash tools/conda_install/test_js_fno_build_env.sh          # dry run
-bash tools/conda_install/install_js_fno_build_minimal.sh   # Linux, CUDA auto-detected
+bash tools/conda_install/install_js_fno_build_minimal.sh   # Linux, CUDA from the driver
 bash tools/conda_install/install_js_fno_build_minimal.sh none   # macOS Apple Silicon (CPU/MPS)
 conda activate js_fno
 ```
+
+A conda that is installed but not on `PATH` (no `conda init` in the shell's rc file) is found
+by the scripts (`$CONDA_EXE`, `~/miniforge3`, `~/miniconda3`, `~/mambaforge`, `~/anaconda3`);
+`conda activate` then needs `source <conda>/etc/profile.d/conda.sh` first, which the script
+prints at the end.
 
 ## Arguments and settings
 
@@ -63,8 +68,8 @@ bash <script> [CUDA_VERSION] [CONDA_PREFIX]
 
 | Argument | Meaning |
 |---|---|
-| `CUDA_VERSION` | `12.4`, `13.0`, …: the PyTorch wheel for that CUDA (`cu124`, …) from download.pytorch.org. `none`: CPU/MPS wheels from PyPI; use it on macOS. Omitted: detected from `nvcc`, then `nvidia-smi`, else `none`. |
-| `CONDA_PREFIX` | Where to install Miniconda if `conda` isn't found (default `~/miniconda3`); the script asks first. |
+| `CUDA_VERSION` | `12.6`, `13.0`: the environment's CUDA, PyTorch's wheels for it (`cu126`, `cu130`) from download.pytorch.org and, in the `*_build_*` scripts on Linux, conda-forge's nvcc and runtime of the same version. `none`: CPU/MPS wheels from PyPI; use it on macOS. Omitted: from the driver (`nvidia-smi`): CUDA 13 → `13.0`, CUDA 12.x → `12.6`, no NVIDIA driver → `none`. An `nvcc` on the system is not looked at. |
+| `CONDA_PREFIX` | Where to install Miniconda if no conda is found (default `~/miniconda3`); the script asks first. |
 
 | Variable | Effect |
 |---|---|
@@ -72,6 +77,11 @@ bash <script> [CUDA_VERSION] [CONDA_PREFIX]
 | `JS_FNO_FORCE=1` | Replace an existing env of that name; without it the script stops. |
 | `JS_FNO_NO_EDITABLE=1` | Skip the final `pip install -e` of pyglacier and glacier-contrib. |
 | `JS_FNO_NO_MLX=1` | Skip MLX on Apple Silicon. |
+| `JS_FNO_NO_GLACIERFNO=1` | Skip glacierfno and its 4D neuraloperator. |
+| `JS_FNO_GLACIER_ML_FNO=<dir>` | Install glacierfno and the 4D neuraloperator editable from that glacier-ml-fno checkout instead of from GitHub at `GLACIER_ML_FNO_REF`. |
+
+The minimal scripts take the same choices; the pinned ones don't have the environment's own
+CUDA, pelicanfs or glacierfno yet.
 
 `test_js_fno_build_env.sh` takes only `[CUDA_VERSION]`.
 
@@ -83,12 +93,14 @@ In this order (conda packages from conda-forge; `mamba` is used when available):
 |---|---|---|
 | Env | Python 3.11 | all |
 | C++ build | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi | `*_build_*` |
+| CUDA (Linux, not `none`) | `cuda-version=<CUDA_VERSION>`, `cuda-nvcc`, `cuda-cudart-dev`; with CUDA 12.6 GCC 13 (`gcc_linux-64=13`, …), the newest its nvcc accepts. Both are written to the environment's `conda-meta/pinned`, so no later install moves them (ROOT 6.36 wants GCC 14 and would pull CUDA up to 12.9; with the pins ROOT is 6.34). MUSIC and PyTorch then share one CUDA runtime; a system toolkit is not used. | `install_js_fno_build_minimal.sh` |
 | ROOT | `root>=6.34,<6.38` (pinned: 6.36.14; the PRC 113 014904 environment had 6.32.2, which conda-forge does not build for macOS arm64). 6.38 writes truncated-float TTree leaves uproot can't read yet. | all |
 | PyTorch (pip) | torch, torchvision: CUDA wheels, or CPU/MPS with `none` | all |
 | Analysis (conda) | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, seaborn, tqdm, pyyaml, jupyterlab, notebook, ipykernel, metakernel (for ROOT's C++ kernel), ipywidgets, networkx, vector, pybind11, pytest; fastjet in the minimal Python-only script | all |
-| pip | neuraloperator ≥ 2.0, uproot ≥ 5, awkward ≥ 2, pyvista, imageio, imageio-ffmpeg | all |
+| pip | pelicanfs ≥ 1.4 with `aiowebdav2<1` (1.0 breaks pelicanfs 1.5's listing), uproot ≥ 5, awkward ≥ 2, pyvista, imageio, imageio-ffmpeg | all |
 | MLX (pip) | `mlx>=0.30` (pinned: 0.32.3), Apple Silicon only | all |
-| glacier | `pip install -e` of pyglacier (`python/`) and, once fetched, glacier-contrib (FastHydro, PyFNOHydro), when run from a glacier checkout | all |
+| glacier | `pip install -e` of pyglacier (`python/`) and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d), when run from a glacier checkout | all |
+| glacierfno (pip) | glacier-ml-fno's inference package with its `osdf` extra (and `mlx` on Apple Silicon), and its 4D fork of neuraloperator, both from GitHub at `GLACIER_ML_FNO_REF` (`glacier-v0.5.0`). PyPI's `neuraloperator` does not build the 4D models, so it is not installed. After pyglacier, which glacierfno requires. | minimal scripts |
 
 pip always runs with the new env's own Python, so an active venv elsewhere on `PATH` is
 left alone.
@@ -99,20 +111,28 @@ left alone.
   minimal scripts take the newest release, which today needs macOS ≥ 14. MLX is installed as
   well; its wheels also need macOS ≥ 14, and a failed MLX install only warns.
 - **Linux aarch64 (e.g. GB10, Graviton).** conda-forge has native builds of all the C++
-  dependencies. CUDA 12.x wheels run on a CUDA 13 driver. To run productions, the tested
-  production image is the alternative; to build X-SCAPE yourself, use this env (the dev
-  image is untested on aarch64, see [above](#why-a-conda-install)).
+  dependencies and of CUDA 13's nvcc; the GB10's driver (CUDA 13) gets CUDA 13.0. To run
+  productions, the tested production image is the alternative; to build X-SCAPE yourself, use
+  this env (the dev image is untested on aarch64, see [above](#why-a-conda-install)).
 - **Linux x86_64.** Works the same; the production and dev containers
   ([`packaging/container/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md),
   [`packaging/container/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)) are the alternative.
+  A driver for CUDA 12.x (e.g. R550, CUDA 12.4, where the CUDA 12.6 and 13 images don't run)
+  gets CUDA 12.6, which runs on it through CUDA's minor-version compatibility. A CUDA toolkit
+  installed with the system (Ubuntu's `nvidia-cuda-toolkit` 12.4, with nvcc in `/usr/bin`) is
+  not used: building MUSIC with it needed workarounds (its libraries are invisible to conda's
+  linker, and its runtime is older than PyTorch's, so `import torch` failed after
+  `import pyglacier`).
 
-## FNO4d
+## glacier-ml-fno (formerly FNO4d)
 
-The env doesn't include FNO4d. To train or evaluate with FNO4d in it, run FNO4d's own
-installer in the active env (`conda activate js_fno; cd ~/FNO4d; bash install.sh --conda`).
-It replaces PyPI `neuraloperator` with FNO4d's 4D fork (needed for `H1Loss(d=4)`) and adds
-`loc_libs`, `neuralop_mlx` on Mac, scikit-image and zarr. Details:
-[FNO4d in the js_fno environment](https://github.com/glacier-hic/glacier-contrib/blob/glacier/contribs/README.md#fno4d-in-the-js_fno-environment).
+The env has glacierfno for inference (the 3+1D FNO as a hydro, glacier-contrib's PyFnoHydro3d)
+with glacier-ml-fno's 4D neuraloperator. The trained runs are not installed: download one as on
+the site's [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/) page. To
+train, or to work on glacier-ml-fno, use a checkout of it: `JS_FNO_GLACIER_ML_FNO=<dir>` installs
+from it editable, and its `tools/install/install.sh --conda` in the active env adds the
+training extra (`train`: tensorly-torch, scikit-image, wandb, ...). Details:
+[glacier-ml-fno's installation](https://glacier-hic.github.io/glacier-ml-fno/).
 
 ## Related
 

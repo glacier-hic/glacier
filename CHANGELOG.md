@@ -9,6 +9,36 @@ stack was js-contrib's: its release notes are in
 
 ## Unreleased
 
+### The `js_fno` environment (`tools/conda_install`)
+
+- **Its own CUDA:** conda-forge's nvcc and CUDA runtime at the CUDA version of PyTorch's wheels
+  (`cuda-version`, pinned in the environment's `conda-meta/pinned`), so MUSIC and PyTorch share
+  one runtime. A CUDA toolkit of the system is no longer used: Ubuntu's CUDA 12.4 (an RTX 3090
+  workstation, driver R550) needed workarounds (its libraries invisible to conda's linker, and
+  `import torch` failing after `import pyglacier` on its older runtime).
+- **The CUDA version comes from the driver**, not from an installed nvcc: CUDA 13 → 13.0 (`cu130`,
+  the GB10), CUDA 12.x → 12.6 (`cu126`, the newest PyTorch's CUDA 12 wheels; R550 runs them).
+  With 12.6 the compilers are GCC 13, the newest its nvcc accepts, and ROOT is 6.34.
+- **glacierfno and pelicanfs by default:** glacier-ml-fno's inference package (`glacier-v0.5.0`)
+  with its 4D neuraloperator, which replaces PyPI's (no 4D models), and pelicanfs for `osdf://`.
+  `JS_FNO_NO_GLACIERFNO=1` skips it, `JS_FNO_GLACIER_ML_FNO=<dir>` installs it editable from a
+  checkout.
+- **A conda that isn't on `PATH`** (no `conda init`) is found and used, and the script ends with
+  the `source …/conda.sh && conda activate` line for such shells.
+- The pinned scripts (`pinned/`) are unchanged.
+- **Pins:** 3dMCGlauber `002e1e8` (glacier-hic/3dMCGlauber#1: LHAPDF 6.2.1 builds with conda's
+  GCC 14, and `Metropolis.e` links the bundled LHAPDF next to conda-forge's `lhapdf`);
+  glacier-contrib `18e22a9` (glacier-hic/glacier-contrib#120: PyFnoHydro3d imports torch before
+  pyglacier's core).
+
+### Build presets
+
+- **X-SCAPE's own HepMC writers are no longer built** by the `cuda`, `metal` and `cpu` presets
+  (`-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON`), as in the production image; no production config
+  uses them, and HepMC3 files come from `glacier-to-hepmc3` (`*.hepmc.gz`). X-SCAPE's lookup
+  took a HepMC from `/usr/local` built against another ROOT, which made the compiled core
+  unloadable.
+
 ## 1.3.0 (2026-12-18), tag `v1.3.0`
 
 ### New

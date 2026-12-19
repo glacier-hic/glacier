@@ -5,12 +5,13 @@
 # Only top-level packages are listed; conda/pip resolve dependencies.
 #
 # Usage: bash install_js_fno_build_minimal.sh [CUDA_VERSION] [CONDA_PREFIX]
-#   CUDA_VERSION   pytorch wheel CUDA tag, "none" for CPU/MPS (Mac Silicon),
-#                  or omit to auto-detect from nvcc/nvidia-smi (falls back to "none")
+#   CUDA_VERSION   the CUDA of the environment: PyTorch's wheels (cuXYZ) and, on Linux, conda-forge's
+#                  nvcc and runtime of the same version, which build MUSIC on the GPU; "none" for
+#                  CPU/MPS (Mac Silicon); omit to pick it from the NVIDIA driver (see _pick_cuda)
 #   CONDA_PREFIX   directory to install Miniconda into if conda is not found (default: $HOME/miniconda3)
 #   Examples:
-#     bash install_js_fno_build_minimal.sh                        # auto-detect CUDA
-#     bash install_js_fno_build_minimal.sh 12.1                   # force CUDA 12.1
+#     bash install_js_fno_build_minimal.sh                        # CUDA from the driver
+#     bash install_js_fno_build_minimal.sh 12.6                   # force CUDA 12.6
 #     bash install_js_fno_build_minimal.sh none                   # CPU/MPS — Mac Silicon
 #     bash install_js_fno_build_minimal.sh none /opt/miniconda3   # custom conda prefix
 #
@@ -19,36 +20,60 @@
 #   JS_FNO_FORCE=1           replace an existing environment of that name (else: stop)
 #   JS_FNO_NO_EDITABLE=1     skip the final `pip install -e` of pyglacier and glacier-contrib
 #   JS_FNO_NO_MLX=1          skip MLX (installed on Apple Silicon, Darwin-arm64, only)
+#   JS_FNO_NO_GLACIERFNO=1   skip glacierfno (glacier-ml-fno's inference, with its 4D neuraloperator)
+#   JS_FNO_GLACIER_ML_FNO=<dir>  install glacierfno editable from that glacier-ml-fno checkout
+#                            instead of from GitHub at GLACIER_ML_FNO_REF
 set -euo pipefail
 
 ENV_NAME="${JS_FNO_ENV_NAME:-js_fno}"      # JS_FNO_ENV_NAME=<name>: another name
 PYTHON_VERSION="3.11"
 CONDA_PREFIX="${2:-${HOME}/miniconda3}"
 
+# glacier-ml-fno's glacierfno (the FNO's inference) and its 4D neuraloperator fork: the release
+# that goes with this GLACIER (glacier-ml-fno's tag).  PyPI's neuraloperator does not build the 4D
+# models, so the fork from the same tag replaces it.
+GLACIER_ML_FNO_REPO="https://github.com/glacier-hic/glacier-ml-fno.git"
+GLACIER_ML_FNO_REF="glacier-v0.5.0"
+
 # ---------------------------------------------------------------------------
-# CUDA auto-detection: tries nvcc first, then nvidia-smi
+# The CUDA version: from the NVIDIA driver, not from an installed nvcc.  The environment brings
+# its own nvcc and CUDA runtime (conda-forge) at the version of PyTorch's wheels, so MUSIC and
+# PyTorch share one runtime; a system toolkit (Ubuntu's CUDA 12.4 in /usr/bin) is not used.
+#   driver CUDA >= 13 -> 13.0 (cu130: GB10, GH200, Blackwell; driver R580 on)
+#   driver CUDA 12.x  -> 12.6 (cu126: the newest PyTorch's CUDA 12 wheels; any 12.x driver,
+#                        e.g. R550 with CUDA 12.4, runs them through CUDA's minor-version
+#                        compatibility, the code compiled for the GPU it was built on)
+#   no NVIDIA driver  -> none (CPU; MPS on a Mac)
 # ---------------------------------------------------------------------------
-_detect_cuda() {
-    if command -v nvcc &>/dev/null; then
-        nvcc --version 2>/dev/null \
-            | grep -o 'release [0-9]*\.[0-9]*' \
-            | grep -o '[0-9]*\.[0-9]*'
-    elif command -v nvidia-smi &>/dev/null; then
-        nvidia-smi 2>/dev/null \
-            | grep 'CUDA Version' \
-            | grep -o '[0-9]*\.[0-9]*' \
-            | head -1
+_driver_cuda() {
+    command -v nvidia-smi &>/dev/null || return 0
+    nvidia-smi 2>/dev/null | grep -o 'CUDA Version: *[0-9]*\.[0-9]*' | grep -o '[0-9]*\.[0-9]*' | head -1
+}
+
+_pick_cuda() {
+    local drv major
+    drv="$(_driver_cuda)"
+    if [[ -z "${drv}" ]]; then
+        echo "none"; return
+    fi
+    major="${drv%%.*}"
+    if (( major >= 13 )); then
+        echo "13.0"
+    elif (( major == 12 )); then
+        echo "12.6"
+    else
+        echo "WARNING: the driver runs CUDA ${drv} only; CUDA 12 needs driver R525 or newer." \
+             "Installing without CUDA." >&2
+        echo "none"
     fi
 }
 
 if [[ -z "${1:-}" ]]; then
-    _detected="$(_detect_cuda)"
-    if [[ -n "${_detected}" ]]; then
-        CUDA_VERSION="${_detected}"
-        echo "==> Auto-detected CUDA ${CUDA_VERSION}"
+    CUDA_VERSION="$(_pick_cuda)"
+    if [[ "${CUDA_VERSION}" == "none" ]]; then
+        echo "==> No NVIDIA driver with CUDA 12 or 13 found — using CPU/MPS mode"
     else
-        CUDA_VERSION="none"
-        echo "==> No CUDA detected — using CPU/MPS mode"
+        echo "==> The driver runs CUDA $(_driver_cuda): installing CUDA ${CUDA_VERSION}"
     fi
 else
     CUDA_VERSION="$1"
@@ -57,6 +82,19 @@ fi
 # ---------------------------------------------------------------------------
 # Ensure conda is available; offer to install Miniconda if it is not
 # ---------------------------------------------------------------------------
+# A conda that is installed but not on PATH (no `conda init` in the shell's rc file): load it
+# from $CONDA_EXE or the usual install folders before offering a new Miniconda.
+if ! command -v conda &>/dev/null; then
+    for _base in "${CONDA_EXE:+$(dirname "$(dirname "${CONDA_EXE}")")}" "${HOME}/miniforge3" \
+                 "${HOME}/miniconda3" "${HOME}/mambaforge" "${HOME}/anaconda3" "${CONDA_PREFIX}"; do
+        if [[ -n "${_base}" && -f "${_base}/etc/profile.d/conda.sh" ]]; then
+            echo "==> conda is not on PATH; using the one in ${_base}"
+            # shellcheck source=/dev/null
+            source "${_base}/etc/profile.d/conda.sh"
+            break
+        fi
+    done
+fi
 if ! command -v conda &>/dev/null; then
     echo "conda not found."
     read -r -p "Install Miniconda to '${CONDA_PREFIX}'? [y/N] " _reply
@@ -134,10 +172,32 @@ fi
 # fastjet is scikit-hep's conda package: the FastJet C++ library and its Python API
 # (glacier-analysis analysis/tutorials/jet_fastjet*.ipynb)
 # ---------------------------------------------------------------------------
+# With CUDA on Linux: conda-forge's nvcc and CUDA runtime at PyTorch's CUDA version (cuda-version
+# pins all CUDA packages to it).  CUDA 12.6's nvcc takes GCC <= 13, so the compilers are GCC 13
+# there; CUDA 13's takes the current GCC.  Both go into the environment's conda-meta/pinned, so
+# no later install moves them: ROOT 6.36 wants GCC 14, which would pull nvcc and the runtime up
+# to 12.9, away from PyTorch's 12.6; with the pins the solver takes ROOT 6.34 instead.
+_CUDA_PKGS=()
+if [[ "${CUDA_VERSION}" != "none" && "$(uname -s)" == "Linux" ]]; then
+    _CUDA_PKGS=("cuda-version=${CUDA_VERSION}" cuda-nvcc cuda-cudart-dev)
+    _PINS=("cuda-version ${CUDA_VERSION}.*")
+    if [[ "${CUDA_VERSION%%.*}" == "12" ]]; then
+        _ARCH_SUFFIX="linux-64"; [[ "$(uname -m)" == "aarch64" ]] && _ARCH_SUFFIX="linux-aarch64"
+        for _c in gcc gxx gfortran; do
+            _CUDA_PKGS+=("${_c}_${_ARCH_SUFFIX}=13.*")
+            _PINS+=("${_c}_${_ARCH_SUFFIX} 13.*")
+        done
+    fi
+    _ENV_PREFIX="$(dirname "$(dirname "${ENV_PY}")")"
+    printf '%s\n' "${_PINS[@]}" >> "${_ENV_PREFIX}/conda-meta/pinned"
+    echo "==> With CUDA ${CUDA_VERSION}: ${_CUDA_PKGS[*]} (pinned in ${_ENV_PREFIX}/conda-meta/pinned)"
+fi
+
 echo "==> Installing JETSCAPE C++ build dependencies (conda-forge)"
 ${SOLVER} install -n "${ENV_NAME}" \
     cmake make \
     compilers \
+    "${_CUDA_PKGS[@]}" \
     boost-cpp \
     zlib \
     hdf5 \
@@ -195,10 +255,13 @@ fi
 # ---------------------------------------------------------------------------
 echo "==> Installing pip packages"
 # With their dependencies (none of them requires torch, so the CUDA build stays):
-#   uproot/awkward: awkward-cpp, cramjam, xxhash, fsspec; neuraloperator: tensorly, ...
+#   uproot/awkward: awkward-cpp, cramjam, xxhash, fsspec
+#   pelicanfs: osdf:// reads (the trained runs, the productions); aiowebdav2 1.0 breaks
+#   pelicanfs 1.5's listing
 #   pyvista (+ vtk), imageio, imageio-ffmpeg: contribs/Visualization
+# neuraloperator: glacier-ml-fno's 4D fork, with glacierfno below (PyPI's has no 4D models)
 "${ENV_PY}" -m pip install \
-    "neuraloperator>=2.0" \
+    "pelicanfs>=1.4" "aiowebdav2<1" \
     "uproot>=5.7" \
     "awkward>=2" particle hist mplhep \
     "pyvista>=0.43" \
@@ -234,6 +297,35 @@ if [[ -f "${_GLACIER}/python/pyproject.toml" && "${JS_FNO_NO_EDITABLE:-0}" != "1
     fi
 fi
 
+# ---------------------------------------------------------------------------
+# glacierfno (the FNO's inference: PyFnoHydro3d's live FNO) with glacier-ml-fno's 4D
+# neuraloperator, after pyglacier, which glacierfno requires and which is not on PyPI.
+# From GitHub at GLACIER_ML_FNO_REF, or editable from a checkout (JS_FNO_GLACIER_ML_FNO=<dir>).
+# The trained runs are not installed: see the site's 3+1D FNO hydro page.
+# ---------------------------------------------------------------------------
+_FNO_EXTRAS="osdf"
+[[ "$(uname -s)-$(uname -m)" == "Darwin-arm64" && "${JS_FNO_NO_MLX:-0}" != "1" ]] && _FNO_EXTRAS="osdf,mlx"
+if [[ "${JS_FNO_NO_GLACIERFNO:-0}" == "1" ]]; then
+    echo "==> JS_FNO_NO_GLACIERFNO=1: glacierfno not installed"
+elif ! "${ENV_PY}" -c "import pyglacier" &>/dev/null; then
+    echo "WARNING: glacierfno needs pyglacier (run the script from a glacier checkout, or" >&2
+    echo "         pip install -e <glacier>/python first); glacierfno not installed" >&2
+elif [[ -n "${JS_FNO_GLACIER_ML_FNO:-}" ]]; then
+    echo "==> pip install -e glacierfno and its 4D neuraloperator from ${JS_FNO_GLACIER_ML_FNO}"
+    "${ENV_PY}" -m pip install -e "${JS_FNO_GLACIER_ML_FNO}/python[${_FNO_EXTRAS}]" \
+        -e "${JS_FNO_GLACIER_ML_FNO}/external/neuraloperator-4d-2.0.0"
+else
+    echo "==> Installing glacierfno and its 4D neuraloperator (glacier-ml-fno ${GLACIER_ML_FNO_REF})"
+    "${ENV_PY}" -m pip install \
+        "glacierfno[${_FNO_EXTRAS}] @ git+${GLACIER_ML_FNO_REPO}@${GLACIER_ML_FNO_REF}#subdirectory=python" \
+        "neuraloperator @ git+${GLACIER_ML_FNO_REPO}@${GLACIER_ML_FNO_REF}#subdirectory=external/neuraloperator-4d-2.0.0"
+fi
+
+_CONDA_SH="$(conda info --base)/etc/profile.d/conda.sh"
 echo ""
 echo "Done. Activate with:  conda activate ${ENV_NAME}"
+echo "  In a shell without \`conda init\` (\"conda: command not found\"), load conda first:"
+echo "    source ${_CONDA_SH} && conda activate ${ENV_NAME}"
+echo "  or keep that line as an alias in your shell's rc file, e.g."
+echo "    alias ${ENV_NAME//[^A-Za-z0-9]/-}-env='source ${_CONDA_SH} && conda activate ${ENV_NAME}'"
 echo "Register Jupyter kernel:  ${ENV_PY} -m ipykernel install --user --name ${ENV_NAME}"
