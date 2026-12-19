@@ -180,6 +180,8 @@ fi
 # moves them away from PyTorch's.  12.9 and 13.0 take the current GCC (14).  An older CUDA 12 given
 # as the argument (12.6: nvcc takes GCC <= 13) gets GCC 13, pinned as well; conda-forge's ROOT
 # is then 6.34, which reads RNTuple but is too old for pyglacier's C++ RNTuple writers.
+# ${_CUDA_PKGS[@]+"${_CUDA_PKGS[@]}"} below: with `set -u`, an empty array (macOS, `none`) is
+# an unbound variable for bash < 4.4, and macOS runs `bash` 3.2.
 _CUDA_PKGS=()
 if [[ "${CUDA_VERSION}" != "none" && "$(uname -s)" == "Linux" ]]; then
     _CUDA_PKGS=("cuda-version=${CUDA_VERSION}" cuda-nvcc cuda-cudart-dev)
@@ -201,7 +203,7 @@ echo "==> Installing JETSCAPE C++ build dependencies (conda-forge)"
 ${SOLVER} install -n "${ENV_NAME}" \
     cmake make \
     compilers \
-    "${_CUDA_PKGS[@]}" \
+    ${_CUDA_PKGS[@]+"${_CUDA_PKGS[@]}"} \
     boost-cpp \
     zlib \
     hdf5 \
