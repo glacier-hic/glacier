@@ -11,7 +11,7 @@ MUSIC4GPU is a **direct port of MUSIC 3.1**: the same equations and the same num
 | **CUDA**  | NVIDIA GPUs, discrete (V100 … H100, RTX) and Grace-Blackwell (GB10) | the [production container](https://glacier-hic.github.io/glacier/install/container/index.md), source builds on Linux |
 | **Metal** | Apple Silicon (M1 or later)                                         | the [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md), source builds on macOS                  |
 
-When a configuration is supported, the **whole per-cell hydro time step runs on the GPU**: ideal evolution and reconstruction, shear stress and bulk pressure, velocity gradients, temperature-dependent η/s and ζ/s, the regulator, and the integration of the hydro source terms. The X-SCAPE productions (zero net baryon density, 3+1D grid) fall entirely inside it. Configurations outside it fall back to the CPU path, correct but slower: baryon diffusion, vorticity terms, a finite-μB EOS or μB-dependent shear. Two more parts can run on the GPU when asked: the strings' source of the 3D chain and free streaming in the 2+1D chain ([opt-in kernels](#two-more-opt-in-kernels-the-strings-source-and-free-streaming)).
+When a configuration is supported, the **whole per-cell hydro time step runs on the GPU**: ideal evolution and reconstruction, shear stress and bulk pressure, velocity gradients, temperature-dependent η/s and ζ/s, the regulator, and the integration of the hydro source terms. The X-SCAPE productions (zero net baryon density, 3+1D grid) fall entirely inside it. Configurations outside it fall back to the CPU path, correct but slower: baryon diffusion, vorticity terms, a finite-μB EOS or μB-dependent shear. Two more parts can run on the GPU when asked: the strings' source of the 3D chain and free streaming in the 2+1D chain ([opt-in kernels](#two-more-opt-in-kernels-the-strings-source-and-free-streaming)); so can MUSIC's freeze-out surface search ([opt-in](#the-freeze-out-surface-on-the-gpu-opt-in)).
 
 Everything else in the event runs on the CPU:
 
@@ -22,13 +22,13 @@ flowchart LR
   M1 --> E
   E --> L["CausalLiquefier droplets<br/>CPU"]
   L --> M2["MUSIC_2: jet leg<br/><b>GPU</b>"]
-  M1 --> S["freeze-out surfaces<br/>CPU, OpenMP"]
+  M1 --> S["freeze-out surfaces<br/>CPU, OpenMP<br/>(GPU with --surface-gpu)"]
   M2 --> S
   S --> W["HDF5 writers<br/>CPU"]
   W --> P["iSS particlization,<br/>hadronization<br/>CPU (stage 2)"]
 ```
 
-- **On the CPU:** the initial state, Pythia, the jet energy loss (Matter, LBT), the liquefier's droplets (the source is evaluated on the CPU and integrated on the GPU), the freeze-out surface search (Cornelius), the HDF5 output, and the whole second stage: iSS particlization and hadronization. Stage 2 needs no GPU at all, so it runs on CPU nodes.
+- **On the CPU:** the initial state, Pythia, the jet energy loss (Matter, LBT), the liquefier's droplets (the source is evaluated on the CPU and integrated on the GPU), the freeze-out surface search (Cornelius; on the GPU with [`--surface-gpu`](#the-freeze-out-surface-on-the-gpu-opt-in)), the HDF5 output, and the whole second stage: iSS particlization and hadronization. Stage 2 needs no GPU at all, so it runs on CPU nodes.
 - **One GPU per MUSIC.** MUSIC uses the first GPU it sees, so a machine with several GPUs runs one campaign per GPU (each with its own `CUDA_VISIBLE_DEVICES`).
 - **The CPU path is still there.** `MUSIC_FORCE_CPU=1` runs the double-precision CPU path of the same binary, for validation.
 
@@ -128,6 +128,26 @@ MUSIC4GPU has two more kernels, each off by default and switched on per job. Bot
 
 - **Accuracy:** 4 × 10⁻⁷ of the maximum Tττ against the CPU (Metal and CUDA); charged dN/dη the same within +0.03 ± 0.03 %.
 - **Speed:** 0.19 → 0.06 s per medium on an M3 Max (3 threads), 0.36 → 0.16 s on the GB10. With 20 jets per medium it adds 3–5 % to a 2D job's rate with idle cores and 17 % at 10 jobs at once, where the CPU version slows down.
+
+### The freeze-out surface on the GPU (opt-in)
+
+Every 0.1 fm/c MUSIC looks for the cubes between the last checked step and the current one that the freeze-out surface crosses, runs Cornelius on them and interpolates the fields at the surface elements. With the GPU surface this runs on the GPU, next to the evolution it already holds there: the same cubes (the crossing test is exact), Cornelius and the interpolation in single precision. Details: MUSIC4GPU's [FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/docs/FreezeoutGPU.md).
+
+| setting                                   | where                                                                            | what                                                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `<Hydro><MUSIC><freeze_out_surface_gpu>1` | XML                                                                              | the surface found on the GPU; 0 (default) the CPU search, bit for bit as before                                |
+| `--surface-gpu`                           | `run_prod.py`, `run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py` | the same for a job (refused when the main XML has no `<freeze_out_surface_gpu>`); the job's `.json` records it |
+| `MUSIC_FREEZEOUT_GPU_CHECK=1`             | environment                                                                      | every check also on the CPU, the differences printed at the end (for validation; slow)                         |
+
+- **Only for one freeze-out energy density, without charges** (`Include_Rhob` 0), without the vorticity output, with the surface in memory and in 3+1D, the productions' settings; otherwise MUSIC keeps the CPU search and says why.
+- **Accuracy:** 100 Au+Au 0–10 % events (10,150 checks, M3 Max): the same number of surface cells as the CPU search in every check, the energy through the surface within 2.3 × 10⁻⁷, bulk dN/dy, ⟨pT⟩, spectra, v₂{2} and v₃{2} within 1σ. The same cell counts with CUDA on the GB10, where the output is the same at 1 and 5 threads. Not bit-identical with the CPU's surface: use one setting for all jobs of a campaign.
+- **Speed, one job:** the surface takes 0.20–0.24 s per event at any thread count, against 1.05 s (M3 Max) and 1.06–1.16 s (GB10) on the CPU at 5 threads, 3.1 s at 1 thread. One Au+Au jet job on the GB10 (p̂T 30–40, 10 iSS samples, 5 threads): **4.88 → 4.00 s** per event.
+- **Speed, jobs sharing a GPU:** 4 jobs side by side on the GB10 made the same events per hour with either surface (CPU 1,323 / 1,290, GPU 1,206 / 1,337, two sets each; the GPU 84–92 % busy). With several jobs per GPU the GPU is the shared resource, and a job's CPU surface runs while the other jobs use the GPU.
+
+**When to turn the GPU options on.** `--string-gpu` and `--surface-gpu` move work from the CPU cores to the GPU:
+
+- **Several jobs share one GPU and there are cores to spare** (the GB10 at 4 × 5 threads): the GPU is the bottleneck; keep the surface on the CPU, or measure.
+- **One job per GPU, few or slow CPU cores per GPU, a Mac, single-event tests:** turn both on.
 
 ## How close is the GPU to CPU MUSIC?
 
@@ -246,7 +266,7 @@ The stages of one Au+Au event at the campaign setting, for **one job alone on th
 | stage 2, one core: jet fragmentation + files | 0.86 s                    | 0.86 s                  | 0.86 s                  |
 | **both stages**                              | **22.3 s**                | **18.6 s**              | **68.2 s**              |
 
-Inside the jet leg's hydro (`MUSIC_PROFILE=1`, 3 threads): the RK steps, where the host waits for the kernels, take 1.96 s; putting the string and droplet source terms on the grid (CPU, OpenMP) 2.93 s; the freeze-out surface 2.64 s (Cornelius 1.93 s, on the CPU after a copy from the GPU); packing and copying the frames 0.35 s; init and other 0.36 s.
+Inside the jet leg's hydro (`MUSIC_PROFILE=1`, 3 threads): the RK steps, where the host waits for the kernels, take 1.96 s; putting the string and droplet source terms on the grid (CPU, OpenMP) 2.93 s; the freeze-out surface 2.64 s (Cornelius 1.93 s, on the CPU after a copy from the GPU); packing and copying the frames 0.35 s; init and other 0.36 s. (With `--surface-gpu`, since 2026-12, the surface takes about 0.2 s per event.)
 
 - **The GPU computes for about 2 s of a 15 s event.** The rest of the hydro is CPU work around the kernels, which runs in parallel: 48 threads cut it from 6.2 to 3.3 s, while the GPU part stays at ~2 s.
 - **Matter + LBT take 0.13 s per event, under 1 %,** including Pythia and the liquefier, the same on both paths.
@@ -262,7 +282,8 @@ Today the hydro (GPU and CPU parts) is about half of a stage-1 event. iSS at 400
 A pair event once took ~184 s on the GB10. Much of the way to today's rates came from the CPU side, with bit-identical output:
 
 - **MUSIC's host work:** the string source fill skips empty steps and bins strings by transverse reach (15.3 → 5.9 s per event); the jet source is prepared once per step and the liquefier evaluates only droplets that can deposit (pair event 184 → 60 s).
-- **Parallel freeze-out surface:** the surface search runs η-slices in parallel with OpenMP, deterministic across thread counts (9.6 → 1.2 s per event).
+- **Parallel freeze-out surface:** the surface search runs η-slices in parallel with OpenMP, deterministic across thread counts (9.6 → 1.2 s per event); with [`--surface-gpu`](#the-freeze-out-surface-on-the-gpu-opt-in) it runs on the GPU (0.20–0.24 s per event).
+- **The FNO route's SurfaceFinder** reads the stored evolution directly instead of looking every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10, 1.43 → 0.40 s on the M3 Max (5 threads).
 - **MUSIC_2 restarts from MUSIC_1's state** at the step before the first droplet, instead of re-running the early evolution (two-stage job −19 % wall time, on by default).
 - **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core (8.8 s with `--correlated`), against ~58 s before. The δf coefficient table is parsed once per process instead of once per sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.
 - **HDF5 writers and memory:** Blosc-zstd compression and a background stored once for all its jet events take the pair file from 400 to 170 MB per event (15 jets per background); reading the legs one frame at a time and a slim copy of the hydro history for the jets took a job's memory from ~20 GB to ~6–7 GB.

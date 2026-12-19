@@ -338,6 +338,18 @@ A job's energy-loss start rule, (, on), each from the user XML (a path or an Ele
 
 Put --string-gpu into the job XML's first block (every MUSIC instance reads it there); returns problems.
 
+#### `add_surface_gpu_arg(p: argparse.ArgumentParser) -> None`
+
+--surface-gpu for the drivers (MUSIC4GPU 1).
+
+#### `surface_gpu_setting(music, main_xml: str) -> int`
+
+MUSIC's a job runs with: the job XML's, else the main XML's; 0 (the CPU) if neither has it.
+
+#### `apply_surface_gpu(a, music, main_xml: str) -> list`
+
+--surface-gpu into the job XML's first block (every MUSIC instance reads it there); a.freeze_out_surface_gpu is the setting the job runs with. Returns problems.
+
 #### `add_hydro_fixes_arg(p: argparse.ArgumentParser) -> None`
 
 --no-hydro-fixes for the drivers (MUSIC4GPU's two conservation fixes off).

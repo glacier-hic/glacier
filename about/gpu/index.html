@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -58,7 +58,7 @@
     
       <link rel="stylesheet" href="../../assets/api.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -775,6 +775,17 @@
     <span class="md-ellipsis">
       
         Two more opt-in kernels: the strings' source and free streaming
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-freeze-out-surface-on-the-gpu-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The freeze-out surface on the GPU (opt-in)
       
     </span>
   </a>
@@ -3546,6 +3557,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-freeze-out-surface-on-the-gpu-opt-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The freeze-out surface on the GPU (opt-in)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3749,7 +3771,9 @@ terms. The X-SCAPE productions (zero net baryon density, 3+1D grid) fall entirel
 Configurations outside it fall back to the CPU path, correct but slower: baryon diffusion,
 vorticity terms, a finite-μ<sub>B</sub> EOS or μ<sub>B</sub>-dependent shear. Two more parts can run on the GPU when asked:
 the strings' source of the 3D chain and free streaming in the 2+1D chain
-(<a href="#two-more-opt-in-kernels-the-strings-source-and-free-streaming">opt-in kernels</a>).</p>
+(<a href="#two-more-opt-in-kernels-the-strings-source-and-free-streaming">opt-in kernels</a>); so can
+MUSIC's freeze-out surface search
+(<a href="#the-freeze-out-surface-on-the-gpu-opt-in">opt-in</a>).</p>
 <p>Everything else in the event runs on the CPU:</p>
 <pre class="mermaid"><code>flowchart LR
   IC["3D MC-Glauber strings&lt;br/&gt;CPU"] --&gt; M1["MUSIC_1: background&lt;br/&gt;&lt;b&gt;GPU&lt;/b&gt;"]
@@ -3757,15 +3781,16 @@ the strings' source of the 3D chain and free streaming in the 2+1D chain
   M1 --&gt; E
   E --&gt; L["CausalLiquefier droplets&lt;br/&gt;CPU"]
   L --&gt; M2["MUSIC_2: jet leg&lt;br/&gt;&lt;b&gt;GPU&lt;/b&gt;"]
-  M1 --&gt; S["freeze-out surfaces&lt;br/&gt;CPU, OpenMP"]
+  M1 --&gt; S["freeze-out surfaces&lt;br/&gt;CPU, OpenMP&lt;br/&gt;(GPU with --surface-gpu)"]
   M2 --&gt; S
   S --&gt; W["HDF5 writers&lt;br/&gt;CPU"]
   W --&gt; P["iSS particlization,&lt;br/&gt;hadronization&lt;br/&gt;CPU (stage 2)"]</code></pre>
 <ul>
 <li><strong>On the CPU:</strong> the initial state, Pythia, the jet energy loss (Matter, LBT), the liquefier's
   droplets (the source is evaluated on the CPU and integrated on the GPU), the freeze-out
-  surface search (Cornelius), the HDF5 output, and the whole second stage: iSS particlization
-  and hadronization. Stage 2 needs no GPU at all, so it runs on CPU nodes.</li>
+  surface search (Cornelius; on the GPU with
+  <a href="#the-freeze-out-surface-on-the-gpu-opt-in"><code>--surface-gpu</code></a>), the HDF5 output, and the
+  whole second stage: iSS particlization and hadronization. Stage 2 needs no GPU at all, so it runs on CPU nodes.</li>
 <li><strong>One GPU per MUSIC.</strong> MUSIC uses the first GPU it sees, so a machine with several GPUs runs
   one campaign per GPU (each with its own <code>CUDA_VISIBLE_DEVICES</code>).</li>
 <li><strong>The CPU path is still there.</strong> <code>MUSIC_FORCE_CPU=1</code> runs the double-precision CPU path of
@@ -4059,6 +4084,64 @@ eigenvalue problem per cell) on the CPU.</p>
 <li><strong>Speed:</strong> 0.19 → 0.06 s per medium on an M3 Max (3 threads), 0.36 → 0.16 s on the GB10. With 20
   jets per medium it adds 3–5 % to a 2D job's rate with idle cores and 17 % at 10 jobs at once, where
   the CPU version slows down.</li>
+</ul>
+<h3 id="the-freeze-out-surface-on-the-gpu-opt-in">The freeze-out surface on the GPU (opt-in)<a class="headerlink" href="#the-freeze-out-surface-on-the-gpu-opt-in" title="Permanent link">¶</a></h3>
+<p>Every 0.1 fm/c MUSIC looks for the cubes between the last checked step and the current one that
+the freeze-out surface crosses, runs Cornelius on them and interpolates the fields at the
+surface elements. With the GPU surface this runs on the GPU, next to the evolution it already
+holds there: the same cubes (the crossing test is exact), Cornelius and the interpolation in
+single precision. Details: MUSIC4GPU's
+<a href="https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/docs/FreezeoutGPU.md">FreezeoutGPU.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>setting</th>
+<th>where</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;Hydro&gt;&lt;MUSIC&gt;&lt;freeze_out_surface_gpu&gt;1</code></td>
+<td>XML</td>
+<td>the surface found on the GPU; 0 (default) the CPU search, bit for bit as before</td>
+</tr>
+<tr>
+<td><code>--surface-gpu</code></td>
+<td><code>run_prod.py</code>, <code>run_prod_jet.py</code>, <code>run_prod_jet_single.py</code>, <code>run_prod_oo_isr.py</code></td>
+<td>the same for a job (refused when the main XML has no <code>&lt;freeze_out_surface_gpu&gt;</code>); the job's <code>.json</code> records it</td>
+</tr>
+<tr>
+<td><code>MUSIC_FREEZEOUT_GPU_CHECK=1</code></td>
+<td>environment</td>
+<td>every check also on the CPU, the differences printed at the end (for validation; slow)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Only for one freeze-out energy density, without charges</strong> (<code>Include_Rhob</code> 0), without the
+  vorticity output, with the surface in memory and in 3+1D, the productions' settings;
+  otherwise MUSIC keeps the CPU search and says why.</li>
+<li><strong>Accuracy:</strong> 100 Au+Au 0–10 % events (10,150 checks, M3 Max): the same number of surface
+  cells as the CPU search in every check, the energy through the surface within 2.3 × 10⁻⁷,
+  bulk dN/dy, ⟨p<sub>T</sub>⟩, spectra, v₂{2} and v₃{2} within 1σ. The same cell counts with
+  CUDA on the GB10, where the output is the same at 1 and 5 threads. Not bit-identical with
+  the CPU's surface: use one setting for all jobs of a campaign.</li>
+<li><strong>Speed, one job:</strong> the surface takes 0.20–0.24 s per event at any thread count, against
+  1.05 s (M3 Max) and 1.06–1.16 s (GB10) on the CPU at 5 threads, 3.1 s at 1 thread. One
+  Au+Au jet job on the GB10 (p̂<sub>T</sub> 30–40, 10 iSS samples, 5 threads): <strong>4.88 →
+  4.00 s</strong> per event.</li>
+<li><strong>Speed, jobs sharing a GPU:</strong> 4 jobs side by side on the GB10 made the same events per hour
+  with either surface (CPU 1,323 / 1,290, GPU 1,206 / 1,337, two sets each; the GPU 84–92 %
+  busy). With several jobs per GPU the GPU is the shared resource, and a job's CPU surface
+  runs while the other jobs use the GPU.</li>
+</ul>
+<p><strong>When to turn the GPU options on.</strong> <code>--string-gpu</code> and <code>--surface-gpu</code> move work from the
+CPU cores to the GPU:</p>
+<ul>
+<li><strong>Several jobs share one GPU and there are cores to spare</strong> (the GB10 at 4 × 5 threads): the
+  GPU is the bottleneck; keep the surface on the CPU, or measure.</li>
+<li><strong>One job per GPU, few or slow CPU cores per GPU, a Mac, single-event tests:</strong> turn both on.</li>
 </ul>
 <h2 id="how-close-is-the-gpu-to-cpu-music">How close is the GPU to CPU MUSIC?<a class="headerlink" href="#how-close-is-the-gpu-to-cpu-music" title="Permanent link">¶</a></h2>
 <p><strong>Method.</strong> The same Au+Au 0–10 % jet job (6 jet events on 3 backgrounds, PythiaGun
@@ -4470,7 +4553,8 @@ so the background's hydro counts one fifteenth.</p>
 <p>Inside the jet leg's hydro (<code>MUSIC_PROFILE=1</code>, 3 threads): the RK steps, where the host waits
 for the kernels, take 1.96 s; putting the string and droplet source terms on the grid (CPU,
 OpenMP) 2.93 s; the freeze-out surface 2.64 s (Cornelius 1.93 s, on the CPU after a copy from the
-GPU); packing and copying the frames 0.35 s; init and other 0.36 s.</p>
+GPU); packing and copying the frames 0.35 s; init and other 0.36 s. (With <code>--surface-gpu</code>,
+since 2026-12, the surface takes about 0.2 s per event.)</p>
 <ul>
 <li><strong>The GPU computes for about 2 s of a 15 s event.</strong> The rest of the hydro is CPU work around
   the kernels, which runs in parallel: 48 threads cut it from 6.2 to 3.3 s, while the GPU part
@@ -4504,7 +4588,12 @@ side, with bit-identical output:</p>
   transverse reach (15.3 → 5.9 s per event); the jet source is prepared once per step and the
   liquefier evaluates only droplets that can deposit (pair event 184 → 60 s).</li>
 <li><strong>Parallel freeze-out surface:</strong> the surface search runs η-slices in parallel with OpenMP,
-  deterministic across thread counts (9.6 → 1.2 s per event).</li>
+  deterministic across thread counts (9.6 → 1.2 s per event); with
+  <a href="#the-freeze-out-surface-on-the-gpu-opt-in"><code>--surface-gpu</code></a> it runs on the GPU
+  (0.20–0.24 s per event).</li>
+<li><strong>The FNO route's SurfaceFinder</strong> reads the stored evolution directly instead of looking
+  every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10,
+  1.43 → 0.40 s on the M3 Max (5 threads).</li>
 <li><strong>MUSIC_2 restarts from MUSIC_1's state</strong> at the step before the first droplet, instead of
   re-running the early evolution (two-stage job −19 % wall time, on by default).</li>
 <li><strong>iSS:</strong> the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was
@@ -5080,7 +5169,7 @@ share gives lower rates than the table above.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       

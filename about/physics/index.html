@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -58,7 +58,7 @@
     
       <link rel="stylesheet" href="../../assets/api.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -4138,7 +4138,9 @@ evolution onto a grid set in a YAML file, the one the FNO models are trained on:
 resampled copy.</p>
 <h2 id="8-freeze-out-surface-cornelius">8. Freeze-out surface: Cornelius<a class="headerlink" href="#8-freeze-out-surface-cornelius" title="Permanent link">¶</a></h2>
 <p>MUSIC finds the <span class="arithmatex">\(T = T_{\rm fo}\)</span> hypersurface with Cornelius
-(<a href="https://arxiv.org/abs/1206.3371">arXiv:1206.3371</a>), checking every 0.1 fm/c. Each surface
+(<a href="https://arxiv.org/abs/1206.3371">arXiv:1206.3371</a>), checking every 0.1 fm/c (on the CPU in
+double precision; with <code>--surface-gpu</code> on the GPU in single precision, the same within
+errors: <a href="../gpu/#the-freeze-out-surface-on-the-gpu-opt-in">GPU acceleration</a>). Each surface
 element carries its position <span class="arithmatex">\(x^\mu\)</span>, normal <span class="arithmatex">\(d\sigma_\mu\)</span>, flow <span class="arithmatex">\(u^\mu\)</span>, <span class="arithmatex">\(e\)</span>, <span class="arithmatex">\(T\)</span>,
 <span class="arithmatex">\(P\)</span> and the viscous fields <span class="arithmatex">\(\pi^{\mu\nu}\)</span> and <span class="arithmatex">\(\Pi\)</span>: exactly what iSS reads. The
 productions store these elements losslessly in the particlize file, one surface per jet leg and
@@ -4635,7 +4637,7 @@ trigger windows (10–30 GeV) it is an approximation.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       
