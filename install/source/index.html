@@ -3645,8 +3645,11 @@ repository.</p>
 </div>
 <div class="tabbed-block">
 <ul>
-<li>An Apple Silicon Mac. PyTorch from PyPI (the latest release) and MLX need macOS 14 or
-  later.</li>
+<li>An Apple Silicon Mac with macOS 14 or later (MLX). PyTorch comes from conda-forge, not
+  PyPI: PyPI's wheels bring their own OpenMP runtime, which aborts next to the
+  environment's (<code>OMP: Error #15</code>).</li>
+<li>Homebrew may be installed: the <code>metal-conda</code> preset keeps the build away from its
+  libraries.</li>
 <li>Xcode with its Metal toolchain, for MUSIC on the GPU (<code>-DUSE_METAL=ON</code>).</li>
 <li>git, and conda. The install script uses an installed conda that isn't on <code>PATH</code> and
   otherwise offers to install Miniconda.</li>
@@ -3682,7 +3685,7 @@ skip this step: step 5 installs pyglacier into it.</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bash<span class="w"> </span>tools/conda_install/install_js_fno_build_minimal.sh<span class="w"> </span>none<span class="w">   </span><span class="c1"># CPU/MPS PyTorch from PyPI</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bash<span class="w"> </span>tools/conda_install/install_js_fno_build_minimal.sh<span class="w"> </span>none<span class="w">   </span><span class="c1"># PyTorch (MPS) and ROOT from conda-forge</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
 </code></pre></div>
 </div>
@@ -3719,7 +3722,11 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 </tr>
 <tr>
 <td>PyTorch</td>
-<td>torch, torchvision: CUDA wheels from download.pytorch.org, or CPU/MPS wheels with <code>none</code></td>
+<td>torch, torchvision: CUDA wheels from download.pytorch.org (or CPU wheels with <code>none</code>) on Linux; conda-forge's <code>pytorch</code> on macOS, which shares the environment's OpenMP runtime</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>ROOT ≥ 6.36 and PyTorch solved together with the compilers (clang 18), then <code>libcxx-devel</code> of the same major version as that clang (pinned with it): the build links the environment's <code>libc++</code>, as conda's ROOT, Pythia and HDF5 do</td>
 </tr>
 <tr>
 <td>analysis and tests</td>
@@ -3873,7 +3880,7 @@ To try another commit of one component inside the pinned stack:
 </div>
 <h2 id="4-build">4. Build<a class="headerlink" href="#4-build" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cuda<span class="w">     </span><span class="c1"># Linux, NVIDIA GPU (build_gpu)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>metal<span class="w">    </span><span class="c1"># macOS, Metal (build_gpu)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>metal-conda<span class="w">    </span><span class="c1"># macOS, Metal, in js_fno (build_gpu)</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>build<span class="w"> </span>--preset<span class="w"> </span>cpu<span class="w">      </span><span class="c1"># CPU only (build_cpu)</span>
 </code></pre></div>
 <p>The presets (<code>tools/presets.toml</code>) hold the flags of the tested production builds: MUSIC (on
@@ -3883,6 +3890,11 @@ definitions. The build goes to <code>external/xscape/build_gpu</code>, where the
 (<code>--build</code>) and <a class="autorefs autorefs-internal" title="            pyglacier.paths" href="../../python/api/run/#pyglacier.paths"><code>pyglacier.paths</code></a> look by default; another directory: pass
 <code>--build</code> to the scripts or set <code>JETSCAPE_BUILD</code>. <code>--reconfigure</code> reruns CMake; <code>--jobs N</code>
 limits the parallel compile.</p>
+<p><code>metal-conda</code> is <code>metal</code> with two more flags, for the <code>js_fno</code> environment of step 2 on a Mac:
+<code>-DOpenMP_libomp_PREFIX=$CONDA_PREFIX</code> and <code>-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local</code>.
+Without them X-SCAPE takes Homebrew's libomp (its CMake asks <code>brew --prefix libomp</code>) and
+Homebrew's HDF5 and Pythia headers, next to the environment's Pythia library, and
+<code>import pyglacier</code> then fails. <code>metal</code> stays as the build of the M3 has it.</p>
 <p>MUSIC4GPU compiles for the GPU it finds at configure time (<code>CMAKE_CUDA_ARCHITECTURES</code>
 defaults to <code>native</code>). On a node without a GPU, or for other GPUs, configure the tree yourself
 with the preset's flags (they are printed) and the architectures, e.g.
@@ -3972,7 +3984,8 @@ environment's Python version (the one it was built with).</p>
   <code>Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed</code>.</li>
 <li><strong>Import order with PyTorch and ROOT:</strong> both ship their own <code>libomp</code>. Import <code>torch</code>
   before <code>pyglacier</code> and ROOT (on macOS, <code>import pyglacier</code> does this for you); if you see a
-  segfault at import, check the order first. With a build against a system CUDA older than
+  segfault at import, check the order first. On macOS no order helps PyPI's torch wheels
+  (<code>OMP: Error #15</code>): use conda-forge's PyTorch, as step 2 does. With a build against a system CUDA older than
   PyTorch's (not the case in step 2's environment), <code>import torch</code> after <code>pyglacier</code> fails with
   <code>undefined symbol: cudaGetDriverEntryPointByVersion</code>: the same remedy, torch first
   (PyFnoHydro3d does it itself).</li>

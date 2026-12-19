@@ -3885,6 +3885,9 @@ glacier-contrib's driver from a clone at its release tag:</p>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
 </code></pre></div>
+<p>In a <strong>source build on a Mac</strong> (<code>js_fno</code>, no wheel), <code>glacier-fetch-data</code> isn't there: glacierfno's
+own <code>glacierfno-fetch MV_s2 --cache-dir DIR</code> fetches the same MLX weights into <code>DIR/MV_s2</code>, and
+<code>run_fno_live.py</code> from <code>external/glacier-contrib</code> takes <code>--run DIR/MV_s2</code>.</p>
 <p>MUSIC's string stage runs on Metal, the FNO on MLX, SurfaceFinder and iSS on the CPU: about
 4.7 s per Au+Au event on an M3 Max (the FNO 1.5 s). Checked against the GB10 on the same input
 (2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions
