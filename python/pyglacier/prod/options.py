@@ -199,6 +199,44 @@ def apply_string_gpu(a, music, main_xml: str) -> list:
     return []
 
 
+def add_surface_cpu_arg(p: argparse.ArgumentParser) -> None:
+    """--surface-cpu for the drivers (MUSIC4GPU <Hydro><MUSIC><freeze_out_surface_gpu> 0)."""
+    p.add_argument("--surface-cpu", action="store_true", dest="surface_cpu",
+                   help="MUSIC <freeze_out_surface_gpu> 0: MUSIC's freeze-out surface found "
+                        "on the CPU, bit for bit as before, instead of on the GPU (the "
+                        "default where the run allows it: one e_fo, no charges, no vorticity "
+                        "output, surface in memory, 3+1D). The GPU's surface agrees with the "
+                        "CPU's at the 1e-6 level (Cornelius in float), not bit for bit: use "
+                        "one setting for all jobs of a campaign. The job's .json records it "
+                        "(freeze_out_surface_gpu)")
+
+
+def surface_gpu_setting(music, main_xml: str) -> int:
+    """MUSIC's <freeze_out_surface_gpu> a job runs with: the job XML's, else the main XML's;
+    0 if neither has it (an X-SCAPE from before the GPU surface: the CPU's)."""
+    node = music.find("freeze_out_surface_gpu")
+    if node is None:
+        node = ET.parse(main_xml).getroot().find("Hydro/MUSIC/freeze_out_surface_gpu")
+    return int(float(node.text.strip())) if node is not None and node.text else 0
+
+
+def apply_surface_cpu(a, music, main_xml: str) -> list:
+    """--surface-cpu into the job XML's first <Hydro><MUSIC> block (every MUSIC instance
+    reads it there); a.freeze_out_surface_gpu is the setting the job runs with.  Returns
+    problems."""
+    if getattr(a, "surface_cpu", False):
+        if ET.parse(main_xml).getroot().find("Hydro/MUSIC/freeze_out_surface_gpu") is None:
+            print(f"NOTE: --surface-cpu: {main_xml} has no <freeze_out_surface_gpu> (X-SCAPE "
+                  "before the GPU surface), whose MUSIC finds the surface on the CPU anyway",
+                  file=sys.stderr)
+        node = music.find("freeze_out_surface_gpu")
+        if node is None:
+            node = ET.SubElement(music, "freeze_out_surface_gpu")
+        node.text = " 0 "
+    a.freeze_out_surface_gpu = surface_gpu_setting(music, main_xml)
+    return []
+
+
 #: MUSIC4GPU's conservation fixes, on by default in X-SCAPE since 2026-11-17 (contrib #194)
 HYDRO_FIXES = ("symmetric_flux_fallback", "quest_revert_as_cpu")
 
@@ -235,6 +273,7 @@ def apply_hydro_fixes(a, music, main_xml: str) -> list:
     if node is None and main is not None:
         node = main.find("active_region_eps")
     hydro["active_region_eps"] = float(node.text.strip()) if node is not None else 0.0
+    hydro["freeze_out_surface_gpu"] = surface_gpu_setting(music, main_xml)
     a.hydro = hydro
     return []
 
