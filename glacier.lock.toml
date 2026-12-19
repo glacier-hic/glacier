@@ -16,13 +16,13 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
-commit = "5d2b91579e81ee61ad0136f4c95f8d00b291ae86"
+commit = "aaaf5e61d5116b98dd0dbe30f8ff4ccbef0b1c11"
 path = "external/xscape"
 
 [components.music4gpu]
 repo = "https://github.com/glacier-hic/MUSIC4GPU.git"
 ref = "glacier"
-commit = "3ccdc4818dbfd458ce0f9c30994e12c8bceabefe"
+commit = "cfed4895eb00f2f2a84aa8c072fe1049403653cb"
 path = "external/xscape/external_packages/music4gpu"
 post = [
   "cd EOS && bash download_hotQCD.sh SMASH_binary",
