@@ -26,6 +26,10 @@ stack was js-contrib's: its release notes are in
 - **A conda that isn't on `PATH`** (no `conda init`) is found and used, and the script ends with
   the `source …/conda.sh && conda activate` line for such shells.
 - The pinned scripts (`pinned/`) are unchanged.
+- **Pins:** 3dMCGlauber `002e1e8` (glacier-hic/3dMCGlauber#1: LHAPDF 6.2.1 builds with conda's
+  GCC 14, and `Metropolis.e` links the bundled LHAPDF next to conda-forge's `lhapdf`);
+  glacier-contrib `18e22a9` (glacier-hic/glacier-contrib#120: PyFnoHydro3d imports torch before
+  pyglacier's core).
 
 ### Build presets
 

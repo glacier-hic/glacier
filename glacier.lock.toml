@@ -44,7 +44,7 @@ data = ["iSS_tables/EOS_tables/HRG4D/*", "iSS_tables/deltaf_tables/urqmd/NEoS4D_
 [components.mcglauber]
 repo = "https://github.com/glacier-hic/3dMCGlauber.git"
 ref = "glacier"
-commit = "1e7402a24fc1d3c23ec0b734607f7ec40d52ed07"
+commit = "002e1e88d6dd5b60b63319904c27533af91b305d"
 path = "external/xscape/external_packages/3dMCGlauber"
 post = ["./get_LHAPDF.sh"]
 data = ["LHAPDF_Lib/share/LHAPDF/CT10nnlo/*"]
@@ -64,7 +64,7 @@ path = "external/xscape/external_packages/freestream-milne"
 # until 2.0.
 repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
-commit = "fb089aeb0163780bdecf4bf796d9c7510fa76ae4"
+commit = "18e22a999924a2ee17b82baeab80c5a661eaa526"
 path = "external/glacier-contrib"
 old_paths = ["external/xscape/external_packages/js-contrib"]
 
