@@ -70,22 +70,27 @@ stack was js-contrib's: its release notes are in
   which also slowed Matter's and LBT's medium lookups in the FNO route). Surface per event (live
   FNO jet route, 5 events), 1 / 5 threads: M3 Max 5.6 → 1.2 s / 1.43 → 0.40 s, GB10 3.63 → 1.20 s /
   1.02 → 0.47 s; hadron files bit-identical on both. MUSIC's own surface is unchanged.
-- **MUSIC's freeze-out surface on the GPU, the default:** MUSIC4GPU `042e312` (glacier-hic/MUSIC4GPU#29; FreezeoutGPU,
-  Metal and CUDA; [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/042e312519ee257fbe645c0cca335e60a492c4d7/docs/FreezeoutGPU.md)),
-  X-SCAPE `b513c85` (glacier-hic/X-SCAPE#9; `<Hydro><MUSIC><freeze_out_surface_gpu>`, 1 in `jetscape_main.xml`).
-  The CPU's search between two checked steps runs on the GPU: the same cubes (the crossing test
-  exact), Cornelius in float (`gpu/cornelius_flat.h`, in double bit for bit cornelius.cpp), the
-  same interpolation. Where the run allows it: one e_fo, no charges, no vorticity output,
-  surface in memory, 3+1D; otherwise MUSIC says why and uses the CPU. **`--surface-cpu`** (all
-  four MUSIC drivers) or `freeze_out_surface_gpu 0` keeps the CPU search, bit for bit; the
-  job's `.json` records the setting (`freeze_out_surface_gpu`, in `"hydro"` for the drivers
-  that have it). Au+Au 0-10 % on the M3 Max: the surface 0.24 s per event instead of 3.1 s
-  (1 thread) / 1.05 s (5 threads), the event 8.8 → 5.2 s / 4.5 → 3.4 s. 100 events, GPU against
-  CPU: the same cell count in all 10,150 checks, the energy through the surface within 2.3e-7,
-  bulk hadron dN/dy, ⟨pT⟩, spectra, v2{2} and v3{2} within 1σ. GB10 (CUDA): the surface 0.20 s
-  per event instead of 1.16 s (5 threads), the same cell counts in every check, the GPU's
-  output the same at 1 and 5 threads, `--surface-cpu` bit for bit. Not bit-identical with earlier
-  files: use one setting for all jobs of a campaign. The CPU search's interpolation is
+- **MUSIC's freeze-out surface on the GPU, opt-in (`--surface-gpu`):** MUSIC4GPU `69615b6`
+  (glacier-hic/MUSIC4GPU#29, #30; FreezeoutGPU, Metal and CUDA;
+  [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/69615b60246ca41dbe520ea3555f662468eabeee/docs/FreezeoutGPU.md)),
+  X-SCAPE `7c91d9a` (glacier-hic/X-SCAPE#9, #10; `<Hydro><MUSIC><freeze_out_surface_gpu>`, 0 in
+  `jetscape_main.xml`). With **`--surface-gpu`** (all four MUSIC drivers, like `--string-gpu`)
+  or `freeze_out_surface_gpu 1`, the CPU's search between two checked steps runs on the GPU:
+  the same cubes (the crossing test exact), Cornelius in float (`gpu/cornelius_flat.h`, in
+  double bit for bit cornelius.cpp), the same interpolation. Where the run allows it: one
+  e_fo, no charges, no vorticity output, surface in memory, 3+1D; otherwise MUSIC says why and
+  uses the CPU. The default stays the CPU search, bit for bit as before; the job's `.json`
+  records the setting (`freeze_out_surface_gpu`, in `"hydro"` for the drivers that have it).
+  Au+Au 0-10 % on the M3 Max: the surface 0.24 s per event instead of 3.1 s (1 thread) /
+  1.05 s (5 threads), the event 8.8 → 5.2 s / 4.5 → 3.4 s. 100 events, GPU against CPU: the
+  same cell count in all 10,150 checks, the energy through the surface within 2.3e-7, bulk
+  hadron dN/dy, ⟨pT⟩, spectra, v2{2} and v3{2} within 1σ. GB10 (CUDA): the surface 0.20 s per
+  event instead of 1.06–1.16 s (5 threads), the same cell counts in every check, the GPU's
+  output the same at 1 and 5 threads. Why opt-in: on the GB10 one job alone takes 4.00 s per
+  jet event instead of 4.88 s, but 4 jobs sharing the GPU made the same events per hour with
+  either (CPU 1,323 / 1,290, GPU 1,206 / 1,337; the GPU 84–92 % busy). Turn it on for one job
+  per GPU, few CPU cores, or the Mac; the GPU surface is not bit-identical with CPU-surface
+  files, so use one setting for all jobs of a campaign. The CPU search's interpolation is
   rewritten field by field (bit-identical, 2–12 % faster).
 
 ### Build presets

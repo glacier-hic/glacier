@@ -199,40 +199,41 @@ def apply_string_gpu(a, music, main_xml: str) -> list:
     return []
 
 
-def add_surface_cpu_arg(p: argparse.ArgumentParser) -> None:
-    """--surface-cpu for the drivers (MUSIC4GPU <Hydro><MUSIC><freeze_out_surface_gpu> 0)."""
-    p.add_argument("--surface-cpu", action="store_true", dest="surface_cpu",
-                   help="MUSIC <freeze_out_surface_gpu> 0: MUSIC's freeze-out surface found "
-                        "on the CPU, bit for bit as before, instead of on the GPU (the "
-                        "default where the run allows it: one e_fo, no charges, no vorticity "
-                        "output, surface in memory, 3+1D). The GPU's surface agrees with the "
-                        "CPU's at the 1e-6 level (Cornelius in float), not bit for bit: use "
-                        "one setting for all jobs of a campaign. The job's .json records it "
-                        "(freeze_out_surface_gpu)")
+def add_surface_gpu_arg(p: argparse.ArgumentParser) -> None:
+    """--surface-gpu for the drivers (MUSIC4GPU <Hydro><MUSIC><freeze_out_surface_gpu> 1)."""
+    p.add_argument("--surface-gpu", action="store_true", dest="surface_gpu",
+                   help="MUSIC <freeze_out_surface_gpu> 1 (opt-in, like --string-gpu): MUSIC's "
+                        "freeze-out surface found on the GPU where the run allows it (one e_fo, "
+                        "no charges, no vorticity output, surface in memory, 3+1D), instead of "
+                        "on the CPU (the default). It agrees with the CPU's at the 1e-6 level "
+                        "(Cornelius in float), not bit for bit: use one setting for all jobs of "
+                        "a campaign. It shortens a job's events (GB10, one job: 4.9 -> 4.0 s); "
+                        "with several jobs sharing one GPU it gave no more events per hour. The "
+                        "job's .json records it (freeze_out_surface_gpu)")
 
 
 def surface_gpu_setting(music, main_xml: str) -> int:
     """MUSIC's <freeze_out_surface_gpu> a job runs with: the job XML's, else the main XML's;
-    0 if neither has it (an X-SCAPE from before the GPU surface: the CPU's)."""
+    0 (the CPU) if neither has it."""
     node = music.find("freeze_out_surface_gpu")
     if node is None:
         node = ET.parse(main_xml).getroot().find("Hydro/MUSIC/freeze_out_surface_gpu")
     return int(float(node.text.strip())) if node is not None and node.text else 0
 
 
-def apply_surface_cpu(a, music, main_xml: str) -> list:
-    """--surface-cpu into the job XML's first <Hydro><MUSIC> block (every MUSIC instance
+def apply_surface_gpu(a, music, main_xml: str) -> list:
+    """--surface-gpu into the job XML's first <Hydro><MUSIC> block (every MUSIC instance
     reads it there); a.freeze_out_surface_gpu is the setting the job runs with.  Returns
     problems."""
-    if getattr(a, "surface_cpu", False):
+    if getattr(a, "surface_gpu", False):
         if ET.parse(main_xml).getroot().find("Hydro/MUSIC/freeze_out_surface_gpu") is None:
-            print(f"NOTE: --surface-cpu: {main_xml} has no <freeze_out_surface_gpu> (X-SCAPE "
-                  "before the GPU surface), whose MUSIC finds the surface on the CPU anyway",
-                  file=sys.stderr)
+            return [f"--surface-gpu is set, but {main_xml} has no <Hydro><MUSIC>"
+                    "<freeze_out_surface_gpu> (X-SCAPE without the GPU freeze-out surface, "
+                    "before glacier-hic/X-SCAPE#9): drop it, or update X-SCAPE"]
         node = music.find("freeze_out_surface_gpu")
         if node is None:
             node = ET.SubElement(music, "freeze_out_surface_gpu")
-        node.text = " 0 "
+        node.text = " 1 "
     a.freeze_out_surface_gpu = surface_gpu_setting(music, main_xml)
     return []
 
