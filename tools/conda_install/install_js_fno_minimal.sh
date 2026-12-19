@@ -154,8 +154,22 @@ if conda env list | awk '{print $1}' | grep -qx "${ENV_NAME}"; then
     echo "==> JS_FNO_FORCE=1: replacing the existing environment '${ENV_NAME}'"
 fi
 
+# conda-forge only, in every conda call: an Anaconda/Miniconda base without a .condarc also lists
+# `defaults`, and with it libmamba 1.5's solve for ROOT aborted on macOS ("Abort trap: 6"); it
+# also kept defaults' python/openssl/zlib out.  A non-empty array, so bash 3.2 (macOS) takes it
+# under `set -u`.
+_CF=(-c conda-forge --override-channels)
+
+# macOS: conda-forge's PyTorch, not PyPI's.  The PyPI wheels bring their own libomp.dylib, and
+# pyglacier's core and the env's OpenBLAS load the env's (llvm-openmp): two OpenMP runtimes in
+# one process abort (OMP: Error #15), whatever the import order.  conda-forge's PyTorch links the
+# env's.  ROOT >= 6.36 (pyglacier's C++ RNTuple writers) is solved together with them, and in the
+# build script with the compilers: ROOT 6.36 for osx-arm64 wants clang 18, and `compilers` alone
+# takes the newest clang, after which ROOT could only be 6.34.
+_IS_MAC=0; [[ "$(uname -s)" == "Darwin" ]] && _IS_MAC=1
+
 echo "==> Creating environment '${ENV_NAME}' with Python ${PYTHON_VERSION}"
-${SOLVER} create -n "${ENV_NAME}" python="${PYTHON_VERSION}" -y
+${SOLVER} create -n "${ENV_NAME}" python="${PYTHON_VERSION}" "${_CF[@]}" -y
 
 # The new environment's own python, by full path: `conda run -n ENV pip` takes the first
 # pip on PATH, which is another environment's when a venv is active
@@ -170,10 +184,16 @@ echo "==> Installing ROOT (conda-forge) — do this before PyTorch to let the so
 # truncated-float TTree leaf with the whole leaf list ('x[n]/f[0,0,12]'), which uproot
 # can't parse (UnboundLocalError), so --format ttree --bits-p files become unreadable
 # with uproot.  Lift the cap once uproot handles it.
-${SOLVER} install -n "${ENV_NAME}" "root>=6.34,<6.38" -c conda-forge -y
+if [[ "${_IS_MAC}" == "1" ]]; then
+    ${SOLVER} install -n "${ENV_NAME}" "root>=6.36,<6.38" pytorch torchvision "${_CF[@]}" -y
+else
+    ${SOLVER} install -n "${ENV_NAME}" "root>=6.34,<6.38" "${_CF[@]}" -y
+fi
 
-if [[ "${CUDA_VERSION}" == "none" ]]; then
-    echo "==> Installing PyTorch (CPU/MPS — no CUDA)"
+if [[ "${_IS_MAC}" == "1" ]]; then
+    echo "==> PyTorch from conda-forge (macOS: the env's OpenMP runtime; installed with ROOT)"
+elif [[ "${CUDA_VERSION}" == "none" ]]; then
+    echo "==> Installing PyTorch (CPU — no CUDA)"
     "${ENV_PY}" -m pip install torch torchvision
 else
     # Convert "12.4" -> "cu124" for the PyTorch wheel index
@@ -189,15 +209,11 @@ ${SOLVER} install -n "${ENV_NAME}" \
     jupyterlab notebook ipykernel metakernel \
     hdf5plugin pyyaml pandas ipywidgets \
     "pybind11>=3.0" pytest networkx vector fastjet \
-    -c conda-forge -y
+    "${_CF[@]}" -y
 
-# Apple Silicon: numpy's BLAS from Accelerate, not OpenBLAS.  conda-forge's OpenBLAS is
-# built with OpenMP and loads this env's libomp, while the PyTorch wheels (2.14 on) load
-# their own copy: two OpenMP runtimes in one process abort `import torch` (OMP: Error #15).
-if [[ "$(uname -s)-$(uname -m)" == "Darwin-arm64" ]]; then
-    echo "==> BLAS from Accelerate (Apple Silicon: one OpenMP runtime next to PyTorch)"
-    ${SOLVER} install -n "${ENV_NAME}" "libblas=*=*accelerate" -c conda-forge -y
-fi
+# (No Accelerate BLAS on Apple Silicon any more: it was there to keep the PyPI torch wheel's
+# libomp from meeting OpenBLAS's; conda-forge's PyTorch uses the env's.  With Accelerate,
+# tests/pyglacier/test_resample.py's banded matmuls differed from the einsum reference by 1 ulp.)
 
 echo "==> Installing pip-only packages"
 # With their dependencies (none of them requires torch, so the CUDA build stays):

@@ -5,7 +5,7 @@
                         [--with-test-fixtures]
     tools/glacier status
     tools/glacier verify-data [--record]
-    tools/glacier build --preset cuda|metal|cpu [--xscape DIR] [--jobs N]
+    tools/glacier build --preset cuda|metal|metal-conda|cpu [--xscape DIR] [--jobs N]
     tools/glacier pin NAME
 
 `fetch` clones each component at its pinned commit into its `path` and runs its `post` steps

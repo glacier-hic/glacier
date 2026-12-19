@@ -38,8 +38,11 @@ repository.
 
 === "macOS"
 
-    - An Apple Silicon Mac. PyTorch from PyPI (the latest release) and MLX need macOS 14 or
-      later.
+    - An Apple Silicon Mac with macOS 14 or later (MLX). PyTorch comes from conda-forge, not
+      PyPI: PyPI's wheels bring their own OpenMP runtime, which aborts next to the
+      environment's (`OMP: Error #15`).
+    - Homebrew may be installed: the `metal-conda` preset keeps the build away from its
+      libraries.
     - Xcode with its Metal toolchain, for MUSIC on the GPU (`-DUSE_METAL=ON`).
     - git, and conda. The install script uses an installed conda that isn't on `PATH` and
       otherwise offers to install Miniconda.
@@ -81,7 +84,7 @@ bash tools/conda_install/test_js_fno_build_env.sh          # dry run: is every p
 === "macOS"
 
     ```bash
-    bash tools/conda_install/install_js_fno_build_minimal.sh none   # CPU/MPS PyTorch from PyPI
+    bash tools/conda_install/install_js_fno_build_minimal.sh none   # PyTorch (MPS) and ROOT from conda-forge
     conda activate js_fno
     ```
 
@@ -99,7 +102,8 @@ argument (`none` on a Mac). The install script then creates the environment (Pyt
 | C++ build | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi |
 | CUDA (Linux) | conda-forge's `cuda-nvcc` and `cuda-cudart-dev` at PyTorch's CUDA version (`cuda-version=12.9` or `13.0`), pinned in the environment's `conda-meta/pinned` so later installs keep it; GCC 14 and ROOT 6.36 with either. A CUDA below 12.8 given as the argument (e.g. `12.6`) gets GCC 13, which its nvcc needs, and then ROOT 6.34: that reads RNTuple, but pyglacier's C++ RNTuple writers (`root_out`'s ROOT writers) need 6.36 |
 | ROOT | `root>=6.34,<6.38` from conda-forge |
-| PyTorch | torch, torchvision: CUDA wheels from download.pytorch.org, or CPU/MPS wheels with `none` |
+| PyTorch | torch, torchvision: CUDA wheels from download.pytorch.org (or CPU wheels with `none`) on Linux; conda-forge's `pytorch` on macOS, which shares the environment's OpenMP runtime |
+| macOS | ROOT ≥ 6.36, PyTorch and `libcxx-devel` solved together with the compilers (clang 18): the build then links the environment's `libc++`, as conda's ROOT, Pythia and HDF5 do |
 | analysis and tests | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio |
 | MLX | Apple Silicon only |
 | glacier | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d) |
@@ -182,7 +186,7 @@ pip install -e "external/glacier-contrib[fno]"
 
 ```bash
 python tools/glacier build --preset cuda     # Linux, NVIDIA GPU (build_gpu)
-python tools/glacier build --preset metal    # macOS, Metal (build_gpu)
+python tools/glacier build --preset metal-conda    # macOS, Metal, in js_fno (build_gpu)
 python tools/glacier build --preset cpu      # CPU only (build_cpu)
 ```
 
@@ -193,6 +197,12 @@ definitions. The build goes to `external/xscape/build_gpu`, where the production
 (`--build`) and [`pyglacier.paths`][pyglacier.paths] look by default; another directory: pass
 `--build` to the scripts or set `JETSCAPE_BUILD`. `--reconfigure` reruns CMake; `--jobs N`
 limits the parallel compile.
+
+`metal-conda` is `metal` with two more flags, for the `js_fno` environment of step 2 on a Mac:
+`-DOpenMP_libomp_PREFIX=$CONDA_PREFIX` and `-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local`.
+Without them X-SCAPE takes Homebrew's libomp (its CMake asks `brew --prefix libomp`) and
+Homebrew's HDF5 and Pythia headers, next to the environment's Pythia library, and
+`import pyglacier` then fails. `metal` stays as the build of the M3 has it.
 
 MUSIC4GPU compiles for the GPU it finds at configure time (`CMAKE_CUDA_ARCHITECTURES`
 defaults to `native`). On a node without a GPU, or for other GPUs, configure the tree yourself
@@ -262,7 +272,8 @@ environment's Python version (the one it was built with).
   `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed`.
 - **Import order with PyTorch and ROOT:** both ship their own `libomp`. Import `torch`
   before `pyglacier` and ROOT (on macOS, `import pyglacier` does this for you); if you see a
-  segfault at import, check the order first. With a build against a system CUDA older than
+  segfault at import, check the order first. On macOS no order helps PyPI's torch wheels
+  (`OMP: Error #15`): use conda-forge's PyTorch, as step 2 does. With a build against a system CUDA older than
   PyTorch's (not the case in step 2's environment), `import torch` after `pyglacier` fails with
   `undefined symbol: cudaGetDriverEntryPointByVersion`: the same remedy, torch first
   (PyFnoHydro3d does it itself).

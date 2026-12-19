@@ -37,6 +37,21 @@ stack was js-contrib's: its release notes are in
   glacier-contrib `18e22a9` (glacier-hic/glacier-contrib#120: PyFnoHydro3d imports torch before
   pyglacier's core).
 
+### macOS (the Source build route, checked on macOS 26.2)
+
+- **Every conda call is conda-forge only** (`--override-channels`): a Miniconda base without a
+  `.condarc` also listed `defaults`, and libmamba 1.5 aborted the ROOT solve.
+- **PyTorch from conda-forge**, solved with ROOT ≥ 6.36 and `libcxx-devel` in the compilers' step:
+  PyPI's wheels bring their own libomp (`OMP: Error #15` next to the env's), `compilers` alone
+  took clang 21 and then only ROOT 6.34, and the build linked the SDK's libc++ next to the env's
+  (a crash at exit). The Accelerate BLAS step is gone (it existed for PyPI torch's libomp).
+- **`--preset metal-conda`**: `metal` plus `-DOpenMP_libomp_PREFIX=$CONDA_PREFIX` and
+  `-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local`, so Homebrew's libomp, HDF5 and Pythia
+  headers stay out; `metal` is unchanged for the M3's build.
+- 3dMCGlauber: LHAPDF configures on Apple Silicon in conda, stops at its first error, and
+  downloads with curl where wget is missing.
+- `pyglacier/__init__.py`: the import-order comment says that no order helps PyPI's macOS torch.
+
 ### Build presets
 
 - **X-SCAPE's own HepMC writers are no longer built** by the `cuda`, `metal` and `cpu` presets

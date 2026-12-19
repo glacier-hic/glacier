@@ -95,7 +95,8 @@ In this order (conda packages from conda-forge; `mamba` is used when available):
 | C++ build | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi | `*_build_*` |
 | CUDA (Linux, not `none`) | `cuda-version=<CUDA_VERSION>`, `cuda-nvcc`, `cuda-cudart-dev`, written to the environment's `conda-meta/pinned` so no later install moves them away from PyTorch's CUDA. 12.9 and 13.0 take GCC 14 and ROOT 6.36. A CUDA below 12.8 given as the argument (`12.6`) gets GCC 13 (`gcc_linux-64=13`, …, pinned too), the newest its nvcc accepts, and then ROOT 6.34: it reads RNTuple, but pyglacier's C++ RNTuple writers need 6.36 (in 6.34 their classes are still in `ROOT::Experimental`). MUSIC and PyTorch then share one CUDA runtime; a system toolkit is not used. | `install_js_fno_build_minimal.sh` |
 | ROOT | `root>=6.34,<6.38` (pinned: 6.36.14; the PRC 113 014904 environment had 6.32.2, which conda-forge does not build for macOS arm64). 6.38 writes truncated-float TTree leaves uproot can't read yet. | all |
-| PyTorch (pip) | torch, torchvision: CUDA wheels, or CPU/MPS with `none` | all |
+| PyTorch | torch, torchvision: pip, CUDA wheels or CPU with `none` (Linux); conda-forge's `pytorch` on macOS, solved with ROOT, which shares the env's OpenMP runtime (PyPI's macOS wheels bring their own libomp: `OMP: Error #15` next to the env's) | all |
+| macOS | in the build script, `root>=6.36,<6.38`, `pytorch`, `torchvision` and `libcxx-devel` in the compilers' solve: ROOT 6.36 wants clang 18, and libcxx-devel makes the build link the env's libc++ like conda's ROOT, Pythia and HDF5 (not the SDK's: two libc++ crashed at exit). No Accelerate BLAS any more. | macOS |
 | Analysis (conda) | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, seaborn, tqdm, pyyaml, jupyterlab, notebook, ipykernel, metakernel (for ROOT's C++ kernel), ipywidgets, networkx, vector, pybind11, pytest; fastjet in the minimal Python-only script | all |
 | pip | pelicanfs ≥ 1.4 with `aiowebdav2<1` (1.0 breaks pelicanfs 1.5's listing), uproot ≥ 5, awkward ≥ 2, pyvista, imageio, imageio-ffmpeg | all |
 | MLX (pip) | `mlx>=0.30` (pinned: 0.32.3), Apple Silicon only | all |
@@ -107,9 +108,12 @@ left alone.
 
 ## Platform notes
 
-- **macOS, Apple Silicon.** Pass `none`. PyTorch comes from PyPI with the MPS backend; the
-  minimal scripts take the newest release, which today needs macOS ≥ 14. MLX is installed as
-  well; its wheels also need macOS ≥ 14, and a failed MLX install only warns.
+- **macOS, Apple Silicon.** Pass `none` (or nothing: without an NVIDIA driver it is `none`).
+  PyTorch comes from conda-forge (MPS), ROOT is 6.36, and every conda call uses conda-forge
+  only (`--override-channels`: a Miniconda base without a `.condarc` also lists `defaults`, and
+  its libmamba 1.5 aborted the ROOT solve). MLX comes from PyPI; its wheels need macOS ≥ 14, and
+  a failed MLX install only warns. Build with `--preset metal-conda`, which keeps Homebrew's
+  libraries out. The scripts run with macOS's `bash` 3.2.
 - **Linux aarch64 (e.g. GB10, Graviton).** conda-forge has native builds of all the C++
   dependencies and of CUDA 13's nvcc; the GB10's driver (CUDA 13) gets CUDA 13.0. To run
   productions, the tested production image is the alternative; to build X-SCAPE yourself, use
