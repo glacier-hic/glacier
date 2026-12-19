@@ -50,6 +50,10 @@ if _IMAGE_CORE is not None and _IMAGE_CORE[0] is None:
 # fails deterministically.  So it comes first, and on macOS torch too (when installed:
 # glacier-contrib's PyFNOHydro uses it).  Elsewhere torch is not imported here: it loads
 # libtorch, ~1 s of every process, which hadronize.py and every reader would pay.
+# The order only helps when the copies are compatible: PyPI's torch wheels for macOS (2.14 on)
+# bring their own libomp.dylib, and with a core built in a conda environment (the env's
+# llvm-openmp) the process aborts with "OMP: Error #15" in either order.  There, use conda-forge's
+# PyTorch, which links the env's libomp (tools/conda_install does on macOS).
 try:
     if _sys.platform == "darwin":
         try:

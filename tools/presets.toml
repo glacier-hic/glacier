@@ -62,6 +62,35 @@ cmake = [
   "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
 ]
 
+[metal-conda]
+# Metal in a conda environment from tools/conda_install (js_fno), the Source build page's route on
+# a Mac: `metal` plus two flags that keep the build to the environment's libraries. Without them
+# X-SCAPE took Homebrew's (on a Mac with Homebrew's libomp, hdf5 and pythia): its CMakeLists asks
+# `brew --prefix libomp` for OpenMP, and CMake found Homebrew's HDF5 config through /opt/homebrew/bin
+# on PATH, which put -I/opt/homebrew/include (Pythia 8.310's headers) ahead of the environment's
+# (Pythia 8.312's library). `metal` itself stays as the M3's build has it.
+build_dir = "build_gpu"
+requires_env = ["CONDA_PREFIX"]
+cmake = [
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DUSE_METAL=ON",
+  "-DUSE_MUSIC=ON",
+  "-DUSE_ISS=ON",
+  "-DUSE_3DGlauber=ON",
+  "-DUSE_FREESTREAM=ON",
+  "-DUSE_ROOT=ON",
+  "-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON",
+  "-DUSE_JS_CONTRIB=OFF",
+  "-DUSE_JS_PYJETSCAPE=OFF",
+  "-DUSE_JS_FNO_HYDRO=OFF",
+  "-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local",
+  "-DOpenMP_libomp_PREFIX=${CONDA_PREFIX}",
+  "-DPYGLACIER_SOURCE_DIR=${GLACIER_ROOT}/python",
+  "-DPYJETSCAPE_CORE_OUTPUT_DIR=${GLACIER_ROOT}/python/pyglacier",
+  "-DPYTHON_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+  "-DPython_EXECUTABLE=${CONDA_PREFIX}/bin/python",
+]
+
 [cpu]
 # the same without CUDA: MUSIC4GPU's CPU path
 build_dir = "build_cpu"

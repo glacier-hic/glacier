@@ -175,8 +175,11 @@ _check_conda root
 echo ""
 echo "=== 5. PyTorch wheels (pip) ==="
 
-if [[ "${CUDA_VERSION}" == "none" ]]; then
-    echo "     Checking PyPI (CPU/MPS build) ..."
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    echo "     macOS: PyTorch from conda-forge (the env's OpenMP runtime), libcxx-devel ..."
+    for pkg in pytorch torchvision libcxx-devel; do _check_conda "${pkg}"; done
+elif [[ "${CUDA_VERSION}" == "none" ]]; then
+    echo "     Checking PyPI (CPU build) ..."
     _check_pip torch
     _check_pip torchvision
 else
