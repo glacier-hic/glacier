@@ -60,6 +60,17 @@ stack was js-contrib's: its release notes are in
   step is gone from the Source build, home, first-event and Analyse pages; `use_tree.sh` (fixed
   for 1.3's `external/glacier-contrib` in glacier-hic/glacier-analysis#16) is for another tree.
 
+### Faster
+
+- **The FNO route's freeze-out surface, 2–5× faster, same output:** X-SCAPE `d9b7df1`
+  (glacier-hic/X-SCAPE#8): `SurfaceFinder` reads the node temperatures and interpolates at the
+  surface elements straight from the stored records (`EvolutionHistory::GetCellTemperature`,
+  `GetInterpolated`; unit test `evolution_fast_reads`), and `store_fluid_cells_from_numpy_3d`
+  sets the field names through `SetDataInfo` (before, every cell read looked each name up again,
+  which also slowed Matter's and LBT's medium lookups in the FNO route). Surface per event (live
+  FNO jet route, 5 events), 1 / 5 threads: M3 Max 5.6 → 1.2 s / 1.43 → 0.40 s, GB10 3.63 → 1.20 s /
+  1.02 → 0.47 s; hadron files bit-identical on both. MUSIC's own surface is unchanged.
+
 ### Build presets
 
 - **X-SCAPE's own HepMC writers are no longer built** by the `cuda`, `metal` and `cpu` presets
