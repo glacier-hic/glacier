@@ -11,15 +11,15 @@ The order of the steps: get glacier, make the environment, fetch the components,
 **Linux:**
 
 - x86_64 or aarch64.
-- For MUSIC on the GPU: an NVIDIA GPU with its driver and the CUDA toolkit (`nvcc`). Without them, MUSIC builds and runs on the CPU.
-- git, and conda (the install script offers to install Miniconda if `conda` isn't found).
+- For MUSIC on the GPU: an NVIDIA GPU with a driver for CUDA 12 or 13 (R525 or newer). The environment brings its own nvcc and CUDA runtime, at the CUDA version of PyTorch's wheels; a CUDA toolkit on the system (Ubuntu's `nvidia-cuda-toolkit`, `/usr/local/cuda`) is neither needed nor used. Without a GPU, MUSIC builds and runs on the CPU.
+- git, and conda. The install script uses an installed conda that isn't on `PATH` (`~/miniforge3`, `~/miniconda3`, ... in a shell without `conda init`) and otherwise offers to install Miniconda.
 - On a machine with an NVIDIA GPU, the [dev container](#the-dev-container-linux-nvidia) is an alternative to step 2's environment.
 
 **macOS:**
 
 - An Apple Silicon Mac. PyTorch from PyPI (the latest release) and MLX need macOS 14 or later.
 - Xcode with its Metal toolchain, for MUSIC on the GPU (`-DUSE_METAL=ON`).
-- git, and conda (the install script offers to install Miniconda if `conda` isn't found).
+- git, and conda. The install script uses an installed conda that isn't on `PATH` and otherwise offers to install Miniconda.
 
 The Mac wheel and a source build on one Mac
 
@@ -45,8 +45,8 @@ bash tools/conda_install/test_js_fno_build_env.sh          # dry run: is every p
 **Linux:**
 
 ```bash
-bash tools/conda_install/install_js_fno_build_minimal.sh        # CUDA detected from nvcc / nvidia-smi
-# bash tools/conda_install/install_js_fno_build_minimal.sh 12.4 # or force a CUDA version
+bash tools/conda_install/install_js_fno_build_minimal.sh        # CUDA from the driver: 13.0 or 12.9
+# bash tools/conda_install/install_js_fno_build_minimal.sh 12.9 # or force a CUDA version
 conda activate js_fno
 ```
 
@@ -57,29 +57,43 @@ bash tools/conda_install/install_js_fno_build_minimal.sh none   # CPU/MPS PyTorc
 conda activate js_fno
 ```
 
+Without `conda init` (`conda: command not found` in a new shell)
+
+Load conda first, `source ~/miniforge3/etc/profile.d/conda.sh && conda activate js_fno` (the script prints the line for your conda), or keep that line as an alias in `~/.bashrc`: `alias glacier-env='source ~/miniforge3/etc/profile.d/conda.sh && conda activate js_fno'`.
+
 The dry run prints `[PASS]`/`[FAIL]`/`[WARN]` per package and ends with `All checks passed — safe to run install_js_fno_build_minimal.sh.` It takes the same CUDA argument (`none` on a Mac). The install script then creates the environment (Python 3.11) with:
 
-| layer              | packages                                                                                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C++ build          | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi                                                                                 |
-| ROOT               | `root>=6.34,<6.38` from conda-forge                                                                                                                                   |
-| PyTorch            | torch, torchvision: CUDA wheels from download.pytorch.org, or CPU/MPS wheels with `none`                                                                              |
-| analysis and tests | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: neuraloperator, uproot, awkward, pyvista, imageio |
-| MLX                | Apple Silicon only                                                                                                                                                    |
-| glacier            | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro)                                                                              |
+| layer               | packages                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C++ build           | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi                                                                                                                                                                                                                                                                                                                                              |
+| CUDA (Linux)        | conda-forge's `cuda-nvcc` and `cuda-cudart-dev` at PyTorch's CUDA version (`cuda-version=12.9` or `13.0`), pinned in the environment's `conda-meta/pinned` so later installs keep it; GCC 14 and ROOT 6.36 with either. A CUDA below 12.8 given as the argument (e.g. `12.6`) gets GCC 13, which its nvcc needs, and then ROOT 6.34: that reads RNTuple, but pyglacier's C++ RNTuple writers (`root_out`'s ROOT writers) need 6.36 |
+| ROOT                | `root>=6.34,<6.38` from conda-forge                                                                                                                                                                                                                                                                                                                                                                                                |
+| PyTorch             | torch, torchvision: CUDA wheels from download.pytorch.org, or CPU/MPS wheels with `none`                                                                                                                                                                                                                                                                                                                                           |
+| analysis and tests  | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio                                                                                                                                                                                                                                                       |
+| MLX                 | Apple Silicon only                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| glacier             | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d)                                                                                                                                                                                                                                                                                                                             |
+| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.5.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md))                                                                                                                              |
+
+The CUDA version comes from the driver, not from an `nvcc` on the system: a driver for CUDA 13 (R580 on: the GB10, GH200, Blackwell) gets 13.0 (`cu130`), one for CUDA 12.x gets 12.9 (`cu129`): the newest CUDA 12 whose nvcc takes GCC 14, which ROOT 6.36 needs (PyTorch 2.13 has `cu129` wheels; 2.14 only `cu126`, whose nvcc needs GCC 13). CUDA's minor-version compatibility runs 12.9 on any 12.x driver, e.g. R550 (CUDA 12.4). MUSIC and PyTorch then use one CUDA runtime, so they import in either order.
 
 Arguments and settings, the same for all install scripts:
 
-|                          |                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| 1st argument             | the CUDA version for the PyTorch wheels (`12.4`, `13.0`, ...), or `none`; omitted: detected |
-| 2nd argument             | where to install Miniconda if `conda` isn't found (default `~/miniconda3`)                  |
-| `JS_FNO_ENV_NAME=<name>` | another environment name, e.g. a new install next to a working `js_fno`                     |
-| `JS_FNO_FORCE=1`         | replace an existing environment of that name (otherwise the script stops)                   |
-| `JS_FNO_NO_EDITABLE=1`   | skip the final editable install of pyglacier and glacier-contrib                            |
-| `JS_FNO_NO_MLX=1`        | skip MLX on Apple Silicon                                                                   |
+|                               |                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1st argument                  | the CUDA of the environment (`12.9`, `13.0`): PyTorch's wheels and, on Linux, conda-forge's nvcc and runtime of that version; or `none`; omitted: from the driver |
+| 2nd argument                  | where to install Miniconda if no conda is found (default `~/miniconda3`)                                                                                          |
+| `JS_FNO_ENV_NAME=<name>`      | another environment name, e.g. a new install next to a working `js_fno`                                                                                           |
+| `JS_FNO_FORCE=1`              | replace an existing environment of that name (otherwise the script stops)                                                                                         |
+| `JS_FNO_NO_EDITABLE=1`        | skip the final editable install of pyglacier and glacier-contrib                                                                                                  |
+| `JS_FNO_NO_MLX=1`             | skip MLX on Apple Silicon                                                                                                                                         |
+| `JS_FNO_NO_GLACIERFNO=1`      | skip glacierfno and its neuraloperator                                                                                                                            |
+| `JS_FNO_GLACIER_ML_FNO=<dir>` | install glacierfno editable from your glacier-ml-fno checkout instead of from GitHub at the release tag                                                           |
 
-For exact reproducibility there are pinned variants in `tools/conda_install/pinned/` (`install_js_fno_build_pinned.sh`, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). Details: [`tools/conda_install/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md).
+For exact reproducibility there are pinned variants in `tools/conda_install/pinned/` (`install_js_fno_build_pinned.sh`, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). They don't have the environment's own CUDA, pelicanfs or glacierfno yet: they take the CUDA toolkit of the system. Details: [`tools/conda_install/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md).
+
+One checkout, one environment
+
+A build belongs to the environment that made it: `external/xscape/build_gpu` and the compiled core in `python/pyglacier/` are linked against that environment's libraries. Building the same checkout from a second environment replaces the first one's build, and the first environment's `import pyglacier` then loads mismatched libraries. For a second environment use a second checkout (`git worktree add`).
 
 ## 3. Fetch the components
 
@@ -89,17 +103,17 @@ python tools/glacier status           # the checkouts against the manifest: all 
 python tools/glacier verify-data      # the downloaded data against data/checksums.toml
 ```
 
-`fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`, the other components in its `external_packages/` (glacier-contrib as `external_packages/js-contrib`). glacier-analysis is not fetched: it is not part of GLACIER (section 7).
+`fetch` clones each component into `external/` and runs its data steps: MUSIC's hotQCD EoS tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the activated environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in `external/xscape`, the other components in its `external_packages/`, glacier-contrib in `external/glacier-contrib` (from 1.3; a checkout of 1.2 had it in X-SCAPE's `external_packages/js-contrib`, and `fetch` moves it). glacier-analysis is not fetched: it is not part of GLACIER (section 7).
 
-| component                                         | in                                                                 | used for                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape`                                                  | the framework                                                                  |
-| MUSIC4GPU                                         | `.../external_packages/music4gpu`                                  | MUSIC on the GPU (CUDA, Metal) or the CPU                                      |
-| iSS                                               | `.../external_packages/iSS`                                        | particlization, the hadronization of stored surfaces                           |
-| 3dMCGlauber                                       | `.../external_packages/3dMCGlauber`                                | the initial state (also needed for iColored and iMATTER)                       |
-| freestream-milne                                  | `.../external_packages/freestream-milne`                           | the 2+1D chain's free streaming                                                |
-| glacier-contrib                                   | `.../external_packages/js-contrib` (X-SCAPE's name for the folder) | FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions |
-| the LBT tables                                    | `.../external_packages/LBT-tables`                                 | LBT's scattering tables, needed at run time                                    |
+| component                                         | in                                       | used for                                                                                     |
+| ------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| X-SCAPE (`glacier-hic/X-SCAPE`, branch `glacier`) | `external/xscape`                        | the framework                                                                                |
+| MUSIC4GPU                                         | `.../external_packages/music4gpu`        | MUSIC on the GPU (CUDA, Metal) or the CPU                                                    |
+| iSS                                               | `.../external_packages/iSS`              | particlization, the hadronization of stored surfaces                                         |
+| 3dMCGlauber                                       | `.../external_packages/3dMCGlauber`      | the initial state (also needed for iColored and iMATTER)                                     |
+| freestream-milne                                  | `.../external_packages/freestream-milne` | the 2+1D chain's free streaming                                                              |
+| glacier-contrib                                   | `external/glacier-contrib`               | FastHydro, FnoHydro, PyFNOHydro, PyFnoHydro3d, Visualization; not needed for the productions |
+| the LBT tables                                    | `.../external_packages/LBT-tables`       | LBT's scattering tables, needed at run time                                                  |
 
 glacier-contrib's Python contribs (FastHydro, PyFNOHydro) go into the environment once the fetch has run. The script of step 2 installs them only when the fetch ran before it, so in this order install them now (editable, with PyTorch for PyFNOHydro; [Installing glacier-contrib](https://glacier-hic.github.io/glacier/contribs/#installing-glacier-contrib)):
 
@@ -121,20 +135,21 @@ python tools/glacier build --preset cpu      # CPU only (build_cpu)
 
 The presets (`tools/presets.toml`) hold the flags of the tested production builds: MUSIC (on the GPU with `cuda`/`metal`), iSS, 3dMCGlauber, free streaming, ROOT, and pyglacier's bindings from glacier's `python/` (`PYGLACIER_SOURCE_DIR`), compiled inside X-SCAPE's tree so they see its definitions. The build goes to `external/xscape/build_gpu`, where the production drivers (`--build`) and pyglacier.paths look by default; another directory: pass `--build` to the scripts or set `JETSCAPE_BUILD`. `--reconfigure` reruns CMake; `--jobs N` limits the parallel compile.
 
-MUSIC4GPU compiles for the GPU it finds at configure time (`CMAKE_CUDA_ARCHITECTURES` defaults to `native`). On a node without a GPU, or for other GPUs, configure the tree yourself with the preset's flags (they are printed) and the architectures, e.g. `-DCMAKE_CUDA_ARCHITECTURES=80` for an A100. If nvcc fails to find the CUDA headers with conda's compilers, use the system GCC as nvcc's host compiler, `export CUDAHOSTCXX=/usr/bin/g++`, as the container builds do. MUSIC on the CPU differs systematically from the GPU path, so don't mix CPU and GPU events in one campaign.
+MUSIC4GPU compiles for the GPU it finds at configure time (`CMAKE_CUDA_ARCHITECTURES` defaults to `native`). On a node without a GPU, or for other GPUs, configure the tree yourself with the preset's flags (they are printed) and the architectures, e.g. `-DCMAKE_CUDA_ARCHITECTURES=80` for an A100. The nvcc is the environment's (step 2), with the environment's GCC as its host compiler; a CUDA toolkit on the system is not used. In an environment of your own with a system nvcc instead, nvcc may reject conda's newer GCC: then `export CUDAHOSTCXX=/usr/bin/g++`, as the container builds do. MUSIC on the CPU differs systematically from the GPU path, so don't mix CPU and GPU events in one campaign.
 
 The flags behind the presets:
 
-| flag                                        | what it does                                                                                                                                                                               |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `-DUSE_MUSIC=ON`                            | builds MUSIC; **required** for the bindings, which include MUSIC's wrapper                                                                                                                 |
-| `-DUSE_CUDA=ON` / `-DUSE_METAL=ON`          | MUSIC from MUSIC4GPU on an NVIDIA GPU / on Apple Silicon (mutually exclusive; Metal only on macOS)                                                                                         |
-| `-DUSE_ISS=ON`                              | iSS; needed for hadronization (`hadronize.py`, `run_hadronize.py`)                                                                                                                         |
-| `-DUSE_3DGlauber=ON`                        | 3dMCGlauber; **required** for the bindings: without it iColoredHadronization and iMATTER are not compiled and pyjetscape_core fails to load (`undefined symbol ... iColoredHadronization`) |
-| `-DUSE_FREESTREAM=ON`                       | free streaming, for the 2+1D chain                                                                                                                                                         |
-| `-DPYGLACIER_SOURCE_DIR=<glacier>/python`   | pyglacier's bindings `pyjetscape_core`, written into `python/pyglacier/`                                                                                                                   |
-| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); no preset builds it since 1.3, see below                                                                      |
-| ROOT                                        | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False`                        |
+| flag                                        | what it does                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-DUSE_MUSIC=ON`                            | builds MUSIC; **required** for the bindings, which include MUSIC's wrapper                                                                                                                                                                                                                                                                                                                                                            |
+| `-DUSE_CUDA=ON` / `-DUSE_METAL=ON`          | MUSIC from MUSIC4GPU on an NVIDIA GPU / on Apple Silicon (mutually exclusive; Metal only on macOS)                                                                                                                                                                                                                                                                                                                                    |
+| `-DUSE_ISS=ON`                              | iSS; needed for hadronization (`hadronize.py`, `run_hadronize.py`)                                                                                                                                                                                                                                                                                                                                                                    |
+| `-DUSE_3DGlauber=ON`                        | 3dMCGlauber; **required** for the bindings: without it iColoredHadronization and iMATTER are not compiled and pyjetscape_core fails to load (`undefined symbol ... iColoredHadronization`)                                                                                                                                                                                                                                            |
+| `-DUSE_FREESTREAM=ON`                       | free streaming, for the 2+1D chain                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON`     | X-SCAPE's own HepMC writers are not built, as in the production image; no production uses them, and HepMC3 files come from the hadron files ([`glacier-to-hepmc3`](https://glacier-hic.github.io/glacier/rivet/hepmc/index.md), `*.hepmc.gz`). X-SCAPE looks for HepMC only in `$HEPMC_DIR` and `/usr/local` and, with ROOT, links HepMC's ROOT I/O: one in `/usr/local` built against another ROOT made the compiled core unloadable |
+| `-DPYGLACIER_SOURCE_DIR=<glacier>/python`   | pyglacier's bindings `pyjetscape_core`, written into `python/pyglacier/`                                                                                                                                                                                                                                                                                                                                                              |
+| `-DUSE_JS_CONTRIB=ON -DUSE_JS_FNO_HYDRO=ON` | the C++ FnoHydro module of glacier-contrib (LibTorch, about 2 GB, and ROOT); no preset builds it since 1.3, see below                                                                                                                                                                                                                                                                                                                 |
+| ROOT                                        | used when the environment has it (`js_fno` does): adds the `FastRootBulkWriter` binding (`HAS_ROOT`). Without ROOT everything else builds and `HAS_ROOT` is `False`                                                                                                                                                                                                                                                                   |
 
 After a change to the bindings only, rebuild just them: `cmake --build external/xscape/build_gpu --target pyjetscape_core`.
 
@@ -162,7 +177,7 @@ python -c "import pyglacier as js; print(js.HAS_CORE, js.pyjetscape_core.MUSIC_B
 `HAS_CORE` is `True` once the compiled extension loads; `MUSIC_BACKEND` names the MUSIC it was built against. `import jetscape` gives the same package (the name up to js-contrib v1.9), so older scripts run unchanged; it warns (DeprecationWarning) and goes in GLACIER 2.0. Without installing, `export PYTHONPATH="$PWD/python:$PYTHONPATH"` works too (the editable install is the better choice, e.g. for Jupyter). Either way, the compiled core must match the environment's Python version (the one it was built with).
 
 - **`PYTHIA8DATA`:** the compiled core needs it, and `conda activate js_fno` sets it. Without it `import pyglacier` aborts with `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed`.
-- **Import order with PyTorch and ROOT:** both ship their own `libomp`. Import `torch` before `pyglacier` and ROOT (on macOS, `import pyglacier` does this for you); if you see a segfault at import, check the order first.
+- **Import order with PyTorch and ROOT:** both ship their own `libomp`. Import `torch` before `pyglacier` and ROOT (on macOS, `import pyglacier` does this for you); if you see a segfault at import, check the order first. With a build against a system CUDA older than PyTorch's (not the case in step 2's environment), `import torch` after `pyglacier` fails with `undefined symbol: cudaGetDriverEntryPointByVersion`: the same remedy, torch first (PyFnoHydro3d does it itself).
 
 ## 6. Run the tests
 
@@ -214,17 +229,18 @@ Until GLACIER, js-contrib was built inside an X-SCAPE `contrib` checkout (`exter
 
 ## Troubleshooting
 
-| symptom                                                                                     | cause and fix                                                                                                                                      |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conda: command not found` after the install                                                | the installer doesn't edit your shell config: run the printed init command, e.g. `~/miniconda3/bin/conda init zsh`, and open a new terminal        |
-| `Environment 'js_fno' exists already`                                                       | remove it (`conda env remove -n js_fno`), replace it with `JS_FNO_FORCE=1`, or install next to it with `JS_FNO_ENV_NAME=js_fno_new`                |
-| `tools/glacier: ... tomllib`                                                                | `tools/glacier` needs Python 3.11 or later: run it in the environment (`conda activate js_fno`)                                                    |
-| `glacier status` shows `DRIFT`                                                              | a pin moved (a pull) or a checkout was changed by hand: `python tools/glacier fetch`                                                               |
-| CMake doesn't find ROOT on macOS                                                            | activate the environment before building; if it still fails, add `-DCMAKE_PREFIX_PATH="${CONDA_PREFIX}"`                                           |
-| `pyjetscape_core` fails to load: `undefined symbol ... iColoredHadronization`               | configure with `-DUSE_3DGlauber=ON` (the presets do)                                                                                               |
-| `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed` on `import pyglacier` | `PYTHIA8DATA` not set: `conda activate js_fno`                                                                                                     |
-| `MPS: False` for PyTorch on Apple Silicon                                                   | the environment was made without `none`, or Python runs under Rosetta: `python -c "import platform; print(platform.machine())"` must print `arm64` |
-| `JobDir: not found: .../music_input`                                                        | the build directory is not `build_gpu`: set `JETSCAPE_BUILD` or pass `--build`                                                                     |
+| symptom                                                                                            | cause and fix                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conda: command not found` after the install                                                       | the installer doesn't edit your shell config: run the printed init command, e.g. `~/miniconda3/bin/conda init zsh`, and open a new terminal                                                                                                   |
+| `Environment 'js_fno' exists already`                                                              | remove it (`conda env remove -n js_fno`), replace it with `JS_FNO_FORCE=1`, or install next to it with `JS_FNO_ENV_NAME=js_fno_new`                                                                                                           |
+| `ROOT was built for Python 3.12 …` on `import ROOT`, or a crash in `libCling.so` from `~/root/lib` | a ROOT of the system on `PYTHONPATH`/`LD_LIBRARY_PATH` (`source thisroot.sh` in `~/.bashrc`) comes before the environment's: don't source it in shells that use `js_fno`, or `unset PYTHONPATH LD_LIBRARY_PATH` after `conda activate js_fno` |
+| `tools/glacier: ... tomllib`                                                                       | `tools/glacier` needs Python 3.11 or later: run it in the environment (`conda activate js_fno`)                                                                                                                                               |
+| `glacier status` shows `DRIFT`                                                                     | a pin moved (a pull) or a checkout was changed by hand: `python tools/glacier fetch`                                                                                                                                                          |
+| CMake doesn't find ROOT on macOS                                                                   | activate the environment before building; if it still fails, add `-DCMAKE_PREFIX_PATH="${CONDA_PREFIX}"`                                                                                                                                      |
+| `pyjetscape_core` fails to load: `undefined symbol ... iColoredHadronization`                      | configure with `-DUSE_3DGlauber=ON` (the presets do)                                                                                                                                                                                          |
+| `Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed` on `import pyglacier`        | `PYTHIA8DATA` not set: `conda activate js_fno`                                                                                                                                                                                                |
+| `MPS: False` for PyTorch on Apple Silicon                                                          | the environment was made without `none`, or Python runs under Rosetta: `python -c "import platform; print(platform.machine())"` must print `arm64`                                                                                            |
+| `JobDir: not found: .../music_input`                                                               | the build directory is not `build_gpu`: set `JETSCAPE_BUILD` or pass `--build`                                                                                                                                                                |
 
 The bindings and the package: [`python/README.md`](https://github.com/glacier-hic/glacier/blob/main/python/README.md); the environment: [`tools/conda_install/README.md`](https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md).
 

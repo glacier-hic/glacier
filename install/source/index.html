@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -58,7 +58,7 @@
     
       <link rel="stylesheet" href="../../assets/api.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3632,9 +3632,13 @@ repository.</p>
 <div class="tabbed-block">
 <ul>
 <li>x86_64 or aarch64.</li>
-<li>For MUSIC on the GPU: an NVIDIA GPU with its driver and the CUDA toolkit (<code>nvcc</code>).
-  Without them, MUSIC builds and runs on the CPU.</li>
-<li>git, and conda (the install script offers to install Miniconda if <code>conda</code> isn't found).</li>
+<li>For MUSIC on the GPU: an NVIDIA GPU with a driver for CUDA 12 or 13 (R525 or newer).
+  The environment brings its own nvcc and CUDA runtime, at the CUDA version of PyTorch's
+  wheels; a CUDA toolkit on the system (Ubuntu's <code>nvidia-cuda-toolkit</code>, <code>/usr/local/cuda</code>)
+  is neither needed nor used. Without a GPU, MUSIC builds and runs on the CPU.</li>
+<li>git, and conda. The install script uses an installed conda that isn't on <code>PATH</code>
+  (<code>~/miniforge3</code>, <code>~/miniconda3</code>, ... in a shell without <code>conda init</code>) and otherwise offers
+  to install Miniconda.</li>
 <li>On a machine with an NVIDIA GPU, the <a href="#the-dev-container-linux-nvidia">dev container</a>
   is an alternative to step 2's environment.</li>
 </ul>
@@ -3644,7 +3648,8 @@ repository.</p>
 <li>An Apple Silicon Mac. PyTorch from PyPI (the latest release) and MLX need macOS 14 or
   later.</li>
 <li>Xcode with its Metal toolchain, for MUSIC on the GPU (<code>-DUSE_METAL=ON</code>).</li>
-<li>git, and conda (the install script offers to install Miniconda if <code>conda</code> isn't found).</li>
+<li>git, and conda. The install script uses an installed conda that isn't on <code>PATH</code> and
+  otherwise offers to install Miniconda.</li>
 </ul>
 </div>
 </div>
@@ -3671,8 +3676,8 @@ skip this step: step 5 installs pyglacier into it.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio"><input id="__tabbed_2_2" name="__tabbed_2" type="radio"><div class="tabbed-labels"><label for="__tabbed_2_1">Linux</label><label for="__tabbed_2_2">macOS</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>tools/conda_install/install_js_fno_build_minimal.sh<span class="w">        </span><span class="c1"># CUDA detected from nvcc / nvidia-smi</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># bash tools/conda_install/install_js_fno_build_minimal.sh 12.4 # or force a CUDA version</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>tools/conda_install/install_js_fno_build_minimal.sh<span class="w">        </span><span class="c1"># CUDA from the driver: 13.0 or 12.9</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># bash tools/conda_install/install_js_fno_build_minimal.sh 12.9 # or force a CUDA version</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
 </code></pre></div>
 </div>
@@ -3682,6 +3687,12 @@ skip this step: step 5 installs pyglacier into it.</p>
 </code></pre></div>
 </div>
 </div>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Without <code>conda init</code> (<code>conda: command not found</code> in a new shell)</p>
+<p>Load conda first, <code>source ~/miniforge3/etc/profile.d/conda.sh &amp;&amp; conda activate js_fno</code>
+(the script prints the line for your conda), or keep that line as an alias in <code>~/.bashrc</code>:
+<code>alias glacier-env='source ~/miniforge3/etc/profile.d/conda.sh &amp;&amp; conda activate js_fno'</code>.</p>
 </div>
 <p>The dry run prints <code>[PASS]</code>/<code>[FAIL]</code>/<code>[WARN]</code> per package and ends with
 <code>All checks passed — safe to run install_js_fno_build_minimal.sh.</code> It takes the same CUDA
@@ -3699,6 +3710,10 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 <td>cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi</td>
 </tr>
 <tr>
+<td>CUDA (Linux)</td>
+<td>conda-forge's <code>cuda-nvcc</code> and <code>cuda-cudart-dev</code> at PyTorch's CUDA version (<code>cuda-version=12.9</code> or <code>13.0</code>), pinned in the environment's <code>conda-meta/pinned</code> so later installs keep it; GCC 14 and ROOT 6.36 with either. A CUDA below 12.8 given as the argument (e.g. <code>12.6</code>) gets GCC 13, which its nvcc needs, and then ROOT 6.34: that reads RNTuple, but pyglacier's C++ RNTuple writers (<code>root_out</code>'s ROOT writers) need 6.36</td>
+</tr>
+<tr>
 <td>ROOT</td>
 <td><code>root&gt;=6.34,&lt;6.38</code> from conda-forge</td>
 </tr>
@@ -3708,7 +3723,7 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 </tr>
 <tr>
 <td>analysis and tests</td>
-<td>numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: neuraloperator, uproot, awkward, pyvista, imageio</td>
+<td>numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (<code>osdf://</code>), uproot, awkward, pyvista, imageio</td>
 </tr>
 <tr>
 <td>MLX</td>
@@ -3716,10 +3731,20 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 </tr>
 <tr>
 <td>glacier</td>
-<td><code>pip install -e</code> of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro)</td>
+<td><code>pip install -e</code> of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d)</td>
+</tr>
+<tr>
+<td>the FNO's inference</td>
+<td>glacierfno from <a href="https://github.com/glacier-hic/glacier-ml-fno">glacier-ml-fno</a> at the release that goes with this GLACIER (<code>glacier-v0.5.0</code>), with its 4D neuraloperator: PyPI's <code>neuraloperator</code> has no 4D models (<a href="../../contribs/fno3d/">3+1D FNO hydro</a>)</td>
 </tr>
 </tbody>
 </table>
+<p>The CUDA version comes from the driver, not from an <code>nvcc</code> on the system: a driver for CUDA 13
+(R580 on: the GB10, GH200, Blackwell) gets 13.0 (<code>cu130</code>), one for CUDA 12.x gets 12.9
+(<code>cu129</code>): the newest CUDA 12 whose nvcc takes GCC 14, which ROOT 6.36 needs (PyTorch 2.13 has
+<code>cu129</code> wheels; 2.14 only <code>cu126</code>, whose nvcc needs GCC 13). CUDA's minor-version compatibility
+runs 12.9 on any 12.x driver, e.g. R550 (CUDA 12.4). MUSIC and PyTorch then use one CUDA runtime, so
+they import in either order.</p>
 <p>Arguments and settings, the same for all install scripts:</p>
 <table>
 <thead>
@@ -3731,11 +3756,11 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 <tbody>
 <tr>
 <td>1st argument</td>
-<td>the CUDA version for the PyTorch wheels (<code>12.4</code>, <code>13.0</code>, ...), or <code>none</code>; omitted: detected</td>
+<td>the CUDA of the environment (<code>12.9</code>, <code>13.0</code>): PyTorch's wheels and, on Linux, conda-forge's nvcc and runtime of that version; or <code>none</code>; omitted: from the driver</td>
 </tr>
 <tr>
 <td>2nd argument</td>
-<td>where to install Miniconda if <code>conda</code> isn't found (default <code>~/miniconda3</code>)</td>
+<td>where to install Miniconda if no conda is found (default <code>~/miniconda3</code>)</td>
 </tr>
 <tr>
 <td><code>JS_FNO_ENV_NAME=&lt;name&gt;</code></td>
@@ -3753,11 +3778,29 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 <td><code>JS_FNO_NO_MLX=1</code></td>
 <td>skip MLX on Apple Silicon</td>
 </tr>
+<tr>
+<td><code>JS_FNO_NO_GLACIERFNO=1</code></td>
+<td>skip glacierfno and its neuraloperator</td>
+</tr>
+<tr>
+<td><code>JS_FNO_GLACIER_ML_FNO=&lt;dir&gt;</code></td>
+<td>install glacierfno editable from your glacier-ml-fno checkout instead of from GitHub at the release tag</td>
+</tr>
 </tbody>
 </table>
 <p>For exact reproducibility there are pinned variants in <code>tools/conda_install/pinned/</code>
-(<code>install_js_fno_build_pinned.sh</code>, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). Details:
+(<code>install_js_fno_build_pinned.sh</code>, Python 3.11.9, torch 2.4.1, ROOT 6.36.14, ...). They don't
+have the environment's own CUDA, pelicanfs or glacierfno yet: they take the CUDA toolkit of the
+system. Details:
 <a href="https://github.com/glacier-hic/glacier/blob/main/tools/conda_install/README.md"><code>tools/conda_install/README.md</code></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">One checkout, one environment</p>
+<p>A build belongs to the environment that made it: <code>external/xscape/build_gpu</code> and the
+compiled core in <code>python/pyglacier/</code> are linked against that environment's libraries.
+Building the same checkout from a second environment replaces the first one's build, and
+the first environment's <code>import pyglacier</code> then loads mismatched libraries. For a second
+environment use a second checkout (<code>git worktree add</code>).</p>
+</div>
 <h2 id="3-fetch-the-components">3. Fetch the components<a class="headerlink" href="#3-fetch-the-components" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>fetch<span class="w">            </span><span class="c1"># every component at its manifest commit, with its data</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>tools/glacier<span class="w"> </span>status<span class="w">           </span><span class="c1"># the checkouts against the manifest: all "ok"</span>
@@ -3765,10 +3808,11 @@ argument (<code>none</code> on a Mac). The install script then creates the envir
 </code></pre></div>
 <p><code>fetch</code> clones each component into <code>external/</code> and runs its data steps: MUSIC's hotQCD EoS
 tables, iSS's EoS and delta-f tables, 3dMCGlauber's LHAPDF (compiled here, so run it in the
-environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in <code>external/xscape</code>,
-the other components in its <code>external_packages/</code> (glacier-contrib as
-<code>external_packages/js-contrib</code>). glacier-analysis is not fetched: it is not part of GLACIER
-(section 7).</p>
+activated environment) and the CT10nnlo set, the LBT tables (1.2 GB). X-SCAPE lands in
+<code>external/xscape</code>, the other components in its <code>external_packages/</code>, glacier-contrib in
+<code>external/glacier-contrib</code> (from 1.3; a checkout of 1.2 had it in X-SCAPE's
+<code>external_packages/js-contrib</code>, and <code>fetch</code> moves it). glacier-analysis is not fetched: it is
+not part of GLACIER (section 7).</p>
 <table>
 <thead>
 <tr>
@@ -3805,8 +3849,8 @@ the other components in its <code>external_packages/</code> (glacier-contrib as
 </tr>
 <tr>
 <td>glacier-contrib</td>
-<td><code>.../external_packages/js-contrib</code> (X-SCAPE's name for the folder)</td>
-<td>FastHydro, FnoHydro, PyFNOHydro, Visualization; not needed for the productions</td>
+<td><code>external/glacier-contrib</code></td>
+<td>FastHydro, FnoHydro, PyFNOHydro, PyFnoHydro3d, Visualization; not needed for the productions</td>
 </tr>
 <tr>
 <td>the LBT tables</td>
@@ -3842,8 +3886,9 @@ limits the parallel compile.</p>
 <p>MUSIC4GPU compiles for the GPU it finds at configure time (<code>CMAKE_CUDA_ARCHITECTURES</code>
 defaults to <code>native</code>). On a node without a GPU, or for other GPUs, configure the tree yourself
 with the preset's flags (they are printed) and the architectures, e.g.
-<code>-DCMAKE_CUDA_ARCHITECTURES=80</code> for an A100. If nvcc fails to find the CUDA headers with
-conda's compilers, use the system GCC as nvcc's host compiler,
+<code>-DCMAKE_CUDA_ARCHITECTURES=80</code> for an A100. The nvcc is the environment's (step 2), with the
+environment's GCC as its host compiler; a CUDA toolkit on the system is not used. In an
+environment of your own with a system nvcc instead, nvcc may reject conda's newer GCC: then
 <code>export CUDAHOSTCXX=/usr/bin/g++</code>, as the container builds do. MUSIC on the CPU differs
 systematically from the GPU path, so don't mix CPU and GPU events in one campaign.</p>
 <p>The flags behind the presets:</p>
@@ -3874,6 +3919,10 @@ systematically from the GPU path, so don't mix CPU and GPU events in one campaig
 <tr>
 <td><code>-DUSE_FREESTREAM=ON</code></td>
 <td>free streaming, for the 2+1D chain</td>
+</tr>
+<tr>
+<td><code>-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON</code></td>
+<td>X-SCAPE's own HepMC writers are not built, as in the production image; no production uses them, and HepMC3 files come from the hadron files (<a href="../../rivet/hepmc/"><code>glacier-to-hepmc3</code></a>, <code>*.hepmc.gz</code>). X-SCAPE looks for HepMC only in <code>$HEPMC_DIR</code> and <code>/usr/local</code> and, with ROOT, links HepMC's ROOT I/O: one in <code>/usr/local</code> built against another ROOT made the compiled core unloadable</td>
 </tr>
 <tr>
 <td><code>-DPYGLACIER_SOURCE_DIR=&lt;glacier&gt;/python</code></td>
@@ -3923,7 +3972,10 @@ environment's Python version (the one it was built with).</p>
   <code>Assertion 'InternalHelperPythia.particleData.isParticle(id)' failed</code>.</li>
 <li><strong>Import order with PyTorch and ROOT:</strong> both ship their own <code>libomp</code>. Import <code>torch</code>
   before <code>pyglacier</code> and ROOT (on macOS, <code>import pyglacier</code> does this for you); if you see a
-  segfault at import, check the order first.</li>
+  segfault at import, check the order first. With a build against a system CUDA older than
+  PyTorch's (not the case in step 2's environment), <code>import torch</code> after <code>pyglacier</code> fails with
+  <code>undefined symbol: cudaGetDriverEntryPointByVersion</code>: the same remedy, torch first
+  (PyFnoHydro3d does it itself).</li>
 </ul>
 <h2 id="6-run-the-tests">6. Run the tests<a class="headerlink" href="#6-run-the-tests" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pytest<span class="w"> </span>tests/pyglacier<span class="w"> </span>-q
@@ -4007,6 +4059,10 @@ release, v1.9, still builds that way: see its
 <tr>
 <td><code>Environment 'js_fno' exists already</code></td>
 <td>remove it (<code>conda env remove -n js_fno</code>), replace it with <code>JS_FNO_FORCE=1</code>, or install next to it with <code>JS_FNO_ENV_NAME=js_fno_new</code></td>
+</tr>
+<tr>
+<td><code>ROOT was built for Python 3.12 …</code> on <code>import ROOT</code>, or a crash in <code>libCling.so</code> from <code>~/root/lib</code></td>
+<td>a ROOT of the system on <code>PYTHONPATH</code>/<code>LD_LIBRARY_PATH</code> (<code>source thisroot.sh</code> in <code>~/.bashrc</code>) comes before the environment's: don't source it in shells that use <code>js_fno</code>, or <code>unset PYTHONPATH LD_LIBRARY_PATH</code> after <code>conda activate js_fno</code></td>
 </tr>
 <tr>
 <td><code>tools/glacier: ... tomllib</code></td>
@@ -4304,7 +4360,7 @@ then analyse it from your glacier-analysis clone (<a href="#7-the-analyses-glaci
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       

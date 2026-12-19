@@ -35,7 +35,7 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
 
 ## What you need
 
-- **The glacier-ml-fno container**, which has all of the below but the trained run ([In the container](#in-the-container)), **or a source build** of GLACIER with PyTorch and a GPU: the `js_fno` conda environment ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)). GLACIER's own container and the Mac wheel have no PyTorch.
+- **The glacier-ml-fno container**, which has all of the below but the trained run ([In the container](#in-the-container)), **or a source build** of GLACIER with PyTorch and a GPU: the `js_fno` conda environment ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)), which has PyTorch, glacierfno and pelicanfs. GLACIER's own container has no PyTorch; the Mac wheel runs the FNO on MLX ([On a Mac](#on-a-mac-the-mac-wheel-from-13)).
 
 - **glacier-contrib** at GLACIER's pin (`glacier.lock.toml`), installed into that environment. `tools/glacier fetch` checks it out in `external/glacier-contrib`, and the `js_fno` install scripts install it editable. For an existing environment:
 
@@ -44,13 +44,32 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
   pip install -e "external/glacier-contrib[fno]"
   ```
 
-- **glacierfno**, the inference code of glacier-ml-fno. `run_fno_live.py` looks for a checkout at `~/Glacier/glacier-ml-fno` (`--glacier-ml-fno DIR` for another place):
+- **glacierfno**, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D neuraloperator (PyPI's `neuraloperator` has no 4D models and does not work). The `js_fno` install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.5.0`). For an existing environment (after pyglacier, which glacierfno requires):
 
   ```bash
-  git clone https://github.com/glacier-hic/glacier-ml-fno.git ~/Glacier/glacier-ml-fno
+  REF=glacier-v0.5.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
+  pip install "glacierfno[osdf] @ git+$REPO@$REF#subdirectory=python" \
+              "neuraloperator @ git+$REPO@$REF#subdirectory=external/neuraloperator-4d-2.0.0"
   ```
 
+  Without an installed glacierfno, `run_fno_live.py` takes it from a checkout of glacier-ml-fno at `~/Glacier/glacier-ml-fno` (`--glacier-ml-fno DIR` for another place); the 4D neuraloperator must still be installed.
+
 - **A trained run.** The runs are public on the OSDF; reading needs no login. Of a run's checkpoints you need three files (1.2 GB); skip `last_model.pt` (3.6 GB). The best run so far is `MV_s2`:
+
+  **pelicanfs (js_fno):**
+
+  ```bash
+  python - <<'EOF'
+  import fsspec
+  run = "MV_s2"
+  src = f"osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/{run}/checkpoints"
+  fs = fsspec.filesystem("osdf")
+  for f in ("config.yaml", "normalizer.npz", "best_model_state_dict.pt"):
+      fs.get(f"{src}/{f}", f"models/{run}/checkpoints/{f}")
+  EOF
+  ```
+
+  **pelican (the image):**
 
   ```bash
   RUN=MV_s2
@@ -58,6 +77,17 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
   mkdir -p models/$RUN/checkpoints
   for f in config.yaml normalizer.npz best_model_state_dict.pt; do
       pelican object get $SRC/$f models/$RUN/checkpoints/
+  done
+  ```
+
+  **curl (anywhere):**
+
+  ```bash
+  RUN=MV_s2
+  SRC=https://osdf-director.osg-htc.org/fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/$RUN/checkpoints
+  mkdir -p models/$RUN/checkpoints
+  for f in config.yaml normalizer.npz best_model_state_dict.pt; do
+      curl -fL -o models/$RUN/checkpoints/$f $SRC/$f
   done
   ```
 
@@ -217,7 +247,20 @@ GPU memory for `MV_s2` (an FNO with 16 hidden channels and 32 × 32 × 16 × 16 
 | peak allocated | 10.1 GB           | 10.1 GB                    |
 | peak reserved  | 15.0 GB           | 11.4 GB                    |
 
-MUSIC's string stage needs about 0.8 GB more. On a 24 GB card (RTX 3090, 4090) one job fits with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (about 13 GB in all); two jobs on one such card do not. Two events per forward pass (as `predict.py` does) take 18.7 GB allocated, 27.7 GB reserved; the job predicts one at a time.
+MUSIC's string stage needs about 0.8 GB more. On a 24 GB card (RTX 3090, 4090) one job fits with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (about 13 GB in all); two jobs on one such card do not. Two events per forward pass (as `predict.py` does) take 18.7 GB allocated, 27.7 GB reserved; the job predicts one at a time. Training does not fit on a 24 GB card.
+
+On an **RTX 3090** (24 GB; source build in `js_fno`, CUDA 12.9 and PyTorch 2.13 on driver R550, 5 OpenMP threads, GPU string fill, 10 iSS samples; 3 events, 2026-12-18): 10.1 GB allocated by the FNO, 11.75 GB in use on the card at the peak. Per event after the first:
+
+| stage           | time                                                          |
+| --------------- | ------------------------------------------------------------- |
+| string stage    | 0.4–0.5 s                                                     |
+| hand-off        | 0.1 s                                                         |
+| FNO prediction  | 1.0 s (4.2–4.6 s for the first event, with loading the model) |
+| load (T, P, s)  | 1.2 s                                                         |
+| SurfaceFinder   | 2.1–2.2 s                                                     |
+| iSS, 10 samples | 0.7–0.8 s                                                     |
+
+A machine with two such cards runs two jobs, one per card (`CUDA_VISIBLE_DEVICES`).
 
 ### Compared with MUSIC
 
