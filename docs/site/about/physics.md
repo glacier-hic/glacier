@@ -370,7 +370,9 @@ resampled copy.
 ## 8. Freeze-out surface: Cornelius
 
 MUSIC finds the \(T = T_{\rm fo}\) hypersurface with Cornelius
-([arXiv:1206.3371](https://arxiv.org/abs/1206.3371)), checking every 0.1 fm/c. Each surface
+([arXiv:1206.3371](https://arxiv.org/abs/1206.3371)), checking every 0.1 fm/c (on the CPU in
+double precision; with `--surface-gpu` on the GPU in single precision, the same within
+errors: [GPU acceleration](gpu.md#the-freeze-out-surface-on-the-gpu-opt-in)). Each surface
 element carries its position \(x^\mu\), normal \(d\sigma_\mu\), flow \(u^\mu\), \(e\), \(T\),
 \(P\) and the viscous fields \(\pi^{\mu\nu}\) and \(\Pi\): exactly what iSS reads. The
 productions store these elements losslessly in the particlize file, one surface per jet leg and

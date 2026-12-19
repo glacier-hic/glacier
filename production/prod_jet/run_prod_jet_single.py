@@ -227,6 +227,7 @@ def parse_args() -> argparse.Namespace:
                    help="bulk file: no positions")
     p.add_argument("--dry-run", action="store_true", dest="dry_run")
     jsopt.add_string_gpu_arg(p)
+    jsopt.add_surface_gpu_arg(p)
     jsopt.add_bulk_info_arg(p)
     jswd.add_seed_args(p, "Pythia, the initial state, MUSIC, Matter, LBT")
     jswd.add_workdir_args(p)
@@ -306,6 +307,7 @@ def job_xml(a, stem: str):
         jsxml.set_value(m, "output_evolution_to_memory", 1)  # Matter and LBT read the medium
         jsxml.set_value(m, "dump_hydro_only", 0)
         problems += jsopt.apply_string_gpu(a, m, a.main_xml)
+        problems += jsopt.apply_surface_gpu(a, m, a.main_xml)
         problems += jsopt.apply_bulk_info(a, m, a.xml_set)   # --bulk-info (slim by default)
         # the surface only for iSS (--bulk-hadrons); MUSIC's evolution is the same either way
         jsxml.set_value(m, "freeze_out_surface", int(a.bulk_hadrons))
@@ -760,7 +762,8 @@ def main() -> int:
                "campaign": a.campaign, "index": a.index, "system": system, "hard": hard_desc,
                "jet": provenance["jet"], "reuse": a.reuse, "xml_set": a.xml_set,
                "bulk_info": a.bulk_info_used,
-               **({"bulk_bg": out_bulk, "bulk_samples_per_hydro": n_bulk,
+               **({"bulk_bg": out_bulk,
+                   "freeze_out_surface_gpu": getattr(a, "freeze_out_surface_gpu", None), "bulk_samples_per_hydro": n_bulk,
                    "bulk_sampling_mode": bulk_sampling_mode(a),
                    "bulk_samples_per_unit": a.bulk_oversample,
                    "bulk_hadrons_per_unit": round(n_bulk_had / max(n, 1), 1),

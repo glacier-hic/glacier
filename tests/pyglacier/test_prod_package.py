@@ -144,3 +144,42 @@ def test_one_xml_set_for_every_driver():
     bad = X.check_xml_set(root, applied)
     assert len(bad) == 1 and "removes this element" in bad[0]
     assert not hasattr(X, "set_xml_paths")
+
+
+def test_surface_gpu_sets_and_records_the_gpu_surface(tmp_path):
+    """--surface-gpu writes <freeze_out_surface_gpu>1 into the job's MUSIC block (opt-in; the
+    CPU is the default), refuses an X-SCAPE without the setting, and the setting a job runs
+    with is the job XML's, else the main XML's, else 0."""
+    import argparse
+    import xml.etree.ElementTree as ET
+    from pyglacier.prod import options
+
+    def main_xml(value):
+        tag = "" if value is None else f"<freeze_out_surface_gpu>{value}</freeze_out_surface_gpu>"
+        f = tmp_path / f"main_{value}.xml"
+        f.write_text(f"<jetscape><Hydro><MUSIC>{tag}</MUSIC></Hydro></jetscape>")
+        return str(f)
+
+    p = argparse.ArgumentParser()
+    options.add_surface_gpu_arg(p)
+    for argv, main_value, want in (([], 0, 0), (["--surface-gpu"], 0, 1), ([], None, 0),
+                                   ([], 1, 1)):
+        a = p.parse_args(argv)
+        music = ET.fromstring("<MUSIC/>")
+        assert options.apply_surface_gpu(a, music, main_xml(main_value)) == []
+        assert a.freeze_out_surface_gpu == want
+        node = music.find("freeze_out_surface_gpu")
+        assert (node is not None and node.text.strip() == "1") == ("--surface-gpu" in argv)
+    # an X-SCAPE without the GPU surface: --surface-gpu is a problem
+    a = p.parse_args(["--surface-gpu"])
+    bad = options.apply_surface_gpu(a, ET.fromstring("<MUSIC/>"), main_xml(None))
+    assert len(bad) == 1 and "X-SCAPE#9" in bad[0]
+    # a user XML's own setting wins over the main XML's
+    a = p.parse_args([])
+    music = ET.fromstring("<MUSIC><freeze_out_surface_gpu> 1 </freeze_out_surface_gpu></MUSIC>")
+    options.apply_surface_gpu(a, music, main_xml(0))
+    assert a.freeze_out_surface_gpu == 1
+    # and the drivers' "hydro" record has it
+    h = argparse.Namespace(no_hydro_fixes=False)
+    options.apply_hydro_fixes(h, ET.fromstring("<MUSIC/>"), main_xml(0))
+    assert h.hydro["freeze_out_surface_gpu"] == 0

@@ -430,6 +430,7 @@ def parse_args() -> argparse.Namespace:
     jswd.add_seed_args(p, "3dMCGlauber, Pythia, iMATTER, Matter")
     jsopt.add_active_region_arg(p)
     jsopt.add_string_gpu_arg(p)
+    jsopt.add_surface_gpu_arg(p)
     jsopt.add_hydro_fixes_arg(p)
     jsopt.add_eloss_threads_arg(p, default=ELOSS_THREADS_DEFAULT)
     jswd.add_workdir_args(p)
@@ -708,6 +709,7 @@ def job_xml(a, out_h5: str):
             _set(m, "late_tau_switch", a.late_tau)
         problems += jsopt.apply_active_region(a, m, a.main_xml)
         problems += jsopt.apply_string_gpu(a, m, a.main_xml)
+        problems += jsopt.apply_surface_gpu(a, m, a.main_xml)
         problems += jsopt.apply_hydro_fixes(a, m, a.main_xml)
         # Hybrid samples its thermal partons on MUSIC's own surface (at MUSIC's freeze-out
         # temperature): exported to the framework also with --no-particlize

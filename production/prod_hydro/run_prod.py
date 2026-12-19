@@ -71,7 +71,8 @@ from pyglacier.prod.bulk import (_TOL, check_inside, collision_system, describe,
                                 load_grid_yaml, music_box, music_freezeout_temperature)
 from pyglacier.prod.options import (HYDRO_FIXES, add_active_region_arg,  # noqa: E402,F401
                                    add_eloss_threads_arg, add_h5_args, add_hydro_fixes_arg,
-                                   add_string_gpu_arg, apply_active_region, apply_eloss_threads,
+                                   add_string_gpu_arg, add_surface_gpu_arg, apply_active_region,
+                                   apply_eloss_threads, apply_surface_gpu,
                                    apply_hydro_fixes, apply_string_gpu, check_env,
                                    eloss_start_rule, h5_args_problems)
 
@@ -116,6 +117,7 @@ def parse_args() -> argparse.Namespace:
     add_h5_args(p)
     add_active_region_arg(p)
     add_string_gpu_arg(p)
+    add_surface_gpu_arg(p)
     add_hydro_fixes_arg(p)
     return p.parse_args()
 
@@ -136,6 +138,7 @@ def job_xml(a, out_h5: str):
             sys.exit(f"run_prod.py: {a.user_xml}: <Hydro><MUSIC><{tag}> must be {want}")
     problems = apply_active_region(a, music, a.main_xml)
     problems += apply_string_gpu(a, music, a.main_xml)
+    problems += apply_surface_gpu(a, music, a.main_xml)
     problems += apply_hydro_fixes(a, music, a.main_xml)
     if problems:
         sys.exit(f"run_prod.py: {a.user_xml}: " + "; ".join(problems))
