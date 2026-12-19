@@ -70,9 +70,9 @@ stack was js-contrib's: its release notes are in
   which also slowed Matter's and LBT's medium lookups in the FNO route). Surface per event (live
   FNO jet route, 5 events), 1 / 5 threads: M3 Max 5.6 → 1.2 s / 1.43 → 0.40 s, GB10 3.63 → 1.20 s /
   1.02 → 0.47 s; hadron files bit-identical on both. MUSIC's own surface is unchanged.
-- **MUSIC's freeze-out surface on the GPU, the default:** MUSIC4GPU `cfed489` (FreezeoutGPU,
-  Metal and CUDA; [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/cfed4895eb00f2f2a84aa8c072fe1049403653cb/docs/FreezeoutGPU.md)),
-  X-SCAPE `aaaf5e6` (`<Hydro><MUSIC><freeze_out_surface_gpu>`, 1 in `jetscape_main.xml`).
+- **MUSIC's freeze-out surface on the GPU, the default:** MUSIC4GPU `042e312` (glacier-hic/MUSIC4GPU#29; FreezeoutGPU,
+  Metal and CUDA; [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/042e312519ee257fbe645c0cca335e60a492c4d7/docs/FreezeoutGPU.md)),
+  X-SCAPE `b513c85` (glacier-hic/X-SCAPE#9; `<Hydro><MUSIC><freeze_out_surface_gpu>`, 1 in `jetscape_main.xml`).
   The CPU's search between two checked steps runs on the GPU: the same cubes (the crossing test
   exact), Cornelius in float (`gpu/cornelius_flat.h`, in double bit for bit cornelius.cpp), the
   same interpolation. Where the run allows it: one e_fo, no charges, no vorticity output,
