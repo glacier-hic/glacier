@@ -49,8 +49,8 @@ stack was js-contrib's: its release notes are in
 - **`--preset metal-conda`**: `metal` plus `-DOpenMP_libomp_PREFIX=$CONDA_PREFIX` and
   `-DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew;/usr/local`, so Homebrew's libomp, HDF5 and Pythia
   headers stay out; `metal` is unchanged for the M3's build.
-- 3dMCGlauber: LHAPDF configures on Apple Silicon in conda, stops at its first error, and
-  downloads with curl where wget is missing.
+- 3dMCGlauber `2d26ca1` (glacier-hic/3dMCGlauber#3): LHAPDF configures on Apple Silicon in conda,
+  stops at its first error, and downloads with curl where wget is missing.
 - `pyglacier/__init__.py`: the import-order comment says that no order helps PyPI's macOS torch.
 
 ### Build presets
