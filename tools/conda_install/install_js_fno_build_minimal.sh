@@ -11,7 +11,7 @@
 #   CONDA_PREFIX   directory to install Miniconda into if conda is not found (default: $HOME/miniconda3)
 #   Examples:
 #     bash install_js_fno_build_minimal.sh                        # CUDA from the driver
-#     bash install_js_fno_build_minimal.sh 12.6                   # force CUDA 12.6
+#     bash install_js_fno_build_minimal.sh 12.9                   # force CUDA 12.9
 #     bash install_js_fno_build_minimal.sh none                   # CPU/MPS — Mac Silicon
 #     bash install_js_fno_build_minimal.sh none /opt/miniconda3   # custom conda prefix
 #
@@ -40,9 +40,12 @@ GLACIER_ML_FNO_REF="glacier-v0.5.0"
 # its own nvcc and CUDA runtime (conda-forge) at the version of PyTorch's wheels, so MUSIC and
 # PyTorch share one runtime; a system toolkit (Ubuntu's CUDA 12.4 in /usr/bin) is not used.
 #   driver CUDA >= 13 -> 13.0 (cu130: GB10, GH200, Blackwell; driver R580 on)
-#   driver CUDA 12.x  -> 12.6 (cu126: the newest PyTorch's CUDA 12 wheels; any 12.x driver,
-#                        e.g. R550 with CUDA 12.4, runs them through CUDA's minor-version
-#                        compatibility, the code compiled for the GPU it was built on)
+#   driver CUDA 12.x  -> 12.9 (cu129: the newest CUDA 12 whose nvcc takes conda-forge's GCC 14,
+#                        which ROOT 6.36 needs; any 12.x driver, e.g. R550 with CUDA 12.4,
+#                        runs it through CUDA's minor-version compatibility, the code compiled
+#                        for the GPU it was built on.  cu126 has a newer PyTorch, but its nvcc
+#                        takes GCC <= 13 only, and with GCC 13 conda-forge has ROOT 6.34, too
+#                        old for pyglacier's C++ RNTuple writers)
 #   no NVIDIA driver  -> none (CPU; MPS on a Mac)
 # ---------------------------------------------------------------------------
 _driver_cuda() {
@@ -60,7 +63,7 @@ _pick_cuda() {
     if (( major >= 13 )); then
         echo "13.0"
     elif (( major == 12 )); then
-        echo "12.6"
+        echo "12.9"
     else
         echo "WARNING: the driver runs CUDA ${drv} only; CUDA 12 needs driver R525 or newer." \
              "Installing without CUDA." >&2
@@ -173,15 +176,16 @@ fi
 # (glacier-analysis analysis/tutorials/jet_fastjet*.ipynb)
 # ---------------------------------------------------------------------------
 # With CUDA on Linux: conda-forge's nvcc and CUDA runtime at PyTorch's CUDA version (cuda-version
-# pins all CUDA packages to it).  CUDA 12.6's nvcc takes GCC <= 13, so the compilers are GCC 13
-# there; CUDA 13's takes the current GCC.  Both go into the environment's conda-meta/pinned, so
-# no later install moves them: ROOT 6.36 wants GCC 14, which would pull nvcc and the runtime up
-# to 12.9, away from PyTorch's 12.6; with the pins the solver takes ROOT 6.34 instead.
+# pins all CUDA packages to it), in the environment's conda-meta/pinned, so no later install
+# moves them away from PyTorch's.  12.9 and 13.0 take the current GCC (14).  An older CUDA 12 given
+# as the argument (12.6: nvcc takes GCC <= 13) gets GCC 13, pinned as well; conda-forge's ROOT
+# is then 6.34, which reads RNTuple but is too old for pyglacier's C++ RNTuple writers.
 _CUDA_PKGS=()
 if [[ "${CUDA_VERSION}" != "none" && "$(uname -s)" == "Linux" ]]; then
     _CUDA_PKGS=("cuda-version=${CUDA_VERSION}" cuda-nvcc cuda-cudart-dev)
     _PINS=("cuda-version ${CUDA_VERSION}.*")
-    if [[ "${CUDA_VERSION%%.*}" == "12" ]]; then
+    _minor="${CUDA_VERSION#*.}"; _minor="${_minor%%.*}"
+    if [[ "${CUDA_VERSION%%.*}" == "12" ]] && (( _minor < 8 )); then
         _ARCH_SUFFIX="linux-64"; [[ "$(uname -m)" == "aarch64" ]] && _ARCH_SUFFIX="linux-aarch64"
         for _c in gcc gxx gfortran; do
             _CUDA_PKGS+=("${_c}_${_ARCH_SUFFIX}=13.*")

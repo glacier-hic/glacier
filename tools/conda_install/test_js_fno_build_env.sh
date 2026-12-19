@@ -75,7 +75,7 @@ echo ""
 echo "=== 1. CUDA detection ==="
 
 # The same choice as the install script: from the NVIDIA driver, not from an installed nvcc
-#   driver CUDA >= 13 -> 13.0, driver CUDA 12.x -> 12.6, no driver -> none
+#   driver CUDA >= 13 -> 13.0, driver CUDA 12.x -> 12.9, no driver -> none
 _driver_cuda() {
     command -v nvidia-smi &>/dev/null || return 0
     nvidia-smi 2>/dev/null | grep -o 'CUDA Version: *[0-9]*\.[0-9]*' | grep -o '[0-9]*\.[0-9]*' | head -1
@@ -89,7 +89,7 @@ if [[ -z "${1:-}" ]]; then
     elif (( ${_drv%%.*} >= 13 )); then
         CUDA_VERSION="13.0"; _ok "The driver runs CUDA ${_drv}: CUDA ${CUDA_VERSION}"
     elif (( ${_drv%%.*} == 12 )); then
-        CUDA_VERSION="12.6"; _ok "The driver runs CUDA ${_drv}: CUDA ${CUDA_VERSION}"
+        CUDA_VERSION="12.9"; _ok "The driver runs CUDA ${_drv}: CUDA ${CUDA_VERSION}"
     else
         CUDA_VERSION="none"
         _warn "The driver runs CUDA ${_drv} only (CUDA 12 needs R525 or newer) — CPU mode"
@@ -110,6 +110,20 @@ fi
 # ---------------------------------------------------------------------------
 echo ""
 echo "=== 2. Conda availability ==="
+
+# A conda that is installed but not on PATH (no `conda init`): the same search as the install
+# scripts, so the conda-forge checks below use `conda search` with versions
+if ! command -v conda &>/dev/null; then
+    for _base in "${CONDA_EXE:+$(dirname "$(dirname "${CONDA_EXE}")")}" "${HOME}/miniforge3" \
+                 "${HOME}/miniconda3" "${HOME}/mambaforge" "${HOME}/anaconda3"; do
+        if [[ -n "${_base}" && -f "${_base}/etc/profile.d/conda.sh" ]]; then
+            # shellcheck source=/dev/null
+            source "${_base}/etc/profile.d/conda.sh"
+            _ok "conda is not on PATH; using the one in ${_base}"
+            break
+        fi
+    done
+fi
 
 if command -v conda &>/dev/null; then
     _ok "conda found: $(conda --version 2>&1)"

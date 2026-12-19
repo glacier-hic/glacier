@@ -9,7 +9,7 @@
 #   CONDA_PREFIX   directory to install Miniconda into if conda is not found (default: $HOME/miniconda3)
 #   Examples:
 #     bash install_js_fno_minimal.sh                        # CUDA from the driver
-#     bash install_js_fno_minimal.sh 12.6                   # force CUDA 12.6
+#     bash install_js_fno_minimal.sh 12.9                   # force CUDA 12.9
 #     bash install_js_fno_minimal.sh none                   # CPU/MPS — use this on Mac Silicon
 #     bash install_js_fno_minimal.sh none /opt/miniconda3   # CPU/MPS, custom conda prefix
 #
@@ -38,9 +38,12 @@ GLACIER_ML_FNO_REF="glacier-v0.5.0"
 # older system toolkit, such as Ubuntu's CUDA 12.4, would pick wheels of an old PyTorch).  The
 # same choice as install_js_fno_build_minimal.sh, whose environment also builds MUSIC with it.
 #   driver CUDA >= 13 -> 13.0 (cu130: GB10, GH200, Blackwell; driver R580 on)
-#   driver CUDA 12.x  -> 12.6 (cu126: the newest PyTorch's CUDA 12 wheels; any 12.x driver,
-#                        e.g. R550 with CUDA 12.4, runs them through CUDA's minor-version
-#                        compatibility, the code compiled for the GPU it was built on)
+#   driver CUDA 12.x  -> 12.9 (cu129: the newest CUDA 12 whose nvcc takes conda-forge's GCC 14,
+#                        which ROOT 6.36 needs; any 12.x driver, e.g. R550 with CUDA 12.4,
+#                        runs it through CUDA's minor-version compatibility, the code compiled
+#                        for the GPU it was built on.  cu126 has a newer PyTorch, but its nvcc
+#                        takes GCC <= 13 only, and with GCC 13 conda-forge has ROOT 6.34, too
+#                        old for pyglacier's C++ RNTuple writers)
 #   no NVIDIA driver  -> none (CPU; MPS on a Mac)
 # ---------------------------------------------------------------------------
 _driver_cuda() {
@@ -58,7 +61,7 @@ _pick_cuda() {
     if (( major >= 13 )); then
         echo "13.0"
     elif (( major == 12 )); then
-        echo "12.6"
+        echo "12.9"
     else
         echo "WARNING: the driver runs CUDA ${drv} only; CUDA 12 needs driver R525 or newer." \
              "Installing without CUDA." >&2

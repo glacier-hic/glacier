@@ -68,7 +68,7 @@ bash <script> [CUDA_VERSION] [CONDA_PREFIX]
 
 | Argument | Meaning |
 |---|---|
-| `CUDA_VERSION` | `12.6`, `13.0`: the environment's CUDA, PyTorch's wheels for it (`cu126`, `cu130`) from download.pytorch.org and, in the `*_build_*` scripts on Linux, conda-forge's nvcc and runtime of the same version. `none`: CPU/MPS wheels from PyPI; use it on macOS. Omitted: from the driver (`nvidia-smi`): CUDA 13 → `13.0`, CUDA 12.x → `12.6`, no NVIDIA driver → `none`. An `nvcc` on the system is not looked at. |
+| `CUDA_VERSION` | `12.9`, `13.0`: the environment's CUDA, PyTorch's wheels for it (`cu129`, `cu130`) from download.pytorch.org and, in the `*_build_*` scripts on Linux, conda-forge's nvcc and runtime of the same version. `none`: CPU/MPS wheels from PyPI; use it on macOS. Omitted: from the driver (`nvidia-smi`): CUDA 13 → `13.0`, CUDA 12.x → `12.9`, no NVIDIA driver → `none`. An `nvcc` on the system is not looked at. |
 | `CONDA_PREFIX` | Where to install Miniconda if no conda is found (default `~/miniconda3`); the script asks first. |
 
 | Variable | Effect |
@@ -93,7 +93,7 @@ In this order (conda packages from conda-forge; `mamba` is used when available):
 |---|---|---|
 | Env | Python 3.11 | all |
 | C++ build | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi | `*_build_*` |
-| CUDA (Linux, not `none`) | `cuda-version=<CUDA_VERSION>`, `cuda-nvcc`, `cuda-cudart-dev`; with CUDA 12.6 GCC 13 (`gcc_linux-64=13`, …), the newest its nvcc accepts. Both are written to the environment's `conda-meta/pinned`, so no later install moves them (ROOT 6.36 wants GCC 14 and would pull CUDA up to 12.9; with the pins ROOT is 6.34). MUSIC and PyTorch then share one CUDA runtime; a system toolkit is not used. | `install_js_fno_build_minimal.sh` |
+| CUDA (Linux, not `none`) | `cuda-version=<CUDA_VERSION>`, `cuda-nvcc`, `cuda-cudart-dev`, written to the environment's `conda-meta/pinned` so no later install moves them away from PyTorch's CUDA. 12.9 and 13.0 take GCC 14 and ROOT 6.36. A CUDA below 12.8 given as the argument (`12.6`) gets GCC 13 (`gcc_linux-64=13`, …, pinned too), the newest its nvcc accepts, and then ROOT 6.34: it reads RNTuple, but pyglacier's C++ RNTuple writers need 6.36 (in 6.34 their classes are still in `ROOT::Experimental`). MUSIC and PyTorch then share one CUDA runtime; a system toolkit is not used. | `install_js_fno_build_minimal.sh` |
 | ROOT | `root>=6.34,<6.38` (pinned: 6.36.14; the PRC 113 014904 environment had 6.32.2, which conda-forge does not build for macOS arm64). 6.38 writes truncated-float TTree leaves uproot can't read yet. | all |
 | PyTorch (pip) | torch, torchvision: CUDA wheels, or CPU/MPS with `none` | all |
 | Analysis (conda) | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, seaborn, tqdm, pyyaml, jupyterlab, notebook, ipykernel, metakernel (for ROOT's C++ kernel), ipywidgets, networkx, vector, pybind11, pytest; fastjet in the minimal Python-only script | all |
@@ -118,7 +118,7 @@ left alone.
   ([`packaging/container/BuildContainerProd.md`](../../packaging/container/BuildContainerProd.md),
   [`packaging/container/BuildContainerDev.md`](../../packaging/container/BuildContainerDev.md)) are the alternative.
   A driver for CUDA 12.x (e.g. R550, CUDA 12.4, where the CUDA 12.6 and 13 images don't run)
-  gets CUDA 12.6, which runs on it through CUDA's minor-version compatibility. A CUDA toolkit
+  gets CUDA 12.9 (PyTorch 2.13), which runs on it through CUDA's minor-version compatibility. A CUDA toolkit
   installed with the system (Ubuntu's `nvidia-cuda-toolkit` 12.4, with nvcc in `/usr/bin`) is
   not used: building MUSIC with it needed workarounds (its libraries are invisible to conda's
   linker, and its runtime is older than PyTorch's, so `import torch` failed after
