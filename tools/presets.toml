@@ -8,6 +8,14 @@
 # (PYGLACIER_SOURCE_DIR, glacier-hic/X-SCAPE's glacier branch), not from glacier-contrib.
 #
 # build_dir is the tree the production drivers use by default (--build, $JETSCAPE_BUILD).
+#
+# CMAKE_DISABLE_FIND_PACKAGE_HEPMC: X-SCAPE's own HepMC writers are not built, as in the
+# production image (Dockerfile.prod has no HepMC3 C++ library) and as every production config
+# has them (<JetScapeWriterHepMC> off). HepMC3 files come from the hadron files instead
+# (glacier-to-hepmc3: *.hepmc.gz, pyhepmc). X-SCAPE's FindHEPMC looks only in $HEPMC_DIR and
+# /usr/local and, with ROOT on, links HepMC3rootIO: a HepMC in /usr/local built against another
+# ROOT (6.22 on a workstation) made the compiled core unloadable, and conda-forge's hepmc3 has
+# no ROOT I/O.
 
 [cuda]
 # the production build on the GB10 (build_gpu/CMakeCache.txt, 2026-12-03) and Dockerfile.prod
@@ -21,6 +29,7 @@ cmake = [
   "-DUSE_3DGlauber=ON",
   "-DUSE_FREESTREAM=ON",
   "-DUSE_ROOT=ON",
+  "-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON",
   "-DUSE_JS_CONTRIB=OFF",
   "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
@@ -43,6 +52,7 @@ cmake = [
   "-DUSE_3DGlauber=ON",
   "-DUSE_FREESTREAM=ON",
   "-DUSE_ROOT=ON",
+  "-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON",
   "-DUSE_JS_CONTRIB=OFF",
   "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",
@@ -64,6 +74,7 @@ cmake = [
   "-DUSE_3DGlauber=ON",
   "-DUSE_FREESTREAM=ON",
   "-DUSE_ROOT=ON",
+  "-DCMAKE_DISABLE_FIND_PACKAGE_HEPMC=ON",
   "-DUSE_JS_CONTRIB=OFF",
   "-DUSE_JS_PYJETSCAPE=OFF",
   "-DUSE_JS_FNO_HYDRO=OFF",

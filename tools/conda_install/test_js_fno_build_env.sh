@@ -74,27 +74,25 @@ _check_pip() {
 echo ""
 echo "=== 1. CUDA detection ==="
 
-_detect_cuda() {
-    if command -v nvcc &>/dev/null; then
-        nvcc --version 2>/dev/null \
-            | grep -o 'release [0-9]*\.[0-9]*' \
-            | grep -o '[0-9]*\.[0-9]*'
-    elif command -v nvidia-smi &>/dev/null; then
-        nvidia-smi 2>/dev/null \
-            | grep 'CUDA Version' \
-            | grep -o '[0-9]*\.[0-9]*' \
-            | head -1
-    fi
+# The same choice as the install script: from the NVIDIA driver, not from an installed nvcc
+#   driver CUDA >= 13 -> 13.0, driver CUDA 12.x -> 12.6, no driver -> none
+_driver_cuda() {
+    command -v nvidia-smi &>/dev/null || return 0
+    nvidia-smi 2>/dev/null | grep -o 'CUDA Version: *[0-9]*\.[0-9]*' | grep -o '[0-9]*\.[0-9]*' | head -1
 }
 
 if [[ -z "${1:-}" ]]; then
-    _detected="$(_detect_cuda)"
-    if [[ -n "${_detected}" ]]; then
-        CUDA_VERSION="${_detected}"
-        _ok "Auto-detected CUDA ${CUDA_VERSION}"
+    _drv="$(_driver_cuda)"
+    if [[ -z "${_drv}" ]]; then
+        CUDA_VERSION="none"
+        _warn "No NVIDIA driver found — will use CPU/MPS mode"
+    elif (( ${_drv%%.*} >= 13 )); then
+        CUDA_VERSION="13.0"; _ok "The driver runs CUDA ${_drv}: CUDA ${CUDA_VERSION}"
+    elif (( ${_drv%%.*} == 12 )); then
+        CUDA_VERSION="12.6"; _ok "The driver runs CUDA ${_drv}: CUDA ${CUDA_VERSION}"
     else
         CUDA_VERSION="none"
-        _warn "No CUDA detected — will use CPU/MPS mode"
+        _warn "The driver runs CUDA ${_drv} only (CUDA 12 needs R525 or newer) — CPU mode"
     fi
 else
     CUDA_VERSION="$1"
@@ -134,6 +132,21 @@ echo "=== 3. JETSCAPE C++ build dependencies (conda-forge) ==="
 for pkg in cmake make compilers boost-cpp zlib hdf5 pythia8 hepmc3 fastjet gsl openmpi; do
     _check_conda "${pkg}"
 done
+# With CUDA on Linux: conda-forge's nvcc and runtime at PyTorch's CUDA version
+if [[ "${CUDA_VERSION}" != "none" && "$(uname -s)" == "Linux" ]]; then
+    if command -v conda &>/dev/null; then
+        for spec in "cuda-version=${CUDA_VERSION}" "cuda-nvcc=${CUDA_VERSION}" "cuda-cudart-dev=${CUDA_VERSION}"; do
+            if conda search -c conda-forge --override-channels "${spec}" &>/dev/null 2>&1; then
+                _ok   "conda-forge: ${spec}"
+            else
+                _fail "conda-forge: ${spec} — not found"
+            fi
+        done
+    else
+        for pkg in cuda-version cuda-nvcc cuda-cudart-dev; do _check_conda "${pkg}"; done
+        _warn "conda-forge: the CUDA ${CUDA_VERSION} versions not checked without conda"
+    fi
+fi
 
 # ---------------------------------------------------------------------------
 # 4. ROOT (conda-forge)
@@ -192,7 +205,8 @@ fi
 echo ""
 echo "=== 7. pip-only packages ==="
 
-_check_pip neuraloperator
+_check_pip pelicanfs
+_check_pip aiowebdav2
 _check_pip uproot
 _check_pip awkward
 _check_pip particle
@@ -204,6 +218,19 @@ _check_pip imageio-ffmpeg
 
 if [[ "$(uname -s)-$(uname -m)" == "Darwin-arm64" ]]; then
     _check_pip mlx      # Apple Silicon only
+fi
+
+# ---------------------------------------------------------------------------
+# 8. glacierfno and its 4D neuraloperator (glacier-ml-fno, from GitHub at the install script's tag)
+# ---------------------------------------------------------------------------
+echo ""
+echo "=== 8. glacierfno (glacier-ml-fno) ==="
+_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_REF="$(grep -m1 '^GLACIER_ML_FNO_REF=' "${_HERE}/install_js_fno_build_minimal.sh" | cut -d'"' -f2)"
+if git ls-remote --exit-code --tags https://github.com/glacier-hic/glacier-ml-fno.git "${_REF}" &>/dev/null; then
+    _ok   "glacier-ml-fno: tag ${_REF}"
+else
+    _fail "glacier-ml-fno: tag ${_REF} — not found (or GitHub unreachable)"
 fi
 
 # ---------------------------------------------------------------------------
