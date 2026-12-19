@@ -21,6 +21,10 @@ stack was js-contrib's: its release notes are in
   6.36. (First 12.6: its nvcc needs GCC 13, with which conda-forge's ROOT is 6.34, too old for
   pyglacier's C++ RNTuple writers; an explicit `12.6` still gets GCC 13 and ROOT 6.34.)
 - **The dry run finds a conda that isn't on `PATH`**, as the install scripts do.
+- **macOS:** the build script stopped at the C++ install with `_CUDA_PKGS[@]: unbound variable`:
+  macOS runs `bash` 3.2, for which an empty array under `set -u` is unbound (the Mac has no CUDA
+  packages). 3dMCGlauber `1792dd3` (glacier-hic/3dMCGlauber#2): the libtool sed of
+  `get_LHAPDF.sh` works with macOS's BSD sed.
 - **glacierfno and pelicanfs by default:** glacier-ml-fno's inference package (`glacier-v0.5.0`)
   with its 4D neuraloperator, which replaces PyPI's (no 4D models), and pelicanfs for `osdf://`.
   `JS_FNO_NO_GLACIERFNO=1` skips it, `JS_FNO_GLACIER_ML_FNO=<dir>` installs it editable from a
