@@ -53,6 +53,13 @@ stack was js-contrib's: its release notes are in
   stops at its first error, and downloads with curl where wget is missing.
 - `pyglacier/__init__.py`: the import-order comment says that no order helps PyPI's macOS torch.
 
+### Docs
+
+- **The analyses in a source build need no `use_tree.sh`:** `js_fno` has the checkout's
+  pyglacier and glacier-contrib, and `pyglacier.paths` finds `production/` and the build. The
+  step is gone from the Source build, home, first-event and Analyse pages; `use_tree.sh` (fixed
+  for 1.3's `external/glacier-contrib` in glacier-hic/glacier-analysis#16) is for another tree.
+
 ### Build presets
 
 - **X-SCAPE's own HepMC writers are no longer built** by the `cuda`, `metal` and `cpu` presets

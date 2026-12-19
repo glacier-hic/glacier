@@ -198,7 +198,7 @@ same environment as this directory:
 |---|---|---|
 | production container | `$WORK/glacier-analysis` on the host, `/work/glacier-analysis` inside | `docker run --rm --user "$(id -u):$(id -g)" -v "$WORK:/work" -w /work/glacier-analysis IMAGE python ...` (no `--gpus` for analyses) |
 | Mac wheel | `~/glacier-work/glacier-analysis`, next to this copy | in the activated wheel environment |
-| source build | anywhere, e.g. `~/glacier-analysis` | in the build's environment, after `source <clone>/env/use_tree.sh <X-SCAPE tree>` |
+| source build | anywhere, e.g. `~/glacier-analysis` | in the build's environment (`js_fno`, which has the checkout's pyglacier); `source <clone>/env/use_tree.sh <tree>` only for another tree |
 
 If there is no clone, ask before cloning it:
 `git clone https://github.com/glacier-hic/glacier-analysis.git` into the place above. For analysis

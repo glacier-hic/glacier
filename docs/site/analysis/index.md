@@ -105,7 +105,7 @@ scripts and notebooks (everything under `analysis/`, `analysis_root/` and `rivet
 pages) are in that repository: run them from a clone of it. Where the clone goes: for the
 analysis venv, it is the clone the venv was made from; for the container, cloned on the host
 into the folder mounted at `/work` (`/work/glacier-analysis`); for the Mac wheel,
-`~/glacier-work/glacier-analysis`; for a source build, any clone plus `source env/use_tree.sh <glacier checkout>`.
+`~/glacier-work/glacier-analysis`; for a source build, any clone, run in `js_fno`.
 `~/glacier-analysis` on these pages stands for it. glacier-analysis needs GLACIER. The production notebooks (`jet_wake.ipynb`) and the converters are
 GLACIER's production drivers, the `pythonic/` notebooks its examples: your `glacier-examples`
 copy (`production/`, `examples/`), or `$(python -c 'from pyglacier import paths;
