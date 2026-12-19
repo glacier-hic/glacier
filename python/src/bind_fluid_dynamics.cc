@@ -369,7 +369,10 @@ public:
     bulk_info.data.clear();
     bulk_info.data.shrink_to_fit();
     bulk_info.data_vector.assign(ncell * F, 0.0f);
-    bulk_info.data_info = names;
+    // SetDataInfo, not data_info = names: it also resolves the names once
+    // (data_ids). Without them every cell read (GetFluidCell, the
+    // SurfaceFinder's node table and interpolation) looks each name up again.
+    bulk_info.SetDataInfo(names);
 
     const float *ptr = static_cast<float *>(buf.ptr);
     // input is C-contiguous [f][ix][iy][ieta][itau]
