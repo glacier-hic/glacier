@@ -4001,19 +4001,19 @@ productions and the analyses against a reference run: the check every change to 
 <h2 id="7-the-analyses-glacier-analysis">7. The analyses (glacier-analysis)<a class="headerlink" href="#7-the-analyses-glacier-analysis" title="Permanent link">¶</a></h2>
 <p>The physics analyses are in <a href="https://github.com/glacier-hic/glacier-analysis">glacier-analysis</a>, not in
 glacier, and it has versions of its own: <code>main</code>, and tags for publications. Clone it anywhere
-and point a shell at the checkout with its <code>env/use_tree.sh</code>. (The manifest pins one of its
+and run its scripts in <code>js_fno</code>: the environment has this checkout's <code>pyglacier</code> and
+glacier-contrib, and <code>pyglacier.paths</code> finds its <code>production/</code> and build. (The manifest pins one of its
 commits only as a test fixture for GLACIER's gate: <code>tools/glacier fetch --only glacier-analysis</code>
 puts it in <code>external/glacier-analysis</code>; it is not the one to work with.)</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>/path/to/glacier<span class="w">        </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau<span class="w">   </span><span class="c1"># the first event</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5<span class="w">          </span><span class="c1"># a jet production</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau<span class="w">   </span><span class="c1"># the first event</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5<span class="w">          </span><span class="c1"># a jet production</span>
 </code></pre></div>
-<p><code>use_tree.sh</code> sets <code>PYTHONPATH</code>, <code>JS_EXAMPLE</code> (the checkout's drivers, for the scripts that make
-their own input files) and <code>JETSCAPE_BUILD</code> for this shell, and installs nothing; source it
-again to switch trees. The other way, an editable install into the environment, and the details:
-<a href="../analysis-env/#a-glacier-source-build">Analysis environment</a>.</p>
+<p>For another tree than the environment's own (a second checkout or worktree, another build
+directory), glacier-analysis's <code>source env/use_tree.sh &lt;tree&gt; [BUILD_DIR]</code> points one shell at
+it: it sets <code>PYTHONPATH</code>, <code>JS_EXAMPLE</code> (the tree's drivers) and <code>JETSCAPE_BUILD</code>, and installs
+nothing. Details: <a href="../analysis-env/#a-glacier-source-build">Analysis environment</a>.</p>
 <h2 id="the-dev-container-linux-nvidia">The dev container (Linux, NVIDIA)<a class="headerlink" href="#the-dev-container-linux-nvidia" title="Permanent link">¶</a></h2>
 <p>On Linux with an NVIDIA GPU, the dev image <code>ghcr.io/glacier-hic/glacier-dev</code> holds the same build
 environment as <code>js_fno</code>, ready-made: CUDA, a conda environment (<code>xscape</code>, already on <code>PATH</code>),

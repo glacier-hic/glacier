@@ -122,11 +122,10 @@ conda activate js_fno
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
-source ~/glacier-analysis/env/use_tree.sh "$PWD"
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda environment; the clone is needed once, and `use_tree.sh` points glacier-analysis at this checkout. Building it: [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).
+In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda environment, which has the checkout's `pyglacier` installed; the clone is needed once. Building it: [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).
 
 **Any computer (analysis only):**
 

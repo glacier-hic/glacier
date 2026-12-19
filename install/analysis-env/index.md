@@ -132,17 +132,17 @@ Inside, the image's `pyglacier` points the analyses at the image's drivers, so n
 
 ## A GLACIER source build
 
-A [source build](https://glacier-hic.github.io/glacier/install/source/index.md)'s install script installs its checkout's `pyglacier` package into the conda environment (`js_fno`, `fno_env_mlx`) as an editable package (B below, already done), so the analyses run in it as they are. To use another checkout in a shell (a second one, a worktree), A points that shell at it:
+A [source build](https://glacier-hic.github.io/glacier/install/source/index.md)'s install script installs its checkout's `pyglacier` package and glacier-contrib into the conda environment (`js_fno`) as editable packages (B below, already done), and `pyglacier.paths` finds the checkout's `production/` and build: the analyses run in it as they are, with no `use_tree.sh`. To use another checkout in a shell (a second one, a worktree, another build directory), A points that shell at it:
 
 **A. `use_tree.sh`, per shell.** It points the current shell at one tree, in front of the installed one, and installs nothing:
 
 ```bash
 conda activate js_fno
-source ~/glacier-analysis/env/use_tree.sh ~/glacier                # [BUILD_DIR], default external/xscape/build_gpu
+source ~/glacier-analysis/env/use_tree.sh ~/other-glacier          # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/glacier-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
-It sets `PYTHONPATH` (the checkout's `python/` and glacier-contrib's FastHydro), `JS_EXAMPLE` (its `production/`: the drivers and configs the data-making scripts run) and `JETSCAPE_BUILD`. Source it again with another checkout to switch (a production checkout, a worktree); it works in bash and zsh. The analysis packages come from that environment: add missing ones with conda, not pip, which may replace the numpy the checkout's `pyjetscape_core` is built against.
+It sets `PYTHONPATH` (the checkout's `python/` and glacier-contrib's FastHydro, from `external/glacier-contrib`; glacier-analysis after its PR #16 for GLACIER 1.3), `JS_EXAMPLE` (its `production/`: the drivers and configs the data-making scripts run) and `JETSCAPE_BUILD`. Source it again with another checkout to switch (a production checkout, a worktree); it works in bash and zsh. The analysis packages come from that environment: add missing ones with conda, not pip, which may replace the numpy the checkout's `pyjetscape_core` is built against.
 
 **B. Installed once, editable** (what the install script did for its tree; for another tree, or after `JS_FNO_NO_EDITABLE=1`). Only its Python files; the compiled core stays in the tree:
 

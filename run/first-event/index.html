@@ -3513,14 +3513,14 @@ MUSIC runs on the Mac's GPU (Metal) without any setting. LBT needs its tables
 </div>
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>glacier
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>production/config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/glacier-hic/glacier-analysis.git<span class="w"> </span>~/glacier-analysis
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>glacier-prod<span class="w"> </span>jet<span class="w"> </span>--events<span class="w"> </span><span class="m">1</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>production/config/AuAu_JS_tune_AA22_3d.xml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--pthat-min<span class="w"> </span><span class="m">30</span><span class="w"> </span>--pthat-max<span class="w"> </span><span class="m">40</span><span class="w"> </span>--parton-ymax<span class="w"> </span><span class="m">1</span><span class="w"> </span>--outdir<span class="w"> </span>~/glacier-work/out_auau
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/tutorials/first_event.py<span class="w"> </span>~/glacier-work/out_auau
 </code></pre></div>
-<p>In your built glacier checkout; the clone is needed once, and <code>use_tree.sh</code> points glacier-analysis
-at this checkout. In the environment it was built in, with the <code>pyglacier</code> package importable
+<p>In your built glacier checkout; the clone is needed once. In the environment it was built in,
+which has the checkout's <code>pyglacier</code> package installed
 (<a href="../../install/source/">Source build</a>); <code>glacier-prod</code> runs the checkout's driver. The driver
 finds the checkout it sits in and runs its
 build <code>external/xscape/build_gpu</code>, or the one <code>$JETSCAPE_BUILD</code> names (<code>--build DIR</code>

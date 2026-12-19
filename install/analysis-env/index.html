@@ -3931,17 +3931,19 @@ land in your clone, and mount the production files next to it:</p>
 <code>--out</code> / <code>$OUT</code> (your clone's <code>runs/</code>, or a mounted folder). With Apptainer, <code>--bind</code> instead
 of <code>-v</code>. More, with Jupyter and Apptainer: <a href="../container/#7-the-analyses-glacier-analysis-and-analysis-without-a-gpu">Production container</a> and <a href="https://github.com/glacier-hic/glacier/blob/main/packaging/container/README_Container_Usage.md"><code>README_Container_Usage.md</code></a>.</p>
 <h2 id="a-glacier-source-build">A GLACIER source build<a class="headerlink" href="#a-glacier-source-build" title="Permanent link">¶</a></h2>
-<p>A <a href="../source/">source build</a>'s install script installs its checkout's <code>pyglacier</code> package into
-the conda environment (<code>js_fno</code>, <code>fno_env_mlx</code>) as an editable package (B below, already done),
-so the analyses run in it as they are. To use another checkout in a shell (a second one, a
-worktree), A points that shell at it:</p>
+<p>A <a href="../source/">source build</a>'s install script installs its checkout's <code>pyglacier</code> package and
+glacier-contrib into the conda environment (<code>js_fno</code>) as editable packages (B below, already
+done), and <code>pyglacier.paths</code> finds the checkout's <code>production/</code> and build: the analyses run in
+it as they are, with no <code>use_tree.sh</code>. To use another checkout in a shell (a second one, a
+worktree, another build directory), A points that shell at it:</p>
 <p><strong>A. <code>use_tree.sh</code>, per shell.</strong> It points the current shell at one tree, in front of the
 installed one, and installs nothing:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>~/glacier<span class="w">                </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">source</span><span class="w"> </span>~/glacier-analysis/env/use_tree.sh<span class="w"> </span>~/other-glacier<span class="w">          </span><span class="c1"># [BUILD_DIR], default external/xscape/build_gpu</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-analysis<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>analysis/wake_hadrons.py<span class="w"> </span>/path/to/out<span class="w"> </span>-o<span class="w"> </span>wake_hadrons.h5
 </code></pre></div>
-<p>It sets <code>PYTHONPATH</code> (the checkout's <code>python/</code> and glacier-contrib's FastHydro), <code>JS_EXAMPLE</code>
+<p>It sets <code>PYTHONPATH</code> (the checkout's <code>python/</code> and glacier-contrib's FastHydro, from
+<code>external/glacier-contrib</code>; glacier-analysis after its PR #16 for GLACIER 1.3), <code>JS_EXAMPLE</code>
 (its <code>production/</code>: the drivers and configs the data-making scripts run) and <code>JETSCAPE_BUILD</code>.
 Source it again with another checkout to switch (a production checkout, a worktree); it works
 in bash and zsh. The analysis packages come from that

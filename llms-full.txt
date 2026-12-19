@@ -149,11 +149,10 @@ conda activate js_fno
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
-source ~/glacier-analysis/env/use_tree.sh "$PWD"
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda environment; the clone is needed once, and `use_tree.sh` points glacier-analysis at this checkout. Building it: [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).
+In your glacier checkout, built (`tools/glacier fetch`, `tools/glacier build`), in its conda environment, which has the checkout's `pyglacier` installed; the clone is needed once. Building it: [Source build](https://glacier-hic.github.io/glacier/install/source/index.md).
 
 **Any computer (analysis only):**
 
@@ -259,7 +258,7 @@ flowchart TD
 | **productions**                                                                        | yes                                                                                                       | yes                                                                       | no                                                                                          | yes                                                                                    |
 | **your own scripts, notebooks, Python modules**                                        | yes                                                                                                       | yes                                                                       | reading files only                                                                          | yes                                                                                    |
 | **analysis** (HDF5, uproot, FastJet, Jupyter)                                          | yes                                                                                                       | yes                                                                       | yes                                                                                         | yes                                                                                    |
-| **the analyses** ([glacier-analysis](https://github.com/glacier-hic/glacier-analysis)) | clone on the host into the mounted folder, at `/work/glacier-analysis`                                    | clone next to the examples, `~/glacier-work/glacier-analysis`             | the clone the venv is made from                                                             | a clone, pointed at the tree with `env/use_tree.sh`                                    |
+| **the analyses** ([glacier-analysis](https://github.com/glacier-hic/glacier-analysis)) | clone on the host into the mounted folder, at `/work/glacier-analysis`                                    | clone next to the examples, `~/glacier-work/glacier-analysis`             | the clone the venv is made from                                                             | a clone, run in the `js_fno` environment                                               |
 | **ROOT / PyROOT**                                                                      | no (uproot reads ROOT files)                                                                              | no (uproot reads ROOT files)                                              | optional, next to it                                                                        | yes                                                                                    |
 | **change C++, bindings, `pyglacier`**                                                  | no                                                                                                        | no                                                                        | no                                                                                          | yes                                                                                    |
 | **FNO hydro with PyTorch**                                                             | no PyTorch in the image                                                                                   | no PyTorch in the environment                                             | no                                                                                          | yes                                                                                    |
@@ -368,14 +367,14 @@ The first line activates the environment of the [installation](https://glacier-h
 
 ```bash
 cd glacier
+conda activate js_fno
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml production/config/AuAu_JS_tune_AA22_3d.xml \
   --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
-source ~/glacier-analysis/env/use_tree.sh "$PWD"
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau
 ```
 
-In your built glacier checkout; the clone is needed once, and `use_tree.sh` points glacier-analysis at this checkout. In the environment it was built in, with the `pyglacier` package importable ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)); `glacier-prod` runs the checkout's driver. The driver finds the checkout it sits in and runs its build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR` overrides both).
+In your built glacier checkout; the clone is needed once. In the environment it was built in, which has the checkout's `pyglacier` package installed ([Source build](https://glacier-hic.github.io/glacier/install/source/index.md)); `glacier-prod` runs the checkout's driver. The driver finds the checkout it sits in and runs its build `external/xscape/build_gpu`, or the one `$JETSCAPE_BUILD` names (`--build DIR` overrides both).
 
 Without a copy from glacier-examples
 
@@ -1524,17 +1523,17 @@ Inside, the image's `pyglacier` points the analyses at the image's drivers, so n
 
 ## A GLACIER source build
 
-A [source build](https://glacier-hic.github.io/glacier/install/source/index.md)'s install script installs its checkout's `pyglacier` package into the conda environment (`js_fno`, `fno_env_mlx`) as an editable package (B below, already done), so the analyses run in it as they are. To use another checkout in a shell (a second one, a worktree), A points that shell at it:
+A [source build](https://glacier-hic.github.io/glacier/install/source/index.md)'s install script installs its checkout's `pyglacier` package and glacier-contrib into the conda environment (`js_fno`) as editable packages (B below, already done), and `pyglacier.paths` finds the checkout's `production/` and build: the analyses run in it as they are, with no `use_tree.sh`. To use another checkout in a shell (a second one, a worktree, another build directory), A points that shell at it:
 
 **A. `use_tree.sh`, per shell.** It points the current shell at one tree, in front of the installed one, and installs nothing:
 
 ```bash
 conda activate js_fno
-source ~/glacier-analysis/env/use_tree.sh ~/glacier                # [BUILD_DIR], default external/xscape/build_gpu
+source ~/glacier-analysis/env/use_tree.sh ~/other-glacier          # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/glacier-analysis && python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5
 ```
 
-It sets `PYTHONPATH` (the checkout's `python/` and glacier-contrib's FastHydro), `JS_EXAMPLE` (its `production/`: the drivers and configs the data-making scripts run) and `JETSCAPE_BUILD`. Source it again with another checkout to switch (a production checkout, a worktree); it works in bash and zsh. The analysis packages come from that environment: add missing ones with conda, not pip, which may replace the numpy the checkout's `pyjetscape_core` is built against.
+It sets `PYTHONPATH` (the checkout's `python/` and glacier-contrib's FastHydro, from `external/glacier-contrib`; glacier-analysis after its PR #16 for GLACIER 1.3), `JS_EXAMPLE` (its `production/`: the drivers and configs the data-making scripts run) and `JETSCAPE_BUILD`. Source it again with another checkout to switch (a production checkout, a worktree); it works in bash and zsh. The analysis packages come from that environment: add missing ones with conda, not pip, which may replace the numpy the checkout's `pyjetscape_core` is built against.
 
 **B. Installed once, editable** (what the install script did for its tree; for another tree, or after `JS_FNO_NO_EDITABLE=1`). Only its Python files; the compiled core stays in the tree:
 
@@ -1860,17 +1859,16 @@ Most of the Python tooling is tested without a build; the tests that need the co
 
 ## 7. The analyses (glacier-analysis)
 
-The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in glacier, and it has versions of its own: `main`, and tags for publications. Clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`. (The manifest pins one of its commits only as a test fixture for GLACIER's gate: `tools/glacier fetch --only glacier-analysis` puts it in `external/glacier-analysis`; it is not the one to work with.)
+The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in glacier, and it has versions of its own: `main`, and tags for publications. Clone it anywhere and run its scripts in `js_fno`: the environment has this checkout's `pyglacier` and glacier-contrib, and `pyglacier.paths` finds its `production/` and build. (The manifest pins one of its commits only as a test fixture for GLACIER's gate: `tools/glacier fetch --only glacier-analysis` puts it in `external/glacier-analysis`; it is not the one to work with.)
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 conda activate js_fno
-source ~/glacier-analysis/env/use_tree.sh /path/to/glacier        # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau   # the first event
 python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5          # a jet production
 ```
 
-`use_tree.sh` sets `PYTHONPATH`, `JS_EXAMPLE` (the checkout's drivers, for the scripts that make their own input files) and `JETSCAPE_BUILD` for this shell, and installs nothing; source it again to switch trees. The other way, an editable install into the environment, and the details: [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#a-glacier-source-build).
+For another tree than the environment's own (a second checkout or worktree, another build directory), glacier-analysis's `source env/use_tree.sh <tree> [BUILD_DIR]` points one shell at it: it sets `PYTHONPATH`, `JS_EXAMPLE` (the tree's drivers) and `JETSCAPE_BUILD`, and installs nothing. Details: [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#a-glacier-source-build).
 
 ## The dev container (Linux, NVIDIA)
 
@@ -4335,7 +4333,7 @@ flowchart TB
 | **the production container**         | re-hadronizing stored surfaces (`hadronize.py`: more oversamples, other iSS settings), which needs X-SCAPE                   | [Production container](https://glacier-hic.github.io/glacier/install/container/index.md)                                                                                      |
 | **a GLACIER source build**           | developers: the analyses with the tree's own readers and build                                                               | [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#a-glacier-source-build)                                                                    |
 
-**The analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).** The analysis scripts and notebooks (everything under `analysis/`, `analysis_root/` and `rivet_ana/` on these pages) are in that repository: run them from a clone of it. Where the clone goes: for the analysis venv, it is the clone the venv was made from; for the container, cloned on the host into the folder mounted at `/work` (`/work/glacier-analysis`); for the Mac wheel, `~/glacier-work/glacier-analysis`; for a source build, any clone plus `source env/use_tree.sh <glacier checkout>`. `~/glacier-analysis` on these pages stands for it. glacier-analysis needs GLACIER. The production notebooks (`jet_wake.ipynb`) and the converters are GLACIER's production drivers, the `pythonic/` notebooks its examples: your `glacier-examples` copy (`production/`, `examples/`), or `$(python -c 'from pyglacier import paths; print(paths.production_dir())')` (and `paths.examples_dir()`) in any setup.
+**The analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis).** The analysis scripts and notebooks (everything under `analysis/`, `analysis_root/` and `rivet_ana/` on these pages) are in that repository: run them from a clone of it. Where the clone goes: for the analysis venv, it is the clone the venv was made from; for the container, cloned on the host into the folder mounted at `/work` (`/work/glacier-analysis`); for the Mac wheel, `~/glacier-work/glacier-analysis`; for a source build, any clone, run in `js_fno`. `~/glacier-analysis` on these pages stands for it. glacier-analysis needs GLACIER. The production notebooks (`jet_wake.ipynb`) and the converters are GLACIER's production drivers, the `pythonic/` notebooks its examples: your `glacier-examples` copy (`production/`, `examples/`), or `$(python -c 'from pyglacier import paths; print(paths.production_dir())')` (and `paths.examples_dir()`) in any setup.
 
 The venv installs PyJetscape's pure-Python readers (pyglacier.hadrons_h5, pyglacier.particlize_h5, ...), h5py with `hdf5plugin` (the files are Blosc-compressed), uproot, awkward, scikit-hep `fastjet`, matplotlib and Jupyter, and it sets `MUSIC_EOS_TABLE` for converting energy density to temperature.
 

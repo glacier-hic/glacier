@@ -193,17 +193,16 @@ Most of the Python tooling is tested without a build; the tests that need the co
 
 ## 7. The analyses (glacier-analysis)
 
-The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in glacier, and it has versions of its own: `main`, and tags for publications. Clone it anywhere and point a shell at the checkout with its `env/use_tree.sh`. (The manifest pins one of its commits only as a test fixture for GLACIER's gate: `tools/glacier fetch --only glacier-analysis` puts it in `external/glacier-analysis`; it is not the one to work with.)
+The physics analyses are in [glacier-analysis](https://github.com/glacier-hic/glacier-analysis), not in glacier, and it has versions of its own: `main`, and tags for publications. Clone it anywhere and run its scripts in `js_fno`: the environment has this checkout's `pyglacier` and glacier-contrib, and `pyglacier.paths` finds its `production/` and build. (The manifest pins one of its commits only as a test fixture for GLACIER's gate: `tools/glacier fetch --only glacier-analysis` puts it in `external/glacier-analysis`; it is not the one to work with.)
 
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-analysis
 conda activate js_fno
-source ~/glacier-analysis/env/use_tree.sh /path/to/glacier        # [BUILD_DIR], default external/xscape/build_gpu
 cd ~/glacier-analysis && python analysis/tutorials/first_event.py ~/glacier-work/out_auau   # the first event
 python analysis/wake_hadrons.py /path/to/out -o wake_hadrons.h5          # a jet production
 ```
 
-`use_tree.sh` sets `PYTHONPATH`, `JS_EXAMPLE` (the checkout's drivers, for the scripts that make their own input files) and `JETSCAPE_BUILD` for this shell, and installs nothing; source it again to switch trees. The other way, an editable install into the environment, and the details: [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#a-glacier-source-build).
+For another tree than the environment's own (a second checkout or worktree, another build directory), glacier-analysis's `source env/use_tree.sh <tree> [BUILD_DIR]` points one shell at it: it sets `PYTHONPATH`, `JS_EXAMPLE` (the tree's drivers) and `JETSCAPE_BUILD`, and installs nothing. Details: [Analysis environment](https://glacier-hic.github.io/glacier/install/analysis-env/#a-glacier-source-build).
 
 ## The dev container (Linux, NVIDIA)
 
