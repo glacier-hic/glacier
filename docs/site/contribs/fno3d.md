@@ -336,7 +336,7 @@ with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (about 13 GB in all); tw
 such card do not. Two events per forward pass (as `predict.py` does) take 18.7 GB allocated,
 27.7 GB reserved; the job predicts one at a time. Training does not fit on a 24 GB card.
 
-On an **RTX 3090** (24 GB; source build in `js_fno`, CUDA 12.6 on driver R550, 5 OpenMP
+On an **RTX 3090** (24 GB; source build in `js_fno`, CUDA 12.9 and PyTorch 2.13 on driver R550, 5 OpenMP
 threads, GPU string fill, 10 iSS samples; 3 events, 2026-12-18): 10.1 GB allocated by the FNO,
 11.75 GB in use on the card at the peak. Per event after the first:
 
@@ -344,10 +344,10 @@ threads, GPU string fill, 10 iSS samples; 3 events, 2026-12-18): 10.1 GB allocat
 |---|---|
 | string stage | 0.4–0.5 s |
 | hand-off | 0.1 s |
-| FNO prediction | 1.0 s (4.6 s for the first event, with loading the model) |
+| FNO prediction | 1.0 s (4.2–4.6 s for the first event, with loading the model) |
 | load (T, P, s) | 1.2 s |
-| SurfaceFinder | 2.1 s |
-| iSS, 10 samples | 0.8–0.9 s |
+| SurfaceFinder | 2.1–2.2 s |
+| iSS, 10 samples | 0.7–0.8 s |
 
 A machine with two such cards runs two jobs, one per card (`CUDA_VISIBLE_DEVICES`).
 

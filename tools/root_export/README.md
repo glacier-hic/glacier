@@ -144,7 +144,7 @@ difference. 2026-10-16: identical on a Z+jet campaign job (all particles, 12-bit
 ## Converter usage
 
 ```bash
-conda activate js_fno                                  # ROOT 6.34 (CUDA 12) or 6.36, uproot 5.7
+conda activate js_fno                                  # ROOT 6.36, uproot 5.7
 python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root           # RNTuple
 python -m pyglacier.root_out RUN_hadrons_bulk_jet.h5 -o RUN_bulk_jet.root --format ttree
                                                        # for ROOT < 6.34

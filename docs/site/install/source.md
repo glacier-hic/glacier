@@ -73,8 +73,8 @@ bash tools/conda_install/test_js_fno_build_env.sh          # dry run: is every p
 === "Linux"
 
     ```bash
-    bash tools/conda_install/install_js_fno_build_minimal.sh        # CUDA from the driver: 13.0 or 12.6
-    # bash tools/conda_install/install_js_fno_build_minimal.sh 12.6 # or force a CUDA version
+    bash tools/conda_install/install_js_fno_build_minimal.sh        # CUDA from the driver: 13.0 or 12.9
+    # bash tools/conda_install/install_js_fno_build_minimal.sh 12.9 # or force a CUDA version
     conda activate js_fno
     ```
 
@@ -97,7 +97,7 @@ argument (`none` on a Mac). The install script then creates the environment (Pyt
 | layer | packages |
 |---|---|
 | C++ build | cmake, make, compilers, boost-cpp, zlib, hdf5, pythia8, hepmc3, fastjet, gsl, openmpi |
-| CUDA (Linux) | conda-forge's `cuda-nvcc` and `cuda-cudart-dev` at PyTorch's CUDA version (`cuda-version=12.6` or `13.0`), pinned in the environment's `conda-meta/pinned` so later installs keep it; with CUDA 12.6 the compilers are GCC 13, which its nvcc accepts, and ROOT is then 6.34 (6.36 needs GCC 14) |
+| CUDA (Linux) | conda-forge's `cuda-nvcc` and `cuda-cudart-dev` at PyTorch's CUDA version (`cuda-version=12.9` or `13.0`), pinned in the environment's `conda-meta/pinned` so later installs keep it; GCC 14 and ROOT 6.36 with either. A CUDA below 12.8 given as the argument (e.g. `12.6`) gets GCC 13, which its nvcc needs, and then ROOT 6.34: that reads RNTuple, but pyglacier's C++ RNTuple writers (`root_out`'s ROOT writers) need 6.36 |
 | ROOT | `root>=6.34,<6.38` from conda-forge |
 | PyTorch | torch, torchvision: CUDA wheels from download.pytorch.org, or CPU/MPS wheels with `none` |
 | analysis and tests | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio |
@@ -106,16 +106,17 @@ argument (`none` on a Mac). The install script then creates the environment (Pyt
 | the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.5.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](../contribs/fno3d.md)) |
 
 The CUDA version comes from the driver, not from an `nvcc` on the system: a driver for CUDA 13
-(R580 on: the GB10, GH200, Blackwell) gets 13.0 (`cu130`), one for CUDA 12.x gets 12.6
-(`cu126`, the newest PyTorch's CUDA 12 wheels). CUDA's minor-version compatibility runs 12.6
-on any 12.x driver, e.g. R550 (CUDA 12.4). MUSIC and PyTorch then use one CUDA runtime, so
+(R580 on: the GB10, GH200, Blackwell) gets 13.0 (`cu130`), one for CUDA 12.x gets 12.9
+(`cu129`): the newest CUDA 12 whose nvcc takes GCC 14, which ROOT 6.36 needs (PyTorch 2.13 has
+`cu129` wheels; 2.14 only `cu126`, whose nvcc needs GCC 13). CUDA's minor-version compatibility
+runs 12.9 on any 12.x driver, e.g. R550 (CUDA 12.4). MUSIC and PyTorch then use one CUDA runtime, so
 they import in either order.
 
 Arguments and settings, the same for all install scripts:
 
 | | |
 |---|---|
-| 1st argument | the CUDA of the environment (`12.6`, `13.0`): PyTorch's wheels and, on Linux, conda-forge's nvcc and runtime of that version; or `none`; omitted: from the driver |
+| 1st argument | the CUDA of the environment (`12.9`, `13.0`): PyTorch's wheels and, on Linux, conda-forge's nvcc and runtime of that version; or `none`; omitted: from the driver |
 | 2nd argument | where to install Miniconda if no conda is found (default `~/miniconda3`) |
 | `JS_FNO_ENV_NAME=<name>` | another environment name, e.g. a new install next to a working `js_fno` |
 | `JS_FNO_FORCE=1` | replace an existing environment of that name (otherwise the script stops) |
