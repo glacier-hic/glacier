@@ -16,13 +16,13 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
-commit = "0ce7f28f2a44a2cf01d8a65820ae0a2628ea2f9b"
+commit = "46569924cd182b47b9f4deab8a1ac14cd11422a7"
 path = "external/xscape"
 
 [components.music4gpu]
 repo = "https://github.com/glacier-hic/MUSIC4GPU.git"
 ref = "XSCAPE"
-commit = "071e99701d01c9be64abb2395e79632a0f8e47e3"
+commit = "d4577ca1290e8504f0961f5b6d5033446a734b84"
 path = "external/xscape/external_packages/music4gpu"
 post = [
   "cd EOS && bash download_hotQCD.sh SMASH_binary",
@@ -64,7 +64,7 @@ path = "external/xscape/external_packages/freestream-milne"
 # until 2.0.
 repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
-commit = "5228f119837d0b15545df5ec71a20be4767679e3"
+commit = "fcf2e0d0c6f184199570e4c5f145985c86a48f98"
 path = "external/glacier-contrib"
 old_paths = ["external/xscape/external_packages/js-contrib"]
 
@@ -85,7 +85,7 @@ data = ["../LBT-tables/*"]
 # Called js-analysis up to 1.1.0 (the name still works until 2.0, its old path is moved).
 repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
-commit = "3021339649a4bced0f75a72f85b0d894dbaa5e62"
+commit = "71f40a74446b9117a8dfd721e4f4c66a8ec68de1"
 path = "external/glacier-analysis"
 old_paths = ["external/js-analysis"]
 test_fixture = true

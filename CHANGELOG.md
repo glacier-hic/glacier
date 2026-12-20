@@ -24,7 +24,16 @@ stack was js-contrib's: its release notes are in
   mid-rapidity in yields, ⟨pT⟩, v₂ and v₃. Navier–Stokes alone suffices for Π but not for π
   (1.5× too large, 3–10× before τ = 2 fm/c). CPU (OpenMP): 1.9 s per surface on one thread,
   0.6 s on five (M3 Max); the GPU, opt-in (`gpu=True`; music4gpu `HistoryViscousGPU`, Metal
-  and CUDA, float, 1e-6 of the CPU's values): 0.08–0.13 s. Off unless called.
+  and CUDA, float, 1e-6 of the CPU's values): 0.08–0.13 s. Off unless called. X-SCAPE
+  `4656992` (glacier-hic/X-SCAPE#15), MUSIC4GPU `d4577ca` (glacier-hic/MUSIC4GPU#32).
+- **The FNO route, opt-in** (glacier-contrib `fcf2e0d`, glacier-hic/glacier-contrib#124):
+  `--viscous` / `--viscous-gpu` in `run_fno_live.py` and `hadronize_evolution.py` (the module's
+  `<viscous>`), the transport parameters from the file's production XML or the training
+  production's string stage; the hadron files record `surface_ideal` and `viscous`. Off by
+  default until the FNO's viscous hadrons have been compared with MUSIC's. On the GB10 0.4 s
+  per event on the CPU, 0.09 s on the GPU.
+- **glacier-analysis `71f40a7`** (glacier-hic/glacier-analysis#17): `hydro_hist_vs_surface`'s
+  `hist_visc` variant (the viscous terms rebuilt from the history; `--viscous-gpu`).
 
 
 ### Changed
@@ -189,7 +198,7 @@ stack was js-contrib's: its release notes are in
   (100 events) the history's hadrons had dN/dη falling with |η| (0.95 of MUSIC's at η = 4)
   and v₂, v₃ 3–5 % low; with the fix dN/dη is within 1.3 % up to |η| = 3 and v₂, v₃ within
   1 %. `get()` and `GetInterpolated()` still agree bit for bit; `set_milne_velocity(False)`
-  restores the old interpolation.
+  restores the old interpolation (X-SCAPE `4656992`, glacier-hic/X-SCAPE#15).
 - **Reading decayed hadrons: a Σ⁰ whose rounded mass is below Λγ** (`pyglacier.decays`). A
   hadron keeps its own mass √(E² − p²) when it is within 10 % of the PDG mass; with
   `--keep-bits-p` rounding, very forward Σ⁰ (|y| ≈ 4) came out at 1.102–1.114 GeV, within
