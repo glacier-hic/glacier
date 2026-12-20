@@ -628,13 +628,15 @@ public:
   // stores the result in the protected surfaceCellVector_ member so that
   // the framework can retrieve it via getSurfaceCellVector().
   void find_freezeout_surface(Jetscape::real T_sw, Jetscape::real dtau = 0.,
-                              Jetscape::real dx = 0., Jetscape::real deta = 0.) {
+                              Jetscape::real dx = 0., Jetscape::real deta = 0.,
+                              bool gpu = false) {
     clearSurfaceCellVector();
     SurfaceFinderParams params;
     params.T_sw = T_sw;
     params.dtau = dtau;
     params.dx = dx;
     params.deta = deta;
+    params.gpu = gpu;
     FindSurfaceFromEvolution(params, surfaceCellVector_);
   }
 };
@@ -1147,8 +1149,8 @@ void bind_fluid_dynamics(py::module_ &m) {
       // ── Freeze-out surface ─────────────────────────────────────────────────
       .def("find_freezeout_surface",
            [](PyFluidDynamics &fd, Jetscape::real T_sw, Jetscape::real dtau,
-              Jetscape::real dx, Jetscape::real deta) {
-             fd.find_freezeout_surface(T_sw, dtau, dx, deta);
+              Jetscape::real dx, Jetscape::real deta, bool gpu) {
+             fd.find_freezeout_surface(T_sw, dtau, dx, deta, gpu);
            },
            R"pbdoc(
              Find the iso-temperature freeze-out surface and store it.
@@ -1165,9 +1167,14 @@ void bind_fluid_dynamics(py::module_ &m) {
              dtau, dx, deta : float, optional
                  Cornelius lattice spacing (dy = dx).  0 keeps SurfaceFinder's
                  defaults (0.1 fm, 0.2 fm, 0.2).
+             gpu : bool, optional
+                 3+1D: search on the GPU (SurfaceFinder::set_gpu; a GPU build with
+                 MUSIC, the lattice the stored grid), else on the CPU with a
+                 warning.  Float Cornelius: the same cubes, the surface to float
+                 rounding.
            )pbdoc",
            py::arg("T_sw"), py::arg("dtau") = 0., py::arg("dx") = 0.,
-           py::arg("deta") = 0.)
+           py::arg("deta") = 0., py::arg("gpu") = false)
       // ── clear evolution data ───────────────────────────────────────────────
       .def("clear_up_evolution_data",
            &FluidDynamics::clear_up_evolution_data,
