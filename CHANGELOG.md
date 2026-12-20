@@ -76,11 +76,14 @@ stack was js-contrib's: its release notes are in
   `eos_interp_numpy_like`; the FMA that clang's numpy uses or not), the interval by index on the
   uniform hotQCD table, and the copy into record order per (x, y, η) run, in parallel. Its speed
   limit tests every cell's speed in one pass (`speed_above`) and changes only those over c on their
-  flat indices; `edge_report` evaluates T only on the edges. The load per event (M3 Max, 5 threads)
-  0.88 → 0.16 s; the same `bulk_info` and hadron files as before.
+  flat indices; `edge_report` evaluates T only on the edges. The load per event (5 threads):
+  M3 Max 0.88 → 0.16 s, GB10 0.78 → 0.24 s; the same `bulk_info` and hadron files as before on
+  both (the M3 Max's numpy fuses the slope term, the GB10's does not: the probe picks each).
+  4 FNO jet jobs side by side on the GB10: 1,519 → 1,706 events/h; one job alone 4.15 → 3.60 s
+  per event.
 - **The FNO route's freeze-out surface on the GPU, opt-in (`run_fno_live.py --surface-gpu`):**
-  X-SCAPE's `SurfaceFinder` (`set_gpu`, `SurfaceFinderParams::gpu`; X-SCAPE `1716781`) hands the
-  3+1D crossing test and Cornelius to MUSIC4GPU's new `IsosurfaceGPU` (`a2017cc`; Metal and CUDA;
+  X-SCAPE's `SurfaceFinder` (`set_gpu`, `SurfaceFinderParams::gpu`; X-SCAPE `0187f9a`) hands the
+  3+1D crossing test and Cornelius to MUSIC4GPU's new `IsosurfaceGPU` (`0792955`; Metal and CUDA;
   the same flat Cornelius in float as MUSIC's own GPU surface): the same cubes (the test exact),
   the fields at the elements, the cells and their order as on the CPU. Only where the lattice is
   the stored grid (PyFnoHydro3d's default) and the node temperatures are finite; otherwise it says
@@ -89,8 +92,10 @@ stack was js-contrib's: its release notes are in
   seed 11): the same cell count in every event (55,786,044), the energy through the surface within
   3e-6 (median), the surface 0.40 → 0.17 s per event; bulk hadrons within sampling noise (a second
   CPU sampling with another iSS seed differs as much); the noise-free Cooper-Frye v2, v3 and
-  π⁺ yield of the two surfaces agree to 1e-8. With both changes an FNO event takes 2.3 s on the
-  M3 Max (3.6 s before).
+  π⁺ yield of the two surfaces agree to 1e-8. GB10 (CUDA): the same cell counts, the energy
+  within 5e-6, the surface 0.54 → 0.24 s per event; one job 3.60 → 3.33 s per event, 4 jobs
+  1,706 → 1,738 events/h (within the noise: the GPU is then 87 % busy), so it stays opt-in, as
+  MUSIC's. With both changes an FNO event takes 2.3 s on the M3 Max (3.6 s before).
 - **MUSIC's freeze-out surface on the GPU, opt-in (`--surface-gpu`):** MUSIC4GPU `69615b6`
   (glacier-hic/MUSIC4GPU#29, #30; FreezeoutGPU, Metal and CUDA;
   [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/69615b60246ca41dbe520ea3555f662468eabeee/docs/FreezeoutGPU.md)),

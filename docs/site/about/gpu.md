@@ -488,7 +488,13 @@ side, with bit-identical output:
   (0.20–0.24 s per event).
 - **The FNO route's SurfaceFinder** reads the stored evolution directly instead of looking
   every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10,
-  1.43 → 0.40 s on the M3 Max (5 threads).
+  1.43 → 0.40 s on the M3 Max (5 threads). With `run_fno_live.py --surface-gpu` its
+  crossing test and Cornelius run on the GPU (MUSIC4GPU's `IsosurfaceGPU`, opt-in, float):
+  0.54 → 0.24 s on the GB10, 0.40 → 0.17 s on the M3 Max.
+- **The FNO route's load** (T, P, s from the EoS and the copy into `bulk_info`) in one
+  compiled pass, bit-identical: 0.78 → 0.24 s per event on the GB10, 0.88 → 0.16 s on the
+  M3 Max; 4 FNO jobs on the GB10 1,519 → 1,706 events/h
+  ([3+1D FNO hydro](../contribs/fno3d.md#compared-with-music)).
 - **MUSIC_2 restarts from MUSIC_1's state** at the step before the first droplet, instead of
   re-running the early evolution (two-stage job −19 % wall time, on by default).
 - **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was
