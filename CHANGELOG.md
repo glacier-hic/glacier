@@ -121,6 +121,13 @@ stack was js-contrib's: its release notes are in
   within 5e-6, the surface 0.54 → 0.24 s per event; one job 3.60 → 3.33 s per event, 4 jobs
   1,706 → 1,738 events/h (within the noise: the GPU is then 87 % busy), so it stays opt-in, as
   MUSIC's. With both changes an FNO event takes 2.3 s on the M3 Max (3.6 s before).
+- **The FNO route's smooth Cooper–Frye pass on the GPU:** glacier-contrib `5228f11`
+  (glacier-hic/glacier-contrib#123): `smooth.flow_vectors` (the noise-free spectra and V_n(pT) of
+  the FNO hadronic validation) runs in PyTorch (float64) when CUDA is there (`backend="auto"`;
+  `"numpy"` keeps the old path); the hadronize log and the `info` of `<stem>_hadrons_smoothcf.npz`
+  name the backend. It was about 85 % of a hadronization. GB10, 3 MUSIC Au+Au 0–10 % events:
+  13.3–14.5 s → 0.93–1.01 s per event, the flow vectors within 8e-15 of NumPy's, the integrated
+  v2, v3, v4 the same to six digits.
 - **MUSIC's freeze-out surface on the GPU, opt-in (`--surface-gpu`):** MUSIC4GPU `69615b6`
   (glacier-hic/MUSIC4GPU#29, #30; FreezeoutGPU, Metal and CUDA;
   [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/69615b60246ca41dbe520ea3555f662468eabeee/docs/FreezeoutGPU.md)),
