@@ -1204,7 +1204,7 @@ final   pid, pstat (n,) int32; p, x (n, 4) float64;
 decayed same fields plus x_decay (n, 4): where it decayed; parent -1 = an input row
 ```
 
-Products inherit their input row's pstat, so holes (negative pstat) stay holes through every decay, and four-momentum is conserved in each decay. Masses: an input hadron keeps its own mass sqrt(E^2 - p^2) when that is within 10 % of the PDG mass (iSS's isospin- averaged 0.138 GeV pi0 is kept); otherwise (e.g. after keep_bits rounding) it gets the PDG mass with E recomputed from p, and `out["n_mass_reset"]` counts those.
+Products inherit their input row's pstat, so holes (negative pstat) stay holes through every decay, and four-momentum is conserved in each decay. Masses: an input hadron keeps its own mass sqrt(E^2 - p^2) when that is within 10 % of the PDG mass (iSS's isospin- averaged 0.138 GeV pi0 is kept) and above the lightest threshold of its open decay channels (a forward Sigma0 whose rounded mass fell below Lambda gamma could not decay); otherwise (e.g. after keep_bits rounding) it gets the PDG mass with E recomputed from p, and `out["n_mass_reset"]` counts those.
 
 Backends: the mechanics (hand hadrons to Pythia, decay, read the products back) run either in C++ (pyjetscape_core.HadronDecayer, src/bind_decays.cc, on libJetScape's Pythia; picked automatically where the core is importable) or on Pythia's Python module (conda's `pythia8`, or PyPI's `pythia8mc`, the `pythia` extra), so a reader-only install works on any machine. Both take the same steps: with the same Pythia version, settings, seed and input order they give the same output. Only the hadrons that decay at the chosen level are handed to Pythia.
 

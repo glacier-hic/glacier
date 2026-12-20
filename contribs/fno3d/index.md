@@ -152,7 +152,7 @@ python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --stri
 
 In a **source build on a Mac** (`js_fno`, no wheel), `glacier-fetch-data` isn't there: glacierfno's own `glacierfno-fetch MV_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/MV_s2`, and `run_fno_live.py` from `external/glacier-contrib` takes `--run DIR/MV_s2`.
 
-MUSIC's string stage runs on Metal, the FNO on MLX, SurfaceFinder and iSS on the CPU: about 3.6 s per Au+Au event on an M3 Max with 5 OpenMP threads (the FNO 1.0 s, the EoS fill 0.85 s, the SurfaceFinder 0.4 s, iSS 0.5 s; measured 2026-12-19). Checked against the GB10 on the same input (2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions identical, the hadrons within sampling noise. A Mac job makes other events than a Linux job from the same seed (3dMCGlauber's random numbers), so the comparison is stage by stage. `glacier-selftest` checks the FNO part of the environment.
+MUSIC's string stage runs on Metal, the FNO on MLX, the load, the SurfaceFinder and iSS on the CPU: about 2.6 s per Au+Au event on an M3 Max with 5 OpenMP threads, 2.3 s with the SurfaceFinder's search on the GPU (`--surface-gpu`) (the FNO 1.0 s, the load 0.16 s, the SurfaceFinder 0.40 s or 0.17 s, iSS 0.5 s; 100 events, 2026-12-19). Checked against the GB10 on the same input (2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions identical, the hadrons within sampling noise. A Mac job makes other events than a Linux job from the same seed (3dMCGlauber's random numbers), so the comparison is stage by stage. `glacier-selftest` checks the FNO part of the environment.
 
 ## The user XML
 
@@ -226,16 +226,16 @@ The first event's prediction includes the warm-up of the GPU (1.6 s from the sec
 
 ## Time and GPU memory
 
-Per event on the GB10 (NVIDIA Grace Blackwell), `MV_s2`, 5 OpenMP threads, GPU string fill, 10 iSS samples (2026-12-19, events 2–8 of 8):
+Per event on the GB10 (NVIDIA Grace Blackwell), `MV_s2`, 5 OpenMP threads, GPU string fill, 10 iSS samples (2026-12-19, events 2–8 of 8; jet events, so the rest of the event, MATTER + LBT, Colorless and writing, adds 0.42 s):
 
-| stage                                   | time                                                |
-| --------------------------------------- | --------------------------------------------------- |
-| string stage (MUSIC to 0.7 fm/c)        | 0.20–0.30 s (2.0–2.4 s with the CPU fill)           |
-| hand-off to the FNO grid                | 0.10 s                                              |
-| FNO prediction                          | 1.6 s                                               |
-| load: the medium's T, P, s from the EoS | 0.78 s                                              |
-| SurfaceFinder                           | 0.52 s (1.07 s before its fast reads of 2026-12-19) |
-| iSS, 10 samples                         | 0.44 s                                              |
+| stage                                   | time                                                               |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| string stage (MUSIC to 0.7 fm/c)        | 0.20–0.30 s (2.0–2.4 s with the CPU fill)                          |
+| hand-off to the FNO grid                | 0.10 s                                                             |
+| FNO prediction                          | 1.6 s                                                              |
+| load: the medium's T, P, s from the EoS | 0.24 s (0.78 s before the compiled load)                           |
+| SurfaceFinder                           | 0.54 s; 0.24 s with `--surface-gpu` (1.07 s before its fast reads) |
+| iSS, 10 samples                         | 0.44 s                                                             |
 
 The iSS time needs the isothermal surface cells of glacier-contrib's PyFnoHydro3d (from 2026-12-17). Before, the cells carried the energy density interpolated at the surface element, and iSS took about 1.6 s (see [Limits](#limits)).
 
@@ -258,7 +258,7 @@ On an **RTX 3090** (24 GB; source build in `js_fno`, CUDA 12.9 and PyTorch 2.13 
 | string stage    | 0.4–0.5 s                                                          |
 | hand-off        | 0.1 s                                                              |
 | FNO prediction  | 1.0 s (4.2–4.6 s for the first event, with loading the model)      |
-| load (T, P, s)  | 1.2 s                                                              |
+| load (T, P, s)  | 1.2 s (before the compiled load; not re-measured)                  |
 | SurfaceFinder   | 2.1–2.2 s (before the SurfaceFinder's fast reads; not re-measured) |
 | iSS, 10 samples | 0.7–0.8 s                                                          |
 
@@ -266,41 +266,39 @@ A machine with two such cards runs two jobs, one per card (`CUDA_VISIBLE_DEVICES
 
 ### Compared with MUSIC
 
-Jet events (pTHat 30–40 GeV, MATTER + LBT) with 10 bulk samples each, one medium per jet event, 5 OpenMP threads per job, GPU string fill. MUSIC's route is `run_prod_jet_single.py` with `config/AuAu_JS_tune_AA22_3d.xml`, with MUSIC's freeze-out surface on the CPU (the default) or on the GPU (`--surface-gpu`); the FNO route is `run_fno_live.py` with the jet user XML and `MV_s2`. The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat differences below about 5 % as noise).
+Jet events (pTHat 30–40 GeV, MATTER + LBT) with 10 bulk samples each, one medium per jet event, 5 OpenMP threads per job, GPU string fill. MUSIC's route is `run_prod_jet_single.py` with `config/AuAu_JS_tune_AA22_3d.xml`, with MUSIC's freeze-out surface on the CPU (the default) or on the GPU (`--surface-gpu`); the FNO route is `run_fno_live.py` with the jet user XML and `MV_s2`, with the SurfaceFinder's search on the CPU (the default) or on the GPU (`--surface-gpu`). The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat differences below about 5 % as noise).
 
 **One job alone, per event:**
 
-| stage                   | MUSIC route                                     | MUSIC route, `--surface-gpu` | FNO route                                |
-| ----------------------- | ----------------------------------------------- | ---------------------------- | ---------------------------------------- |
-| 3dMCGlauber + Pythia    | 0.02 s                                          | 0.02 s                       | (in the rest)                            |
-| string deposition       | 0.11 s (inside MUSIC, to τ = 0.44 fm/c)         | 0.11 s                       | 0.26 s (string stage, to τ = 0.7 fm/c)   |
-| hand-off                | –                                               | –                            | 0.10 s                                   |
-| hydro                   | 3.35 s (MUSIC4GPU, with its freeze-out surface) | 2.49 s                       | 1.60 s (FNO)                             |
-| medium for MATTER + LBT | 0.22 s (copy to the framework)                  | 0.21 s                       | 0.78 s (EoS fill)                        |
-| freeze-out surface      | inside MUSIC: 1.06 s                            | inside MUSIC: 0.20 s         | 0.52 s (SurfaceFinder)                   |
-| MATTER + LBT            | 0.26 s                                          | 0.27 s                       | about 0.45 s, with Colorless and writing |
-| iSS, 10 samples         | 0.85 s                                          | 0.84 s                       | 0.44 s                                   |
-| Colorless + writing     | 0.07 s                                          | 0.06 s                       | (with MATTER + LBT)                      |
-| **per event**           | **4.88 s**                                      | **4.00 s**                   | **4.15 s**                               |
+| stage                   | MUSIC route                                     | MUSIC route, `--surface-gpu` | FNO route                              | FNO route, `--surface-gpu` |
+| ----------------------- | ----------------------------------------------- | ---------------------------- | -------------------------------------- | -------------------------- |
+| 3dMCGlauber + Pythia    | 0.02 s                                          | 0.02 s                       | (in the rest)                          | (in the rest)              |
+| string deposition       | 0.11 s (inside MUSIC, to τ = 0.44 fm/c)         | 0.11 s                       | 0.26 s (string stage, to τ = 0.7 fm/c) | 0.27 s                     |
+| hand-off                | –                                               | –                            | 0.10 s                                 | 0.10 s                     |
+| hydro                   | 3.35 s (MUSIC4GPU, with its freeze-out surface) | 2.49 s                       | 1.60 s (FNO)                           | 1.60 s                     |
+| medium for MATTER + LBT | 0.22 s (copy to the framework)                  | 0.21 s                       | 0.24 s (the load: EoS, copy)           | 0.25 s                     |
+| freeze-out surface      | inside MUSIC: 1.06 s                            | inside MUSIC: 0.20 s         | 0.54 s (SurfaceFinder)                 | 0.24 s                     |
+| MATTER + LBT            | 0.26 s                                          | 0.27 s                       | 0.42 s, with Colorless and writing     | 0.42 s                     |
+| iSS, 10 samples         | 0.85 s                                          | 0.84 s                       | 0.44 s                                 | 0.46 s                     |
+| Colorless + writing     | 0.07 s                                          | 0.06 s                       | (with MATTER + LBT)                    | (with MATTER + LBT)        |
+| **per event**           | **4.88 s**                                      | **4.00 s**                   | **3.60 s**                             | **3.33 s**                 |
 
-The hydro stage, from the strings to a medium for the jets and a surface for iSS, takes 3.68 s with MUSIC (2.81 s with `--surface-gpu`) and 3.26 s with the FNO. The FNO alone is faster than MUSIC, but MUSIC finds its freeze-out surface on the fly, while the FNO route needs the EoS fill and the SurfaceFinder afterwards.
+The hydro stage, from the strings to a medium for the jets and a surface for iSS, takes 3.68 s with MUSIC (2.81 s with `--surface-gpu`) and 2.74 s with the FNO (2.46 s). The FNO route needs the load and the SurfaceFinder after the prediction; MUSIC finds its freeze-out surface on the fly.
 
 **Events per hour on one machine:** 4 jobs side by side, 5 threads each (all 20 cores, one GPU), 8 jet events per job:
 
-|                                | MUSIC route                | MUSIC route, `--surface-gpu` | FNO route |
-| ------------------------------ | -------------------------- | ---------------------------- | --------- |
-| events per hour (steady state) | 1,323 and 1,290 (two sets) | 1,206 and 1,337 (two sets)   | 1,519     |
-| per job, per event             | 10.9–11.2 s                | 10.8–11.9 s                  | 9.5 s     |
-| GPU utilization (steady state) | 88–89 %                    | 84–92 %                      | 74 %      |
+|                                | MUSIC route                | MUSIC route, `--surface-gpu` | FNO route | FNO route, `--surface-gpu` |
+| ------------------------------ | -------------------------- | ---------------------------- | --------- | -------------------------- |
+| events per hour (steady state) | 1,323 and 1,290 (two sets) | 1,206 and 1,337 (two sets)   | 1,706     | 1,738                      |
+| per job, per event             | 10.9–11.2 s                | 10.8–11.9 s                  | 8.4 s     | 8.3 s                      |
+| GPU utilization (steady state) | 88–89 %                    | 84–92 %                      | 77 %      | 87 %                       |
 
-Side by side, MUSIC's jobs share the GPU for their hydro, and the GPU surface makes no measurable difference: it shortens a job's events, but the GPU is already the shared resource. The FNO jobs need less GPU time, and their extra CPU work spreads over the cores, so the FNO route makes about 15 % more events per hour. It is then limited by the CPU and memory bandwidth: the EoS fill, the SurfaceFinder and iSS.
+Side by side, MUSIC's jobs share the GPU for their hydro, and its GPU surface makes no measurable difference: it shortens a job's events, but the GPU is already the shared resource. The FNO jobs need less GPU time, and the FNO route makes about 30 % more events per hour than MUSIC's. The FNO measurements are single runs, after the compiled load of 2026-12-19 (before it: 4.15 s per event alone, 1,519 events per hour, the GPU 74 % busy); differences below about 5 % are noise.
 
-What would speed up the FNO route:
+- **The compiled load** (PyFnoHydro3d through pyglacier's `store_fluid_cells_with_eos_3d`, on by default, the same output) took 0.78 → 0.24 s per event and made about 12 % more events per hour.
+- **The SurfaceFinder's search on the GPU** (`--surface-gpu`, opt-in, float: the same cells) takes 0.3 s off an event alone, but side by side only ~2 %: the four jobs' predictions and string stages then keep the GPU 87 % busy. As for MUSIC: turn it on with one job per GPU, few CPU cores or on a Mac.
 
-- **The EoS fill on the GPU** (0.78 s of CPU time per event).
-- **The SurfaceFinder on the GPU** (0.52 s): MUSIC4GPU's GPU Cornelius (`gpu/cornelius_flat.h`) could do it on the FNO grid. More threads per job do not raise the throughput of a full machine.
-
-The FNO itself has GPU time to spare. A finer FNO grid makes the FNO route slower: the prediction, the fill, the surface and iSS grow with the cell count, while MATTER + LBT's lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
+The FNO route is now close to GPU-bound on the GB10. A finer FNO grid makes it slower: the prediction, the load, the surface and iSS grow with the cell count, while MATTER + LBT's lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
 
 ## Reproducing a training event
 

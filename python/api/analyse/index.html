@@ -976,6 +976,8 @@
       
         
       
+        
+      
     
     
     
@@ -1073,6 +1075,34 @@
     
   
     The run commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../run/speed-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Speed settings: on and off by default
   
 
     
@@ -12723,8 +12753,10 @@ decayed same fields plus x_decay (n, 4): where it decayed; parent -1 = an input 
 <p>Products inherit their input row's pstat, so holes (negative pstat) stay holes through
 every decay, and four-momentum is conserved in each decay.  Masses: an input hadron keeps
 its own mass sqrt(E^2 - p^2) when that is within 10 % of the PDG mass (iSS's isospin-
-averaged 0.138 GeV pi0 is kept); otherwise (e.g. after keep_bits rounding) it gets the
-PDG mass with E recomputed from p, and <code>out["n_mass_reset"]</code> counts those.</p>
+averaged 0.138 GeV pi0 is kept) and above the lightest threshold of its open decay
+channels (a forward Sigma0 whose rounded mass fell below Lambda gamma could not decay);
+otherwise (e.g. after keep_bits rounding) it gets the PDG mass with E recomputed from p,
+and <code>out["n_mass_reset"]</code> counts those.</p>
 <p>Backends: the mechanics (hand hadrons to Pythia, decay, read the products back) run
 either in C++ (pyjetscape_core.HadronDecayer, src/bind_decays.cc, on libJetScape's
 Pythia; picked automatically where the core is importable) or on Pythia's Python module

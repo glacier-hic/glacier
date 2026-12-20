@@ -2091,7 +2091,7 @@ The stem is `AuAu_0_10_jet_seedNNNN` for an explicit seed and `AuAu_0_10_jet_<ca
 
 # The run commands
 
-[Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md) ran one driver by hand. A production uses a few more commands: one per step, from a single job to the files an analysis reads. This page lists them in the order a production uses them. Each step links to the page with the in-depth examples. Which commands an install has (container, Mac wheel, source build, analysis venv): [Commands](https://glacier-hic.github.io/glacier/reference/commands/index.md) in the Reference.
+[Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md) ran one driver by hand. A production uses a few more commands: one per step, from a single job to the files an analysis reads. This page lists them in the order a production uses them. Each step links to the page with the in-depth examples. Which commands an install has (container, Mac wheel, source build, analysis venv): [Commands](https://glacier-hic.github.io/glacier/reference/commands/index.md) in the Reference. Every setting that makes a job faster or its files smaller, with what is on by default: [Speed settings](https://glacier-hic.github.io/glacier/run/speed-settings/index.md).
 
 **From where:** the `glacier-*` commands run from any folder. Inside a production tree (your copy from `glacier-examples DEST`, or a checkout's `production/`) they run that tree's drivers, edited ones too; elsewhere pyglacier's own (the checkout's, the installed package's, the image's `/opt/glacier/production`). Without `--outdir` or OUTDIR they write to `./out`, and a `../config/X.xml` that is not there from the current folder is the production's ([Without a copy from glacier-examples](https://glacier-hic.github.io/glacier/run/first-event/#without-a-copy): which file that is in the container, the Mac wheel and a source build); to change a setting, name the XML of your copy. The scripts themselves (`python run_prod_jet.py`, `./run_jobs.sh`) run from their production folder.
 
@@ -2188,6 +2188,80 @@ glacier-to-hepmc3 out_c1 --out hepmc/auau.hepmc.gz -j 8 --beams Au,Au,200     # 
 ## 6. Moving the files
 
 `tools/remote_transfer/js_osdf.py` (`glacier-osdf` on a Mac) uploads and downloads campaigns on the OSDF, also while a production runs: [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md).
+
+# Speed settings: what is on by default
+
+The settings that make a production faster or its files smaller, in one list: what each does, where it is set, and whether it is **on or off by default**. The last column says whether it changes the output.
+
+- **Same output:** a launch or bookkeeping setting. Pick it per machine.
+- **Changes the output:** a campaign choice. The difference is at the level of float rounding or within the physics uncertainties, but it does not average out. Use **one setting for all jobs of a campaign** and don't mix the two in one data set. The job's `.json` records the hydro settings (`"hydro"`).
+
+The measurements behind the numbers, and what each setting changes in detail, are on [GPU acceleration](https://glacier-hic.github.io/glacier/about/gpu/index.md). How to size jobs and threads on a machine: [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/#launch-settings).
+
+## On by default
+
+Nothing to do. Turn them off only to continue an older campaign or to check something.
+
+| setting                              | where                                                                                                                                            | what it does                                                                                                                             | output                   | off with                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------- |
+| larger late time step                | production XMLs: `<late_delta_tau>` 0.05 from `<late_tau_switch>` 3 fm/c; `--late-dtau`, `--late-tau` in `run_prod_jet.py`, `run_prod_oo_isr.py` | Δτ 0.02 → 0.05 fm/c from τ = 3 fm/c (stored frames and freeze-out checks stay every 0.1 fm/c): about half the MUSIC steps                | changes (medium at 10⁻³) | `--late-dtau 0`                                          |
+| MUSIC_2 restarts from MUSIC_1        | `run_prod_jet.py --music2-restart`                                                                                                               | the jet leg starts from the background's state before the first droplet instead of from τ₀: −19 % wall time per two-stage job            | same                     | `--no-music2-restart`                                    |
+| slim framework copy of the evolution | `--bulk-info slim` (`run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py`, `run_prod_wake_2d.py`)                                    | Matter, LBT and the liquefier read e, s, T, v only: 24 instead of 112 bytes per cell (~7 GiB less at 0–10 % Au+Au)                       | same                     | `--bulk-info full`                                       |
+| Blosc-zstd compression               | `--compression` (`run_prod.py`, `run_prod_jet.py`, `run_prod_oo_isr.py`)                                                                         | the evolution files 1.4–1.6× smaller than with LZF, lossless, at the same job time                                                       | same (lossless)          | `--compression lzf` (or `none`)                          |
+| compiled FNO load                    | `run_fno_live.py` (PyFnoHydro3d)                                                                                                                 | T, P, s from the EoS and the copy into the framework in one compiled pass: 0.78 → 0.24 s per event (GB10), +12 % events/h for 4 FNO jobs | same (bit-identical)     | an older pyglacier (the numpy route)                     |
+| passive OpenMP waits                 | GPU builds of MUSIC                                                                                                                              | idle OpenMP threads sleep instead of spinning (GB10: CPU time 106 → 9 s for one run)                                                     | same                     | `MUSIC_OMP_DEFAULTS=0`, or an explicit `OMP_WAIT_POLICY` |
+
+Always on, with no switch, each with the same output as before: the freeze-out surface's η-slices in parallel; the string source skipping empty steps and binning strings by reach; the liquefier evaluating only droplets that can deposit; iSS's δf table read once per process; the SurfaceFinder reading node temperatures and interpolating straight from the stored records (FNO route), and its speed limit testing all cells in one compiled pass; MUSIC's reconstruction solvers stopping at float resolution (at the level of float rounding).
+
+## Off by default: launch settings (same output)
+
+Set per machine; [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/#launch-settings) has the measured values.
+
+| setting                          | where                | what it does                                                                                    | default                                     |
+| -------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `OMP_NUM_THREADS` ≈ cores / jobs | environment          | several jobs per GPU without oversubscribing the cores                                          | all cores per job                           |
+| `MUSIC_CUDA_SYNC=block`          | environment (CUDA)   | the host sleeps while it waits for the GPU: ~30 % less CPU per event                            | `auto` (`slurm_prod_array.sh` sets `block`) |
+| `LBT_TABLE_CACHE=FILE`           | environment          | all jobs map one read-only copy of LBT's 0.66 GB of tables: −0.6 GB and 6–11 s start-up per job | off: each job reads its own                 |
+| `KMP_BLOCKTIME=0`                | environment (Mac)    | with `OMP_WAIT_POLICY=passive`: threads sleep at once                                           | runtime default                             |
+| `--stagger S`                    | `run_jobs.sh`        | the first jobs start S s apart, so their memory peaks don't coincide                            | 0 (12 s in the SLURM script's Au+Au setup)  |
+| `--mps`                          | `run_jobs.sh` (CUDA) | the jobs share the GPU through CUDA MPS: +5–12 % where it works                                 | off                                         |
+| `-j P`                           | `run_jobs.sh`        | P jobs at once per GPU: the GPU needs several to stay busy                                      | 1                                           |
+
+## Off by default: campaign choices (change the output)
+
+| setting                       | where                                                                                                                           | what it does                                                                                                        | gain (measured)                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--string-gpu`                | `run_prod.py`, `run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py`, `run_fno_live.py` (XML `<string_source_gpu>`) | the 3dMCGlauber strings' source filled on the GPU (float; 1.7 × 10⁻⁶ of the source)                                 | 3.3 → 0.04 s per 3D medium; Au+Au events/h +41 / +33 / +17 % at 1 / 3 / 6 jobs (M3 Max), +27 / +10 / +4 % (GB10) |
+| `--surface-gpu`               | `run_prod.py`, `run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py` (XML `<freeze_out_surface_gpu>`)               | MUSIC's freeze-out surface found on the GPU (Cornelius in float; the same cells)                                    | one job: 4.88 → 4.00 s per event (GB10); 4 jobs sharing a GPU: no more events/h                                  |
+| `--surface-gpu` (FNO route)   | `run_fno_live.py` (the module's `<surface_gpu>`; `PyFnoHydro3d.surface(gpu=True)`)                                              | X-SCAPE's SurfaceFinder: the crossing test and Cornelius on the GPU (float; the same cells)                         | 0.54 → 0.24 s per event (GB10); one job 3.60 → 3.33 s; 4 jobs sharing a GPU: +2 %, within noise                  |
+| `--active-region 1e-5`        | `run_prod.py`, `run_prod_jet.py`, `run_prod_oo_isr.py` (XML `<active_region_eps>`)                                              | the GPU evolves only the blocks near matter and keeps the vacuum frozen                                             | GPU time ×0.69 (Au+Au), ×0.47 (O+O); wake energy per event changes by ~0.8 %                                     |
+| `--eloss-threads N`           | `run_prod_jet.py` (off), `run_prod_oo_isr.py` (**on**: −1, all `OMP_NUM_THREADS`) (XML `<Eloss><nThreads>`)                     | an event's showers in parallel; the result does not depend on N, but differs from serial                            | depends on the showers per event                                                                                 |
+| `--fs-gpu`, `--fs-dim-phip N` | `run_prod_jet_single.py`, 2+1D chain (XML `<FreestreamMilne><gpu>`, `<dim_phip>`)                                               | free streaming on the GPU; fewer directions of its angular integral (100 instead of 500 in `AuAu_SIMS_2d_AA22.xml`) | 0.19 → 0.06 s per medium (M3 Max)                                                                                |
+
+When to turn the GPU options on: with several jobs sharing one GPU and cores to spare, the GPU is the bottleneck, so keep `--string-gpu` and `--surface-gpu` off or measure. With one job per GPU, few or slow CPU cores per GPU, or a Mac, turn them on ([details](https://glacier-hic.github.io/glacier/about/gpu/#the-freeze-out-surface-on-the-gpu-opt-in)).
+
+## Less work or smaller files per event
+
+What a job computes and keeps. These are choices about the data set more than about the machine.
+
+| setting                                                                           | where                                                             | what it does                                                                                                      | default                         |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `--reuse N`                                                                       | `run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py` | N jet events per background hydro (`--pthat-bins` windows share backgrounds too)                                  | 1: a new background every event |
+| `--particlize-only`                                                               | `run_prod_jet.py`                                                 | the particlize file only, no pair file (its writer took ~4.3 s per event on one core); MUSIC still runs both legs | off: both files                 |
+| `--hadrons-only`                                                                  | `run_prod_jet.py`                                                 | hadronize in the job and keep only the hadron files: no hydro history, no surfaces to sample again                | off                             |
+| `--no-hydro-file`, `--no-particlize`                                              | `run_prod_oo_isr.py`                                              | skip those files                                                                                                  | off                             |
+| `--keep-bits N`                                                                   | `run_prod.py`, `run_prod_jet.py`, `run_prod_oo_isr.py`            | round the evolutions to N mantissa bits before compressing (12: ~2× smaller, relative error ≤ 1.2 × 10⁻⁴); lossy  | bit-exact                       |
+| `--hadron-keep-bits-p/-x`, `--keep-bits-p/-x`, `--eta-max`, `--charged`, `--no-x` | the jet drivers, `run_prod_oo_isr.py`, `hadronize.py`             | smaller hadron files: rounded momenta and positions, a pseudorapidity cut, charged only, no positions             | full precision, everything      |
+
+## Checks (off by default, slow)
+
+| variable                      | what it does                                                             |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `MUSIC_FORCE_CPU=1`           | the double-precision CPU path of the same binary                         |
+| `MUSIC_PROFILE=1`             | MUSIC's timers, printed at the end (cumulative over the job)             |
+| `MUSIC_STRING_GPU_CHECK=1`    | every string-source fill also on the CPU, the largest difference printed |
+| `MUSIC_FREEZEOUT_GPU_CHECK=1` | every freeze-out check also on the CPU, the differences printed          |
+| `MUSIC_RESTART_VERIFY=1`      | every jet leg also from τ₀, compared with the restart                    |
 
 # Without a driver: `runJetscape` and the XML
 
@@ -10154,7 +10228,7 @@ final   pid, pstat (n,) int32; p, x (n, 4) float64;
 decayed same fields plus x_decay (n, 4): where it decayed; parent -1 = an input row
 ```
 
-Products inherit their input row's pstat, so holes (negative pstat) stay holes through every decay, and four-momentum is conserved in each decay. Masses: an input hadron keeps its own mass sqrt(E^2 - p^2) when that is within 10 % of the PDG mass (iSS's isospin- averaged 0.138 GeV pi0 is kept); otherwise (e.g. after keep_bits rounding) it gets the PDG mass with E recomputed from p, and `out["n_mass_reset"]` counts those.
+Products inherit their input row's pstat, so holes (negative pstat) stay holes through every decay, and four-momentum is conserved in each decay. Masses: an input hadron keeps its own mass sqrt(E^2 - p^2) when that is within 10 % of the PDG mass (iSS's isospin- averaged 0.138 GeV pi0 is kept) and above the lightest threshold of its open decay channels (a forward Sigma0 whose rounded mass fell below Lambda gamma could not decay); otherwise (e.g. after keep_bits rounding) it gets the PDG mass with E recomputed from p, and `out["n_mass_reset"]` counts those.
 
 Backends: the mechanics (hand hadrons to Pythia, decay, read the products back) run either in C++ (pyjetscape_core.HadronDecayer, src/bind_decays.cc, on libJetScape's Pythia; picked automatically where the core is importable) or on Pythia's Python module (conda's `pythia8`, or PyPI's `pythia8mc`, the `pythia` extra), so a reader-only install works on any machine. Both take the same steps: with the same Pythia version, settings, seed and input order they give the same output. Only the hadrons that decay at the chosen level are handed to Pythia.
 
@@ -14750,7 +14824,7 @@ python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --stri
 
 In a **source build on a Mac** (`js_fno`, no wheel), `glacier-fetch-data` isn't there: glacierfno's own `glacierfno-fetch MV_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/MV_s2`, and `run_fno_live.py` from `external/glacier-contrib` takes `--run DIR/MV_s2`.
 
-MUSIC's string stage runs on Metal, the FNO on MLX, SurfaceFinder and iSS on the CPU: about 3.6 s per Au+Au event on an M3 Max with 5 OpenMP threads (the FNO 1.0 s, the EoS fill 0.85 s, the SurfaceFinder 0.4 s, iSS 0.5 s; measured 2026-12-19). Checked against the GB10 on the same input (2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions identical, the hadrons within sampling noise. A Mac job makes other events than a Linux job from the same seed (3dMCGlauber's random numbers), so the comparison is stage by stage. `glacier-selftest` checks the FNO part of the environment.
+MUSIC's string stage runs on Metal, the FNO on MLX, the load, the SurfaceFinder and iSS on the CPU: about 2.6 s per Au+Au event on an M3 Max with 5 OpenMP threads, 2.3 s with the SurfaceFinder's search on the GPU (`--surface-gpu`) (the FNO 1.0 s, the load 0.16 s, the SurfaceFinder 0.40 s or 0.17 s, iSS 0.5 s; 100 events, 2026-12-19). Checked against the GB10 on the same input (2026-12-18): the FNO to 3–4e-7 (MV_s2 and U_s2), the surfaces from the same evolutions identical, the hadrons within sampling noise. A Mac job makes other events than a Linux job from the same seed (3dMCGlauber's random numbers), so the comparison is stage by stage. `glacier-selftest` checks the FNO part of the environment.
 
 ## The user XML
 
@@ -14824,16 +14898,16 @@ The first event's prediction includes the warm-up of the GPU (1.6 s from the sec
 
 ## Time and GPU memory
 
-Per event on the GB10 (NVIDIA Grace Blackwell), `MV_s2`, 5 OpenMP threads, GPU string fill, 10 iSS samples (2026-12-19, events 2–8 of 8):
+Per event on the GB10 (NVIDIA Grace Blackwell), `MV_s2`, 5 OpenMP threads, GPU string fill, 10 iSS samples (2026-12-19, events 2–8 of 8; jet events, so the rest of the event, MATTER + LBT, Colorless and writing, adds 0.42 s):
 
-| stage                                   | time                                                |
-| --------------------------------------- | --------------------------------------------------- |
-| string stage (MUSIC to 0.7 fm/c)        | 0.20–0.30 s (2.0–2.4 s with the CPU fill)           |
-| hand-off to the FNO grid                | 0.10 s                                              |
-| FNO prediction                          | 1.6 s                                               |
-| load: the medium's T, P, s from the EoS | 0.78 s                                              |
-| SurfaceFinder                           | 0.52 s (1.07 s before its fast reads of 2026-12-19) |
-| iSS, 10 samples                         | 0.44 s                                              |
+| stage                                   | time                                                               |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| string stage (MUSIC to 0.7 fm/c)        | 0.20–0.30 s (2.0–2.4 s with the CPU fill)                          |
+| hand-off to the FNO grid                | 0.10 s                                                             |
+| FNO prediction                          | 1.6 s                                                              |
+| load: the medium's T, P, s from the EoS | 0.24 s (0.78 s before the compiled load)                           |
+| SurfaceFinder                           | 0.54 s; 0.24 s with `--surface-gpu` (1.07 s before its fast reads) |
+| iSS, 10 samples                         | 0.44 s                                                             |
 
 The iSS time needs the isothermal surface cells of glacier-contrib's PyFnoHydro3d (from 2026-12-17). Before, the cells carried the energy density interpolated at the surface element, and iSS took about 1.6 s (see [Limits](#limits)).
 
@@ -14856,7 +14930,7 @@ On an **RTX 3090** (24 GB; source build in `js_fno`, CUDA 12.9 and PyTorch 2.13 
 | string stage    | 0.4–0.5 s                                                          |
 | hand-off        | 0.1 s                                                              |
 | FNO prediction  | 1.0 s (4.2–4.6 s for the first event, with loading the model)      |
-| load (T, P, s)  | 1.2 s                                                              |
+| load (T, P, s)  | 1.2 s (before the compiled load; not re-measured)                  |
 | SurfaceFinder   | 2.1–2.2 s (before the SurfaceFinder's fast reads; not re-measured) |
 | iSS, 10 samples | 0.7–0.8 s                                                          |
 
@@ -14864,41 +14938,39 @@ A machine with two such cards runs two jobs, one per card (`CUDA_VISIBLE_DEVICES
 
 ### Compared with MUSIC
 
-Jet events (pTHat 30–40 GeV, MATTER + LBT) with 10 bulk samples each, one medium per jet event, 5 OpenMP threads per job, GPU string fill. MUSIC's route is `run_prod_jet_single.py` with `config/AuAu_JS_tune_AA22_3d.xml`, with MUSIC's freeze-out surface on the CPU (the default) or on the GPU (`--surface-gpu`); the FNO route is `run_fno_live.py` with the jet user XML and `MV_s2`. The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat differences below about 5 % as noise).
+Jet events (pTHat 30–40 GeV, MATTER + LBT) with 10 bulk samples each, one medium per jet event, 5 OpenMP threads per job, GPU string fill. MUSIC's route is `run_prod_jet_single.py` with `config/AuAu_JS_tune_AA22_3d.xml`, with MUSIC's freeze-out surface on the CPU (the default) or on the GPU (`--surface-gpu`); the FNO route is `run_fno_live.py` with the jet user XML and `MV_s2`, with the SurfaceFinder's search on the CPU (the default) or on the GPU (`--surface-gpu`). The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat differences below about 5 % as noise).
 
 **One job alone, per event:**
 
-| stage                   | MUSIC route                                     | MUSIC route, `--surface-gpu` | FNO route                                |
-| ----------------------- | ----------------------------------------------- | ---------------------------- | ---------------------------------------- |
-| 3dMCGlauber + Pythia    | 0.02 s                                          | 0.02 s                       | (in the rest)                            |
-| string deposition       | 0.11 s (inside MUSIC, to τ = 0.44 fm/c)         | 0.11 s                       | 0.26 s (string stage, to τ = 0.7 fm/c)   |
-| hand-off                | –                                               | –                            | 0.10 s                                   |
-| hydro                   | 3.35 s (MUSIC4GPU, with its freeze-out surface) | 2.49 s                       | 1.60 s (FNO)                             |
-| medium for MATTER + LBT | 0.22 s (copy to the framework)                  | 0.21 s                       | 0.78 s (EoS fill)                        |
-| freeze-out surface      | inside MUSIC: 1.06 s                            | inside MUSIC: 0.20 s         | 0.52 s (SurfaceFinder)                   |
-| MATTER + LBT            | 0.26 s                                          | 0.27 s                       | about 0.45 s, with Colorless and writing |
-| iSS, 10 samples         | 0.85 s                                          | 0.84 s                       | 0.44 s                                   |
-| Colorless + writing     | 0.07 s                                          | 0.06 s                       | (with MATTER + LBT)                      |
-| **per event**           | **4.88 s**                                      | **4.00 s**                   | **4.15 s**                               |
+| stage                   | MUSIC route                                     | MUSIC route, `--surface-gpu` | FNO route                              | FNO route, `--surface-gpu` |
+| ----------------------- | ----------------------------------------------- | ---------------------------- | -------------------------------------- | -------------------------- |
+| 3dMCGlauber + Pythia    | 0.02 s                                          | 0.02 s                       | (in the rest)                          | (in the rest)              |
+| string deposition       | 0.11 s (inside MUSIC, to τ = 0.44 fm/c)         | 0.11 s                       | 0.26 s (string stage, to τ = 0.7 fm/c) | 0.27 s                     |
+| hand-off                | –                                               | –                            | 0.10 s                                 | 0.10 s                     |
+| hydro                   | 3.35 s (MUSIC4GPU, with its freeze-out surface) | 2.49 s                       | 1.60 s (FNO)                           | 1.60 s                     |
+| medium for MATTER + LBT | 0.22 s (copy to the framework)                  | 0.21 s                       | 0.24 s (the load: EoS, copy)           | 0.25 s                     |
+| freeze-out surface      | inside MUSIC: 1.06 s                            | inside MUSIC: 0.20 s         | 0.54 s (SurfaceFinder)                 | 0.24 s                     |
+| MATTER + LBT            | 0.26 s                                          | 0.27 s                       | 0.42 s, with Colorless and writing     | 0.42 s                     |
+| iSS, 10 samples         | 0.85 s                                          | 0.84 s                       | 0.44 s                                 | 0.46 s                     |
+| Colorless + writing     | 0.07 s                                          | 0.06 s                       | (with MATTER + LBT)                    | (with MATTER + LBT)        |
+| **per event**           | **4.88 s**                                      | **4.00 s**                   | **3.60 s**                             | **3.33 s**                 |
 
-The hydro stage, from the strings to a medium for the jets and a surface for iSS, takes 3.68 s with MUSIC (2.81 s with `--surface-gpu`) and 3.26 s with the FNO. The FNO alone is faster than MUSIC, but MUSIC finds its freeze-out surface on the fly, while the FNO route needs the EoS fill and the SurfaceFinder afterwards.
+The hydro stage, from the strings to a medium for the jets and a surface for iSS, takes 3.68 s with MUSIC (2.81 s with `--surface-gpu`) and 2.74 s with the FNO (2.46 s). The FNO route needs the load and the SurfaceFinder after the prediction; MUSIC finds its freeze-out surface on the fly.
 
 **Events per hour on one machine:** 4 jobs side by side, 5 threads each (all 20 cores, one GPU), 8 jet events per job:
 
-|                                | MUSIC route                | MUSIC route, `--surface-gpu` | FNO route |
-| ------------------------------ | -------------------------- | ---------------------------- | --------- |
-| events per hour (steady state) | 1,323 and 1,290 (two sets) | 1,206 and 1,337 (two sets)   | 1,519     |
-| per job, per event             | 10.9–11.2 s                | 10.8–11.9 s                  | 9.5 s     |
-| GPU utilization (steady state) | 88–89 %                    | 84–92 %                      | 74 %      |
+|                                | MUSIC route                | MUSIC route, `--surface-gpu` | FNO route | FNO route, `--surface-gpu` |
+| ------------------------------ | -------------------------- | ---------------------------- | --------- | -------------------------- |
+| events per hour (steady state) | 1,323 and 1,290 (two sets) | 1,206 and 1,337 (two sets)   | 1,706     | 1,738                      |
+| per job, per event             | 10.9–11.2 s                | 10.8–11.9 s                  | 8.4 s     | 8.3 s                      |
+| GPU utilization (steady state) | 88–89 %                    | 84–92 %                      | 77 %      | 87 %                       |
 
-Side by side, MUSIC's jobs share the GPU for their hydro, and the GPU surface makes no measurable difference: it shortens a job's events, but the GPU is already the shared resource. The FNO jobs need less GPU time, and their extra CPU work spreads over the cores, so the FNO route makes about 15 % more events per hour. It is then limited by the CPU and memory bandwidth: the EoS fill, the SurfaceFinder and iSS.
+Side by side, MUSIC's jobs share the GPU for their hydro, and its GPU surface makes no measurable difference: it shortens a job's events, but the GPU is already the shared resource. The FNO jobs need less GPU time, and the FNO route makes about 30 % more events per hour than MUSIC's. The FNO measurements are single runs, after the compiled load of 2026-12-19 (before it: 4.15 s per event alone, 1,519 events per hour, the GPU 74 % busy); differences below about 5 % are noise.
 
-What would speed up the FNO route:
+- **The compiled load** (PyFnoHydro3d through pyglacier's `store_fluid_cells_with_eos_3d`, on by default, the same output) took 0.78 → 0.24 s per event and made about 12 % more events per hour.
+- **The SurfaceFinder's search on the GPU** (`--surface-gpu`, opt-in, float: the same cells) takes 0.3 s off an event alone, but side by side only ~2 %: the four jobs' predictions and string stages then keep the GPU 87 % busy. As for MUSIC: turn it on with one job per GPU, few CPU cores or on a Mac.
 
-- **The EoS fill on the GPU** (0.78 s of CPU time per event).
-- **The SurfaceFinder on the GPU** (0.52 s): MUSIC4GPU's GPU Cornelius (`gpu/cornelius_flat.h`) could do it on the FNO grid. More threads per job do not raise the throughput of a full machine.
-
-The FNO itself has GPU time to spare. A finer FNO grid makes the FNO route slower: the prediction, the fill, the surface and iSS grow with the cell count, while MATTER + LBT's lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
+The FNO route is now close to GPU-bound on the GB10. A finer FNO grid makes it slower: the prediction, the load, the surface and iSS grow with the cell count, while MATTER + LBT's lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
 
 ## Reproducing a training event
 
@@ -23387,7 +23459,8 @@ A pair event once took ~184 s on the GB10. Much of the way to today's rates came
 
 - **MUSIC's host work:** the string source fill skips empty steps and bins strings by transverse reach (15.3 → 5.9 s per event); the jet source is prepared once per step and the liquefier evaluates only droplets that can deposit (pair event 184 → 60 s).
 - **Parallel freeze-out surface:** the surface search runs η-slices in parallel with OpenMP, deterministic across thread counts (9.6 → 1.2 s per event); with [`--surface-gpu`](#the-freeze-out-surface-on-the-gpu-opt-in) it runs on the GPU (0.20–0.24 s per event).
-- **The FNO route's SurfaceFinder** reads the stored evolution directly instead of looking every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10, 1.43 → 0.40 s on the M3 Max (5 threads).
+- **The FNO route's SurfaceFinder** reads the stored evolution directly instead of looking every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10, 1.43 → 0.40 s on the M3 Max (5 threads). With `run_fno_live.py --surface-gpu` its crossing test and Cornelius run on the GPU (MUSIC4GPU's `IsosurfaceGPU`, opt-in, float): 0.54 → 0.24 s on the GB10, 0.40 → 0.17 s on the M3 Max.
+- **The FNO route's load** (T, P, s from the EoS and the copy into `bulk_info`) in one compiled pass, bit-identical: 0.78 → 0.24 s per event on the GB10, 0.88 → 0.16 s on the M3 Max; 4 FNO jobs on the GB10 1,519 → 1,706 events/h ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#compared-with-music)).
 - **MUSIC_2 restarts from MUSIC_1's state** at the step before the first droplet, instead of re-running the early evolution (two-stage job −19 % wall time, on by default).
 - **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core (8.8 s with `--correlated`), against ~58 s before. The δf coefficient table is parsed once per process instead of once per sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.
 - **HDF5 writers and memory:** Blosc-zstd compression and a background stored once for all its jet events take the pair file from 400 to 170 MB per event (15 jets per background); reading the legs one frame at a time and a slim copy of the hydro history for the jets took a job's memory from ~20 GB to ~6–7 GB.
