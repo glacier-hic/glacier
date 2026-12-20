@@ -328,3 +328,36 @@ body.dz-noscroll {
 .md-typeset .jupyter-wrapper table td:first-child {
   min-width: 0;
 }
+
+/* Change tables (reference/changes.md): fixed column widths, so long code names in one column
+   do not squeeze the descriptions into a narrow strip; code may wrap anywhere. Wrap a table in
+   <div class="changes-table changes-4" markdown> (4 columns: what, change, effect, PR) or
+   changes-3 (what, change, PR). */
+.md-typeset .changes-table table:not([class]) {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+.md-typeset .changes-table table:not([class]) th,
+.md-typeset .changes-table table:not([class]) td {
+  padding: 0.6rem 0.7rem;
+}
+.md-typeset .changes-table table:not([class]) th {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.md-typeset .changes-table table:not([class]) td {
+  overflow-wrap: anywhere;
+}
+.md-typeset .changes-table table:not([class]) td code {
+  white-space: normal;
+  word-break: break-all;
+}
+.md-typeset .changes-4 table:not([class]) th:nth-child(1) { width: 17%; }
+.md-typeset .changes-4 table:not([class]) th:nth-child(2) { width: 38%; }
+.md-typeset .changes-4 table:not([class]) th:nth-child(3) { width: 32%; }
+.md-typeset .changes-4 table:not([class]) th:nth-child(4) { width: 13%; }
+.md-typeset .changes-3 table:not([class]) th:nth-child(1) { width: 17%; }
+.md-typeset .changes-3 table:not([class]) th:nth-child(2) { width: 70%; }
+.md-typeset .changes-3 table:not([class]) th:nth-child(3) { width: 13%; }
