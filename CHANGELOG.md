@@ -76,6 +76,15 @@ stack was js-contrib's: its release notes are in
 
 ### Faster
 
+- **iSS 40–60 % less time per surface, the same hadrons:** iSS `e0ea702`
+  (glacier-hic/iSS#2; X-SCAPE `0ce7f28`, glacier-hic/X-SCAPE#14). The particle yields per
+  thermodynamic state of the surface instead of per cell (a MUSIC Au+Au surface: ~13,000
+  states for 1.2M cells, 99 % on the isotherm), the sampling tables built with them in one
+  pass on the job's threads, correlated sampling's block yields in one pass. Bit for bit the
+  same hadrons (M3 Max and GB10: conventional and correlated sampling at 1 and 5 threads,
+  40 and 100 samples, the FNO route). iSS per surface (MUSIC Au+Au, 40 samples): M3 Max
+  2.85 → 1.15 s on one thread, 1.18 → 0.63 s on five; GB10 2.2 → 1.05 s, 0.96 → 0.55 s;
+  correlated sampling on five threads 0.80 → 0.39 s (M3 Max), 0.84 → 0.42 s (GB10).
 - **The FNO route's freeze-out surface, 2–5× faster, same output:** X-SCAPE `d9b7df1`
   (glacier-hic/X-SCAPE#8): `SurfaceFinder` reads the node temperatures and interpolates at the
   surface elements straight from the stored records (`EvolutionHistory::GetCellTemperature`,

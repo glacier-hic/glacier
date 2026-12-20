@@ -23,8 +23,8 @@ hardware. To launch jobs, see [Clusters, GPUs and monitoring](../run/clusters.md
       are faster too (bit-identical), and the FNO route's load (EoS and the copy into the
       framework) runs in one compiled pass (bit-identical): 4 FNO jobs on the GB10 1,519 →
       1,706 events/h ([3+1D FNO hydro](../contribs/fno3d.md#compared-with-music)).
-    - **iSS, in review** ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2), not
-      yet in the pinned versions): the particle yields per thermodynamic state of the surface
+    - **iSS** ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2), iSS
+      `e0ea702`): the particle yields per thermodynamic state of the surface
       instead of per cell, and the sampling tables built with them; the same hadrons bit for
       bit, 40–60 % less time per surface (e.g. 2.85 → 1.15 s on one thread at 40 samples on
       an M3 Max).
@@ -535,7 +535,7 @@ side, with bit-identical output:
   table is parsed once per process instead of once per
   sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with
   `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.
-  In review ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2)): the yields per
+  Since 2026-12 ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2)): the yields per
   thermodynamic state of the surface (a MUSIC Au+Au surface has ~13,000 states for 1.2M
   cells, 99 % of them on the isotherm) and the sampling tables built in the same pass, the
   same hadrons bit for bit on the M3 Max and the GB10. iSS per surface at 40 samples:
