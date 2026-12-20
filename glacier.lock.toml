@@ -21,7 +21,7 @@ path = "external/xscape"
 
 [components.music4gpu]
 repo = "https://github.com/glacier-hic/MUSIC4GPU.git"
-ref = "glacier"
+ref = "XSCAPE"
 commit = "071e99701d01c9be64abb2395e79632a0f8e47e3"
 path = "external/xscape/external_packages/music4gpu"
 post = [
