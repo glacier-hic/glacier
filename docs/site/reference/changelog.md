@@ -1,0 +1,109 @@
+# GLACIER changelog
+
+GLACIER's own changes, release by release, newest first, starting with what is on `main` and
+not yet released. The full entries are in
+[`CHANGELOG.md`](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md). What changed in
+X-SCAPE and the packages GLACIER pins (MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, the LBT
+tables), each change with what it does to the output, is on
+[X-SCAPE and package changes](changes.md).
+
+## Unreleased (main, since 1.3.0)
+
+The default MUSIC route gives the same files as 1.3.0; the FNO
+route gives the same files and is faster; two GPU searches of the freeze-out surface are opt-in:
+
+- **The FNO route's freeze-out surface, 2–5× faster, same output:** `SurfaceFinder` reads the node
+  temperatures and the interpolation straight from the stored records (X-SCAPE `d9b7df1`, #8), and
+  PyFnoHydro3d's cells get their field names once. Per event at 5 threads: GB10 1.02 → 0.47 s,
+  M3 Max 1.43 → 0.40 s.
+- **The FNO route's load in one compiled pass, same output:** T, P and s from the EoS and the
+  speed limit in one pass (`pyglacier` `store_fluid_cells_with_eos_3d`, `speed_above`;
+  glacier-contrib #121). Per event: GB10 0.78 → 0.24 s, M3 Max 0.88 → 0.16 s; 4 FNO jet jobs on
+  the GB10 1,519 → 1,706 events/h.
+- **Opt-in: MUSIC's freeze-out surface on the GPU** (`--surface-gpu` in the four MUSIC drivers,
+  `<Hydro><MUSIC><freeze_out_surface_gpu>1`; MUSIC4GPU FreezeoutGPU, Metal and CUDA): the same
+  cells as the CPU search in every check, the energy through the surface within 2.3e-7, Cornelius
+  in float. 0.20–0.24 s instead of 1–3 s per event; one job 4.9 → 4.0 s per event on the GB10,
+  but no more events per hour when 4 jobs share the GPU, so it stays off by default. Not
+  bit-identical with CPU-surface files: one setting per campaign.
+- **Opt-in: the FNO route's surface search on the GPU** (`run_fno_live.py --surface-gpu`,
+  PyFnoHydro3d `<surface_gpu>`, `find_freezeout_surface(..., gpu=True)`; MUSIC4GPU IsosurfaceGPU):
+  the same cells, the energy within 5e-6; 0.54 → 0.24 s per event on the GB10.
+- **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
+  rounded mass (`--keep-bits-p`) fell below the Λγ threshold; such a mass now gets the PDG mass
+  (`pyglacier.decays`, #26). Only hadrons that could not decay are affected.
+- **The CPU freeze-out search's interpolation** in MUSIC, rewritten field by field: bit-identical,
+  2–12 % faster.
+- **`js_fno`:** its own CUDA at PyTorch's version (13.0 or 12.9, from the driver), GCC 14 and ROOT
+  6.36; glacierfno and pelicanfs installed by default; on macOS conda-forge only, PyTorch from
+  conda-forge, `--preset metal-conda`.
+- **Build presets:** X-SCAPE's own HepMC writers are no longer built (`cuda`, `metal`, `cpu`), as in
+  the production image; HepMC3 files come from `glacier-to-hepmc3`.
+- **Docs:** [Speed settings](../run/speed-settings.md), every setting that makes a production
+  faster, on or off by default; the GPU page and the 3+1D FNO page with the December measurements;
+  the analyses in a source build need no `use_tree.sh`.
+- **In review, not yet on main:** iSS's yields by thermodynamic state (glacier-hic/iSS#2): the same
+  hadrons bit for bit, iSS 1.4–2× faster per surface (GB10: 40 samples at 1 thread 2.2–2.6 →
+  1.0–1.3 s; correlated at 5 threads 0.84 → 0.42–0.57 s).
+
+The details are in the CHANGELOG's Unreleased section.
+
+## 1.3.0 (2026-12-18)
+
+The MUSIC route gives the same files as 1.2.0; the FNO route's surface is
+found about 15× faster:
+
+- **The 3+1D FNO hydro on a Mac:** the Mac wheel installs glacierfno 0.5.0 (MLX on Metal, no
+  PyTorch), glacier-contrib 1.3.0 (PyFnoHydro3d) and mlx 0.33.0 by default;
+  `glacier-fetch-data fno MV_s2` fetches a trained model, `glacier-selftest` checks the FNO
+  ([3+1D FNO hydro](../contribs/fno3d.md#on-a-mac-the-mac-wheel-from-13)).
+- **glacier-contrib out of X-SCAPE's tree:** `external/glacier-contrib`, pip-installed (the image,
+  the install scripts); the old name `js-contrib` works until 2.0; the `cuda-fno` preset is
+  dropped.
+- **Containers:** `glacier-overlay TREE CMD` runs a newer glacier tree of the image's X.Y in the
+  image you have, recorded in `campaign.env`
+  ([Changing GLACIER's Python code](../install/container.md#changing-glaciers-python-code-glacier-overlay)).
+- **The OSDF:** `glacier-osdf` registers a new client when the issuer has forgotten the old one.
+- **X-SCAPE** (glacier-hic/X-SCAPE `glacier` `ede5356`): the faster 3+1D SurfaceFinder (a node
+  table, temperatures from the stored cells on the stored grid: 30 s → 2 s per FNO surface), which
+  now sets the surface cells' charge densities (#5, #6); the banner says 1.3.0.
+
+The details are in the CHANGELOG's 1.3.0 section.
+
+## 1.2.0 (2026-12-14)
+
+No physics change (the gate's twelve productions give the same datasets as 1.1.0's):
+
+- **Productions:** the slim medium copy by default in every driver (`--bulk-info slim|full`,
+  ~13 instead of ~30 GB for a 3D Pb+Pb job, identical files) and in the jet and Z+jet XMLs;
+  `--parton-ptmin`, a pT cut on the hardest parton.
+- **Campaigns:** `campaign.env`, the campaign's settings, for every campaign (local, 2-GPU,
+  SLURM), so a re-run with other settings stops; `run_jobs.sh --like OLD/campaign.env` runs a
+  pilot's or a campaign's settings again.
+- **Clusters:** the SLURM scripts run every driver, chain stage 2 (`HADRONIZE=1`), load modules
+  (`MODULES=`), use node-local Apptainer folders, and take `OMP_THREADS`
+  ([Clusters](../run/clusters.md)).
+- **Data:** `upload_follow.py --delete KINDS` for any kind of file; reading a running campaign
+  with `HadronFileReader(..., live=True)`.
+- **Fixes:** iSS's SMASH-list decays no longer kill a job; uploads include every hadron file.
+- **X-SCAPE** (glacier-hic/X-SCAPE `glacier`, X-SCAPE 2.1.1 with the back-ported fixes and
+  features of the 3.0 release candidate): the start-up banner in ASCII when the locale is not
+  UTF-8 (`GLACIER_BANNER`); **MUSIC4GPU** v1.4.1gpu with its Zenodo DOI.
+
+The details are in the CHANGELOG's 1.2.0 section.
+
+## 1.1.0
+
+The production folders renamed and the commands added (`glacier-prod`,
+`glacier-run-jobs --driver`, `glacier-hadronize`, `glacier-rehadronize`, the converters), again
+with identical production files. Its X-SCAPE is
+[glacier-hic/X-SCAPE](https://github.com/glacier-hic/X-SCAPE) `glacier`: X-SCAPE `contrib` plus
+the build hook of pyglacier's bindings (`PYGLACIER_SOURCE_DIR`), which changes no output
+([X-SCAPE and package changes](changes.md)).
+
+## 1.0.0
+
+js-contrib v1.9's stack under one name, one manifest and one Python API, with identical
+production files; the CHANGELOG has a table of where everything went (the package `pyglacier`,
+`production/`, `examples/`, `tools/`, the images, the Mac wheel). js-contrib's own release notes
+up to v1.9: [`docs/notes/RELEASE_v1.9.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md).

@@ -317,7 +317,7 @@ simulations in a publication, cite the papers listed in
 
     GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical
     production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What
-    changed and when: [Changes](reference/changes.md), the
+    changed and when: the [GLACIER changelog](reference/changelog.md), [X-SCAPE and package changes](reference/changes.md), the
     [CHANGELOG](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md) and js-contrib's
     [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md);
     the documentation of js-contrib v1.9 and earlier stays at

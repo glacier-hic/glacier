@@ -11,8 +11,12 @@ Look-up pages. They are not meant to be read in order:
 - **[Repositories and versions](contribs.md):** the repositories and images that make up a
   working setup, and the versions that belong together. The contribs themselves are in
   [Contribs](../contribs/index.md).
-- **[X-SCAPE changes since 2.1](changes.md):** the physics and technical bug fixes and the
-  new features of X-SCAPE `contrib` relative to the 2.1 release, third-party packages included.
+- **[GLACIER changelog](changelog.md):** GLACIER's changes release by release, newest first,
+  starting with what is on `main` and not yet released.
+- **[X-SCAPE and package changes](changes.md):** what changed in X-SCAPE and the packages it
+  fetches since X-SCAPE 2.1: GLACIER's X-SCAPE branch and the package commits GLACIER pins, and
+  X-SCAPE `contrib`'s physics and technical bug fixes and new features, each with what it does
+  to the output.
 - **[Building this site](site.md):** how to preview and change these pages.
 
 The design notes, benchmark reports and production-readiness summaries that the pages refer to
