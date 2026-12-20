@@ -3662,6 +3662,12 @@ values.</p>
 <td>0.54 → 0.24 s per event (GB10); one job 3.60 → 3.33 s; 4 jobs sharing a GPU: +2 %, within noise</td>
 </tr>
 <tr>
+<td>viscous terms on the GPU</td>
+<td><code>--viscous-gpu</code> (FNO route), pyglacier <code>viscous_history.fill_viscous(..., gpu=True)</code> (<code>fill_viscous_from_history</code>, <code>params={"gpu": True}</code>)</td>
+<td>π^μν and Π rebuilt from a stored history on the GPU (music4gpu <code>HistoryViscousGPU</code>, float; 1e-6 of the CPU's)</td>
+<td>0.64 → 0.08 s per surface (M3 Max, 5 CPU threads → Metal)</td>
+</tr>
+<tr>
 <td><code>--active-region 1e-5</code></td>
 <td><code>run_prod.py</code>, <code>run_prod_jet.py</code>, <code>run_prod_oo_isr.py</code> (XML <code>&lt;active_region_eps&gt;</code>)</td>
 <td>the GPU evolves only the blocks near matter and keeps the vacuum frozen</td>

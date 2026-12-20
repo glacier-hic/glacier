@@ -259,13 +259,14 @@ WAKE_H5=/path/to/AuAu_0_10_jet_seed0001.h5 jupyter lab jet_wake.ipynb
 
 The pair files keep only e, vx, vy, vz on the output grid, with no viscous fields. That is all a neural operator (FNO) trained on them would predict. Such a history can only be hadronized through a freeze-out surface **found in it**, sampled **without viscous corrections**. The study in [`hydro_hist_vs_surface/`](https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface) measures how far those hadrons are from the correct ones: iSS on MUSIC's own surface, with π^{μν} and Π. Same events, same `hadronize.py` settings, same seeds; only the surface changes:
 
-| variant        | surface                                             | viscous corrections | isolates             |
-| -------------- | --------------------------------------------------- | ------------------- | -------------------- |
-| `ref`          | MUSIC's                                             | shear + bulk δf     | the correct answer   |
-| `ref_no_shear` | MUSIC's, π^{μν} = 0                                 | bulk only           | shear δf             |
-| `ref_no_bulk`  | MUSIC's, Π = 0                                      | shear only          | bulk δf              |
-| `ref_ideal`    | MUSIC's, π^{μν} = Π = 0                             | none                | all of δf            |
-| `hist`         | Cornelius on the stored history, T from MUSIC's EoS | none                | + the coarse history |
+| variant        | surface                                             | viscous corrections                                           | isolates                |
+| -------------- | --------------------------------------------------- | ------------------------------------------------------------- | ----------------------- |
+| `ref`          | MUSIC's                                             | shear + bulk δf                                               | the correct answer      |
+| `ref_no_shear` | MUSIC's, π^{μν} = 0                                 | bulk only                                                     | shear δf                |
+| `ref_no_bulk`  | MUSIC's, Π = 0                                      | shear only                                                    | bulk δf                 |
+| `ref_ideal`    | MUSIC's, π^{μν} = Π = 0                             | none                                                          | all of δf               |
+| `hist`         | Cornelius on the stored history, T from MUSIC's EoS | none                                                          | + the coarse history    |
+| `hist_visc`    | as `hist`                                           | π^{μν}, Π rebuilt from the history (X-SCAPE `HistoryViscous`) | what a history can give |
 
 ### Running it
 
@@ -299,7 +300,21 @@ Bulk δf sets the yields and spectral shapes, shear δf the flow harmonics.
 - **The jet wake: δf cancels, the history loses about 10 %.** ΔE at `$|\eta| < 1$` is 24.0 ± 1.2 GeV with `ref` and 21.5 ± 1.1 GeV with `hist`; the deficit is a scale, not a change of shape (per-event correlation 0.97, same Δφ shape), and is already in the surfaces.
 - **So:** dN/dη and the wake's shape can be taken from a history as it is (the wake's size ~10 % low); spectra, identified yields, ⟨pT⟩ and v_n cannot (5–30 % off, almost all of it missing δf). A single weight table w(species, pT) corrects yields and ⟨pT⟩ to within 0.3 %, one scale fixes the wake and v₂, but v₃ per event needs δf restored at the surface.
 
-The study also lists its limits (the output grid ends at `$|\eta_s|$` = 5, where the medium is still above T_sw, so forward hadrons are missing) and next steps. Full write-up: [`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
+### Restoring δf: `hist_visc`
+
+δf can be restored at the history's own surface: X-SCAPE's `HistoryViscous` integrates MUSIC's relaxation equations for π^{μν} and Π through the stored frames, with MUSIC's η/s(T) and ζ/s(T) from the production's XML ([The physics, section 14](https://glacier-hic.github.io/glacier/about/physics/#14-hadrons-from-a-stored-hydro-history)). `make_surfaces.py` builds it as the variant `hist_visc` (`--viscous-gpu` on the GPU). Together with X-SCAPE's Milne-component interpolation of the flow (on by default since 2026-12; the old linear interpolation of the lab v_z pulled the longitudinal flow toward mid-rapidity), against `ref`:
+
+| observable             | `hist`      | **`hist_visc`**           |
+| ---------------------- | ----------- | ------------------------- |
+| dN/dy p + p̄            | −28.6 %     | **within 0.6 %**          |
+| ⟨pT⟩ π, K, p           | +6 to +13 % | **−0.1 to −0.4 %**        |
+| v₂{2}                  | +3.3 %      | **−1.0 ± 0.5 %**          |
+| v₃{2}                  | +15.4 %     | **−0.1 ± 1.1 %**          |
+| dN/dη at η = 0 / 3 / 4 |             | **0.999 / 0.987 / 0.975** |
+
+v₄ is not resolved with 100 events (+1.7 ± 2.5 %). Navier–Stokes instead of relaxation (π = 2ησ, Π = −ζθ) gets Π right but π 1.5× too large, which leaves v₂ and v₃ about 9 % and 24 % high. The jet wake does not change: ΔE at |η| < 1 is 20.6 GeV against 23.2 GeV with `ref` (−11 %, per-event correlation 0.94), a deficit of the surface on the coarse grid. The rebuild takes 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU.
+
+The study also lists its limits (the output grid ends at `$|\eta_s|$` = 5, where the medium is still above T_sw, so forward hadrons are missing) and next steps. The FNO route has the rebuild as `--viscous` ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-opt-in)). Full write-up: [`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
 
 ## Next steps
 

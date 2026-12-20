@@ -3637,6 +3637,18 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 <tbody>
 <tr>
 <td>X-SCAPE <code>glacier</code></td>
+<td><code>EvolutionHistory</code>: the flow velocity between the points of a stored (τ, x, y, η<sub>s</sub>) history is interpolated in Milne components (u<sup>τ</sup>, u<sup>x</sup>, u<sup>y</sup>, τu<sup>η</sup>), not as the lab v<sub>z</sub>; on by default (<code>milne_velocity</code>, pyglacier <code>set_milne_velocity(False)</code> restores the old). Unit test <code>evolution_milne_velocity</code>.</td>
+<td>physics fix: the linear lab v<sub>z</sub> ≈ tanh η<sub>s</sub> pulled the longitudinal flow toward mid-rapidity (0.024 in rapidity on the FNO grid); it changes every read of such a history (FNO surfaces, MATTER and LBT in a stored medium)</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/15">#15</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>HistoryViscous</code>: π<sup>μν</sup> and Π rebuilt on a surface from a history that holds only e and the flow (MUSIC's relaxation equations through the stored frames, MUSIC's η/s(T), ζ/s(T)); CPU (OpenMP), GPU opt-in. Unit test <code>history_viscous</code>.</td>
+<td>opt-in (pyglacier <code>viscous_history.fill_viscous</code>, the FNO route's <code>--viscous</code>)</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/15">#15</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
 <td><code>get_iSS.sh</code>, <code>get_freestream-milne.sh</code> and <code>get_3dglauber.sh</code> pin the commits of glacier's lock, so a plain X-SCAPE build fetches the same packages.</td>
 <td>unchanged</td>
 <td><a href="https://github.com/glacier-hic/X-SCAPE/pull/11">#11</a>, <a href="https://github.com/glacier-hic/X-SCAPE/pull/13">#13</a></td>
@@ -3691,6 +3703,12 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 </tr>
 <tr>
 <td>MUSIC4GPU</td>
+<td>HistoryViscousGPU: X-SCAPE's <code>HistoryViscous</code> on the GPU (Metal and CUDA, float; 1e-6 of the CPU's, 0.6 → 0.08 s per surface). Additive: MUSIC itself unchanged. <a href="https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/docs/HistoryViscousGPU.md">docs/HistoryViscousGPU.md</a>.</td>
+<td>opt-in</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/32">#32</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
 <td>IsosurfaceGPU: X-SCAPE's <code>SurfaceFinder</code> search on the GPU (Metal and CUDA), the same flat Cornelius as FreezeoutGPU.</td>
 <td>opt-in</td>
 <td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/31">#31</a></td>
@@ -3715,7 +3733,7 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 </tr>
 <tr>
 <td>iSS</td>
-<td>The yields by thermodynamic state, computed on demand (FSSW): 1.4–2× faster per surface. In review.</td>
+<td>The yields by thermodynamic state, computed on demand (FSSW): 1.4–2× faster per surface (merged, <code>e0ea702</code>).</td>
 <td>bit-identical (checked on the M3 Max and the GB10)</td>
 <td><a href="https://github.com/glacier-hic/iSS/pull/2">#2</a></td>
 </tr>

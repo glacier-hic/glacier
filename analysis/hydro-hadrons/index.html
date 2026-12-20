@@ -1807,6 +1807,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#restoring-f-hist_visc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restoring δf: hist_visc
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3640,6 +3651,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#restoring-f-hist_visc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restoring δf: hist_visc
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4084,6 +4106,12 @@ measures how far those hadrons are from the correct ones: iSS on MUSIC's own sur
 <td>none</td>
 <td>+ the coarse history</td>
 </tr>
+<tr>
+<td><code>hist_visc</code></td>
+<td>as <code>hist</code></td>
+<td>π^{μν}, Π rebuilt from the history (X-SCAPE <code>HistoryViscous</code>)</td>
+<td>what a history can give</td>
+</tr>
 </tbody>
 </table>
 <h3 id="running-it">Running it<a class="headerlink" href="#running-it" title="Permanent link">¶</a></h3>
@@ -4159,8 +4187,58 @@ correlated, variant − reference is far less noisy than either.</p>
   low); spectra, identified yields, ⟨pT⟩ and v_n cannot (5–30 % off, almost all of it missing
   δf). A single weight table w(species, pT) corrects yields and ⟨pT⟩ to within 0.3 %, one scale
   fixes the wake and v₂, but v₃ per event needs δf restored at the surface.</p>
+<h3 id="restoring-f-hist_visc">Restoring δf: <code>hist_visc</code><a class="headerlink" href="#restoring-f-hist_visc" title="Permanent link">¶</a></h3>
+<p>δf can be restored at the history's own surface: X-SCAPE's <code>HistoryViscous</code> integrates MUSIC's
+relaxation equations for π^{μν} and Π through the stored frames, with MUSIC's η/s(T) and ζ/s(T)
+from the production's XML (<a href="../../about/physics/#14-hadrons-from-a-stored-hydro-history">The physics, section 14</a>).
+<code>make_surfaces.py</code> builds it as the variant <code>hist_visc</code> (<code>--viscous-gpu</code> on the GPU). Together
+with X-SCAPE's Milne-component interpolation of the flow (on by default since 2026-12; the old
+linear interpolation of the lab v_z pulled the longitudinal flow toward mid-rapidity), against
+<code>ref</code>:</p>
+<table>
+<thead>
+<tr>
+<th>observable</th>
+<th><code>hist</code></th>
+<th><strong><code>hist_visc</code></strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dN/dy p + p̄</td>
+<td>−28.6 %</td>
+<td><strong>within 0.6 %</strong></td>
+</tr>
+<tr>
+<td>⟨pT⟩ π, K, p</td>
+<td>+6 to +13 %</td>
+<td><strong>−0.1 to −0.4 %</strong></td>
+</tr>
+<tr>
+<td>v₂{2}</td>
+<td>+3.3 %</td>
+<td><strong>−1.0 ± 0.5 %</strong></td>
+</tr>
+<tr>
+<td>v₃{2}</td>
+<td>+15.4 %</td>
+<td><strong>−0.1 ± 1.1 %</strong></td>
+</tr>
+<tr>
+<td>dN/dη at η = 0 / 3 / 4</td>
+<td></td>
+<td><strong>0.999 / 0.987 / 0.975</strong></td>
+</tr>
+</tbody>
+</table>
+<p>v₄ is not resolved with 100 events (+1.7 ± 2.5 %). Navier–Stokes instead of relaxation
+(π = 2ησ, Π = −ζθ) gets Π right but π 1.5× too large, which leaves v₂ and v₃ about 9 % and 24 %
+high. The jet wake does not change: ΔE at |η| &lt; 1 is 20.6 GeV against 23.2 GeV with <code>ref</code>
+(−11 %, per-event correlation 0.94), a deficit of the surface on the coarse grid.
+The rebuild takes 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU.</p>
 <p>The study also lists its limits (the output grid ends at <span class="arithmatex">\(|\eta_s|\)</span> = 5, where the medium is
-still above T_sw, so forward hadrons are missing) and next steps. Full write-up:
+still above T_sw, so forward hadrons are missing) and next steps. The FNO route has the
+rebuild as <code>--viscous</code> (<a href="../../contribs/fno3d/#viscous-corrections-opt-in">3+1D FNO hydro</a>). Full write-up:
 <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md"><code>hydro_hist_vs_surface/README.md</code></a>.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>

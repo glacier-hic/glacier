@@ -234,11 +234,31 @@ The setup:
 
 ## 14. Hadrons from a stored hydro history
 
-The pair files keep only `$e$` and `$\vec v$` on the output grid, without viscous fields: this is what an FNO learns and predicts. Hadrons can then only come from a surface found in that history, sampled without `$\delta f$`. A dedicated study compares such hadrons with iSS on MUSIC's own surface for 100 Au+Au events ([hydro_hist_vs_surface](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md)):
+The pair files keep only `$e$` and `$\vec v$` on the output grid, without viscous fields: this is what an FNO learns and predicts. A freeze-out surface found in such a history has `$\pi^{\mu\nu} = \Pi = 0$`, so iSS would sample it without `$\delta f$`. A dedicated study compares hadrons from the history with iSS on MUSIC's own surface for 100 Au+Au events ([hydro_hist_vs_surface](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md)):
 
 - The surfaces agree to 2 % in volume.
-- `$dN_{\rm ch}/d\eta$` agrees (+0.2 %), but identified yields, `$\langle p_T\rangle$` and `$v_n$` are off by 5–30 %, almost entirely from the missing `$\delta f$`: bulk `$\delta f$` sets the proton yield (−29 % without it) and `$\langle p_T\rangle$`, shear `$\delta f$` the flow harmonics.
-- The jet wake keeps its shape but comes out about 10 % low.
+- `$dN_{\rm ch}/d\eta$` agrees (+0.2 %), but without `$\delta f$` the identified yields, `$\langle p_T\rangle$` and `$v_n$` are off by 5–30 %: bulk `$\delta f$` sets the proton yield (−29 % without it) and `$\langle p_T\rangle$`, shear `$\delta f$` the flow harmonics.
+
+### Rebuilding `$\pi^{\mu\nu}$` and `$\Pi$` from the history
+
+The viscous fields are not free parameters: in MUSIC they follow from the flow through second-order relaxation equations. X-SCAPE's `HistoryViscous` integrates those equations again, through the stored frames, with MUSIC's own transport coefficients:
+
+`$\tau_\Pi\, D\Pi + \Pi = -\zeta\,\theta - \delta_{\Pi\Pi}\,\tau_\Pi\,\Pi\,\theta, \qquad \tau_\pi\, D\pi^{\mu\nu} + \pi^{\mu\nu} = \left(2\eta + \lambda_{\pi\Pi}\,\tau_\pi\,\Pi\right)\sigma^{\mu\nu} - \delta_{\pi\pi}\,\tau_\pi\,\pi^{\mu\nu}\,\theta ,$`
+
+with `$D = u^\mu\partial_\mu$`, the expansion rate `$\theta = \nabla_\mu u^\mu$` and the shear tensor `$\sigma^{\mu\nu}$` (transverse to `$u$`, traceless) computed from the stored velocity by central differences, including the Christoffel terms of Milne coordinates.
+
+- **Transport coefficients:** MUSIC's `$\eta/s(T)$` and `$\zeta/s(T)$` (parametrization 3, read from the production's XML: `$\eta/s = 0.108$` at the 206 MeV kink, `$\zeta/s$` peaking at 0.092 at 180 MeV), `$\tau_\pi = 5\eta/(e+P)$`, `$\tau_\Pi = \zeta/[14.55\,(1/3-c_s^2)^2(e+P)]$` (both kept within 0.06–10 fm/c, as MUSIC), `$\delta_{\pi\pi} = 4/3$`, `$\delta_{\Pi\Pi} = 2/3$`, `$\lambda_{\pi\Pi} = 6/5$`; `$T$`, `$P$` and `$c_s^2$` from the same hotQCD EoS.
+- **Integration:** from `$\pi = \Pi = 0$` on the first stored frame, frame by frame: each grid point's values are carried along the flow (semi-Lagrangian, with the previous frame's velocity) and then relax exactly (exponentially) toward their Navier–Stokes targets over the step. Points colder than 100 MeV are not evolved.
+- **On the surface:** each cell gets the values interpolated to its position, `$\pi^{\mu\nu}$` projected to the cell's `$u^\mu$`, in MUSIC's units and basis, so iSS applies its usual shear and bulk `$\delta f$`.
+- **Left out:** the smaller second-order terms (`$\tau_{\pi\pi}$`, `$\varphi_7$`, `$\lambda_{\Pi\pi}$`, vorticity) and the Christoffel terms of the tensor's transport.
+
+Why relaxation and not Navier–Stokes (`$\pi = 2\eta\sigma$`, `$\Pi = -\zeta\theta$`): for `$\Pi$` Navier–Stokes is close (`$\tau_\Pi \approx 0.2$` fm/c at freeze-out), but `$\tau_\pi$` is about 1.5 fm/c, so `$\pi^{\mu\nu}$` lags the fast early expansion: Navier–Stokes overestimates it 1.5× at freeze-out and 3–10× before `$\tau = 2$` fm/c, and leaves `$v_2$`, `$v_3$` 9 % and 24 % high. The relaxed fields match MUSIC's at the surface cells in scale (1.00) and direction (cos 0.997), to 6–9 % per cell late and 15–20 % early.
+
+**Result** (the history's own surface with the rebuilt fields, against `ref`, iSS on MUSIC's surface; 100 events): yields within 0.6 %, `$\langle p_T\rangle$` within 0.4 %, `$v_2$` −1.0 ± 0.5 %, `$v_3$` −0.1 ± 1.1 %, `$dN/d\eta$` within 1.3 % up to `$|\eta| = 3$`. `$v_4$` is not resolved (+1.7 ± 2.5 %). The jet wake stays about 11 % low: that deficit comes from the surface on the coarser grid, not from `$\delta f$`.
+
+This needs the flow interpolated correctly between the stored `$\eta_s$` points: X-SCAPE's `EvolutionHistory` interpolates `$u^\mu$` in Milne components (on by default since 2026-12). Interpolating the lab `$v_z \approx \tanh\eta_s$` linearly had pulled the longitudinal flow toward mid-rapidity (by 0.024 in rapidity on the FNO grid), so `$dN/d\eta$` fell with `$|\eta|$` and `$v_2$`, `$v_3$` came out 3–5 % low.
+
+In pyglacier the rebuild is `viscous_history.fill_viscous(fd, attrs)` after the surface search; the FNO route has it as `--viscous` (opt-in, [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-opt-in)). It costs about 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU (`--viscous-gpu`).
 
 The fast finite-volume solver [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md) agrees with MUSIC to about 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It samples hadrons with ideal Cooper–Frye only.
 
@@ -268,7 +288,7 @@ Keep these in mind when interpreting the output
 - **Centrality from `$b$`**, not from an event-activity class.
 - **The LHC inputs use the RHIC bulk fit** of [arXiv:2601.17234](https://arxiv.org/abs/2601.17234), without its Pb+Pb refit (freeze-out, y_loss at y = 10), with T_fo = 150 MeV, α_shift = 0 and no UrQMD/SMASH afterburner (section [7](#7-hydrodynamics-music)).
 - **Droplets after the jet leg's freeze-out are lost** (recorded per event).
-- **The stored hydro history has no viscous fields** and is resampled onto a coarser grid (section [14](#14-hadrons-from-a-stored-hydro-history)).
+- **The stored hydro history has no viscous fields** and is resampled onto a coarser grid; the fields can be rebuilt from it to about 1 % in the bulk observables, the jet wake from such a history stays about 11 % low (section [14](#14-hadrons-from-a-stored-hydro-history)).
 
 ## Next steps
 

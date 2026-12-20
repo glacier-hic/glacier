@@ -860,6 +860,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="14. Hadrons from a stored hydro history">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rebuilding-pimunu-and-pi-from-the-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rebuilding \(\pi^{\mu\nu}\) and \(\Pi\) from the history
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3717,6 +3734,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="14. Hadrons from a stored hydro history">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rebuilding-pimunu-and-pi-from-the-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rebuilding \(\pi^{\mu\nu}\) and \(\Pi\) from the history
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4348,18 +4382,65 @@ in place of the dijet. It is set up for comparisons with these measurements:</p>
 </ul>
 <h2 id="14-hadrons-from-a-stored-hydro-history">14. Hadrons from a stored hydro history<a class="headerlink" href="#14-hadrons-from-a-stored-hydro-history" title="Permanent link">¶</a></h2>
 <p>The pair files keep only <span class="arithmatex">\(e\)</span> and <span class="arithmatex">\(\vec v\)</span> on the output grid, without viscous fields: this
-is what an FNO learns and predicts. Hadrons can then only come from a surface found in that
-history, sampled without <span class="arithmatex">\(\delta f\)</span>. A dedicated study compares such hadrons with iSS on
-MUSIC's own surface for 100 Au+Au events
+is what an FNO learns and predicts. A freeze-out surface found in such a history has
+<span class="arithmatex">\(\pi^{\mu\nu} = \Pi = 0\)</span>, so iSS would sample it without <span class="arithmatex">\(\delta f\)</span>. A dedicated study compares
+hadrons from the history with iSS on MUSIC's own surface for 100 Au+Au events
 (<a href="https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md">hydro_hist_vs_surface</a>):</p>
 <ul>
 <li>The surfaces agree to 2 % in volume.</li>
-<li><span class="arithmatex">\(dN_{\rm ch}/d\eta\)</span> agrees (+0.2 %), but identified yields, <span class="arithmatex">\(\langle p_T\rangle\)</span> and
-  <span class="arithmatex">\(v_n\)</span> are off by 5–30 %, almost entirely from the missing <span class="arithmatex">\(\delta f\)</span>: bulk <span class="arithmatex">\(\delta f\)</span>
-  sets the proton yield (−29 % without it) and <span class="arithmatex">\(\langle p_T\rangle\)</span>, shear <span class="arithmatex">\(\delta f\)</span> the
-  flow harmonics.</li>
-<li>The jet wake keeps its shape but comes out about 10 % low.</li>
+<li><span class="arithmatex">\(dN_{\rm ch}/d\eta\)</span> agrees (+0.2 %), but without <span class="arithmatex">\(\delta f\)</span> the identified yields,
+  <span class="arithmatex">\(\langle p_T\rangle\)</span> and <span class="arithmatex">\(v_n\)</span> are off by 5–30 %: bulk <span class="arithmatex">\(\delta f\)</span> sets the proton yield
+  (−29 % without it) and <span class="arithmatex">\(\langle p_T\rangle\)</span>, shear <span class="arithmatex">\(\delta f\)</span> the flow harmonics.</li>
 </ul>
+<h3 id="rebuilding-pimunu-and-pi-from-the-history">Rebuilding <span class="arithmatex">\(\pi^{\mu\nu}\)</span> and <span class="arithmatex">\(\Pi\)</span> from the history<a class="headerlink" href="#rebuilding-pimunu-and-pi-from-the-history" title="Permanent link">¶</a></h3>
+<p>The viscous fields are not free parameters: in MUSIC they follow from the flow through
+second-order relaxation equations. X-SCAPE's <code>HistoryViscous</code> integrates those equations again,
+through the stored frames, with MUSIC's own transport coefficients:</p>
+<div class="arithmatex">\[
+\tau_\Pi\, D\Pi + \Pi = -\zeta\,\theta - \delta_{\Pi\Pi}\,\tau_\Pi\,\Pi\,\theta,
+\qquad
+\tau_\pi\, D\pi^{\mu\nu} + \pi^{\mu\nu} = \left(2\eta + \lambda_{\pi\Pi}\,\tau_\pi\,\Pi\right)\sigma^{\mu\nu}
+- \delta_{\pi\pi}\,\tau_\pi\,\pi^{\mu\nu}\,\theta ,
+\]</div>
+<p>with <span class="arithmatex">\(D = u^\mu\partial_\mu\)</span>, the expansion rate <span class="arithmatex">\(\theta = \nabla_\mu u^\mu\)</span> and the shear
+tensor <span class="arithmatex">\(\sigma^{\mu\nu}\)</span> (transverse to <span class="arithmatex">\(u\)</span>, traceless) computed from the stored velocity by
+central differences, including the Christoffel terms of Milne coordinates.</p>
+<ul>
+<li><strong>Transport coefficients:</strong> MUSIC's <span class="arithmatex">\(\eta/s(T)\)</span> and <span class="arithmatex">\(\zeta/s(T)\)</span> (parametrization 3, read
+  from the production's XML: <span class="arithmatex">\(\eta/s = 0.108\)</span> at the 206 MeV kink, <span class="arithmatex">\(\zeta/s\)</span> peaking at
+  0.092 at 180 MeV), <span class="arithmatex">\(\tau_\pi = 5\eta/(e+P)\)</span>, <span class="arithmatex">\(\tau_\Pi = \zeta/[14.55\,(1/3-c_s^2)^2(e+P)]\)</span>
+  (both kept within 0.06–10 fm/c, as MUSIC), <span class="arithmatex">\(\delta_{\pi\pi} = 4/3\)</span>,
+  <span class="arithmatex">\(\delta_{\Pi\Pi} = 2/3\)</span>, <span class="arithmatex">\(\lambda_{\pi\Pi} = 6/5\)</span>; <span class="arithmatex">\(T\)</span>, <span class="arithmatex">\(P\)</span> and <span class="arithmatex">\(c_s^2\)</span> from the
+  same hotQCD EoS.</li>
+<li><strong>Integration:</strong> from <span class="arithmatex">\(\pi = \Pi = 0\)</span> on the first stored frame, frame by frame: each
+  grid point's values are carried along the flow (semi-Lagrangian, with the previous frame's
+  velocity) and then relax exactly (exponentially) toward their Navier–Stokes targets over the
+  step. Points colder than 100 MeV are not evolved.</li>
+<li><strong>On the surface:</strong> each cell gets the values interpolated to its position, <span class="arithmatex">\(\pi^{\mu\nu}\)</span>
+  projected to the cell's <span class="arithmatex">\(u^\mu\)</span>, in MUSIC's units and basis, so iSS applies its usual
+  shear and bulk <span class="arithmatex">\(\delta f\)</span>.</li>
+<li><strong>Left out:</strong> the smaller second-order terms (<span class="arithmatex">\(\tau_{\pi\pi}\)</span>, <span class="arithmatex">\(\varphi_7\)</span>,
+  <span class="arithmatex">\(\lambda_{\Pi\pi}\)</span>, vorticity) and the Christoffel terms of the tensor's transport.</li>
+</ul>
+<p>Why relaxation and not Navier–Stokes (<span class="arithmatex">\(\pi = 2\eta\sigma\)</span>, <span class="arithmatex">\(\Pi = -\zeta\theta\)</span>): for <span class="arithmatex">\(\Pi\)</span>
+Navier–Stokes is close (<span class="arithmatex">\(\tau_\Pi \approx 0.2\)</span> fm/c at freeze-out), but <span class="arithmatex">\(\tau_\pi\)</span> is about
+1.5 fm/c, so <span class="arithmatex">\(\pi^{\mu\nu}\)</span> lags the fast early expansion: Navier–Stokes overestimates it 1.5×
+at freeze-out and 3–10× before <span class="arithmatex">\(\tau = 2\)</span> fm/c, and leaves <span class="arithmatex">\(v_2\)</span>, <span class="arithmatex">\(v_3\)</span> 9 % and 24 % high.
+The relaxed fields match MUSIC's at the surface cells in scale (1.00) and direction
+(cos 0.997), to 6–9 % per cell late and 15–20 % early.</p>
+<p><strong>Result</strong> (the history's own surface with the rebuilt fields, against <code>ref</code>, iSS on MUSIC's
+surface; 100 events): yields within 0.6 %, <span class="arithmatex">\(\langle p_T\rangle\)</span> within 0.4 %,
+<span class="arithmatex">\(v_2\)</span> −1.0 ± 0.5 %, <span class="arithmatex">\(v_3\)</span> −0.1 ± 1.1 %, <span class="arithmatex">\(dN/d\eta\)</span> within 1.3 % up to <span class="arithmatex">\(|\eta| = 3\)</span>.
+<span class="arithmatex">\(v_4\)</span> is not resolved (+1.7 ± 2.5 %). The jet wake stays about 11 % low: that deficit comes
+from the surface on the coarser grid, not from <span class="arithmatex">\(\delta f\)</span>.</p>
+<p>This needs the flow interpolated correctly between the stored <span class="arithmatex">\(\eta_s\)</span> points: X-SCAPE's
+<code>EvolutionHistory</code> interpolates <span class="arithmatex">\(u^\mu\)</span> in Milne components (on by default since 2026-12).
+Interpolating the lab <span class="arithmatex">\(v_z \approx \tanh\eta_s\)</span> linearly had pulled the longitudinal flow toward
+mid-rapidity (by 0.024 in rapidity on the FNO grid), so <span class="arithmatex">\(dN/d\eta\)</span> fell with <span class="arithmatex">\(|\eta|\)</span> and
+<span class="arithmatex">\(v_2\)</span>, <span class="arithmatex">\(v_3\)</span> came out 3–5 % low.</p>
+<p>In pyglacier the rebuild is <code>viscous_history.fill_viscous(fd, attrs)</code> after the surface search;
+the FNO route has it as <code>--viscous</code> (opt-in, <a href="../../contribs/fno3d/#viscous-corrections-opt-in">3+1D FNO hydro</a>).
+It costs about 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU (<code>--viscous-gpu</code>).</p>
 <p>The fast finite-volume solver <a href="../../contribs/fasthydro/">FastHydro</a> agrees with MUSIC to about
 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It
 samples hadrons with ideal Cooper–Frye only.</p>
@@ -4421,8 +4502,9 @@ trigger windows (10–30 GeV) it is an approximation.</p>
   y_loss at y = 10), with T_fo = 150 MeV, α_shift = 0 and no UrQMD/SMASH afterburner
   (section <a href="#7-hydrodynamics-music">7</a>).</li>
 <li><strong>Droplets after the jet leg's freeze-out are lost</strong> (recorded per event).</li>
-<li><strong>The stored hydro history has no viscous fields</strong> and is resampled onto a coarser grid
-  (section <a href="#14-hadrons-from-a-stored-hydro-history">14</a>).</li>
+<li><strong>The stored hydro history has no viscous fields</strong> and is resampled onto a coarser grid;
+  the fields can be rebuilt from it to about 1 % in the bulk observables, the jet wake from
+  such a history stays about 11 % low (section <a href="#14-hadrons-from-a-stored-hydro-history">14</a>).</li>
 </ul>
 </div>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
