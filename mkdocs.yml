@@ -276,7 +276,7 @@ plugins:
           - reference/commands.md: every command GLACIER installs and which install has it (pyglacier's glacier-* commands everywhere, glacier-prod among them, the container's, the Mac wheel's, a checkout's tools/glacier), and the scripts in production/ and tools/
           - reference/tools.md: prodwizard, jobmon, h5_inspect, h5_compare, the transfer tools
           - reference/contribs.md: the repositories and images of a working setup (glacier-ml-fno among them) and the versions that belong together
-          - reference/changes.md: GLACIER's changes (the changelog), and the bug fixes and new features of X-SCAPE contrib since 2.1
+          - reference/changes.md: GLACIER's changes (the changelog, unreleased included), GLACIER's X-SCAPE branch and its packages, and the bug fixes and new features of X-SCAPE contrib since 2.1
           - reference/site.md: building and publishing this site
 
 validation:
