@@ -644,16 +644,19 @@ public:
   // ── Viscous terms rebuilt from the stored history (X-SCAPE HistoryViscous) ─
   // Relaxes pi^{mu nu} and Pi through the stored frames and sets them on the
   // cells of the last find_freezeout_surface().
-  void fill_viscous_from_history(std::vector<double> eos_e,
+  // Returns whether it ran on the GPU.  No state is kept in this class: a
+  // FluidDynamics made from Python without subclassing is a plain FluidDynamics
+  // (py::init<> builds the trampoline only for Python subclasses), so a data
+  // member here would lie outside the object.
+  bool fill_viscous_from_history(std::vector<double> eos_e,
                                  std::vector<double> eos_P,
                                  std::vector<double> eos_T,
                                  const HistoryViscousParams &params) {
     HistoryViscous hv(bulk_info, std::move(eos_e), std::move(eos_P),
                       std::move(eos_T), params);
     hv.Fill(surfaceCellVector_);
-    viscous_used_gpu_ = hv.UsedGpu();
+    return hv.UsedGpu();
   }
-  bool viscous_used_gpu_ = false;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1191,10 +1194,13 @@ void bind_fluid_dynamics(py::module_ &m) {
                else if (k == "gpu") p.gpu = h.cast<bool>();
                else throw py::key_error("fill_viscous_from_history: unknown parameter " + k);
              }
-             py::gil_scoped_release release;
-             fd.fill_viscous_from_history(std::move(eos_e), std::move(eos_P),
-                                          std::move(eos_T), p);
-             return fd.viscous_used_gpu_;
+             bool used_gpu;
+             {
+               py::gil_scoped_release release;
+               used_gpu = fd.fill_viscous_from_history(
+                   std::move(eos_e), std::move(eos_P), std::move(eos_T), p);
+             }
+             return used_gpu;
            },
            py::arg("eos_e"), py::arg("eos_P"), py::arg("eos_T"),
            py::arg("params") = py::dict(),
