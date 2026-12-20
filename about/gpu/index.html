@@ -3768,6 +3768,32 @@ GLACIER runs it on the GPU with <strong>MUSIC4GPU</strong>, a port of MUSIC to C
 results agree with CPU MUSIC, what throughput to expect on the machines it was measured on, and
 the launch settings that give that throughput. Read it before you plan a campaign or pick
 hardware. To launch jobs, see <a href="../../run/clusters/">Clusters, GPUs and monitoring</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Recent changes (December 2026); updated benchmarks in progress</p>
+<p>The runtimes, throughputs and breakdowns on this page were measured <strong>before</strong> these
+changes (most in October–December 2026, each dated where it is given). We are re-measuring
+them with the current code; until then, read them as upper limits for the stages below.</p>
+<ul>
+<li><strong>MUSIC's freeze-out surface on the GPU</strong> (opt-in, <code>--surface-gpu</code>): the crossing test,
+  Cornelius and the interpolation of the surface search run on the GPU, in float, with the
+  same cells as the CPU search. One job's surface takes 0.20–0.24 s per event instead of
+  ~1.05–1.16 s (<a href="#the-freeze-out-surface-on-the-gpu-opt-in">details</a>); with several jobs
+  sharing one GPU it gave no more events per hour.</li>
+<li><strong>The FNO route's freeze-out surface on the GPU</strong> (opt-in, <code>run_fno_live.py
+  --surface-gpu</code>): X-SCAPE's SurfaceFinder hands its search to MUSIC4GPU's
+  <code>IsosurfaceGPU</code>, 0.54 → 0.24 s per event on the GB10. Its reads of the stored evolution
+  are faster too (bit-identical), and the FNO route's load (EoS and the copy into the
+  framework) runs in one compiled pass (bit-identical): 4 FNO jobs on the GB10 1,519 →
+  1,706 events/h (<a href="../../contribs/fno3d/#compared-with-music">3+1D FNO hydro</a>).</li>
+<li><strong>iSS, in review</strong> (<a href="https://github.com/glacier-hic/iSS/pull/2">glacier-hic/iSS#2</a>, not
+  yet in the pinned versions): the particle yields per thermodynamic state of the surface
+  instead of per cell, and the sampling tables built with them; the same hadrons bit for
+  bit, 40–60 % less time per surface (e.g. 2.85 → 1.15 s on one thread at 40 samples on
+  an M3 Max). Correlated sampling, which spreads the sampling over a job's threads, is
+  being evaluated as the default for hadronization in the job.</li>
+</ul>
+<p>Which of these settings are on by default: <a href="../../run/speed-settings/">Speed settings</a>.</p>
+</div>
 <h2 id="what-runs-on-the-gpu">What runs on the GPU<a class="headerlink" href="#what-runs-on-the-gpu" title="Permanent link">¶</a></h2>
 <p>MUSIC4GPU is a <strong>direct port of MUSIC 3.1</strong>: the same equations and the same numerical scheme
 (KT flux, Newton reconstruction, second-order Israel–Stewart viscous evolution). It adds no
@@ -3828,7 +3854,7 @@ MUSIC's freeze-out surface search
 </ul>
 <div class="admonition note">
 <p class="admonition-title">The GPU is no longer the bottleneck</p>
-<p>After the speed-ups, an Au+Au jet event on an RTX 3090 needs about <strong>2 GPU-seconds but
+<p>After the speed-ups (measured in October 2026), an Au+Au jet event on an RTX 3090 needs about <strong>2 GPU-seconds but
 about 35 host core-seconds</strong> (24 core-seconds for a job alone); the GPU computes for about
 2 s of a 15 s event (<a href="#where-an-events-time-goes">where the time goes</a>). On a discrete GPU
 the host cores, not the GPU, set the rate.
@@ -4242,10 +4268,12 @@ remaining difference is systematic, and the same with CUDA and Metal:</p>
 The physics of the productions themselves is on <a href="../physics/">The physics</a>.</p>
 <h2 id="headline-numbers">Headline numbers<a class="headerlink" href="#headline-numbers" title="Permanent link">¶</a></h2>
 <div class="admonition warning">
-<p class="admonition-title">Measured on specific machines</p>
+<p class="admonition-title">Measured on specific machines, before the December 2026 changes</p>
 <p>These numbers come from a handful of machines and code states, and they change as the
-code does. Each one is given with its hardware and settings. Re-measure on your own
-hardware before you size a campaign.</p>
+code does. Each one is given with its hardware and settings. They predate the changes
+listed at the top of this page (the GPU freeze-out surface, the FNO route's compiled load
+and GPU surface, the iSS speed-up); updated benchmarks are in progress. Re-measure on your
+own hardware before you size a campaign.</p>
 </div>
 <p>The productions:</p>
 <ul>
@@ -4499,7 +4527,9 @@ code (~15 minutes per machine) would settle them.</p>
 </ul>
 <h3 id="where-an-events-time-goes">Where an event's time goes<a class="headerlink" href="#where-an-events-time-goes" title="Permanent link">¶</a></h3>
 <p>The stages of one Au+Au event at the campaign setting, for <strong>one job alone on the 3090 box</strong>,
-same image on both paths (measured 2026-10-23 and 10-25). Stage 1 is the GPU job; stage 2 is iSS
+same image on both paths (measured 2026-10-23 and 10-25, before the December 2026 changes: the
+freeze-out surface and iSS below now take less; an updated breakdown is in progress). Stage 1 is
+the GPU job; stage 2 is iSS
 on the saved freeze-out surfaces, run later on CPU cores. Times are per event in a 15-event job,
 so the background's hydro counts one fifteenth.</p>
 <table>
@@ -4637,7 +4667,13 @@ side, with bit-identical output:</p>
   (8.8 s with <code>--correlated</code>), against ~58 s before. The δf coefficient
   table is parsed once per process instead of once per
   sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with
-  <code>--bulk-oversample 5</code> 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.</li>
+  <code>--bulk-oversample 5</code> 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %.
+  In review (<a href="https://github.com/glacier-hic/iSS/pull/2">glacier-hic/iSS#2</a>): the yields per
+  thermodynamic state of the surface (a MUSIC Au+Au surface has ~13,000 states for 1.2M
+  cells, 99 % of them on the isotherm) and the sampling tables built in the same pass, the
+  same hadrons bit for bit on the M3 Max and the GB10. iSS per surface at 40 samples:
+  2.85 → 1.15 s on one thread, 1.18 → 0.63 s on five (M3 Max); correlated sampling 0.80 →
+  0.39 s on five threads.</li>
 <li><strong>HDF5 writers and memory:</strong> Blosc-zstd compression and a background stored once for all
   its jet events take the pair file from 400 to 170 MB per event (15 jets per background);
   reading the legs one frame at a time and a slim copy of the hydro history for the jets took a
