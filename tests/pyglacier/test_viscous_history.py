@@ -112,3 +112,18 @@ def test_bjorken_reaches_navier_stokes(gpu):
         assert row[30] == pytest.approx(-2 / 3 / tau * f, rel=0.03)   # pi^{33}
         assert row[25] == pytest.approx(1 / 3 / tau * f, rel=0.03)    # pi^{11}
         assert row[25] + row[28] + row[30] == pytest.approx(0, abs=1e-6)
+
+
+def test_plain_fluid_dynamics_has_the_trampolines_members():
+    # FluidDynamics() itself (no Python subclass) is built as the trampoline
+    # (py::init_alias): its members exist and keep their values
+    fd = core.FluidDynamics()
+    assert fd.get_preserve_bulk_info() is False
+    fd.set_preserve_bulk_info(True)
+    assert fd.get_preserve_bulk_info() is True
+    fd.reset_out_of_range_count()
+    assert fd.get_out_of_range_count() == 0
+    many = [core.FluidDynamics() for _ in range(200)]
+    for f in many:
+        f.set_preserve_bulk_info(True)
+    assert all(f.get_preserve_bulk_info() for f in many)

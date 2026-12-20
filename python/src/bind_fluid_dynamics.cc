@@ -644,10 +644,7 @@ public:
   // ── Viscous terms rebuilt from the stored history (X-SCAPE HistoryViscous) ─
   // Relaxes pi^{mu nu} and Pi through the stored frames and sets them on the
   // cells of the last find_freezeout_surface().
-  // Returns whether it ran on the GPU.  No state is kept in this class: a
-  // FluidDynamics made from Python without subclassing is a plain FluidDynamics
-  // (py::init<> builds the trampoline only for Python subclasses), so a data
-  // member here would lie outside the object.
+  // Returns whether it ran on the GPU.
   bool fill_viscous_from_history(std::vector<double> eos_e,
                                  std::vector<double> eos_P,
                                  std::vector<double> eos_T,
@@ -887,7 +884,12 @@ void bind_fluid_dynamics(py::module_ &m) {
         The trampoline class PyFluidDynamics (transparent to Python) dispatches
         virtual C++ calls to the Python override automatically.
       )pbdoc")
-      .def(py::init<>())
+      // init_alias: always the trampoline, also for FluidDynamics() itself (not
+      // subclassed).  py::init<> built a plain FluidDynamics then, and the
+      // methods bound on PyFluidDynamics (set_preserve_bulk_info,
+      // get/reset_out_of_range_count) read and wrote its members past the end
+      // of the object.
+      .def(py::init_alias<>())
       // ── JETSCAPE virtual interface ─────────────────────────────────────────
       .def("Init", &FluidDynamics::Init,
            "Read XML, retrieve ini/pre_eq pointers, call InitializeHydro().")
