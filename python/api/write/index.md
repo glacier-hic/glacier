@@ -247,9 +247,17 @@ The collision energy sqrt(s_NN) [GeV] of a production job's XML (its text, as th
 
 Colorless's in a parsed hadronize.xml (`root`) set to `ecm`, the collision's energy, in place: a beam remnant that closes a string carries 1/6 of it, so one hadronize.xml serves every collision system. -> the value the file had (None if it had none). ValueError without .
 
-#### `configure_hadronize_xml(root, *, xscape, seed, n_events, oversample, keep_primaries, correlated=False, correlated_block=None)`
+#### `iss_sampling_mode(iss) -> str`
 
-A parsed hadronize.xml (`root`) with a run's settings, in place: the event count, the seed, iSS's paths (absolute, into `xscape`'s external_packages/iSS, or into `xscape` itself for an installed tree, which keeps iSS_parameters.dat and iSS_tables in its data folder; its working directory ".", where the run's music_input is), the oversample count, and the correlated sampling (`correlated_block` "DTAU,DX,DETA"; ValueError if malformed).
+How an block samples: "correlated" (random numbers addressed by the cell: 1, hadronize.xml's default since 2026-12) or "conventional" (one random stream in the order of the draws: 0 or absent, X-SCAPE's default). The two give the same distributions; only correlated sampling uses a job's threads and gives the same hadrons at any thread count.
+
+#### `set_uncorrelated_sampling(iss) -> None`
+
+--uncorrelated-sampling: iSS's conventional sampling ( 0), the default before 2026-12; to continue a campaign begun with it.
+
+#### `configure_hadronize_xml(root, *, xscape, seed, n_events, oversample, keep_primaries, correlated=False, correlated_block=None, uncorrelated=False)`
+
+A parsed hadronize.xml (`root`) with a run's settings, in place: the event count, the seed, iSS's paths (absolute, into `xscape`'s external_packages/iSS, or into `xscape` itself for an installed tree, which keeps iSS_parameters.dat and iSS_tables in its data folder; its working directory ".", where the run's music_input is), the oversample count, and the correlated sampling (`correlated`: the legs paired, which needs it; `correlated_block` "DTAU,DX,DETA"; ValueError if malformed). `uncorrelated`: iSS's conventional sampling instead of hadronize.xml's correlated one (ValueError with `correlated`).
 
 #### `set_base_level(root)`
 
@@ -271,9 +279,9 @@ A driver's guards for --decay-level base (sys.exit / a note on stderr): every ha
 
 The decay-level attributes of a hadron file: none for "legacy" (the files as before), for "base" `decay_level` (and for the jet tags `may_decay_off`, the Pythia lines). A bulk file is at the base level only when iSS decayed the SMASH list (EOS 91; the UrQMD list of EOS 9 decays eta and Sigma0): ValueError otherwise.
 
-#### `tag_attrs(tag, core, decay_attrs, *, common_seeds=False, correlated=False, decay_level='legacy')`
+#### `tag_attrs(tag, core, decay_attrs, *, common_seeds=False, correlated=False, decay_level='legacy', iss_sampling=None)`
 
-The tag-specific attributes of a hadron file (the generator, decayed, and for the bulk tags the hadron list, its decays and how the two legs were sampled relative to each other; for jet_frag the Pythia version; with decay_level "base" the decay level, decay_level_attrs).
+The tag-specific attributes of a hadron file (the generator, decayed, and for the bulk tags the hadron list, its decays and how the two legs were sampled relative to each other; for jet_frag the Pythia version; with decay_level "base" the decay level, decay_level_attrs). `correlated_sampling` records the legs paired (--correlated); `iss_sampling` (iss_sampling_mode, when given) how iSS sampled, paired or not.
 
 ### The hadronization and the converters
 

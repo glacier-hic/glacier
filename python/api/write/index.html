@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -2503,6 +2503,28 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;set_hadronization_ecm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.hadronizer.iss_sampling_mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;iss_sampling_mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.hadronizer.set_uncorrelated_sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;set_uncorrelated_sampling
       
     </span>
   </a>
@@ -5013,6 +5035,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pyglacier.hadronizer.iss_sampling_mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;iss_sampling_mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.hadronizer.set_uncorrelated_sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;set_uncorrelated_sampling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pyglacier.hadronizer.configure_hadronize_xml" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6910,8 +6954,49 @@ value the file had (None if it had none).  ValueError without <jethadronization>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="pyglacier.hadronizer.iss_sampling_mode" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">iss_sampling_mode</span><span class="p">(</span><span class="n">iss</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span></code>
+
+<a href="#pyglacier.hadronizer.iss_sampling_mode" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>How an <iss> block samples: "correlated" (random numbers addressed by the cell:
+<correlated_sampling> 1, hadronize.xml's default since 2026-12) or "conventional" (one
+random stream in the order of the draws: 0 or absent, X-SCAPE's default).  The two give
+the same distributions; only correlated sampling uses a job's threads and gives the same
+hadrons at any thread count.</correlated_sampling></iss></p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.hadronizer.set_uncorrelated_sampling" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">set_uncorrelated_sampling</span><span class="p">(</span><span class="n">iss</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#pyglacier.hadronizer.set_uncorrelated_sampling" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>--uncorrelated-sampling: iSS's conventional sampling (<correlated_sampling> 0), the
+default before 2026-12; to continue a campaign begun with it.</correlated_sampling></p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="pyglacier.hadronizer.configure_hadronize_xml" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">configure_hadronize_xml</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">xscape</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">n_events</span><span class="p">,</span> <span class="n">oversample</span><span class="p">,</span> <span class="n">keep_primaries</span><span class="p">,</span> <span class="n">correlated</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">correlated_block</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">configure_hadronize_xml</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">xscape</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">n_events</span><span class="p">,</span> <span class="n">oversample</span><span class="p">,</span> <span class="n">keep_primaries</span><span class="p">,</span> <span class="n">correlated</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">correlated_block</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">uncorrelated</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
 <a href="#pyglacier.hadronizer.configure_hadronize_xml" class="headerlink" title="Permanent link">¶</a></h4>
 
@@ -6922,8 +7007,10 @@ value the file had (None if it had none).  ValueError without <jethadronization>
 the seed, iSS's paths (absolute, into <code>xscape</code>'s external_packages/iSS, or into
 <code>xscape</code> itself for an installed tree, which keeps iSS_parameters.dat and iSS_tables in
 its data folder; its working directory ".", where the run's music_input is), the
-oversample count, <keep_primaries> and the correlated sampling (<code>correlated_block</code>
-"DTAU,DX,DETA"; ValueError if malformed).</keep_primaries></p>
+oversample count, <keep_primaries> and the correlated sampling (<code>correlated</code>: the legs
+paired, which needs it; <code>correlated_block</code> "DTAU,DX,DETA"; ValueError if malformed).
+<code>uncorrelated</code>: iSS's conventional sampling instead of hadronize.xml's correlated one
+(ValueError with <code>correlated</code>).</keep_primaries></p>
 
 
     </div>
@@ -7034,7 +7121,7 @@ UrQMD list of EOS 9 decays eta and Sigma0): ValueError otherwise.</p>
 
 
 <h4 id="pyglacier.hadronizer.tag_attrs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">tag_attrs</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">decay_attrs</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">common_seeds</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">correlated</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">decay_level</span><span class="o">=</span><span class="s1">'legacy'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">tag_attrs</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">decay_attrs</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">common_seeds</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">correlated</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">decay_level</span><span class="o">=</span><span class="s1">'legacy'</span><span class="p">,</span> <span class="n">iss_sampling</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#pyglacier.hadronizer.tag_attrs" class="headerlink" title="Permanent link">¶</a></h4>
 
@@ -7044,7 +7131,8 @@ UrQMD list of EOS 9 decays eta and Sigma0): ValueError otherwise.</p>
         <p>The tag-specific attributes of a hadron file (the generator, decayed, and for the
 bulk tags the hadron list, its decays and how the two legs were sampled relative to
 each other; for jet_frag the Pythia version; with decay_level "base" the decay level,
-decay_level_attrs).</p>
+decay_level_attrs).  <code>correlated_sampling</code> records the legs paired (--correlated);
+<code>iss_sampling</code> (iss_sampling_mode, when given) how iSS sampled, paired or not.</p>
 
 
     </div>
@@ -9277,7 +9365,7 @@ the C++ formulas <code>c_diff = sqrt(d_diff/time_relax)</code> and <code>gamma_r
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../../assets/mathjax.js"></script>
       

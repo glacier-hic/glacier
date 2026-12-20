@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -3824,6 +3824,16 @@ campaign with <code>--follow</code> and logs each file to <code>&lt;stem&gt;_had
 the jet, default 10). Its options (<code>--oversample</code>, <code>--oversample-bg</code>, <code>--n-frag</code>, <code>--correlated</code>, <code>--decay-level</code>,
 <code>--keep-bits-*</code>, <code>--eta-max</code>, <code>--charged</code>, <code>--no-x</code>, <code>--keep-primaries</code>) are listed
 <a href="../auau-jet/#3-stage-2-hadronization-on-cpus">with stage 2</a>.</p>
+<p><strong>How iSS samples.</strong> Since 2026-12 <code>hadronize.xml</code> sets <code>&lt;correlated_sampling&gt;1</code>: iSS addresses
+its random numbers by the cell, so the sampling runs on the job's threads and gives the same
+hadrons at any thread count. The distributions are those of the conventional sampling (one
+random stream in the order of the draws): over 400 Au+Au events every observable (yields,
+⟨p<sub>T</sub>⟩, spectra, v₂{2}, v₃{2}, the multiplicity fluctuations) agreed within 0.3 %.
+The draws differ, so a campaign begun before 2026-12 continues with <code>--uncorrelated-sampling</code>
+(every driver that runs iSS has it). The hadron files record the mode (<code>iss_sampling</code>).
+<code>--correlated</code> is more: it also gives each event's jet leg its background's seeds, so the two
+legs are paired sample by sample (the files' <code>correlated_sampling</code>, which
+<code>HadronFileReader.jet_minus_background</code> reads for the paired error).</p>
 <p><strong>Another hadronization of the same campaign, next to the first.</strong> Every unit's seed derives from
 <code>--seed</code>, the file and the unit, so <code>--seed 7</code> gives other samples of the same events. Put them
 in a new directory with links to the particlize files, and to the hadron files you keep:</p>
@@ -4270,7 +4280,7 @@ same hadrons (for the same Pythia version, which the files record as <code>pythi
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       

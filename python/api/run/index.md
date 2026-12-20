@@ -338,6 +338,10 @@ A job's energy-loss start rule, (, on), each from the user XML (a path or an Ele
 
 Put --string-gpu into the job XML's first block (every MUSIC instance reads it there); returns problems.
 
+#### `add_iss_sampling_arg(p) -> None`
+
+--uncorrelated-sampling for the drivers that run iSS (hadronize.xml's , 1 since 2026-12).
+
 #### `add_surface_gpu_arg(p: argparse.ArgumentParser) -> None`
 
 --surface-gpu for the drivers (MUSIC4GPU 1).
