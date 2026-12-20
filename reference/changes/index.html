@@ -22,7 +22,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -3268,6 +3268,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#glaciers-x-scape-branch-and-its-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GLACIER's X-SCAPE branch and its packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#x-scape-changes-since-21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3454,6 +3465,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#glaciers-x-scape-branch-and-its-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GLACIER's X-SCAPE branch and its packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#x-scape-changes-since-21" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3633,6 +3655,153 @@ found about 15× faster:</p>
   now sets the surface cells' charge densities (#5, #6); the banner says 1.3.0.</li>
 </ul>
 <p>The details are in the CHANGELOG's 1.3.0 section.</p>
+<p><strong>Unreleased</strong> (main, since 1.3.0): the default MUSIC route gives the same files as 1.3.0; the FNO
+route gives the same files and is faster; two GPU searches of the freeze-out surface are opt-in:</p>
+<ul>
+<li><strong>The FNO route's freeze-out surface, 2–5× faster, same output:</strong> <code>SurfaceFinder</code> reads the node
+  temperatures and the interpolation straight from the stored records (X-SCAPE <code>d9b7df1</code>, #8), and
+  PyFnoHydro3d's cells get their field names once. Per event at 5 threads: GB10 1.02 → 0.47 s,
+  M3 Max 1.43 → 0.40 s.</li>
+<li><strong>The FNO route's load in one compiled pass, same output:</strong> T, P and s from the EoS and the
+  speed limit in one pass (<code>pyglacier</code> <code>store_fluid_cells_with_eos_3d</code>, <code>speed_above</code>;
+  glacier-contrib #121). Per event: GB10 0.78 → 0.24 s, M3 Max 0.88 → 0.16 s; 4 FNO jet jobs on
+  the GB10 1,519 → 1,706 events/h.</li>
+<li><strong>Opt-in: MUSIC's freeze-out surface on the GPU</strong> (<code>--surface-gpu</code> in the four MUSIC drivers,
+  <code>&lt;Hydro&gt;&lt;MUSIC&gt;&lt;freeze_out_surface_gpu&gt;1</code>; MUSIC4GPU FreezeoutGPU, Metal and CUDA): the same
+  cells as the CPU search in every check, the energy through the surface within 2.3e-7, Cornelius
+  in float. 0.20–0.24 s instead of 1–3 s per event; one job 4.9 → 4.0 s per event on the GB10,
+  but no more events per hour when 4 jobs share the GPU, so it stays off by default. Not
+  bit-identical with CPU-surface files: one setting per campaign.</li>
+<li><strong>Opt-in: the FNO route's surface search on the GPU</strong> (<code>run_fno_live.py --surface-gpu</code>,
+  PyFnoHydro3d <code>&lt;surface_gpu&gt;</code>, <code>find_freezeout_surface(..., gpu=True)</code>; MUSIC4GPU IsosurfaceGPU):
+  the same cells, the energy within 5e-6; 0.54 → 0.24 s per event on the GB10.</li>
+<li><strong>Fixed:</strong> reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
+  rounded mass (<code>--keep-bits-p</code>) fell below the Λγ threshold; such a mass now gets the PDG mass
+  (<code>pyglacier.decays</code>, #26). Only hadrons that could not decay are affected.</li>
+<li><strong>The CPU freeze-out search's interpolation</strong> in MUSIC, rewritten field by field: bit-identical,
+  2–12 % faster.</li>
+<li><strong><code>js_fno</code>:</strong> its own CUDA at PyTorch's version (13.0 or 12.9, from the driver), GCC 14 and ROOT
+  6.36; glacierfno and pelicanfs installed by default; on macOS conda-forge only, PyTorch from
+  conda-forge, <code>--preset metal-conda</code>.</li>
+<li><strong>Build presets:</strong> X-SCAPE's own HepMC writers are no longer built (<code>cuda</code>, <code>metal</code>, <code>cpu</code>), as in
+  the production image; HepMC3 files come from <code>glacier-to-hepmc3</code>.</li>
+<li><strong>Docs:</strong> <a href="../../run/speed-settings/">Speed settings</a>, every setting that makes a production
+  faster, on or off by default; the GPU page and the 3+1D FNO page with the December measurements;
+  the analyses in a source build need no <code>use_tree.sh</code>.</li>
+<li><strong>In review, not yet on main:</strong> iSS's yields by thermodynamic state (glacier-hic/iSS#2): the same
+  hadrons bit for bit, iSS 1.4–2× faster per surface (GB10: 40 samples at 1 thread 2.2–2.6 →
+  1.0–1.3 s; correlated at 5 threads 0.84 → 0.42–0.57 s).</li>
+</ul>
+<p>The details are in the CHANGELOG's Unreleased section.</p>
+<h2 id="glaciers-x-scape-branch-and-its-packages">GLACIER's X-SCAPE branch and its packages<a class="headerlink" href="#glaciers-x-scape-branch-and-its-packages" title="Permanent link">¶</a></h2>
+<p>GLACIER builds X-SCAPE from <a href="https://github.com/glacier-hic/X-SCAPE">glacier-hic/X-SCAPE</a> <code>glacier</code>:
+X-SCAPE 2.1.1 with the <code>contrib</code> branch below (the fixes and features of the 3.0 release
+candidate), plus the changes in this table. The packages X-SCAPE fetches are pinned in
+<code>glacier.lock.toml</code>; the rows for them are the changes GLACIER pins, newest first.</p>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Change</th>
+<th>Output</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>get_iSS.sh</code>, <code>get_freestream-milne.sh</code> and <code>get_3dglauber.sh</code> pin the commits of glacier's lock, so a plain X-SCAPE build fetches the same packages.</td>
+<td>unchanged</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/11">#11</a>, <a href="https://github.com/glacier-hic/X-SCAPE/pull/13">#13</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>SurfaceFinder</code>: the 3+1D crossing test and Cornelius on the GPU (<code>set_gpu</code>, <code>SurfaceFinderParams::gpu</code>; MUSIC4GPU IsosurfaceGPU), where the lattice is the stored grid; otherwise the CPU, with the reason in the log. Opt-in.</td>
+<td>the same cells; elements in float</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/12">#12</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td>MUSIC's freeze-out surface on the GPU, <code>&lt;Hydro&gt;&lt;MUSIC&gt;&lt;freeze_out_surface_gpu&gt;</code> (0 in <code>jetscape_main.xml</code>): the CPU's search between two checked steps on the GPU, where the run allows it (one e_fo, no charges, no vorticity output, surface in memory, 3+1D).</td>
+<td>default unchanged; opt-in: the same cells, elements in float</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/9">#9</a>, <a href="https://github.com/glacier-hic/X-SCAPE/pull/10">#10</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>SurfaceFinder</code> reads node temperatures and interpolates from the stored records (<code>EvolutionHistory::GetCellTemperature</code>, <code>GetInterpolated</code>): 2–5× faster on a stored FNO evolution. Unit test <code>evolution_fast_reads</code>.</td>
+<td>bit-identical</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/8">#8</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td>The banner says GLACIER 1.3.0 (1.2.0 in #4).</td>
+<td>unchanged</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/7">#7</a>, <a href="https://github.com/glacier-hic/X-SCAPE/pull/4">#4</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>SurfaceFinder</code>: node temperatures from the stored cells when the lattice is the stored grid (2.2 → 0.5 s per FNO surface).</td>
+<td>the same surface to float rounding</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/6">#6</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>SurfaceFinder</code>: the 3+1D search from a table of node values computed once (30 → 2 s per FNO surface); the surface cells' net baryon, charge and strangeness densities set to 0.</td>
+<td>physics fix: before, iSS read uninitialised densities (up to 1e18) for these cells</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/5">#5</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td>The start-up banner: the GLACIER logo and version; ASCII when the locale is not UTF-8 (<code>GLACIER_BANNER</code>).</td>
+<td>unchanged</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/1">#1</a>, <a href="https://github.com/glacier-hic/X-SCAPE/pull/3">#3</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td>PythiaGun <code>&lt;partonPtMin&gt;</code>, also in the table below.</td>
+<td>opt-in</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/2">#2</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>IsosurfaceGPU: X-SCAPE's <code>SurfaceFinder</code> search on the GPU (Metal and CUDA), the same flat Cornelius as FreezeoutGPU.</td>
+<td>opt-in</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/31">#31</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>FreezeoutGPU: MUSIC's freeze-out surface on the GPU (Metal and CUDA), off by default (<code>freeze_out_surface_gpu 0</code>); <code>gpu/cornelius_flat.h</code> in double is cornelius.cpp bit for bit; the CPU search's interpolation rewritten field by field (bit-identical, 2–12 % faster). <a href="https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/docs/FreezeoutGPU.md">docs/FreezeoutGPU.md</a>.</td>
+<td>default bit-identical</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/29">#29</a>, <a href="https://github.com/glacier-hic/MUSIC4GPU/pull/30">#30</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>FreeStreamGPU and StringSourceGPU, also in the table below (<code>&lt;gpu&gt;1</code>, <code>&lt;string_source_gpu&gt;1</code>).</td>
+<td>opt-in</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/28">#28</a></td>
+</tr>
+<tr>
+<td>iSS</td>
+<td>SMASH-list decays: daughter masses that fit as floats, no <code>exit(1)</code>; also in the table below.</td>
+<td>bit-identical unless the fix triggers</td>
+<td><a href="https://github.com/glacier-hic/iSS/pull/1">#1</a></td>
+</tr>
+<tr>
+<td>iSS</td>
+<td>The yields by thermodynamic state, computed on demand (FSSW): 1.4–2× faster per surface. In review.</td>
+<td>bit-identical (checked on the M3 Max and the GB10)</td>
+<td><a href="https://github.com/glacier-hic/iSS/pull/2">#2</a></td>
+</tr>
+<tr>
+<td>3dMCGlauber</td>
+<td>The bundled LHAPDF builds and links in a conda environment with conda-forge's <code>lhapdf</code> and GCC 14 (<code>002e1e8</code>); <code>get_LHAPDF.sh</code> works with macOS's BSD sed (<code>1792dd3</code>), configures on Apple Silicon, stops at its first error and downloads with curl where wget is missing (<code>2d26ca1</code>, pinned since 1.3.0's lock moved). Build only.</td>
+<td>unchanged: the same collisions (an Au+Au 30–40 % file of 1.2's build reproduced bit for bit from its seed, GB10, 2026-12-19)</td>
+<td><a href="https://github.com/glacier-hic/3dMCGlauber/pull/1">#1</a>, <a href="https://github.com/glacier-hic/3dMCGlauber/pull/2">#2</a>, <a href="https://github.com/glacier-hic/3dMCGlauber/pull/3">#3</a></td>
+</tr>
+</tbody>
+</table>
+<p>glacier-contrib's changes (PyFnoHydro3d, the 3+1D FNO as the hydro) are on the
+<a href="../../contribs/fno3d/">3+1D FNO hydro</a> page and in glacier-contrib's history.</p>
 <h2 id="x-scape-changes-since-21">X-SCAPE changes since 2.1<a class="headerlink" href="#x-scape-changes-since-21" title="Permanent link">¶</a></h2>
 <p>The same table is in the X-SCAPE repository as <a href="https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md"><code>RELEASE_NOTES.md</code></a>.</p>
 <p>Changes on the <code>contrib</code> branch (<a href="https://github.com/JETSCAPE/X-SCAPE/commit/0f81b9af"><code>0f81b9af</code></a>, 2026-12-08: the downloads from glacier-hic, <a href="https://github.com/JETSCAPE/X-SCAPE/pull/205">#205</a>; js-contrib v1.9's commit is <a href="https://github.com/JETSCAPE/X-SCAPE/commit/a5992989"><code>a5992989</code></a>, 2026-12-07, with the decay history and the HepMC writers of <a href="https://github.com/JETSCAPE/X-SCAPE/pull/203">#203</a>), relative to the X-SCAPE 2.1 release (tag <a href="https://github.com/JETSCAPE/X-SCAPE/tree/v2.1"><code>v2.1</code></a>, 2026-03-05). The third-party packages X-SCAPE fetches (iSS, 3dMCGlauber, MUSIC, trento, the LBT tables) are included. MUSIC4GPU's own changes are not listed here, except for physics bug fixes that X-SCAPE switches; see <a href="https://github.com/glacier-hic/MUSIC4GPU">glacier-hic/MUSIC4GPU</a>. Since 2026-12-02 <code>contrib</code> includes the HybridHadronization and iColored fixes, LBT's colour tags off by default and the AA22 settings of the two-stage example (merged from <code>hadronization_fixes</code>; the same code is the branch <code>XSCAPE-3.1-RC-draft</code>). They are not part of <code>XSCAPE-3.0-RC</code>.</p>
@@ -4567,7 +4736,7 @@ found about 15× faster:</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../assets/mathjax.js"></script>
       
