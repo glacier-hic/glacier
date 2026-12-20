@@ -12,7 +12,7 @@
         <link rel="canonical" href="https://glacier-hic.github.io/glacier/reference/changes/">
       
       
-        <link rel="prev" href="../contribs/">
+        <link rel="prev" href="../changelog/">
       
       
         <link rel="next" href="../site/">
@@ -26,7 +26,7 @@
     
     
       
-        <title>Changes - GLACIER</title>
+        <title>X-SCAPE and package changes - GLACIER</title>
       
     
     
@@ -93,7 +93,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#changes" class="md-skip">
+        <a href="#x-scape-and-package-changes" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +125,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Changes
+              X-SCAPE and package changes
             
           </span>
         </div>
@@ -3021,6 +3021,8 @@
       
         
       
+        
+      
     
     
     
@@ -3194,6 +3196,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GLACIER changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -3213,7 +3243,7 @@
   <span class="md-ellipsis">
     
   
-    Changes
+    X-SCAPE and package changes
   
 
     
@@ -3231,7 +3261,7 @@
   <span class="md-ellipsis">
     
   
-    Changes
+    X-SCAPE and package changes
   
 
     
@@ -3255,17 +3285,6 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
-      
-        <li class="md-nav__item">
-  <a href="#glacier" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GLACIER
-      
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#glaciers-x-scape-branch-and-its-packages" class="md-nav__link">
@@ -3454,17 +3473,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#glacier" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        GLACIER
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#glaciers-x-scape-branch-and-its-packages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3605,94 +3613,12 @@
   
 
 
-<h1 id="changes">Changes<a class="headerlink" href="#changes" title="Permanent link">¶</a></h1>
-<h2 id="glacier">GLACIER<a class="headerlink" href="#glacier" title="Permanent link">¶</a></h2>
-<p>GLACIER's own changes, release by release, are in its
-<a href="https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>. <strong>1.0.0</strong> is
-js-contrib v1.9's stack under one name, one manifest and one Python API, with identical
-production files; the changelog has a table of where everything went (the package <code>pyglacier</code>,
-<code>production/</code>, <code>examples/</code>, <code>tools/</code>, the images, the Mac wheel). <strong>1.1.0</strong> renames the production
-folders and adds the commands (<code>glacier-prod</code>, <code>glacier-run-jobs --driver</code>, <code>glacier-hadronize</code>,
-<code>glacier-rehadronize</code>, the converters), again with identical production files. Its X-SCAPE is
-<a href="https://github.com/glacier-hic/X-SCAPE">glacier-hic/X-SCAPE</a> <code>glacier</code>: the <code>contrib</code> commit
-below plus the build hook of pyglacier's bindings (<code>PYGLACIER_SOURCE_DIR</code>), which changes no
-output.</p>
-<p><strong>1.2.0</strong> (2026-12-14): no physics change (the gate's twelve productions give the same datasets as 1.1.0's):</p>
-<ul>
-<li><strong>Productions:</strong> the slim medium copy by default in every driver (<code>--bulk-info slim|full</code>,
-  ~13 instead of ~30 GB for a 3D Pb+Pb job, identical files) and in the jet and Z+jet XMLs;
-  <code>--parton-ptmin</code>, a pT cut on the hardest parton.</li>
-<li><strong>Campaigns:</strong> <code>campaign.env</code>, the campaign's settings, for every campaign (local, 2-GPU,
-  SLURM), so a re-run with other settings stops; <code>run_jobs.sh --like OLD/campaign.env</code> runs a
-  pilot's or a campaign's settings again.</li>
-<li><strong>Clusters:</strong> the SLURM scripts run every driver, chain stage 2 (<code>HADRONIZE=1</code>), load modules
-  (<code>MODULES=</code>), use node-local Apptainer folders, and take <code>OMP_THREADS</code>
-  (<a href="../../run/clusters/">Clusters</a>).</li>
-<li><strong>Data:</strong> <code>upload_follow.py --delete KINDS</code> for any kind of file; reading a running campaign
-  with <code>HadronFileReader(..., live=True)</code>.</li>
-<li><strong>Fixes:</strong> iSS's SMASH-list decays no longer kill a job; uploads include every hadron file.</li>
-<li><strong>X-SCAPE</strong> (glacier-hic/X-SCAPE <code>glacier</code>, X-SCAPE 2.1.1 with the back-ported fixes and
-  features of the 3.0 release candidate): the start-up banner in ASCII when the locale is not
-  UTF-8 (<code>GLACIER_BANNER</code>); <strong>MUSIC4GPU</strong> v1.4.1gpu with its Zenodo DOI.</li>
-</ul>
-<p>The details are in the CHANGELOG's 1.2.0 section.</p>
-<p><strong>1.3.0</strong> (2026-12-18): the MUSIC route gives the same files as 1.2.0; the FNO route's surface is
-found about 15× faster:</p>
-<ul>
-<li><strong>The 3+1D FNO hydro on a Mac:</strong> the Mac wheel installs glacierfno 0.5.0 (MLX on Metal, no
-  PyTorch), glacier-contrib 1.3.0 (PyFnoHydro3d) and mlx 0.33.0 by default;
-  <code>glacier-fetch-data fno MV_s2</code> fetches a trained model, <code>glacier-selftest</code> checks the FNO
-  (<a href="../../contribs/fno3d/#on-a-mac-the-mac-wheel-from-13">3+1D FNO hydro</a>).</li>
-<li><strong>glacier-contrib out of X-SCAPE's tree:</strong> <code>external/glacier-contrib</code>, pip-installed (the image,
-  the install scripts); the old name <code>js-contrib</code> works until 2.0; the <code>cuda-fno</code> preset is
-  dropped.</li>
-<li><strong>Containers:</strong> <code>glacier-overlay TREE CMD</code> runs a newer glacier tree of the image's X.Y in the
-  image you have, recorded in <code>campaign.env</code>
-  (<a href="../../install/container/#changing-glaciers-python-code-glacier-overlay">Changing GLACIER's Python code</a>).</li>
-<li><strong>The OSDF:</strong> <code>glacier-osdf</code> registers a new client when the issuer has forgotten the old one.</li>
-<li><strong>X-SCAPE</strong> (glacier-hic/X-SCAPE <code>glacier</code> <code>ede5356</code>): the faster 3+1D SurfaceFinder (a node
-  table, temperatures from the stored cells on the stored grid: 30 s → 2 s per FNO surface), which
-  now sets the surface cells' charge densities (#5, #6); the banner says 1.3.0.</li>
-</ul>
-<p>The details are in the CHANGELOG's 1.3.0 section.</p>
-<p><strong>Unreleased</strong> (main, since 1.3.0): the default MUSIC route gives the same files as 1.3.0; the FNO
-route gives the same files and is faster; two GPU searches of the freeze-out surface are opt-in:</p>
-<ul>
-<li><strong>The FNO route's freeze-out surface, 2–5× faster, same output:</strong> <code>SurfaceFinder</code> reads the node
-  temperatures and the interpolation straight from the stored records (X-SCAPE <code>d9b7df1</code>, #8), and
-  PyFnoHydro3d's cells get their field names once. Per event at 5 threads: GB10 1.02 → 0.47 s,
-  M3 Max 1.43 → 0.40 s.</li>
-<li><strong>The FNO route's load in one compiled pass, same output:</strong> T, P and s from the EoS and the
-  speed limit in one pass (<code>pyglacier</code> <code>store_fluid_cells_with_eos_3d</code>, <code>speed_above</code>;
-  glacier-contrib #121). Per event: GB10 0.78 → 0.24 s, M3 Max 0.88 → 0.16 s; 4 FNO jet jobs on
-  the GB10 1,519 → 1,706 events/h.</li>
-<li><strong>Opt-in: MUSIC's freeze-out surface on the GPU</strong> (<code>--surface-gpu</code> in the four MUSIC drivers,
-  <code>&lt;Hydro&gt;&lt;MUSIC&gt;&lt;freeze_out_surface_gpu&gt;1</code>; MUSIC4GPU FreezeoutGPU, Metal and CUDA): the same
-  cells as the CPU search in every check, the energy through the surface within 2.3e-7, Cornelius
-  in float. 0.20–0.24 s instead of 1–3 s per event; one job 4.9 → 4.0 s per event on the GB10,
-  but no more events per hour when 4 jobs share the GPU, so it stays off by default. Not
-  bit-identical with CPU-surface files: one setting per campaign.</li>
-<li><strong>Opt-in: the FNO route's surface search on the GPU</strong> (<code>run_fno_live.py --surface-gpu</code>,
-  PyFnoHydro3d <code>&lt;surface_gpu&gt;</code>, <code>find_freezeout_surface(..., gpu=True)</code>; MUSIC4GPU IsosurfaceGPU):
-  the same cells, the energy within 5e-6; 0.54 → 0.24 s per event on the GB10.</li>
-<li><strong>Fixed:</strong> reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
-  rounded mass (<code>--keep-bits-p</code>) fell below the Λγ threshold; such a mass now gets the PDG mass
-  (<code>pyglacier.decays</code>, #26). Only hadrons that could not decay are affected.</li>
-<li><strong>The CPU freeze-out search's interpolation</strong> in MUSIC, rewritten field by field: bit-identical,
-  2–12 % faster.</li>
-<li><strong><code>js_fno</code>:</strong> its own CUDA at PyTorch's version (13.0 or 12.9, from the driver), GCC 14 and ROOT
-  6.36; glacierfno and pelicanfs installed by default; on macOS conda-forge only, PyTorch from
-  conda-forge, <code>--preset metal-conda</code>.</li>
-<li><strong>Build presets:</strong> X-SCAPE's own HepMC writers are no longer built (<code>cuda</code>, <code>metal</code>, <code>cpu</code>), as in
-  the production image; HepMC3 files come from <code>glacier-to-hepmc3</code>.</li>
-<li><strong>Docs:</strong> <a href="../../run/speed-settings/">Speed settings</a>, every setting that makes a production
-  faster, on or off by default; the GPU page and the 3+1D FNO page with the December measurements;
-  the analyses in a source build need no <code>use_tree.sh</code>.</li>
-<li><strong>In review, not yet on main:</strong> iSS's yields by thermodynamic state (glacier-hic/iSS#2): the same
-  hadrons bit for bit, iSS 1.4–2× faster per surface (GB10: 40 samples at 1 thread 2.2–2.6 →
-  1.0–1.3 s; correlated at 5 threads 0.84 → 0.42–0.57 s).</li>
-</ul>
-<p>The details are in the CHANGELOG's Unreleased section.</p>
+<h1 id="x-scape-and-package-changes">X-SCAPE and package changes<a class="headerlink" href="#x-scape-and-package-changes" title="Permanent link">¶</a></h1>
+<p>What changed in X-SCAPE and in the packages it fetches, relative to the X-SCAPE 2.1 release:
+first the changes on GLACIER's own X-SCAPE branch and the package commits GLACIER pins, then
+X-SCAPE <code>contrib</code>'s since 2.1. Each row says what the change does to the output. GLACIER's own
+releases (the productions, pyglacier, the environments, the images) are in the
+<a href="../changelog/">GLACIER changelog</a>.</p>
 <h2 id="glaciers-x-scape-branch-and-its-packages">GLACIER's X-SCAPE branch and its packages<a class="headerlink" href="#glaciers-x-scape-branch-and-its-packages" title="Permanent link">¶</a></h2>
 <p>GLACIER builds X-SCAPE from <a href="https://github.com/glacier-hic/X-SCAPE">glacier-hic/X-SCAPE</a> <code>glacier</code>:
 X-SCAPE 2.1.1 with the <code>contrib</code> branch below (the fixes and features of the 3.0 release
@@ -3801,7 +3727,8 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 </tbody>
 </table>
 <p>glacier-contrib's changes (PyFnoHydro3d, the 3+1D FNO as the hydro) are on the
-<a href="../../contribs/fno3d/">3+1D FNO hydro</a> page and in glacier-contrib's history.</p>
+<a href="../../contribs/fno3d/">3+1D FNO hydro</a> page and in glacier-contrib's history; GLACIER's
+own, by release, in the <a href="../changelog/">GLACIER changelog</a>.</p>
 <h2 id="x-scape-changes-since-21">X-SCAPE changes since 2.1<a class="headerlink" href="#x-scape-changes-since-21" title="Permanent link">¶</a></h2>
 <p>The same table is in the X-SCAPE repository as <a href="https://github.com/JETSCAPE/X-SCAPE/blob/contrib/RELEASE_NOTES.md"><code>RELEASE_NOTES.md</code></a>.</p>
 <p>Changes on the <code>contrib</code> branch (<a href="https://github.com/JETSCAPE/X-SCAPE/commit/0f81b9af"><code>0f81b9af</code></a>, 2026-12-08: the downloads from glacier-hic, <a href="https://github.com/JETSCAPE/X-SCAPE/pull/205">#205</a>; js-contrib v1.9's commit is <a href="https://github.com/JETSCAPE/X-SCAPE/commit/a5992989"><code>a5992989</code></a>, 2026-12-07, with the decay history and the HepMC writers of <a href="https://github.com/JETSCAPE/X-SCAPE/pull/203">#203</a>), relative to the X-SCAPE 2.1 release (tag <a href="https://github.com/JETSCAPE/X-SCAPE/tree/v2.1"><code>v2.1</code></a>, 2026-03-05). The third-party packages X-SCAPE fetches (iSS, 3dMCGlauber, MUSIC, trento, the LBT tables) are included. MUSIC4GPU's own changes are not listed here, except for physics bug fixes that X-SCAPE switches; see <a href="https://github.com/glacier-hic/MUSIC4GPU">glacier-hic/MUSIC4GPU</a>. Since 2026-12-02 <code>contrib</code> includes the HybridHadronization and iColored fixes, LBT's colour tags off by default and the AA22 settings of the two-stage example (merged from <code>hadronization_fixes</code>; the same code is the branch <code>XSCAPE-3.1-RC-draft</code>). They are not part of <code>XSCAPE-3.0-RC</code>.</p>
@@ -4620,7 +4547,7 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
       <nav class="md-footer__inner md-grid" aria-label="Footer">
         
           
-          <a href="../contribs/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Repositories and versions">
+          <a href="../changelog/" class="md-footer__link md-footer__link--prev" aria-label="Previous: GLACIER changelog">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
@@ -4630,7 +4557,7 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
                 Previous
               </span>
               <div class="md-ellipsis">
-                Repositories and versions
+                GLACIER changelog
               </div>
             </div>
           </a>
