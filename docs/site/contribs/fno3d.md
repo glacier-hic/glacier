@@ -15,7 +15,8 @@ evaluation and the trained runs. This page covers running one of them in a job.
     A model predicts the system it was trained on. The runs available now were trained on
     **Au+Au 0–10 % at 200 GeV** (the production `AuAu_0_10_v1`: 3D MC-Glauber with the RHIC bulk
     tune, MUSIC with the hotQCD EoS). Other systems, centralities or initial-state settings need
-    a model trained on them. The freeze-out is ideal (no viscous corrections); see
+    a model trained on them. The freeze-out is ideal (no viscous corrections) unless
+    `--viscous` rebuilds them ([Viscous corrections](#viscous-corrections-opt-in)); see
     [Limits](#limits).
 
 ## How it works
@@ -151,6 +152,8 @@ removed at the end, as in the production drivers (`--keep-workdir` keeps it).
 | `--iss-seed S` | 1 | iSS's base seed (the productions' default) |
 | `--oversample N` | 10 | iSS samples per event |
 | `--uncorrelated-sampling` | off | iSS's conventional sampling instead of `hadronize.xml`'s correlated one ([how iSS samples](../run/hadronization.md)); the file records it as `iss_sampling` |
+| `--viscous` | off | rebuild π<sup>μν</sup> and Π on the surface from the predicted evolution, so iSS applies δf ([below](#viscous-corrections-opt-in)) |
+| `--viscous-gpu` | off | the same on the GPU (float, 1e-6 of the CPU's) |
 | `--string-gpu` | off | the string deposition on the GPU (MUSIC's `string_source_gpu`); much faster, input within 2·10<sup>−5</sup> of the CPU fill |
 | `--user-xml FILE` | `config/AuAu_0_10_fno_live.xml` | the user XML |
 | `--grid FILE` | `config/grid_AuAu_0_10_v1.yaml` | the training production's grid |
@@ -447,6 +450,36 @@ the models are validated against MUSIC: for `MV_s2` on test file 0001, dN<sub>ch
 ⟨p<sub>T</sub>⟩ 0.495 and 0.491 GeV; v<sub>2</sub> within the sampling noise. The validation of
 all runs is in glacier-ml-fno.
 
+## Viscous corrections (opt-in)
+
+The FNO predicts e and the flow velocity, not the viscous stress, so its surface has
+π<sup>μν</sup> = Π = 0 and iSS samples without δf: against MUSIC's own surface the proton yield is
+about 28 % low, ⟨p<sub>T</sub>⟩ 8–13 % high, v<sub>2</sub> and v<sub>3</sub> 12 % and 30 % high.
+`--viscous` rebuilds both fields from the predicted evolution: X-SCAPE's `HistoryViscous`
+integrates MUSIC's relaxation equations through the frames with MUSIC's η/s(T) and ζ/s(T), and
+sets the result on each surface cell. How it works and how well:
+[The physics, section 14](../about/physics.md#14-hadrons-from-a-stored-hydro-history). On
+MUSIC's own evolution stored on the FNO grid it brings the hadrons to within about 1 % of iSS on
+MUSIC's surface in yields, ⟨p<sub>T</sub>⟩, v<sub>2</sub> and v<sub>3</sub>.
+
+```bash
+python $P3D/example/run_fno_live.py --run models/MV_s2 --events 5 --string-gpu --viscous --out-dir fno_live
+python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001_MV_s2_best.h5 --viscous --out-dir hadrons/
+```
+
+- **Transport parameters:** those of the evolution's production. A live job takes them from its
+  `<Hydro><MUSIC>` (the training production's string stage,
+  `config/string_stage_AuAu_0_10_v1.xml`); `hadronize_evolution.py` from the file's
+  `prod_user_xml`, else that string stage, or `--viscous-xml FILE`. Only MUSIC's
+  parametrization 3 is accepted.
+- **Cost:** 0.4 s per event on the CPU (OpenMP), 0.09 s on the GPU with `--viscous-gpu`
+  (GB10, about 0.5 M surface cells).
+- **What the files record:** `surface_ideal` (false), `viscous` (JSON: method, parameters, where
+  they came from) and per unit `seconds_viscous`, `viscous_gpu`. The smooth Cooper–Frye pass
+  stays ideal.
+- **Off by default** until the FNO's viscous hadrons have been compared with MUSIC's. Compare
+  FNO and MUSIC with the same setting.
+
 ## Limits
 
 - **Isothermal cells.** By default every surface cell carries the isotherm's e, P and T, as MUSIC
@@ -455,10 +488,11 @@ all runs is in glacier-ml-fno.
   iSS takes a cell's T from its e, so those cells were sampled hotter, and the yields came out
   0.2–3 % high. It also recomputed its thermal integrals cell by cell (1.6 s instead of 0.46 s).
   `--no-isothermal` (and `<isothermal_surface>0`) keeps the interpolated values.
-- **Ideal freeze-out.** The FNO predicts e and v only, not the viscous stress, so the surface
-  has π<sup>μν</sup> = Π = 0 and iSS samples without δf. MUSIC's own production surfaces carry
-  δf. Compare FNO and MUSIC through the same route ([From evolution files](#from-evolution-files)),
-  not FNO hadrons against a MUSIC production's hadrons.
+- **Ideal freeze-out by default.** The FNO predicts e and v only, not the viscous stress, so the
+  surface has π<sup>μν</sup> = Π = 0 and iSS samples without δf unless `--viscous` rebuilds them
+  ([Viscous corrections](#viscous-corrections-opt-in)). MUSIC's own production surfaces carry
+  δf. Compare FNO and MUSIC through the same route ([From evolution files](#from-evolution-files))
+  with the same setting, not FNO hadrons against a MUSIC production's hadrons.
 - **The grid edges.** The grid ends at |η<sub>s</sub>| = 4.84, where MUSIC's ran to 6; matter
   that reaches the η edges leaves the grid. Hadrons at mid-rapidity come from |η<sub>s</sub>| < 4.
 - **The speed of light.** About 0.1 % of an FNO prediction's hot cells come out at or past c,
