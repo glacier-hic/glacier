@@ -37,6 +37,7 @@
 
 #include "FluidDynamics.h"
 #include "FluidEvolutionHistory.h"
+#include "HistoryViscous.h"
 #include "FluidCellInfo.h"
 #include "SurfaceCellInfo.h"
 #include "InitialState.h"
@@ -639,6 +640,20 @@ public:
     params.gpu = gpu;
     FindSurfaceFromEvolution(params, surfaceCellVector_);
   }
+
+  // ── Viscous terms rebuilt from the stored history (X-SCAPE HistoryViscous) ─
+  // Relaxes pi^{mu nu} and Pi through the stored frames and sets them on the
+  // cells of the last find_freezeout_surface().
+  void fill_viscous_from_history(std::vector<double> eos_e,
+                                 std::vector<double> eos_P,
+                                 std::vector<double> eos_T,
+                                 const HistoryViscousParams &params) {
+    HistoryViscous hv(bulk_info, std::move(eos_e), std::move(eos_P),
+                      std::move(eos_T), params);
+    hv.Fill(surfaceCellVector_);
+    viscous_used_gpu_ = hv.UsedGpu();
+  }
+  bool viscous_used_gpu_ = false;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1146,6 +1161,78 @@ void bind_fluid_dynamics(py::module_ &m) {
       .def("get_hydro_status_int",
            [](PyFluidDynamics &fd) { return fd.get_hydro_status_int(); },
            "Return the raw HydroStatus integer.")
+      // ── Viscous terms from the history ─────────────────────────────────────
+      .def("fill_viscous_from_history",
+           [](PyFluidDynamics &fd, std::vector<double> eos_e,
+              std::vector<double> eos_P, std::vector<double> eos_T,
+              py::dict params) {
+             HistoryViscousParams p;
+             for (auto item : params) {
+               const std::string k = py::str(item.first);
+               auto h = item.second;
+               if (k == "shear") p.shear = h.cast<bool>();
+               else if (k == "bulk") p.bulk = h.cast<bool>();
+               else if (k == "shear_T_kink") p.shear_T_kink = h.cast<double>();
+               else if (k == "shear_at_kink") p.shear_at_kink = h.cast<double>();
+               else if (k == "shear_low_T_slope") p.shear_low_T_slope = h.cast<double>();
+               else if (k == "shear_high_T_slope") p.shear_high_T_slope = h.cast<double>();
+               else if (k == "bulk_max") p.bulk_max = h.cast<double>();
+               else if (k == "bulk_T_peak") p.bulk_T_peak = h.cast<double>();
+               else if (k == "bulk_width") p.bulk_width = h.cast<double>();
+               else if (k == "bulk_lambda_asymm") p.bulk_lambda_asymm = h.cast<double>();
+               else if (k == "shear_relax_time_factor") p.shear_relax_time_factor = h.cast<double>();
+               else if (k == "bulk_relax_time_factor") p.bulk_relax_time_factor = h.cast<double>();
+               else if (k == "delta_pipi") p.delta_pipi = h.cast<double>();
+               else if (k == "delta_PiPi") p.delta_PiPi = h.cast<double>();
+               else if (k == "lambda_piPi") p.lambda_piPi = h.cast<double>();
+               else if (k == "relax_time_min") p.relax_time_min = h.cast<double>();
+               else if (k == "relax_time_max") p.relax_time_max = h.cast<double>();
+               else if (k == "T_cut") p.T_cut = h.cast<double>();
+               else if (k == "gpu") p.gpu = h.cast<bool>();
+               else throw py::key_error("fill_viscous_from_history: unknown parameter " + k);
+             }
+             py::gil_scoped_release release;
+             fd.fill_viscous_from_history(std::move(eos_e), std::move(eos_P),
+                                          std::move(eos_T), p);
+             return fd.viscous_used_gpu_;
+           },
+           py::arg("eos_e"), py::arg("eos_P"), py::arg("eos_T"),
+           py::arg("params") = py::dict(),
+           R"pbdoc(
+             Rebuild pi^{mu nu} and Pi from the stored history and set them on
+             the cells of the last find_freezeout_surface().
+
+             MUSIC's relaxation equations (tau_pi, delta_pipi, lambda_piPi;
+             tau_Pi, delta_PiPi) integrated through the stored frames from
+             pi = Pi = 0, with MUSIC's parametrization 3 of eta/s(T) and
+             zeta/s(T) (X-SCAPE HistoryViscous). The history must hold
+             energy_density, vx, vy, vz on a (tau, x, y, eta_s) grid.
+
+             Returns True if it ran on the GPU.
+
+             Parameters
+             ----------
+             eos_e, eos_P, eos_T : the EoS table (GeV/fm^3, GeV/fm^3, GeV),
+                 e increasing, e.g. MUSIC's hotQCD table
+             params : dict, optional
+                 shear, bulk (bool); shear_T_kink, shear_at_kink,
+                 shear_low_T_slope, shear_high_T_slope, bulk_max, bulk_T_peak,
+                 bulk_width, bulk_lambda_asymm (MUSIC's <shear_viscosity_3_*>,
+                 <bulk_viscosity_3_*>); shear_relax_time_factor,
+                 bulk_relax_time_factor, delta_pipi, delta_PiPi, lambda_piPi,
+                 relax_time_min, relax_time_max; T_cut [GeV]: grid points
+                 below it are not evolved (default 0.10; 0 evolves all); gpu (bool, opt-in): music4gpu's
+                 HistoryViscousGPU (Metal or CUDA, float) when the build has it,
+                 otherwise the CPU.
+           )pbdoc")
+      .def("set_milne_velocity",
+           [](PyFluidDynamics &fd, bool on) {
+             fd.get_bulk_info_mutable().milne_velocity = on;
+           },
+           py::arg("on"),
+           "Interpolate the history's flow velocity in Milne components "
+           "(default True); False restores the linear interpolation of the "
+           "lab vz.")
       // ── Freeze-out surface ─────────────────────────────────────────────────
       .def("find_freezeout_surface",
            [](PyFluidDynamics &fd, Jetscape::real T_sw, Jetscape::real dtau,

@@ -9,6 +9,24 @@ stack was js-contrib's: its release notes are in
 
 ## Unreleased
 
+### New
+
+- **Viscous terms rebuilt from a stored hydro history** (X-SCAPE `HistoryViscous`; pyglacier
+  `viscous_history.fill_viscous`, binding `fill_viscous_from_history`). A history that holds
+  only e and the flow velocity (an FNO prediction, MUSIC's evolution on an output grid) gave
+  freeze-out surfaces without π^μν and Π, so iSS applied no δf: protons −28 %, ⟨pT⟩ +6 to
+  +13 %, v₂ +12 %, v₃ +30 % against MUSIC's own surface (0–10 % Au+Au, grid check, 100
+  events). `HistoryViscous` integrates MUSIC's relaxation equations through the stored frames
+  (τ_π = 5η/(e+P), δ_ππ, λ_πΠ; τ_Π, δ_ΠΠ; MUSIC's η/s(T), ζ/s(T), parametrization 3, read
+  from the production's XML), from π = Π = 0, and sets π (projected to each cell's u) and Π
+  on the surface cells. On MUSIC's own surface it gives MUSIC's δf to 0.5 % in yields and
+  ⟨pT⟩, 1 % in v₂, 3 % in v₃; hadrons from the history's own surface match MUSIC's to 1 % at
+  mid-rapidity in yields, ⟨pT⟩, v₂ and v₃. Navier–Stokes alone suffices for Π but not for π
+  (1.5× too large, 3–10× before τ = 2 fm/c). CPU (OpenMP): 1.9 s per surface on one thread,
+  0.6 s on five (M3 Max); the GPU, opt-in (`gpu=True`; music4gpu `HistoryViscousGPU`, Metal
+  and CUDA, float, 1e-6 of the CPU's values): 0.08–0.13 s. Off unless called.
+
+
 ### Changed
 
 - **iSS samples correlated by default** (`production/config/hadronize.xml`
@@ -161,6 +179,17 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **The flow velocity between the grid points of a stored history** (X-SCAPE
+  `EvolutionHistory`, `milne_velocity`, on by default): the lab vz ≈ tanh η_s was interpolated
+  linearly between η_s grid points, which undershoots the curve and pulled the longitudinal
+  flow toward mid-rapidity by about Δη_s² tanh(η_s)/4 in rapidity (0.024 on the FNO grid's
+  Δη_s = 0.3125, ~0.01 on MUSIC's 0.2). Now u^μ is interpolated in Milne components. It
+  changes every read of a (τ, x, y, η_s) history: surfaces found in it (the FNO route, a
+  history's surface) and the medium Matter and LBT read in every route. On the grid check
+  (100 events) the history's hadrons had dN/dη falling with |η| (0.95 of MUSIC's at η = 4)
+  and v₂, v₃ 3–5 % low; with the fix dN/dη is within 1.3 % up to |η| = 3 and v₂, v₃ within
+  1 %. `get()` and `GetInterpolated()` still agree bit for bit; `set_milne_velocity(False)`
+  restores the old interpolation.
 - **Reading decayed hadrons: a Σ⁰ whose rounded mass is below Λγ** (`pyglacier.decays`). A
   hadron keeps its own mass √(E² − p²) when it is within 10 % of the PDG mass; with
   `--keep-bits-p` rounding, very forward Σ⁰ (|y| ≈ 4) came out at 1.102–1.114 GeV, within
