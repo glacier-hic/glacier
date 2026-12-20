@@ -147,6 +147,39 @@ def test_iss_mass_kept_rounded_mass_reset(standard):
     assert out["n_mass_reset"] == 10
 
 
+def test_mass_below_the_decay_threshold_reset(standard):
+    """A Sigma0 whose stored (rounded) mass is within 10 % of its PDG mass but below
+    Lambda gamma gets the PDG mass and decays (before: Pythia failed to decay it); one at
+    a valid mass keeps its own."""
+    p = np.array([[44.3047, -0.7554, -0.5293, -44.2812]])     # keep_bits p 12: m = 1.1070
+    assert 1.07 < np.sqrt(p[0, 0] ** 2 - (p[0, 1:] ** 2).sum()) < 1.1157
+    out = standard.decay(np.array([3212]), p, seed=5)
+    assert out["n_mass_reset"] == 1
+    f, d = out["final"], out["decayed"]
+    assert d["pid"].tolist() == [3212] and d["parent"][0] == -1
+    assert sorted(f["pid"][f["parent"] == 0].tolist()) == [22, 3122]    # Lambda gamma
+    m = np.sqrt(d["p"][0, 0] ** 2 - (d["p"][0, 1:] ** 2).sum())
+    assert m == pytest.approx(standard._backend.m0(3212), rel=1e-9)     # the PDG mass
+    np.testing.assert_allclose(d["p"][0, 1:], p[0, 1:], rtol=0, atol=0)  # p kept
+    np.testing.assert_allclose(f["p"][f["parent"] == 0].sum(0), d["p"][0], rtol=1e-9, atol=1e-9)
+    ok = np.array([[np.sqrt(1.0 + 1.19 ** 2), 0.6, 0.0, 0.8]])          # m = 1.19: kept
+    out = standard.decay(np.array([3212]), ok, seed=5)
+    assert out["n_mass_reset"] == 0
+    np.testing.assert_array_equal(out["decayed"]["p"][0], ok[0])
+
+
+def test_thresholds_the_same_in_both_backends():
+    core = Decayer("standard", backend="auto")
+    if core.backend != "core":
+        pytest.skip("no compiled HadronDecayer")
+    py = Decayer("standard", backend="pythia8")
+    for q in (111, 221, 3212, -3212, 3122, 310, 311, 3312, -3312, 3334, 321, 223, 333):
+        assert core._backend.m_threshold(q) == py._backend.m_threshold(q), q
+    assert core._backend.m_threshold(3212) == pytest.approx(1.11568, abs=1e-5)  # Lambda gamma
+    assert core._backend.m_threshold(111) == 0.0                                   # gamma gamma
+    assert core._backend.m_threshold(311) == 0.0                                   # K0 -> K0_S
+
+
 def test_decay_vertices(standard):
     pid, p, x = _hadrons([111] * 50, seed=17)
     out = standard.decay(pid, p, x=x, seed=18)

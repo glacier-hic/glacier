@@ -15,6 +15,7 @@
  *   d = HadronDecayer(settings, tau0_max_mm)
  *   d.decays(pid) -> bool          Pythia decays this species under the settings
  *   d.m0(pid) -> float
+ *   d.m_threshold(pid) -> float   (the lightest open channel's threshold)
  *   d.run(pid, p, m, x, seeds, vertices) -> (pid, mother, final, p, x, x_decay)
  *       record rows: the inputs first (mother -1), then the products (mother = record row
  *       of the mother); p = (E, px, py, pz) GeV; x, x_decay = (t, x, y, z) fm, or None
@@ -82,6 +83,33 @@ class HadronDecayer {
   }
 
   double m0(int pid) { return pythia_.particleData.m0(pid); }
+
+  // The lightest kinematic threshold of the species' decays: over its channels with a
+  // branching ratio that are on for this sign (onMode 1, 2 for a particle, 3 for an
+  // antiparticle), the least sum of the products' masses (a product with a width at its
+  // lower Breit-Wigner limit mMin, else at m0).  0 if it has no such channel, or a one-body
+  // one (K0 -> K0_S/K0_L: Pythia hands over the four-momentum as it is).  A hadron
+  // with a mass at or below it cannot decay: Decayer gives it its nominal mass instead.
+  double m_threshold(int pid) {
+    auto &pd = pythia_.particleData;
+    auto e = pd.particleDataEntryPtr(pid);
+    if (!e) return 0.;
+    double best = -1.;
+    for (int i = 0; i < e->sizeChannels(); ++i) {
+      const Pythia8::DecayChannel &c = e->channel(i);
+      const int on = c.onMode();
+      if (!(c.bRatio() > 0.) || on == 0 || (pid > 0 && on == 3) || (pid < 0 && on == 2))
+        continue;
+      if (c.multiplicity() < 2) return 0.;   // one body (K0 -> K0_S): takes any mass
+      double sum = 0.;
+      for (int j = 0; j < c.multiplicity(); ++j) {
+        const int q = c.product(j);
+        sum += pd.mWidth(q) > 0. ? pd.mMin(q) : pd.m0(q);
+      }
+      if (best < 0. || sum < best) best = sum;
+    }
+    return best < 0. ? 0. : best;
+  }
 
   py::tuple run(py::array_t<int, py::array::c_style | py::array::forcecast> pid,
                 py::array_t<double, py::array::c_style | py::array::forcecast> p,
@@ -200,6 +228,9 @@ jetscape.decays.Decayer, which picks it when pyjetscape_core is importable.)doc"
       .def("decays", &HadronDecayer::decays, py::arg("pid"),
            "Whether Pythia decays this species under the settings and tau0 cut")
       .def("m0", &HadronDecayer::m0, py::arg("pid"), "Pythia's nominal mass [GeV]")
+      .def("m_threshold", &HadronDecayer::m_threshold, py::arg("pid"),
+           "the least sum of the products' masses over the open decay channels [GeV] "
+           "(0: none); a mass at or below it cannot decay")
       .def("run", &HadronDecayer::run, py::arg("pid"), py::arg("p"), py::arg("m"),
            py::arg("x"), py::arg("seeds"), py::arg("vertices") = true,
            "Decay the rows (all must decay), each in its own Pythia event with its own seed "

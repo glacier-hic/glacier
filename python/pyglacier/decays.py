@@ -40,8 +40,10 @@ GeV, x = (t, x, y, z) in fm.  Per input row, its decay products and their parent
 Products inherit their input row's pstat, so holes (negative pstat) stay holes through
 every decay, and four-momentum is conserved in each decay.  Masses: an input hadron keeps
 its own mass sqrt(E^2 - p^2) when that is within 10 % of the PDG mass (iSS's isospin-
-averaged 0.138 GeV pi0 is kept); otherwise (e.g. after keep_bits rounding) it gets the
-PDG mass with E recomputed from p, and ``out["n_mass_reset"]`` counts those.
+averaged 0.138 GeV pi0 is kept) and above the lightest threshold of its open decay
+channels (a forward Sigma0 whose rounded mass fell below Lambda gamma could not decay);
+otherwise (e.g. after keep_bits rounding) it gets the PDG mass with E recomputed from p,
+and ``out["n_mass_reset"]`` counts those.
 
 Backends: the mechanics (hand hadrons to Pythia, decay, read the products back) run
 either in C++ (pyjetscape_core.HadronDecayer, src/bind_decays.cc, on libJetScape's
@@ -255,6 +257,29 @@ class _PythiaBackend:
     def m0(self, pid: int) -> float:
         return float(self._pd.m0(pid))
 
+    def m_threshold(self, pid: int) -> float:
+        """The least sum of the products' masses over the species' open channels (0: none):
+        HadronDecayer.m_threshold's rule."""
+        pd = self._pd
+        e = pd.particleDataEntryPtr(pid)
+        if e is None:
+            return 0.0
+        best = -1.0
+        for i in range(e.sizeChannels()):
+            c = e.channel(i)
+            on = c.onMode()
+            if not c.bRatio() > 0.0 or on == 0 or (pid > 0 and on == 3) or (pid < 0 and on == 2):
+                continue
+            if c.multiplicity() < 2:          # one body (K0 -> K0_S): takes any mass
+                return 0.0
+            s = 0.0
+            for j in range(c.multiplicity()):
+                q = c.product(j)
+                s += pd.mMin(q) if pd.mWidth(q) > 0.0 else pd.m0(q)
+            if best < 0.0 or s < best:
+                best = s
+        return 0.0 if best < 0.0 else float(best)
+
     def run(self, pid, p, m, x, seeds, vertices=True):
         """Decay rows (all of which decay at this level), each in its own Pythia event with
         its own seed (``seeds``, one per row).  Returns the record as arrays: rows 0 ... n-1
@@ -318,6 +343,11 @@ class _CoreBackend:
     def m0(self, pid: int) -> float:
         return float(self._d.m0(int(pid)))
 
+    def m_threshold(self, pid: int) -> float:
+        # a compiled core from before m_threshold: no threshold check (as before)
+        f = getattr(self._d, "m_threshold", None)
+        return float(f(int(pid))) if f is not None else 0.0
+
     def run(self, pid, p, m, x, seeds, vertices=True):
         r = self._d.run(np.ascontiguousarray(pid, np.int32), np.ascontiguousarray(p),
                         np.ascontiguousarray(m), np.ascontiguousarray(x),
@@ -366,6 +396,7 @@ class Decayer:
             else:
                 raise ValueError(f"unknown backend {backend!r} (auto, core, pythia8)")
         self._decays_cache: dict[int, bool] = {}
+        self._threshold_cache: dict[int, float] = {}
 
     @property
     def backend(self) -> str:
@@ -381,6 +412,13 @@ class Decayer:
                 "decay_tested": self.tested, "decay_backend": self.backend,
                 "decay_pythia_version": self.pythia_version,
                 "decay_settings": list(self.settings)}
+
+    def _m_threshold(self, pid: int) -> float:
+        """The species' lightest decay threshold [GeV] (cached; the backend's m_threshold)."""
+        a = int(pid)
+        if a not in self._threshold_cache:
+            self._threshold_cache[a] = self._backend.m_threshold(a)
+        return self._threshold_cache[a]
 
     def _species_decays(self, pid: int) -> bool:
         a = abs(int(pid))
@@ -426,7 +464,11 @@ class Decayer:
             m2 = gp[:, 0] ** 2 - np.sum(gp[:, 1:] ** 2, axis=1)
             m0 = np.array([self._backend.m0(int(q)) for q in pid[go]])
             m = np.sqrt(np.clip(m2, 0.0, None))
-            bad = ~(np.abs(m - m0) <= 0.1 * m0)
+            # a hadron keeps its own mass within 10 % of the nominal one and above its
+            # species' lightest decay threshold (a mass rounded below it, e.g. a forward
+            # Sigma0 with keep_bits p below Lambda gamma, could not decay)
+            thr = np.array([self._m_threshold(int(q)) for q in pid[go]])
+            bad = ~(np.abs(m - m0) <= 0.1 * m0) | ~(m > thr)
             if bad.any():
                 n_reset = int(bad.sum())
                 m[bad] = m0[bad]
