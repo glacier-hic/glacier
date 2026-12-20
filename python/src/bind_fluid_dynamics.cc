@@ -24,8 +24,13 @@
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdint>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #include <memory>
 #include <string>
 #include <vector>
@@ -56,6 +61,78 @@ static py::array_t<double> vec_to_numpy(std::vector<double> &vec,
                               vec.data(),
                               parent);
 }
+
+// ── np.interp bit for bit, and the speed test of PyFnoHydro3d's limit_speed ──
+// The FNO route's load (glacier-contrib PyFnoHydro3d) fills T, P and s from the EoS table
+// with np.interp(double(e), e_tab, X_tab) and keeps them as float32.  NpInterp_ does the same
+// per value, case by case as numpy's arr_interp (numpy/_core/src/multiarray/compiled_base.c):
+// NaN stays NaN, below the table its first value, above it its last, an exact hit (or the
+// last point) the table value, else slope*(x - xp[j]) + fp[j] with slope =
+// (fp[j+1]-fp[j])/(xp[j+1]-xp[j]), retried from j+1 if that is NaN.  The interval j is the
+// one numpy's binary search finds (xp[j] <= x < xp[j+1]), here guessed from the spacing and
+// then made exact, so any sorted table works (a uniform one, as hotQCD's, at once).
+// Whether numpy's build fuses slope*(x - xp[j]) + fp[j] into one FMA differs between builds
+// (clang on macOS arm64 does): `fma` picks the rounding, and the caller probes its numpy
+// (eos_interp_numpy_like against np.interp) to choose it.
+namespace {
+
+// a product rounded to double, never fused into a following add (volatile: a store and a
+// load the compiler cannot contract across, whatever its -ffp-contract)
+inline double RoundedProduct_(double a, double b) {
+  volatile double p = a * b;
+  return p;
+}
+
+struct NpInterp_ {
+  const double *xp;
+  std::size_t n;
+  double x0, inv_h;
+  bool fma;
+  NpInterp_(const double *xp_, std::size_t n_, bool fma_) : xp(xp_), n(n_), fma(fma_) {
+    x0 = xp[0];
+    inv_h = n > 1 && xp[n - 1] > xp[0] ? double(n - 1) / (xp[n - 1] - xp[0]) : 0.0;
+  }
+  // -1: below; (std::ptrdiff_t)n: above; else j with xp[j] <= x < xp[j+1], or n-1 at the
+  // last point.  NaN is handled by the caller.
+  std::ptrdiff_t Interval(double x) const {
+    if (x > xp[n - 1]) return (std::ptrdiff_t)n;
+    if (x < xp[0]) return -1;
+    const double g = (x - x0) * inv_h;
+    std::ptrdiff_t j = g <= 0.0 ? 0
+                       : g >= double(n - 1) ? (std::ptrdiff_t)n - 1
+                                            : (std::ptrdiff_t)g;
+    while (j > 0 && x < xp[j]) --j;
+    while (j < (std::ptrdiff_t)n - 1 && x >= xp[j + 1]) ++j;
+    return j;
+  }
+  double Lerp(double slope, double t, double f) const {
+    return fma ? std::fma(slope, t, f) : RoundedProduct_(slope, t) + f;
+  }
+  double At(double x, std::ptrdiff_t j, const double *fp) const {
+    if (std::isnan(x)) return x;
+    if (j < 0) return fp[0];
+    if (j >= (std::ptrdiff_t)n - 1) return fp[n - 1];
+    if (xp[j] == x) return fp[j];
+    const double slope = (fp[j + 1] - fp[j]) / (xp[j + 1] - xp[j]);
+    double r = Lerp(slope, x - xp[j], fp[j]);
+    if (std::isnan(r)) {
+      r = Lerp(slope, x - xp[j + 1], fp[j + 1]);
+      if (std::isnan(r) && fp[j] == fp[j + 1]) r = fp[j];
+    }
+    return r;
+  }
+};
+
+// sqrt((vx^2 + vy^2) + vz^2) in double, each square rounded on its own: numpy's
+// sqrt((v.astype(float64) ** 2).sum(axis=0)) (separate ufuncs, nothing fused)
+inline double NumpySpeed_(float vx, float vy, float vz) {
+  const double a = RoundedProduct_(vx, vx), b = RoundedProduct_(vy, vy),
+               c = RoundedProduct_(vz, vz);
+  volatile double ab = a + b;
+  return std::sqrt(ab + c);
+}
+
+}  // namespace
 
 // ── Surface cells as table rows: surface_rows.h ─────────────────────────────
 
@@ -393,6 +470,89 @@ public:
           }
   }
 
+  // The FNO route's load in one pass (glacier-contrib PyFnoHydro3d.load): bulk_info's
+  // fields energy_density, temperature, pressure, entropy_density, vx, vy, vz from `ev`,
+  // (e, vx, vy, vz) of shape (4, nx, ny, neta, ntau) float32, and the EoS table (e_tab
+  // sorted; T, P, s on it, float64).  T, P, s are float(np.interp(double(e), e_tab, X_tab))
+  // bit for bit (`fma`: as the caller's numpy rounds, see NpInterp_), so bulk_info is the
+  // same as store_fluid_cells_from_numpy_3d of the array the caller would build -- without
+  // the three float64 passes and with the copy into record order done block by block, in
+  // parallel over x.
+  void store_fluid_cells_with_eos_3d(
+      py::array_t<float, py::array::c_style | py::array::forcecast> ev,
+      py::array_t<double, py::array::c_style | py::array::forcecast> e_tab,
+      py::array_t<double, py::array::c_style | py::array::forcecast> T_tab,
+      py::array_t<double, py::array::c_style | py::array::forcecast> P_tab,
+      py::array_t<double, py::array::c_style | py::array::forcecast> s_tab, bool fma) {
+    static const std::vector<std::string> names{"energy_density", "temperature", "pressure",
+                                                "entropy_density", "vx", "vy", "vz"};
+    auto buf = ev.request();
+    if (buf.ndim != 5 || buf.shape[0] != 4)
+      throw std::runtime_error("store_fluid_cells_with_eos_3d: ev must be (4, nx, ny, neta, "
+                               "ntau): e, vx, vy, vz");
+    if (buf.shape[1] != bulk_info.nx || buf.shape[2] != bulk_info.ny ||
+        buf.shape[3] != bulk_info.neta || buf.shape[4] != bulk_info.ntau)
+      throw std::runtime_error("store_fluid_cells_with_eos_3d: the array's grid does not "
+                               "match bulk_info; call set_hydro_grid_info() first");
+    const std::size_t n_tab = (std::size_t)e_tab.size();
+    if (n_tab < 2 || (std::size_t)T_tab.size() != n_tab ||
+        (std::size_t)P_tab.size() != n_tab || (std::size_t)s_tab.size() != n_tab)
+      throw std::runtime_error("store_fluid_cells_with_eos_3d: the EoS columns must have the "
+                               "same length, at least 2");
+    const double *xp = e_tab.data();
+    for (std::size_t q = 1; q < n_tab; ++q)
+      if (!(xp[q] > xp[q - 1]))
+        throw std::runtime_error("store_fluid_cells_with_eos_3d: e_tab must increase");
+    const NpInterp_ eos(xp, n_tab, fma);
+    const double *fT = T_tab.data(), *fP = P_tab.data(), *fS = s_tab.data();
+
+    const int F = 7;
+    const int nx_ = bulk_info.nx, ny_ = bulk_info.ny;
+    const int neta_ = bulk_info.neta, nt_ = bulk_info.ntau;
+    const std::size_t ncell = (std::size_t)nt_ * nx_ * ny_ * neta_;
+    bulk_info.data.clear();
+    bulk_info.data.shrink_to_fit();
+    // every element is written below: keep the buffer when its size is right
+    if (bulk_info.data_vector.size() != ncell * F) {
+      bulk_info.data_vector.clear();
+      bulk_info.data_vector.shrink_to_fit();
+      bulk_info.data_vector.resize(ncell * F);
+    }
+    bulk_info.SetDataInfo(names);
+
+    const float *ptr = static_cast<const float *>(buf.ptr);
+    const std::size_t s_f = (std::size_t)nx_ * ny_ * neta_ * nt_;
+    const std::size_t s_x = (std::size_t)ny_ * neta_ * nt_;
+    const std::size_t s_y = (std::size_t)neta_ * nt_;
+    const std::size_t s_e = (std::size_t)nt_;
+    const std::size_t plane = (std::size_t)nx_ * ny_ * neta_;   // records per tau
+    float *out0 = bulk_info.data_vector.data();
+    // input [f][x][y][eta][tau] (tau contiguous), output record (tau, x, y, eta) x F: for
+    // each (x, y, eta) a run of ntau values per field in, ntau records (one per tau plane)
+    // out; neighbouring eta are neighbouring records, so a plane's writes stay together
+#pragma omp parallel for schedule(static)
+    for (int i = 0; i < nx_; ++i)
+      for (int j = 0; j < ny_; ++j)
+        for (int l = 0; l < neta_; ++l) {
+          const std::size_t in = i * s_x + j * s_y + l * s_e;
+          const float *pe = ptr + in, *pvx = ptr + s_f + in, *pvy = ptr + 2 * s_f + in,
+                      *pvz = ptr + 3 * s_f + in;
+          const std::size_t rec0 = ((std::size_t)i * ny_ + j) * neta_ + l;
+          for (int k = 0; k < nt_; ++k) {
+            float *o = out0 + (k * plane + rec0) * F;
+            const double e = pe[k];
+            const std::ptrdiff_t q = std::isnan(e) ? 0 : eos.Interval(e);
+            o[0] = pe[k];
+            o[1] = (float)eos.At(e, q, fT);
+            o[2] = (float)eos.At(e, q, fP);
+            o[3] = (float)eos.At(e, q, fS);
+            o[4] = pvx[k];
+            o[5] = pvy[k];
+            o[6] = pvz[k];
+          }
+        }
+  }
+
   // AoS route: 112 B per cell regardless of how many fields are used.  Kept for small grids
   // and for consumers that want a populated FluidCellInfo without a data_info lookup.
   void store_fluid_cells_aos_3d(
@@ -468,13 +628,15 @@ public:
   // stores the result in the protected surfaceCellVector_ member so that
   // the framework can retrieve it via getSurfaceCellVector().
   void find_freezeout_surface(Jetscape::real T_sw, Jetscape::real dtau = 0.,
-                              Jetscape::real dx = 0., Jetscape::real deta = 0.) {
+                              Jetscape::real dx = 0., Jetscape::real deta = 0.,
+                              bool gpu = false) {
     clearSurfaceCellVector();
     SurfaceFinderParams params;
     params.T_sw = T_sw;
     params.dtau = dtau;
     params.dx = dx;
     params.deta = deta;
+    params.gpu = gpu;
     FindSurfaceFromEvolution(params, surfaceCellVector_);
   }
 };
@@ -482,6 +644,72 @@ public:
 // ─────────────────────────────────────────────────────────────────────────────
 
 void bind_fluid_dynamics(py::module_ &m) {
+  // ── helpers of the FNO route's load (glacier-contrib PyFnoHydro3d) ──────────
+  m.def("eos_interp_numpy_like",
+        [](py::array_t<double, py::array::c_style | py::array::forcecast> x,
+           py::array_t<double, py::array::c_style | py::array::forcecast> xp,
+           py::array_t<double, py::array::c_style | py::array::forcecast> fp, bool fma) {
+          if (xp.size() < 2 || fp.size() != xp.size())
+            throw std::runtime_error("eos_interp_numpy_like: xp and fp must have the same "
+                                     "length, at least 2");
+          const NpInterp_ it(xp.data(), (std::size_t)xp.size(), fma);
+          py::array_t<double> out(x.size());
+          const double *px = x.data();
+          double *po = out.mutable_data();
+          for (py::ssize_t q = 0; q < x.size(); ++q)
+            po[q] = it.At(px[q], std::isnan(px[q]) ? 0 : it.Interval(px[q]), fp.data());
+          return out;
+        },
+        R"pbdoc(
+          np.interp(x, xp, fp) (xp increasing, the default left and right) as
+          store_fluid_cells_with_eos_3d computes it: with `fma` the slope term fused into one
+          rounding, without it rounded apart.  Compare with np.interp to find which this
+          process's numpy does.
+        )pbdoc",
+        py::arg("x"), py::arg("xp"), py::arg("fp"), py::arg("fma"));
+
+  m.def("speed_above",
+        [](py::array_t<float, py::array::c_style | py::array::forcecast> ev, double v_lab) {
+          auto b = ev.request();
+          if (b.ndim < 2 || (b.shape[0] != 3 && b.shape[0] != 4))
+            throw std::runtime_error("speed_above: ev must be (4, ...) (e, vx, vy, vz) or "
+                                     "(3, ...) (vx, vy, vz)");
+          const std::size_t n = (std::size_t)(b.size / b.shape[0]);
+          const float *p = static_cast<const float *>(b.ptr) + (b.shape[0] == 4 ? n : 0);
+          std::vector<std::vector<std::int64_t>> part;
+#pragma omp parallel
+          {
+#pragma omp single
+            part.resize(
+#ifdef _OPENMP
+                omp_get_num_threads()
+#else
+                1
+#endif
+            );
+#ifdef _OPENMP
+            auto &mine = part[omp_get_thread_num()];
+#else
+            auto &mine = part[0];
+#endif
+#pragma omp for schedule(static)
+            for (std::int64_t q = 0; q < (std::int64_t)n; ++q)
+              if (NumpySpeed_(p[q], p[n + q], p[2 * n + q]) > v_lab) mine.push_back(q);
+          }
+          std::size_t total = 0;
+          for (auto &v : part) total += v.size();
+          py::array_t<std::int64_t> out(total);
+          auto *po = out.mutable_data();
+          for (auto &v : part) po = std::copy(v.begin(), v.end(), po);   // static: in order
+          return out;
+        },
+        R"pbdoc(
+          The flat indices (C order over the grid axes, increasing) of the cells whose speed
+          sqrt(vx^2 + vy^2 + vz^2), in float64 with each square rounded apart as numpy does,
+          is above v_lab: np.flatnonzero(np.sqrt((v.astype(np.float64) ** 2).sum(axis=0))
+          > v_lab) for ev = (e, vx, vy, vz) or (vx, vy, vz), float32.
+        )pbdoc",
+        py::arg("ev"), py::arg("v_lab"));
 
   {
     py::tuple cols(kSurfaceNCols);
@@ -841,6 +1069,30 @@ void bind_fluid_dynamics(py::module_ &m) {
              112 bytes per cell for store_fluid_cells_aos_3d().
            )pbdoc",
            py::arg("arr"), py::arg("names"))
+      .def("store_fluid_cells_with_eos_3d",
+           [](PyFluidDynamics &fd,
+              py::array_t<float, py::array::c_style | py::array::forcecast> ev,
+              py::array_t<double, py::array::c_style | py::array::forcecast> e_tab,
+              py::array_t<double, py::array::c_style | py::array::forcecast> T_tab,
+              py::array_t<double, py::array::c_style | py::array::forcecast> P_tab,
+              py::array_t<double, py::array::c_style | py::array::forcecast> s_tab,
+              bool fma) {
+             fd.store_fluid_cells_with_eos_3d(std::move(ev), std::move(e_tab),
+                                              std::move(T_tab), std::move(P_tab),
+                                              std::move(s_tab), fma);
+           },
+           R"pbdoc(
+             Fill bulk_info from (e, vx, vy, vz) of shape (4, nx, ny, neta, ntau) float32 and
+             an EoS table (e_tab increasing; T_tab, P_tab, s_tab on it, float64), in one pass.
+
+             bulk_info gets energy_density, temperature, pressure, entropy_density, vx, vy,
+             vz, with T, P, s = float32(np.interp(float64(e), e_tab, X_tab)) bit for bit when
+             `fma` says how this process's numpy rounds (probe it with
+             eos_interp_numpy_like). The result equals store_fluid_cells_from_numpy_3d of
+             that 7-field array. Call set_hydro_grid_info() first.
+           )pbdoc",
+           py::arg("ev"), py::arg("e_tab"), py::arg("T_tab"), py::arg("P_tab"),
+           py::arg("s_tab"), py::arg("fma"))
       .def("store_fluid_cells_aos_3d",
            [](PyFluidDynamics &fd,
               py::array_t<float, py::array::c_style | py::array::forcecast> arr,
@@ -897,8 +1149,8 @@ void bind_fluid_dynamics(py::module_ &m) {
       // ── Freeze-out surface ─────────────────────────────────────────────────
       .def("find_freezeout_surface",
            [](PyFluidDynamics &fd, Jetscape::real T_sw, Jetscape::real dtau,
-              Jetscape::real dx, Jetscape::real deta) {
-             fd.find_freezeout_surface(T_sw, dtau, dx, deta);
+              Jetscape::real dx, Jetscape::real deta, bool gpu) {
+             fd.find_freezeout_surface(T_sw, dtau, dx, deta, gpu);
            },
            R"pbdoc(
              Find the iso-temperature freeze-out surface and store it.
@@ -915,9 +1167,14 @@ void bind_fluid_dynamics(py::module_ &m) {
              dtau, dx, deta : float, optional
                  Cornelius lattice spacing (dy = dx).  0 keeps SurfaceFinder's
                  defaults (0.1 fm, 0.2 fm, 0.2).
+             gpu : bool, optional
+                 3+1D: search on the GPU (SurfaceFinder::set_gpu; a GPU build with
+                 MUSIC, the lattice the stored grid), else on the CPU with a
+                 warning.  Float Cornelius: the same cubes, the surface to float
+                 rounding.
            )pbdoc",
            py::arg("T_sw"), py::arg("dtau") = 0., py::arg("dx") = 0.,
-           py::arg("deta") = 0.)
+           py::arg("deta") = 0., py::arg("gpu") = false)
       // ── clear evolution data ───────────────────────────────────────────────
       .def("clear_up_evolution_data",
            &FluidDynamics::clear_up_evolution_data,

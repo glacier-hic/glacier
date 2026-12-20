@@ -24,13 +24,14 @@ Nothing to do. Turn them off only to continue an older campaign or to check some
 | MUSIC_2 restarts from MUSIC_1 | `run_prod_jet.py --music2-restart` | the jet leg starts from the background's state before the first droplet instead of from τ₀: −19 % wall time per two-stage job | same | `--no-music2-restart` |
 | slim framework copy of the evolution | `--bulk-info slim` (`run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py`, `run_prod_wake_2d.py`) | Matter, LBT and the liquefier read e, s, T, v only: 24 instead of 112 bytes per cell (~7 GiB less at 0–10 % Au+Au) | same | `--bulk-info full` |
 | Blosc-zstd compression | `--compression` (`run_prod.py`, `run_prod_jet.py`, `run_prod_oo_isr.py`) | the evolution files 1.4–1.6× smaller than with LZF, lossless, at the same job time | same (lossless) | `--compression lzf` (or `none`) |
+| compiled FNO load | `run_fno_live.py` (PyFnoHydro3d) | T, P, s from the EoS and the copy into the framework in one compiled pass: 0.78 → 0.24 s per event (GB10), +12 % events/h for 4 FNO jobs | same (bit-identical) | an older pyglacier (the numpy route) |
 | passive OpenMP waits | GPU builds of MUSIC | idle OpenMP threads sleep instead of spinning (GB10: CPU time 106 → 9 s for one run) | same | `MUSIC_OMP_DEFAULTS=0`, or an explicit `OMP_WAIT_POLICY` |
 
 Always on, with no switch, each with the same output as before: the freeze-out surface's
 η-slices in parallel; the string source skipping empty steps and binning strings by reach; the
 liquefier evaluating only droplets that can deposit; iSS's δf table read once per process;
 the SurfaceFinder reading node temperatures and interpolating straight from the stored records
-(FNO route); MUSIC's reconstruction solvers stopping at float resolution (at the level of float
+(FNO route), and its speed limit testing all cells in one compiled pass; MUSIC's reconstruction solvers stopping at float resolution (at the level of float
 rounding).
 
 ## Off by default: launch settings (same output)
@@ -54,6 +55,7 @@ values.
 |---|---|---|---|
 | `--string-gpu` | `run_prod.py`, `run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py`, `run_fno_live.py` (XML `<string_source_gpu>`) | the 3dMCGlauber strings' source filled on the GPU (float; 1.7 × 10⁻⁶ of the source) | 3.3 → 0.04 s per 3D medium; Au+Au events/h +41 / +33 / +17 % at 1 / 3 / 6 jobs (M3 Max), +27 / +10 / +4 % (GB10) |
 | `--surface-gpu` | `run_prod.py`, `run_prod_jet.py`, `run_prod_jet_single.py`, `run_prod_oo_isr.py` (XML `<freeze_out_surface_gpu>`) | MUSIC's freeze-out surface found on the GPU (Cornelius in float; the same cells) | one job: 4.88 → 4.00 s per event (GB10); 4 jobs sharing a GPU: no more events/h |
+| `--surface-gpu` (FNO route) | `run_fno_live.py` (the module's `<surface_gpu>`; `PyFnoHydro3d.surface(gpu=True)`) | X-SCAPE's SurfaceFinder: the crossing test and Cornelius on the GPU (float; the same cells) | 0.54 → 0.24 s per event (GB10); one job 3.60 → 3.33 s; 4 jobs sharing a GPU: +2 %, within noise |
 | `--active-region 1e-5` | `run_prod.py`, `run_prod_jet.py`, `run_prod_oo_isr.py` (XML `<active_region_eps>`) | the GPU evolves only the blocks near matter and keeps the vacuum frozen | GPU time ×0.69 (Au+Au), ×0.47 (O+O); wake energy per event changes by ~0.8 % |
 | `--eloss-threads N` | `run_prod_jet.py` (off), `run_prod_oo_isr.py` (**on**: −1, all `OMP_NUM_THREADS`) (XML `<Eloss><nThreads>`) | an event's showers in parallel; the result does not depend on N, but differs from serial | depends on the showers per event |
 | `--fs-gpu`, `--fs-dim-phip N` | `run_prod_jet_single.py`, 2+1D chain (XML `<FreestreamMilne><gpu>`, `<dim_phip>`) | free streaming on the GPU; fewer directions of its angular integral (100 instead of 500 in `AuAu_SIMS_2d_AA22.xml`) | 0.19 → 0.06 s per medium (M3 Max) |
