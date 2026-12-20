@@ -127,6 +127,19 @@ stack was js-contrib's: its release notes are in
   took a HepMC from `/usr/local` built against another ROOT, which made the compiled core
   unloadable.
 
+### Fixed
+
+- **Reading decayed hadrons: a Σ⁰ whose rounded mass is below Λγ** (`pyglacier.decays`). A
+  hadron keeps its own mass √(E² − p²) when it is within 10 % of the PDG mass; with
+  `--keep-bits-p` rounding, very forward Σ⁰ (|y| ≈ 4) came out at 1.102–1.114 GeV, within
+  10 % of 1.1926 but below the Λγ threshold (1.1157), and `Hadrons.from_h5` of a base-level
+  file stopped with "Pythia failed to decay a 3212" (found on the GB10 on 2026-12-19, 140 of
+  22,591 Σ⁰ in one file). Now a mass at or below the species' lightest decay threshold (the
+  least sum of the products' masses over its open multi-body channels:
+  `HadronDecayer.m_threshold`, the same in the pythia8 backend) also gets the PDG mass, counted
+  in `n_mass_reset`. Only hadrons that could not decay are affected; everything else decays
+  as before. `tests/pyglacier/test_decays.py`.
+
 ## 1.3.0 (2026-12-18), tag `v1.3.0`
 
 ### New
