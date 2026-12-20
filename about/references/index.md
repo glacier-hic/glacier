@@ -91,7 +91,7 @@ Cite the paper of the PYTHIA version in your build. PYTHIA also does the string 
 - F. Cooper and G. Frye, *Single-particle distribution in the hydrodynamic and statistical thermodynamic models of multiparticle production*, Phys. Rev. D 10, 186 (1974), [doi:10.1103/PhysRevD.10.186](https://doi.org/10.1103/PhysRevD.10.186).
 - C. Shen, Z. Qiu, H. Song, J. Bernhard, S. Bass and U. Heinz, *The iEBE-VISHNU code package for relativistic heavy-ion collisions*, Comput. Phys. Commun. 199, 61 (2016), [arXiv:1409.8164](https://arxiv.org/abs/1409.8164) (iSS).
 
-Code: [iSS](https://github.com/glacier-hic/iSS) (branch `wake_in_2d`, the commit X-SCAPE's `get_iSS.sh` pins).
+Code: [iSS](https://github.com/glacier-hic/iSS) (branch `glacier`, the commit X-SCAPE's `get_iSS.sh` pins).
 
 ## Hadronic transport
 
