@@ -13,6 +13,8 @@ X-SCAPE 2.1.1 with the `contrib` branch below (the fixes and features of the 3.0
 candidate), plus the changes in this table. The packages X-SCAPE fetches are pinned in
 `glacier.lock.toml`; the rows for them are the changes GLACIER pins, newest first.
 
+<div class="changes-table changes-4" markdown>
+
 | Repository | Change | Output | PR |
 | --- | --- | --- | --- |
 | X-SCAPE `glacier` | `get_iSS.sh`, `get_freestream-milne.sh` and `get_3dglauber.sh` pin the commits of glacier's lock, so a plain X-SCAPE build fetches the same packages. | unchanged | [#11](https://github.com/glacier-hic/X-SCAPE/pull/11), [#13](https://github.com/glacier-hic/X-SCAPE/pull/13) |
@@ -31,6 +33,8 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 | iSS | The yields by thermodynamic state, computed on demand (FSSW): 1.4–2× faster per surface. In review. | bit-identical (checked on the M3 Max and the GB10) | [#2](https://github.com/glacier-hic/iSS/pull/2) |
 | 3dMCGlauber | The bundled LHAPDF builds and links in a conda environment with conda-forge's `lhapdf` and GCC 14 (`002e1e8`); `get_LHAPDF.sh` works with macOS's BSD sed (`1792dd3`), configures on Apple Silicon, stops at its first error and downloads with curl where wget is missing (`2d26ca1`, pinned since 1.3.0's lock moved). Build only. | unchanged: the same collisions (an Au+Au 30–40 % file of 1.2's build reproduced bit for bit from its seed, GB10, 2026-12-19) | [#1](https://github.com/glacier-hic/3dMCGlauber/pull/1), [#2](https://github.com/glacier-hic/3dMCGlauber/pull/2), [#3](https://github.com/glacier-hic/3dMCGlauber/pull/3) |
 
+</div>
+
 glacier-contrib's changes (PyFnoHydro3d, the 3+1D FNO as the hydro) are on the
 [3+1D FNO hydro](../contribs/fno3d.md) page and in glacier-contrib's history; GLACIER's
 own, by release, in the [GLACIER changelog](changelog.md).
@@ -48,6 +52,8 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 - [Enhancements and new features](#enhancements-and-new-features): new or opt-in. Unless a row says otherwise, the defaults reproduce 2.1.
 
 ## Physics bug fixes
+
+<div class="changes-table changes-4" markdown>
 
 | Component | Fix | Effect in 2.1 | PR / commit |
 | --- | --- | --- | --- |
@@ -77,7 +83,11 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | HybridHadronization | The liquefier's bookkeeping partons (status -11, -13, -17) are skipped. An event without positive partons resets the thermal partons' flags. | They were hadronized although the fluid carries them; an empty positive pass turned the whole thermal list into holes (bug items 11, 12). | `2c299fa7` |
 | HybridHadronization | Partons handed over before the hydro's start are followed along their line until they meet fluid above Tc (bounded by the stored evolution), then propagated to the surface as the others. | They were read as outside the fluid (no cells before tau0, and a fluid fed by string sources is still below Tc just after it) and hadronized where they were (bug item 16). | `8975616b`, `d0cdc254` |
 
+</div>
+
 ## Technical bug fixes
+
+<div class="changes-table changes-4" markdown>
 
 | Component | Fix | Effect in 2.1 | PR / commit |
 | --- | --- | --- | --- |
@@ -104,9 +114,13 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | MUSIC4GPU (Metal) | A missing or stale `music_kernels.metallib` (no metallib found, or one without a kernel this libmusic needs) stops the run with exit code 1 and says to rebuild, set `MUSIC_METALLIB`, or set `MUSIC_FORCE_CPU=1`. `MUSIC_FORCE_CPU=1` still runs on the CPU on purpose; no Metal device keeps the CPU fallback. Pin MUSIC4GPU `a84e8a5` to `a31f166`. | A metallib older than libmusic (a stale build, or a Mac wheel whose metallib and library do not match) made MUSIC run the hydro on the CPU with one warning: the job exited 0 and ran 10-15x slower (O+O event 25 s instead of 1.7 s on an M3 Max), and the job output did not say so. | [MUSIC4GPU `a31f166`](https://github.com/glacier-hic/MUSIC4GPU/commit/a31f166) |
 | HybridHadronization | No shuffle of an empty thermal-parton list (all three samplers). A pass with colour singlets only sends them out as they are. A non-finite energy factor of the negative hadrons leaves them unscaled. | Undefined behaviour and a crash in events without a fluid (bug item 4); `std::out_of_range` when only photons, leptons or hadrons were left (bug item 14); 0/0 in the scaling (bug item 12). | `54069868`, `78dea306`, `2c299fa7` |
 
+</div>
+
 ## Enhancements and new features
 
 ### Event generation
+
+<div class="changes-table changes-3" markdown>
 
 | Component | Change | PR |
 | --- | --- | --- |
@@ -122,7 +136,11 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | PGun | `<phi>random</phi>`: a φ uniform in [0, 2π) per event, from a generator seeded with the run's seed and the event number only (event i gets the same φ in every run with that seed). | [#201](https://github.com/JETSCAPE/X-SCAPE/pull/201) |
 | PGunDiJet (new) | Two objects back to back in φ from the origin: a dijet, or a photon (`<parID>22`) / Z (`23`, decayed isotropically to μ⁺μ⁻) and its recoil quark or gluon. `<recoil>`: `<parID>` (auto: q → q̄, g → g, a colour singlet), `<pT>` or `<xJ>`, `<dy>` (y₂ = y₁ + dy); `<points>` "pT1 y1 pT2 dy …"; `<fire>first|second` hands over one object with the kinematics of both (a linearity test; `first` reproduces PGun event by event). The photon and muons pass the energy loss and the liquefier untouched and come out of the hadronization as final particles. PGun is unchanged. | [#201](https://github.com/JETSCAPE/X-SCAPE/pull/201) |
 
+</div>
+
 ### Energy loss and hadronization
+
+<div class="changes-table changes-3" markdown>
 
 | Component | Change | PR |
 | --- | --- | --- |
@@ -143,7 +161,11 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | Hadronization | `<JetHadronization><n_frag>`: every event's partons hadronized N times in the job (fragmentation oversamples, any model); Hybrid samples its thermal partons again per sample (`<resample_per_sample>`). Default 1. | `5024c425` |
 | ColorlessHadronization | `<close_pair_shift>0`: no shift of collinear partons along the beam (the shift adds energy, bug item 9). Default 1, as before. | `3306f45c` |
 
+</div>
+
 ### Hydro (MUSIC)
+
+<div class="changes-table changes-3" markdown>
 
 | Component | Change | PR |
 | --- | --- | --- |
@@ -159,9 +181,13 @@ All changes of X-SCAPE 2.1.1 are included. Fixes to code that was added after 2.
 | MUSIC wrapper | `<string_source_gpu>1`: the 3dMCGlauber strings' source filled on the GPU (MUSIC4GPU's StringSourceGPU, Metal and CUDA; without net baryon density and pre-flow): 3.3 to 0.04 s per medium, Au+Au events/h +41 % (one job, M3 Max), 1.7e-6 of the source against the CPU, not bit-identical. Opt-in, default 0. MUSIC4GPU PR #28. | [`12c34488`](https://github.com/JETSCAPE/X-SCAPE/commit/12c34488) |
 | MUSIC4GPU | Optional GPU hydro build (`get_music4gpu.sh`, `USE_CUDA` / `USE_METAL`). MUSIC4GPU's own changes are not listed here. | [`51e58ce7`](https://github.com/JETSCAPE/X-SCAPE/commit/51e58ce7) |
 
+</div>
+
 ### Particlization (iSS)
 
 iSS is now pinned from the fork [jhputschke/iSS](https://github.com/jhputschke/iSS) (`deltaf_table_cache` [`839f33e`](https://github.com/jhputschke/iSS/commit/839f33e), on top of `sampling_omp` `0be6daf`; was chunshen1987/iSS `XSCAPE` `d242555`). The yield speed-up and the correlated sampling were merged upstream on 2026-11-04 ([chunshen1987/iSS#4](https://github.com/chunshen1987/iSS/pull/4)); the SMASH-ready hadrons and the threaded sampling are only in the fork.
+
+<div class="changes-table changes-3" markdown>
 
 | Component | Change | PR |
 | --- | --- | --- |
@@ -174,7 +200,11 @@ iSS is now pinned from the fork [jhputschke/iSS](https://github.com/jhputschke/i
 | SoftParticlization | `<iSS><y_LB>`, `<y_RB>`: the rapidity window of a boost-invariant (2+1D) surface with `hydro_mode` 1, taken from the XML (default +-5, iSS's own); `hydro_mode` 2 does not use them (3D bit-identical). | [`d38324a4`](https://github.com/JETSCAPE/X-SCAPE/commit/d38324a4) |
 | iSS | `<decay_vertex_at_production>1`: decay products start at their primary's production point, momenta bit-identical (default 0, the decay vertex as before): atanh(z / t) is then the emitting cell's eta_s for every hadron, as the 2+1D moment legs need. Pin `839f33e` to `fdf50d3` (jhputschke/iSS `wake_in_2d`). | [#202](https://github.com/JETSCAPE/X-SCAPE/pull/202) |
 
+</div>
+
 ### Output, build and running
+
+<div class="changes-table changes-3" markdown>
 
 | Component | Change | PR |
 | --- | --- | --- |
@@ -191,3 +221,5 @@ iSS is now pinned from the fork [jhputschke/iSS](https://github.com/jhputschke/i
 | Configs | `config/jetscape_user_AuAu_2stage_MUSIC2_hadrons.xml`: JETSCAPE's AA22 energy loss (arXiv:2204.01163 Table II, Type 3: Matter `QhatParametrizationType` 5, alphas 0.3, `qhatA` 10, `qhatB` 100, `vir_factor` 0.25; LBT alphas 0.3) and the RHIC bulk tune's 3dMCGlauber parameters, as js-contrib's two-stage production XMLs; was q-hat type 1 with alphas 0.25 (2026-12-02; events before and after not combinable; not validated in the two-stage chain). | `hadronization_fixes` |
 | Documentation | README rewritten for 3.0, with the [js-contrib website](https://glacier-hic.github.io/glacier/) as the main guide to installing and running. User documents moved to `docs/` (`README_MUSIC4GPU.md`, new, with the MUSIC4GPU part of the old README; `README_ColourFlow.md`, `README_Launcher.md`, `README_BulkFast.md`); the working notes `XSCAPE-CodeAnalysis.md`, `PlanInstall.md` and `BulkWriterImprovements.md` removed (they stay in the git history). Version 3.0 in `Version.h` and the Doxygen configuration. | |
 | Development | An optional git hook that formats the staged C++ and CMake files before each commit (`bin/setup-hooks.sh`, `.githooks/pre-commit`, `bin/format-staged-files.sh`; see CONTRIBUTING.md), and the whole code base formatted with clang-format 14 and cmake-format 0.6.13. CI: macOS builds on macos-15 and macos-26, Ubuntu 24.04 for the format check, `actions/checkout@v7`. | [#128](https://github.com/JETSCAPE/X-SCAPE/pull/128), [#135](https://github.com/JETSCAPE/X-SCAPE/pull/135), [#139](https://github.com/JETSCAPE/X-SCAPE/pull/139) |
+
+</div>
