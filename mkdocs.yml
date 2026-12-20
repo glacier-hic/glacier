@@ -205,6 +205,7 @@ plugins:
         Run:
           - run/index.md: what a production is, the drivers and their names (--driver), run_jobs.sh and glacier-run-jobs, seeds and campaigns
           - run/commands.md: every command of a production in order (the drivers and their names, glacier-prod for one job from any folder, run_jobs.sh and glacier-run-jobs, jobmon, glacier-hadronize, glacier-rehadronize, glacier-to-root, glacier-to-hepmc3, the OSDF), with the pages that show each in depth
+          - run/speed-settings.md: every setting that makes a production faster or its files smaller, on or off by default (late time step, MUSIC_2 restart, slim bulk info, compression, --string-gpu, --surface-gpu, --active-region, --eloss-threads, --fs-gpu, the launch variables, --reuse and what to store, the check variables), and whether it changes the output
           - run/runjetscape.md: running X-SCAPE the classic way, runJetscape on a user XML (source build, container, Mac glacier-run), which XML to start from, the settings the drivers set that the XML must hold, what only the drivers give (both legs, reuse, correlated sampling, seeds, HDF5, stage 2, campaigns), X-SCAPE's HepMC writer against glacier-to-hepmc3 for Rivet
           - run/rapid-2d.md: the one-stage Au+Au jets on a 2+1D medium (TRENTo SIMS + free streaming + 2+1D MUSIC, after v1.6); glacier-prod jet (run_prod_jet_single.py) --fs-gpu with config/AuAu_SIMS_2d_AA22.xml, campaign and validation commands, events per hour and memory against 3D
           - run/wake-2d.md: the jet's medium response (wake) approximated on the 2+1D medium with eta-moment legs, a quick exploration tool for eta-integrated correlations, not for physics results; glacier-prod jet-wake-2d (run_prod_wake_2d.py), its options and outputs, events per hour against the 3+1D two-stage chain
@@ -314,6 +315,7 @@ nav:
       - run/index.md
       - Your first event: run/first-event.md
       - The run commands: run/commands.md
+      - "Speed settings: on and off by default": run/speed-settings.md
       - "Without a driver: runJetscape": run/runjetscape.md
       - "Rapid: 2+1D hydro": run/rapid-2d.md
       - "Wake approx. in 2+1D": run/wake-2d.md
