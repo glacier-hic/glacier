@@ -32,8 +32,11 @@ T0, TAU0, T_SW = 0.30, 0.6, 0.1495
 TAU_SW = TAU0 * (T0 / T_SW) ** 3          # 4.848 fm/c, between lattice times
 
 
-def _surface(v, *, dtau=0.0, dx=0.0, deta=0.0):
-    """Surface cells of a uniform-v, T(tau) evolution on tau x [-2,2]^2 x [-1,1]."""
+def _surface(v, *, dtau=0.0, dx=0.0, deta=0.0, milne=True, vz_of_eta=None):
+    """Surface cells of a uniform-v, T(tau) evolution on tau x [-2,2]^2 x [-1,1].
+    milne: EvolutionHistory's flow velocity interpolated in Milne components (the default)
+    or, False, the lab velocities linearly.  vz_of_eta: vz at the nodes as a function of
+    eta_s instead of v[2]."""
     ntau, nx, ny, neta = 61, 9, 9, 9
     tau = TAU0 + 0.1 * np.arange(ntau)
     x_min, dxg = -2.0, 0.5
@@ -47,11 +50,17 @@ def _surface(v, *, dtau=0.0, dx=0.0, deta=0.0):
 
     shape = (nx, ny, neta, ntau)
     T = np.broadcast_to(T0 * (TAU0 / tau) ** (1.0 / 3.0), shape)
-    arr = np.stack([T, 10.0 * T ** 4,
-                    np.full(shape, v[0]), np.full(shape, v[1]), np.full(shape, v[2])])
+    eta = eta_min + detag * np.arange(neta)
+    vz = (np.full(shape, v[2]) if vz_of_eta is None
+          else np.broadcast_to(vz_of_eta(eta)[None, None, :, None], shape))
+    arr = np.stack([T, 10.0 * T ** 4, np.full(shape, v[0]), np.full(shape, v[1]), vz])
     fd.store_fluid_cells_from_numpy_3d(np.ascontiguousarray(arr, dtype=np.float32),
                                        ["temperature", "energy_density", "vx", "vy", "vz"])
     fd.set_hydro_status_finished()
+    if hasattr(fd, "set_milne_velocity"):
+        fd.set_milne_velocity(milne)
+    elif not milne:
+        pytest.skip("pyjetscape_core without set_milne_velocity")
     fd.find_freezeout_surface(T_SW, dtau, dx, deta)
     return fd.get_surface_cells()
 
@@ -65,7 +74,9 @@ def _surface(v, *, dtau=0.0, dx=0.0, deta=0.0):
     (0.0, 0.0, 0.9),
 ])
 def test_umu_is_normalised_and_boosted(v):
-    cells = _surface(v)
+    # a velocity constant in the lab: exact with the linear interpolation of the lab
+    # velocities (the Milne interpolation is exact for Bjorken-like flows instead, below)
+    cells = _surface(v, milne=False)
     assert len(cells) > 0
 
     vx, vy, vz = v
@@ -82,6 +93,19 @@ def test_umu_is_normalised_and_boosted(v):
         assert u[3] == pytest.approx(gamma * (vz * ch - sh), abs=1e-5)
         n_eta += abs(c.eta) > 0.1
     assert n_eta > 0, "no cell at eta != 0; the boost was not tested"
+
+
+def test_bjorken_flow_is_at_rest_in_milne():
+    # vz = tanh(eta_s) at the nodes: u^mu = (1, 0, 0, 0) in Milne everywhere.  Interpolated
+    # in Milne components (the default) every cell gets it; the linear interpolation of the
+    # lab vz between eta_s nodes undershoots tanh and gives tau u^eta < 0 for eta_s > 0.
+    cells = _surface((0.0, 0.0, 0.0), vz_of_eta=np.tanh)
+    u3 = np.array([c.umu[3] for c in cells])
+    assert np.abs(u3).max() < 1e-5
+    assert np.abs(np.array([c.umu[0] for c in cells]) - 1).max() < 1e-5
+    if hasattr(core.FluidDynamics, "set_milne_velocity"):
+        old = _surface((0.0, 0.0, 0.0), vz_of_eta=np.tanh, milne=False)
+        assert np.abs(np.array([c.umu[3] for c in old])).max() > 1e-3
 
 
 def test_surface_sits_at_tau_sw():
