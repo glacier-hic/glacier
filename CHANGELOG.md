@@ -71,7 +71,7 @@ stack was js-contrib's: its release notes are in
   FNO jet route, 5 events), 1 / 5 threads: M3 Max 5.6 → 1.2 s / 1.43 → 0.40 s, GB10 3.63 → 1.20 s /
   1.02 → 0.47 s; hadron files bit-identical on both. MUSIC's own surface is unchanged.
 - **The FNO route's load in one compiled pass, same output:** `PyFnoHydro3d.load` (glacier-contrib
-  `d385a10`) fills `bulk_info` through pyglacier's new `store_fluid_cells_with_eos_3d`: T, P and s
+  `5680bfd`, glacier-hic/glacier-contrib#121) fills `bulk_info` through pyglacier's new `store_fluid_cells_with_eos_3d`: T, P and s
   from the EoS table as `np.interp` gives them, bit for bit (its rounding probed once per table:
   `eos_interp_numpy_like`; the FMA that clang's numpy uses or not), the interval by index on the
   uniform hotQCD table, and the copy into record order per (x, y, η) run, in parallel. Its speed
@@ -82,8 +82,8 @@ stack was js-contrib's: its release notes are in
   4 FNO jet jobs side by side on the GB10: 1,519 → 1,706 events/h; one job alone 4.15 → 3.60 s
   per event.
 - **The FNO route's freeze-out surface on the GPU, opt-in (`run_fno_live.py --surface-gpu`):**
-  X-SCAPE's `SurfaceFinder` (`set_gpu`, `SurfaceFinderParams::gpu`; X-SCAPE `0187f9a`) hands the
-  3+1D crossing test and Cornelius to MUSIC4GPU's new `IsosurfaceGPU` (`0792955`; Metal and CUDA;
+  X-SCAPE's `SurfaceFinder` (`set_gpu`, `SurfaceFinderParams::gpu`; X-SCAPE `58c0095`, glacier-hic/X-SCAPE#12) hands the
+  3+1D crossing test and Cornelius to MUSIC4GPU's new `IsosurfaceGPU` (`071e997`, glacier-hic/MUSIC4GPU#31; Metal and CUDA;
   the same flat Cornelius in float as MUSIC's own GPU surface): the same cubes (the test exact),
   the fields at the elements, the cells and their order as on the CPU. Only where the lattice is
   the stored grid (PyFnoHydro3d's default) and the node temperatures are finite; otherwise it says
