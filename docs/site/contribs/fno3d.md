@@ -150,6 +150,7 @@ removed at the end, as in the production drivers (`--keep-workdir` keeps it).
 | `--seed S` | 1 | the job's `<Random><seed>` |
 | `--iss-seed S` | 1 | iSS's base seed (the productions' default) |
 | `--oversample N` | 10 | iSS samples per event |
+| `--uncorrelated-sampling` | off | iSS's conventional sampling instead of `hadronize.xml`'s correlated one ([how iSS samples](../run/hadronization.md)); the file records it as `iss_sampling` |
 | `--string-gpu` | off | the string deposition on the GPU (MUSIC's `string_source_gpu`); much faster, input within 2·10<sup>−5</sup> of the CPU fill |
 | `--user-xml FILE` | `config/AuAu_0_10_fno_live.xml` | the user XML |
 | `--grid FILE` | `config/grid_AuAu_0_10_v1.yaml` | the training production's grid |
