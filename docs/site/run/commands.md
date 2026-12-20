@@ -4,7 +4,8 @@
 commands: one per step, from a single job to the files an analysis reads. This page lists them
 in the order a production uses them. Each step links to the page with the in-depth examples.
 Which commands an install has (container, Mac wheel, source build, analysis venv):
-[Commands](../reference/commands.md) in the Reference.
+[Commands](../reference/commands.md) in the Reference. Every setting that makes a job faster or its files smaller, with what is on
+by default: [Speed settings](speed-settings.md).
 
 **From where:** the `glacier-*` commands run from any folder. Inside a production tree (your
 copy from `glacier-examples DEST`, or a checkout's `production/`) they run that tree's drivers,
