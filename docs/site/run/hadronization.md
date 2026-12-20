@@ -139,6 +139,17 @@ the jet, default 10). Its options (`--oversample`, `--oversample-bg`, `--n-frag`
 `--keep-bits-*`, `--eta-max`, `--charged`, `--no-x`, `--keep-primaries`) are listed
 [with stage 2](auau-jet.md#3-stage-2-hadronization-on-cpus).
 
+**How iSS samples.** Since 2026-12 `hadronize.xml` sets `<correlated_sampling>1`: iSS addresses
+its random numbers by the cell, so the sampling runs on the job's threads and gives the same
+hadrons at any thread count. The distributions are those of the conventional sampling (one
+random stream in the order of the draws): over 400 Au+Au events every observable (yields,
+⟨p<sub>T</sub>⟩, spectra, v₂{2}, v₃{2}, the multiplicity fluctuations) agreed within 0.3 %.
+The draws differ, so a campaign begun before 2026-12 continues with `--uncorrelated-sampling`
+(every driver that runs iSS has it). The hadron files record the mode (`iss_sampling`).
+`--correlated` is more: it also gives each event's jet leg its background's seeds, so the two
+legs are paired sample by sample (the files' `correlated_sampling`, which
+`HadronFileReader.jet_minus_background` reads for the paired error).
+
 **Another hadronization of the same campaign, next to the first.** Every unit's seed derives from
 `--seed`, the file and the unit, so `--seed 7` gives other samples of the same events. Put them
 in a new directory with links to the particlize files, and to the hadron files you keep:

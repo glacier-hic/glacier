@@ -46,6 +46,7 @@ import numpy as np
 __all__ = ["TAGS", "TAG_INDEX", "EXTRA_HADRONIZE", "SEED_SCHEMES", "PER_UNIT_OVERSAMPLE_BG", "HADRON_LIST",
            "KEEP_ALL_PRIMARIES", "unit_seed", "uuid_key", "samples_per_background",
            "iss_commit", "iss_decay_attrs", "tag_attrs", "configure_hadronize_xml",
+           "iss_sampling_mode", "set_uncorrelated_sampling",
            "collision_ecm", "set_hadronization_ecm", "Hadronizer", "DECAY_LEVELS",
            "BASE_LEVEL_LINES", "set_base_level", "decay_level_attrs", "apply_decay_level",
            "add_decay_level_option", "check_decay_level_args", "DECAY_LEVEL_HELP"]
@@ -209,14 +210,39 @@ def set_hadronization_ecm(root, ecm):
     return was
 
 
+def iss_sampling_mode(iss) -> str:
+    """How an <iSS> block samples: "correlated" (random numbers addressed by the cell:
+    <correlated_sampling> 1, hadronize.xml's default since 2026-12) or "conventional" (one
+    random stream in the order of the draws: 0 or absent, X-SCAPE's default).  The two give
+    the same distributions; only correlated sampling uses a job's threads and gives the same
+    hadrons at any thread count."""
+    node = None if iss is None else iss.find("correlated_sampling")
+    try:
+        on = node is not None and node.text is not None and int(float(node.text.strip())) != 0
+    except ValueError:
+        on = False
+    return "correlated" if on else "conventional"
+
+
+def set_uncorrelated_sampling(iss) -> None:
+    """--uncorrelated-sampling: iSS's conventional sampling (<correlated_sampling> 0), the
+    default before 2026-12; to continue a campaign begun with it."""
+    _set_text(iss, "correlated_sampling", 0)
+
+
 def configure_hadronize_xml(root, *, xscape, seed, n_events, oversample, keep_primaries,
-                            correlated=False, correlated_block=None):
+                            correlated=False, correlated_block=None, uncorrelated=False):
     """A parsed hadronize.xml (``root``) with a run's settings, in place: the event count,
     the seed, iSS's paths (absolute, into ``xscape``'s external_packages/iSS, or into
     ``xscape`` itself for an installed tree, which keeps iSS_parameters.dat and iSS_tables in
     its data folder; its working directory ".", where the run's music_input is), the
-    oversample count, <keep_primaries> and the correlated sampling (``correlated_block``
-    "DTAU,DX,DETA"; ValueError if malformed)."""
+    oversample count, <keep_primaries> and the correlated sampling (``correlated``: the legs
+    paired, which needs it; ``correlated_block`` "DTAU,DX,DETA"; ValueError if malformed).
+    ``uncorrelated``: iSS's conventional sampling instead of hadronize.xml's correlated one
+    (ValueError with ``correlated``)."""
+    if correlated and uncorrelated:
+        raise ValueError("--correlated (the legs paired) needs correlated sampling: drop "
+                         "--uncorrelated-sampling")
     _set_text(root, "nEvents", max(1, int(n_events)))
     root.find("Random/seed").text = str(seed)
     iss = root.find("SoftParticlization/iSS")
@@ -229,6 +255,8 @@ def configure_hadronize_xml(root, *, xscape, seed, n_events, oversample, keep_pr
     _set_text(iss, "iSS_working_path", ".")
     _set_text(iss, "number_of_repeated_sampling", oversample)
     _set_text(iss, "keep_primaries", max(0, int(keep_primaries)))
+    if uncorrelated:
+        set_uncorrelated_sampling(iss)
     if correlated:
         _set_text(iss, "correlated_sampling", 1)
         if correlated_block:
@@ -353,16 +381,19 @@ def decay_level_attrs(tag, decay_level, decay_attrs=None):
 
 
 def tag_attrs(tag, core, decay_attrs, *, common_seeds=False, correlated=False,
-              decay_level="legacy"):
+              decay_level="legacy", iss_sampling=None):
     """The tag-specific attributes of a hadron file (the generator, decayed, and for the
     bulk tags the hadron list, its decays and how the two legs were sampled relative to
     each other; for jet_frag the Pythia version; with decay_level "base" the decay level,
-    decay_level_attrs)."""
+    decay_level_attrs).  ``correlated_sampling`` records the legs paired (--correlated);
+    ``iss_sampling`` (iss_sampling_mode, when given) how iSS sampled, paired or not."""
     if tag in ("jet_frag", "extra_frag"):
         return {"generator": "ColorlessHadronization (X-SCAPE)", "decayed": True,
                 "pythia_version": int(getattr(core, "PYTHIA_VERSION", 0)),
                 **decay_level_attrs(tag, decay_level)}
     out = {"common_seeds": bool(common_seeds), "correlated_sampling": bool(correlated)}
+    if iss_sampling is not None:
+        out["iss_sampling"] = str(iss_sampling)
     out.update({k: decay_attrs[k] for k in ("hadron_list", "iss_decays", "iss_commit")},
                generator="iSS (X-SCAPE iSpectraSamplerWrapper)",
                decayed=bool(decay_attrs["decayed"]))

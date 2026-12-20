@@ -199,6 +199,20 @@ def apply_string_gpu(a, music, main_xml: str) -> list:
     return []
 
 
+def add_iss_sampling_arg(p) -> None:
+    """--uncorrelated-sampling for the drivers that run iSS (hadronize.xml's <iSS>
+    <correlated_sampling>, 1 since 2026-12)."""
+    p.add_argument("--uncorrelated-sampling", action="store_true",
+                   dest="uncorrelated_sampling",
+                   help="iSS's conventional sampling (one random stream in the order of the "
+                        "draws, the sampling loop on one thread; <correlated_sampling> 0), the "
+                        "default before 2026-12, instead of hadronize.xml's correlated sampling "
+                        "(random numbers addressed by the cell: the sampling on the job's "
+                        "threads, the same hadrons at any thread count). The same "
+                        "distributions, other draws: use it to continue a campaign begun with "
+                        "it. The hadron files record the mode (iss_sampling)")
+
+
 def add_surface_gpu_arg(p: argparse.ArgumentParser) -> None:
     """--surface-gpu for the drivers (MUSIC4GPU <Hydro><MUSIC><freeze_out_surface_gpu> 1)."""
     p.add_argument("--surface-gpu", action="store_true", dest="surface_gpu",

@@ -245,6 +245,8 @@ def parse_args(argv=None, config_dir=None):
                         "with --common-seeds: jet and background give the same hadrons where "
                         "their surfaces agree, so jet - background is much less noisy "
                         "(PLAN_iSS_optim.md, Part B). Analyse it paired, sample by sample")
+    from .prod.options import add_iss_sampling_arg
+    add_iss_sampling_arg(p)
     p.add_argument("--correlated-block", default=None, dest="correlated_block",
                    metavar="DTAU,DX,DETA",
                    help="block size of --correlated in tau [fm/c], x and y [fm], eta "
@@ -361,9 +363,11 @@ def write_job_xml(a, path, n_exec, oversample, ecm=None):
         hz.configure_hadronize_xml(root, xscape=XSCAPE, seed=a.seed, n_events=n_exec,
                                    oversample=oversample, keep_primaries=a.keep_primaries,
                                    correlated=a.correlated,
-                                   correlated_block=a.correlated_block)
+                                   correlated_block=a.correlated_block,
+                                   uncorrelated=getattr(a, "uncorrelated_sampling", False))
     except ValueError as err:
         sys.exit(f"hadronize.py: {err}")
+    a.iss_sampling = hz.iss_sampling_mode(root.find("SoftParticlization/iSS"))
     if ecm:
         hz.set_hadronization_ecm(root, ecm)
     if a.decay_level == "base":
@@ -722,6 +726,9 @@ def main(argv=None, config_dir=None):
         print("hadronize.py: note -- --keep-bits with --use-stored-seeds: the in-job "
               "(--validate-inline) hadrons are full precision, so compare after rounding "
               "them the same way, or validate without --keep-bits", file=sys.stderr)
+    if a.correlated and a.uncorrelated_sampling:
+        sys.exit("hadronize.py: --correlated (the legs paired) needs correlated sampling: "
+                 "drop --uncorrelated-sampling")
     if a.correlated:
         a.common_seeds = True
     if a.correlated_block is not None and not a.correlated:
@@ -900,7 +907,8 @@ def main(argv=None, config_dir=None):
         # bulk_bg (jet_frag's Pythia seeds are its own whatever these options)
         try:
             extra = hz.tag_attrs(t, core, decay_attrs, common_seeds=a.common_seeds,
-                                 correlated=a.correlated, decay_level=a.decay_level)
+                                 correlated=a.correlated, decay_level=a.decay_level,
+                                 iss_sampling=getattr(a, "iss_sampling", None))
         except ValueError as err:
             sys.exit(f"hadronize.py: {err}")
         writer_kw = {}
