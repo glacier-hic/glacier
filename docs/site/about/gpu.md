@@ -523,6 +523,11 @@ side, with bit-identical output:
   1.43 → 0.40 s on the M3 Max (5 threads). With `run_fno_live.py --surface-gpu` its
   crossing test and Cornelius run on the GPU (MUSIC4GPU's `IsosurfaceGPU`, opt-in, float):
   0.54 → 0.24 s on the GB10, 0.40 → 0.17 s on the M3 Max.
+- **Viscous terms rebuilt from a stored history** (X-SCAPE `HistoryViscous`, the FNO route's
+  `--viscous`): on the CPU with OpenMP (1.9 s per surface on one thread, 0.6 s on five, M3
+  Max), opt-in on the GPU with `--viscous-gpu` (MUSIC4GPU's `HistoryViscousGPU`, float, 1e-6
+  of the CPU's): 0.08–0.13 s on the M3 Max, 0.07–0.14 s on the GB10
+  ([what it computes](physics.md#14-hadrons-from-a-stored-hydro-history)).
 - **The FNO route's load** (T, P, s from the EoS and the copy into `bulk_info`) in one
   compiled pass, bit-identical: 0.78 → 0.24 s per event on the GB10, 0.88 → 0.16 s on the
   M3 Max; 4 FNO jobs on the GB10 1,519 → 1,706 events/h
