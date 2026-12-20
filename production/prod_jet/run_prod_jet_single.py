@@ -210,6 +210,7 @@ def parse_args() -> argparse.Namespace:
                         "so that resonance decays fill |eta| < Y from both sides, and the file keeps |eta| < Y "
                         "(or --bulk-eta-max if smaller). 0: --iss-xml's hydro_mode 2, the yield of one unit of "
                         "eta_s emitted at eta_s = 0 (the files before this option). 3D media: not used")
+    jsopt.add_iss_sampling_arg(b)
     b.add_argument("--iss-xml", default=os.path.join(CONFIG, "hadronize.xml"), dest="iss_xml",
                    help="the <SoftParticlization><iSS> settings (default ../config/hadronize.xml, "
                         "those of hadronize.py)")
@@ -352,7 +353,8 @@ def job_xml(a, stem: str):
         a.bulk_y_sampled = a.bulk_y_window + BULK_2D_Y_MARGIN if a.bulk_y_window > 0 else 0.0
         if a.bulk_y_window > 0 and (a.bulk_eta_max is None or a.bulk_eta_max > a.bulk_y_window):
             a.bulk_eta_max = a.bulk_y_window            # complete only there
-        add_inline_iss(root, a.iss_xml, bulk_in_task(a), a.bulk_y_sampled)
+        add_inline_iss(root, a.iss_xml, bulk_in_task(a), a.bulk_y_sampled,
+                       uncorrelated=a.uncorrelated_sampling)
     path = stem + ".xml"
     bad = jsxml.check_xml_set(root, xml_set_applied)
     if bad:
@@ -369,7 +371,8 @@ def job_xml(a, stem: str):
     return path, float(jsxml.text(pg, "eCM")), "; ".join(desc)
 
 
-def add_inline_iss(root, iss_xml, n_samples, y_window: float = 0.0) -> None:
+def add_inline_iss(root, iss_xml, n_samples, y_window: float = 0.0,
+                   uncorrelated: bool = False) -> None:
     """--bulk-hadrons: <SoftParticlization> of iss_xml (hadronize.py's settings) as the job's last
     task (its own random engine, so the other tasks' engines and the partons are unchanged), on
     MUSIC's surface, n_samples oversamples per hydro event; '../' paths are made absolute with
@@ -383,6 +386,8 @@ def add_inline_iss(root, iss_xml, n_samples, y_window: float = 0.0) -> None:
     jsxml.set_value(iss, "iSS_working_path", ".").text = "."
     jsxml.set_value(iss, "number_of_repeated_sampling", int(n_samples))
     jsxml.set_value(iss, "keep_primaries", 0)
+    if uncorrelated:      # --uncorrelated-sampling: iSS's conventional sampling
+        jsxml.set_value(iss, "correlated_sampling", 0)
     if y_window > 0:      # a boost-invariant surface: iSS's boost-invariant mode, |y| < y_window
         jsxml.set_value(iss, "hydro_mode", 1)
         jsxml.set_value(iss, "y_LB", -float(y_window))
@@ -628,6 +633,7 @@ def main() -> int:
                    "music_input": open("music_input").read() if os.path.exists("music_input") else "",
                    "hadron_list": {"9": "UrQMD", "91": "SMASH"}.get(eos, "other"),
                    "iss_decays": iss_decays, "decayed": iss_decays != "none",
+                   "iss_sampling": hz.iss_sampling_mode(root.find("SoftParticlization/iSS")),
                    "bulk_sampling": ("--bulk-only: one unit per hydro event, "
                                      f"{n_bulk} samples" if a.bulk_only else
                                      f"one unit per jet event with {a.bulk_oversample} sample(s): iSS in the "
@@ -765,6 +771,9 @@ def main() -> int:
                **({"bulk_bg": out_bulk,
                    "freeze_out_surface_gpu": getattr(a, "freeze_out_surface_gpu", None), "bulk_samples_per_hydro": n_bulk,
                    "bulk_sampling_mode": bulk_sampling_mode(a),
+                   "iss_sampling": "conventional" if a.uncorrelated_sampling
+                                   else hz.iss_sampling_mode(ET.parse(a.iss_xml).getroot()
+                                                             .find("SoftParticlization/iSS")),
                    "bulk_samples_per_unit": a.bulk_oversample,
                    "bulk_hadrons_per_unit": round(n_bulk_had / max(n, 1), 1),
                    "bulk_wall_s_extraction": round(t_bulk, 2),

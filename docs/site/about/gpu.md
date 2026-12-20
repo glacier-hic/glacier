@@ -27,8 +27,11 @@ hardware. To launch jobs, see [Clusters, GPUs and monitoring](../run/clusters.md
       yet in the pinned versions): the particle yields per thermodynamic state of the surface
       instead of per cell, and the sampling tables built with them; the same hadrons bit for
       bit, 40–60 % less time per surface (e.g. 2.85 → 1.15 s on one thread at 40 samples on
-      an M3 Max). Correlated sampling, which spreads the sampling over a job's threads, is
-      being evaluated as the default for hadronization in the job.
+      an M3 Max).
+    - **Correlated sampling is iSS's default** (`hadronize.xml`; `--uncorrelated-sampling`
+      for the old one): the sampling runs on a job's threads, the same distributions (400
+      Au+Au events, every observable within 0.3 %); iSS 30–55 % less time per surface at 5
+      threads ([how iSS samples](../run/hadronization.md)).
 
     Which of these settings are on by default: [Speed settings](../run/speed-settings.md).
 

@@ -113,6 +113,39 @@ def test_configure_hadronize_xml():
                                    keep_primaries=0, correlated=True, correlated_block="1,2")
 
 
+def test_correlated_sampling_is_the_default_with_an_opt_out():
+    """hadronize.xml samples correlated (since 2026-12); --uncorrelated-sampling sets the
+    conventional sampling, which pairing the legs (--correlated) does not allow; the mode
+    goes into the files as iss_sampling, apart from correlated_sampling (the legs paired)."""
+    import argparse
+    from pyglacier.prod import options
+    path = EXAMPLE.parent / "config" / "hadronize.xml"
+    root = ET.parse(path).getroot()
+    iss = root.find("SoftParticlization/iSS")
+    assert hz.iss_sampling_mode(iss) == "correlated"
+    hz.configure_hadronize_xml(root, xscape="/xs", seed=7, n_events=1, oversample=3,
+                               keep_primaries=0)
+    assert hz.iss_sampling_mode(iss) == "correlated"
+    hz.configure_hadronize_xml(root, xscape="/xs", seed=7, n_events=1, oversample=3,
+                               keep_primaries=0, uncorrelated=True)
+    assert iss.findtext("correlated_sampling").strip() == "0"
+    assert hz.iss_sampling_mode(iss) == "conventional"
+    assert hz.iss_sampling_mode(ET.fromstring("<iSS/>")) == "conventional"   # X-SCAPE's default
+    with pytest.raises(ValueError, match="uncorrelated-sampling"):
+        hz.configure_hadronize_xml(root, xscape="/xs", seed=1, n_events=1, oversample=1,
+                                   keep_primaries=0, correlated=True, uncorrelated=True)
+    a = hz.tag_attrs("bulk_bg", _Core(), {"hadron_list": "SMASH", "iss_decays": "x",
+                                          "iss_commit": "c", "decayed": True},
+                     iss_sampling="correlated")
+    assert a["iss_sampling"] == "correlated" and a["correlated_sampling"] is False
+    assert "iss_sampling" not in hz.tag_attrs("bulk_bg", _Core(), {
+        "hadron_list": "SMASH", "iss_decays": "x", "iss_commit": "c", "decayed": True})
+    p = argparse.ArgumentParser()
+    options.add_iss_sampling_arg(p)
+    assert p.parse_args([]).uncorrelated_sampling is False
+    assert p.parse_args(["--uncorrelated-sampling"]).uncorrelated_sampling is True
+
+
 def test_hadronizer_writes_tags_primaries_and_partons(tmp_path):
     core = _Core()
     iss = SimpleNamespace(keep=2)

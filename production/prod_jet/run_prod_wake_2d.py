@@ -189,6 +189,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     h.add_argument("--hadronize-seed", type=int, default=1, dest="hadronize_seed")
     h.add_argument("--oversample", type=int, default=1,
                    help="iSS samples per leg and event, and per background (default 1)")
+    jsopt.add_iss_sampling_arg(h)
     h.add_argument("--correlated", action="store_true",
                    help="iSS's correlated sampling, every leg with its background's seed: "
                         "sample k of a leg pairs with sample k of the background")
@@ -432,9 +433,11 @@ def hadronize_blocks(a, ecm):
     try:
         hz.configure_hadronize_xml(root, xscape=jsprod.XSCAPE, seed=a.hadronize_seed, n_events=1,
                                    oversample=a.oversample, keep_primaries=0,
-                                   correlated=a.correlated)
+                                   correlated=a.correlated,
+                                   uncorrelated=a.uncorrelated_sampling)
     except ValueError as err:
         sys.exit(f"run_prod_wake_2d.py: {err}")
+    a.iss_sampling = hz.iss_sampling_mode(soft.find("iSS"))
     iss = soft.find("iSS")
     a.y_sampled = a.y_window + jsbulk.BULK_2D_Y_MARGIN
     jsxml.set_value(iss, "hydro_mode", 1)               # boost invariant: y uniform in [y_LB, y_RB]
@@ -669,7 +672,8 @@ def main(argv=None) -> int:
     for mid, w, t in [(BG_ID, "", "bulk_bg")] + legs:
         try:
             extra = hz.tag_attrs(t, core, decay, common_seeds=a.correlated,
-                                 correlated=a.correlated, decay_level=a.decay_level)
+                                 correlated=a.correlated, decay_level=a.decay_level,
+                                 iss_sampling=getattr(a, "iss_sampling", None))
         except ValueError as err:
             sys.exit(f"run_prod_wake_2d.py: {err}")
         extra.update(hydro_id=mid, **({"droplet_weight": w} if w else {}))

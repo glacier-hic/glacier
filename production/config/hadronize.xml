@@ -77,6 +77,13 @@
       <Perform_resonance_decays>1</Perform_resonance_decays>
       <decay_smash_list>1</decay_smash_list>
       <keep_primaries>0</keep_primaries>
+      <!-- 1 (since 2026-12): correlated sampling, random numbers addressed by the cell. The
+           sampling runs on the job's threads and gives the same hadrons at any thread count;
+           the same distributions as the conventional sampling (0, one random stream in the
+           order of the draws, before 2026-12). The drivers' option uncorrelated-sampling sets
+           0, to continue a campaign begun with it. Pairing the jet leg with its background
+           (hadronize.py's correlated option) needs 1. -->
+      <correlated_sampling>1</correlated_sampling>
     </iSS>
   </SoftParticlization>
 

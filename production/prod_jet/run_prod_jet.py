@@ -388,6 +388,7 @@ def parse_args() -> argparse.Namespace:
                    help="hadronize.py --decay-level: base (default; pi0, eta, Sigma0, K0 "
                         "undecayed in the jets too, as iSS stores the bulk; decayed further "
                         "when read) or legacy (as before 2026-12)")
+    jsopt.add_iss_sampling_arg(h)
     h.add_argument("--correlated", action="store_true",
                    help="correlated sampling, jet and background paired (hadronize.py "
                         "--correlated)")
@@ -954,9 +955,11 @@ def hadronize_xml_for_job(a):
         hz.configure_hadronize_xml(root, xscape=jsprod.XSCAPE, seed=a.hadronize_seed, n_events=1,
                                    oversample=a.oversample, keep_primaries=a.keep_primaries_n,
                                    correlated=a.correlated,
-                                   correlated_block=a.correlated_block)
+                                   correlated_block=a.correlated_block,
+                                   uncorrelated=a.uncorrelated_sampling)
     except ValueError as err:
         sys.exit(f"run_prod_jet.py: {err}")
+    a.iss_sampling = hz.iss_sampling_mode(soft.find("iSS"))
     if a.ecm:
         hz.set_hadronization_ecm(root, a.ecm)
     if a.decay_level == "base":
@@ -1017,7 +1020,8 @@ class HadronsOnly:
         for t in hadron_tags(a):
             try:
                 extra = hz.tag_attrs(t, core, decay, common_seeds=a.correlated,
-                                     correlated=a.correlated, decay_level=a.decay_level)
+                                     correlated=a.correlated, decay_level=a.decay_level,
+                                     iss_sampling=getattr(a, "iss_sampling", None))
             except ValueError as err:
                 sys.exit(f"run_prod_jet.py: {err}")
             if t in ("jet_frag", "extra_frag"):

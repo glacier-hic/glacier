@@ -335,6 +335,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--eos", choices=("9", "91"), default=None,
                    help="MUSIC's EOS (default: the XML's, 91: hotQCD + the SMASH hadron "
                         "list, the tunes' EOS; 9: the UrQMD list, older campaigns)")
+    jsopt.add_iss_sampling_arg(p)
     p.add_argument("--hadronize-xml", default=os.path.join(CONFIG, "hadronize.xml"),
                    dest="hadronize_xml",
                    help="iSS settings for --bulk-hadrons (default: "
@@ -789,7 +790,9 @@ def job_xml(a, out_h5: str):
     if problems:
         sys.exit(f"run_prod_oo_isr.py: {a.user_xml}:\n  " + "\n  ".join(problems))
     if a.bulk_hadrons > 0:
-        add_inline_iss(root, a.hadronize_xml, a.bulk_hadrons, a.keep_primaries)
+        add_inline_iss(root, a.hadronize_xml, a.bulk_hadrons, a.keep_primaries,
+                       uncorrelated=a.uncorrelated_sampling)
+        a.iss_sampling = _iss_mode(root)
 
     path = os.path.splitext(out_h5)[0] + ".xml"
     bad = jsxml.check_xml_set(root, getattr(a, "xml_set_applied", []))
@@ -896,7 +899,13 @@ def configure_hybrid(a, root, jh) -> list:
     return problems
 
 
-def add_inline_iss(root, hadronize_xml, n_samples, keep_primaries=0):
+def _iss_mode(root) -> str:
+    """How the job's iSS samples (pyglacier.hadronizer.iss_sampling_mode)."""
+    from pyglacier.hadronizer import iss_sampling_mode
+    return iss_sampling_mode(root.find("SoftParticlization/iSS"))
+
+
+def add_inline_iss(root, hadronize_xml, n_samples, keep_primaries=0, uncorrelated=False):
     """--bulk-hadrons: hadronize.xml's <SoftParticlization> (the settings hadronize.py
     runs), sampling MUSIC's surface in the job's own working directory.  It goes last, so
     iSS runs after MUSIC; '../' paths are made absolute with the job XML's."""
@@ -909,6 +918,8 @@ def add_inline_iss(root, hadronize_xml, n_samples, keep_primaries=0):
     _set(iss, "iSS_working_path", ".").text = "."
     _set(iss, "number_of_repeated_sampling", int(n_samples))
     _set(iss, "keep_primaries", int(keep_primaries))
+    if uncorrelated:      # --uncorrelated-sampling: iSS's conventional sampling
+        _set(iss, "correlated_sampling", 0)
     root.append(soft)
 
 
@@ -1473,6 +1484,7 @@ def main() -> int:
                                                 encoding="unicode"),
                    "music_input": open("music_input").read(),
                    "hadron_list": hadron_list, "iss_decays": iss_decays,
+                   "iss_sampling": a.iss_sampling,
                    "decayed": iss_decays != "none", **bulk_level,
                    **{k: v for k, v in provenance.items()
                       if k in ("prod", "prod_seed", "system", "prod_hard",
@@ -1732,7 +1744,8 @@ def main() -> int:
     if colour_totals is not None:
         summary["jet_colour_totals"] = dict(colour_totals)
     if out_bulk:
-        summary.update(bulk_bg=out_bulk, bulk_oversample=a.bulk_hadrons)
+        summary.update(bulk_bg=out_bulk, bulk_oversample=a.bulk_hadrons,
+                       iss_sampling=a.iss_sampling)
     if out_bulk_primary:
         summary.update(bulk_bg_primary=out_bulk_primary, keep_primaries=a.keep_primaries)
     with open(stem + ".json", "w") as f:
