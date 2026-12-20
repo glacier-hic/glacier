@@ -3555,7 +3555,7 @@ changes the output.</p>
 </tr>
 <tr>
 <td>correlated sampling in iSS</td>
-<td><code>production/config/hadronize.xml</code> <code>&lt;correlated_sampling&gt;1</code> (since 2026-12): <code>hadronize.py</code>, <code>run_prod_jet.py --hadrons-only</code>, <code>run_prod_jet_single.py</code>, <code>run_prod_oo_isr.py</code>, <code>run_prod_wake_2d.py</code>, the FNO route</td>
+<td><code>production/config/hadronize.xml</code> <code>&lt;correlated_sampling&gt;1</code> (since 2026-12): <code>hadronize.py</code>, <code>run_prod_jet.py --hadrons-only</code>, <code>run_prod_jet_single.py</code>, <code>run_prod_oo_isr.py</code>, <code>run_prod_wake_2d.py</code>, the FNO route (<code>run_fno_live.py</code>, <code>hadronize_evolution.py</code>)</td>
 <td>random numbers addressed by the cell: the sampling runs on the job's threads, and the hadrons are the same at any thread count; iSS 30–55 % less time per surface at 5 threads, about the same CPU time</td>
 <td>changes the draws, not the distributions (400 Au+Au events: every observable within 0.3 %)</td>
 <td><code>--uncorrelated-sampling</code></td>
