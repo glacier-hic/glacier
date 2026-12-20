@@ -64,7 +64,7 @@ path = "external/xscape/external_packages/freestream-milne"
 # until 2.0.
 repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
-commit = "5680bfd70aa7faf2c4a8d23163856d0b1f0b5c78"
+commit = "4027b0ba0665196a15837650e62111784719bc36"
 path = "external/glacier-contrib"
 old_paths = ["external/xscape/external_packages/js-contrib"]
 

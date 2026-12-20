@@ -22,7 +22,7 @@ stack was js-contrib's: its release notes are in
   keeps the conventional sampling, to continue a campaign begun with it. The hadron files and
   the jobs' `.json` record the mode as `iss_sampling`; `correlated_sampling` keeps meaning the
   legs paired (`--correlated`, which needs correlated sampling).
-- **The FNO route too** (glacier-contrib: `run_fno_live.py`, `hadronize_evolution.py`):
+- **The FNO route too** (glacier-contrib `4027b0b`, glacier-hic/glacier-contrib#122: `run_fno_live.py`, `hadronize_evolution.py`):
   `--uncorrelated-sampling`, and its hadron files record `iss_sampling`.
 
 ### The `js_fno` environment (`tools/conda_install`)
