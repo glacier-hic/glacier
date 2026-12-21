@@ -2304,6 +2304,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What you need">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-runs-and-their-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The runs and their range
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2401,6 +2418,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#on-a-mac-with-the-viscous-rebuild" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Mac, with the viscous rebuild
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2429,13 +2457,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#viscous-corrections-opt-in" class="md-nav__link">
+  <a href="#viscous-corrections-the-default" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Viscous corrections (opt-in)
+        Viscous corrections (the default)
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Viscous corrections (the default)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#against-music-from-the-same-strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Against MUSIC, from the same strings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3553,6 +3609,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What you need">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-runs-and-their-range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The runs and their range
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3650,6 +3723,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#on-a-mac-with-the-viscous-rebuild" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Mac, with the viscous rebuild
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3678,13 +3762,41 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#viscous-corrections-opt-in" class="md-nav__link">
+  <a href="#viscous-corrections-the-default" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Viscous corrections (opt-in)
+        Viscous corrections (the default)
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Viscous corrections (the default)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#against-music-from-the-same-strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Against MUSIC, from the same strings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3747,11 +3859,14 @@ trains them on GLACIER's MUSIC productions. Its site covers the models, the trai
 evaluation and the trained runs. This page covers running one of them in a job.</p>
 <div class="admonition warning">
 <p class="admonition-title">What it is valid for</p>
-<p>A model predicts the system it was trained on. The runs available now were trained on
+<p>A model predicts the system it was trained on. The default run, <code>U800_s2</code>, was trained on
 <strong>Au+Au 0–10 % at 200 GeV</strong> (the production <code>AuAu_0_10_v1</code>: 3D MC-Glauber with the RHIC bulk
-tune, MUSIC with the hotQCD EoS). Other systems, centralities or initial-state settings need
-a model trained on them. The freeze-out is ideal (no viscous corrections) unless
-<code>--viscous</code> rebuilds them (<a href="#viscous-corrections-opt-in">Viscous corrections</a>); see
+tune, MUSIC with the hotQCD EoS); <code>MX400_s1</code> on 0–10 % and 30–40 %. A model <strong>interpolates</strong>
+between the centralities it was trained on but does <strong>not extrapolate</strong>: one 10 % class
+beyond the trained edge costs 1–4 % in dN<sub>ch</sub>, two or more 9–18 %
+(<a href="#the-runs-and-their-range">The runs</a>). Other systems or initial-state settings need a model
+trained on them. The viscous corrections the FNO does not predict are rebuilt from its
+evolution by default (<a href="#viscous-corrections-the-default">Viscous corrections</a>); see
 <a href="#limits">Limits</a>.</p>
 </div>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">¶</a></h2>
@@ -3816,14 +3931,14 @@ the 4D neuraloperator must still be installed.</p>
 </li>
 <li>
 <p><strong>A trained run.</strong> The runs are public on the OSDF; reading needs no login. Of a run's
-  checkpoints you need three files (1.2 GB); skip <code>last_model.pt</code> (3.6 GB). The best run so far
-  is <code>MV_s2</code>:</p>
+  checkpoints you need three files (1.2 GB); skip <code>last_model.pt</code> (3.6 GB). The default run is
+  <code>U800_s2</code> (<a href="#the-runs-and-their-range">The runs</a>):</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><input id="__tabbed_1_3" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">pelicanfs (js_fno)</label><label for="__tabbed_1_2">pelican (the image)</label><label for="__tabbed_1_3">curl (anywhere)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="s">import fsspec</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s">run = "MV_s2"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s">run = "U800_s2"</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s">src = f"osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/{run}/checkpoints"</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s">fs = fsspec.filesystem("osdf")</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s">for f in ("config.yaml", "normalizer.npz", "best_model_state_dict.pt"):</span>
@@ -3832,7 +3947,7 @@ the 4D neuraloperator must still be installed.</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">RUN</span><span class="o">=</span>MV_s2
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">RUN</span><span class="o">=</span>U800_s2
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">SRC</span><span class="o">=</span>osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/<span class="nv">$RUN</span>/checkpoints
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>models/<span class="nv">$RUN</span>/checkpoints
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span>config.yaml<span class="w"> </span>normalizer.npz<span class="w"> </span>best_model_state_dict.pt<span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -3841,7 +3956,7 @@ the 4D neuraloperator must still be installed.</p>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">RUN</span><span class="o">=</span>MV_s2
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">RUN</span><span class="o">=</span>U800_s2
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">SRC</span><span class="o">=</span>https://osdf-director.osg-htc.org/fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/<span class="nv">$RUN</span>/checkpoints
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>models/<span class="nv">$RUN</span>/checkpoints
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span>config.yaml<span class="w"> </span>normalizer.npz<span class="w"> </span>best_model_state_dict.pt<span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -3855,14 +3970,57 @@ the 4D neuraloperator must still be installed.</p>
 is read once per job.</p>
 </li>
 </ul>
+<h3 id="the-runs-and-their-range">The runs and their range<a class="headerlink" href="#the-runs-and-their-range" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>run</th>
+<th>trained on</th>
+<th>use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>U800_s2</code></strong> (the default)</td>
+<td>Au+Au 0–10 %, 800 events; four-velocity target (u<sup>x</sup>, u<sup>y</sup>, τu<sup>η</sup>), vacuum velocity mask</td>
+<td>0–10 %</td>
+</tr>
+<tr>
+<td><code>U400_s2</code></td>
+<td>the same on 400 events</td>
+<td>0–10 % (the comparison with MUSIC below)</td>
+</tr>
+<tr>
+<td><code>MX400_s1</code></td>
+<td>0–10 % and 30–40 %, 400 + 400 events (in <code>models/AuAu_mixed_v1/</code>)</td>
+<td>10–40 %, by interpolation (at 0–10 % its v<sub>2</sub> is 6 % low)</td>
+</tr>
+<tr>
+<td><code>U_s2</code>, <code>MV_s2</code></td>
+<td>0–10 %, 160 events (<code>MV_s2</code>: vz − tanh η<sub>s</sub> target, the earlier default)</td>
+<td>earlier checks</td>
+</tr>
+</tbody>
+</table>
+<p>All are in <code>osdf:///fno4hic/RHIC/models/&lt;training set&gt;/larger_check/&lt;run&gt;/checkpoints/</code>, with
+the MLX weights for the Mac. On glacier-ml-fno's 40 test events, <code>U800_s2</code> has the best fields;
+its hadrons agree with MUSIC's within 1–3 % (both with an ideal freeze-out), and the U runs
+differ from each other by the seed scatter (v<sub>2</sub> ±2–3 %).</p>
+<p><strong>Centrality.</strong> A model learns the event sizes it was trained on, not a centrality label.
+Interpolation between trained centralities is safe: <code>MX400_s1</code> stays within about 1 % in
+dN<sub>ch</sub> up to 50 %. Extrapolation is not: one 10 % class beyond the trained edge costs
+1–4 %, two or more 9–18 % (<code>MX400_s1</code>: +9 % at 60–70 %); a single-centrality model puts out its
+training set's energy (<code>U800</code>, 0–10 %: 18 % too many charged hadrons at 30–40 %). The figures
+and the per-event energy scale that was tried are on glacier-ml-fno's
+<a href="https://glacier-hic.github.io/glacier-ml-fno/models/choosing/#centrality-interpolation-not-extrapolation">Choosing a model</a>.</p>
 <h2 id="run-it">Run it<a class="headerlink" href="#run-it" title="Permanent link">¶</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>conda<span class="w"> </span>activate<span class="w"> </span>js_fno
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">P3D</span><span class="o">=</span>&lt;your<span class="w"> </span>glacier<span class="w"> </span>checkout&gt;/external/glacier-contrib/contribs/PyFnoHydro3d
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">PYTORCH_CUDA_ALLOC_CONF</span><span class="o">=</span>expandable_segments:True<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--out-dir<span class="w"> </span>fno_live
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--out-dir<span class="w"> </span>fno_live
 </code></pre></div>
-<p>It writes <code>fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons_bulk_bg.h5</code>, a pyglacier hadron
+<p>It writes <code>fno_live/AuAu_0_10_fno_live_U800_s2_best_seed7_hadrons_bulk_bg.h5</code>, a pyglacier hadron
 file (tag <code>bulk_bg</code>) that the <a href="../../analysis/hadrons/">hadron readers</a> read like a production's. Per
 event, <code>units/</code> holds the time of each stage and the GPU memory. The job's working directory is
 removed at the end, as in the production drivers (<code>--keep-workdir</code> keeps it).</p>
@@ -3911,14 +4069,19 @@ removed at the end, as in the production drivers (<code>--keep-workdir</code> ke
 <td>iSS's conventional sampling instead of <code>hadronize.xml</code>'s correlated one (<a href="../../run/hadronization/">how iSS samples</a>); the file records it as <code>iss_sampling</code></td>
 </tr>
 <tr>
-<td><code>--viscous</code></td>
-<td>off</td>
-<td>rebuild π<sup>μν</sup> and Π on the surface from the predicted evolution, so iSS applies δf (<a href="#viscous-corrections-opt-in">below</a>)</td>
+<td><code>--viscous</code>, <code>--no-viscous</code></td>
+<td>on</td>
+<td>rebuild π<sup>μν</sup> and Π on the surface from the predicted evolution, so iSS applies δf (<a href="#viscous-corrections-the-default">below</a>); <code>--no-viscous</code>: an ideal surface</td>
 </tr>
 <tr>
 <td><code>--viscous-gpu</code></td>
 <td>off</td>
-<td>the same on the GPU (float, 1e-6 of the CPU's)</td>
+<td>the rebuild on the GPU (float, 1e-6 of the CPU's)</td>
+</tr>
+<tr>
+<td><code>--surface-gpu</code></td>
+<td>off</td>
+<td>the SurfaceFinder's search on the GPU (float, the same cells)</td>
 </tr>
 <tr>
 <td><code>--string-gpu</code></td>
@@ -3957,9 +4120,9 @@ directory:</p>
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.5.0<span class="w">   </span><span class="c1"># cu126-v0.5.0: A100, H100, GH200</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">RUN</span><span class="o">=</span><span class="s2">"docker run --rm --gpus all --ipc=host --user </span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2"> -v </span><span class="nv">$PWD</span><span class="s2">:/work</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="s2">     -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True </span><span class="nv">$IMAGE</span><span class="s2">"</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>--out-dir<span class="w"> </span>fno_live
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--jets<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--jets<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span>--out-dir<span class="w"> </span>fno_jet
 </code></pre></div>
 <p>The output lands in <code>fno_live/</code> and <code>fno_jet/</code> of the current directory (the container's
@@ -3971,21 +4134,27 @@ the image's other commands are on glacier-ml-fno's
 the <code>…_hadrons_bulk_bg.h5</code> file that <code>HadronFileReader</code> pairs with the jet file. Checked on the
 GB10 for MV_s2 and U_s2: given the same hand-off, the FNO's prediction in the image is
 bit-identical to the source build's, and the cells and energy ratios are the same. (Image tags
-since 0.5.0 drop the <code>glacier-</code> prefix; the 0.4.0 image was <code>cu130-glacier-v0.4.0</code>.)</p>
+since 0.5.0 drop the <code>glacier-</code> prefix; the 0.4.0 image was <code>cu130-glacier-v0.4.0</code>.) The 0.5.0
+image predates the viscous rebuild: its surfaces are ideal, as before; the rebuild needs a
+source build at glacier <code>main</code> or the next image.</p>
 <h3 id="on-a-mac-the-mac-wheel-from-13">On a Mac (the Mac wheel, from 1.3)<a class="headerlink" href="#on-a-mac-the-mac-wheel-from-13" title="Permanent link">¶</a></h3>
 <p>The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose <code>FnoPredictor</code> runs the
 network on MLX on Metal (no PyTorch: <code>backend='auto'</code> picks MLX on a Mac), and glacier-contrib's
 PyFnoHydro3d. The model's weights come as <code>best_model.safetensors</code>, converted once from the
 PyTorch checkpoint and checked against it (<code>glacierfno-export-mlx</code>); fetch one, then run
 glacier-contrib's driver from a clone at its release tag:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>MV_s2<span class="w">                     </span><span class="c1"># or U_s2; 1.2 GB into ~/Library/Caches/xscape/fno</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2<span class="w">   </span><span class="c1"># 1.2 GB into ~/Library/Caches/xscape/fno</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>glacier-v1.3.0<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib.git<span class="w"> </span>~/glacier-work/glacier-contrib
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
 </code></pre></div>
+<p>The 1.3.0 wheel's glacierfno knows the runs <code>MV_s2</code> and <code>U_s2</code> by name; the newer ones go by their
+OSDF folder, as above (from the next release <code>glacier-fetch-data fno U800_s2</code>). Its PyFnoHydro3d
+predates the viscous rebuild, so its surfaces are ideal.</p>
 <p>In a <strong>source build on a Mac</strong> (<code>js_fno</code>, no wheel), <code>glacier-fetch-data</code> isn't there: glacierfno's
-own <code>glacierfno-fetch MV_s2 --cache-dir DIR</code> fetches the same MLX weights into <code>DIR/MV_s2</code>, and
-<code>run_fno_live.py</code> from <code>external/glacier-contrib</code> takes <code>--run DIR/MV_s2</code>.</p>
+own <code>glacierfno-fetch U800_s2 --cache-dir DIR</code> fetches the same MLX weights into <code>DIR/U800_s2</code>, and
+<code>run_fno_live.py</code> from <code>external/glacier-contrib</code> takes <code>--run DIR/U800_s2</code> (the viscous rebuild
+on by default).</p>
 <p>MUSIC's string stage runs on Metal, the FNO on MLX, the load, the SurfaceFinder and iSS on the
 CPU: about 2.6 s per Au+Au event on an M3 Max with 5 OpenMP threads, 2.3 s with the
 SurfaceFinder's search on the GPU (<code>--surface-gpu</code>) (the FNO 1.0 s, the load 0.16 s, the
@@ -4025,9 +4194,9 @@ It has no liquefier and no second hydro leg. With <code>&lt;Eloss&gt;</code> in 
 <div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="nv">PYTORCH_CUDA_ALLOC_CONF</span><span class="o">=</span>expandable_segments:True<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span>--user-xml<span class="w"> </span><span class="nv">$P3D</span>/config/AuAu_0_10_fno_live_jet.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>fno_jet
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># -&gt; fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1">#    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--pthat<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">40</span><span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>fno_jet
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># -&gt; fno_jet/AuAu_0_10_fno_live_jet_U800_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="c1">#    fno_jet/AuAu_0_10_fno_live_jet_U800_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)</span>
 </code></pre></div>
 <p>The two files are named and paired as <code>run_prod_jet_single.py</code>'s, so <code>HadronFileReader("fno_jet")</code>
 reads the job as a <code>--hadrons-only</code> one (<code>hist</code> on <code>bulk_bg</code> and <code>jet_frag</code>, <code>background_event</code>).</p>
@@ -4207,7 +4376,7 @@ threads, GPU string fill, 10 iSS samples; 3 events, 2026-12-18): 10.1 GB allocat
 5 OpenMP threads per job, GPU string fill. MUSIC's route is <code>run_prod_jet_single.py</code> with
 <code>config/AuAu_JS_tune_AA22_3d.xml</code>, with MUSIC's freeze-out surface on the CPU (the default) or
 on the GPU (<code>--surface-gpu</code>); the FNO route is <code>run_fno_live.py</code> with the jet user XML and
-<code>MV_s2</code>, with the SurfaceFinder's search on the CPU (the default) or on the GPU
+<code>MV_s2</code> (an ideal surface, before the viscous rebuild), with the SurfaceFinder's search on the CPU (the default) or on the GPU
 (<code>--surface-gpu</code>). The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19
 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat
 differences below about 5 % as noise).</p>
@@ -4353,6 +4522,59 @@ about 5 % are noise.</p>
 <p>The FNO route is now close to GPU-bound on the GB10. A finer FNO grid makes it slower: the
 prediction, the load, the surface and iSS grow with the cell count, while MATTER + LBT's
 lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.</p>
+<h3 id="on-a-mac-with-the-viscous-rebuild">On a Mac, with the viscous rebuild<a class="headerlink" href="#on-a-mac-with-the-viscous-rebuild" title="Permanent link">¶</a></h3>
+<p>The same comparison on an M3 Max (2026-12-20): MUSIC4GPU with its hydro on Metal, the FNO
+(<code>U400_s2</code>) on MLX with the viscous rebuild; jet events (pTHat 30–40 GeV) with <strong>100</strong> iSS
+samples, <strong>2 jobs side by side</strong> (5 threads each, 10 of the 16 cores), 50 events per job, the
+same events in every configuration. Seconds per event are a job's wall time (start-up
+included) over its events:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>s/event</th>
+<th>events/h (2 jobs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MUSIC, <code>--string-gpu</code></td>
+<td>5.48</td>
+<td>1,314</td>
+</tr>
+<tr>
+<td>MUSIC, <code>--string-gpu --surface-gpu</code></td>
+<td>5.12</td>
+<td>1,406</td>
+</tr>
+<tr>
+<td>FNO <code>--viscous</code> on the CPU, <code>--string-gpu</code></td>
+<td>4.95</td>
+<td>1,452</td>
+</tr>
+<tr>
+<td>FNO, <code>--string-gpu --surface-gpu --viscous-gpu</code></td>
+<td><strong>3.96</strong></td>
+<td><strong>1,818</strong></td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/fno3d/fig_fno_vs_music_timing.png" data-desc-position="bottom"><img alt="Wall time per event by stage, MUSIC and the FNO route on an M3 Max" src="../../assets/img/fno3d/fig_fno_vs_music_timing.png"></a></p>
+<ul>
+<li><strong>MUSIC's hydro on Metal</strong> is 3.7 s of a 4.7 s event (stages from time-stamped logs); the
+  FNO's prediction replaces it with 2.0–2.2 s with two jobs on the GPU (1.0–1.6 s alone).</li>
+<li><strong>The viscous rebuild</strong> costs 0.62 s per event on the CPU (13 % of the event) and 0.11 s with
+  <code>--viscous-gpu</code>; the SurfaceFinder's GPU search saves another 0.3 s.</li>
+<li><strong>The ratio is 1.1–1.3×</strong>, smaller than on the GB10 because MUSIC4GPU's hydro is on the GPU
+  too. The Mac slows over its first minutes under load, so the order of the runs matters:
+  warm against warm, the FNO route with its CPU defaults makes 1.23× MUSIC's events.</li>
+<li><strong>Not a production throughput</strong>: two jobs only. A common benchmark of every speed-up, single
+  job and production, with a CPU-only MUSIC as reference, is still to come.</li>
+</ul>
+<p>The GPU options give the same hadrons and surface cells per event as the CPU. Details:
+glacier-analysis
+<a href="https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface/viscous_corr"><code>viscous_corr/</code></a>,
+notebook section 8.6.</p>
 <h2 id="reproducing-a-training-event">Reproducing a training event<a class="headerlink" href="#reproducing-a-training-event" title="Permanent link">¶</a></h2>
 <p>With the training production's seed, the job draws the same collisions as the production's
 file, provided <code>--task-offset 1</code>: <code>run_prod.py</code> creates its writer task before the job, which
@@ -4365,42 +4587,106 @@ same hadrons as the file route. With <code>--string-gpu</code> the input differs
 <p>The same surface and hadronization also run on stored evolutions: a MUSIC production file, a
 prediction file of glacier-ml-fno's <code>predict.py</code>, or the FNO predicting live from each event's
 first stored frame:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>AuAu_0_10_v1_test_0001_MV_s2_best.h5<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>AuAu_0_10_v1_test_0001_U800_s2_best.h5<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span>--oversample<span class="w"> </span><span class="m">100</span><span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>--fno-run<span class="w"> </span>models/MV_s2<span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001.h5<span class="w"> </span>--fno-run<span class="w"> </span>models/U800_s2<span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
 </code></pre></div>
 <p>A MUSIC event and its prediction then go through the same SurfaceFinder, the same iSS settings
 and the same iSS seed, so their hadrons differ only through the predicted e and v. This is how
 the models are validated against MUSIC: for <code>MV_s2</code> on test file 0001, dN<sub>ch</sub>/dη at
 |η| &lt; 0.5 is 574 (MUSIC) and 586 (FNO), 1–2 % apart at every |η| up to 4; π<sup>+</sup>
 ⟨p<sub>T</sub>⟩ 0.495 and 0.491 GeV; v<sub>2</sub> within the sampling noise. The validation of
-all runs is in glacier-ml-fno.</p>
-<h2 id="viscous-corrections-opt-in">Viscous corrections (opt-in)<a class="headerlink" href="#viscous-corrections-opt-in" title="Permanent link">¶</a></h2>
-<p>The FNO predicts e and the flow velocity, not the viscous stress, so its surface has
-π<sup>μν</sup> = Π = 0 and iSS samples without δf: against MUSIC's own surface the proton yield is
-about 28 % low, ⟨p<sub>T</sub>⟩ 8–13 % high, v<sub>2</sub> and v<sub>3</sub> 12 % and 30 % high.
-<code>--viscous</code> rebuilds both fields from the predicted evolution: X-SCAPE's <code>HistoryViscous</code>
-integrates MUSIC's relaxation equations through the frames with MUSIC's η/s(T) and ζ/s(T), and
-sets the result on each surface cell. How it works and how well:
+all runs is in glacier-ml-fno. This route stays ideal unless <code>--viscous</code>: it compares evolutions.</p>
+<h2 id="viscous-corrections-the-default">Viscous corrections (the default)<a class="headerlink" href="#viscous-corrections-the-default" title="Permanent link">¶</a></h2>
+<p>The FNO predicts e and the flow velocity, not the viscous stress, so its surface would have
+π<sup>μν</sup> = Π = 0 and iSS would sample without δf: against MUSIC's own surface the proton
+yield is then about 28 % low, ⟨p<sub>T</sub>⟩ 8–13 % high, v<sub>2</sub> and v<sub>3</sub> 12 %
+and 30 % high. The live route therefore rebuilds both fields from the predicted evolution
+(since 2026-12-20; <code>--no-viscous</code> or the module's <code>&lt;viscous&gt;0</code> for an ideal surface): X-SCAPE's
+<code>HistoryViscous</code> integrates MUSIC's relaxation equations through the frames with MUSIC's
+η/s(T) and ζ/s(T), and sets the result on each surface cell. How it works and how well:
 <a href="../../about/physics/#14-hadrons-from-a-stored-hydro-history">The physics, section 14</a>. On
 MUSIC's own evolution stored on the FNO grid it brings the hadrons to within about 1 % of iSS on
 MUSIC's surface in yields, ⟨p<sub>T</sub>⟩, v<sub>2</sub> and v<sub>3</sub>.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>models/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--string-gpu<span class="w"> </span>--viscous<span class="w"> </span>--out-dir<span class="w"> </span>fno_live
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001_MV_s2_best.h5<span class="w"> </span>--viscous<span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>fno_live<span class="w">            </span><span class="c1"># viscous</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--string-gpu<span class="w"> </span>--no-viscous<span class="w"> </span>--out-dir<span class="w"> </span>fno_ideal
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>python<span class="w"> </span><span class="nv">$P3D</span>/example/hadronize_evolution.py<span class="w"> </span>AuAu_0_10_v1_test_0001_U800_s2_best.h5<span class="w"> </span>--viscous<span class="w"> </span>--out-dir<span class="w"> </span>hadrons/
 </code></pre></div>
+<h3 id="against-music-from-the-same-strings">Against MUSIC, from the same strings<a class="headerlink" href="#against-music-from-the-same-strings" title="Permanent link">¶</a></h3>
+<p>The whole FNO route against MUSIC's: normal jobs from the same 3D MC-Glauber strings with the
+same seeds (the same collisions and hard scatterings; the jets' p̂<sub>T</sub> equal event by
+event, the multiplicities correlated at 0.99). MUSIC with its own surface and its real
+π<sup>μν</sup>, Π (<code>run_prod_jet_single.py</code>); the FNO <code>U400_s2</code> with the rebuild. Au+Au 0–10 %,
+jets at p̂<sub>T</sub> 30–40 GeV (MATTER + LBT, Colorless × 10), 200 events, 100 iSS samples;
+M3 Max, 2026-12-20:</p>
+<table>
+<thead>
+<tr>
+<th>FNO / MUSIC</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dN<sub>ch</sub>/dη, |η| &lt; 0.5 (MUSIC 632)</td>
+<td>0.995 ± 0.001</td>
+</tr>
+<tr>
+<td>dN/dy π, K, p</td>
+<td>−0.4, −0.4, −0.5 % (± 0.1–0.2)</td>
+</tr>
+<tr>
+<td>⟨p<sub>T</sub>⟩ π, K, p</td>
+<td>−0.2, −0.3, −0.5 %</td>
+</tr>
+<tr>
+<td>v<sub>2</sub>{2}, v<sub>3</sub>{2}</td>
+<td>−2.7 ± 0.9 %, −3.3 ± 1.7 %</td>
+</tr>
+<tr>
+<td>dN/dη at η = 2, 3, 4</td>
+<td>0.989, 0.982, 0.966</td>
+</tr>
+<tr>
+<td>jet hadrons 1–4, 4–10, 10–40 GeV</td>
+<td>0.96 ± 0.02, 1.02 ± 0.04, 1.04 ± 0.10</td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/fno3d/fig_fno_vs_music_dNdeta.png" data-desc-position="bottom"><img alt="Charged dN/deta: MUSIC and the FNO with the viscous rebuild, from the same strings" src="../../assets/img/fno3d/fig_fno_vs_music_dNdeta.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/fno3d/fig_fno_vs_music_vn_pT.png" data-desc-position="bottom"><img alt="v2{2}(pT) and v3{2}(pT): MUSIC and the FNO with the viscous rebuild" src="../../assets/img/fno3d/fig_fno_vs_music_vn_pT.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/fno3d/fig_fno_vs_music_dNdpT.png" data-desc-position="bottom"><img alt="Identified pT spectra: MUSIC and the FNO with the viscous rebuild" src="../../assets/img/fno3d/fig_fno_vs_music_dNdpT.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/fno3d/fig_fno_vs_music_jet_pT.png" data-desc-position="bottom"><img alt="The jets' charged hadrons: MUSIC's medium and the FNO's" src="../../assets/img/fno3d/fig_fno_vs_music_jet_pT.png"></a></p>
+<ul>
+<li><strong>Within a few percent.</strong> The yields and ⟨p<sub>T</sub>⟩ agree within 0.5 %. The paired events
+  make the errors small, so some of these offsets are significant; they are of the size of the
+  model's seed scatter (v<sub>2</sub> ±2–3 % between training seeds) and of the coarse grid
+  (MUSIC's own history on the FNO grid with the rebuild: v<sub>2</sub> −1.0 ± 0.5 %).</li>
+<li><strong>The v<sub>n</sub> deficit is at low p<sub>T</sub>:</strong> below 0.6 GeV, where most hadrons are;
+  above it v<sub>2</sub>(p<sub>T</sub>), v<sub>3</sub>(p<sub>T</sub>) agree within the errors.
+  v<sub>4</sub> is not resolved with 200 events.</li>
+<li><strong>Forward:</strong> the FNO grid ends at |η<sub>s</sub>| = 4.84 (MUSIC's at 6).</li>
+<li><strong>The jets</strong> lose energy in the FNO's medium as in MUSIC's: their hadrons agree within the
+  errors above 4 GeV, 4 ± 2 % fewer at 1–4 GeV.</li>
+<li><strong>Validation, not physics:</strong> one model, one centrality. Details and figures: glacier-analysis
+  <a href="https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface/viscous_corr"><code>viscous_corr/</code></a>,
+  notebook section 8.</li>
+</ul>
+<h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">¶</a></h3>
 <ul>
 <li><strong>Transport parameters:</strong> those of the evolution's production. A live job takes them from its
   <code>&lt;Hydro&gt;&lt;MUSIC&gt;</code> (the training production's string stage,
   <code>config/string_stage_AuAu_0_10_v1.xml</code>); <code>hadronize_evolution.py</code> from the file's
   <code>prod_user_xml</code>, else that string stage, or <code>--viscous-xml FILE</code>. Only MUSIC's
   parametrization 3 is accepted.</li>
-<li><strong>Cost:</strong> 0.4 s per event on the CPU (OpenMP), 0.09 s on the GPU with <code>--viscous-gpu</code>
-  (GB10, about 0.5 M surface cells).</li>
+<li><strong>Cost:</strong> 0.4 s per event on the GB10's CPU (OpenMP), 0.09 s with <code>--viscous-gpu</code>; 0.62 s and
+  0.11 s on an M3 Max (about 0.5 M surface cells).</li>
 <li><strong>What the files record:</strong> <code>surface_ideal</code> (false), <code>viscous</code> (JSON: method, parameters, where
   they came from) and per unit <code>seconds_viscous</code>, <code>viscous_gpu</code>. The smooth Cooper–Frye pass
   stays ideal.</li>
-<li><strong>Off by default</strong> until the FNO's viscous hadrons have been compared with MUSIC's. Compare
-  FNO and MUSIC with the same setting.</li>
+<li><strong>On by default in the live route</strong> (<code>run_fno_live.py</code>, the module, <code>prepare_job</code>), <strong>off in
+  <code>hadronize_evolution.py</code></strong>, which compares evolutions. Compare FNO and MUSIC with the same
+  setting.</li>
 </ul>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">¶</a></h2>
 <ul>
@@ -4410,11 +4696,11 @@ MUSIC's surface in yields, ⟨p<sub>T</sub>⟩, v<sub>2</sub> and v<sub>3</sub>.
   iSS takes a cell's T from its e, so those cells were sampled hotter, and the yields came out
   0.2–3 % high. It also recomputed its thermal integrals cell by cell (1.6 s instead of 0.46 s).
   <code>--no-isothermal</code> (and <code>&lt;isothermal_surface&gt;0</code>) keeps the interpolated values.</li>
-<li><strong>Ideal freeze-out by default.</strong> The FNO predicts e and v only, not the viscous stress, so the
-  surface has π<sup>μν</sup> = Π = 0 and iSS samples without δf unless <code>--viscous</code> rebuilds them
-  (<a href="#viscous-corrections-opt-in">Viscous corrections</a>). MUSIC's own production surfaces carry
-  δf. Compare FNO and MUSIC through the same route (<a href="#from-evolution-files">From evolution files</a>)
-  with the same setting, not FNO hadrons against a MUSIC production's hadrons.</li>
+<li><strong>The viscous stress is rebuilt, not predicted.</strong> The FNO predicts e and v only; the live route
+  rebuilds π<sup>μν</sup> and Π from the predicted evolution
+  (<a href="#viscous-corrections-the-default">Viscous corrections</a>), which matches MUSIC's own surface
+  within a few percent at 0–10 %. Without the rebuild (<code>--no-viscous</code>, <code>hadronize_evolution.py</code>)
+  the surface is ideal; compare FNO and MUSIC with the same setting.</li>
 <li><strong>The grid edges.</strong> The grid ends at |η<sub>s</sub>| = 4.84, where MUSIC's ran to 6; matter
   that reaches the η edges leaves the grid. Hadrons at mid-rapidity come from |η<sub>s</sub>| &lt; 4.</li>
 <li><strong>The speed of light.</strong> About 0.1 % of an FNO prediction's hot cells come out at or past c,
@@ -4424,7 +4710,9 @@ MUSIC's surface in yields, ⟨p<sub>T</sub>⟩, v<sub>2</sub> and v<sub>3</sub>.
   into the fluid (no liquefier, no second hydro leg). The medium is the one the model predicts
   from the initial state alone. Outside the training grid (τ &gt; 11.6 fm/c, |x|, |y| &gt; 12.2 fm,
   |η<sub>s</sub>| &gt; 4.84) MATTER and LBT see vacuum.</li>
-<li><strong>The system.</strong> Only what the model was trained on: Au+Au 0–10 % at 200 GeV for now.</li>
+<li><strong>The system and the centrality.</strong> Only what the model was trained on: Au+Au at 200 GeV,
+  0–10 % (<code>U800_s2</code>) or 0–40 % by interpolation (<code>MX400_s1</code>); no extrapolation in event size
+  (<a href="#the-runs-and-their-range">The runs</a>).</li>
 </ul>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>

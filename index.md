@@ -106,13 +106,13 @@ Next: the 3+1D FNO hydro on the Mac (1.3)
 The wheel also runs a trained 3+1D Fourier neural operator as the hydro of a job, on the Mac's GPU with MLX (no PyTorch): MUSIC's string stage, the FNO's evolution, freeze-out and hadrons, a few seconds per Au+Au event. Fetch a model once (1.2 GB) and run glacier-contrib's driver:
 
 ```bash
-glacier-fetch-data fno MV_s2
+glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2
 git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
-python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
+python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune) and freezes out ideally: [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#on-a-mac-the-mac-wheel-from-13).
+`U800_s2` is the default run. It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune). With 1.3.0 it freezes out ideally; the viscous rebuild, on by default at glacier `main`, comes with the next release: [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#on-a-mac-the-mac-wheel-from-13).
 
 **Source build:**
 

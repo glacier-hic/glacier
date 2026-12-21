@@ -4439,7 +4439,9 @@ Interpolating the lab <span class="arithmatex">\(v_z \approx \tanh\eta_s\)</span
 mid-rapidity (by 0.024 in rapidity on the FNO grid), so <span class="arithmatex">\(dN/d\eta\)</span> fell with <span class="arithmatex">\(|\eta|\)</span> and
 <span class="arithmatex">\(v_2\)</span>, <span class="arithmatex">\(v_3\)</span> came out 3–5 % low.</p>
 <p>In pyglacier the rebuild is <code>viscous_history.fill_viscous(fd, attrs)</code> after the surface search;
-the FNO route has it as <code>--viscous</code> (opt-in, <a href="../../contribs/fno3d/#viscous-corrections-opt-in">3+1D FNO hydro</a>).
+the FNO route has it on by default (<code>--no-viscous</code> for an ideal surface;
+<a href="../../contribs/fno3d/#viscous-corrections-the-default">3+1D FNO hydro</a>, with the comparison with
+MUSIC from the same strings).
 It costs about 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU (<code>--viscous-gpu</code>).</p>
 <p>The fast finite-volume solver <a href="../../contribs/fasthydro/">FastHydro</a> agrees with MUSIC to about
 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It

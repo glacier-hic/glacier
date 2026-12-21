@@ -3664,8 +3664,8 @@ values.</p>
 <tr>
 <td>viscous terms on the GPU</td>
 <td><code>--viscous-gpu</code> (FNO route), pyglacier <code>viscous_history.fill_viscous(..., gpu=True)</code> (<code>fill_viscous_from_history</code>, <code>params={"gpu": True}</code>)</td>
-<td>π^μν and Π rebuilt from a stored history on the GPU (music4gpu <code>HistoryViscousGPU</code>, float; 1e-6 of the CPU's)</td>
-<td>0.64 → 0.08 s per surface (M3 Max, 5 CPU threads → Metal)</td>
+<td>π^μν and Π rebuilt from a stored history on the GPU (music4gpu <code>HistoryViscousGPU</code>, float; 1e-6 of the CPU's); the rebuild itself is on by default in the FNO route</td>
+<td>0.64 → 0.08 s per surface (M3 Max, 5 CPU threads → Metal); 0.62 → 0.11 s per live FNO event, 2 jobs side by side</td>
 </tr>
 <tr>
 <td><code>--active-region 1e-5</code></td>

@@ -4238,7 +4238,10 @@ high. The jet wake does not change: ΔE at |η| &lt; 1 is 20.6 GeV against 23.2 
 The rebuild takes 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU.</p>
 <p>The study also lists its limits (the output grid ends at <span class="arithmatex">\(|\eta_s|\)</span> = 5, where the medium is
 still above T_sw, so forward hadrons are missing) and next steps. The FNO route has the
-rebuild as <code>--viscous</code> (<a href="../../contribs/fno3d/#viscous-corrections-opt-in">3+1D FNO hydro</a>). Full write-up:
+rebuild on by default (<a href="../../contribs/fno3d/#viscous-corrections-the-default">3+1D FNO hydro</a>);
+from the same strings it reproduces MUSIC's own viscous freeze-out within 0.5 % in yields and
+about 3 % in v<sub>2</sub>{2}, v<sub>3</sub>{2}
+(<a href="../../contribs/fno3d/#against-music-from-the-same-strings">Against MUSIC</a>). Full write-up:
 <a href="https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md"><code>hydro_hist_vs_surface/README.md</code></a>.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>

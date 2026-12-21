@@ -258,7 +258,7 @@ Why relaxation and not Navier–Stokes (`$\pi = 2\eta\sigma$`, `$\Pi = -\zeta\th
 
 This needs the flow interpolated correctly between the stored `$\eta_s$` points: X-SCAPE's `EvolutionHistory` interpolates `$u^\mu$` in Milne components (on by default since 2026-12). Interpolating the lab `$v_z \approx \tanh\eta_s$` linearly had pulled the longitudinal flow toward mid-rapidity (by 0.024 in rapidity on the FNO grid), so `$dN/d\eta$` fell with `$|\eta|$` and `$v_2$`, `$v_3$` came out 3–5 % low.
 
-In pyglacier the rebuild is `viscous_history.fill_viscous(fd, attrs)` after the surface search; the FNO route has it as `--viscous` (opt-in, [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-opt-in)). It costs about 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU (`--viscous-gpu`).
+In pyglacier the rebuild is `viscous_history.fill_viscous(fd, attrs)` after the surface search; the FNO route has it on by default (`--no-viscous` for an ideal surface; [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-the-default), with the comparison with MUSIC from the same strings). It costs about 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU (`--viscous-gpu`).
 
 The fast finite-volume solver [FastHydro](https://glacier-hic.github.io/glacier/contribs/fasthydro/index.md) agrees with MUSIC to about 0.3 % (relative L2 of the energy density at freeze-out) on the same initial condition. It samples hadrons with ideal Cooper–Frye only.
 

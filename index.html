@@ -3561,13 +3561,15 @@ fetches the LBT tables (240 MB) and <code>glacier-selftest</code> checks the env
 Mac's GPU with MLX (no PyTorch): MUSIC's string stage, the FNO's evolution, freeze-out and
 hadrons, a few seconds per Au+Au event. Fetch a model once (1.2 GB) and run glacier-contrib's
 driver:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>MV_s2
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>glacier-v1.3.0<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib.git<span class="w"> </span>~/glacier-work/glacier-contrib
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/MV_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
 </code></pre></div>
-<p>It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune) and
-freezes out ideally: <a href="contribs/fno3d/#on-a-mac-the-mac-wheel-from-13">3+1D FNO hydro</a>.</p>
+<p><code>U800_s2</code> is the default run. It holds only for the model's training setup (Au+Au
+0–10 % at 200 GeV, this tune). With 1.3.0 it freezes out ideally; the viscous rebuild,
+on by default at glacier <code>main</code>, comes with the next release:
+<a href="contribs/fno3d/#on-a-mac-the-mac-wheel-from-13">3+1D FNO hydro</a>.</p>
 </details>
 </div>
 <div class="tabbed-block">

@@ -314,7 +314,7 @@ Bulk δf sets the yields and spectral shapes, shear δf the flow harmonics.
 
 v₄ is not resolved with 100 events (+1.7 ± 2.5 %). Navier–Stokes instead of relaxation (π = 2ησ, Π = −ζθ) gets Π right but π 1.5× too large, which leaves v₂ and v₃ about 9 % and 24 % high. The jet wake does not change: ΔE at |η| < 1 is 20.6 GeV against 23.2 GeV with `ref` (−11 %, per-event correlation 0.94), a deficit of the surface on the coarse grid. The rebuild takes 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU.
 
-The study also lists its limits (the output grid ends at `$|\eta_s|$` = 5, where the medium is still above T_sw, so forward hadrons are missing) and next steps. The FNO route has the rebuild as `--viscous` ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-opt-in)). Full write-up: [`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
+The study also lists its limits (the output grid ends at `$|\eta_s|$` = 5, where the medium is still above T_sw, so forward hadrons are missing) and next steps. The FNO route has the rebuild on by default ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-the-default)); from the same strings it reproduces MUSIC's own viscous freeze-out within 0.5 % in yields and about 3 % in v2{2}, v3{2} ([Against MUSIC](https://glacier-hic.github.io/glacier/contribs/fno3d/#against-music-from-the-same-strings)). Full write-up: [`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
 
 ## Next steps
 
