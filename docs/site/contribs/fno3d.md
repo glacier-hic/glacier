@@ -93,6 +93,23 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
   checkpoints you need three files (1.2 GB); skip `last_model.pt` (3.6 GB). The default run is
   `U800_s2` ([The runs](#the-runs-and-their-range)):
 
+    === "js_osdf (GLACIER's tool)"
+
+        ```bash
+        RUN=U800_s2
+        SRC=RHIC/models/AuAu_0_10_v1/larger_check/$RUN/checkpoints
+        mkdir -p models/$RUN/checkpoints
+        js_osdf download $SRC/config.yaml $SRC/normalizer.npz $SRC/best_model_state_dict.pt \
+            --to models/$RUN/checkpoints
+        ```
+
+        GLACIER's [transfer tool](../run/osdf.md#the-transfer-tool-js_osdfpy): no login for
+        reading, checksums (CRC32C) and resumes, files already there are skipped. Its name per
+        installation: `js_osdf` or `glacier-osdf` in the glacier-ml-fno image,
+        `glacier-osdf` with the Mac wheel, `/opt/glacier/tools/remote_transfer/js_osdf.py` in
+        GLACIER's image (or `glacier-utils` copies it out), and
+        `tools/remote_transfer/js_osdf.py` in a glacier checkout.
+
     === "pelicanfs (js_fno)"
 
         ```bash
