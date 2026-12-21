@@ -12,11 +12,14 @@ trains them on GLACIER's MUSIC productions. Its site covers the models, the trai
 evaluation and the trained runs. This page covers running one of them in a job.
 
 !!! warning "What it is valid for"
-    A model predicts the system it was trained on. The runs available now were trained on
+    A model predicts the system it was trained on. The default run, `U800_s2`, was trained on
     **Au+Au 0–10 % at 200 GeV** (the production `AuAu_0_10_v1`: 3D MC-Glauber with the RHIC bulk
-    tune, MUSIC with the hotQCD EoS). Other systems, centralities or initial-state settings need
-    a model trained on them. The freeze-out is ideal (no viscous corrections) unless
-    `--viscous` rebuilds them ([Viscous corrections](#viscous-corrections-opt-in)); see
+    tune, MUSIC with the hotQCD EoS); `MX400_s1` on 0–10 % and 30–40 %. A model **interpolates**
+    between the centralities it was trained on but does **not extrapolate**: one 10 % class
+    beyond the trained edge costs 1–4 % in dN<sub>ch</sub>, two or more 9–18 %
+    ([The runs](#the-runs-and-their-range)). Other systems or initial-state settings need a model
+    trained on them. The viscous corrections the FNO does not predict are rebuilt from its
+    evolution by default ([Viscous corrections](#viscous-corrections-the-default)); see
     [Limits](#limits).
 
 ## How it works
@@ -87,15 +90,15 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
     the 4D neuraloperator must still be installed.
 
 - **A trained run.** The runs are public on the OSDF; reading needs no login. Of a run's
-  checkpoints you need three files (1.2 GB); skip `last_model.pt` (3.6 GB). The best run so far
-  is `MV_s2`:
+  checkpoints you need three files (1.2 GB); skip `last_model.pt` (3.6 GB). The default run is
+  `U800_s2` ([The runs](#the-runs-and-their-range)):
 
     === "pelicanfs (js_fno)"
 
         ```bash
         python - <<'EOF'
         import fsspec
-        run = "MV_s2"
+        run = "U800_s2"
         src = f"osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/{run}/checkpoints"
         fs = fsspec.filesystem("osdf")
         for f in ("config.yaml", "normalizer.npz", "best_model_state_dict.pt"):
@@ -106,7 +109,7 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
     === "pelican (the image)"
 
         ```bash
-        RUN=MV_s2
+        RUN=U800_s2
         SRC=osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/$RUN/checkpoints
         mkdir -p models/$RUN/checkpoints
         for f in config.yaml normalizer.npz best_model_state_dict.pt; do
@@ -117,7 +120,7 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
     === "curl (anywhere)"
 
         ```bash
-        RUN=MV_s2
+        RUN=U800_s2
         SRC=https://osdf-director.osg-htc.org/fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/$RUN/checkpoints
         mkdir -p models/$RUN/checkpoints
         for f in config.yaml normalizer.npz best_model_state_dict.pt; do
@@ -128,6 +131,28 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
     Streaming the weights instead of downloading them is possible but not worth it: the model
     is read once per job.
 
+### The runs and their range
+
+| run | trained on | use it for |
+|---|---|---|
+| **`U800_s2`** (the default) | Au+Au 0–10 %, 800 events; four-velocity target (u<sup>x</sup>, u<sup>y</sup>, τu<sup>η</sup>), vacuum velocity mask | 0–10 % |
+| `U400_s2` | the same on 400 events | 0–10 % (the comparison with MUSIC below) |
+| `MX400_s1` | 0–10 % and 30–40 %, 400 + 400 events (in `models/AuAu_mixed_v1/`) | 10–40 %, by interpolation (at 0–10 % its v<sub>2</sub> is 6 % low) |
+| `U_s2`, `MV_s2` | 0–10 %, 160 events (`MV_s2`: vz − tanh η<sub>s</sub> target, the earlier default) | earlier checks |
+
+All are in `osdf:///fno4hic/RHIC/models/<training set>/larger_check/<run>/checkpoints/`, with
+the MLX weights for the Mac. On glacier-ml-fno's 40 test events, `U800_s2` has the best fields;
+its hadrons agree with MUSIC's within 1–3 % (both with an ideal freeze-out), and the U runs
+differ from each other by the seed scatter (v<sub>2</sub> ±2–3 %).
+
+**Centrality.** A model learns the event sizes it was trained on, not a centrality label.
+Interpolation between trained centralities is safe: `MX400_s1` stays within about 1 % in
+dN<sub>ch</sub> up to 50 %. Extrapolation is not: one 10 % class beyond the trained edge costs
+1–4 %, two or more 9–18 % (`MX400_s1`: +9 % at 60–70 %); a single-centrality model puts out its
+training set's energy (`U800`, 0–10 %: 18 % too many charged hadrons at 30–40 %). The figures
+and the per-event energy scale that was tried are on glacier-ml-fno's
+[Choosing a model](https://glacier-hic.github.io/glacier-ml-fno/models/choosing/#centrality-interpolation-not-extrapolation).
+
 ## Run it
 
 ```bash
@@ -135,10 +160,10 @@ conda activate js_fno
 P3D=<your glacier checkout>/external/glacier-contrib/contribs/PyFnoHydro3d
 OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 python $P3D/example/run_fno_live.py \
-    --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 --out-dir fno_live
+    --run models/U800_s2 --events 5 --seed 7 --string-gpu --oversample 10 --out-dir fno_live
 ```
 
-It writes `fno_live/AuAu_0_10_fno_live_MV_s2_best_seed7_hadrons_bulk_bg.h5`, a pyglacier hadron
+It writes `fno_live/AuAu_0_10_fno_live_U800_s2_best_seed7_hadrons_bulk_bg.h5`, a pyglacier hadron
 file (tag `bulk_bg`) that the [hadron readers](../analysis/hadrons.md) read like a production's. Per
 event, `units/` holds the time of each stage and the GPU memory. The job's working directory is
 removed at the end, as in the production drivers (`--keep-workdir` keeps it).
@@ -152,8 +177,9 @@ removed at the end, as in the production drivers (`--keep-workdir` keeps it).
 | `--iss-seed S` | 1 | iSS's base seed (the productions' default) |
 | `--oversample N` | 10 | iSS samples per event |
 | `--uncorrelated-sampling` | off | iSS's conventional sampling instead of `hadronize.xml`'s correlated one ([how iSS samples](../run/hadronization.md)); the file records it as `iss_sampling` |
-| `--viscous` | off | rebuild π<sup>μν</sup> and Π on the surface from the predicted evolution, so iSS applies δf ([below](#viscous-corrections-opt-in)) |
-| `--viscous-gpu` | off | the same on the GPU (float, 1e-6 of the CPU's) |
+| `--viscous`, `--no-viscous` | on | rebuild π<sup>μν</sup> and Π on the surface from the predicted evolution, so iSS applies δf ([below](#viscous-corrections-the-default)); `--no-viscous`: an ideal surface |
+| `--viscous-gpu` | off | the rebuild on the GPU (float, 1e-6 of the CPU's) |
+| `--surface-gpu` | off | the SurfaceFinder's search on the GPU (float, the same cells) |
 | `--string-gpu` | off | the string deposition on the GPU (MUSIC's `string_source_gpu`); much faster, input within 2·10<sup>−5</sup> of the CPU fill |
 | `--user-xml FILE` | `config/AuAu_0_10_fno_live.xml` | the user XML |
 | `--grid FILE` | `config/grid_AuAu_0_10_v1.yaml` | the training production's grid |
@@ -174,9 +200,9 @@ directory:
 IMAGE=ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.5.0   # cu126-v0.5.0: A100, H100, GH200
 RUN="docker run --rm --gpus all --ipc=host --user $(id -u):$(id -g) -v $PWD:/work
      -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $IMAGE"
-$RUN glacier-fno-live --run models/MV_s2 --events 5 --seed 7 --string-gpu --oversample 10 \
+$RUN glacier-fno-live --run models/U800_s2 --events 5 --seed 7 --string-gpu --oversample 10 \
     --out-dir fno_live
-$RUN glacier-fno-live --run models/MV_s2 --jets --pthat 30 40 --events 5 --seed 7 --string-gpu \
+$RUN glacier-fno-live --run models/U800_s2 --jets --pthat 30 40 --events 5 --seed 7 --string-gpu \
     --out-dir fno_jet
 ```
 
@@ -190,7 +216,9 @@ The 0.5.0 image is built on `glacier-prod:cu130-v1.3.0` (and `cu126-v1.3.0`), so
 the `…_hadrons_bulk_bg.h5` file that `HadronFileReader` pairs with the jet file. Checked on the
 GB10 for MV_s2 and U_s2: given the same hand-off, the FNO's prediction in the image is
 bit-identical to the source build's, and the cells and energy ratios are the same. (Image tags
-since 0.5.0 drop the `glacier-` prefix; the 0.4.0 image was `cu130-glacier-v0.4.0`.)
+since 0.5.0 drop the `glacier-` prefix; the 0.4.0 image was `cu130-glacier-v0.4.0`.) The 0.5.0
+image predates the viscous rebuild: its surfaces are ideal, as before; the rebuild needs a
+source build at glacier `main` or the next image.
 
 ### On a Mac (the Mac wheel, from 1.3)
 
@@ -201,15 +229,20 @@ PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, 
 glacier-contrib's driver from a clone at its release tag:
 
 ```bash
-glacier-fetch-data fno MV_s2                     # or U_s2; 1.2 GB into ~/Library/Caches/xscape/fno
+glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
 git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
-python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
+python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
+The 1.3.0 wheel's glacierfno knows the runs `MV_s2` and `U_s2` by name; the newer ones go by their
+OSDF folder, as above (from the next release `glacier-fetch-data fno U800_s2`). Its PyFnoHydro3d
+predates the viscous rebuild, so its surfaces are ideal.
+
 In a **source build on a Mac** (`js_fno`, no wheel), `glacier-fetch-data` isn't there: glacierfno's
-own `glacierfno-fetch MV_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/MV_s2`, and
-`run_fno_live.py` from `external/glacier-contrib` takes `--run DIR/MV_s2`.
+own `glacierfno-fetch U800_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/U800_s2`, and
+`run_fno_live.py` from `external/glacier-contrib` takes `--run DIR/U800_s2` (the viscous rebuild
+on by default).
 
 MUSIC's string stage runs on Metal, the FNO on MLX, the load, the SurfaceFinder and iSS on the
 CPU: about 2.6 s per Au+Au event on an M3 Max with 5 OpenMP threads, 2.3 s with the
@@ -259,9 +292,9 @@ It has no liquefier and no second hydro leg. With `<Eloss>` in the user XML,
 OMP_NUM_THREADS=5 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 python $P3D/example/run_fno_live.py \
     --user-xml $P3D/config/AuAu_0_10_fno_live_jet.xml \
-    --run models/MV_s2 --pthat 30 40 --events 5 --seed 7 --string-gpu --out-dir fno_jet
-# -> fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)
-#    fno_jet/AuAu_0_10_fno_live_jet_MV_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)
+    --run models/U800_s2 --pthat 30 40 --events 5 --seed 7 --string-gpu --out-dir fno_jet
+# -> fno_jet/AuAu_0_10_fno_live_jet_U800_s2_best_seed7_hadrons_bulk_bg.h5    (bulk_bg)
+#    fno_jet/AuAu_0_10_fno_live_jet_U800_s2_best_seed7_hadrons_jet_frag.h5   (jet_frag)
 ```
 
 The two files are named and paired as `run_prod_jet_single.py`'s, so `HadronFileReader("fno_jet")`
@@ -368,7 +401,7 @@ Jet events (pTHat 30–40 GeV, MATTER + LBT) with 10 bulk samples each, one medi
 5 OpenMP threads per job, GPU string fill. MUSIC's route is `run_prod_jet_single.py` with
 `config/AuAu_JS_tune_AA22_3d.xml`, with MUSIC's freeze-out surface on the CPU (the default) or
 on the GPU (`--surface-gpu`); the FNO route is `run_fno_live.py` with the jet user XML and
-`MV_s2`, with the SurfaceFinder's search on the CPU (the default) or on the GPU
+`MV_s2` (an ideal surface, before the viscous rebuild), with the SurfaceFinder's search on the CPU (the default) or on the GPU
 (`--surface-gpu`). The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19
 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat
 differences below about 5 % as noise).
@@ -421,6 +454,38 @@ The FNO route is now close to GPU-bound on the GB10. A finer FNO grid makes it s
 prediction, the load, the surface and iSS grow with the cell count, while MATTER + LBT's
 lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
 
+### On a Mac, with the viscous rebuild
+
+The same comparison on an M3 Max (2026-12-20): MUSIC4GPU with its hydro on Metal, the FNO
+(`U400_s2`) on MLX with the viscous rebuild; jet events (pTHat 30–40 GeV) with **100** iSS
+samples, **2 jobs side by side** (5 threads each, 10 of the 16 cores), 50 events per job, the
+same events in every configuration. Seconds per event are a job's wall time (start-up
+included) over its events:
+
+| | s/event | events/h (2 jobs) |
+|---|---|---|
+| MUSIC, `--string-gpu` | 5.48 | 1,314 |
+| MUSIC, `--string-gpu --surface-gpu` | 5.12 | 1,406 |
+| FNO `--viscous` on the CPU, `--string-gpu` | 4.95 | 1,452 |
+| FNO, `--string-gpu --surface-gpu --viscous-gpu` | **3.96** | **1,818** |
+
+![Wall time per event by stage, MUSIC and the FNO route on an M3 Max](../assets/img/fno3d/fig_fno_vs_music_timing.png)
+
+- **MUSIC's hydro on Metal** is 3.7 s of a 4.7 s event (stages from time-stamped logs); the
+  FNO's prediction replaces it with 2.0–2.2 s with two jobs on the GPU (1.0–1.6 s alone).
+- **The viscous rebuild** costs 0.62 s per event on the CPU (13 % of the event) and 0.11 s with
+  `--viscous-gpu`; the SurfaceFinder's GPU search saves another 0.3 s.
+- **The ratio is 1.1–1.3×**, smaller than on the GB10 because MUSIC4GPU's hydro is on the GPU
+  too. The Mac slows over its first minutes under load, so the order of the runs matters:
+  warm against warm, the FNO route with its CPU defaults makes 1.23× MUSIC's events.
+- **Not a production throughput**: two jobs only. A common benchmark of every speed-up, single
+  job and production, with a CPU-only MUSIC as reference, is still to come.
+
+The GPU options give the same hadrons and surface cells per event as the CPU. Details:
+glacier-analysis
+[`viscous_corr/`](https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface/viscous_corr),
+notebook section 8.6.
+
 ## Reproducing a training event
 
 With the training production's seed, the job draws the same collisions as the production's
@@ -438,9 +503,9 @@ prediction file of glacier-ml-fno's `predict.py`, or the FNO predicting live fro
 first stored frame:
 
 ```bash
-python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001.h5 AuAu_0_10_v1_test_0001_MV_s2_best.h5 \
+python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001.h5 AuAu_0_10_v1_test_0001_U800_s2_best.h5 \
     --oversample 100 --out-dir hadrons/
-python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001.h5 --fno-run models/MV_s2 --out-dir hadrons/
+python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001.h5 --fno-run models/U800_s2 --out-dir hadrons/
 ```
 
 A MUSIC event and its prediction then go through the same SurfaceFinder, the same iSS settings
@@ -448,37 +513,82 @@ and the same iSS seed, so their hadrons differ only through the predicted e and 
 the models are validated against MUSIC: for `MV_s2` on test file 0001, dN<sub>ch</sub>/dη at
 |η| < 0.5 is 574 (MUSIC) and 586 (FNO), 1–2 % apart at every |η| up to 4; π<sup>+</sup>
 ⟨p<sub>T</sub>⟩ 0.495 and 0.491 GeV; v<sub>2</sub> within the sampling noise. The validation of
-all runs is in glacier-ml-fno.
+all runs is in glacier-ml-fno. This route stays ideal unless `--viscous`: it compares evolutions.
 
-## Viscous corrections (opt-in)
+## Viscous corrections (the default)
 
-The FNO predicts e and the flow velocity, not the viscous stress, so its surface has
-π<sup>μν</sup> = Π = 0 and iSS samples without δf: against MUSIC's own surface the proton yield is
-about 28 % low, ⟨p<sub>T</sub>⟩ 8–13 % high, v<sub>2</sub> and v<sub>3</sub> 12 % and 30 % high.
-`--viscous` rebuilds both fields from the predicted evolution: X-SCAPE's `HistoryViscous`
-integrates MUSIC's relaxation equations through the frames with MUSIC's η/s(T) and ζ/s(T), and
-sets the result on each surface cell. How it works and how well:
+The FNO predicts e and the flow velocity, not the viscous stress, so its surface would have
+π<sup>μν</sup> = Π = 0 and iSS would sample without δf: against MUSIC's own surface the proton
+yield is then about 28 % low, ⟨p<sub>T</sub>⟩ 8–13 % high, v<sub>2</sub> and v<sub>3</sub> 12 %
+and 30 % high. The live route therefore rebuilds both fields from the predicted evolution
+(since 2026-12-20; `--no-viscous` or the module's `<viscous>0` for an ideal surface): X-SCAPE's
+`HistoryViscous` integrates MUSIC's relaxation equations through the frames with MUSIC's
+η/s(T) and ζ/s(T), and sets the result on each surface cell. How it works and how well:
 [The physics, section 14](../about/physics.md#14-hadrons-from-a-stored-hydro-history). On
 MUSIC's own evolution stored on the FNO grid it brings the hadrons to within about 1 % of iSS on
 MUSIC's surface in yields, ⟨p<sub>T</sub>⟩, v<sub>2</sub> and v<sub>3</sub>.
 
 ```bash
-python $P3D/example/run_fno_live.py --run models/MV_s2 --events 5 --string-gpu --viscous --out-dir fno_live
-python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001_MV_s2_best.h5 --viscous --out-dir hadrons/
+python $P3D/example/run_fno_live.py --run models/U800_s2 --events 5 --string-gpu --out-dir fno_live            # viscous
+python $P3D/example/run_fno_live.py --run models/U800_s2 --events 5 --string-gpu --no-viscous --out-dir fno_ideal
+python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001_U800_s2_best.h5 --viscous --out-dir hadrons/
 ```
+
+### Against MUSIC, from the same strings
+
+The whole FNO route against MUSIC's: normal jobs from the same 3D MC-Glauber strings with the
+same seeds (the same collisions and hard scatterings; the jets' p̂<sub>T</sub> equal event by
+event, the multiplicities correlated at 0.99). MUSIC with its own surface and its real
+π<sup>μν</sup>, Π (`run_prod_jet_single.py`); the FNO `U400_s2` with the rebuild. Au+Au 0–10 %,
+jets at p̂<sub>T</sub> 30–40 GeV (MATTER + LBT, Colorless × 10), 200 events, 100 iSS samples;
+M3 Max, 2026-12-20:
+
+| FNO / MUSIC | |
+|---|---|
+| dN<sub>ch</sub>/dη, \|η\| < 0.5 (MUSIC 632) | 0.995 ± 0.001 |
+| dN/dy π, K, p | −0.4, −0.4, −0.5 % (± 0.1–0.2) |
+| ⟨p<sub>T</sub>⟩ π, K, p | −0.2, −0.3, −0.5 % |
+| v<sub>2</sub>{2}, v<sub>3</sub>{2} | −2.7 ± 0.9 %, −3.3 ± 1.7 % |
+| dN/dη at η = 2, 3, 4 | 0.989, 0.982, 0.966 |
+| jet hadrons 1–4, 4–10, 10–40 GeV | 0.96 ± 0.02, 1.02 ± 0.04, 1.04 ± 0.10 |
+
+![Charged dN/deta: MUSIC and the FNO with the viscous rebuild, from the same strings](../assets/img/fno3d/fig_fno_vs_music_dNdeta.png)
+
+![v2{2}(pT) and v3{2}(pT): MUSIC and the FNO with the viscous rebuild](../assets/img/fno3d/fig_fno_vs_music_vn_pT.png)
+
+![Identified pT spectra: MUSIC and the FNO with the viscous rebuild](../assets/img/fno3d/fig_fno_vs_music_dNdpT.png)
+
+![The jets' charged hadrons: MUSIC's medium and the FNO's](../assets/img/fno3d/fig_fno_vs_music_jet_pT.png)
+
+- **Within a few percent.** The yields and ⟨p<sub>T</sub>⟩ agree within 0.5 %. The paired events
+  make the errors small, so some of these offsets are significant; they are of the size of the
+  model's seed scatter (v<sub>2</sub> ±2–3 % between training seeds) and of the coarse grid
+  (MUSIC's own history on the FNO grid with the rebuild: v<sub>2</sub> −1.0 ± 0.5 %).
+- **The v<sub>n</sub> deficit is at low p<sub>T</sub>:** below 0.6 GeV, where most hadrons are;
+  above it v<sub>2</sub>(p<sub>T</sub>), v<sub>3</sub>(p<sub>T</sub>) agree within the errors.
+  v<sub>4</sub> is not resolved with 200 events.
+- **Forward:** the FNO grid ends at |η<sub>s</sub>| = 4.84 (MUSIC's at 6).
+- **The jets** lose energy in the FNO's medium as in MUSIC's: their hadrons agree within the
+  errors above 4 GeV, 4 ± 2 % fewer at 1–4 GeV.
+- **Validation, not physics:** one model, one centrality. Details and figures: glacier-analysis
+  [`viscous_corr/`](https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface/viscous_corr),
+  notebook section 8.
+
+### Settings
 
 - **Transport parameters:** those of the evolution's production. A live job takes them from its
   `<Hydro><MUSIC>` (the training production's string stage,
   `config/string_stage_AuAu_0_10_v1.xml`); `hadronize_evolution.py` from the file's
   `prod_user_xml`, else that string stage, or `--viscous-xml FILE`. Only MUSIC's
   parametrization 3 is accepted.
-- **Cost:** 0.4 s per event on the CPU (OpenMP), 0.09 s on the GPU with `--viscous-gpu`
-  (GB10, about 0.5 M surface cells).
+- **Cost:** 0.4 s per event on the GB10's CPU (OpenMP), 0.09 s with `--viscous-gpu`; 0.62 s and
+  0.11 s on an M3 Max (about 0.5 M surface cells).
 - **What the files record:** `surface_ideal` (false), `viscous` (JSON: method, parameters, where
   they came from) and per unit `seconds_viscous`, `viscous_gpu`. The smooth Cooper–Frye pass
   stays ideal.
-- **Off by default** until the FNO's viscous hadrons have been compared with MUSIC's. Compare
-  FNO and MUSIC with the same setting.
+- **On by default in the live route** (`run_fno_live.py`, the module, `prepare_job`), **off in
+  `hadronize_evolution.py`**, which compares evolutions. Compare FNO and MUSIC with the same
+  setting.
 
 ## Limits
 
@@ -488,11 +598,11 @@ python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001_MV_s2_best.h5 
   iSS takes a cell's T from its e, so those cells were sampled hotter, and the yields came out
   0.2–3 % high. It also recomputed its thermal integrals cell by cell (1.6 s instead of 0.46 s).
   `--no-isothermal` (and `<isothermal_surface>0`) keeps the interpolated values.
-- **Ideal freeze-out by default.** The FNO predicts e and v only, not the viscous stress, so the
-  surface has π<sup>μν</sup> = Π = 0 and iSS samples without δf unless `--viscous` rebuilds them
-  ([Viscous corrections](#viscous-corrections-opt-in)). MUSIC's own production surfaces carry
-  δf. Compare FNO and MUSIC through the same route ([From evolution files](#from-evolution-files))
-  with the same setting, not FNO hadrons against a MUSIC production's hadrons.
+- **The viscous stress is rebuilt, not predicted.** The FNO predicts e and v only; the live route
+  rebuilds π<sup>μν</sup> and Π from the predicted evolution
+  ([Viscous corrections](#viscous-corrections-the-default)), which matches MUSIC's own surface
+  within a few percent at 0–10 %. Without the rebuild (`--no-viscous`, `hadronize_evolution.py`)
+  the surface is ideal; compare FNO and MUSIC with the same setting.
 - **The grid edges.** The grid ends at |η<sub>s</sub>| = 4.84, where MUSIC's ran to 6; matter
   that reaches the η edges leaves the grid. Hadrons at mid-rapidity come from |η<sub>s</sub>| < 4.
 - **The speed of light.** About 0.1 % of an FNO prediction's hot cells come out at or past c,
@@ -502,7 +612,9 @@ python $P3D/example/hadronize_evolution.py AuAu_0_10_v1_test_0001_MV_s2_best.h5 
   into the fluid (no liquefier, no second hydro leg). The medium is the one the model predicts
   from the initial state alone. Outside the training grid (τ > 11.6 fm/c, |x|, |y| > 12.2 fm,
   |η<sub>s</sub>| > 4.84) MATTER and LBT see vacuum.
-- **The system.** Only what the model was trained on: Au+Au 0–10 % at 200 GeV for now.
+- **The system and the centrality.** Only what the model was trained on: Au+Au at 200 GeV,
+  0–10 % (`U800_s2`) or 0–40 % by interpolation (`MX400_s1`); no extrapolation in event size
+  ([The runs](#the-runs-and-their-range)).
 
 ## Next steps
 

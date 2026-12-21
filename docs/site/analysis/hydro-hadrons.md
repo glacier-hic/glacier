@@ -449,7 +449,10 @@ The rebuild takes 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU.
 
 The study also lists its limits (the output grid ends at \(|\eta_s|\) = 5, where the medium is
 still above T_sw, so forward hadrons are missing) and next steps. The FNO route has the
-rebuild as `--viscous` ([3+1D FNO hydro](../contribs/fno3d.md#viscous-corrections-opt-in)). Full write-up:
+rebuild on by default ([3+1D FNO hydro](../contribs/fno3d.md#viscous-corrections-the-default));
+from the same strings it reproduces MUSIC's own viscous freeze-out within 0.5 % in yields and
+about 3 % in v<sub>2</sub>{2}, v<sub>3</sub>{2}
+([Against MUSIC](../contribs/fno3d.md#against-music-from-the-same-strings)). Full write-up:
 [`hydro_hist_vs_surface/README.md`](https://github.com/glacier-hic/glacier-analysis/blob/main/validation/hydro_hist_vs_surface/README.md).
 
 ## Next steps

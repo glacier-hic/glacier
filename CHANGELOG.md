@@ -34,6 +34,21 @@ stack was js-contrib's: its release notes are in
   per event on the CPU, 0.09 s on the GPU.
 - **glacier-analysis `71f40a7`** (glacier-hic/glacier-analysis#17): `hydro_hist_vs_surface`'s
   `hist_visc` variant (the viscous terms rebuilt from the history; `--viscous-gpu`).
+- **The FNO route rebuilds the viscous terms by default** (glacier-contrib `31955c5`, glacier-hic/glacier-contrib#126):
+  `run_fno_live.py`, the module (`<viscous>` 1) and `prepare_job`; `--no-viscous` or
+  `<viscous>0` for an ideal surface; `hadronize_evolution.py`, which compares evolutions, stays
+  ideal unless `--viscous`. Against MUSIC from the same strings (U400_s2, 200 events of Au+Au
+  0–10 % with jets, 100 iSS samples): dN<sub>ch</sub>/dη 0.995, yields and ⟨pT⟩ within 0.5 %,
+  v₂{2} −2.7 ± 0.9 %, v₃{2} −3.3 ± 1.7 % (below 0.6 GeV; v_n(pT) above agree), the jets' hadrons
+  within the errors above 4 GeV. Cost on an M3 Max: 0.62 s per event on the CPU, 0.11 s with
+  `--viscous-gpu`.
+- **U800_s2 is the default FNO run** (glacier-hic/glacier-ml-fno#25): the four-velocity target on
+  800 training events, the best fields on the 0–10 % test set; `glacierfno-fetch` also offers
+  U400_s2 and MX400_s1 (0–10 % and 30–40 %, for 0–40 % by interpolation), all with MLX weights
+  on the OSDF. A model interpolates between trained centralities, it does not extrapolate.
+- **glacier-analysis `b05bdb5`** (glacier-hic/glacier-analysis#19): `viscous_corr` section 8,
+  MUSIC against the FNO with the viscous rebuild, both from the strings, and their timing on an
+  M3 Max (2 jobs side by side: MUSIC 5.1–5.5 s per event, the FNO 4.0–5.0 s).
 
 
 ### Changed
@@ -97,6 +112,10 @@ stack was js-contrib's: its release notes are in
 - `pyglacier/__init__.py`: the import-order comment says that no order helps PyPI's macOS torch.
 
 ### Docs
+
+- The 3+1D FNO page: the default run and the runs' centrality range, the viscous rebuild as the
+  default with the comparison with MUSIC from the same strings (figures), and the timing on a
+  Mac; the quickstart, physics, GPU and speed-settings pages follow.
 
 - **The analyses in a source build need no `use_tree.sh`:** `js_fno` has the checkout's
   pyglacier and glacier-contrib, and `pyglacier.paths` finds `production/` and the build. The
