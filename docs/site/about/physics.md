@@ -598,7 +598,9 @@ mid-rapidity (by 0.024 in rapidity on the FNO grid), so \(dN/d\eta\) fell with \
 \(v_2\), \(v_3\) came out 3–5 % low.
 
 In pyglacier the rebuild is `viscous_history.fill_viscous(fd, attrs)` after the surface search;
-the FNO route has it as `--viscous` (opt-in, [3+1D FNO hydro](../contribs/fno3d.md#viscous-corrections-opt-in)).
+the FNO route has it on by default (`--no-viscous` for an ideal surface;
+[3+1D FNO hydro](../contribs/fno3d.md#viscous-corrections-the-default), with the comparison with
+MUSIC from the same strings).
 It costs about 0.5 s per surface on 5 CPU threads, 0.08 s on the GPU (`--viscous-gpu`).
 
 The fast finite-volume solver [FastHydro](../contribs/fasthydro.md) agrees with MUSIC to about

@@ -85,7 +85,7 @@ data = ["../LBT-tables/*"]
 # Called js-analysis up to 1.1.0 (the name still works until 2.0, its old path is moved).
 repo = "https://github.com/glacier-hic/glacier-analysis.git"
 ref = "main"
-commit = "71f40a74446b9117a8dfd721e4f4c66a8ec68de1"
+commit = "b05bdb5f160629c463831776d27380efdc707270"
 path = "external/glacier-analysis"
 old_paths = ["external/js-analysis"]
 test_fixture = true
