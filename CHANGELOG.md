@@ -34,7 +34,7 @@ stack was js-contrib's: its release notes are in
   per event on the CPU, 0.09 s on the GPU.
 - **glacier-analysis `71f40a7`** (glacier-hic/glacier-analysis#17): `hydro_hist_vs_surface`'s
   `hist_visc` variant (the viscous terms rebuilt from the history; `--viscous-gpu`).
-- **The FNO route rebuilds the viscous terms by default** (glacier-hic/glacier-contrib#126):
+- **The FNO route rebuilds the viscous terms by default** (glacier-contrib `31955c5`, glacier-hic/glacier-contrib#126):
   `run_fno_live.py`, the module (`<viscous>` 1) and `prepare_job`; `--no-viscous` or
   `<viscous>0` for an ideal surface; `hadronize_evolution.py`, which compares evolutions, stays
   ideal unless `--viscous`. Against MUSIC from the same strings (U400_s2, 200 events of Au+Au
