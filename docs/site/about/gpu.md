@@ -237,10 +237,15 @@ The events/h count the events finished while all five jobs were running (`-j 5 -
 `OMP_NUM_THREADS=4`, `--hadrons-only`). With all three the GPU is busy 80 % of the
 time instead of 95 %, so the host CPU is the limit again, and more jobs per GPU pay: six
 jobs with 3 threads each make 2,690 events/h, eight with 2 threads 2,890 (GPU 87 % busy).
+`--string-gpu` and `--surface-gpu` on top of the three still do not pay when jobs share the
+GPU: they put the string fill and the surface search back on it (91–95 % busy), for 2,740
+events/h with five jobs and 2,780 with eight, within the noise of the runs without them.
 
 One job alone gains less, because the host's work between the hydro steps stays: a jet event
 on a reused background, its hadronization included, takes 5.1 s before, 4.4 s with the
-one-kernel viscous update and 3.5 s with all three. In the one-stage chain (a new medium for
+one-kernel viscous update and 3.5 s with all three. That is where `--string-gpu` and
+`--surface-gpu` belong: with them a jet event's hydro and surfaces take 2.8 instead of 3.8 s,
+and the first event of a background 7.8 instead of 12.8 s (surfaces to a particlize file). In the one-stage chain (a new medium for
 every jet event) the first and the third change apply:
 [compared with the FNO route](../contribs/fno3d.md#with-music4gpus-december-2026-step-kernels).
 
@@ -251,7 +256,11 @@ every jet event) the first and the third change apply:
 - the one-kernel viscous update and the fluxes once per face were ported to Metal and give the
   same physics at rounding level, but neither is faster on Apple's GPU (the face kernel is
   17 % slower per step). A Mac build therefore runs the four viscous kernels and the fluxes
-  per cell as before: leave `--face-flux` off there.
+  per cell as before: leave `--face-flux` off there;
+- with one job on the Mac the older GPU options add to it: a 3-event job takes 15.8 s on the
+  whole grid, 12.9 s with the jet leg's region, 10.9 s with `--surface-gpu` and 10.2 s with
+  `--string-gpu` as well (every further jet on a background 2.2 instead of 3.6 s; the wake
+  within 0.004 % per event against the whole grid).
 
 #### The viscous update as one kernel (on by default)
 
