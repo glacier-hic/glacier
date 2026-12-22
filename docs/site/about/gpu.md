@@ -113,15 +113,15 @@ The rates are events per hour for the whole machine, from the campaign's makespa
 
 ### Throughput per machine
 
-<div class="dense-table" markdown>
+<div class="dense-table machine-table" markdown>
 
 | machine | production | launch | events/h | per event |
 |---|---|---|---|---|
 | **2 × RTX 3090**, Threadripper 3960X (24 cores), 125 GB; Docker, current image | Au+Au, campaign setting, 15-event jobs | per GPU: 10 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync, LBT cache, stagger 12 s | **2,160** (1,080 per GPU); ~2,400–2,500 expected with 45-event jobs | ~25 s in a loaded job; 2.1 GPU-s, 35 core-s; 0.243 GB on disk |
 | | O+O, hadron files only, ±10.5 fm grid, 60-event jobs | per GPU: 8 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync | **13,728** (6,860 per GPU) | 4.0 s in a loaded job; 0.34 GPU-s, 6.1 core-s; 0.13 MB on disk |
 | **NVIDIA GB10**, 20 cores, 121 GB unified memory; native build | Au+Au, campaign setting, older code¹ | 4 jobs, MPS, `OMP_NUM_THREADS=5`, passive, blocking sync | **381** (~750–800 expected with the current code in this setting, not measured; see the next row) | 34–37 s in a job of 4 |
-| | Au+Au two-stage, current code (2026-12), **not** the campaign setting: one p̂<sub>T</sub> window, one background per 10 jet events, `config/AuAu_JS_tune_AA22_3d.xml` (MUSIC grid 87 × 87 × 60 instead of 100 × 100 × 60), stage 2 in the job (`--hadrons-only`: iSS 2 × 50 oversamples, Colorless 10 fragmentations) | 5 jobs, MPS, `OMP_NUM_THREADS=4`, blocking sync, stagger 15 s | **~1,240** (1,187–1,235 by makespan) | 14.3–15.0 s in a job of 5; GPU ~95 % busy, ~5 of 20 cores; 4.4–5.7 GB per job |
-| | the same job with the [new step kernels](#less-work-per-step), p̂<sub>T</sub> 30–40 GeV, 60-event jobs: before / one viscous kernel (default) / + `--active-region-jet 0.1` / + `--face-flux` | the same | **1,190 / 1,370 / 2,190 / 2,620** while all 5 jobs run (1,170 / 1,320 / 2,030 / 2,370 by makespan) | 12.6 / 11.0 / 6.6 / 5.5 s per jet event in a job of 5; GPU 95 / 94 / 85 / 80 % busy |
+| | Au+Au two-stage, current code (2026-12), **not** the campaign setting: one p̂<sub>T</sub> window, one background per 10 jets, `AuAu_JS_tune_AA22_3d.xml` (grid 87 × 87 × 60, not 100 × 100 × 60), hadrons made in the job (`--hadrons-only`: 2 × 50 iSS samples, 10 fragmentations) | 5 jobs, MPS, `OMP_NUM_THREADS=4`, blocking sync, stagger 15 s | **~1,240** (1,187–1,235 by makespan) | 14.3–15.0 s in a job of 5; GPU ~95 % busy, ~5 of 20 cores; 4.4–5.7 GB per job |
+| | the same job with the [new step kernels](#less-work-per-step) and `--active-region-jet 0.1 --face-flux`, 60-event jobs | the same | **2,620** while all 5 jobs run (1,190 with the pinned build; 2,370 by makespan) | 5.5 s per jet event in a job of 5; GPU 80 % busy |
 | | O+O, hadron files only, older code¹ and ±15 fm grid | 8 jobs, MPS, `OMP_NUM_THREADS=2` | **1,620** (~3,500–4,500 expected, not measured) | 17 s in a job of 8; GPU 92 % busy |
 | | Pb+Pb 5.02 TeV Z+jet vs Au+Au jets, hadrons only, 2 jobs | `OMP_NUM_THREADS=6`, blocking sync | Pb+Pb **323**, Au+Au 693 in the same setup | Pb+Pb 2.1× the time and memory (14–16 GB per job) |
 | **Apple M3 Max**, 16 cores, 64 GB; Metal | Au+Au, older code¹, **not** the campaign setting: a new background every event, p̂<sub>T</sub> 50–70 GeV, no particlize file | 3 jobs, `OMP_NUM_THREADS=5`, passive, LBT cache | **263** (284 from the per-event times) | ~38 s in a job of 3 |

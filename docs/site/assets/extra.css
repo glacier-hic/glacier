@@ -377,3 +377,21 @@ body.dz-noscroll {
 .md-typeset .dense-table table:not([class]) td {
   padding: 0.55rem 0.6rem;
 }
+
+/* ... and for a five-column table whose first column is text (a machine, not an option): fixed
+   widths, so that one long column does not take the room of the others. Wrap in
+   <div class="dense-table machine-table" markdown> (machine, production, launch, events/h,
+   per event). */
+.md-typeset .machine-table table:not([class]) {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+.md-typeset .machine-table table:not([class]) td {
+  overflow-wrap: anywhere;
+}
+.md-typeset .machine-table table:not([class]) th:nth-child(1) { width: 16%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(2) { width: 26%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(3) { width: 20%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(4) { width: 19%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(5) { width: 19%; }
