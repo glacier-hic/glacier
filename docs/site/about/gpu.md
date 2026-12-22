@@ -121,18 +121,52 @@ The rates are events per hour for the whole machine, from the campaign's makespa
 time step) and, on the M3 Max, the host-CPU fixes; both machines are GPU-bound, so these should
 help them most. The expected rates are estimates.
 
-**One job alone** (no other job on the machine):
+**One job alone** (no other job on the machine; 2026-12-22, current code):
 
-| machine | job | time |
-|---|---|---|
-| 2 × RTX 3090, current image | Au+Au campaign setting, 15-event job | 11.3 s per event with 48 threads, 15.0 s with 3; a jet event on a reused background 10.7 s ([breakdown](#where-an-events-time-goes)) |
-| M3 Max, current code | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both` | 54.7 s in all; a jet event on a reused background 6.5–7.2 s |
-| | O+O, 4 events | 9.2 s |
-| | one O+O event through the whole chain (to hadrons) with the Mac wheel | 27 s |
-| GB10, older code | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both` | 92.9 s; a jet event on a reused background 12.3–14.6 s |
-| GB10, current code (2026-12) | Au+Au two-stage, `AuAu_JS_tune_AA22_3d.xml`, `--hadrons-only`, 10 jets on one background | a jet event on a reused background, hadronization included: 5.1 s; 4.4 s with the one-kernel viscous update, 3.5 s with `--active-region-jet 0.1 --face-flux` too ([details](#less-work-per-step)) |
-| RTX 3090 (Threadripper 3960X), current code (2026-12) | the same job | 5.6 s per jet event; 4.6 s with the three step-kernel changes; 2.8 s with `--string-gpu --surface-gpu` as well |
-| | O+O | ~5 s per event |
+| machine | job | pinned build | with the step-kernel changes | and `--string-gpu --surface-gpu` |
+|---|---|---:|---:|---:|
+| GB10 | two-stage Au+Au, `--hadrons-only`: a jet event on a reused background | 5.1 s | 3.5 s | 2.6 s |
+| | the same job: the first event of a background | 12.6 s | 11.0 s | 6.8 s |
+| RTX 3090 (Threadripper 3960X) | the same job: a jet event on a reused background | 5.6 s | 4.6 s | 2.8 s |
+| | the same job: the first event of a background | 17.1 s | – | 6.4 s |
+| M3 Max | two-stage Au+Au, `--particlize-only`: three events on one background | 15.8 s | 12.9 s | 10.2 s |
+| | the same job: each further jet on a background | 3.6 s | – | 2.2 s |
+| GB10 | one medium per jet event (`run_prod_jet_single.py`, `--string-gpu`) | 5.2 s | 4.4 s | – |
+| GB10 | the same events on the FNO route | 3.9 s | – | – |
+
+The step-kernel changes are the one-kernel viscous update, `--active-region-jet 0.1` and
+`--face-flux` on the GB10 and the RTX 3090 (there with the one-kernel update forced on), and
+`--active-region-jet 0.1` alone on the M3 Max, where the two kernels do not pay; the one-stage
+chain has no jet leg, so no region. The GB10 and the RTX 3090 ran `AuAu_JS_tune_AA22_3d.xml`
+(87 × 87 × 60), the M3 Max the default XML (100 × 100 × 60), so compare the columns of a row,
+not the rows. The jet events include their hadronization, the M3 Max's do not.
+
+**When `--string-gpu` and `--surface-gpu` help: when the host is the limit, not the GPU.**
+They move host work (the strings' source fill, the freeze-out search) onto the GPU.
+
+- **Host-bound: turn them on.** One job per GPU on any machine (the last column above). A
+  discrete GPU with capacity to spare: on the RTX 3090 box the CPU's surface search is 64 %
+  of the step time, and a job keeps the GPU only partly busy. A Mac: with 4–5 jobs on an M3
+  Max they still add 8–22 % on top of the jet leg's region, which is near the scatter of
+  those runs.
+- **GPU-bound: leave them off.** Several jobs sharing a GPU that is already full. The GB10's
+  step kernels are bound by the memory rate its GPU shares with the host, and five to eight
+  jobs keep it 80–95 % busy; the two options put more work on it and the events/h do not
+  change (2,740 against 2,620 with five jobs, 2,780 against 2,890 with eight).
+- **How to tell:** watch the GPU's utilization with the campaign running (`nvidia-smi dmon`,
+  [Checking a run](../run/clusters.md#checking-a-run)). Well below 80 %: the host is the
+  limit. Above 90 %: the GPU is.
+
+??? note "Older single-job measurements (October 2026 and before)"
+
+    | machine | job | time |
+    |---|---|---|
+    | 2 × RTX 3090, image of 2026-10 | Au+Au campaign setting, 15-event job | 11.3 s per event with 48 threads, 15.0 s with 3; a jet event on a reused background 10.7 s ([breakdown](#where-an-events-time-goes)) |
+    | M3 Max, code of 2026-10 | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both` | 54.7 s in all; a jet event on a reused background 6.5–7.2 s |
+    | | O+O, 4 events | 9.2 s |
+    | | one O+O event through the whole chain (to hadrons) with the Mac wheel | 27 s |
+    | GB10, older code | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both` | 92.9 s; a jet event on a reused background 12.3–14.6 s |
+    | | O+O | ~5 s per event |
 
 ### GPU vs CPU MUSIC
 
@@ -795,11 +829,13 @@ single precision. Details: MUSIC4GPU's
   runs while the other jobs use the GPU.
 
 **When to turn the GPU options on.** `--string-gpu` and `--surface-gpu` move work from the
-CPU cores to the GPU:
+CPU cores to the GPU, so they help where the host is the limit and not where the GPU is
+([the rule and the numbers](#throughput-per-machine)):
 
-- **Several jobs share one GPU and there are cores to spare** (the GB10 at 4 × 5 threads): the
-  GPU is the bottleneck; keep the surface on the CPU, or measure.
-- **One job per GPU, few or slow CPU cores per GPU, a Mac, single-event tests:** turn both on.
+- **Several jobs share a GPU that is already full** (the GB10 at 4–8 jobs, 80–95 % busy): keep
+  both off.
+- **One job per GPU, a discrete GPU with capacity to spare, few or slow CPU cores per GPU, a
+  Mac, single-event tests:** turn both on.
 
 ## How close is the GPU to CPU MUSIC?
 
