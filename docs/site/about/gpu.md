@@ -64,6 +64,8 @@ plan a campaign or pick hardware. To launch jobs, see [Clusters, GPUs and monito
 **With the current code** (2026-12-22): two-stage Au+Au 0–10 % jets with the wake, one
 background per 10 jets, hadrons made in the job (`--hadrons-only`).
 
+<div class="dense-table" markdown>
+
 | machine | before | now | with |
 |---|---|---|---|
 | **GB10**, 5 jobs sharing the GPU | 1,190 events/h | **2,620 events/h**; 2,890 with 8 jobs | `--active-region-jet 0.1 --face-flux`; the one-kernel viscous update is on by itself |
@@ -72,6 +74,8 @@ background per 10 jets, hadrons made in the job (`--hadrons-only`).
 | GB10, one job alone | 5.1 s per jet event | **3.5 s**; 2.6 s with `--string-gpu --surface-gpu` too | as the GB10 above |
 | RTX 3090, one job alone | 5.6 s per jet event | **2.8 s** | as the RTX 3090 above, with `--string-gpu --surface-gpu` |
 | M3 Max, one job alone | 3.6 s per further jet | **2.2 s** | as the M3 Max above |
+
+</div>
 
 The GB10 and the RTX 3090 ran `AuAu_JS_tune_AA22_3d.xml` (MUSIC grid 87 × 87 × 60,
 p̂<sub>T</sub> 30–40 GeV), the M3 Max the default XML (100 × 100 × 60, p̂<sub>T</sub>
@@ -83,11 +87,15 @@ update with nvcc 12): [Less work per step](#less-work-per-step).
 **Against MUSIC's CPU path**, the same job with the current code on the GB10
 (`MUSIC_FORCE_CPU=1` with all 20 threads against one GPU job with 4):
 
+<div class="dense-table" markdown>
+
 | GB10, one job alone | CPU path | GPU, pinned build | GPU, current code with the options above |
 |---|---:|---:|---:|
 | a jet event on a reused background, hydro and surfaces | 55 s | 4.4 s (12×) | 2.9 s (19×); 2.0 s (28×) with `--string-gpu --surface-gpu` |
 | the first event of a background | 104 s | 12.6 s (8×) | 11.0 s (9×); 6.8 s (15×) with `--string-gpu --surface-gpu` |
 | the machine full | ~60 events/h | 1,190 events/h (20×) | 2,890 events/h (48×) |
+
+</div>
 
 The CPU path's jet leg starts from τ<sub>0</sub> (it keeps no checkpoint), and one CPU job
 already uses all cores, so its machine-full rate is that one job's.
@@ -105,6 +113,8 @@ The rates are events per hour for the whole machine, from the campaign's makespa
 
 ### Throughput per machine
 
+<div class="dense-table" markdown>
+
 | machine | production | launch | events/h | per event |
 |---|---|---|---|---|
 | **2 × RTX 3090**, Threadripper 3960X (24 cores), 125 GB; Docker, current image | Au+Au, campaign setting, 15-event jobs | per GPU: 10 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync, LBT cache, stagger 12 s | **2,160** (1,080 per GPU); ~2,400–2,500 expected with 45-event jobs | ~25 s in a loaded job; 2.1 GPU-s, 35 core-s; 0.243 GB on disk |
@@ -117,13 +127,17 @@ The rates are events per hour for the whole machine, from the campaign's makespa
 | **Apple M3 Max**, 16 cores, 64 GB; Metal | Au+Au, older code¹, **not** the campaign setting: a new background every event, p̂<sub>T</sub> 50–70 GeV, no particlize file | 3 jobs, `OMP_NUM_THREADS=5`, passive, LBT cache | **263** (284 from the per-event times) | ~38 s in a job of 3 |
 | | O+O | not measured as a campaign | – | – |
 
+</div>
+
 ¹ These campaigns predate the latest GPU changes (the solver stop and the late
 time step) and, on the M3 Max, the host-CPU fixes; both machines are GPU-bound, so these should
 help them most. The expected rates are estimates.
 
 **One job alone** (no other job on the machine; 2026-12-22, current code):
 
-| machine | job | pinned build | with the step-kernel changes | and `--string-gpu --surface-gpu` |
+<div class="dense-table" markdown>
+
+| machine | job | pinned build | with the step-kernel changes | and both GPU options |
 |---|---|---:|---:|---:|
 | GB10 | two-stage Au+Au, `--hadrons-only`: a jet event on a reused background | 5.1 s | 3.5 s | 2.6 s |
 | | the same job: the first event of a background | 12.6 s | 11.0 s | 6.8 s |
@@ -134,8 +148,11 @@ help them most. The expected rates are estimates.
 | GB10 | one medium per jet event (`run_prod_jet_single.py`, `--string-gpu`) | 5.2 s | 4.4 s | – |
 | GB10 | the same events on the FNO route | 3.9 s | – | – |
 
-The step-kernel changes are the one-kernel viscous update, `--active-region-jet 0.1` and
-`--face-flux` on the GB10 and the RTX 3090 (there with the one-kernel update forced on), and
+</div>
+
+The two GPU options are `--string-gpu --surface-gpu`. The step-kernel changes are the
+one-kernel viscous update, `--active-region-jet 0.1` and `--face-flux` on the GB10 and the
+RTX 3090 (there with the one-kernel update forced on), and
 `--active-region-jet 0.1` alone on the M3 Max, where the two kernels do not pay; the one-stage
 chain has no jet leg, so no region. The GB10 and the RTX 3090 ran `AuAu_JS_tune_AA22_3d.xml`
 (87 × 87 × 60), the M3 Max the default XML (100 × 100 × 60), so compare the columns of a row,
@@ -215,6 +232,8 @@ GB10's current numbers are in the second table of [GPU speed-up](#gpu-speed-up).
 <figcaption>Measured before the December 2026 improvements. Speed-up of the GPU over MUSIC's CPU path on the same machine. Hover a bar for the measured times and rates; the numbers are in the table below.</figcaption>
 </figure>
 
+<div class="dense-table" markdown>
+
 | | 2 × RTX 3090, Threadripper 3960X (24 cores) | GB10 (20 Arm cores, one integrated GPU) | M3 Max (12 performance + 4 efficiency cores, Metal) |
 |---|---|---|---|
 | code and setting | current `cu124` image, Au+Au campaign setting (2026-10-23) | code of 2026-10-03 to 10-08 | code of 2026-09 to 10-10 |
@@ -224,6 +243,8 @@ GB10's current numbers are in the second table of [GPU speed-up](#gpu-speed-up).
 | CPU path, machine full | 4 jobs × 12 threads: 62 events/h (1.05× one job) | not measured; 1.0–1.1× assumed | not measured; 1.05–1.25× assumed |
 | GPU, machine full | 10 jobs per GPU, MPS: 2,846 events/h (8.9× one job) | 6 jobs, MPS: 205 events/h (1.74× one job) | 3 jobs: 284 events/h (1.69× one job) |
 | **whole-machine speed-up** | **~46×** (35× counting job startup and ramp-up) | **~11–13×** | **~15–17×** |
+
+</div>
 
 The whole-machine speed-up is the single-event speed-up times what concurrent jobs add on the
 GPU, divided by what they add on the CPU path. The two differ this much because:
@@ -261,6 +282,8 @@ the GPU job; stage 2 is iSS
 on the saved freeze-out surfaces, run later on CPU cores. Times are per event in a 15-event job,
 so the background's hydro counts one fifteenth.
 
+<div class="dense-table" markdown>
+
 | per event, one job alone | GPU, 3 threads (campaign) | GPU, 48 threads | CPU path, 48 threads |
 |---|---|---|---|
 | jet-leg hydro (MUSIC_2) | 8.24 s | 5.14 s | 51.52 s |
@@ -274,6 +297,8 @@ so the background's hydro counts one fifteenth.
 | stage 2, one core: iSS (400 oversamples) | 6.45 s | 6.45 s | 6.45 s |
 | stage 2, one core: jet fragmentation + files | 0.86 s | 0.86 s | 0.86 s |
 | **both stages** | **22.3 s** | **18.6 s** | **68.2 s** |
+
+</div>
 
 Inside the jet leg's hydro (`MUSIC_PROFILE=1`, 3 threads): the RK steps, where the host waits
 for the kernels, take 1.96 s; putting the string and droplet source terms on the grid (CPU,
@@ -587,12 +612,16 @@ work, each measured in the two-stage Au+Au job of the
 [throughput table](#throughput-per-machine) (0–10 %, MUSIC grid 87 × 87 × 60, one background
 per 10 jet events, p̂<sub>T</sub> 30–40 GeV):
 
+<div class="dense-table" markdown>
+
 | | GPU kernel time per jet event | 5 jobs sharing the GB10 | output |
 |---|---:|---:|---|
 | before | 2.41 s | 1,190 events/h | |
 | the viscous update as one kernel (**on by default** with nvcc 13) | 2.01 s | 1,370 | the same, bit for bit |
 | + the jet leg's own active region (`--active-region-jet 0.1`) | 1.17 s | 2,190 | the same showers; the wake within 0.03 % per event |
 | + the KT fluxes once per face (`--face-flux`) | 1.04 s | 2,620 | float rounding (yields within 2 × 10⁻⁷) |
+
+</div>
 
 The events/h count the events finished while all five jobs were running (`-j 5 --mps`,
 `OMP_NUM_THREADS=4`, `--hadrons-only`). With all three the GPU is busy 80 % of the
@@ -649,6 +678,8 @@ host–device copies together are 3 % of the step time, so PCIe is not the limit
 The same job on both machines, one job alone (`run_prod_jet.py` with its default XML,
 100 × 100 × 60, three events on one background, both surfaces to a particlize file):
 
+<div class="dense-table" markdown>
+
 | | GB10: the 3 events | GB10: each further jet | M3 Max: the 3-event job | M3 Max: each further jet |
 |---|---:|---:|---:|---:|
 | pinned build, whole grid | 26.4 s | 5.6 s | 15.8 s | 3.6 s |
@@ -657,6 +688,8 @@ The same job on both machines, one job alone (`run_prod_jet.py` with its default
 | + `--surface-gpu` | 17.3 s | 3.1 s | 10.9 s | – |
 | + `--string-gpu` | 16.0 s | 3.2 s | 10.2 s | 2.2 s |
 | + `--face-flux` (GB10 only) | 15.2 s | 3.1 s | – | – |
+
+</div>
 
 One job alone, the M3 Max is about 1.5 times faster per jet event than the GB10, and the
 options take the same share off on both (a further jet −40 to −45 %). The jet legs evolve

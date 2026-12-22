@@ -18,7 +18,7 @@ The measurements behind the numbers, and what each setting changes in detail, ar
 
 Nothing to do. Turn them off only to continue an older campaign or to check something.
 
-<div class="settings-table" markdown>
+<div class="dense-table" markdown>
 
 | setting | where | what it does | output | off with |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@ rounding).
 Set per machine; [Clusters, GPUs and monitoring](clusters.md#launch-settings) has the measured
 values.
 
-<div class="settings-table" markdown>
+<div class="dense-table" markdown>
 
 | setting | where | what it does | default |
 |---|---|---|---|
@@ -61,7 +61,7 @@ values.
 
 ## Off by default: campaign choices (change the output)
 
-<div class="settings-table" markdown>
+<div class="dense-table" markdown>
 
 | setting | where | what it does | gain (measured) |
 |---|---|---|---|
@@ -92,7 +92,7 @@ pay most where several jobs share one
 What a job computes and keeps. These are choices about the data set more than about the
 machine.
 
-<div class="settings-table" markdown>
+<div class="dense-table" markdown>
 
 | setting | where | what it does | default |
 |---|---|---|---|
