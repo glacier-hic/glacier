@@ -20,7 +20,9 @@ plan a campaign or pick hardware. To launch jobs, see [Clusters, GPUs and monito
       leg of a two-stage job in a region of its own (`--active-region-jet`, opt-in), and the
       KT fluxes once per face (`--face-flux`, opt-in). Two-stage Au+Au jets: 1,190 → 2,620
       events/h with 5 jobs sharing a GB10, about 2,740 → 4,230 on one RTX 3090 with 10 jobs.
-      On a Mac only the jet leg's region pays.
+      On a Mac only the jet leg's region pays. Against stock X-SCAPE 2.1.1 on the same
+      GB10, a jet event of this job is now 37–50 times faster and the machine makes about
+      100 times the events per hour ([GPU speed-up](#gpu-speed-up)).
     - **The GPU's freeze-out search needs less host time**: the surface vector's storage is
       kept between MUSIC runs, 0.37 → 0.26 s per leg on the GB10
       ([details](#the-freeze-out-surface-on-the-gpu-opt-in)).
@@ -84,21 +86,45 @@ are for a jet event on a reused background, with its hadronization except on the
 each change does, and where it does not pay (the two step kernels on a Mac, the one-kernel
 update with nvcc 12): [Less work per step](#less-work-per-step).
 
-**Against MUSIC's CPU path**, the same job with the current code on the GB10
-(`MUSIC_FORCE_CPU=1` with all 20 threads against one GPU job with 4):
+**Against the CPU and against stock X-SCAPE 2.1.1**, the same job on the GB10, one job alone
+(2026-12-22):
+
+- **stock X-SCAPE 2.1.1** as released, with its own CPU MUSIC, iSS and 3dMCGlauber, built in
+  the JETSCAPE container (GCC 11, Release) and run on all 20 threads;
+- **GLACIER with MUSIC's CPU path** (`MUSIC_FORCE_CPU=1`, 20 threads);
+- **GLACIER on the GPU** (4 threads): the pinned build, the current code with the step-kernel
+  options, and with `--string-gpu --surface-gpu` as well.
 
 <div class="dense-table" markdown>
 
-| GB10, one job alone | CPU path | GPU, pinned build | GPU, current code with the options above |
-|---|---:|---:|---:|
-| a jet event on a reused background, hydro and surfaces | 55 s | 4.4 s (12×) | 2.9 s (19×); 2.0 s (28×) with `--string-gpu --surface-gpu` |
-| the first event of a background | 104 s | 12.6 s (8×) | 11.0 s (9×); 6.8 s (15×) with `--string-gpu --surface-gpu` |
-| the machine full | ~60 events/h | 1,190 events/h (20×) | 2,890 events/h (48×) |
+| GB10, one job alone | stock X-SCAPE 2.1.1 | GLACIER, CPU path | GLACIER, GPU, pinned build | GLACIER, GPU, current code | and both GPU options |
+|---|---:|---:|---:|---:|---:|
+| a jet event on a reused background | 131 s | 55 s | 5.1 s | 3.5 s | 2.6 s |
+| faster than stock 2.1.1 by | – | 2.4× | 26× | 37× | 50× |
+| the first event of a background | 277 s | 105 s | 13.8 s | 12.3 s | 8.2 s |
+| faster than stock 2.1.1 by | – | 2.6× | 20× | 23× | 34× |
+| the machine full | ~25 events/h | ~60 events/h | 1,190 events/h | 2,620 events/h | – |
+| more than stock 2.1.1 by | – | 2.4× | 48× | 106×; 117× with 8 jobs | – |
 
 </div>
 
-The CPU path's jet leg starts from τ<sub>0</sub> (it keeps no checkpoint), and one CPU job
-already uses all cores, so its machine-full rate is that one job's.
+- **Stock 2.1.1 does less per event where it differs.** It has no late time step and no
+  restart of the jet leg, so both legs run every step from τ<sub>0</sub> (123 s and 132 s).
+  Its iSS sampled the background's surface once per background (one sample, 22 s) and not
+  the jet legs' surfaces, and it made one Colorless fragmentation; GLACIER's job makes 50
+  samples of both legs' surfaces and 10 fragmentations per jet event, in 0.6 s. The physics
+  is not the same either: stock lacks the liquefier and source fixes of
+  [the change list](../reference/changes.md#physics-bug-fixes), so the two do not deposit the
+  same energy. The job's XML was GLACIER's, without the settings stock does not know (the
+  late time step, the cut on the hard partons' rapidity and eleven more).
+- **Memory:** the stock job held 10 GB after its first event and 16.7 GB after three; a
+  GLACIER job 4–6 GB.
+- **The machine full:** for the two CPU columns that is one job on all cores (stock kept
+  15.5 of 20 threads busy), with one background per 10 jets; more CPU jobs at once were not
+  tried. For the GPU it is 5 jobs sharing the GPU (8 for the 117×).
+- The CPU path's jet leg also starts from τ<sub>0</sub> (it keeps no checkpoint); it is 2.4
+  times faster than stock through the late time step and the host-side work listed under
+  [Other speed-ups that matter](#other-speed-ups-that-matter).
 
 The productions:
 
