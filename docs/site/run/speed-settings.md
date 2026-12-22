@@ -83,7 +83,7 @@ GPU, few or slow CPU cores per GPU, or a Mac, turn them on
 ([details](../about/gpu.md#the-freeze-out-surface-on-the-gpu-opt-in)).
 `--active-region-jet` and `--face-flux` are the other kind: they take work off the GPU, so they
 pay most where several jobs share one
-([details](../about/gpu.md#less-work-per-step-december-2026)).
+([details](../about/gpu.md#less-work-per-step)).
 
 ## Less work or smaller files per event
 

@@ -474,7 +474,7 @@ lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.
 #### With MUSIC4GPU's December 2026 step kernels
 
 Re-measured on the GB10 on 2026-12-22, in one session, with MUSIC4GPU's two new step kernels
-([GPU acceleration](../about/gpu.md#less-work-per-step-december-2026)): the viscous update as
+([GPU acceleration](../about/gpu.md#less-work-per-step)): the viscous update as
 one kernel (on by default, the same output) and the KT fluxes once per face (`--face-flux`,
 opt-in). The same setting and seeds in every column; the seconds are means over events 2–8 of
 each job. The FNO route's default now includes the viscous rebuild on the CPU, which the table
