@@ -35,7 +35,8 @@ hardware. To launch jobs, see [Clusters, GPUs and monitoring](../run/clusters.md
 
     - **MUSIC's step kernels do less work** (CUDA, measured on the GB10 in the setting of the
       [throughput table](#throughput-per-machine)'s GB10 rows): the viscous update runs as one
-      kernel instead of four, with the same result bit for bit (on by default); the jet leg of
+      kernel instead of four, with the same result bit for bit (on by default where the
+      compiler rounds the two alike: nvcc 13, not the production image's nvcc 12); the jet leg of
       a two-stage job can evolve only the cells that can reach its freeze-out surface
       (`--active-region-jet`, opt-in); and the KT fluxes can be computed once per face
       (`--face-flux`, opt-in). Together 1,190 → 2,620 events/h with 5 jobs sharing
@@ -229,7 +230,7 @@ per 10 jet events, p̂<sub>T</sub> 30–40 GeV):
 | | GPU kernel time per jet event | 5 jobs sharing the GB10 | output |
 |---|---:|---:|---|
 | before | 2.41 s | 1,190 events/h | |
-| the viscous update as one kernel (**on by default**) | 2.01 s | 1,370 | the same, bit for bit |
+| the viscous update as one kernel (**on by default** with nvcc 13) | 2.01 s | 1,370 | the same, bit for bit |
 | + the jet leg's own active region (`--active-region-jet 0.1`) | 1.17 s | 2,190 | the same showers; the wake within 0.03 % per event |
 | + the KT fluxes once per face (`--face-flux`) | 1.04 s | 2,620 | float rounding (yields within 2 × 10⁻⁷) |
 
@@ -249,6 +250,23 @@ and the first event of a background 7.8 instead of 12.8 s (surfaces to a particl
 every jet event) the first and the third change apply:
 [compared with the FNO route](../contribs/fno3d.md#with-music4gpus-december-2026-step-kernels).
 
+**On a discrete GPU the host is the limit, and the GPU surface search is the large gain.**
+Measured on an RTX 3090 (Threadripper 3960X, nvcc 12.9, 2026-12-22, the same job):
+
+| RTX 3090, one job alone | GPU kernel time per jet event | s per jet event (with hadronization) |
+|---|---:|---:|
+| pinned build | 1.15 s | 5.6 |
+| one viscous kernel (forced there, see above) | 1.07 s | 5.5 |
+| + `--active-region-jet 0.1` | 0.64 s | 4.8 |
+| + `--face-flux` | 0.56 s | 4.6 |
+| + `--string-gpu --surface-gpu` | 0.60 s | 2.8 |
+
+The kernels need half the GPU time of the GB10's and the three changes cut it by the same
+factors, but the job hardly notices: on that box the CPU's freeze-out search is 64 % of the
+step time (32 of 50 s per job), so `--surface-gpu` is what shortens an event there, and the
+first event of a background goes from 17.1 to 6.4 s with `--string-gpu` as well. All
+host–device copies together are 3 % of the step time, so PCIe is not the limit.
+
 **On a Mac only the jet leg's active region pays.** Checked on an M3 Max (Metal, 2026-12-22):
 - the jet leg's region works as on CUDA: 31–33 % of the blocks on the 100 × 100 × 60 grid, the
   backgrounds and showers bit-identical, the wake within 0.008 % per event, a 6-event job
@@ -260,7 +278,13 @@ every jet event) the first and the third change apply:
 - with one job on the Mac the older GPU options add to it: a 3-event job takes 15.8 s on the
   whole grid, 12.9 s with the jet leg's region, 10.9 s with `--surface-gpu` and 10.2 s with
   `--string-gpu` as well (every further jet on a background 2.2 instead of 3.6 s; the wake
-  within 0.004 % per event against the whole grid).
+  within 0.004 % per event against the whole grid);
+- several jobs on the M3 Max (`--hadrons-only`, the default XML with p̂<sub>T</sub> 50–70 GeV,
+  10 jets per background, 3 jobs with 5 threads): about 1,050 jet events/h without options and
+  2,250–2,300 with the jet leg's region and both GPU options (915 and 1,710–1,740 with the
+  start-up of these 10-event jobs). Five jobs with 3 threads are no faster within the scatter.
+  A laptop throttles under sustained load: the same setting lost a third between a cool and
+  a warm run, and repeats differ by up to 13 %.
 
 #### The viscous update as one kernel (on by default)
 
@@ -275,6 +299,12 @@ part takes 978 instead of 1,689 µs per substep (−42 %), the GPU time per jet 
 - **A build tests itself.** Whether the two paths round alike depends on the compiler, so every
   process compares them on the GPU in its first 32 substeps and in every 512th after them. A
   build in which they differ goes on with the four kernels and says so.
+- **With nvcc 12 they differ.** The GB10's build (nvcc 13.0) passes the test. A build with nvcc
+  12.9 on an RTX 3090 box does not, nor do the kernels compiled with the production image's
+  12.4: about 3 floats in 10,000 differ per substep, so such a build keeps the four kernels,
+  with the results it always had, and gains nothing by default. `MUSIC_VISCOUS_FUSED=1` turns
+  the fused kernel on there as a campaign choice at rounding level (at most 6 of 1.14 M
+  surface cells per event; that part of a step −27 % on the 3090).
 - `MUSIC_VISCOUS_FUSED=0` runs the four kernels, `=check` compares every substep and prints
   the number of floats that differ (0 expected).
 

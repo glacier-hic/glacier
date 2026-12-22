@@ -31,8 +31,9 @@ route gives the same files and is faster; two GPU searches of the freeze-out sur
   the same cells, the energy within 5e-6; 0.54 → 0.24 s per event on the GB10.
 - **MUSIC's viscous update as one GPU kernel, same output** (CUDA; MUSIC4GPU #33): GPU time per
   two-stage Au+Au jet event 2.41 → 2.01 s, 5 jobs sharing a GB10 1,190 → 1,370
-  events/h. Bit for bit the four kernels' result; every process tests that and falls back if a
-  build differs. On by default ([details](../about/gpu.md#less-work-per-step-december-2026)).
+  events/h. Bit for bit the four kernels' result with nvcc 13; every process tests that and
+  falls back if a build differs, which a build with nvcc 12 (the production image, the RTX
+  box) does ([details](../about/gpu.md#less-work-per-step-december-2026)).
 - **Opt-in: the jet leg's own active region** (`run_prod_jet.py --active-region-jet 0.1`, with
   `--hadrons-only` or `--particlize-only`): MUSIC_2 evolves only the cells near its freeze-out
   surface (46 % of its blocks) and still starts from MUSIC_1's checkpoint; the background and
@@ -44,7 +45,8 @@ route gives the same files and is faster; two GPU searches of the freeze-out sur
 - **Fixed:** in a MUSIC job the flow velocity's Milne interpolation (X-SCAPE #15, 2026-12-20)
   was on or off by chance: a flag in X-SCAPE's `EvolutionHistory` that switches it off was
   never initialized ([what it changed](changes.md#glaciers-x-scape-branch-and-its-packages)).
-  Jobs in which it was on are unchanged, bit for bit.
+  Jobs in which it was on are unchanged, bit for bit. The standard jobs had it on on the GB10
+  and an M3 Max, and off on the RTX 3090 box.
 - **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
   rounded mass (`--keep-bits-p`) fell below the Λγ threshold; such a mass now gets the PDG mass
   (`pyglacier.decays`, #26). Only hadrons that could not decay are affected.

@@ -420,6 +420,8 @@ kernels and the fluxes per cell.
   jet event 2.41 → 2.01 s, 1,190 → 1,370 events/h. A process tests it against the
   four kernels in its first 32 substeps and every 512th after them and falls back to them if
   a build differs; `MUSIC_VISCOUS_FUSED=0` runs the four, `=check` compares every substep.
+  A build with nvcc 12 (the production image, the RTX 3090 box) differs in about 3 floats of
+  10,000 and so keeps the four kernels; `=1` uses the fused one there at rounding level.
 - **`--face-flux`** (`<Hydro><MUSIC><kt_face_flux>1`; `run_prod_jet.py`,
   `run_prod_jet_single.py`; 3+1D, a 2+1D grid keeps the fluxes per cell): the flux through
   every face once instead of once in each of its two cells: the ideal step 1,696 → 1,145 µs

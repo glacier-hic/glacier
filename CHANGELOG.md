@@ -164,6 +164,11 @@ stack was js-contrib's: its release notes are in
 
 ### Faster
 
+- **The freeze-out surface's storage is kept between MUSIC runs** (glacier-hic/MUSIC4GPU#37):
+  every run grew a new 140 MB surface vector, with its copies and page faults, which was most
+  of the GPU surface search's time on an RTX 3090 (4.6 s per job of 11 legs for 0.57 s of
+  kernels). The same surface, cell for cell. GB10 with `--surface-gpu`: the search 0.37 →
+  0.26 s per leg, the hydro part of a jet event 2.11 → 1.96 s.
 - **MUSIC's viscous update as one GPU kernel, the same output** (MUSIC4GPU
   `gpu_viscous_fused`, CUDA; glacier-hic/MUSIC4GPU#33). After the solvers' stop at float
   resolution the step kernels are bound by memory traffic on a GPU that shares the host's
@@ -177,6 +182,11 @@ stack was js-contrib's: its release notes are in
   compares the two paths in its first 32 substeps and every 512th after them and falls back
   to the four kernels if they differ. `MUSIC_VISCOUS_FUSED=0`: the four kernels; `=check`:
   both in every substep, the number of differing floats printed. On by default; no setting.
+  **With nvcc 12 the two paths differ** (an RTX 3090 box with 12.9.86, and the kernels with
+  the production image's 12.4.131: about 3 floats in 10,000 per substep), so such a build
+  keeps the four kernels by itself, logs it once per process, and gains nothing by default;
+  `MUSIC_VISCOUS_FUSED=1` uses the fused kernel there at rounding level (at most 6 of 1.14 M
+  surface cells per event; 533 → 392 µs per substep on the 3090).
   CUDA only: on Metal a port of the kernel is neither bit-identical (about 13 % of the floats
   differ, at rounding) nor faster on an M3 Max, so a Mac build keeps the four kernels.
 - **iSS 40–60 % less time per surface, the same hadrons:** iSS `e0ea702`
@@ -275,7 +285,10 @@ stack was js-contrib's: its release notes are in
   its files (a rerun of one of its jobs with the fix tells: the same showers mean it read 0).
   Now the history's flags and grid values are initialized (false, 0). Jobs in which the flag
   read 0 are unchanged, bit for bit. Affected: productions with X-SCAPE `4656992` or later
-  (2026-12-20) up to this fix; before that the MUSIC route did not read the flag.
+  (2026-12-20) up to this fix; before that the MUSIC route did not read the flag. **On the
+  RTX 3090 box the standard two-stage job reads non-zero**: there the pinned build ran without
+  the Milne interpolation (with the fix 270 instead of 252 droplets in 10 events), while the
+  same job on the GB10 and four job shapes on an M3 Max read 0.
 - **The flow velocity between the grid points of a stored history** (X-SCAPE
   `EvolutionHistory`, `milne_velocity`, on by default): the lab vz ≈ tanh η_s was interpolated
   linearly between η_s grid points, which undershoots the curve and pulled the longitudinal
