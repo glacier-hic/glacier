@@ -361,3 +361,17 @@ body.dz-noscroll {
 .md-typeset .changes-3 table:not([class]) th:nth-child(1) { width: 17%; }
 .md-typeset .changes-3 table:not([class]) th:nth-child(2) { width: 70%; }
 .md-typeset .changes-3 table:not([class]) th:nth-child(3) { width: 13%; }
+
+/* Settings tables (run/speed-settings.md): four or five columns of text next to a first
+   column of option names that must not wrap. Tighter cells and a slightly smaller font give
+   the text columns about a third more characters per line at laptop widths. Wrap a table in
+   <div class="settings-table" markdown>. */
+.md-typeset .settings-table table:not([class]),
+.md-typeset .settings-table table:not([class]) th,
+.md-typeset .settings-table table:not([class]) td {
+  font-size: 0.8rem;
+}
+.md-typeset .settings-table table:not([class]) th,
+.md-typeset .settings-table table:not([class]) td {
+  padding: 0.55rem 0.6rem;
+}
