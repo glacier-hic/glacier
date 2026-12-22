@@ -622,6 +622,11 @@ M3 Max, 2026-12-20:
   the surface is ideal; compare FNO and MUSIC with the same setting.
 - **The grid edges.** The grid ends at |η<sub>s</sub>| = 4.84, where MUSIC's ran to 6; matter
   that reaches the η edges leaves the grid. Hadrons at mid-rapidity come from |η<sub>s</sub>| < 4.
+- **The resolution is the training grid's.** The FNO predicts on its 64 × 64 × 32 grid
+  (Δx = 0.39 fm). Predicting on a finer grid (`FnoPredictor(refine=...)`) or training more
+  Fourier modes does not add finer structure: the v<sub>2</sub> that MUSIC gains on a refined grid
+  does not come back
+  ([glacier-ml-fno: Super-resolution](https://glacier-hic.github.io/glacier-ml-fno/models/choosing/#super-resolution-a-finer-grid-adds-no-structure)).
 - **The speed of light.** About 0.1 % of an FNO prediction's hot cells come out at or past c,
   near the η edges. They are capped at 0.9 in the local Bjorken frame; MUSIC cells are never
   changed by this.
