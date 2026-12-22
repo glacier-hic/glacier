@@ -286,6 +286,24 @@ host–device copies together are 3 % of the step time, so PCIe is not the limit
   A laptop throttles under sustained load: the same setting lost a third between a cool and
   a warm run, and repeats differ by up to 13 %.
 
+The same job on both machines, one job alone (`run_prod_jet.py` with its default XML,
+100 × 100 × 60, three events on one background, both surfaces to a particlize file):
+
+| | GB10: the 3 events | GB10: each further jet | M3 Max: the 3-event job | M3 Max: each further jet |
+|---|---:|---:|---:|---:|
+| pinned build, whole grid | 26.4 s | 5.6 s | 15.8 s | 3.6 s |
+| one viscous kernel (GB10 only) | 25.2 s | 5.4 s | – | – |
+| + `--active-region-jet 0.1` | 20.8 s | 4.0 s | 12.9 s | – |
+| + `--surface-gpu` | 17.3 s | 3.1 s | 10.9 s | – |
+| + `--string-gpu` | 16.0 s | 3.2 s | 10.2 s | 2.2 s |
+| + `--face-flux` (GB10 only) | 15.2 s | 3.1 s | – | – |
+
+One job alone, the M3 Max is about 1.5 times faster per jet event than the GB10, and the
+options take the same share off on both (a further jet −40 to −45 %). The jet legs evolve
+34 % of their blocks on the GB10 and 31–33 % on the Mac. The GB10's side is the sum of the
+events' times; whether the Mac's job totals include the start-up is not recorded. The GB10
+makes up for it with more jobs at once on its 20 cores.
+
 #### The viscous update as one kernel (on by default)
 
 θ, a<sup>μ</sup>, σ<sup>μν</sup>, the advection of W<sup>μν</sup> and Π and their relaxation
@@ -440,6 +458,11 @@ single precision. Details: MUSIC4GPU's
   1.05 s (M3 Max) and 1.06–1.16 s (GB10) on the CPU at 5 threads, 3.1 s at 1 thread. One
   Au+Au jet job on the GB10 (p̂<sub>T</sub> 30–40, 10 iSS samples, 5 threads): **4.88 →
   4.00 s** per event.
+- **Less host time per check** (December 2026): every MUSIC run used to grow a new 140 MB
+  surface vector, which was most of the GPU search's time on an RTX 3090 (4.6 s per job of 11
+  legs for 0.57 s of kernels). The vector's storage is now kept between runs, with the same
+  surface cell for cell: 0.37 → 0.26 s per leg on the GB10, the hydro part of a jet event
+  2.11 → 1.96 s with everything on the GPU.
 - **Speed, jobs sharing a GPU:** 4 jobs side by side on the GB10 made the same events per hour
   with either surface (CPU 1,323 / 1,290, GPU 1,206 / 1,337, two sets each; the GPU 84–92 %
   busy). With several jobs per GPU the GPU is the shared resource, and a job's CPU surface
@@ -539,6 +562,8 @@ help them most. The expected rates are estimates.
 | | O+O, 4 events | 9.2 s |
 | | one O+O event through the whole chain (to hadrons) with the Mac wheel | 27 s |
 | GB10, older code | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both` | 92.9 s; a jet event on a reused background 12.3–14.6 s |
+| GB10, current code (2026-12) | Au+Au two-stage, `AuAu_JS_tune_AA22_3d.xml`, `--hadrons-only`, 10 jets on one background | a jet event on a reused background, hadronization included: 5.1 s; 4.4 s with the one-kernel viscous update, 3.5 s with `--active-region-jet 0.1 --face-flux` too ([details](#less-work-per-step-december-2026)) |
+| RTX 3090 (Threadripper 3960X), current code (2026-12) | the same job | 5.6 s per jet event; 4.6 s with the three step-kernel changes; 2.8 s with `--string-gpu --surface-gpu` as well |
 | | O+O | ~5 s per event |
 
 ### GPU vs CPU MUSIC
@@ -792,6 +817,11 @@ cores, GPU and memory. These are the measured best values:
 
     For O+O: `OMP_NUM_THREADS=2` and `-j 8 --mps`.
 
+    With `--hadrons-only --active-region-jet 0.1 --face-flux` the GPU is no longer the limit
+    for Au+Au, and more jobs with fewer threads pay: `OMP_NUM_THREADS=2` and `-j 8 --mps` made
+    2,890 events/h, `OMP_NUM_THREADS=4` and `-j 5` 2,620
+    ([measured](#less-work-per-step-december-2026)).
+
 === "Mac (Metal)"
 
     ```bash
@@ -800,6 +830,10 @@ cores, GPU and memory. These are the measured best values:
       ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
     # from any folder: glacier-run-jobs --driver jet-wake -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
     ```
+
+    With `--hadrons-only --active-region-jet 0.1 --surface-gpu --string-gpu` these 3 jobs
+    made about 2,250–2,300 jet events/h on an M3 Max against about 1,050 without the options;
+    5 jobs with 3 threads were no faster ([measured](#less-work-per-step-december-2026)).
 
     `-j 4` with 4 threads was not better than `-j 3`. `--mps` and `MUSIC_CUDA_SYNC` don't
     apply. Keep the Mac awake for long campaigns (`caffeinate -i ./run_jobs.sh ...`).
