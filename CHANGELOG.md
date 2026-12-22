@@ -272,6 +272,12 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **A false "kernel launch failed: out of memory" after a GPU allocation failure**
+  (glacier-hic/MUSIC4GPU#38). When the GPU is full for a moment (another process), MUSIC's
+  grid allocation fails and that leg runs on the CPU, as designed. The CUDA runtime's last
+  error was not cleared, so the next leg on the GPU reported it as a failed launch of its
+  first kernel, although the launch had succeeded. Results were not affected (two jobs with
+  and without the fix give identical files); the message is gone.
 - **The Milne velocity interpolation was on or off by chance in a MUSIC job** (X-SCAPE
   `EvolutionHistory::tau_eta_is_tz`, glacier-hic/X-SCAPE#16). The flag had no initializer and
   `MpiMusic` never sets it, so it held whatever the heap did when the hydro module was
