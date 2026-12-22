@@ -183,3 +183,120 @@ def test_surface_gpu_sets_and_records_the_gpu_surface(tmp_path):
     h = argparse.Namespace(no_hydro_fixes=False)
     options.apply_hydro_fixes(h, ET.fromstring("<MUSIC/>"), main_xml(0))
     assert h.hydro["freeze_out_surface_gpu"] == 0
+
+
+def test_face_flux_option(tmp_path):
+    """--face-flux writes <kt_face_flux>1 into the job's MUSIC block (opt-in), refuses an
+    X-SCAPE without the tag and a job without the symmetric fallback; the "hydro" record has
+    the value the job runs with (the job XML's, else the main XML's, else 0)."""
+    import argparse
+    import xml.etree.ElementTree as ET
+    from pyglacier.prod import options
+
+    fixes = ("<symmetric_flux_fallback>1</symmetric_flux_fallback>"
+             "<quest_revert_as_cpu>1</quest_revert_as_cpu>")
+
+    def main_xml(name, tags):
+        f = tmp_path / f"main_{name}.xml"
+        f.write_text(f"<jetscape><Hydro><MUSIC>{tags}</MUSIC></Hydro></jetscape>")
+        return str(f)
+    new, old = main_xml("new", fixes + "<kt_face_flux>0</kt_face_flux>"), main_xml("old", fixes)
+    p = argparse.ArgumentParser()
+    options.add_face_flux_arg(p)
+    options.add_hydro_fixes_arg(p)
+
+    def run(argv, main, music="<MUSIC/>"):
+        a, m = p.parse_args(argv), ET.fromstring(music)
+        return a, m, options.apply_hydro_fixes(a, m, main) + options.apply_face_flux(a, m, main)
+
+    a, m, bad = run([], new)
+    assert bad == [] and a.hydro["kt_face_flux"] == 0 and m.find("kt_face_flux") is None
+    a, m, bad = run(["--face-flux"], new)
+    assert bad == [] and a.hydro["kt_face_flux"] == 1
+    assert m.find("kt_face_flux").text.strip() == "1"
+    # an X-SCAPE without the tag: the option is a problem, the record is 0
+    a, m, bad = run(["--face-flux"], old)
+    assert len(bad) == 1 and "X-SCAPE#18" in bad[0]
+    a, m, bad = run([], old)
+    assert bad == [] and a.hydro["kt_face_flux"] == 0
+    # the faces' fluxes are the symmetric rule's
+    a, m, bad = run(["--face-flux", "--no-hydro-fixes"], new)
+    assert len(bad) == 1 and "symmetric_flux_fallback" in bad[0]
+    # a user XML's own setting is recorded and checked in the same way
+    on = "<MUSIC><kt_face_flux> 1 </kt_face_flux></MUSIC>"
+    a, m, bad = run([], new, on)
+    assert bad == [] and a.hydro["kt_face_flux"] == 1
+    a, m, bad = run(["--no-hydro-fixes"], new, on)
+    assert len(bad) == 1 and "symmetric_flux_fallback" in bad[0]
+    # a driver without the "hydro" record (run_prod_jet_single.py): the tag alone
+    a, m = argparse.Namespace(face_flux=True), ET.fromstring("<MUSIC/>")
+    assert options.apply_face_flux(a, m, new) == [] and not hasattr(a, "hydro")
+    assert m.find("kt_face_flux").text.strip() == "1"
+    assert len(options.apply_face_flux(a, ET.fromstring("<MUSIC/>"), old)) == 1
+
+
+def test_active_region_jet_option(tmp_path):
+    """--active-region-jet EPS[,HALO] writes the jet leg's own region into MUSIC_2's block
+    and the "hydro" record; it needs an X-SCAPE with the region per instance, a job that
+    does not keep the jet leg's evolution, the MUSIC_2 restart, and a background region
+    that contains it.  A region the user XML gives MUSIC_2 is checked in the same way."""
+    import argparse
+    import xml.etree.ElementTree as ET
+    import pytest
+    from pyglacier.prod import options
+
+    def main_xml(name, comment):
+        f = tmp_path / f"main_{name}.xml"
+        f.write_text(f"<jetscape><Hydro><MUSIC><!-- {comment} -->"
+                     "<active_region_eps>0</active_region_eps>"
+                     "<active_region_halo>3</active_region_halo></MUSIC></Hydro></jetscape>")
+        return str(f)
+    new, old = main_xml("new", "marker: active_region_per_instance"), main_xml("old", "none")
+    p = argparse.ArgumentParser()
+    options.add_active_region_jet_arg(p)
+
+    def run(argv, main=new, bg="<MUSIC/>", jet="<MUSIC/>", stores=False, restart=True):
+        a = p.parse_args(argv)
+        a.hydro = {}
+        mb, mj = ET.fromstring(bg), ET.fromstring(jet)
+        bad = options.apply_active_region_jet(a, mb, mj, main, stores_jet_leg=stores,
+                                              restart=restart)
+        return a, mj, bad
+
+    a, mj, bad = run([])
+    assert bad == [] and "active_region_jet" not in a.hydro and len(mj) == 0
+    a, mj, bad = run(["--active-region-jet", "0.1"])
+    assert bad == [] and a.hydro["active_region_jet"] == [0.1, 4]
+    assert (mj.findtext("active_region_eps").strip(),
+            mj.findtext("active_region_halo").strip()) == ("0.1", "4")
+    a, mj, bad = run(["--active-region-jet", "0.15,6"])
+    assert bad == [] and a.hydro["active_region_jet"] == [0.15, 6]
+    assert options.parse_active_region_jet(" 0.2 , 6 ") == (0.2, 6)
+    for text in ("x", "0", "-1", "0.1,0", "0.1,2,3", "0.1,", "0.1,2.5"):
+        with pytest.raises(ValueError):
+            options.parse_active_region_jet(text)
+        a, mj, bad = run(["--active-region-jet", text])
+        assert len(bad) == 1 and bad[0].startswith("--active-region-jet:") and len(mj) == 0
+    # each requirement is a problem of its own, and nothing is written then
+    a, mj, bad = run(["--active-region-jet", "0.1"], main=old)
+    assert len(bad) == 1 and "X-SCAPE#17" in bad[0] and len(mj) == 0
+    a, mj, bad = run(["--active-region-jet", "0.1"], stores=True)
+    assert len(bad) == 1 and "--hadrons-only" in bad[0]
+    a, mj, bad = run(["--active-region-jet", "0.1"], restart=False)
+    assert len(bad) == 1 and "--no-music2-restart" in bad[0]
+    # with a region for the background too, it has to contain the jet leg's
+    region = "<MUSIC><active_region_eps>1e-5</active_region_eps></MUSIC>"
+    a, mj, bad = run(["--active-region-jet", "0.1,4"], bg=region)
+    assert len(bad) == 1 and "has to contain" in bad[0]
+    a, mj, bad = run(["--active-region-jet", "0.1,3"], bg=region)
+    assert bad == [] and a.hydro["active_region_jet"] == [0.1, 3]
+    # MUSIC_2's own tags from the user XML: recorded, and checked in the same way
+    own = ("<MUSIC><active_region_eps> 0.2 </active_region_eps>"
+           "<active_region_halo> 6 </active_region_halo></MUSIC>")
+    a, mj, bad = run([], jet=own)
+    assert bad == [] and a.hydro["active_region_jet"] == [0.2, 6]
+    a, mj, bad = run([], jet=own, stores=True)
+    assert len(bad) == 1 and "--hadrons-only" in bad[0]
+    a, mj, bad = run([], jet="<MUSIC><active_region_eps>0</active_region_eps></MUSIC>",
+                     stores=True)
+    assert bad == [] and "active_region_jet" not in a.hydro

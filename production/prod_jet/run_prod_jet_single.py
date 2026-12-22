@@ -229,6 +229,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--dry-run", action="store_true", dest="dry_run")
     jsopt.add_string_gpu_arg(p)
     jsopt.add_surface_gpu_arg(p)
+    jsopt.add_face_flux_arg(p)
     jsopt.add_bulk_info_arg(p)
     jswd.add_seed_args(p, "Pythia, the initial state, MUSIC, Matter, LBT")
     jswd.add_workdir_args(p)
@@ -309,6 +310,7 @@ def job_xml(a, stem: str):
         jsxml.set_value(m, "dump_hydro_only", 0)
         problems += jsopt.apply_string_gpu(a, m, a.main_xml)
         problems += jsopt.apply_surface_gpu(a, m, a.main_xml)
+        problems += jsopt.apply_face_flux(a, m, a.main_xml)  # 3+1D; a 2+1D MUSIC ignores it
         problems += jsopt.apply_bulk_info(a, m, a.xml_set)   # --bulk-info (slim by default)
         # the surface only for iSS (--bulk-hadrons); MUSIC's evolution is the same either way
         jsxml.set_value(m, "freeze_out_surface", int(a.bulk_hadrons))

@@ -33,6 +33,14 @@ hardware. To launch jobs, see [Clusters, GPUs and monitoring](../run/clusters.md
       Au+Au events, every observable within 0.3 %); iSS 30–55 % less time per surface at 5
       threads ([how iSS samples](../run/hadronization.md)).
 
+    - **MUSIC's step kernels do less work** (CUDA, measured on the GB10 in the setting of the
+      [throughput table](#throughput-per-machine)'s GB10 rows): the viscous update runs as one
+      kernel instead of four, with the same result bit for bit (on by default); the jet leg of
+      a two-stage job can evolve only the cells that can reach its freeze-out surface
+      (`--active-region-jet`, opt-in); and the KT fluxes can be computed once per face
+      (`--face-flux`, opt-in). Together 1,190 → 2,620 events/h with 5 jobs sharing
+      the GPU ([details](#less-work-per-step-december-2026)).
+
     Which of these settings are on by default: [Speed settings](../run/speed-settings.md).
 
 ## What runs on the GPU
@@ -113,6 +121,12 @@ flowchart LR
   the vacuum around the fireball is kept frozen instead of being evolved. It changes the medium
   at the level of float rounding, and the wake energy by ~0.8 % per event (with the
   conservation fixes).
+- **The jet leg's own active region** ([opt-in](#the-jet-legs-own-active-region-opt-in)): the
+  jet leg of a two-stage job evolves only the cells near its freeze-out surface. The
+  background, which is the medium the showers read, is not touched; the wake changes by less
+  than 0.03 % per event.
+- **The KT fluxes once per face** ([opt-in](#the-kt-fluxes-once-per-face-opt-in)): the same
+  scheme, rounded differently (yields within 2 × 10⁻⁷).
 
 ### The conservation fixes (on by default)
 
@@ -201,6 +215,119 @@ done**, so the active region is not used in the production presets. If you use i
 setting per campaign**: the job XML records it. Every MUSIC run logs the share of active blocks
 ([Checking a run](../run/clusters.md#checking-a-run)). Details:
 [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md#the-gpu-active-region-opt-in-off-by-default).
+
+### Less work per step (December 2026)
+
+With the solvers stopping at float resolution, most of MUSIC's step kernels are no longer
+limited by arithmetic but by memory traffic: on the GB10, which shares its memory with the
+host, every step kernel but one runs at the machine's memory rate. About 200 floats per cell
+and substep crossed the memory interface, of which 45 are the state. Three changes cut the
+work, each measured in the two-stage Au+Au job of the
+[throughput table](#throughput-per-machine) (0–10 %, MUSIC grid 87 × 87 × 60, one background
+per 10 jet events, p̂<sub>T</sub> 30–40 GeV):
+
+| | GPU kernel time per jet event | 5 jobs sharing the GB10 | output |
+|---|---:|---:|---|
+| before | 2.41 s | 1,190 events/h | |
+| the viscous update as one kernel (**on by default**) | 2.01 s | 1,370 | the same, bit for bit |
+| + the jet leg's own active region (`--active-region-jet 0.1`) | 1.17 s | 2,190 | the same showers; the wake within 0.03 % per event |
+| + the KT fluxes once per face (`--face-flux`) | 1.04 s | 2,620 | float rounding (yields within 2 × 10⁻⁷) |
+
+The events/h count the events finished while all five jobs were running (`-j 5 --mps`,
+`OMP_NUM_THREADS=4`, `--hadrons-only`). With all three the GPU is busy 80 % of the
+time instead of 95 %, so the host CPU is the limit again, and more jobs per GPU pay: six
+jobs with 3 threads each make 2,690 events/h, eight with 2 threads 2,890 (GPU 87 % busy).
+
+One job alone gains less, because the host's work between the hydro steps stays: a jet event
+on a reused background, its hadronization included, takes 5.1 s before, 4.4 s with the
+one-kernel viscous update and 3.5 s with all three. In the one-stage chain (a new medium for
+every jet event) the first and the third change apply:
+[compared with the FNO route](../contribs/fno3d.md#with-music4gpus-december-2026-step-kernels).
+
+**On a Mac only the jet leg's active region pays.** Checked on an M3 Max (Metal, 2026-12-22):
+- the jet leg's region works as on CUDA: 31–33 % of the blocks on the 100 × 100 × 60 grid, the
+  backgrounds and showers bit-identical, the wake within 0.008 % per event, a 6-event job
+  26.8 instead of 33.0 s;
+- the one-kernel viscous update and the fluxes once per face were ported to Metal and give the
+  same physics at rounding level, but neither is faster on Apple's GPU (the face kernel is
+  17 % slower per step). A Mac build therefore runs the four viscous kernels and the fluxes
+  per cell as before: leave `--face-flux` off there.
+
+#### The viscous update as one kernel (on by default)
+
+θ, a<sup>μ</sup>, σ<sup>μν</sup>, the advection of W<sup>μν</sup> and Π and their relaxation
+were four kernels with five buffers between them (21 floats per cell written and read back).
+`gpu_viscous_fused` does the four in one, with the intermediate values in registers: that
+part takes 978 instead of 1,689 µs per substep (−42 %), the GPU time per jet event falls by
+17 %.
+
+- **The same result, bit for bit**: the job's hadron files and both legs' freeze-out surfaces
+  (12.5 M cells) are identical to the build before.
+- **A build tests itself.** Whether the two paths round alike depends on the compiler, so every
+  process compares them on the GPU in its first 32 substeps and in every 512th after them. A
+  build in which they differ goes on with the four kernels and says so.
+- `MUSIC_VISCOUS_FUSED=0` runs the four kernels, `=check` compares every substep and prints
+  the number of floats that differ (0 expected).
+
+#### The jet leg's own active region (opt-in)
+
+The two legs of a two-stage job need different things from MUSIC. The background's evolution
+is the medium of the jet: the showers and the liquefier read its temperature and flow velocity
+wherever a parton is, also outside the freeze-out surface. Of the jet leg's evolution only the
+freeze-out surface is used, when the job does not store the evolution itself. So the jet leg
+can leave out every cell that cannot reach its surface, which is far more than the vacuum the
+[active region](#the-active-region-opt-in) skips.
+
+`run_prod_jet.py --active-region-jet 0.1` (with `--hadrons-only` or `--particlize-only`) gives
+MUSIC_2 a region of its own: the blocks within 4 cells of a cell with e > 0.1 GeV/fm³, 0.41 of
+the freeze-out energy density. MUSIC_2 still starts from MUSIC_1's checkpoint, and MUSIC_1
+evolves the whole grid as before.
+
+| 6 backgrounds, 60 jet events, against the whole grid | `--active-region-jet 0.1` |
+|---|---|
+| blocks the jet legs evolve | 46 % (42–50 % per jet leg) |
+| backgrounds, showers | identical (not touched) |
+| jet-leg surfaces: cells, pion yield, ⟨p<sub>T</sub>⟩ | within 1.6 × 10⁻⁵, 4 × 10⁻⁶, 1.3 × 10⁻⁵ |
+| wake (jet leg − background, pion dN/dy), per event | rms 0.007 %, at most 0.03 % |
+| wake summed over the events | −0.002 % |
+
+These numbers come from a smooth Cooper–Frye integral over the surfaces, so they carry no
+sampling noise.
+
+- **Why not a higher threshold.** A frozen cell keeps its energy density while its evolved
+  neighbours dilute, so the region is surrounded by cells that stay just below the threshold. A
+  droplet deposited late in such cells can lift them above freeze-out: at 0.2 GeV/fm³ one
+  event in 30 gained 132 surface cells and 1.3 % of wake. At 0.1 no event of 60 moves by more
+  than 0.03 %. `--active-region-jet EPS,HALO` sets other values; MUSIC refuses a threshold at
+  or above the freeze-out energy density (a warning, and the whole grid).
+- **Not for pair files.** Outside its region the jet leg's stored evolution is frozen, so the
+  wake field e<sub>jet</sub> − e<sub>bg</sub> would be wrong in the dilute part. The driver
+  refuses the option without `--hadrons-only` or `--particlize-only`.
+- **With `--active-region` for the background too**, the background's region has to contain
+  the jet leg's (a threshold not above, a halo not below), or MUSIC_2 cannot start from the
+  checkpoint; the driver checks this. The background's default halo is 3, so use
+  `--active-region-jet 0.1,3`, or give the background halo 4 as well
+  (`--xml-set "Hydro[1]/MUSIC/active_region_halo=4"`). On the M3 Max `--active-region 1e-5`
+  with halo 4 plus the jet leg's region was the fastest of the three (a 3-event job 12.4 s,
+  against 12.9 s with the jet leg's region alone and 15.8 s on the whole grid).
+- One setting per campaign; the job's `.json` records it (`"hydro"`: `active_region_jet`).
+
+#### The KT fluxes once per face (opt-in)
+
+The ideal step computed the flux through every face twice, once in each of the two cells that
+share it. With the conserving flux rule (the [conservation fixes](#the-conservation-fixes-on-by-default))
+both cells compute the same flux, so `--face-flux` (`<kt_face_flux>1`) computes each face once,
+per block of 8 × 8 × 4 cells: 3.5 faces per cell instead of 6. The ideal step takes 1,145
+instead of 1,696 µs per substep (−32 %), the GPU time per jet event falls by another 16 %.
+
+Not bit-identical: the same scheme, rounded differently by the compiler, and the flux out of a
+cell is now exactly the flux into its neighbour. Against the fluxes per cell (6 backgrounds,
+60 jet events): the same showers; surfaces within 10 of 1.1 M cells; pion yield and
+⟨p<sub>T</sub>⟩ within 2 × 10⁻⁷, v₂ within 2 × 10⁻⁵; the wake within 0.006 % per event. That is
+the level of the solver stop. It needs the conservation fixes (not `--no-hydro-fixes`), and
+one setting per campaign. `run_prod_jet.py` and `run_prod_jet_single.py` take the option. It
+is for 3+1D grids: on a 2+1D grid a face has nothing to share and the kernel is slower, so
+MUSIC keeps the fluxes per cell there and says so in the log.
 
 ### Two more opt-in kernels: the strings' source and free streaming
 
@@ -354,6 +481,7 @@ The rates are events per hour for the whole machine, from the campaign's makespa
 | | O+O, hadron files only, ±10.5 fm grid, 60-event jobs | per GPU: 8 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync | **13,728** (6,860 per GPU) | 4.0 s in a loaded job; 0.34 GPU-s, 6.1 core-s; 0.13 MB on disk |
 | **NVIDIA GB10**, 20 cores, 121 GB unified memory; native build | Au+Au, campaign setting, older code¹ | 4 jobs, MPS, `OMP_NUM_THREADS=5`, passive, blocking sync | **381** (~750–800 expected with the current code in this setting, not measured; see the next row) | 34–37 s in a job of 4 |
 | | Au+Au two-stage, current code (2026-12), **not** the campaign setting: one p̂<sub>T</sub> window, one background per 10 jet events, `config/AuAu_JS_tune_AA22_3d.xml` (MUSIC grid 87 × 87 × 60 instead of 100 × 100 × 60), stage 2 in the job (`--hadrons-only`: iSS 2 × 50 oversamples, Colorless 10 fragmentations) | 5 jobs, MPS, `OMP_NUM_THREADS=4`, blocking sync, stagger 15 s | **~1,240** (1,187–1,235 by makespan) | 14.3–15.0 s in a job of 5; GPU ~95 % busy, ~5 of 20 cores; 4.4–5.7 GB per job |
+| | the same job with the [December 2026 step kernels](#less-work-per-step-december-2026), p̂<sub>T</sub> 30–40 GeV, 60-event jobs: before / one viscous kernel (default) / + `--active-region-jet 0.1` / + `--face-flux` | the same | **1,190 / 1,370 / 2,190 / 2,620** while all 5 jobs run (1,170 / 1,320 / 2,030 / 2,370 by makespan) | 12.6 / 11.0 / 6.6 / 5.5 s per jet event in a job of 5; GPU 95 / 94 / 85 / 80 % busy |
 | | O+O, hadron files only, older code¹ and ±15 fm grid | 8 jobs, MPS, `OMP_NUM_THREADS=2` | **1,620** (~3,500–4,500 expected, not measured) | 17 s in a job of 8; GPU 92 % busy |
 | | Pb+Pb 5.02 TeV Z+jet vs Au+Au jets, hadrons only, 2 jobs | `OMP_NUM_THREADS=6`, blocking sync | Pb+Pb **323**, Au+Au 693 in the same setup | Pb+Pb 2.1× the time and memory (14–16 GB per job) |
 | **Apple M3 Max**, 16 cores, 64 GB; Metal | Au+Au, older code¹, **not** the campaign setting: a new background every event, p̂<sub>T</sub> 50–70 GeV, no particlize file | 3 jobs, `OMP_NUM_THREADS=5`, passive, LBT cache | **263** (284 from the per-event times) | ~38 s in a job of 3 |
