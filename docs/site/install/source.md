@@ -107,7 +107,7 @@ argument (`none` on a Mac). The install script then creates the environment (Pyt
 | analysis and tests | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio |
 | MLX | Apple Silicon only |
 | glacier | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d) |
-| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.5.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](../contribs/fno3d.md)) |
+| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.6.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](../contribs/fno3d.md)) |
 
 The CUDA version comes from the driver, not from an `nvcc` on the system: a driver for CUDA 13
 (R580 on: the GB10, GH200, Blackwell) gets 13.0 (`cu130`), one for CUDA 12.x gets 12.9

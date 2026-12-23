@@ -280,8 +280,12 @@ stack was js-contrib's: its release notes are in
 
 - **Version 1.4.0** in `packaging/macos/versions.env` (glacier-macos and pyglacier, a full
   release: compiled code changed; glacier-contrib 1.4.0); the Mac release notes
-  `packaging/macos/release_notes/1.4.0.md`. glacierfno stays at 0.5.0 there until
-  glacier-ml-fno's next release, which comes before this one.
+  `packaging/macos/release_notes/1.4.0.md`.
+- **glacierfno 0.6.0** (glacier-ml-fno `glacier-v0.6.0`) in the Mac wheel's lock
+  (`GLACIERFNO_VERSION`) and in the `js_fno` install scripts (`GLACIER_ML_FNO_REF`): U800_s2 as
+  the default run with U400_s2 and MX400_s1 offered, the per-event energy scale for several
+  centralities, `FnoPredictor(refine=)`, and the self-test fixes. On an M3 Max U800_s2 on MLX
+  is identical to 0.5.0's prediction, and a live FNO job gives the same hadron file.
 - **`BUILD_INFO.txt` names the glacier-contrib commit of the tree that is built**
   (`packaging/macos/build_wheel.sh`): `release.sh` builds from a fresh clone, but the line
   came from the checkout the script runs from, so that checkout had to be kept at its pin
