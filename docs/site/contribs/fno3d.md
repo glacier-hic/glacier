@@ -423,7 +423,16 @@ on the GPU (`--surface-gpu`); the FNO route is `run_fno_live.py` with the jet us
 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat
 differences below about 5 % as noise).
 
-**One job alone, per event:**
+!!! note "MUSIC's rates in these two tables are from before its step-kernel changes"
+    Both tables were measured on 2026-12-19. MUSIC4GPU's step kernels of 2026-12-22 made
+    MUSIC's route much faster: with four jobs it makes 1,535 events per hour by default and
+    1,765 with `--face-flux`, against the 1,300 of the table below, and is now level with the
+    FNO route (1,630–1,750). One job alone takes 4.9 s per event by default and 4.4 s with
+    `--face-flux` instead of 5.2 s in the same session. The re-measurement, with the FNO
+    route's current default:
+    [With MUSIC4GPU's December 2026 step kernels](#with-music4gpus-december-2026-step-kernels).
+
+**One job alone, per event** (2026-12-19, MUSIC before its step-kernel changes):
 
 | stage | MUSIC route | MUSIC route, `--surface-gpu` | FNO route | FNO route, `--surface-gpu` |
 |---|---|---|---|---|
@@ -443,8 +452,8 @@ The hydro stage, from the strings to a medium for the jets and a surface for iSS
 route needs the load and the SurfaceFinder after the prediction; MUSIC finds its freeze-out
 surface on the fly.
 
-**Events per hour on one machine:** 4 jobs side by side, 5 threads each (all 20 cores, one
-GPU), 8 jet events per job:
+**Events per hour on one machine** (2026-12-19, MUSIC before its step-kernel changes): 4 jobs
+side by side, 5 threads each (all 20 cores, one GPU), 8 jet events per job:
 
 | | MUSIC route | MUSIC route, `--surface-gpu` | FNO route | FNO route, `--surface-gpu` |
 |---|---|---|---|---|
@@ -454,8 +463,9 @@ GPU), 8 jet events per job:
 
 Side by side, MUSIC's jobs share the GPU for their hydro, and its GPU surface makes no
 measurable difference: it shortens a job's events, but the GPU is already the shared resource.
-The FNO jobs need less GPU time, and the FNO route makes about 30 % more events per hour than
-MUSIC's. The FNO measurements are single runs, after the compiled load of 2026-12-19 (before
+The FNO jobs need less GPU time, and the FNO route made about 30 % more events per hour than
+MUSIC's with the step kernels of that date; with those of 2026-12-22 the two routes are level
+([below](#with-music4gpus-december-2026-step-kernels)). The FNO measurements are single runs, after the compiled load of 2026-12-19 (before
 it: 4.15 s per event alone, 1,519 events per hour, the GPU 74 % busy); differences below
 about 5 % are noise.
 
