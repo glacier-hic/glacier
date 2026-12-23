@@ -278,6 +278,10 @@ stack was js-contrib's: its release notes are in
 
 ### The Mac wheel build
 
+- **Version 1.4.0** in `packaging/macos/versions.env` (glacier-macos and pyglacier, a full
+  release: compiled code changed; glacier-contrib 1.4.0); the Mac release notes
+  `packaging/macos/release_notes/1.4.0.md`. glacierfno stays at 0.5.0 there until
+  glacier-ml-fno's next release, which comes before this one.
 - **`BUILD_INFO.txt` names the glacier-contrib commit of the tree that is built**
   (`packaging/macos/build_wheel.sh`): `release.sh` builds from a fresh clone, but the line
   came from the checkout the script runs from, so that checkout had to be kept at its pin
