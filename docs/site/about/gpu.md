@@ -22,7 +22,9 @@ plan a campaign or pick hardware. To launch jobs, see [Clusters, GPUs and monito
       events/h with 5 jobs sharing a GB10, about 2,740 → 4,230 on one RTX 3090 with 10 jobs.
       On a Mac only the jet leg's region pays. Against stock X-SCAPE 2.1.1 on the same
       GB10, a jet event of this job is now 37–50 times faster and the machine makes about
-      100 times the events per hour ([GPU speed-up](#gpu-speed-up)).
+      100 times the events per hour ([GPU speed-up](#gpu-speed-up)); the physics and
+      technical bug fixes that also separate the two are on
+      [X-SCAPE and package changes](../reference/changes.md).
     - **The GPU's freeze-out search needs less host time**: the surface vector's storage is
       kept between MUSIC runs, 0.37 → 0.26 s per leg on the GB10
       ([details](#the-freeze-out-surface-on-the-gpu-opt-in)).
@@ -90,7 +92,10 @@ update with nvcc 12): [Less work per step](#less-work-per-step).
 (2026-12-22):
 
 - **stock X-SCAPE 2.1.1** as released, with its own CPU MUSIC, iSS and 3dMCGlauber, built in
-  the JETSCAPE container (GCC 11, Release) and run on all 20 threads;
+  the JETSCAPE container (GCC 11, Release) and run on all 20 threads. Speed is not the only
+  difference: the [physics bug fixes](../reference/changes.md#physics-bug-fixes) and
+  [technical bug fixes](../reference/changes.md#technical-bug-fixes) that GLACIER has and
+  stock 2.1.1 lacks are listed on [X-SCAPE and package changes](../reference/changes.md);
 - **GLACIER with MUSIC's CPU path** (`MUSIC_FORCE_CPU=1`, 20 threads);
 - **GLACIER on the GPU** (4 threads): the build before the step-kernel changes (MUSIC4GPU
   `d4577ca`), the current code with the step-kernel options, and with
