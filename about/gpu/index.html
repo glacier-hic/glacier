@@ -5265,6 +5265,14 @@ part takes 978 instead of 1,689 µs per substep (−42 %), the GPU time per jet 
   four kernels, with the results it always had, and gains nothing by default.
   <code>MUSIC_VISCOUS_FUSED=1</code> turns the fused kernel on there as a campaign choice at rounding
   level (on the 3090: at most 6 of 1.14 M surface cells per event, that part of a step −27 %).</li>
+<li><strong>Forced in the <code>cu130</code> image, it agrees with the four kernels in float precision.</strong> One
+  background and 10 jet events on the GB10, <code>MUSIC_VISCOUS_FUSED=1</code> against <code>=0</code> in the image:
+  the same showers; the surfaces within 5 × 10⁻⁶ in cells; pion yields within 1.2 × 10⁻⁷,
+  ⟨p<sub>T</sub>⟩ within 4 × 10⁻⁷, v₂ within 6 × 10⁻⁶; the wake within 0.002 % per event (rms
+  0.0007 %). A jet event of one job alone takes 4.06 instead of 4.33 s. In a container:
+  <code>docker run -e MUSIC_VISCOUS_FUSED=1</code> or <code>apptainer exec --env MUSIC_VISCOUS_FUSED=1</code>. It is
+  an environment variable, so neither the job's <code>.json</code> nor <code>campaign.env</code> records it: note it
+  with the campaign, and use one setting for all its jobs.</li>
 <li><code>MUSIC_VISCOUS_FUSED=0</code> runs the four kernels, <code>=check</code> compares every substep and prints
   the number of floats that differ (0 expected).</li>
 </ul>

@@ -3698,6 +3698,12 @@ values.</p>
 <td>the ideal step −32 %, 2,190 → 2,620 events/h on top of the two above; float rounding (yields within 2 × 10⁻⁷)</td>
 </tr>
 <tr>
+<td><code>MUSIC_VISCOUS_FUSED=1</code></td>
+<td>the job's environment (CUDA), in a build that keeps the four viscous kernels: the production images, an RTX box's source build. In a container: <code>docker run -e MUSIC_VISCOUS_FUSED=1</code>, <code>apptainer exec --env MUSIC_VISCOUS_FUSED=1</code></td>
+<td>the viscous update as one kernel without the build's self-test (a source build with nvcc 13.0 runs it already, with the same bits)</td>
+<td>GPU time per jet event −17 % on the GB10, −7 % on an RTX 3090; float rounding: in the <code>cu130</code> image the surfaces agree within 5 × 10⁻⁶ in cells, the yields within 2 × 10⁻⁷, the wake within 0.002 % per event. Not recorded in the job's files: note it with the campaign</td>
+</tr>
+<tr>
 <td><code>--eloss-threads N</code></td>
 <td><code>run_prod_jet.py</code> (off), <code>run_prod_oo_isr.py</code> (<strong>on</strong>: −1, all <code>OMP_NUM_THREADS</code>) (XML <code>&lt;Eloss&gt;&lt;nThreads&gt;</code>)</td>
 <td>an event's showers in parallel; the result does not depend on N, but differs from serial</td>
@@ -3718,7 +3724,8 @@ With one job per GPU, a discrete GPU that has capacity to spare (an RTX 3090 box
 sharing a GPU that is already 80–95 % busy (the GB10, whose kernels are bound by the memory
 rate), leave them off: they put more work on the GPU and the events/h do not change
 (<a href="../../about/gpu/#one-job-alone">the rule and the numbers</a>).
-<code>--active-region-jet</code> and <code>--face-flux</code> are the other kind: they take work off the GPU, so they
+<code>--active-region-jet</code>, <code>--face-flux</code> and, in a build that keeps the four viscous kernels,
+<code>MUSIC_VISCOUS_FUSED=1</code> are the other kind: they take work off the GPU, so they
 pay most where several jobs share one
 (<a href="../../about/gpu/#less-work-per-step">details</a>).</p>
 <h2 id="less-work-or-smaller-files-per-event">Less work or smaller files per event<a class="headerlink" href="#less-work-or-smaller-files-per-event" title="Permanent link">¶</a></h2>
