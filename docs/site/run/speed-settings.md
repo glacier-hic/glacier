@@ -82,7 +82,7 @@ With one job per GPU, a discrete GPU that has capacity to spare (an RTX 3090 box
 4.6 → 2.8 s), few or slow CPU cores per GPU, or a Mac, turn them on. With several jobs
 sharing a GPU that is already 80–95 % busy (the GB10, whose kernels are bound by the memory
 rate), leave them off: they put more work on the GPU and the events/h do not change
-([the rule and the numbers](../about/gpu.md#throughput-per-machine)).
+([the rule and the numbers](../about/gpu.md#one-job-alone)).
 `--active-region-jet` and `--face-flux` are the other kind: they take work off the GPU, so they
 pay most where several jobs share one
 ([details](../about/gpu.md#less-work-per-step)).
