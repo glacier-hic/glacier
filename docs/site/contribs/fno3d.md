@@ -76,11 +76,11 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
 
 - **glacierfno**, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D
   neuraloperator (PyPI's `neuraloperator` has no 4D models and does not work). The `js_fno`
-  install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.5.0`).
+  install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.6.0`).
   For an existing environment (after pyglacier, which glacierfno requires):
 
     ```bash
-    REF=glacier-v0.5.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
+    REF=glacier-v0.6.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
     pip install "glacierfno[osdf] @ git+$REPO@$REF#subdirectory=python" \
                 "neuraloperator @ git+$REPO@$REF#subdirectory=external/neuraloperator-4d-2.0.0"
     ```
@@ -239,7 +239,7 @@ source build at glacier `main` or the next image.
 
 ### On a Mac (the Mac wheel, from 1.3)
 
-The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose `FnoPredictor` runs the
+The Mac wheel installs the FNO by default: glacierfno (0.6.0 with GLACIER 1.4.0, 0.5.0 with 1.3.0), whose `FnoPredictor` runs the
 network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's
 PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the
 PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run

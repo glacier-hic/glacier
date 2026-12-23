@@ -33,7 +33,7 @@ CONDA_PREFIX="${2:-${HOME}/miniconda3}"
 # that goes with this GLACIER (glacier-ml-fno's tag).  PyPI's neuraloperator does not build the 4D
 # models, so the fork from the same tag replaces it.
 GLACIER_ML_FNO_REPO="https://github.com/glacier-hic/glacier-ml-fno.git"
-GLACIER_ML_FNO_REF="glacier-v0.5.0"
+GLACIER_ML_FNO_REF="glacier-v0.6.0"
 
 # ---------------------------------------------------------------------------
 # The CUDA version: from the NVIDIA driver, not from an installed nvcc.  The environment brings

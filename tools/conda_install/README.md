@@ -101,7 +101,7 @@ In this order (conda packages from conda-forge; `mamba` is used when available):
 | pip | pelicanfs ≥ 1.4 with `aiowebdav2<1` (1.0 breaks pelicanfs 1.5's listing), uproot ≥ 5, awkward ≥ 2, pyvista, imageio, imageio-ffmpeg | all |
 | MLX (pip) | `mlx>=0.30` (pinned: 0.32.3), Apple Silicon only | all |
 | glacier | `pip install -e` of pyglacier (`python/`) and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d), when run from a glacier checkout | all |
-| glacierfno (pip) | glacier-ml-fno's inference package with its `osdf` extra (and `mlx` on Apple Silicon), and its 4D fork of neuraloperator, both from GitHub at `GLACIER_ML_FNO_REF` (`glacier-v0.5.0`). PyPI's `neuraloperator` does not build the 4D models, so it is not installed. After pyglacier, which glacierfno requires. | minimal scripts |
+| glacierfno (pip) | glacier-ml-fno's inference package with its `osdf` extra (and `mlx` on Apple Silicon), and its 4D fork of neuraloperator, both from GitHub at `GLACIER_ML_FNO_REF` (`glacier-v0.6.0`). PyPI's `neuraloperator` does not build the 4D models, so it is not installed. After pyglacier, which glacierfno requires. | minimal scripts |
 
 pip always runs with the new env's own Python, so an active venv elsewhere on `PATH` is
 left alone.
