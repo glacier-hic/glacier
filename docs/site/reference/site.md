@@ -40,7 +40,13 @@ static site into `_site/` and stop on any broken link or anchor:
   option in the first column without its value. Do not put code in a column heading: it
   cannot wrap and pins that column's width. Other table classes in `extra.css`:
   `changes-table` (fixed column widths, for the change tables), `wrap-first`, `last-wide`,
-  `all-code`. Check the result in a 1280–1440 px wide window.
+  `all-code`. Check the result in a 1280–1440 px wide window. Inside an admonition or a
+  collapsible box the div wrapper does not work: give the class to the box instead,
+  `??? note dense-table "Title"`.
+- **Measurements that newer ones have replaced go into a collapsed box** (`??? note "…, month
+  and year"`), under a line or a table with the current numbers, so that the page leads with
+  what holds today and the older numbers stay one click away. Keep a raw HTML figure outside
+  the box.
 - Available features include admonitions (`!!! note`), content tabs (`=== "Docker"`), Mermaid
   diagrams, and math (`\( … \)`). See the
   [Material reference](https://squidfunk.github.io/mkdocs-material/reference/).
