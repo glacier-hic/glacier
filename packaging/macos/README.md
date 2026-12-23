@@ -62,7 +62,7 @@ and the line that activates the environment. Then, line by line, the analyses
 analysis:
 
 ```bash
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-examples ~/glacier-work
 cd ~/glacier-work/examples/pythonic && python oo_workflow.py --events 1 --outdir ~/glacier-work/out_oo
@@ -530,14 +530,16 @@ PyFnoHydro3d come with the wheel, no PyTorch. Fetch a trained model once, then r
 FNO with glacier-contrib's driver (from a clone at its release tag):
 
 ```bash
-glacier-fetch-data fno MV_s2                     # 1.2 GB into ~/Library/Caches/xscape/fno
-git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+glacier-fetch-data fno U800_s2                   # 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.4.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
-python run_fno_live.py --run ~/Library/Caches/xscape/fno/MV_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
+python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune) and freezes
-out ideally (no δf): the website's 3+1D FNO hydro page has the details and the validation.
+`U800_s2` is the default run (from 1.4); `glacier-fetch-data fno` alone lists the others. A run
+holds only for its training setup (Au+Au 0–10 % at 200 GeV for `U800_s2`, this tune). From 1.4
+the viscous corrections (δf) are rebuilt from the predicted evolution by default; `--no-viscous`
+gives the ideal surface. The website's 3+1D FNO hydro page has the details and the validation.
 
 **X-SCAPE's test XMLs** (`xscape.TREE / "config"`), with `glacier-run`:
 
