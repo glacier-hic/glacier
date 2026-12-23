@@ -72,6 +72,7 @@ values.
 | `--active-region 1e-5` | `run_prod.py`, `run_prod_jet.py`, `run_prod_oo_isr.py` (XML `<active_region_eps>`) | the GPU evolves only the blocks near matter and keeps the vacuum frozen | GPU time ×0.69 (Au+Au), ×0.47 (O+O); wake energy per event changes by ~0.8 % |
 | `--active-region-jet` | `run_prod_jet.py`, with `--hadrons-only` or `--particlize-only` (XML: `<active_region_eps>`, `<active_region_halo>` in MUSIC_2's own block) | the jet leg evolves only the blocks near its freeze-out surface (`0.1`: within 4 cells of e > 0.1 GeV/fm³, 46 % of them) and still starts from the background's checkpoint; the background is not touched | GPU time per jet event 2.01 → 1.17 s, 1,370 → 2,190 events/h (5 jobs sharing a GB10); the same showers, the wake within 0.03 % per event |
 | `--face-flux` | `run_prod_jet.py`, `run_prod_jet_single.py` (XML `<kt_face_flux>`) | the KT flux through every face computed once instead of once in each of its two cells (3+1D, CUDA; slower on a Mac, leave it off there) | the ideal step −32 %, 2,190 → 2,620 events/h on top of the two above; float rounding (yields within 2 × 10⁻⁷) |
+| `MUSIC_VISCOUS_FUSED=1` | the job's environment (CUDA), in a build that keeps the four viscous kernels: the production images, an RTX box's source build. In a container: `docker run -e MUSIC_VISCOUS_FUSED=1`, `apptainer exec --env MUSIC_VISCOUS_FUSED=1` | the viscous update as one kernel without the build's self-test (a source build with nvcc 13.0 runs it already, with the same bits) | GPU time per jet event −17 % on the GB10, −7 % on an RTX 3090; float rounding: in the `cu130` image the surfaces agree within 5 × 10⁻⁶ in cells, the yields within 2 × 10⁻⁷, the wake within 0.002 % per event. Not recorded in the job's files: note it with the campaign |
 | `--eloss-threads N` | `run_prod_jet.py` (off), `run_prod_oo_isr.py` (**on**: −1, all `OMP_NUM_THREADS`) (XML `<Eloss><nThreads>`) | an event's showers in parallel; the result does not depend on N, but differs from serial | depends on the showers per event |
 | `--fs-gpu`, `--fs-dim-phip N` | `run_prod_jet_single.py`, 2+1D chain (XML `<FreestreamMilne><gpu>`, `<dim_phip>`) | free streaming on the GPU; fewer directions of its angular integral (100 instead of 500 in `AuAu_SIMS_2d_AA22.xml`) | 0.19 → 0.06 s per medium (M3 Max) |
 
@@ -83,7 +84,8 @@ With one job per GPU, a discrete GPU that has capacity to spare (an RTX 3090 box
 sharing a GPU that is already 80–95 % busy (the GB10, whose kernels are bound by the memory
 rate), leave them off: they put more work on the GPU and the events/h do not change
 ([the rule and the numbers](../about/gpu.md#one-job-alone)).
-`--active-region-jet` and `--face-flux` are the other kind: they take work off the GPU, so they
+`--active-region-jet`, `--face-flux` and, in a build that keeps the four viscous kernels,
+`MUSIC_VISCOUS_FUSED=1` are the other kind: they take work off the GPU, so they
 pay most where several jobs share one
 ([details](../about/gpu.md#less-work-per-step)).
 
