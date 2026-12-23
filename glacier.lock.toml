@@ -16,7 +16,7 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
-commit = "f9c4f5e019ad92cc7a971400da06fd112b3a319e"
+commit = "521cb3c5c1fb79089982f19760e07d5d45616520"
 path = "external/xscape"
 
 [components.music4gpu]
@@ -64,7 +64,7 @@ path = "external/xscape/external_packages/freestream-milne"
 # until 2.0.
 repo = "https://github.com/glacier-hic/glacier-contrib.git"
 ref = "glacier"
-commit = "4a96b7aacbaffd113f2f6ba5953ed03fed4094bc"
+commit = "eff2b269908dcc0a003efac4e4fecb823b1773f1"
 path = "external/glacier-contrib"
 old_paths = ["external/xscape/external_packages/js-contrib"]
 

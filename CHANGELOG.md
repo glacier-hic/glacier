@@ -107,14 +107,18 @@ stack was js-contrib's: its release notes are in
 - **The FNO route too** (glacier-contrib `4027b0b`, glacier-hic/glacier-contrib#122: `run_fno_live.py`, `hadronize_evolution.py`):
   `--uncorrelated-sampling`, and its hadron files record `iss_sampling`.
 
-- **X-SCAPE pinned at `f9c4f5e`** (glacier-hic/X-SCAPE#16, #17, #18) and **MUSIC4GPU at
-  `be68a30`** (glacier-hic/MUSIC4GPU#33 to #38): the entries of this section that name those
-  pull requests. The regression gate on the GB10 (2026-12-22): all tests pass, and the short
-  productions give the data of the build before bit for bit in every job in which that
-  build's Milne flag read 0 (see Fixed).
-- **glacier-contrib pinned at `4a96b7a`**: its FastHydro tests find X-SCAPE's main XML in the
-  glacier-contrib layout, so the one test of the gate's level 1 that had failed since the
-  contribs moved out of X-SCAPE's tree passes.
+- **X-SCAPE pinned at `521cb3c`** (glacier-hic/X-SCAPE#16, #17, #18, and #19: the start-up
+  banner's GLACIER version 1.4.0) and **MUSIC4GPU at `be68a30`, its release `v1.5gpu`**
+  (glacier-hic/MUSIC4GPU#33 to #38; Zenodo 10.5281/zenodo.25548526, all versions
+  10.5281/zenodo.25202789): the entries of this section that name those pull requests. The
+  regression gate on the GB10 (2026-12-22): all tests pass, and the short productions give
+  the data of the build before bit for bit in every job in which that build's Milne flag
+  read 0 (see Fixed).
+- **glacier-contrib pinned at its release 1.4.0** (`eff2b26`, glacier-hic/glacier-contrib#127;
+  the tag `glacier-v1.4.0` and its wheel come with this release). Since `31955c5` also:
+  FastHydro's tests find X-SCAPE's main XML in the glacier-contrib layout (`4a96b7a`), so the
+  one test of the gate's level 1 that had failed since the contribs moved out of X-SCAPE's
+  tree passes.
 
 ### The `js_fno` environment (`tools/conda_install`)
 
