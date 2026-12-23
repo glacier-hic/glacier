@@ -14,9 +14,9 @@ You do **not** need Xcode, Homebrew, conda, Docker or an Apple developer account
 
 Releases
 
-The wheels are attached to the [glacier releases](https://github.com/glacier-hic/glacier/releases). The current release is **v1.3.0**; check that page for the latest. Each release carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 168 MB), the `pyglacier` wheel (the Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every package of the environment with its exact version and checksum. You install from the lock file, so every Mac gets exactly the same software.
+The wheels are attached to the [glacier releases](https://github.com/glacier-hic/glacier/releases). The current release is **v1.4.0**; check that page for the latest. Each release carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 168 MB), the `pyglacier` wheel (the Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every package of the environment with its exact version and checksum. You install from the lock file, so every Mac gets exactly the same software.
 
-**Version numbers:** a release has GLACIER's number (glacier-macos 1.3.0 = glacier `v1.3.0` = pyglacier 1.3.0), the same number as the production containers of that release (`cu126-v1.3.0`, `cu130-v1.3.0`, `cu124-v1.3.0`), which are built from the same manifest. GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape` and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
+**Version numbers:** a release has GLACIER's number (glacier-macos 1.4.0 = glacier `v1.4.0` = pyglacier 1.4.0), the same number as the production containers of that release (`cu126-v1.4.0`, `cu130-v1.4.0`, `cu124-v1.4.0`), which are built from the same manifest. GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape` and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
 
 ### Pasting commands into the Terminal (zsh)
 
@@ -44,7 +44,7 @@ The script, [`install.sh`](https://github.com/glacier-hic/glacier/blob/main/pack
 It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded) and ends with `GLACIER VER is installed in ...` and the line that activates the environment. Then, line by line, the analyses, your first event and its analysis (steps 5 and 6):
 
 ```bash
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
@@ -53,7 +53,7 @@ cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~
 
 The `source` line is the one the script printed; it is needed in every new Terminal window. The clone of the analyses is needed once.
 
-Options go after `sh -s --`, for example `... | sh -s -- --version 1.3.0 --examples ~/glacier-work`:
+Options go after `sh -s --`, for example `... | sh -s -- --version 1.4.0 --examples ~/glacier-work`:
 
 | option                      | does                                                                                                    |
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -82,7 +82,7 @@ Then open a new Terminal window (or run `source ~/.local/bin/env`) so that `uv` 
 `VER` is the latest release on the [Releases page](https://github.com/glacier-hic/glacier/releases).
 
 ```bash
-VER=1.3.0
+VER=1.4.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -94,7 +94,7 @@ uv downloads Python 3.13 and about 200 MB of packages, which takes seconds to a 
 
 - `--managed-python` makes uv use its own Python, never one from Homebrew, conda or python.org that happens to be installed, so nothing outside the environment is used.
 - `uv pip sync` installs exactly what the lock lists, hash-checked, and removes anything else.
-- `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where you use X-SCAPE. Your prompt then starts with `(glacier-1.3.0)`.
+- `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where you use X-SCAPE. Your prompt then starts with `(glacier-1.4.0)`.
 
 ## Step 3: fetch the LBT tables
 

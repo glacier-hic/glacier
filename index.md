@@ -49,20 +49,20 @@ Each block below goes line by line from nothing to an analysed event: the softwa
 **Linux + NVIDIA GPU (container):**
 
 ```bash
-docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0
+docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
 # the production drivers and their XMLs, copied out of the image (once): work/production
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 glacier-examples /work
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 glacier-examples /work
 # one Au+Au event with a jet on the GPU, from that XML: the hadron files to work/out_auau
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 \
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 \
   glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 # its analysis, from the glacier-analysis clone (no GPU needed)
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 python analysis/tutorials/first_event.py /work/out_auau
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
 Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis clone, your copy of the production drivers and their XMLs (`work/production/`; the image's own tree is read-only), and the event's hadron files. The event runs from the XML in that copy, `work/production/config/AuAu_JS_tune_AA22_3d.xml`: change a setting there and run again. `glacier-prod jet` runs the one-stage driver from any folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
@@ -71,7 +71,7 @@ Everything lands in `./work/`, which the container sees as `/work`: the glacier-
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
@@ -89,7 +89,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on [the Releases page](https://github.com/glacier-hic/glacier/releases), `glacier-fetch-data lbt` fetches the LBT tables (240 MB) and `glacier-selftest` checks the environment:
 
 ```bash
-VER=1.3.0
+VER=1.4.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -106,13 +106,13 @@ Next: the 3+1D FNO hydro on the Mac (1.3)
 The wheel also runs a trained 3+1D Fourier neural operator as the hydro of a job, on the Mac's GPU with MLX (no PyTorch): MUSIC's string stage, the FNO's evolution, freeze-out and hadrons, a few seconds per Au+Au event. Fetch a model once (1.2 GB) and run glacier-contrib's driver:
 
 ```bash
-glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2
-git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+glacier-fetch-data fno U800_s2
+git clone -b glacier-v1.4.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-`U800_s2` is the default run. It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune). With 1.3.0 it freezes out ideally; the viscous rebuild, on by default at glacier `main`, comes with the next release: [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#on-a-mac-the-mac-wheel-from-13).
+`U800_s2` is the default run (`glacier-fetch-data fno` alone lists the others). It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune). From 1.4.0 the viscous corrections are rebuilt from the predicted evolution by default (`--no-viscous` gives the ideal surface of 1.3.0): [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#on-a-mac-the-mac-wheel-from-13).
 
 **Source build:**
 
@@ -203,6 +203,6 @@ The physics behind each box is explained in [The physics](https://glacier-hic.gi
 
 Status
 
-GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch: X-SCAPE 2.1.1 with the back-ported fixes and features of the 3.0 release candidate), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.3.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.3.0` etc. See [Repositories and versions](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components, and [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md) for the modules on top.
+GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch: X-SCAPE 2.1.1 with the back-ported fixes and features of the 3.0 release candidate), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.4.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.4.0` etc. See [Repositories and versions](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components, and [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md) for the modules on top.
 
 GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What changed and when: the [GLACIER changelog](https://glacier-hic.github.io/glacier/reference/changelog/index.md), [X-SCAPE and package changes](https://glacier-hic.github.io/glacier/reference/changes/index.md), the [CHANGELOG](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md) and js-contrib's [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md); the documentation of js-contrib v1.9 and earlier stays at [jhputschke.github.io/js-contrib](https://jhputschke.github.io/js-contrib/).

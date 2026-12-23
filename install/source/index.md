@@ -33,7 +33,7 @@ git clone https://github.com/glacier-hic/glacier.git
 cd glacier
 ```
 
-A tagged release (`git checkout v1.3.0`) pins the stack of that release; `main` is the latest tested stack.
+A tagged release (`git checkout v1.4.0`) pins the stack of that release; `main` is the latest tested stack.
 
 ## 2. Create the `js_fno` environment
 
@@ -74,7 +74,7 @@ The dry run prints `[PASS]`/`[FAIL]`/`[WARN]` per package and ends with `All che
 | analysis and tests  | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio                                                                                                                                                                                                                                                       |
 | MLX                 | Apple Silicon only                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | glacier             | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d)                                                                                                                                                                                                                                                                                                                             |
-| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.5.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md))                                                                                                                              |
+| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.6.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md))                                                                                                                              |
 
 The CUDA version comes from the driver, not from an `nvcc` on the system: a driver for CUDA 13 (R580 on: the GB10, GH200, Blackwell) gets 13.0 (`cu130`), one for CUDA 12.x gets 12.9 (`cu129`): the newest CUDA 12 whose nvcc takes GCC 14, which ROOT 6.36 needs (PyTorch 2.13 has `cu129` wheels; 2.14 only `cu126`, whose nvcc needs GCC 13). CUDA's minor-version compatibility runs 12.9 on any 12.x driver, e.g. R550 (CUDA 12.4). MUSIC and PyTorch then use one CUDA runtime, so they import in either order.
 

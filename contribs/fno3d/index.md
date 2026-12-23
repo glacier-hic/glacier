@@ -44,10 +44,10 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
   pip install -e "external/glacier-contrib[fno]"
   ```
 
-- **glacierfno**, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D neuraloperator (PyPI's `neuraloperator` has no 4D models and does not work). The `js_fno` install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.5.0`). For an existing environment (after pyglacier, which glacierfno requires):
+- **glacierfno**, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D neuraloperator (PyPI's `neuraloperator` has no 4D models and does not work). The `js_fno` install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.6.0`). For an existing environment (after pyglacier, which glacierfno requires):
 
   ```bash
-  REF=glacier-v0.5.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
+  REF=glacier-v0.6.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
   pip install "glacierfno[osdf] @ git+$REPO@$REF#subdirectory=python" \
               "neuraloperator @ git+$REPO@$REF#subdirectory=external/neuraloperator-4d-2.0.0"
   ```
@@ -170,16 +170,16 @@ The 0.5.0 image is built on `glacier-prod:cu130-v1.3.0` (and `cu126-v1.3.0`), so
 
 ### On a Mac (the Mac wheel, from 1.3)
 
-The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose `FnoPredictor` runs the network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run glacier-contrib's driver from a clone at its release tag:
+The Mac wheel installs the FNO by default: glacierfno (0.6.0 with GLACIER 1.4.0, 0.5.0 with 1.3.0), whose `FnoPredictor` runs the network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run glacier-contrib's driver from a clone at its release tag:
 
 ```bash
-glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
-git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+glacier-fetch-data fno U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.4.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-The 1.3.0 wheel's glacierfno knows the runs `MV_s2` and `U_s2` by name; the newer ones go by their OSDF folder, as above (from the next release `glacier-fetch-data fno U800_s2`). Its PyFnoHydro3d predates the viscous rebuild, so its surfaces are ideal.
+`glacier-fetch-data fno` alone lists the runs: `U800_s2` (the default), `U400_s2`, `MX400_s1`, `U_s2` and `MV_s2` with 1.4.0's glacierfno 0.6.0. The 1.3.0 wheel's glacierfno knows only `MV_s2` and `U_s2` by name (a newer run by its OSDF folder, `osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2`), and its PyFnoHydro3d predates the viscous rebuild, so its surfaces are ideal.
 
 In a **source build on a Mac** (`js_fno`, no wheel), `glacier-fetch-data` isn't there: glacierfno's own `glacierfno-fetch U800_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/U800_s2`, and `run_fno_live.py` from `external/glacier-contrib` takes `--run DIR/U800_s2` (the viscous rebuild on by default).
 

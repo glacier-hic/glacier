@@ -3953,9 +3953,9 @@ evolution by default (<a href="#viscous-corrections-the-default">Viscous correct
 <li>
 <p><strong>glacierfno</strong>, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D
   neuraloperator (PyPI's <code>neuraloperator</code> has no 4D models and does not work). The <code>js_fno</code>
-  install scripts install both from glacier-ml-fno's release for this GLACIER (<code>glacier-v0.5.0</code>).
+  install scripts install both from glacier-ml-fno's release for this GLACIER (<code>glacier-v0.6.0</code>).
   For an existing environment (after pyglacier, which glacierfno requires):</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">REF</span><span class="o">=</span>glacier-v0.5.0<span class="p">;</span><span class="w"> </span><span class="nv">REPO</span><span class="o">=</span>https://github.com/glacier-hic/glacier-ml-fno.git
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">REF</span><span class="o">=</span>glacier-v0.6.0<span class="p">;</span><span class="w"> </span><span class="nv">REPO</span><span class="o">=</span>https://github.com/glacier-hic/glacier-ml-fno.git
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"glacierfno[osdf] @ git+</span><span class="nv">$REPO</span><span class="s2">@</span><span class="nv">$REF</span><span class="s2">#subdirectory=python"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">            </span><span class="s2">"neuraloperator @ git+</span><span class="nv">$REPO</span><span class="s2">@</span><span class="nv">$REF</span><span class="s2">#subdirectory=external/neuraloperator-4d-2.0.0"</span>
 </code></pre></div>
@@ -4186,19 +4186,21 @@ since 0.5.0 drop the <code>glacier-</code> prefix; the 0.4.0 image was <code>cu1
 image predates the viscous rebuild: its surfaces are ideal, as before; the rebuild needs a
 source build at glacier <code>main</code> or the next image.</p>
 <h3 id="on-a-mac-the-mac-wheel-from-13">On a Mac (the Mac wheel, from 1.3)<a class="headerlink" href="#on-a-mac-the-mac-wheel-from-13" title="Permanent link">¶</a></h3>
-<p>The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose <code>FnoPredictor</code> runs the
+<p>The Mac wheel installs the FNO by default: glacierfno (0.6.0 with GLACIER 1.4.0, 0.5.0 with 1.3.0), whose <code>FnoPredictor</code> runs the
 network on MLX on Metal (no PyTorch: <code>backend='auto'</code> picks MLX on a Mac), and glacier-contrib's
 PyFnoHydro3d. The model's weights come as <code>best_model.safetensors</code>, converted once from the
 PyTorch checkpoint and checked against it (<code>glacierfno-export-mlx</code>); fetch one, then run
 glacier-contrib's driver from a clone at its release tag:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2<span class="w">   </span><span class="c1"># 1.2 GB into ~/Library/Caches/xscape/fno</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>glacier-v1.3.0<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib.git<span class="w"> </span>~/glacier-work/glacier-contrib
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>glacier-fetch-data<span class="w"> </span>fno<span class="w"> </span>U800_s2<span class="w">   </span><span class="c1"># 1.2 GB into ~/Library/Caches/xscape/fno</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>glacier-v1.4.0<span class="w"> </span>https://github.com/glacier-hic/glacier-contrib.git<span class="w"> </span>~/glacier-work/glacier-contrib
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">cd</span><span class="w"> </span>~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>python<span class="w"> </span>run_fno_live.py<span class="w"> </span>--run<span class="w"> </span>~/Library/Caches/xscape/fno/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">2</span><span class="w"> </span>--string-gpu<span class="w"> </span>--out-dir<span class="w"> </span>~/glacier-work/fno_live
 </code></pre></div>
-<p>The 1.3.0 wheel's glacierfno knows the runs <code>MV_s2</code> and <code>U_s2</code> by name; the newer ones go by their
-OSDF folder, as above (from the next release <code>glacier-fetch-data fno U800_s2</code>). Its PyFnoHydro3d
-predates the viscous rebuild, so its surfaces are ideal.</p>
+<p><code>glacier-fetch-data fno</code> alone lists the runs: <code>U800_s2</code> (the default), <code>U400_s2</code>, <code>MX400_s1</code>,
+<code>U_s2</code> and <code>MV_s2</code> with 1.4.0's glacierfno 0.6.0. The 1.3.0 wheel's glacierfno knows only <code>MV_s2</code>
+and <code>U_s2</code> by name (a newer run by its OSDF folder,
+<code>osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2</code>), and its PyFnoHydro3d predates
+the viscous rebuild, so its surfaces are ideal.</p>
 <p>In a <strong>source build on a Mac</strong> (<code>js_fno</code>, no wheel), <code>glacier-fetch-data</code> isn't there: glacierfno's
 own <code>glacierfno-fetch U800_s2 --cache-dir DIR</code> fetches the same MLX weights into <code>DIR/U800_s2</code>, and
 <code>run_fno_live.py</code> from <code>external/glacier-contrib</code> takes <code>--run DIR/U800_s2</code> (the viscous rebuild

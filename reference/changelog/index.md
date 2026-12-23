@@ -2,10 +2,18 @@
 
 GLACIER's own changes, release by release, newest first, starting with what is on `main` and not yet released. The full entries are in [`CHANGELOG.md`](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md). What changed in X-SCAPE and the packages GLACIER pins (MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, the LBT tables), each change with what it does to the output, is on [X-SCAPE and package changes](https://glacier-hic.github.io/glacier/reference/changes/index.md).
 
-## Unreleased (main, since 1.3.0)
+## Unreleased (main, since 1.4.0)
 
-The default MUSIC route gives the same files as 1.3.0; the FNO route gives the same files and is faster; two GPU searches of the freeze-out surface are opt-in:
+Nothing yet.
 
+## 1.4.0 (2026-12-22)
+
+Against 1.3.0 the jets' results change and hadron samples are other draws of the same distributions; MUSIC's hydro has no new default. With MUSIC4GPU `v1.5gpu`, glacier-contrib 1.4.0 and glacierfno 0.6.0:
+
+- **The jets' medium:** between the ηs grid points of a stored hydro evolution the flow velocity is interpolated in Milne components (X-SCAPE #15). Matter, LBT and the liquefier read that medium, so showers differ event by event from 1.3.0's; hadrons made from a stored evolution have dN/dη within 1.3 % of MUSIC's up to |η| = 3 and v₂, v₃ within 1 %.
+- **iSS samples correlated by default:** the same distributions (every observable within 0.3 % over 400 Au+Au events), other draws, the same hadrons at any thread count; `--uncorrelated-sampling` continues a campaign begun with the conventional sampling.
+- **Viscous corrections on the FNO route, by default:** πμν and Π rebuilt from the predicted evolution (X-SCAPE `HistoryViscous`), so iSS applies δf; against MUSIC from the same strings yields and ⟨pT⟩ within 0.5 %, v₂{2} −2.7 ± 0.9 %; `--no-viscous` gives the ideal surface. `U800_s2` is the default run ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-the-default)).
+- **iSS 40–60 % less time per surface, the same hadrons** (glacier-hic/iSS#2): the yields per thermodynamic state of the surface instead of per cell.
 - **The FNO route's freeze-out surface, 2–5× faster, same output:** `SurfaceFinder` reads the node temperatures and the interpolation straight from the stored records (X-SCAPE `d9b7df1`, #8), and PyFnoHydro3d's cells get their field names once. Per event at 5 threads: GB10 1.02 → 0.47 s, M3 Max 1.43 → 0.40 s.
 - **The FNO route's load in one compiled pass, same output:** T, P and s from the EoS and the speed limit in one pass (`pyglacier` `store_fluid_cells_with_eos_3d`, `speed_above`; glacier-contrib #121). Per event: GB10 0.78 → 0.24 s, M3 Max 0.88 → 0.16 s; 4 FNO jet jobs on the GB10 1,519 → 1,706 events/h.
 - **Opt-in: MUSIC's freeze-out surface on the GPU** (`--surface-gpu` in the four MUSIC drivers, `<Hydro><MUSIC><freeze_out_surface_gpu>1`; MUSIC4GPU FreezeoutGPU, Metal and CUDA): the same cells as the CPU search in every check, the energy through the surface within 2.3e-7, Cornelius in float. 0.20–0.24 s instead of 1–3 s per event; one job 4.9 → 4.0 s per event on the GB10, but no more events per hour when 4 jobs share the GPU, so it stays off by default. Not bit-identical with CPU-surface files: one setting per campaign.
@@ -19,9 +27,8 @@ The default MUSIC route gives the same files as 1.3.0; the FNO route gives the s
 - **`js_fno`:** its own CUDA at PyTorch's version (13.0 or 12.9, from the driver), GCC 14 and ROOT 6.36; glacierfno and pelicanfs installed by default; on macOS conda-forge only, PyTorch from conda-forge, `--preset metal-conda`.
 - **Build presets:** X-SCAPE's own HepMC writers are no longer built (`cuda`, `metal`, `cpu`), as in the production image; HepMC3 files come from `glacier-to-hepmc3`.
 - **Docs:** [Speed settings](https://glacier-hic.github.io/glacier/run/speed-settings/index.md), every setting that makes a production faster, on or off by default; the GPU page and the 3+1D FNO page with the December measurements; the analyses in a source build need no `use_tree.sh`.
-- **In review, not yet on main:** iSS's yields by thermodynamic state (glacier-hic/iSS#2): the same hadrons bit for bit, iSS 1.4–2× faster per surface (GB10: 40 samples at 1 thread 2.2–2.6 → 1.0–1.3 s; correlated at 5 threads 0.84 → 0.42–0.57 s).
 
-The details are in the CHANGELOG's Unreleased section.
+The details are in the CHANGELOG's 1.4.0 section.
 
 ## 1.3.0 (2026-12-18)
 

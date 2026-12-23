@@ -58,7 +58,7 @@ env/setup_analysis_env.sh
 The script
 
 1. creates the venv (default `~/.venvs/glacier_analysis`; give another directory as the first argument). Re-running it on an existing venv updates it;
-1. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default `main`; `GLACIER_REF=v1.3.0` for a release), or takes your checkout with `--glacier DIR`;
+1. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default `main`; `GLACIER_REF=v1.4.0` for a release), or takes your checkout with `--glacier DIR`;
 1. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis` (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia` (Pythia's Python module, where a wheel exists), plus glacier-analysis's own `env/requirements_extra.txt`, about 1.6 GB in total. The production image and the Mac wheel install the same lists;
 1. downloads MUSIC's two hotQCD EoS tables (3.2 MB each, md5-checked) into the venv: EOS 91 (SMASH hadron list, the current productions) and EOS 9 (UrQMD, older files). It sets `MUSIC_EOS_TABLE` in its `activate` script to the EOS 9 file; the tools take the table of a file's EOS from the same directory. The pair files store the energy density, not the temperature; `jet_wake.ipynb`, `analysis/wake_*.py` and the visualization use the table to convert e → T;
 1. runs `env/check_env.py`.
@@ -124,7 +124,7 @@ The [image](https://glacier-hic.github.io/glacier/install/container/index.md) ha
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 \
+  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
@@ -248,7 +248,7 @@ The notebooks name the kernel they were saved with. If Jupyter asks, choose "Pyt
 The `pyglacier` package (with the `jetscape` shim) and the same analysis packages also come as a pure-Python wheel, part of every [glacier release](https://github.com/glacier-hic/glacier/releases). It installs on any platform, in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash
-VER=1.3.0
+VER=1.4.0
 uv pip install "pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 

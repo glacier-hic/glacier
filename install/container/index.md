@@ -34,7 +34,7 @@ Each tag is a multi-architecture manifest: `docker pull` and `apptainer pull` ta
 
 For a campaign, pin the image
 
-`cu126` is a **moving** tag: it always points at the latest build. For a production campaign take a fixed tag: a release's, `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`; the number is GLACIER's release, the same as the Mac wheel's), a dated one, `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images of different builds in one campaign, and record which image you used: the output files don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the components' commits it was built from. js-contrib's images up to v1.9 are `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
+`cu126` is a **moving** tag: it always points at the latest build. For a production campaign take a fixed tag: a release's, `cu126-v1.4.0` (`cu130-v1.4.0`, `cu124-v1.4.0`; the number is GLACIER's release, the same as the Mac wheel's), a dated one, `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images of different builds in one campaign, and record which image you used: the output files don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the components' commits it was built from. js-contrib's images up to v1.9 are `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
 
 ## 2. Pull the image and check it
 

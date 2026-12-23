@@ -76,20 +76,20 @@ Each block below goes line by line from nothing to an analysed event: the softwa
 **Linux + NVIDIA GPU (container):**
 
 ```bash
-docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0
+docker pull ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0
 mkdir -p work
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis   # the analyses (once)
 # the production drivers and their XMLs, copied out of the image (once): work/production
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 glacier-examples /work
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 glacier-examples /work
 # one Au+Au event with a jet on the GPU, from that XML: the hadron files to work/out_auau
 docker run --rm --gpus all --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 \
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 \
   glacier-prod jet --events 1 --seed 1 --user-xml /work/production/config/AuAu_JS_tune_AA22_3d.xml \
     --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir /work/out_auau
 # its analysis, from the glacier-analysis clone (no GPU needed)
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -w /work/glacier-analysis \
-  ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 python analysis/tutorials/first_event.py /work/out_auau
+  ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 python analysis/tutorials/first_event.py /work/out_auau
 ```
 
 Everything lands in `./work/`, which the container sees as `/work`: the glacier-analysis clone, your copy of the production drivers and their XMLs (`work/production/`; the image's own tree is read-only), and the event's hadron files. The event runs from the XML in that copy, `work/production/config/AuAu_JS_tune_AA22_3d.xml`: change a setting there and run again. `glacier-prod jet` runs the one-stage driver from any folder ([The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md)). Other CUDA versions, Apptainer and Jupyter: [Production container](https://glacier-hic.github.io/glacier/install/container/index.md).
@@ -98,7 +98,7 @@ Everything lands in `./work/`, which the container sees as `/work`: the glacier-
 
 ```bash
 curl -LsSf https://raw.githubusercontent.com/glacier-hic/glacier/main/packaging/macos/install.sh | sh
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
@@ -116,7 +116,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Then, in a new Terminal window (so that `uv` is found); `VER` is the latest release on [the Releases page](https://github.com/glacier-hic/glacier/releases), `glacier-fetch-data lbt` fetches the LBT tables (240 MB) and `glacier-selftest` checks the environment:
 
 ```bash
-VER=1.3.0
+VER=1.4.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -133,13 +133,13 @@ Next: the 3+1D FNO hydro on the Mac (1.3)
 The wheel also runs a trained 3+1D Fourier neural operator as the hydro of a job, on the Mac's GPU with MLX (no PyTorch): MUSIC's string stage, the FNO's evolution, freeze-out and hadrons, a few seconds per Au+Au event. Fetch a model once (1.2 GB) and run glacier-contrib's driver:
 
 ```bash
-glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2
-git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+glacier-fetch-data fno U800_s2
+git clone -b glacier-v1.4.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-`U800_s2` is the default run. It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune). With 1.3.0 it freezes out ideally; the viscous rebuild, on by default at glacier `main`, comes with the next release: [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#on-a-mac-the-mac-wheel-from-13).
+`U800_s2` is the default run (`glacier-fetch-data fno` alone lists the others). It holds only for the model's training setup (Au+Au 0–10 % at 200 GeV, this tune). From 1.4.0 the viscous corrections are rebuilt from the predicted evolution by default (`--no-viscous` gives the ideal surface of 1.3.0): [3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#on-a-mac-the-mac-wheel-from-13).
 
 **Source build:**
 
@@ -230,7 +230,7 @@ The physics behind each box is explained in [The physics](https://glacier-hic.gi
 
 Status
 
-GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch: X-SCAPE 2.1.1 with the back-ported fixes and features of the 3.0 release candidate), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.3.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.3.0` etc. See [Repositories and versions](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components, and [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md) for the modules on top.
+GLACIER pins every component in its manifest (`glacier.lock.toml`): X-SCAPE (its `glacier` branch: X-SCAPE 2.1.1 with the back-ported fixes and features of the 3.0 release candidate), MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, glacier-contrib and the LBT tables. The current release is **v1.4.0**; the Mac wheel, the `pyglacier` package and the production images carry its number: the images are tagged by CUDA version (`cu126`, `cu130`, `cu124`) and, per release, `cu126-v1.4.0` etc. See [Repositories and versions](https://glacier-hic.github.io/glacier/reference/contribs/index.md) for the full list of components, and [Contribs](https://glacier-hic.github.io/glacier/contribs/index.md) for the modules on top.
 
 GLACIER 1.0 contains everything of js-contrib up to its last release, v1.9, with identical production output (checked file by file on CUDA and Metal); these pages describe GLACIER. What changed and when: the [GLACIER changelog](https://glacier-hic.github.io/glacier/reference/changelog/index.md), [X-SCAPE and package changes](https://glacier-hic.github.io/glacier/reference/changes/index.md), the [CHANGELOG](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md) and js-contrib's [v1.9 release notes](https://github.com/glacier-hic/glacier/blob/main/docs/notes/RELEASE_v1.9.md); the documentation of js-contrib v1.9 and earlier stays at [jhputschke.github.io/js-contrib](https://jhputschke.github.io/js-contrib/).
 
@@ -354,7 +354,7 @@ Apptainer needs `--nv` for the GPU and `--pwd` for the working directory: it ign
 **Mac:**
 
 ```bash
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
@@ -640,7 +640,7 @@ Each tag is a multi-architecture manifest: `docker pull` and `apptainer pull` ta
 
 For a campaign, pin the image
 
-`cu126` is a **moving** tag: it always points at the latest build. For a production campaign take a fixed tag: a release's, `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`; the number is GLACIER's release, the same as the Mac wheel's), a dated one, `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images of different builds in one campaign, and record which image you used: the output files don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the components' commits it was built from. js-contrib's images up to v1.9 are `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
+`cu126` is a **moving** tag: it always points at the latest build. For a production campaign take a fixed tag: a release's, `cu126-v1.4.0` (`cu130-v1.4.0`, `cu124-v1.4.0`; the number is GLACIER's release, the same as the Mac wheel's), a dated one, `cu126-<YYYYMMDD>-<glacier commit>`, or the image digest, and use the same one on every machine. Physics fixes change results, so don't mix images of different builds in one campaign, and record which image you used: the output files don't say. The image's `/opt/X-SCAPE/BUILD_INFO.txt` lists the glacier commit and the components' commits it was built from. js-contrib's images up to v1.9 are `jhputschke/xscape-prod` on Docker Hub (`cu126-v1.9`, ...).
 
 ## 2. Pull the image and check it
 
@@ -983,9 +983,9 @@ You do **not** need Xcode, Homebrew, conda, Docker or an Apple developer account
 
 Releases
 
-The wheels are attached to the [glacier releases](https://github.com/glacier-hic/glacier/releases). The current release is **v1.3.0**; check that page for the latest. Each release carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 168 MB), the `pyglacier` wheel (the Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every package of the environment with its exact version and checksum. You install from the lock file, so every Mac gets exactly the same software.
+The wheels are attached to the [glacier releases](https://github.com/glacier-hic/glacier/releases). The current release is **v1.4.0**; check that page for the latest. Each release carries three files for the Mac: the `glacier-macos` wheel (X-SCAPE, 168 MB), the `pyglacier` wheel (the Python package), and a **lock file** `glacier-<version>-cp313.lock.txt`, which names every package of the environment with its exact version and checksum. You install from the lock file, so every Mac gets exactly the same software.
 
-**Version numbers:** a release has GLACIER's number (glacier-macos 1.3.0 = glacier `v1.3.0` = pyglacier 1.3.0), the same number as the production containers of that release (`cu126-v1.3.0`, `cu130-v1.3.0`, `cu124-v1.3.0`), which are built from the same manifest. GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape` and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
+**Version numbers:** a release has GLACIER's number (glacier-macos 1.4.0 = glacier `v1.4.0` = pyglacier 1.4.0), the same number as the production containers of that release (`cu126-v1.4.0`, `cu130-v1.4.0`, `cu124-v1.4.0`), which are built from the same manifest. GLACIER starts its own numbering at 1.0.0. Up to 1.9 the wheels were js-contrib's `xscape` and `pyjetscape`, on [jhputschke/xscape-macos](https://github.com/jhputschke/xscape-macos/releases) (xscape 1.9 = js-contrib `v1.9` = pyjetscape 1.9; 0.1.0 and 0.2.0 before that).
 
 ### Pasting commands into the Terminal (zsh)
 
@@ -1013,7 +1013,7 @@ The script, [`install.sh`](https://github.com/glacier-hic/glacier/blob/main/pack
 It takes a few minutes (93 s on an M3 Max with a fast connection, everything downloaded) and ends with `GLACIER VER is installed in ...` and the line that activates the environment. Then, line by line, the analyses, your first event and its analysis (steps 5 and 6):
 
 ```bash
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 glacier-examples ~/glacier-work
 git clone https://github.com/glacier-hic/glacier-analysis.git ~/glacier-work/glacier-analysis
 glacier-prod jet --events 1 --seed 1 --user-xml ~/glacier-work/production/config/AuAu_JS_tune_AA22_3d.xml --pthat-min 30 --pthat-max 40 --parton-ymax 1 --outdir ~/glacier-work/out_auau
@@ -1022,7 +1022,7 @@ cd ~/glacier-work/glacier-analysis && python analysis/tutorials/first_event.py ~
 
 The `source` line is the one the script printed; it is needed in every new Terminal window. The clone of the analyses is needed once.
 
-Options go after `sh -s --`, for example `... | sh -s -- --version 1.3.0 --examples ~/glacier-work`:
+Options go after `sh -s --`, for example `... | sh -s -- --version 1.4.0 --examples ~/glacier-work`:
 
 | option                      | does                                                                                                    |
 | --------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -1051,7 +1051,7 @@ Then open a new Terminal window (or run `source ~/.local/bin/env`) so that `uv` 
 `VER` is the latest release on the [Releases page](https://github.com/glacier-hic/glacier/releases).
 
 ```bash
-VER=1.3.0
+VER=1.4.0
 mkdir -p ~/glacier-work && cd ~/glacier-work
 curl -LO https://github.com/glacier-hic/glacier/releases/download/v$VER/glacier-$VER-cp313.lock.txt
 uv venv --managed-python ~/.venvs/glacier-$VER --python 3.13
@@ -1063,7 +1063,7 @@ uv downloads Python 3.13 and about 200 MB of packages, which takes seconds to a 
 
 - `--managed-python` makes uv use its own Python, never one from Homebrew, conda or python.org that happens to be installed, so nothing outside the environment is used.
 - `uv pip sync` installs exactly what the lock lists, hash-checked, and removes anything else.
-- `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where you use X-SCAPE. Your prompt then starts with `(glacier-1.3.0)`.
+- `source ~/.venvs/glacier-$VER/bin/activate` is needed in **every new Terminal window** where you use X-SCAPE. Your prompt then starts with `(glacier-1.4.0)`.
 
 ## Step 3: fetch the LBT tables
 
@@ -1449,7 +1449,7 @@ env/setup_analysis_env.sh
 The script
 
 1. creates the venv (default `~/.venvs/glacier_analysis`; give another directory as the first argument). Re-running it on an existing venv updates it;
-1. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default `main`; `GLACIER_REF=v1.3.0` for a release), or takes your checkout with `--glacier DIR`;
+1. clones the glacier repository into the venv (`VENV/src/glacier`, at `$GLACIER_REF`, default `main`; `GLACIER_REF=v1.4.0` for a release), or takes your checkout with `--glacier DIR`;
 1. installs that checkout's pyglacier (`python/`) in editable mode with its extras: `analysis` (pelicanfs for the OSDF among them), `viz` (pyvista and vtk, on by default) and `pythia` (Pythia's Python module, where a wheel exists), plus glacier-analysis's own `env/requirements_extra.txt`, about 1.6 GB in total. The production image and the Mac wheel install the same lists;
 1. downloads MUSIC's two hotQCD EoS tables (3.2 MB each, md5-checked) into the venv: EOS 91 (SMASH hadron list, the current productions) and EOS 9 (UrQMD, older files). It sets `MUSIC_EOS_TABLE` in its `activate` script to the EOS 9 file; the tools take the table of a file's EOS from the same directory. The pair files store the energy density, not the temperature; `jet_wake.ipynb`, `analysis/wake_*.py` and the visualization use the table to convert e → T;
 1. runs `env/check_env.py`.
@@ -1515,7 +1515,7 @@ The [image](https://glacier-hic.github.io/glacier/install/container/index.md) ha
 ```bash
 git clone https://github.com/glacier-hic/glacier-analysis.git work/glacier-analysis
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/work:/work" -v /data:/data:ro \
-  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.3.0 \
+  -w /work/glacier-analysis ghcr.io/glacier-hic/glacier-prod:cu126-v1.4.0 \
   python analysis/wake_hadrons.py /data/out -o wake_hadrons.h5
 ```
 
@@ -1639,7 +1639,7 @@ The notebooks name the kernel they were saved with. If Jupyter asks, choose "Pyt
 The `pyglacier` package (with the `jetscape` shim) and the same analysis packages also come as a pure-Python wheel, part of every [glacier release](https://github.com/glacier-hic/glacier/releases). It installs on any platform, in any Python 3.10+ environment, instead of the setup script's glacier clone:
 
 ```bash
-VER=1.3.0
+VER=1.4.0
 uv pip install "pyglacier[analysis] @ https://github.com/glacier-hic/glacier/releases/download/v$VER/pyglacier-$VER-py3-none-any.whl"
 ```
 
@@ -1699,7 +1699,7 @@ git clone https://github.com/glacier-hic/glacier.git
 cd glacier
 ```
 
-A tagged release (`git checkout v1.3.0`) pins the stack of that release; `main` is the latest tested stack.
+A tagged release (`git checkout v1.4.0`) pins the stack of that release; `main` is the latest tested stack.
 
 ## 2. Create the `js_fno` environment
 
@@ -1740,7 +1740,7 @@ The dry run prints `[PASS]`/`[FAIL]`/`[WARN]` per package and ends with `All che
 | analysis and tests  | numpy, scipy, matplotlib, h5py, hdf5plugin, pandas, JupyterLab, ipykernel, vector, pybind11, pytest, ...; with pip: pelicanfs (`osdf://`), uproot, awkward, pyvista, imageio                                                                                                                                                                                                                                                       |
 | MLX                 | Apple Silicon only                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | glacier             | `pip install -e` of pyglacier and, once fetched, glacier-contrib (FastHydro, PyFNOHydro, PyFnoHydro3d)                                                                                                                                                                                                                                                                                                                             |
-| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.5.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md))                                                                                                                              |
+| the FNO's inference | glacierfno from [glacier-ml-fno](https://github.com/glacier-hic/glacier-ml-fno) at the release that goes with this GLACIER (`glacier-v0.6.0`), with its 4D neuraloperator: PyPI's `neuraloperator` has no 4D models ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md))                                                                                                                              |
 
 The CUDA version comes from the driver, not from an `nvcc` on the system: a driver for CUDA 13 (R580 on: the GB10, GH200, Blackwell) gets 13.0 (`cu130`), one for CUDA 12.x gets 12.9 (`cu129`): the newest CUDA 12 whose nvcc takes GCC 14, which ROOT 6.36 needs (PyTorch 2.13 has `cu129` wheels; 2.14 only `cu126`, whose nvcc needs GCC 13). CUDA's minor-version compatibility runs 12.9 on any 12.x driver, e.g. R550 (CUDA 12.4). MUSIC and PyTorch then use one CUDA runtime, so they import in either order.
 
@@ -4222,7 +4222,7 @@ Keep it next to `transfer_core.py`, which it imports. Every command takes remote
 The [Mac wheel](https://glacier-hic.github.io/glacier/install/mac/index.md) (0.2.0 or later) has the tool as a command, `glacier-osdf`, with the same commands and options, and `upload_follow.py` as `glacier-upload-follow`. They run in the wheel's environment, which has pelicanfs and google-crc32c: no checkout, no environment in `~/.cache/js_osdf`, nothing to install.
 
 ```bash
-source ~/.venvs/glacier-1.3.0/bin/activate
+source ~/.venvs/glacier-1.4.0/bin/activate
 glacier-osdf ls test                                    # as ./js_osdf.py ls test below
 glacier-osdf download AuAu_c1 --what h5 --to ~/data
 glacier-osdf login                                      # once, for uploads
@@ -14781,10 +14781,10 @@ Per event, `EvolveHydro()` of `FnoHydro3d`:
   pip install -e "external/glacier-contrib[fno]"
   ```
 
-- **glacierfno**, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D neuraloperator (PyPI's `neuraloperator` has no 4D models and does not work). The `js_fno` install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.5.0`). For an existing environment (after pyglacier, which glacierfno requires):
+- **glacierfno**, the inference code of glacier-ml-fno, with glacier-ml-fno's 4D neuraloperator (PyPI's `neuraloperator` has no 4D models and does not work). The `js_fno` install scripts install both from glacier-ml-fno's release for this GLACIER (`glacier-v0.6.0`). For an existing environment (after pyglacier, which glacierfno requires):
 
   ```bash
-  REF=glacier-v0.5.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
+  REF=glacier-v0.6.0; REPO=https://github.com/glacier-hic/glacier-ml-fno.git
   pip install "glacierfno[osdf] @ git+$REPO@$REF#subdirectory=python" \
               "neuraloperator @ git+$REPO@$REF#subdirectory=external/neuraloperator-4d-2.0.0"
   ```
@@ -14907,16 +14907,16 @@ The 0.5.0 image is built on `glacier-prod:cu130-v1.3.0` (and `cu126-v1.3.0`), so
 
 ### On a Mac (the Mac wheel, from 1.3)
 
-The Mac wheel installs the FNO by default: glacierfno 0.5.0, whose `FnoPredictor` runs the network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run glacier-contrib's driver from a clone at its release tag:
+The Mac wheel installs the FNO by default: glacierfno (0.6.0 with GLACIER 1.4.0, 0.5.0 with 1.3.0), whose `FnoPredictor` runs the network on MLX on Metal (no PyTorch: `backend='auto'` picks MLX on a Mac), and glacier-contrib's PyFnoHydro3d. The model's weights come as `best_model.safetensors`, converted once from the PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, then run glacier-contrib's driver from a clone at its release tag:
 
 ```bash
-glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
-git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+glacier-fetch-data fno U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.4.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-The 1.3.0 wheel's glacierfno knows the runs `MV_s2` and `U_s2` by name; the newer ones go by their OSDF folder, as above (from the next release `glacier-fetch-data fno U800_s2`). Its PyFnoHydro3d predates the viscous rebuild, so its surfaces are ideal.
+`glacier-fetch-data fno` alone lists the runs: `U800_s2` (the default), `U400_s2`, `MX400_s1`, `U_s2` and `MV_s2` with 1.4.0's glacierfno 0.6.0. The 1.3.0 wheel's glacierfno knows only `MV_s2` and `U_s2` by name (a newer run by its OSDF folder, `osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2`), and its PyFnoHydro3d predates the viscous rebuild, so its surfaces are ideal.
 
 In a **source build on a Mac** (`js_fno`, no wheel), `glacier-fetch-data` isn't there: glacierfno's own `glacierfno-fetch U800_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/U800_s2`, and `run_fno_live.py` from `external/glacier-contrib` takes `--run DIR/U800_s2` (the viscous rebuild on by default).
 
@@ -16234,7 +16234,7 @@ Open the `http://127.0.0.1:8888/lab?token=...` line it prints.
 **Mac (wheel):**
 
 ```bash
-source ~/.venvs/glacier-1.3.0/bin/activate        # the line install.sh printed
+source ~/.venvs/glacier-1.4.0/bin/activate        # the line install.sh printed
 jupyter lab pyjetscape-tutorials
 ```
 
@@ -24074,7 +24074,7 @@ If you publish results made with GLACIER, cite the repository and the papers of 
 
 GLACIER has no paper of its own; each release has a DOI on Zenodo (from 1.2.0). Cite:
 
-1. **the GLACIER release you used**, by its DOI: 1.3.0 is [doi:10.5281/zenodo.25396955](https://doi.org/10.5281/zenodo.25396955), 1.2.0 is [doi:10.5281/zenodo.25210807](https://doi.org/10.5281/zenodo.25210807); [doi:10.5281/zenodo.25210806](https://doi.org/10.5281/zenodo.25210806) names all versions and leads to the latest. Releases before 1.2.0 have no DOI: cite the repository, <https://github.com/glacier-hic/glacier>, with the version;
+1. **the GLACIER release you used**, by its DOI: 1.4.0 is [doi:10.5281/zenodo.25550425](https://doi.org/10.5281/zenodo.25550425), 1.3.0 is [doi:10.5281/zenodo.25396955](https://doi.org/10.5281/zenodo.25396955), 1.2.0 is [doi:10.5281/zenodo.25210807](https://doi.org/10.5281/zenodo.25210807); [doi:10.5281/zenodo.25210806](https://doi.org/10.5281/zenodo.25210806) names all versions and leads to the latest. Releases before 1.2.0 have no DOI: cite the repository, <https://github.com/glacier-hic/glacier>, with the version;
 1. **the JETSCAPE framework paper** ([arXiv:1903.07706](https://arxiv.org/abs/1903.07706)), always;
 1. **the papers of the modules you used**, from the table below and the lists on this page; for the hydro on the GPU also MUSIC4GPU ([doi:10.5281/zenodo.25202789](https://doi.org/10.5281/zenodo.25202789)).
 
@@ -24082,10 +24082,10 @@ GLACIER has no paper of its own; each release has a DOI on Zenodo (from 1.2.0). 
 @software{glacier,
   author    = {Putschke, Joern},
   title     = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines},
-  version   = {1.3.0},
+  version   = {1.4.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25396955},
-  url       = {https://doi.org/10.5281/zenodo.25396955},
+  doi       = {10.5281/zenodo.25550425},
+  url       = {https://doi.org/10.5281/zenodo.25550425},
   year      = {2026}
 }
 ```
@@ -24448,13 +24448,14 @@ GLACIER is a distribution: the [glacier repository](https://github.com/glacier-h
 
 ## Versions that belong together
 
-| glacier  | components                                                                                                                           | Mac wheel                                                                                                                               | container                                                                                                | glacier-analysis                                                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v1.3.0` | the commits of its `glacier.lock.toml`; glacier-contrib 1.3.0 (`glacier-v1.3.0`), glacierfno 0.5.0 (glacier-ml-fno `glacier-v0.5.0`) | 1.3.0 (with glacierfno 0.5.0, glacier-contrib 1.3.0, mlx 0.33.0)                                                                        | `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`); glacier-ml-fno's `cu126-v0.5.0`, `cu130-v0.5.0` on them | the commit its manifest names                                                                                                                       |
-| `v1.2.0` | the commits of its `glacier.lock.toml`                                                                                               | 1.2.0                                                                                                                                   | `cu126-v1.2.0` (`cu130-v1.2.0`, `cu124-v1.2.0`)                                                          | tested with the commit its manifest names; its own versions ([glacier-analysis's README](https://github.com/glacier-hic/glacier-analysis#versions)) |
-| `v1.1.0` | the commits of its `glacier.lock.toml`                                                                                               | 1.1.0 (glacier-macos; pyglacier 1.1.x on top: [Python-only patch releases](https://glacier-hic.github.io/glacier/install/mac/index.md)) | `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`)                                                          | the commit its manifest names                                                                                                                       |
-| `v1.0.0` | the commits of its `glacier.lock.toml`                                                                                               | 1.0.0                                                                                                                                   | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`)                                                          | the commit its manifest names                                                                                                                       |
-| `main`   | the commits of its `glacier.lock.toml`                                                                                               |                                                                                                                                         | `cu126` (moving)                                                                                         | `main`                                                                                                                                              |
+| glacier  | components                                                                                                                                                | Mac wheel                                                                                                                               | container                                                                                                | glacier-analysis                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v1.4.0` | the commits of its `glacier.lock.toml`; MUSIC4GPU `v1.5gpu`, glacier-contrib 1.4.0 (`glacier-v1.4.0`), glacierfno 0.6.0 (glacier-ml-fno `glacier-v0.6.0`) | 1.4.0 (with glacierfno 0.6.0, glacier-contrib 1.4.0, mlx 0.33.0)                                                                        | `cu126-v1.4.0` (`cu130-v1.4.0`, `cu124-v1.4.0`); glacier-ml-fno's `cu126-v0.6.0`, `cu130-v0.6.0` on them | the commit its manifest names                                                                                                                       |
+| `v1.3.0` | the commits of its `glacier.lock.toml`; glacier-contrib 1.3.0 (`glacier-v1.3.0`), glacierfno 0.5.0 (glacier-ml-fno `glacier-v0.5.0`)                      | 1.3.0 (with glacierfno 0.5.0, glacier-contrib 1.3.0, mlx 0.33.0)                                                                        | `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`); glacier-ml-fno's `cu126-v0.5.0`, `cu130-v0.5.0` on them | the commit its manifest names                                                                                                                       |
+| `v1.2.0` | the commits of its `glacier.lock.toml`                                                                                                                    | 1.2.0                                                                                                                                   | `cu126-v1.2.0` (`cu130-v1.2.0`, `cu124-v1.2.0`)                                                          | tested with the commit its manifest names; its own versions ([glacier-analysis's README](https://github.com/glacier-hic/glacier-analysis#versions)) |
+| `v1.1.0` | the commits of its `glacier.lock.toml`                                                                                                                    | 1.1.0 (glacier-macos; pyglacier 1.1.x on top: [Python-only patch releases](https://glacier-hic.github.io/glacier/install/mac/index.md)) | `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`)                                                          | the commit its manifest names                                                                                                                       |
+| `v1.0.0` | the commits of its `glacier.lock.toml`                                                                                                                    | 1.0.0                                                                                                                                   | `cu126-v1.0.0` (`cu130-v1.0.0`, `cu124-v1.0.0`)                                                          | the commit its manifest names                                                                                                                       |
+| `main`   | the commits of its `glacier.lock.toml`                                                                                                                    |                                                                                                                                         | `cu126` (moving)                                                                                         | `main`                                                                                                                                              |
 
 The container images and the Mac wheel of a release are built from its manifest, so there is nothing to match by hand: with a source build, `tools/glacier fetch` does the same. glacier-analysis `main` needs GLACIER's readers (`pyglacier`); its tag `v1.9` is for js-contrib v1.9.
 
@@ -24464,10 +24465,18 @@ Up to v1.9 the stack was js-contrib's: js-contrib in an X-SCAPE `contrib` tree, 
 
 GLACIER's own changes, release by release, newest first, starting with what is on `main` and not yet released. The full entries are in [`CHANGELOG.md`](https://github.com/glacier-hic/glacier/blob/main/CHANGELOG.md). What changed in X-SCAPE and the packages GLACIER pins (MUSIC4GPU, iSS, 3dMCGlauber, freestream-milne, the LBT tables), each change with what it does to the output, is on [X-SCAPE and package changes](https://glacier-hic.github.io/glacier/reference/changes/index.md).
 
-## Unreleased (main, since 1.3.0)
+## Unreleased (main, since 1.4.0)
 
-The default MUSIC route gives the same files as 1.3.0; the FNO route gives the same files and is faster; two GPU searches of the freeze-out surface are opt-in:
+Nothing yet.
 
+## 1.4.0 (2026-12-22)
+
+Against 1.3.0 the jets' results change and hadron samples are other draws of the same distributions; MUSIC's hydro has no new default. With MUSIC4GPU `v1.5gpu`, glacier-contrib 1.4.0 and glacierfno 0.6.0:
+
+- **The jets' medium:** between the ηs grid points of a stored hydro evolution the flow velocity is interpolated in Milne components (X-SCAPE #15). Matter, LBT and the liquefier read that medium, so showers differ event by event from 1.3.0's; hadrons made from a stored evolution have dN/dη within 1.3 % of MUSIC's up to |η| = 3 and v₂, v₃ within 1 %.
+- **iSS samples correlated by default:** the same distributions (every observable within 0.3 % over 400 Au+Au events), other draws, the same hadrons at any thread count; `--uncorrelated-sampling` continues a campaign begun with the conventional sampling.
+- **Viscous corrections on the FNO route, by default:** πμν and Π rebuilt from the predicted evolution (X-SCAPE `HistoryViscous`), so iSS applies δf; against MUSIC from the same strings yields and ⟨pT⟩ within 0.5 %, v₂{2} −2.7 ± 0.9 %; `--no-viscous` gives the ideal surface. `U800_s2` is the default run ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#viscous-corrections-the-default)).
+- **iSS 40–60 % less time per surface, the same hadrons** (glacier-hic/iSS#2): the yields per thermodynamic state of the surface instead of per cell.
 - **The FNO route's freeze-out surface, 2–5× faster, same output:** `SurfaceFinder` reads the node temperatures and the interpolation straight from the stored records (X-SCAPE `d9b7df1`, #8), and PyFnoHydro3d's cells get their field names once. Per event at 5 threads: GB10 1.02 → 0.47 s, M3 Max 1.43 → 0.40 s.
 - **The FNO route's load in one compiled pass, same output:** T, P and s from the EoS and the speed limit in one pass (`pyglacier` `store_fluid_cells_with_eos_3d`, `speed_above`; glacier-contrib #121). Per event: GB10 0.78 → 0.24 s, M3 Max 0.88 → 0.16 s; 4 FNO jet jobs on the GB10 1,519 → 1,706 events/h.
 - **Opt-in: MUSIC's freeze-out surface on the GPU** (`--surface-gpu` in the four MUSIC drivers, `<Hydro><MUSIC><freeze_out_surface_gpu>1`; MUSIC4GPU FreezeoutGPU, Metal and CUDA): the same cells as the CPU search in every check, the energy through the surface within 2.3e-7, Cornelius in float. 0.20–0.24 s instead of 1–3 s per event; one job 4.9 → 4.0 s per event on the GB10, but no more events per hour when 4 jobs share the GPU, so it stays off by default. Not bit-identical with CPU-surface files: one setting per campaign.
@@ -24481,9 +24490,8 @@ The default MUSIC route gives the same files as 1.3.0; the FNO route gives the s
 - **`js_fno`:** its own CUDA at PyTorch's version (13.0 or 12.9, from the driver), GCC 14 and ROOT 6.36; glacierfno and pelicanfs installed by default; on macOS conda-forge only, PyTorch from conda-forge, `--preset metal-conda`.
 - **Build presets:** X-SCAPE's own HepMC writers are no longer built (`cuda`, `metal`, `cpu`), as in the production image; HepMC3 files come from `glacier-to-hepmc3`.
 - **Docs:** [Speed settings](https://glacier-hic.github.io/glacier/run/speed-settings/index.md), every setting that makes a production faster, on or off by default; the GPU page and the 3+1D FNO page with the December measurements; the analyses in a source build need no `use_tree.sh`.
-- **In review, not yet on main:** iSS's yields by thermodynamic state (glacier-hic/iSS#2): the same hadrons bit for bit, iSS 1.4–2× faster per surface (GB10: 40 samples at 1 thread 2.2–2.6 → 1.0–1.3 s; correlated at 5 threads 0.84 → 0.42–0.57 s).
 
-The details are in the CHANGELOG's Unreleased section.
+The details are in the CHANGELOG's 1.4.0 section.
 
 ## 1.3.0 (2026-12-18)
 
