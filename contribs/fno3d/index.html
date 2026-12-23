@@ -4165,7 +4165,7 @@ glacier-contrib, so it needs no source build: <code>glacier-fno-live</code> is <
 same options, and <code>--jets</code> stands for the jet user XML (<a href="#with-jets">With jets</a>). Download the
 run's three checkpoint files into <code>models/</code> as above (the image has <code>pelican</code> too), then, in that
 directory:</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.5.0<span class="w">   </span><span class="c1"># cu126-v0.5.0: A100, H100, GH200</span>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.6.0<span class="w">   </span><span class="c1"># cu126-v0.6.0: A100, H100, GH200</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nv">RUN</span><span class="o">=</span><span class="s2">"docker run --rm --gpus all --ipc=host --user </span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2"> -v </span><span class="nv">$PWD</span><span class="s2">:/work</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s2">     -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True </span><span class="nv">$IMAGE</span><span class="s2">"</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">$RUN</span><span class="w"> </span>glacier-fno-live<span class="w"> </span>--run<span class="w"> </span>models/U800_s2<span class="w"> </span>--events<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--string-gpu<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
@@ -4177,14 +4177,14 @@ directory:</p>
 <code>/work</code>). <code>cu130</code> is for Blackwell and the GB10, <code>cu126</code> for A100, H100 and GH200; Apptainer and
 the image's other commands are on glacier-ml-fno's
 <a href="https://glacier-hic.github.io/glacier-ml-fno/start/container/">container page</a>.</p>
-<p>The 0.5.0 image is built on <code>glacier-prod:cu130-v1.3.0</code> (and <code>cu126-v1.3.0</code>), so it has GLACIER
-1.3.0's glacier-contrib (<code>fb089ae</code>): the isothermal surface cells (iSS about 0.4 s per event) and
-the <code>…_hadrons_bulk_bg.h5</code> file that <code>HadronFileReader</code> pairs with the jet file. Checked on the
-GB10 for MV_s2 and U_s2: given the same hand-off, the FNO's prediction in the image is
-bit-identical to the source build's, and the cells and energy ratios are the same. (Image tags
-since 0.5.0 drop the <code>glacier-</code> prefix; the 0.4.0 image was <code>cu130-glacier-v0.4.0</code>.) The 0.5.0
-image predates the viscous rebuild: its surfaces are ideal, as before; the rebuild needs a
-source build at glacier <code>main</code> or the next image.</p>
+<p>The 0.6.0 image is built on <code>glacier-prod:cu130-v1.4.0</code> (and <code>cu126-v1.4.0</code>), so it has GLACIER
+1.4.0 with glacier-contrib 1.4.0 (<code>eff2b26</code>) and glacierfno 0.6.0: the viscous rebuild on by
+default, and <code>U800_s2</code>, <code>U400_s2</code> and <code>MX400_s1</code> among the runs <code>glacierfno-fetch</code> knows. Checked
+on the GB10 (2026-12-22): <code>glacier-fno-check</code> and <code>glacierfno-selftest</code> pass, and
+<code>glacier-fno-live</code> runs <code>U800_s2</code> with jets (the FNO 1.9–2.3 s per event, the surface with its
+viscous terms 0.9–1.0 s). The 0.5.0 image (<code>cu130-v0.5.0</code>, on <code>glacier-prod</code> 1.3.0) predates the
+viscous rebuild: its surfaces are ideal. (Image tags since 0.5.0 drop the <code>glacier-</code> prefix; the
+0.4.0 image was <code>cu130-glacier-v0.4.0</code>.)</p>
 <h3 id="on-a-mac-the-mac-wheel-from-13">On a Mac (the Mac wheel, from 1.3)<a class="headerlink" href="#on-a-mac-the-mac-wheel-from-13" title="Permanent link">¶</a></h3>
 <p>The Mac wheel installs the FNO by default: glacierfno (0.6.0 with GLACIER 1.4.0, 0.5.0 with 1.3.0), whose <code>FnoPredictor</code> runs the
 network on MLX on Metal (no PyTorch: <code>backend='auto'</code> picks MLX on a Mac), and glacier-contrib's

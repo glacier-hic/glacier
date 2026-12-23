@@ -14893,7 +14893,7 @@ The `ParameterReader::getVal error: JSechoLevel` message that iSS prints is harm
 glacier-ml-fno's image is GLACIER's production image plus PyTorch, glacierfno and glacier-contrib, so it needs no source build: `glacier-fno-live` is `run_fno_live.py` with the same options, and `--jets` stands for the jet user XML ([With jets](#with-jets)). Download the run's three checkpoint files into `models/` as above (the image has `pelican` too), then, in that directory:
 
 ```bash
-IMAGE=ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.5.0   # cu126-v0.5.0: A100, H100, GH200
+IMAGE=ghcr.io/glacier-hic/glacier-ml-fno:cu130-v0.6.0   # cu126-v0.6.0: A100, H100, GH200
 RUN="docker run --rm --gpus all --ipc=host --user $(id -u):$(id -g) -v $PWD:/work
      -e OMP_NUM_THREADS=5 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $IMAGE"
 $RUN glacier-fno-live --run models/U800_s2 --events 5 --seed 7 --string-gpu --oversample 10 \
@@ -14904,7 +14904,7 @@ $RUN glacier-fno-live --run models/U800_s2 --jets --pthat 30 40 --events 5 --see
 
 The output lands in `fno_live/` and `fno_jet/` of the current directory (the container's `/work`). `cu130` is for Blackwell and the GB10, `cu126` for A100, H100 and GH200; Apptainer and the image's other commands are on glacier-ml-fno's [container page](https://glacier-hic.github.io/glacier-ml-fno/start/container/).
 
-The 0.5.0 image is built on `glacier-prod:cu130-v1.3.0` (and `cu126-v1.3.0`), so it has GLACIER 1.3.0's glacier-contrib (`fb089ae`): the isothermal surface cells (iSS about 0.4 s per event) and the `…_hadrons_bulk_bg.h5` file that `HadronFileReader` pairs with the jet file. Checked on the GB10 for MV_s2 and U_s2: given the same hand-off, the FNO's prediction in the image is bit-identical to the source build's, and the cells and energy ratios are the same. (Image tags since 0.5.0 drop the `glacier-` prefix; the 0.4.0 image was `cu130-glacier-v0.4.0`.) The 0.5.0 image predates the viscous rebuild: its surfaces are ideal, as before; the rebuild needs a source build at glacier `main` or the next image.
+The 0.6.0 image is built on `glacier-prod:cu130-v1.4.0` (and `cu126-v1.4.0`), so it has GLACIER 1.4.0 with glacier-contrib 1.4.0 (`eff2b26`) and glacierfno 0.6.0: the viscous rebuild on by default, and `U800_s2`, `U400_s2` and `MX400_s1` among the runs `glacierfno-fetch` knows. Checked on the GB10 (2026-12-22): `glacier-fno-check` and `glacierfno-selftest` pass, and `glacier-fno-live` runs `U800_s2` with jets (the FNO 1.9–2.3 s per event, the surface with its viscous terms 0.9–1.0 s). The 0.5.0 image (`cu130-v0.5.0`, on `glacier-prod` 1.3.0) predates the viscous rebuild: its surfaces are ideal. (Image tags since 0.5.0 drop the `glacier-` prefix; the 0.4.0 image was `cu130-glacier-v0.4.0`.)
 
 ### On a Mac (the Mac wheel, from 1.3)
 
