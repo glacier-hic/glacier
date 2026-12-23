@@ -29,6 +29,26 @@ route gives the same files and is faster; two GPU searches of the freeze-out sur
 - **Opt-in: the FNO route's surface search on the GPU** (`run_fno_live.py --surface-gpu`,
   PyFnoHydro3d `<surface_gpu>`, `find_freezeout_surface(..., gpu=True)`; MUSIC4GPU IsosurfaceGPU):
   the same cells, the energy within 5e-6; 0.54 → 0.24 s per event on the GB10.
+- **MUSIC's viscous update as one GPU kernel, same output** (CUDA; MUSIC4GPU #33): GPU time per
+  two-stage Au+Au jet event 2.41 → 2.01 s, 5 jobs sharing a GB10 1,190 → 1,370
+  events/h. Bit for bit the four kernels' result with nvcc 13; every process tests that and
+  falls back if a build differs, which a build with nvcc 12 (the production image, the RTX
+  box) does ([details](../about/gpu.md#less-work-per-step)).
+- **Opt-in: the jet leg's own active region** (`run_prod_jet.py --active-region-jet 0.1`, with
+  `--hadrons-only` or `--particlize-only`): MUSIC_2 evolves only the cells near its freeze-out
+  surface (46 % of its blocks) and still starts from MUSIC_1's checkpoint; the background and
+  the showers are untouched, the wake changes by less than 0.03 % per event (60 events).
+  1,370 → 2,190 events/h.
+- **Opt-in: MUSIC's KT fluxes once per face** (`--face-flux`, `<kt_face_flux>1`; CUDA): the
+  ideal step −32 %, 2,190 → 2,620 events/h on top; float rounding (yields within
+  2 × 10⁻⁷). One setting per campaign.
+- **Fixed:** in a MUSIC job the flow velocity's Milne interpolation (X-SCAPE #15, 2026-12-20)
+  was on or off by chance: a flag in X-SCAPE's `EvolutionHistory` that switches it off was
+  never initialized ([what it changed](changes.md#glaciers-x-scape-branch-and-its-packages)).
+  Jobs in which it was on are unchanged, bit for bit. Which a job had followed incidental
+  details of its invocation: on the GB10 two of four regression jobs ran without it on
+  2026-12-20 and none of twelve reruns on 12-22; the standard job had it off on the RTX 3090
+  box. A production made between 2026-12-20 and this fix can be a mix, job by job.
 - **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
   rounded mass (`--keep-bits-p`) fell below the Λγ threshold; such a mass now gets the PDG mass
   (`pyglacier.decays`, #26). Only hadrons that could not decay are affected.

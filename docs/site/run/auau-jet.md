@@ -143,6 +143,17 @@ glacier-run-jobs --driver jet-wake ...    # the same arguments, from any folder 
   with the late step, ×0.74 with `--late-dtau 0`. The medium changes at float rounding, the
   wake energy by ~0.8 % per event, unbiased; hadron-level checks are still open. One setting per
   campaign: [the active region](../about/gpu.md#the-active-region-opt-in).
+- `--active-region-jet 0.1` gives the jet leg a region of its own (with `--hadrons-only` or
+  `--particlize-only`; **off by default**): MUSIC_2 evolves only the blocks within 4 cells of
+  e > 0.1 GeV/fm³, 46 % of them, and still starts from MUSIC_1's checkpoint. The background
+  is not touched, so the showers are the same; the wake changes by less than 0.03 % per event
+  (60 events). With 5 jobs sharing a GB10: 1,370 → 2,190 events/h; on an M3 Max
+  a 6-event job 33.0 → 26.8 s.
+  [Details](../about/gpu.md#the-jet-legs-own-active-region-opt-in).
+- `--face-flux` computes MUSIC's KT fluxes once per face instead of once per cell and face
+  (`<kt_face_flux>`; **off by default**; CUDA builds, on a Mac it is slower): the ideal step
+  −32 %, the same scheme at float rounding (yields within 2 × 10⁻⁷). One setting per campaign:
+  [details](../about/gpu.md#the-kt-fluxes-once-per-face-opt-in).
 - `--no-hydro-fixes` switches off MUSIC4GPU's [conservation fixes](../about/gpu.md#the-conservation-fixes-on-by-default)
   (on by default since 2026-11-17): only to continue a campaign begun before them. The job's
   `.json` records the setting (`"hydro"`).
@@ -451,6 +462,7 @@ background sampled per window and the hadrons rounded:
 |---|---|
 | 2 × RTX 3090 (24 cores), 10 jobs per GPU | **2,160 events/h** (1,080 per GPU), ~25 s per event in a loaded job |
 | GB10, `-j 5 --mps`, `OMP_NUM_THREADS=4` (current code; not the campaign setting: one p̂<sub>T</sub> window, one background per 10 events, the AA22 3D grid of 87 × 87 × 60 cells, stage 2 in the job with `--hadrons-only`) | **~1,240 events/h**, ~14–15 s per event in a job, GPU ~95 % busy (2026-12; 336 with the code before the solver stop and the late time step) |
+| GB10, the same setting with the new step kernels (p̂<sub>T</sub> 30–40 GeV, 60-event jobs) | **1,370 events/h** by default (one viscous kernel; 1,190 before), **2,190** with `--active-region-jet 0.1`, **2,620** with `--face-flux` too ([details](../about/gpu.md#less-work-per-step)) |
 | host memory per job | ~6–7 GB with the shared LBT tables; plan 7 GB (5 GB with `--particlize-only`) |
 | disk, stage 1 | **0.243 GB per event** (pair + particlize); 0.097 GB with `--particlize-only` |
 | stage 2 | ~340 events/h per core at 500 oversamples (10.6 s per event, both legs; 8.8 s with `--correlated`): ~6–7 cores keep up with 2,000 events/h |

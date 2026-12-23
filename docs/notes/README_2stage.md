@@ -370,6 +370,67 @@ grid. Not set, or 0: the whole grid, as before.
 - **In the log**, for every MUSIC run: `GPU active region (active_region_eps = 1e-05 GeV/fm^3,
   halo 3): 59.8 % of the blocks on average over 106 rebuilds (…)`.
 
+### The jet leg's own active region (opt-in, off by default)
+
+`run_prod_jet.py --active-region-jet EPS[,HALO]` (HALO 4 by default; in the XML
+`<active_region_eps>` and `<active_region_halo>` in MUSIC_2's own `<Hydro><MUSIC>` block): the
+jet leg alone evolves only the blocks within HALO cells of e > EPS or of a source. MUSIC4GPU
+`README_CUDA.md`, Phase 8; measured on CUDA (GB10) and checked on Metal (M3 Max: 31–33 % of
+the blocks on the 100 × 100 × 60 grid, wake within 0.008 % per event, a 6-event job 33.0 →
+26.8 s), 2026-12-22.
+- **Why the jet leg and not the background.** The background's evolution is the medium of the
+  jet: the showers and the liquefier read T and the flow velocity wherever a parton is, also
+  outside the freeze-out surface (`LiquefierBase::filter_partons`). Of the jet leg's evolution
+  only the freeze-out surface is used when the job does not store it. So the jet leg's
+  threshold can be far above the vacuum level of `--active-region`: with 0.1 GeV/fm³ (0.41 of
+  the freeze-out energy density) and halo 4 it evolves 46 % of its blocks (42–50 % per jet leg; the
+  87 × 87 × 60 grid of `AuAu_JS_tune_AA22_3d.xml`).
+- **It still starts from MUSIC_1's checkpoint.** MUSIC4GPU accepts the checkpoint of a run that
+  evolved a larger region (here the whole grid); the restart line ends `… of a run with another
+  active region (active_region_eps 0 GeV/fm^3): its steps up to there`. With `--active-region`
+  for the background too, its region has to contain the jet leg's (a threshold not above, a
+  halo not below), which the driver checks.
+- **What changes** (6 backgrounds, 60 jet events, against the whole grid; smooth Cooper–Frye
+  over the surfaces, so no sampling noise): the backgrounds and the showers are identical;
+  jet-leg surfaces within 1.6e-5 in cells, 4e-6 in the pion yield, 1.3e-5 in ⟨pT⟩; the wake
+  (jet leg − background, pion dN/dy) within 0.03 % in every event, rms 0.007 %, −0.002 % summed.
+- **Why not higher.** A frozen cell keeps its energy density while evolved cells dilute, so
+  cells frozen just below the threshold surround the region; a droplet deposited late in them
+  can lift them above freeze-out. At 0.2 GeV/fm³ with halo 6 (42 % of the blocks) 29 of 30
+  events agreed to 1e-7 and one gained 132 surface cells and 1.3 % of wake. MUSIC4GPU refuses a
+  threshold at or above the freeze-out energy density (a warning, and the whole grid).
+- **Only without the jet leg's evolution:** the driver takes it with `--hadrons-only` or
+  `--particlize-only` (a pair file's wake field would be wrong in the dilute part), and only
+  with the MUSIC_2 restart.
+- **Gain:** GPU kernel time per jet event 2.01 → 1.17 s; 5 jobs sharing the GB10
+  1,370 → 2,190 events/h.
+- **Recorded** in the job's `.json` (`"hydro"`: `"active_region_jet": [0.1, 4]`) and XML; in
+  the log of every jet leg: `GPU active region (active_region_eps = 0.1 GeV/fm^3, halo 4):
+  46.6 % of the blocks on average …`.
+
+### One viscous kernel (default) and the KT fluxes once per face (opt-in)
+
+Both from MUSIC4GPU's December 2026 work on the step kernels (`README_CUDA.md`, Phases 10 and
+11). CUDA only: Metal ports of both give the same physics at rounding level on an M3 Max but
+no gain (the face kernel is 17 % slower per step), so a Mac build keeps the four viscous
+kernels and the fluxes per cell.
+- **The viscous update as one kernel**, on by default, no setting: `gpu_viscous_fused` does
+  the work of four kernels with the same result bit for bit (the job's hadron files and both
+  legs' surfaces are identical). 1,689 → 978 µs per substep for that part, GPU kernel time per
+  jet event 2.41 → 2.01 s, 1,190 → 1,370 events/h. A process tests it against the
+  four kernels in its first 32 substeps and every 512th after them and falls back to them if
+  a build differs; `MUSIC_VISCOUS_FUSED=0` runs the four, `=check` compares every substep.
+  A build with nvcc 12 (the production image, the RTX 3090 box) differs in about 3 floats of
+  10,000 and so keeps the four kernels; `=1` uses the fused one there at rounding level.
+- **`--face-flux`** (`<Hydro><MUSIC><kt_face_flux>1`; `run_prod_jet.py`,
+  `run_prod_jet_single.py`; 3+1D, a 2+1D grid keeps the fluxes per cell): the flux through
+  every face once instead of once in each of its two cells: the ideal step 1,696 → 1,145 µs
+  per substep, 2,190 → 2,620 events/h on top of the two above. The same scheme, not
+  the same bits: against the fluxes per cell (6 backgrounds, 60 jet events) the same showers,
+  surfaces within 10 of 1.1 M cells, pion yield and ⟨pT⟩ within 2e-7, v₂ within 2e-5, the wake
+  within 0.006 % per event. Needs the conservation fixes (refused with `--no-hydro-fixes`);
+  one setting per campaign; `"hydro"`: `"kt_face_flux": 1` in the job's `.json`.
+
 ### Launch settings for several jobs per GPU
 
 **The quick way: [`utils/prodwizard.py`](../../tools/prodwizard.py).** Pick a production

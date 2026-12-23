@@ -398,6 +398,8 @@ def parse_args() -> argparse.Namespace:
                    help="check the XML and grid, write the job XML, print the plan; do not run")
     jswd.add_seed_args(p, "3dMCGlauber, Pythia, Matter/LBT")
     jsopt.add_active_region_arg(p)
+    jsopt.add_active_region_jet_arg(p)
+    jsopt.add_face_flux_arg(p)
     jsopt.add_string_gpu_arg(p)
     jsopt.add_surface_gpu_arg(p)
     jsopt.add_hydro_fixes_arg(p)
@@ -635,6 +637,11 @@ def job_xml(a, out_h5: str):
         problems += jsopt.apply_string_gpu(a, music, a.main_xml)
         problems += jsopt.apply_surface_gpu(a, music, a.main_xml)
         problems += jsopt.apply_hydro_fixes(a, music, a.main_xml)
+        problems += jsopt.apply_face_flux(a, music, a.main_xml)
+        problems += jsopt.apply_active_region_jet(
+            a, music, hydros[1].find("MUSIC"), a.main_xml,
+            stores_jet_leg=not (a.hadrons_only or a.particlize_only),
+            restart=a.music2_restart)
         _set(hydros[1], "AddLiquefier", "false" if a.no_deposit else "true")
         # First block: the background leg and the default for every instance; MUSIC_2's
         # own block always gets an explicit value, which overrides it for the jet leg.

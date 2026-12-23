@@ -51,6 +51,46 @@ stack was js-contrib's: its release notes are in
   M3 Max (2 jobs side by side: MUSIC 5.1–5.5 s per event, the FNO 4.0–5.0 s).
 
 
+- **`run_prod_jet.py --active-region-jet EPS[,HALO]` (opt-in): the jet leg's own active
+  region.** The background's evolution is the medium the showers and the liquefier read, also
+  outside the freeze-out surface; of the jet leg's evolution only the surface is used when the
+  job does not store it. With `--active-region-jet 0.1` (halo 4 by default) MUSIC_2 evolves
+  only the blocks within 4 cells of e > 0.1 GeV/fm³ (0.41 of the freeze-out energy density),
+  46 % of them (42–50 % per jet leg), and still starts from MUSIC_1's checkpoint; MUSIC_1 is not
+  touched. Six 0–10 % Au+Au backgrounds, 60 jet events, against the whole grid: the same
+  showers, jet-leg surfaces within 1.6e-5 in cells and 4e-6 in the pion yield, the wake
+  (jet leg − background, pion dN/dy, smooth Cooper–Frye) within 0.03 % in every event (rms
+  0.007 %). GPU kernel time per jet event 2.01 → 1.17 s; 5 jobs sharing the GB10
+  1,370 → 2,190 events/h. The driver takes it only with `--hadrons-only` or
+  `--particlize-only` (outside its region the jet leg's stored evolution is frozen), with
+  the MUSIC_2 restart, and, with `--active-region` for the background too, only if the
+  background's region contains the jet leg's; a region the user XML gives MUSIC_2 itself is
+  checked in the same way. Higher thresholds were scanned and not recommended: frozen cells
+  keep their energy density, and at 0.2 GeV/fm³ a late droplet lifted such cells above
+  freeze-out in one event of 30 (+1.3 % wake). The job's `.json` records it (`"hydro"`:
+  `active_region_jet`). X-SCAPE: the active region's tags per MUSIC instance
+  (glacier-hic/X-SCAPE#17); MUSIC4GPU: a run may start from the checkpoint of a run that
+  evolved a larger region, and a threshold at or above the freeze-out energy density is
+  refused (glacier-hic/MUSIC4GPU#36). CUDA and Metal: on an M3 Max (100 × 100 × 60 grid) the
+  jet legs evolve 31–33 % of their blocks, backgrounds and showers are bit-identical, the wake
+  within 0.008 % per event, a 6-event job 33.0 → 26.8 s.
+- **`--face-flux` (opt-in, `run_prod_jet.py` and `run_prod_jet_single.py`): MUSIC's KT fluxes
+  once per face** (`<Hydro><MUSIC><kt_face_flux>1`; MUSIC4GPU `gpu_ideal_faces`, CUDA, 3+1D). The ideal step
+  computed the flux through every face in both cells that share it; with the conserving flux
+  rule the two are the same flux, so it is computed once, per block of 8 × 8 × 4 cells: the
+  ideal step 1,696 → 1,145 µs per substep, GPU kernel time per jet event another −16 %,
+  2,190 → 2,620 events/h on top of the two above. Not bit-identical (float rounding):
+  six backgrounds and 60 jet events against the fluxes per cell give the same showers,
+  surfaces within 10 of 1.1 M cells, pion yield and ⟨pT⟩ within 2e-7, v₂ within 2e-5, the
+  wake within 0.006 % per event. Needs the conservation fixes (the driver refuses it with
+  `--no-hydro-fixes`); one setting per campaign; recorded in the job's `.json` (`"hydro"`:
+  `kt_face_flux`). In the one-stage chain (4 jobs, one medium per jet event) 1,535 → 1,765
+  events/h, which is the FNO route's rate (1,628 with its viscous rebuild, 1,746 without). On
+  a 2+1D grid the kernel has nothing to share and is slower, so MUSIC keeps the fluxes per
+  cell there, with a line in the log. For CUDA: the Metal port (glacier-hic/MUSIC4GPU#35) gives the same results at rounding level but is
+  17 % slower per step on an M3 Max, so leave it off
+  on a Mac. glacier-hic/MUSIC4GPU#34, glacier-hic/X-SCAPE#18.
+
 ### Changed
 
 - **iSS samples correlated by default** (`production/config/hadronize.xml`
@@ -66,6 +106,15 @@ stack was js-contrib's: its release notes are in
   legs paired (`--correlated`, which needs correlated sampling).
 - **The FNO route too** (glacier-contrib `4027b0b`, glacier-hic/glacier-contrib#122: `run_fno_live.py`, `hadronize_evolution.py`):
   `--uncorrelated-sampling`, and its hadron files record `iss_sampling`.
+
+- **X-SCAPE pinned at `f9c4f5e`** (glacier-hic/X-SCAPE#16, #17, #18) and **MUSIC4GPU at
+  `be68a30`** (glacier-hic/MUSIC4GPU#33 to #38): the entries of this section that name those
+  pull requests. The regression gate on the GB10 (2026-12-22): all tests pass, and the short
+  productions give the data of the build before bit for bit in every job in which that
+  build's Milne flag read 0 (see Fixed).
+- **glacier-contrib pinned at `4a96b7a`**: its FastHydro tests find X-SCAPE's main XML in the
+  glacier-contrib layout, so the one test of the gate's level 1 that had failed since the
+  contribs moved out of X-SCAPE's tree passes.
 
 ### The `js_fno` environment (`tools/conda_install`)
 
@@ -124,6 +173,32 @@ stack was js-contrib's: its release notes are in
 
 ### Faster
 
+- **The freeze-out surface's storage is kept between MUSIC runs** (glacier-hic/MUSIC4GPU#37):
+  every run grew a new 140 MB surface vector, with its copies and page faults, which was most
+  of the GPU surface search's time on an RTX 3090 (4.6 s per job of 11 legs for 0.57 s of
+  kernels). The same surface, cell for cell. GB10 with `--surface-gpu`: the search 0.37 →
+  0.26 s per leg, the hydro part of a jet event 2.11 → 1.96 s.
+- **MUSIC's viscous update as one GPU kernel, the same output** (MUSIC4GPU
+  `gpu_viscous_fused`, CUDA; glacier-hic/MUSIC4GPU#33). After the solvers' stop at float
+  resolution the step kernels are bound by memory traffic on a GPU that shares the host's
+  memory (the GB10): ~200 floats per cell and substep crossed the memory interface, 45 of them
+  the state. θ, a^μ, σ^μν, the advection of W^μν and Π and their relaxation were four kernels
+  with five buffers between them; one kernel does them with the intermediate values in
+  registers: 1,689 → 978 µs per substep for that part, GPU kernel time per two-stage Au+Au jet
+  event 2.41 → 2.01 s, 5 jobs sharing the GB10 1,190 → 1,370 events/h. Bit for
+  bit the four kernels' result (the job's hadron files and both legs' surfaces are identical);
+  because that depends on how the compiler contracts products into FMAs, every process
+  compares the two paths in its first 32 substeps and every 512th after them and falls back
+  to the four kernels if they differ. `MUSIC_VISCOUS_FUSED=0`: the four kernels; `=check`:
+  both in every substep, the number of differing floats printed. On by default; no setting.
+  **With nvcc 12 the two paths differ** (an RTX 3090 box with 12.9.86, and the kernels with
+  the production image's 12.4.131: about 3 floats in 10,000 per substep), so such a build
+  keeps the four kernels by itself, logs it once per process, and gains nothing by default;
+  `MUSIC_VISCOUS_FUSED=1` uses the fused kernel there at rounding level (at most 6 of 1.14 M
+  surface cells per event; 533 → 392 µs per substep on the 3090).
+  For CUDA: on Metal the kernel's port (glacier-hic/MUSIC4GPU#35) is neither bit-identical
+  (about 13 % of the floats differ, at rounding) nor faster on an M3 Max, so a Mac build keeps
+  the four kernels unless `MUSIC_VISCOUS_FUSED=1` asks for it.
 - **iSS 40–60 % less time per surface, the same hadrons:** iSS `e0ea702`
   (glacier-hic/iSS#2; X-SCAPE `0ce7f28`, glacier-hic/X-SCAPE#14). The particle yields per
   thermodynamic state of the surface instead of per cell (a MUSIC Au+Au surface: ~13,000
@@ -207,6 +282,33 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **A false "kernel launch failed: out of memory" after a GPU allocation failure**
+  (glacier-hic/MUSIC4GPU#38). When the GPU is full for a moment (another process), MUSIC's
+  grid allocation fails and that leg runs on the CPU, as designed. The CUDA runtime's last
+  error was not cleared, so the next leg on the GPU reported it as a failed launch of its
+  first kernel, although the launch had succeeded. Results were not affected (two jobs with
+  and without the fix give identical files); the message is gone.
+- **The Milne velocity interpolation was on or off by chance in a MUSIC job** (X-SCAPE
+  `EvolutionHistory::tau_eta_is_tz`, glacier-hic/X-SCAPE#16). The flag had no initializer and
+  `MpiMusic` never sets it, so it held whatever the heap did when the hydro module was
+  created; a non-zero byte reads as true, and `EvolutionHistory::get()` then skipped the
+  interpolation of the entry below for the whole job, without a message. Found on the GB10 on
+  2026-12-22: two jobs with the same seed, one with two more tags in its XML, read 0 and 69;
+  their backgrounds were bitwise identical, the flow velocity at a droplet differed by
+  0.4–0.9 %, and the showers of all 10 events differed (59.2 against 60.9 GeV deposited in
+  the first). Repeated runs of one command gave the same value, but the value follows
+  incidental details of the invocation, not the physics setting. **In the regression gate's
+  two-stage cases on the GB10, two of four jobs ran without the interpolation on 2026-12-20,
+  and none of twelve when the same commands were rerun with the same binaries on 12-22** into
+  another output folder. A build with the flag forced on reproduces those two jobs of 12-20
+  bit for bit, the fixed build all the others. So a campaign made with such a build can be a
+  mix, job by job; which a job had cannot be read from its files (a rerun of that job with
+  the fix tells: the same showers mean it read 0).
+  Now the history's flags and grid values are initialized (false, 0). Jobs in which the flag
+  read 0 are unchanged, bit for bit. Affected: productions with X-SCAPE `4656992` or later
+  (2026-12-20) up to this fix; before that the MUSIC route did not read the flag. On the
+  RTX 3090 box the standard two-stage job read non-zero (with the fix 270 instead of 252
+  droplets in 10 events); on an M3 Max four job shapes read 0.
 - **The flow velocity between the grid points of a stored history** (X-SCAPE
   `EvolutionHistory`, `milne_velocity`, on by default): the lab vz ≈ tanh η_s was interpolated
   linearly between η_s grid points, which undershoots the curve and pulled the longitudinal

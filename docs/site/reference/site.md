@@ -30,6 +30,23 @@ static site into `_site/` and stop on any broken link or anchor:
 - Link to other pages with relative `.md` paths (`../run/osdf.md`). Link to files in the
   repository with full GitHub URLs (`https://github.com/glacier-hic/glacier/blob/main/...`),
   because those files are not part of the site.
+- **Tables with four or more columns, or with long text in their cells, do not use the default
+  layout.** At a laptop-width window the content column is 750–900 px wide, the first column
+  of option names never wraps, and the theme pads every cell by 40 px, so the text columns end
+  up 150–200 px wide and the rows 8–11 lines tall. Wrap such a table in
+  `<div class="dense-table" markdown>` … `</div>`, with a blank line before and after the
+  table inside the div (tighter cells, a slightly smaller font; `assets/extra.css`). Keep the
+  cells short, put the detail in the text or on the page the row links to, and name an
+  option in the first column without its value. Do not put code in a column heading: it
+  cannot wrap and pins that column's width. Other table classes in `extra.css`:
+  `changes-table` (fixed column widths, for the change tables), `wrap-first`, `last-wide`,
+  `all-code`. Check the result in a 1280–1440 px wide window. Inside an admonition or a
+  collapsible box the div wrapper does not work: give the class to the box instead,
+  `??? note dense-table "Title"`.
+- **Measurements that newer ones have replaced go into a collapsed box** (`??? note "…, month
+  and year"`), under a line or a table with the current numbers, so that the page leads with
+  what holds today and the older numbers stay one click away. Keep a raw HTML figure outside
+  the box.
 - Available features include admonitions (`!!! note`), content tabs (`=== "Docker"`), Mermaid
   diagrams, and math (`\( … \)`). See the
   [Material reference](https://squidfunk.github.io/mkdocs-material/reference/).

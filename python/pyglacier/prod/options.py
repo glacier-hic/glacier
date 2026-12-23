@@ -75,6 +75,159 @@ def apply_active_region(a, music, main_xml: str) -> list:
     return []
 
 
+def add_active_region_jet_arg(p: argparse.ArgumentParser) -> None:
+    """--active-region-jet for run_prod_jet.py (the active region of MUSIC_2 alone)."""
+    p.add_argument("--active-region-jet", default=None, dest="active_region_jet",
+                   metavar="EPS[,HALO]",
+                   help="the jet leg's own active region: MUSIC_2 evolves only the blocks "
+                        "within HALO cells (default 4) of a cell with e > EPS [GeV/fm^3] or "
+                        "of a source, e.g. 0.1 (0.4 of the freeze-out energy density), "
+                        "about half of its blocks; it still starts from MUSIC_1's "
+                        "checkpoint. Only its freeze-out surface is used, so EPS can be far "
+                        "above --active-region's vacuum level; the background is not "
+                        "touched (its evolution is the medium the showers and the liquefier "
+                        "read). Needs --hadrons-only or --particlize-only (outside its "
+                        "region the jet leg's stored evolution is frozen), EPS below the "
+                        "freeze-out energy density, and X-SCAPE and music4gpu with the "
+                        "active region per MUSIC instance (CUDA and Metal). Wake within "
+                        "0.03 %% per event at 0.1,4; one setting for all jobs of a "
+                        "campaign. With --active-region for the background too, its halo "
+                        "must not be below this one (default 3: use EPS,3)")
+
+
+def parse_active_region_jet(text: str) -> tuple:
+    """'EPS' or 'EPS,HALO' -> (eps [GeV/fm^3], halo [cells]); ValueError with the reason."""
+    parts = [t.strip() for t in str(text).split(",")]
+    if len(parts) not in (1, 2) or not all(parts):
+        raise ValueError(f"expected EPS or EPS,HALO, got {text!r}")
+    try:
+        eps = float(parts[0])
+        halo = int(parts[1]) if len(parts) == 2 else 4
+    except ValueError:
+        raise ValueError(f"expected a number and a whole number of cells, got {text!r}") from None
+    if not eps > 0:
+        raise ValueError("EPS must be > 0 (leave the option out for the whole grid)")
+    if halo < 1:
+        raise ValueError("HALO must be at least 1 cell")
+    return eps, halo
+
+
+def apply_active_region_jet(a, music_bg, music_jet, main_xml: str, *, stores_jet_leg: bool,
+                            restart: bool) -> list:
+    """Put --active-region-jet into MUSIC_2's own <Hydro><MUSIC> block (which overrides
+    the first block for that instance) and the jet leg's region into a.hydro; returns
+    problems.  A region the user XML gives MUSIC_2 itself is checked in the same way.
+
+    music_bg, music_jet: the job XML's first (MUSIC_1) and second (MUSIC_2) MUSIC blocks.
+    stores_jet_leg: the job keeps the jet leg's evolution (a pair file).
+    restart: MUSIC_2 starts from MUSIC_1's checkpoint (--music2-restart)."""
+    main = ET.parse(main_xml).getroot().find("Hydro/MUSIC")
+
+    def bg_value(tag, default):
+        node = music_bg.find(tag)
+        if node is None and main is not None:
+            node = main.find(tag)
+        return float(node.text.strip()) if node is not None else default
+    bg_eps, bg_halo = bg_value("active_region_eps", 0.0), bg_value("active_region_halo", 3)
+
+    spec = getattr(a, "active_region_jet", None)
+    if spec is not None:
+        what = "--active-region-jet"
+        try:
+            eps, halo = parse_active_region_jet(spec)
+        except ValueError as e:
+            return [f"--active-region-jet: {e}"]
+    else:
+        what = "MUSIC_2's own <active_region_eps>"
+        node = music_jet.find("active_region_eps")
+        if node is None:
+            return []                      # the first block's region for both legs
+        try:
+            eps = float(node.text.strip())
+            halo = float((music_jet.findtext("active_region_halo") or str(bg_halo)).strip())
+        except ValueError:
+            return ["MUSIC_2's own <active_region_eps> / <active_region_halo> are not numbers"]
+        if eps <= 0:
+            return []                      # the whole grid for the jet leg
+    problems = []
+    with open(main_xml) as f:
+        main_text = f.read()
+    if "active_region_per_instance" not in main_text:
+        problems.append(f"{what} is set, but {main_xml} does not name "
+                        "active_region_per_instance: this X-SCAPE reads the active region "
+                        "from the first <Hydro><MUSIC> block only, so MUSIC_2 would evolve "
+                        "the background's region (glacier-hic/X-SCAPE#17): drop it, or "
+                        "update X-SCAPE")
+    if stores_jet_leg:
+        problems.append(f"{what} needs --hadrons-only or --particlize-only: outside its "
+                        "region the jet leg's cells are frozen, so a pair file's wake "
+                        "field would be wrong in the dilute part")
+    if not restart:
+        problems.append(f"{what} needs the MUSIC_2 restart (it was validated with the jet "
+                        "leg starting from MUSIC_1's checkpoint): drop --no-music2-restart")
+    if bg_eps > 0 and (eps < bg_eps or halo > bg_halo):
+        problems.append(f"{what} ({eps:g}, halo {halo:g}): the background's region "
+                        f"(active_region_eps {bg_eps:g}, halo {bg_halo:g}) has to contain "
+                        "the jet leg's, or MUSIC_2 cannot start from MUSIC_1's checkpoint: "
+                        "a threshold not below the background's and a halo not above it "
+                        f"(e.g. --active-region-jet {max(eps, bg_eps):g},{min(int(halo), int(bg_halo))}, "
+                        f"or <active_region_halo> {int(halo)} in the first <Hydro><MUSIC> block)")
+    if problems:
+        return problems
+    if spec is not None:
+        for tag, value in (("active_region_eps", f"{eps:g}"), ("active_region_halo", str(halo))):
+            node = music_jet.find(tag)
+            if node is None:
+                node = ET.SubElement(music_jet, tag)
+            node.text = f" {value} "
+    if getattr(a, "hydro", None) is not None:
+        a.hydro["active_region_jet"] = [eps, int(halo)]
+    return []
+
+
+def add_face_flux_arg(p: argparse.ArgumentParser) -> None:
+    """--face-flux for the drivers (MUSIC4GPU <Hydro><MUSIC><kt_face_flux>)."""
+    p.add_argument("--face-flux", action="store_true", dest="face_flux",
+                   help="MUSIC <kt_face_flux> 1: the GPU computes the KT flux through every "
+                        "face once instead of once in each of the two cells that share it "
+                        "(3+1D, CUDA builds: the ideal step about a third faster; on Metal "
+                        "it is slower, leave it off; a 2+1D grid keeps the fluxes per "
+                        "cell). The same "
+                        "scheme, but not the same bits (float rounding: yields within "
+                        "2e-7, v2 within 2e-5): use one setting for all jobs of a "
+                        "campaign. Needs the conservation fixes (not --no-hydro-fixes) "
+                        "and X-SCAPE with <kt_face_flux> in its main XML")
+
+
+def apply_face_flux(a, music, main_xml: str) -> list:
+    """Put --face-flux into the job XML's first <Hydro><MUSIC> block (every MUSIC instance
+    reads it there) and the value the job runs with into a.hydro; returns problems.  Call
+    it after apply_hydro_fixes (it reads a.hydro); a driver without that record (the
+    one-stage driver) gets the tag alone."""
+    hydro = getattr(a, "hydro", None)
+    if getattr(a, "face_flux", False):
+        if ET.parse(main_xml).getroot().find("Hydro/MUSIC/kt_face_flux") is None:
+            return [f"--face-flux is set, but {main_xml} has no <Hydro><MUSIC>"
+                    "<kt_face_flux> (X-SCAPE before glacier-hic/X-SCAPE#18): drop it, or "
+                    "update X-SCAPE"]
+        node = music.find("kt_face_flux")
+        if node is None:
+            node = ET.SubElement(music, "kt_face_flux")
+        node.text = " 1 "
+    node = music.find("kt_face_flux")
+    if node is None:
+        main = ET.parse(main_xml).getroot().find("Hydro/MUSIC")
+        node = main.find("kt_face_flux") if main is not None else None
+    on = int(node.text.strip()) if node is not None else 0
+    if hydro is not None:
+        hydro["kt_face_flux"] = on
+        if on and not hydro.get("symmetric_flux_fallback", 0):
+            return ["<kt_face_flux> 1 (--face-flux) needs <symmetric_flux_fallback> 1: the "
+                    "faces' fluxes are the symmetric rule's (music4gpu would compute the "
+                    "fluxes per cell, with a warning); drop --no-hydro-fixes or --face-flux"]
+    return []
+
+
 def add_string_gpu_arg(p: argparse.ArgumentParser) -> None:
     """--string-gpu for the drivers (MUSIC4GPU <Hydro><MUSIC><string_source_gpu>)."""
     p.add_argument("--string-gpu", action="store_true", dest="string_gpu",
