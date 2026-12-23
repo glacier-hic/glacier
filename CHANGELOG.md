@@ -276,6 +276,14 @@ stack was js-contrib's: its release notes are in
   files, so use one setting for all jobs of a campaign. The CPU search's interpolation is
   rewritten field by field (bit-identical, 2–12 % faster).
 
+### The Mac wheel build
+
+- **`BUILD_INFO.txt` names the glacier-contrib commit of the tree that is built**
+  (`packaging/macos/build_wheel.sh`): `release.sh` builds from a fresh clone, but the line
+  came from the checkout the script runs from, so that checkout had to be kept at its pin
+  (as for 1.3.0). It now reads `external/glacier-contrib` beside the X-SCAPE tree it builds,
+  and falls back to the checkout's as before.
+
 ### Build presets
 
 - **X-SCAPE's own HepMC writers are no longer built** by the `cuda`, `metal` and `cpu` presets
