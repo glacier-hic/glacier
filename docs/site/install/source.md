@@ -59,7 +59,7 @@ git clone https://github.com/glacier-hic/glacier.git
 cd glacier
 ```
 
-A tagged release (`git checkout v1.3.0`) pins the stack of that release; `main` is the latest
+A tagged release (`git checkout v1.4.0`) pins the stack of that release; `main` is the latest
 tested stack.
 
 ## 2. Create the `js_fno` environment

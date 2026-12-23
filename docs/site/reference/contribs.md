@@ -33,6 +33,7 @@ shows what differs. See [Source build](../install/source.md).
 
 | glacier | components | Mac wheel | container | glacier-analysis |
 |---|---|---|---|---|
+| `v1.4.0` | the commits of its `glacier.lock.toml`; MUSIC4GPU `v1.5gpu`, glacier-contrib 1.4.0 (`glacier-v1.4.0`), glacierfno 0.6.0 (glacier-ml-fno `glacier-v0.6.0`) | 1.4.0 (with glacierfno 0.6.0, glacier-contrib 1.4.0, mlx 0.33.0) | `cu126-v1.4.0` (`cu130-v1.4.0`, `cu124-v1.4.0`); glacier-ml-fno's `cu126-v0.6.0`, `cu130-v0.6.0` on them | the commit its manifest names |
 | `v1.3.0` | the commits of its `glacier.lock.toml`; glacier-contrib 1.3.0 (`glacier-v1.3.0`), glacierfno 0.5.0 (glacier-ml-fno `glacier-v0.5.0`) | 1.3.0 (with glacierfno 0.5.0, glacier-contrib 1.3.0, mlx 0.33.0) | `cu126-v1.3.0` (`cu130-v1.3.0`, `cu124-v1.3.0`); glacier-ml-fno's `cu126-v0.5.0`, `cu130-v0.5.0` on them | the commit its manifest names |
 | `v1.2.0` | the commits of its `glacier.lock.toml` | 1.2.0 | `cu126-v1.2.0` (`cu130-v1.2.0`, `cu124-v1.2.0`) | tested with the commit its manifest names; its own versions ([glacier-analysis's README](https://github.com/glacier-hic/glacier-analysis#versions)) |
 | `v1.1.0` | the commits of its `glacier.lock.toml` | 1.1.0 (glacier-macos; pyglacier 1.1.x on top: [Python-only patch releases](../install/mac.md)) | `cu126-v1.1.0` (`cu130-v1.1.0`, `cu124-v1.1.0`) | the commit its manifest names |

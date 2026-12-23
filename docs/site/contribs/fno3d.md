@@ -246,15 +246,17 @@ PyTorch checkpoint and checked against it (`glacierfno-export-mlx`); fetch one, 
 glacier-contrib's driver from a clone at its release tag:
 
 ```bash
-glacier-fetch-data fno osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
-git clone -b glacier-v1.3.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
+glacier-fetch-data fno U800_s2   # 1.2 GB into ~/Library/Caches/xscape/fno
+git clone -b glacier-v1.4.0 https://github.com/glacier-hic/glacier-contrib.git ~/glacier-work/glacier-contrib
 cd ~/glacier-work/glacier-contrib/contribs/PyFnoHydro3d/example
 python run_fno_live.py --run ~/Library/Caches/xscape/fno/U800_s2 --events 2 --string-gpu --out-dir ~/glacier-work/fno_live
 ```
 
-The 1.3.0 wheel's glacierfno knows the runs `MV_s2` and `U_s2` by name; the newer ones go by their
-OSDF folder, as above (from the next release `glacier-fetch-data fno U800_s2`). Its PyFnoHydro3d
-predates the viscous rebuild, so its surfaces are ideal.
+`glacier-fetch-data fno` alone lists the runs: `U800_s2` (the default), `U400_s2`, `MX400_s1`,
+`U_s2` and `MV_s2` with 1.4.0's glacierfno 0.6.0. The 1.3.0 wheel's glacierfno knows only `MV_s2`
+and `U_s2` by name (a newer run by its OSDF folder,
+`osdf:///fno4hic/RHIC/models/AuAu_0_10_v1/larger_check/U800_s2`), and its PyFnoHydro3d predates
+the viscous rebuild, so its surfaces are ideal.
 
 In a **source build on a Mac** (`js_fno`, no wheel), `glacier-fetch-data` isn't there: glacierfno's
 own `glacierfno-fetch U800_s2 --cache-dir DIR` fetches the same MLX weights into `DIR/U800_s2`, and

@@ -7,11 +7,30 @@ X-SCAPE and the packages GLACIER pins (MUSIC4GPU, iSS, 3dMCGlauber, freestream-m
 tables), each change with what it does to the output, is on
 [X-SCAPE and package changes](changes.md).
 
-## Unreleased (main, since 1.3.0)
+## Unreleased (main, since 1.4.0)
 
-The default MUSIC route gives the same files as 1.3.0; the FNO
-route gives the same files and is faster; two GPU searches of the freeze-out surface are opt-in:
+Nothing yet.
 
+## 1.4.0 (2026-12-22)
+
+Against 1.3.0 the jets' results change and hadron samples are other draws of the same
+distributions; MUSIC's hydro has no new default. With MUSIC4GPU `v1.5gpu`, glacier-contrib 1.4.0
+and glacierfno 0.6.0:
+
+- **The jets' medium:** between the η<sub>s</sub> grid points of a stored hydro evolution the
+  flow velocity is interpolated in Milne components (X-SCAPE #15). Matter, LBT and the liquefier
+  read that medium, so showers differ event by event from 1.3.0's; hadrons made from a stored
+  evolution have dN/dη within 1.3 % of MUSIC's up to |η| = 3 and v₂, v₃ within 1 %.
+- **iSS samples correlated by default:** the same distributions (every observable within 0.3 %
+  over 400 Au+Au events), other draws, the same hadrons at any thread count;
+  `--uncorrelated-sampling` continues a campaign begun with the conventional sampling.
+- **Viscous corrections on the FNO route, by default:** π<sup>μν</sup> and Π rebuilt from the
+  predicted evolution (X-SCAPE `HistoryViscous`), so iSS applies δf; against MUSIC from the same
+  strings yields and ⟨p<sub>T</sub>⟩ within 0.5 %, v₂{2} −2.7 ± 0.9 %; `--no-viscous` gives the
+  ideal surface. `U800_s2` is the default run
+  ([3+1D FNO hydro](../contribs/fno3d.md#viscous-corrections-the-default)).
+- **iSS 40–60 % less time per surface, the same hadrons** (glacier-hic/iSS#2): the yields per
+  thermodynamic state of the surface instead of per cell.
 - **The FNO route's freeze-out surface, 2–5× faster, same output:** `SurfaceFinder` reads the node
   temperatures and the interpolation straight from the stored records (X-SCAPE `d9b7df1`, #8), and
   PyFnoHydro3d's cells get their field names once. Per event at 5 threads: GB10 1.02 → 0.47 s,
@@ -62,11 +81,8 @@ route gives the same files and is faster; two GPU searches of the freeze-out sur
 - **Docs:** [Speed settings](../run/speed-settings.md), every setting that makes a production
   faster, on or off by default; the GPU page and the 3+1D FNO page with the December measurements;
   the analyses in a source build need no `use_tree.sh`.
-- **In review, not yet on main:** iSS's yields by thermodynamic state (glacier-hic/iSS#2): the same
-  hadrons bit for bit, iSS 1.4–2× faster per surface (GB10: 40 samples at 1 thread 2.2–2.6 →
-  1.0–1.3 s; correlated at 5 threads 0.84 → 0.42–0.57 s).
 
-The details are in the CHANGELOG's Unreleased section.
+The details are in the CHANGELOG's 1.4.0 section.
 
 ## 1.3.0 (2026-12-18)
 
