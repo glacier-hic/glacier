@@ -684,12 +684,13 @@ p̂<sub>T</sub> 30–40 GeV, hadrons made in the job):
 
 </div>
 
-The output column was checked in Au+Au 0–10 % only (this job; the jet leg's region also on an
-M3 Max's 100 × 100 × 60 grid at p̂<sub>T</sub> 50–70 GeV): Pb+Pb, O+O and other centralities
-were not run. The one kernel and the fluxes once per face are the same scheme rounded
-differently, so only rounding can differ there; the jet leg's region is an approximation, so
-compare it with the whole grid on a few backgrounds before a production in another system
-uses it.
+The output column was checked in Au+Au 0–10 % (this job; the jet leg's region also on an
+M3 Max's 100 × 100 × 60 grid at p̂<sub>T</sub> 50–70 GeV). For the one kernel, which is on by
+default, the regression gate's short productions also give the files of the build before bit
+for bit in O+O, Pb+Pb Z+jet and the 2+1D chain (GB10). The two options were not run in Pb+Pb,
+O+O or other centralities: the fluxes once per face are the same scheme rounded differently,
+so only rounding can differ there; the jet leg's region is an approximation, so compare it
+with the whole grid on a few backgrounds before a production in another system uses it.
 
 The events/h count the events finished while all five jobs were running (`-j 5 --mps`,
 `OMP_NUM_THREADS=4`, `--hadrons-only`). With all three the GPU is busy 80 % of the
