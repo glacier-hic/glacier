@@ -3507,6 +3507,7 @@ changes the output.</p>
 <a href="../clusters/#launch-settings">Clusters, GPUs and monitoring</a>.</p>
 <h2 id="on-by-default">On by default<a class="headerlink" href="#on-by-default" title="Permanent link">¶</a></h2>
 <p>Nothing to do. Turn them off only to continue an older campaign or to check something.</p>
+<div class="dense-table">
 <table>
 <thead>
 <tr>
@@ -3531,6 +3532,13 @@ changes the output.</p>
 <td>the jet leg starts from the background's state before the first droplet instead of from τ₀: −19 % wall time per two-stage job</td>
 <td>same</td>
 <td><code>--no-music2-restart</code></td>
+</tr>
+<tr>
+<td>the viscous update as one GPU kernel</td>
+<td>MUSIC4GPU, CUDA builds with nvcc 13; a build with nvcc 12 (the production image) keeps the four kernels (<a href="../../about/gpu/#the-viscous-update-as-one-kernel-on-by-default">why</a>)</td>
+<td>one kernel instead of four: GPU time per Au+Au jet event −17 %, 1,190 → 1,370 events/h with 5 jobs sharing a GB10</td>
+<td>same, bit for bit (every process tests that and falls back if its build differs)</td>
+<td><code>MUSIC_VISCOUS_FUSED=0</code></td>
 </tr>
 <tr>
 <td>slim framework copy of the evolution</td>
@@ -3569,6 +3577,7 @@ changes the output.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Always on, with no switch, each with the same output as before: the freeze-out surface's
 η-slices in parallel; the string source skipping empty steps and binning strings by reach; the
 liquefier evaluating only droplets that can deposit; iSS's δf table read once per process;
@@ -3578,6 +3587,7 @@ rounding).</p>
 <h2 id="off-by-default-launch-settings-same-output">Off by default: launch settings (same output)<a class="headerlink" href="#off-by-default-launch-settings-same-output" title="Permanent link">¶</a></h2>
 <p>Set per machine; <a href="../clusters/#launch-settings">Clusters, GPUs and monitoring</a> has the measured
 values.</p>
+<div class="dense-table">
 <table>
 <thead>
 <tr>
@@ -3632,7 +3642,9 @@ values.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="off-by-default-campaign-choices-change-the-output">Off by default: campaign choices (change the output)<a class="headerlink" href="#off-by-default-campaign-choices-change-the-output" title="Permanent link">¶</a></h2>
+<div class="dense-table">
 <table>
 <thead>
 <tr>
@@ -3653,7 +3665,7 @@ values.</p>
 <td><code>--surface-gpu</code></td>
 <td><code>run_prod.py</code>, <code>run_prod_jet.py</code>, <code>run_prod_jet_single.py</code>, <code>run_prod_oo_isr.py</code> (XML <code>&lt;freeze_out_surface_gpu&gt;</code>)</td>
 <td>MUSIC's freeze-out surface found on the GPU (Cornelius in float; the same cells)</td>
-<td>one job: 4.88 → 4.00 s per event (GB10); 4 jobs sharing a GPU: no more events/h</td>
+<td>one job: 4.88 → 4.00 s per event (GB10), a two-stage jet event 4.6 → 2.8 s with <code>--string-gpu</code> on an RTX 3090 box; 4 jobs sharing a GPU: no more events/h</td>
 </tr>
 <tr>
 <td><code>--surface-gpu</code> (FNO route)</td>
@@ -3674,6 +3686,18 @@ values.</p>
 <td>GPU time ×0.69 (Au+Au), ×0.47 (O+O); wake energy per event changes by ~0.8 %</td>
 </tr>
 <tr>
+<td><code>--active-region-jet</code></td>
+<td><code>run_prod_jet.py</code>, with <code>--hadrons-only</code> or <code>--particlize-only</code> (XML: <code>&lt;active_region_eps&gt;</code>, <code>&lt;active_region_halo&gt;</code> in MUSIC_2's own block)</td>
+<td>the jet leg evolves only the blocks near its freeze-out surface (<code>0.1</code>: within 4 cells of e &gt; 0.1 GeV/fm³, 46 % of them) and still starts from the background's checkpoint; the background is not touched</td>
+<td>GPU time per jet event 2.01 → 1.17 s, 1,370 → 2,190 events/h (5 jobs sharing a GB10); the same showers, the wake within 0.03 % per event</td>
+</tr>
+<tr>
+<td><code>--face-flux</code></td>
+<td><code>run_prod_jet.py</code>, <code>run_prod_jet_single.py</code> (XML <code>&lt;kt_face_flux&gt;</code>)</td>
+<td>the KT flux through every face computed once instead of once in each of its two cells (3+1D, CUDA; slower on a Mac, leave it off there)</td>
+<td>the ideal step −32 %, 2,190 → 2,620 events/h on top of the two above; float rounding (yields within 2 × 10⁻⁷)</td>
+</tr>
+<tr>
 <td><code>--eloss-threads N</code></td>
 <td><code>run_prod_jet.py</code> (off), <code>run_prod_oo_isr.py</code> (<strong>on</strong>: −1, all <code>OMP_NUM_THREADS</code>) (XML <code>&lt;Eloss&gt;&lt;nThreads&gt;</code>)</td>
 <td>an event's showers in parallel; the result does not depend on N, but differs from serial</td>
@@ -3687,13 +3711,20 @@ values.</p>
 </tr>
 </tbody>
 </table>
-<p>When to turn the GPU options on: with several jobs sharing one GPU and cores to spare, the GPU
-is the bottleneck, so keep <code>--string-gpu</code> and <code>--surface-gpu</code> off or measure. With one job per
-GPU, few or slow CPU cores per GPU, or a Mac, turn them on
-(<a href="../../about/gpu/#the-freeze-out-surface-on-the-gpu-opt-in">details</a>).</p>
+</div>
+<p>When to turn <code>--string-gpu</code> and <code>--surface-gpu</code> on: when the host is the limit, not the GPU.
+With one job per GPU, a discrete GPU that has capacity to spare (an RTX 3090 box: a jet event
+4.6 → 2.8 s), few or slow CPU cores per GPU, or a Mac, turn them on. With several jobs
+sharing a GPU that is already 80–95 % busy (the GB10, whose kernels are bound by the memory
+rate), leave them off: they put more work on the GPU and the events/h do not change
+(<a href="../../about/gpu/#one-job-alone">the rule and the numbers</a>).
+<code>--active-region-jet</code> and <code>--face-flux</code> are the other kind: they take work off the GPU, so they
+pay most where several jobs share one
+(<a href="../../about/gpu/#less-work-per-step">details</a>).</p>
 <h2 id="less-work-or-smaller-files-per-event">Less work or smaller files per event<a class="headerlink" href="#less-work-or-smaller-files-per-event" title="Permanent link">¶</a></h2>
 <p>What a job computes and keeps. These are choices about the data set more than about the
 machine.</p>
+<div class="dense-table">
 <table>
 <thead>
 <tr>
@@ -3742,6 +3773,7 @@ machine.</p>
 </tr>
 </tbody>
 </table>
+</div>
 <h2 id="checks-off-by-default-slow">Checks (off by default, slow)<a class="headerlink" href="#checks-off-by-default-slow" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -3770,6 +3802,10 @@ machine.</p>
 <tr>
 <td><code>MUSIC_RESTART_VERIFY=1</code></td>
 <td>every jet leg also from τ₀, compared with the restart</td>
+</tr>
+<tr>
+<td><code>MUSIC_VISCOUS_FUSED=check</code></td>
+<td>every substep with the fused viscous kernel and with the four kernels; the number of floats that differ is printed per run (0 expected)</td>
 </tr>
 </tbody>
 </table><script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">

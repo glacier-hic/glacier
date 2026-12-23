@@ -4169,6 +4169,18 @@ the campaign's command again. <code>slurm_prod_array.sh</code> runs it on each <
 <td>the <a href="../../about/gpu/#the-active-region-opt-in">active region</a> is on (<code>--active-region</code>), with the share of the grid evolved; <code>… not available on this back-end</code> means the whole grid (a metallib without the active-region kernels)</td>
 </tr>
 <tr>
+<td><code>GPU active region (active_region_eps = 0.1 GeV/fm^3, halo 4): 46.6 % of the blocks on average …</code> for the jet legs, and their restart line ending <code>… of a run with another active region (…): its steps up to there</code></td>
+<td><a href="../../about/gpu/#the-jet-legs-own-active-region-opt-in"><code>--active-region-jet</code></a> is on and MUSIC_2 still starts from MUSIC_1's checkpoint; <code>the checkpoint's run evolved a smaller region …</code> means it started from τ₀</td>
+</tr>
+<tr>
+<td><code>[MUSIC-GPU] viscous update: the fused kernel (the four kernels' result bit for bit in the first 32 substeps)</code></td>
+<td>the <a href="../../about/gpu/#the-viscous-update-as-one-kernel-on-by-default">viscous update runs as one kernel</a> (CUDA); <code>… differs from the four kernels in this build …: the four kernels are used</code> means this build rounds the two differently and runs the four, with the results it always had</td>
+</tr>
+<tr>
+<td><code>MUSIC: KT fluxes once per face (&lt;kt_face_flux&gt; 1; GPU only)</code></td>
+<td><a href="../../about/gpu/#the-kt-fluxes-once-per-face-opt-in"><code>--face-flux</code></a> is on; a later <code>[MUSIC-GPU] kt_face_flux 1 needs symmetric_flux_fallback 1 …</code> means MUSIC computes the fluxes per cell after all</td>
+</tr>
+<tr>
 <td><code>restart  MUSIC_2 starts from MUSIC_1's state …</code> / <code>restart  OFF: …</code></td>
 <td>the MUSIC_2 restart, on or off with the reason</td>
 </tr>

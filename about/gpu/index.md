@@ -1,17 +1,216 @@
 # GPU acceleration
 
-The viscous hydrodynamics is the most expensive part of an X-SCAPE heavy-ion event, and GLACIER runs it on the GPU with **MUSIC4GPU**, a port of MUSIC to CUDA (NVIDIA) and Metal (Apple Silicon). This page explains what runs on the GPU and what does not, how closely the GPU results agree with CPU MUSIC, what throughput to expect on the machines it was measured on, and the launch settings that give that throughput. Read it before you plan a campaign or pick hardware. To launch jobs, see [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md).
+The viscous hydrodynamics is the most expensive part of an X-SCAPE heavy-ion event, and GLACIER runs it on the GPU with **MUSIC4GPU**, a port of MUSIC to CUDA (NVIDIA) and Metal (Apple Silicon). This page gives the speed-up and the throughput on the machines it was measured on, explains what runs on the GPU and what does not, how closely the GPU results agree with CPU MUSIC, and the launch settings that give that throughput. Read it before you plan a campaign or pick hardware. To launch jobs, see [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md).
 
-Recent changes (December 2026); updated benchmarks in progress
+Recent changes (December 2026)
 
-The runtimes, throughputs and breakdowns on this page were measured **before** these changes (most in October–December 2026, each dated where it is given). We are re-measuring them with the current code; until then, read them as upper limits for the stages below.
+The newest numbers on this page are from 2026-12-22: the first two tables of [GPU speed-up](#gpu-speed-up) and the section [Less work per step](#less-work-per-step). The other runtimes, throughputs and breakdowns were measured before the changes below (October–December 2026, each dated where it is given); read those as upper limits for the stages concerned.
 
-- **MUSIC's freeze-out surface on the GPU** (opt-in, `--surface-gpu`): the crossing test, Cornelius and the interpolation of the surface search run on the GPU, in float, with the same cells as the CPU search. One job's surface takes 0.20–0.24 s per event instead of ~1.05–1.16 s ([details](#the-freeze-out-surface-on-the-gpu-opt-in)); with several jobs sharing one GPU it gave no more events per hour.
+- **MUSIC's step kernels do less work** ([details](#less-work-per-step)): the viscous update as one kernel instead of four (bit-identical and on by itself with nvcc 13; a build with nvcc 12, such as the production image's, keeps the four kernels), the jet leg of a two-stage job in a region of its own (`--active-region-jet`, opt-in), and the KT fluxes once per face (`--face-flux`, opt-in). Two-stage Au+Au jets: 1,190 → 2,620 events/h with 5 jobs sharing a GB10, about 2,740 → 4,230 on one RTX 3090 with 10 jobs. On a Mac only the jet leg's region pays. Against stock X-SCAPE 2.1.1 on the same GB10, a jet event of this job is now 37–50 times faster and the machine makes about 100 times the events per hour ([GPU speed-up](#gpu-speed-up)); the physics and technical bug fixes that also separate the two are on [X-SCAPE and package changes](https://glacier-hic.github.io/glacier/reference/changes/index.md).
+- **The GPU's freeze-out search needs less host time**: the surface vector's storage is kept between MUSIC runs, 0.37 → 0.26 s per leg on the GB10 ([details](#the-freeze-out-surface-on-the-gpu-opt-in)).
+- **MUSIC and the FNO route are level when jobs share a GPU**: 4 jobs on the GB10 make 1,535 events/h with MUSIC (1,765 with `--face-flux`) and 1,628 with the FNO ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#with-music4gpus-december-2026-step-kernels)).
+- **MUSIC's freeze-out surface on the GPU** (opt-in, `--surface-gpu`): the crossing test, Cornelius and the interpolation of the surface search run on the GPU, in float, with the same cells as the CPU search. One job's surface takes 0.20–0.24 s per event instead of ~1.05–1.16 s ([details](#the-freeze-out-surface-on-the-gpu-opt-in)). With several jobs sharing one GPU it gives no more events per hour; for one job per GPU and on a host-bound discrete GPU it is the largest single gain (RTX 3090, one job: a jet event 4.6 → 2.8 s together with `--string-gpu`).
 - **The FNO route's freeze-out surface on the GPU** (opt-in, `run_fno_live.py --surface-gpu`): X-SCAPE's SurfaceFinder hands its search to MUSIC4GPU's `IsosurfaceGPU`, 0.54 → 0.24 s per event on the GB10. Its reads of the stored evolution are faster too (bit-identical), and the FNO route's load (EoS and the copy into the framework) runs in one compiled pass (bit-identical): 4 FNO jobs on the GB10 1,519 → 1,706 events/h ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#compared-with-music)).
 - **iSS** ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2), iSS `e0ea702`): the particle yields per thermodynamic state of the surface instead of per cell, and the sampling tables built with them; the same hadrons bit for bit, 40–60 % less time per surface (e.g. 2.85 → 1.15 s on one thread at 40 samples on an M3 Max).
 - **Correlated sampling is iSS's default** (`hadronize.xml`; `--uncorrelated-sampling` for the old one): the sampling runs on a job's threads, the same distributions (400 Au+Au events, every observable within 0.3 %); iSS 30–55 % less time per surface at 5 threads ([how iSS samples](https://glacier-hic.github.io/glacier/run/hadronization/index.md)).
 
 Which of these settings are on by default: [Speed settings](https://glacier-hic.github.io/glacier/run/speed-settings/index.md).
+
+## GPU speed-up
+
+Measured on specific machines
+
+These numbers come from a handful of machines and code states, and they change as the code does. Each one is given with its hardware and settings. The first two tables are from 2026-12-22, with the changes of [Less work per step](#less-work-per-step); the chart and the tables after them are older and say so. Re-measure on your own hardware before you size a campaign.
+
+**With the current code** (2026-12-22): two-stage Au+Au 0–10 % jets with the wake, one background per 10 jets, hadrons made in the job (`--hadrons-only`).
+
+| machine                          | before                | now                                                    | with                                                                                 |
+| -------------------------------- | --------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| **GB10**, 5 jobs sharing the GPU | 1,190 events/h        | **2,620 events/h**; 2,890 with 8 jobs                  | `--active-region-jet 0.1 --face-flux`; the one-kernel viscous update is on by itself |
+| **RTX 3090**, one GPU, 10 jobs   | 2,740 events/h        | **~4,230 events/h**                                    | the same options, the one-kernel update forced on (`MUSIC_VISCOUS_FUSED=1`)          |
+| **M3 Max**, 3 jobs               | ~1,050 events/h       | **~2,250–2,300 events/h**                              | `--active-region-jet 0.1 --surface-gpu --string-gpu`                                 |
+| GB10, one job alone              | 5.1 s per jet event   | **3.5 s**; 2.6 s with `--string-gpu --surface-gpu` too | as the GB10 above                                                                    |
+| RTX 3090, one job alone          | 5.6 s per jet event   | **2.8 s**                                              | as the RTX 3090 above, with `--string-gpu --surface-gpu`                             |
+| M3 Max, one job alone            | 3.6 s per further jet | **2.2 s**                                              | as the M3 Max above                                                                  |
+
+The GB10 and the RTX 3090 ran `AuAu_JS_tune_AA22_3d.xml` (MUSIC grid 87 × 87 × 60, p̂T 30–40 GeV), the M3 Max the default XML (100 × 100 × 60, p̂T 50–70 GeV). The events/h count the events finished while all jobs were running. The seconds are for a jet event on a reused background, with its hadronization except on the M3 Max. What each change does, and where it does not pay (the two step kernels on a Mac, the one-kernel update with nvcc 12): [Less work per step](#less-work-per-step).
+
+**Against the CPU and against stock X-SCAPE 2.1.1**, the same job on the GB10, one job alone (2026-12-22):
+
+- **stock X-SCAPE 2.1.1** as released, with its own CPU MUSIC, iSS and 3dMCGlauber, built in the JETSCAPE container (GCC 11, Release) and run on all 20 threads. Speed is not the only difference: the [physics bug fixes](https://glacier-hic.github.io/glacier/reference/changes/#physics-bug-fixes) and [technical bug fixes](https://glacier-hic.github.io/glacier/reference/changes/#technical-bug-fixes) that GLACIER has and stock 2.1.1 lacks are listed on [X-SCAPE and package changes](https://glacier-hic.github.io/glacier/reference/changes/index.md);
+- **GLACIER with MUSIC's CPU path** (`MUSIC_FORCE_CPU=1`, 20 threads);
+- **GLACIER on the GPU** (4 threads): the build before the step-kernel changes (MUSIC4GPU `d4577ca`), the current code with the step-kernel options, and with `--string-gpu --surface-gpu` as well.
+
+| GB10, one job alone                | stock X-SCAPE 2.1.1 | GLACIER, CPU path | GLACIER, GPU, before | GLACIER, GPU, current code | and both GPU options |
+| ---------------------------------- | ------------------- | ----------------- | -------------------- | -------------------------- | -------------------- |
+| a jet event on a reused background | 131 s               | 55 s              | 5.1 s                | 3.5 s                      | 2.6 s                |
+| faster than stock 2.1.1 by         | –                   | 2.4×              | 26×                  | 37×                        | 50×                  |
+| the first event of a background    | 277 s               | 105 s             | 13.8 s               | 12.3 s                     | 8.2 s                |
+| faster than stock 2.1.1 by         | –                   | 2.6×              | 20×                  | 23×                        | 34×                  |
+| the machine full                   | ~25 events/h        | ~60 events/h      | 1,190 events/h       | 2,620 events/h             | –                    |
+| more than stock 2.1.1 by           | –                   | 2.4×              | 48×                  | 106×; 117× with 8 jobs     | –                    |
+
+- **Stock 2.1.1 does less per event where it differs.** It has no late time step and no restart of the jet leg, so both legs run every step from τ0 (123 s and 132 s). Its iSS sampled the background's surface once per background (one sample, 22 s) and not the jet legs' surfaces, and it made one Colorless fragmentation; GLACIER's job makes 50 samples of both legs' surfaces and 10 fragmentations per jet event, in 0.6 s. The physics is not the same either: stock lacks the liquefier and source fixes of [the change list](https://glacier-hic.github.io/glacier/reference/changes/#physics-bug-fixes), so the two do not deposit the same energy. The job's XML was GLACIER's, without the settings stock does not know (the late time step, the cut on the hard partons' rapidity and eleven more).
+- **Memory:** the stock job held 10 GB after its first event and 16.7 GB after three; a GLACIER job 4–6 GB.
+- **The machine full:** for the two CPU columns that is one job on all cores (stock kept 15.5 of 20 threads busy), with one background per 10 jets; more CPU jobs at once were not tried. For the GPU it is 5 jobs sharing the GPU (8 for the 117×).
+- The CPU path's jet leg also starts from τ0 (it keeps no checkpoint); it is 2.4 times faster than stock through the late time step and the host-side work listed under [Other speed-ups that matter](#other-speed-ups-that-matter).
+
+### One job alone
+
+No other job on the machine, 2026-12-22. "Before" is the build before the step-kernel changes (MUSIC4GPU `d4577ca`):
+
+| machine                       | job                                                                   | before | with the step-kernel changes | and both GPU options |
+| ----------------------------- | --------------------------------------------------------------------- | ------ | ---------------------------- | -------------------- |
+| GB10                          | two-stage Au+Au, `--hadrons-only`: a jet event on a reused background | 5.1 s  | 3.5 s                        | 2.6 s                |
+|                               | the same job: the first event of a background                         | 12.6 s | 11.0 s                       | 6.8 s                |
+| RTX 3090 (Threadripper 3960X) | the same job: a jet event on a reused background                      | 5.6 s  | 4.6 s                        | 2.8 s                |
+|                               | the same job: the first event of a background                         | 17.1 s | –                            | 6.4 s                |
+| M3 Max                        | two-stage Au+Au, `--particlize-only`: three events on one background  | 15.8 s | 12.9 s                       | 10.2 s               |
+|                               | the same job: each further jet on a background                        | 3.6 s  | –                            | 2.2 s                |
+| GB10                          | one medium per jet event (`run_prod_jet_single.py`, `--string-gpu`)   | 5.2 s  | 4.4 s                        | –                    |
+| GB10                          | the same events on the FNO route                                      | 3.9 s  | –                            | –                    |
+
+The two GPU options are `--string-gpu --surface-gpu`. The step-kernel changes are the one-kernel viscous update, `--active-region-jet 0.1` and `--face-flux` on the GB10 and the RTX 3090 (there with the one-kernel update forced on), and `--active-region-jet 0.1` alone on the M3 Max, where the two kernels do not pay; the one-stage chain has no jet leg, so no region. The GB10 and the RTX 3090 ran `AuAu_JS_tune_AA22_3d.xml` (87 × 87 × 60), the M3 Max the default XML (100 × 100 × 60), so compare the columns of a row, not the rows. The jet events include their hadronization, the M3 Max's do not.
+
+**When `--string-gpu` and `--surface-gpu` help: when the host is the limit, not the GPU.** They move host work (the strings' source fill, the freeze-out search) onto the GPU.
+
+- **Host-bound: turn them on.** One job per GPU on any machine (the last column above). A discrete GPU with capacity to spare: on the RTX 3090 box the CPU's surface search is 64 % of the step time, and a job keeps the GPU only partly busy. A Mac: with 4–5 jobs on an M3 Max they still add 8–22 % on top of the jet leg's region, which is near the scatter of those runs.
+- **GPU-bound: leave them off.** Several jobs sharing a GPU that is already full. The GB10's step kernels are bound by the memory rate its GPU shares with the host, and five to eight jobs keep it 80–95 % busy; the two options put more work on it and the events/h do not change (2,740 against 2,620 with five jobs, 2,780 against 2,890 with eight).
+- **How to tell:** watch the GPU's utilization with the campaign running (`nvidia-smi dmon`, [Checking a run](https://glacier-hic.github.io/glacier/run/clusters/#checking-a-run)). Well below 80 %: the host is the limit. Above 90 %: the GPU is.
+
+Older single-job measurements (October 2026 and before)
+
+| machine                        | job                                                                   | time                                                                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 2 × RTX 3090, image of 2026-10 | Au+Au campaign setting, 15-event job                                  | 11.3 s per event with 48 threads, 15.0 s with 3; a jet event on a reused background 10.7 s ([breakdown](#where-an-events-time-goes)) |
+| M3 Max, code of 2026-10        | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both`        | 54.7 s in all; a jet event on a reused background 6.5–7.2 s                                                                          |
+|                                | O+O, 4 events                                                         | 9.2 s                                                                                                                                |
+|                                | one O+O event through the whole chain (to hadrons) with the Mac wheel | 27 s                                                                                                                                 |
+| GB10, older code               | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both`        | 92.9 s; a jet event on a reused background 12.3–14.6 s                                                                               |
+|                                | O+O                                                                   | ~5 s per event                                                                                                                       |
+
+### Throughput per machine
+
+The current rates are in the first table of [GPU speed-up](#gpu-speed-up): 2,620 events/h on the GB10 with 5 jobs, about 4,230 on one RTX 3090 with 10, about 2,250–2,300 on an M3 Max with 3. The campaign measurements from before the December 2026 step-kernel changes:
+
+Campaign throughput per machine, October to mid-December 2026
+
+The productions:
+
+- **Au+Au jets, campaign setting:** `prod_jet` (two stages: MUSIC_1 background, then MUSIC_2 with jet deposition) with `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both`: one background per 15 jet events, pair file and particlize file written. An "event" is a jet event.
+- **O+O, hadron files only:** `prod_isr --bulk-hadrons 10 --no-particlize --no-hydro-file` (bulk hadrons made in the job, nothing else kept).
+
+The rates are events per hour for the whole machine, from the campaign's makespan.
+
+| machine                                                                        | production                                                                                                                                                                                                                                                              | launch                                                                             | events/h                                                                                          | per event                                                                     |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **2 × RTX 3090**, Threadripper 3960X (24 cores), 125 GB; Docker, current image | Au+Au, campaign setting, 15-event jobs                                                                                                                                                                                                                                  | per GPU: 10 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync, LBT cache, stagger 12 s | **2,160** (1,080 per GPU); ~2,400–2,500 expected with 45-event jobs                               | ~25 s in a loaded job; 2.1 GPU-s, 35 core-s; 0.243 GB on disk                 |
+|                                                                                | O+O, hadron files only, ±10.5 fm grid, 60-event jobs                                                                                                                                                                                                                    | per GPU: 8 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync                           | **13,728** (6,860 per GPU)                                                                        | 4.0 s in a loaded job; 0.34 GPU-s, 6.1 core-s; 0.13 MB on disk                |
+| **NVIDIA GB10**, 20 cores, 121 GB unified memory; native build                 | Au+Au, campaign setting, older code¹                                                                                                                                                                                                                                    | 4 jobs, MPS, `OMP_NUM_THREADS=5`, passive, blocking sync                           | **381** (~750–800 expected with the current code in this setting, not measured; see the next row) | 34–37 s in a job of 4                                                         |
+|                                                                                | Au+Au two-stage, current code (2026-12), **not** the campaign setting: one p̂T window, one background per 10 jets, `AuAu_JS_tune_AA22_3d.xml` (grid 87 × 87 × 60, not 100 × 100 × 60), hadrons made in the job (`--hadrons-only`: 2 × 50 iSS samples, 10 fragmentations) | 5 jobs, MPS, `OMP_NUM_THREADS=4`, blocking sync, stagger 15 s                      | **~1,240** (1,187–1,235 by makespan)                                                              | 14.3–15.0 s in a job of 5; GPU ~95 % busy, ~5 of 20 cores; 4.4–5.7 GB per job |
+|                                                                                | O+O, hadron files only, older code¹ and ±15 fm grid                                                                                                                                                                                                                     | 8 jobs, MPS, `OMP_NUM_THREADS=2`                                                   | **1,620** (~3,500–4,500 expected, not measured)                                                   | 17 s in a job of 8; GPU 92 % busy                                             |
+|                                                                                | Pb+Pb 5.02 TeV Z+jet vs Au+Au jets, hadrons only, 2 jobs                                                                                                                                                                                                                | `OMP_NUM_THREADS=6`, blocking sync                                                 | Pb+Pb **323**, Au+Au 693 in the same setup                                                        | Pb+Pb 2.1× the time and memory (14–16 GB per job)                             |
+| **Apple M3 Max**, 16 cores, 64 GB; Metal                                       | Au+Au, older code¹, **not** the campaign setting: a new background every event, p̂T 50–70 GeV, no particlize file                                                                                                                                                        | 3 jobs, `OMP_NUM_THREADS=5`, passive, LBT cache                                    | **263** (284 from the per-event times)                                                            | ~38 s in a job of 3                                                           |
+|                                                                                | O+O                                                                                                                                                                                                                                                                     | not measured as a campaign                                                         | –                                                                                                 | –                                                                             |
+
+¹ These campaigns predate the latest GPU changes (the solver stop and the late time step) and, on the M3 Max, the host-CPU fixes; both machines are GPU-bound, so these should help them most. The expected rates are estimates.
+
+### GPU vs CPU MUSIC
+
+How much faster a production runs on the GPU than on MUSIC's CPU path (`MUSIC_FORCE_CPU=1`, same binary, same events) on the **same machine**. These are speed-ups over each machine's own CPU, not a comparison between GPUs. Two numbers answer different questions:
+
+- **Single event:** one job alone on the machine, GPU against CPU path. This is what a user running a few events sees.
+- **Whole machine:** each path with as many jobs at once as pays, best events/h against best events/h. This is what a campaign sees.
+
+The chart and the table under it were measured **before the December 2026 improvements** (October 2026 code on the RTX 3090 box, older code still on the GB10 and the M3 Max). The GB10's current numbers are in the second table of [GPU speed-up](#gpu-speed-up).
+
+Single event: one job alone, GPU vs CPU pathWhole machine: best events/h, GPU vs CPU pathRange
+
+Measured before the December 2026 improvements. Speed-up of the GPU over MUSIC's CPU path on the same machine. Hover a bar for the measured times and rates; the numbers are in the table below.
+
+The numbers behind the chart, and why the two speed-ups differ (October 2026 and before)
+
+|                            | 2 × RTX 3090, Threadripper 3960X (24 cores)                | GB10 (20 Arm cores, one integrated GPU)   | M3 Max (12 performance + 4 efficiency cores, Metal) |
+| -------------------------- | ---------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
+| code and setting           | current `cu124` image, Au+Au campaign setting (2026-10-23) | code of 2026-10-03 to 10-08               | code of 2026-09 to 10-10                            |
+| one job alone, CPU path    | 60.9 s/event (59 events/h)                                 | 230 s/event                               | 302 s/event                                         |
+| one job alone, GPU         | 11.3 s/event (319 events/h)                                | 32 s/event                                | 28 s/event                                          |
+| **single-event speed-up**  | **5.4×**                                                   | **7.2×**                                  | **10.8×** (12.8× in a September test)               |
+| CPU path, machine full     | 4 jobs × 12 threads: 62 events/h (1.05× one job)           | not measured; 1.0–1.1× assumed            | not measured; 1.05–1.25× assumed                    |
+| GPU, machine full          | 10 jobs per GPU, MPS: 2,846 events/h (8.9× one job)        | 6 jobs, MPS: 205 events/h (1.74× one job) | 3 jobs: 284 events/h (1.69× one job)                |
+| **whole-machine speed-up** | **~46×** (35× counting job startup and ramp-up)            | **~11–13×**                               | **~15–17×**                                         |
+
+The whole-machine speed-up is the single-event speed-up times what concurrent jobs add on the GPU, divided by what they add on the CPU path. The two differ this much because:
+
+- **One GPU job leaves the machine mostly idle.** On the 3090 box a job alone keeps the GPU 18 % busy and 4.4 of 48 threads. More jobs fill the spare GPU and cores: 20 jobs (10 per GPU) give 8.9× the rate of one.
+- **One CPU-path job already fills the machine.** MUSIC's OpenMP loops keep 42 of 48 threads busy, so 4 jobs × 12 threads gain only 5 %.
+- **The 3090 box gains most** because it has two GPUs and 24 fast cores, so 20 jobs fit. Its rate is now limited by the CPUs (22 of 24 cores busy, GPUs 62 % busy). The GB10 and the M3 Max each have one integrated GPU, which is ~85 % busy at 3–6 jobs; more jobs add nothing.
+
+The GB10 and M3 Max numbers are older
+
+Their CPU/GPU pairs come from the 2026-10-08 comparison (6 events, two per background, MUSIC's own grid); their concurrent-job gains from a setting with a new background every event and p̂T 50–70 GeV. Both predate the GPU-side speed-ups of 2026-10-11/12 (on the M3 Max a job alone got 43 % faster), while the CPU path gained only the late time step, so their speed-ups today are probably higher. One CPU-path and one GPU job with the current code (~15 minutes per machine) would settle them.
+
+- **The CPU path is a fair reference.** It takes the late time step, but MUSIC_2 starts from τ0 instead of restarting from MUSIC_1's state, which is how a CPU production would run. Both paths gave the same p̂T values and droplet counts.
+- **MUSIC alone** gains more than the whole event. Per time step: 9.1× on the 3090 (vs 48 threads), ~5.2–5.5× on the GB10 (vs 20 threads), 5.0× on the M3 Max (vs 12 threads). One O+O event (wall time, indicative): ~3.5×, ~5.5× and ~8×.
+
+### Where an event's time goes
+
+On a discrete GPU most of an event is host work, and the largest single piece was the CPU's freeze-out search. MUSIC's own timers for the two-stage job on the RTX 3090 box (2026-12-22, one job alone, summed over its background and 10 jet legs):
+
+| RTX 3090, per job of 11 legs                         | before | with the step-kernel options | and both GPU options |
+| ---------------------------------------------------- | ------ | ---------------------------- | -------------------- |
+| all MUSIC steps                                      | 50.0 s | 39.5 s                       | 11.9 s               |
+| the RK steps (kernels and the host work around them) | 17.5 s | 11.1 s                       | 6.7 s                |
+| of that, the sources put on the grid                 | 5.3 s  | 4.8 s                        | 0.6 s                |
+| the freeze-out surface                               | 32.1 s | 28.0 s                       | 4.7 s                |
+| packing the stored frames                            | 0.3 s  | 0.3 s                        | 0.3 s                |
+
+With everything on, the kernels take 5.4 s of the 11.9 s and all host–device copies together 0.4 s. On the GB10 the same job with everything on spends 16.8 of 20.4 s in the RK steps: there the GPU is the limit. The stage-by-stage breakdown of a whole event, with the writers and stage 2, is older:
+
+Stages of an Au+Au event on the RTX 3090 box, October 2026
+
+The stages of one Au+Au event at the campaign setting, for **one job alone on the 3090 box**, same image on both paths (measured 2026-10-23 and 10-25, before the December 2026 changes: the freeze-out surface and iSS below now take less; an updated breakdown is in progress). Stage 1 is the GPU job; stage 2 is iSS on the saved freeze-out surfaces, run later on CPU cores. Times are per event in a 15-event job, so the background's hydro counts one fifteenth.
+
+| per event, one job alone                     | GPU, 3 threads (campaign) | GPU, 48 threads         | CPU path, 48 threads    |
+| -------------------------------------------- | ------------------------- | ----------------------- | ----------------------- |
+| jet-leg hydro (MUSIC_2)                      | 8.24 s                    | 5.14 s                  | 51.52 s                 |
+| GPU kernels                                  | 2.07 s (GPU 25 % busy)    | 1.80 s (GPU 35 % busy)  | –                       |
+| CPU work around them                         | 6.17 s (1.8 cores)        | 3.34 s (7.6 threads)    | 51.52 s (45.5 threads)  |
+| background hydro (MUSIC_1 + copy), ⅟₁₅       | 1.00 s                    | 0.36 s                  | 3.78 s                  |
+| Pythia + Matter + LBT + liquefier            | 0.13 s                    | 0.14 s                  | 0.13 s                  |
+| pair file writer                             | 4.34 s                    | 4.36 s                  | 4.18 s                  |
+| particlize file writer                       | 1.32 s                    | 1.27 s                  | 1.27 s                  |
+| **stage 1**                                  | **15.0 s** (hydro 61 %)   | **11.3 s** (hydro 49 %) | **60.9 s** (hydro 91 %) |
+| stage 2, one core: iSS (400 oversamples)     | 6.45 s                    | 6.45 s                  | 6.45 s                  |
+| stage 2, one core: jet fragmentation + files | 0.86 s                    | 0.86 s                  | 0.86 s                  |
+| **both stages**                              | **22.3 s**                | **18.6 s**              | **68.2 s**              |
+
+Inside the jet leg's hydro (`MUSIC_PROFILE=1`, 3 threads): the RK steps, where the host waits for the kernels, take 1.96 s; putting the string and droplet source terms on the grid (CPU, OpenMP) 2.93 s; the freeze-out surface 2.64 s (Cornelius 1.93 s, on the CPU after a copy from the GPU); packing and copying the frames 0.35 s; init and other 0.36 s. (With `--surface-gpu`, since 2026-12, the surface takes about 0.2 s per event.)
+
+- **The GPU computes for about 2 s of a 15 s event.** The rest of the hydro is CPU work around the kernels, which runs in parallel: 48 threads cut it from 6.2 to 3.3 s, while the GPU part stays at ~2 s.
+- **Matter + LBT take 0.13 s per event, under 1 %,** including Pythia and the liquefier, the same on both paths.
+- **The writers take 5.6 s on one core,** as long as the GPU-path hydro with 48 threads; the pair file alone 4.3 s (reading the frames, resampling, HDF5). `--particlize-only` skips it.
+- **Counting stage 2 lowers the single-event speed-up from 5.4× to 3.7×** (18.6 s against 68.2 s), since iSS costs the same on both paths. Stage 2 usually runs on a CPU cluster (`slurm_hadronize.sh`), where 4–5 cores keep up with 2,160 events/h; on the 3090 box itself it would cost ~17 % of stage 1's rate (~38× instead of 46× over the CPU path, an estimate).
+
+iSS in stage 1?
+
+Today the hydro (GPU and CPU parts) is about half of a stage-1 event. iSS at 400 oversamples adds ~7.3 s on one core, about as long as the hydro, so moving it into stage 1 drops the hydro to 30–40 % of the event if the job still writes its files (22.3 s and 18.6 s per event above). It stays near half only without the writers (`--hadrons-only`, ~16.6 s and ~13.0 s) or with few oversamples (1–10 oversamples cost mostly a fixed ~2.6 s per surface). But `--hadrons-only` writes no pair file, so there is no hydro history for FNO training and no surfaces to sample again. On a full 3090 box, already CPU-limited, iSS in stage 1 costs ~17 % of the rate either way. These rows add measured stage times; they were not run as jobs.
+
+### Other speed-ups that matter
+
+A pair event once took ~184 s on the GB10. Much of the way to today's rates came from the CPU side, with bit-identical output:
+
+- **MUSIC's host work:** the string source fill skips empty steps and bins strings by transverse reach (15.3 → 5.9 s per event); the jet source is prepared once per step and the liquefier evaluates only droplets that can deposit (pair event 184 → 60 s).
+- **Parallel freeze-out surface:** the surface search runs η-slices in parallel with OpenMP, deterministic across thread counts (9.6 → 1.2 s per event); with [`--surface-gpu`](#the-freeze-out-surface-on-the-gpu-opt-in) it runs on the GPU (0.20–0.24 s per event).
+- **The FNO route's SurfaceFinder** reads the stored evolution directly instead of looking every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10, 1.43 → 0.40 s on the M3 Max (5 threads). With `run_fno_live.py --surface-gpu` its crossing test and Cornelius run on the GPU (MUSIC4GPU's `IsosurfaceGPU`, opt-in, float): 0.54 → 0.24 s on the GB10, 0.40 → 0.17 s on the M3 Max.
+- **Viscous terms rebuilt from a stored history** (X-SCAPE `HistoryViscous`, on by default in the FNO route): on the CPU with OpenMP (1.9 s per surface on one thread, 0.6 s on five, M3 Max), opt-in on the GPU with `--viscous-gpu` (MUSIC4GPU's `HistoryViscousGPU`, float, 1e-6 of the CPU's): 0.08–0.13 s on the M3 Max, 0.07–0.14 s on the GB10 ([what it computes](https://glacier-hic.github.io/glacier/about/physics/#14-hadrons-from-a-stored-hydro-history)).
+- **The FNO route's load** (T, P, s from the EoS and the copy into `bulk_info`) in one compiled pass, bit-identical: 0.78 → 0.24 s per event on the GB10, 0.88 → 0.16 s on the M3 Max; 4 FNO jobs on the GB10 1,519 → 1,706 events/h ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#compared-with-music)).
+- **MUSIC_2 restarts from MUSIC_1's state** at the step before the first droplet, instead of re-running the early evolution (two-stage job −19 % wall time, on by default).
+- **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core (8.8 s with `--correlated`), against ~58 s before. The δf coefficient table is parsed once per process instead of once per sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %. Since 2026-12 ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2)): the yields per thermodynamic state of the surface (a MUSIC Au+Au surface has ~13,000 states for 1.2M cells, 99 % of them on the isotherm) and the sampling tables built in the same pass, the same hadrons bit for bit on the M3 Max and the GB10. iSS per surface at 40 samples: 2.85 → 1.15 s on one thread, 1.18 → 0.63 s on five (M3 Max); correlated sampling 0.80 → 0.39 s on five threads.
+- **HDF5 writers and memory:** Blosc-zstd compression and a background stored once for all its jet events take the pair file from 400 to 170 MB per event (15 jets per background); reading the legs one frame at a time and a slim copy of the hydro history for the jets took a job's memory from ~20 GB to ~6–7 GB.
+- **Shared LBT tables** (`LBT_TABLE_CACHE`): one read-only copy of LBT's 0.66 GB of tables for all jobs on a machine.
+
+The complete list, with what is and is not bit-identical: [OPTIMIZATION_CHANGES.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/OPTIMIZATION_CHANGES.md).
 
 ## What runs on the GPU
 
@@ -24,22 +223,67 @@ MUSIC4GPU is a **direct port of MUSIC 3.1**: the same equations and the same num
 
 When a configuration is supported, the **whole per-cell hydro time step runs on the GPU**: ideal evolution and reconstruction, shear stress and bulk pressure, velocity gradients, temperature-dependent η/s and ζ/s, the regulator, and the integration of the hydro source terms. The X-SCAPE productions (zero net baryon density, 3+1D grid) fall entirely inside it. Configurations outside it fall back to the CPU path, correct but slower: baryon diffusion, vorticity terms, a finite-μB EOS or μB-dependent shear. Two more parts can run on the GPU when asked: the strings' source of the 3D chain and free streaming in the 2+1D chain ([opt-in kernels](#two-more-opt-in-kernels-the-strings-source-and-free-streaming)); so can MUSIC's freeze-out surface search ([opt-in](#the-freeze-out-surface-on-the-gpu-opt-in)).
 
-Everything else in the event runs on the CPU:
+Everything else in the event runs on the CPU, unless one of five options moves it to the GPU. The diagram shows the default two-stage chain, the 3+1D FNO as the alternative for the medium, and where each option acts:
 
 ```mermaid
-flowchart LR
-  IC["3D MC-Glauber strings<br/>CPU"] --> M1["MUSIC_1: background<br/><b>GPU</b>"]
-  H["Pythia hard process<br/>CPU"] --> E["Matter + LBT<br/>CPU"]
-  M1 --> E
-  E --> L["CausalLiquefier droplets<br/>CPU"]
-  L --> M2["MUSIC_2: jet leg<br/><b>GPU</b>"]
-  M1 --> S["freeze-out surfaces<br/>CPU, OpenMP<br/>(GPU with --surface-gpu)"]
-  M2 --> S
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 40, "rankSpacing": 45}}}%%
+flowchart TB
+  IC["3D MC-Glauber strings<br/>CPU"]
+  SRC["the strings' source for the hydro<br/>CPU · <b>GPU with ‑‑string‑gpu</b>"]:::opt
+  FS["2+1D chain instead: TRENTo, free streaming<br/>CPU · <b>GPU with ‑‑fs‑gpu</b>"]:::opt
+  IC --> SRC
+  H["Pythia hard process<br/>CPU"] --> E["Matter + LBT energy loss<br/>CPU"]
+
+  subgraph MR["MUSIC route (default)"]
+    direction TB
+    M1["MUSIC_1: background hydro<br/><b>GPU</b>"]:::gpu
+    L["CausalLiquefier: the droplets and<br/>their source on the hydro grid<br/>CPU (added to the step on the GPU)"]
+    M2["MUSIC_2: jet leg with the droplets<br/><b>GPU</b>"]:::gpu
+    S["freeze-out surfaces of both legs<br/>CPU, OpenMP<br/><b>GPU with ‑‑surface‑gpu</b>"]:::opt
+    L --> M2
+    M1 --> S
+    M2 --> S
+  end
+
+  subgraph FR["FNO route (alternative): no jet leg"]
+    direction TB
+    ST["string stage: MUSIC to τ = 0.7 fm/c<br/><b>GPU</b>"]:::gpu
+    F["3+1D FNO predicts the evolution<br/><b>GPU</b> (PyTorch, MLX)"]:::gpu
+    SF["SurfaceFinder<br/>CPU · <b>GPU with ‑‑surface‑gpu</b>"]:::opt
+    V["viscous terms on the surface<br/>CPU · <b>GPU with ‑‑viscous‑gpu</b>"]:::opt
+    ST --> F --> SF --> V
+  end
+
+  SRC --> M1
+  FS --> M1
+  SRC --> ST
+  M1 -. medium .-> E
+  F -. medium .-> E
+  E --> L
   S --> W["HDF5 writers<br/>CPU"]
-  W --> P["iSS particlization,<br/>hadronization<br/>CPU (stage 2)"]
+  V --> W
+  W --> P["iSS particlization, hadronization<br/>CPU (in the job or in stage 2)"]
+
+  classDef gpu stroke:#2e7d32,stroke-width:3px;
+  classDef opt stroke:#ef6c00,stroke-width:3px,stroke-dasharray:6 4;
 ```
 
+Green frames are always on the GPU; dashed orange frames are on the CPU by default and on the GPU with the option named:
+
+| option                      | moves to the GPU                                        | where                                                                                                            |
+| --------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--string-gpu`              | the 3D MC-Glauber strings' source for the hydro         | the MUSIC drivers, `run_fno_live.py` ([details](#two-more-opt-in-kernels-the-strings-source-and-free-streaming)) |
+| `--surface-gpu`             | MUSIC's freeze-out surface search                       | the MUSIC drivers, 3+1D ([details](#the-freeze-out-surface-on-the-gpu-opt-in))                                   |
+| `--fs-gpu`                  | free streaming of the 2+1D chain (TRENTo initial state) | `run_prod_jet_single.py` ([details](#two-more-opt-in-kernels-the-strings-source-and-free-streaming))             |
+| `--surface-gpu` (FNO route) | the SurfaceFinder's search in the predicted evolution   | `run_fno_live.py` ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md))              |
+| `--viscous-gpu` (FNO route) | πμν and Π rebuilt on the surface                        | `run_fno_live.py`, `hadronize_evolution.py`                                                                      |
+
+`--active-region`, `--active-region-jet` and `--face-flux` put nothing new on the GPU; they make its hydro steps cheaper ([the active region](#the-active-region-opt-in), [less work per step](#less-work-per-step)).
+
+**The jet source is the one piece of a hydro step still on the CPU.** The liquefier turns the shower's soft partons into droplets, and at every step that has droplets their causal diffusion kernel is evaluated on MUSIC's grid on the CPU (OpenMP, only the cells a droplet reaches); the GPU's step kernel then adds that source. It has no GPU version, unlike the strings' source. With everything else on the GPU it takes 0.12 s per jet leg on the GB10, 6 % of the step time, and about as much on an RTX 3090, where half of it is the upload of the source buffer.
+
 - **On the CPU:** the initial state, Pythia, the jet energy loss (Matter, LBT), the liquefier's droplets (the source is evaluated on the CPU and integrated on the GPU), the freeze-out surface search (Cornelius; on the GPU with [`--surface-gpu`](#the-freeze-out-surface-on-the-gpu-opt-in)), the HDF5 output, and the whole second stage: iSS particlization and hadronization. Stage 2 needs no GPU at all, so it runs on CPU nodes.
+- **The FNO route** replaces MUSIC's background evolution by the prediction of a trained 3+1D Fourier neural operator, which also runs on the GPU. It has no jet leg, so no wake ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/index.md)).
 - **One GPU per MUSIC.** MUSIC uses the first GPU it sees, so a machine with several GPUs runs one campaign per GPU (each with its own `CUDA_VISIBLE_DEVICES`).
 - **The CPU path is still there.** `MUSIC_FORCE_CPU=1` runs the double-precision CPU path of the same binary, for validation.
 
@@ -55,6 +299,8 @@ After the speed-ups (measured in October 2026), an Au+Au jet event on an RTX 309
 - **A larger time step late in the evolution** (on by default in the production XMLs): Δτ = 0.02 → 0.05 fm/c from τ = 3 fm/c, with the stored frames and freeze-out checks kept every 0.1 fm/c, so the output format does not change. It roughly halves the MUSIC steps and changes the medium at the 10⁻³ level, below the GPU-vs-CPU difference. The wake field differs cell by cell by ~5 %, almost all at scales below ~1 fm; at hadron level no change is seen within ±2 %. Keep **one setting per campaign**; `--late-dtau 0` gives a constant step.
 - **Conserving fluxes and the CPU's shear regulator** ([on by default](#the-conservation-fixes-on-by-default) since 2026-11-17): the background loses 0.4 % less energy, the wake changes by ~1 % per event.
 - **Evolving only the region with matter** ([opt-in, off by default](#the-active-region-opt-in)): the vacuum around the fireball is kept frozen instead of being evolved. It changes the medium at the level of float rounding, and the wake energy by ~0.8 % per event (with the conservation fixes).
+- **The jet leg's own active region** ([opt-in](#the-jet-legs-own-active-region-opt-in)): the jet leg of a two-stage job evolves only the cells near its freeze-out surface. The background, which is the medium the showers read, is not touched; the wake changes by less than 0.03 % per event.
+- **The KT fluxes once per face** ([opt-in](#the-kt-fluxes-once-per-face-opt-in)): the same scheme, rounded differently (yields within 2 × 10⁻⁷).
 
 ### The conservation fixes (on by default)
 
@@ -110,6 +356,91 @@ Much of MUSIC's grid is vacuum: in 0–10 % Au+Au only about a third of the cell
 
 With the conservation fixes the per-event wake scatter is about that of the late time step (~0.8 %) and of the fixes themselves; with the old rules it was larger, from the dilute outer shell. The hot part of the wake agrees. **Hadron-level checks are still to be done**, so the active region is not used in the production presets. If you use it, keep **one setting per campaign**: the job XML records it. Every MUSIC run logs the share of active blocks ([Checking a run](https://glacier-hic.github.io/glacier/run/clusters/#checking-a-run)). Details: [`docs/README_2stage.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_2stage.md#the-gpu-active-region-opt-in-off-by-default).
 
+### Less work per step
+
+With the solvers stopping at float resolution, most of MUSIC's step kernels are no longer limited by arithmetic but by memory traffic: on the GB10, which shares its memory with the host, every step kernel but one runs at the machine's memory rate. About 200 floats per cell and substep crossed the memory interface, of which 45 are the state. Three changes cut the work, each measured in the two-stage Au+Au job of [GPU speed-up](#gpu-speed-up) (0–10 %, `AuAu_JS_tune_AA22_3d.xml`, MUSIC grid 87 × 87 × 60, one background per 10 jet events, p̂T 30–40 GeV, hadrons made in the job):
+
+|                                                                   | GPU kernel time per jet event | 5 jobs sharing the GB10 | output                                             |
+| ----------------------------------------------------------------- | ----------------------------- | ----------------------- | -------------------------------------------------- |
+| before                                                            | 2.41 s                        | 1,190 events/h          |                                                    |
+| the viscous update as one kernel (**on by default** with nvcc 13) | 2.01 s                        | 1,370                   | the same, bit for bit                              |
+| + the jet leg's own active region (`--active-region-jet 0.1`)     | 1.17 s                        | 2,190                   | the same showers; the wake within 0.03 % per event |
+| + the KT fluxes once per face (`--face-flux`)                     | 1.04 s                        | 2,620                   | float rounding (yields within 2 × 10⁻⁷)            |
+
+The output column was checked in Au+Au 0–10 % only (this job; the jet leg's region also on an M3 Max's 100 × 100 × 60 grid at p̂T 50–70 GeV): Pb+Pb, O+O and other centralities were not run. The one kernel and the fluxes once per face are the same scheme rounded differently, so only rounding can differ there; the jet leg's region is an approximation, so compare it with the whole grid on a few backgrounds before a production in another system uses it.
+
+The events/h count the events finished while all five jobs were running (`-j 5 --mps`, `OMP_NUM_THREADS=4`, `--hadrons-only`). With all three the GPU is busy 80 % of the time instead of 95 %, so the host CPU is the limit again, and more jobs per GPU pay: six jobs with 3 threads each make 2,690 events/h, eight with 2 threads 2,890 (GPU 87 % busy). `--string-gpu` and `--surface-gpu` on top of the three still do not pay when jobs share the GPU: they put the string fill and the surface search back on it (91–95 % busy), for 2,740 events/h with five jobs and 2,780 with eight, within the noise of the runs without them.
+
+One job alone gains less, because the host's work between the hydro steps stays: a jet event on a reused background, its hadronization included, takes 5.1 s before, 4.4 s with the one-kernel viscous update and 3.5 s with all three. That is where `--string-gpu` and `--surface-gpu` belong: with them a jet event's hydro and surfaces take 2.8 instead of 3.8 s, and the first event of a background 7.8 instead of 12.8 s (surfaces to a particlize file). In the one-stage chain (a new medium for every jet event) the first and the third change apply: [compared with the FNO route](https://glacier-hic.github.io/glacier/contribs/fno3d/#with-music4gpus-december-2026-step-kernels).
+
+**On a discrete GPU the host is the limit, and the GPU surface search is the large gain.** Measured on an RTX 3090 (Threadripper 3960X, nvcc 12.9, 2026-12-22, the same job):
+
+| RTX 3090, one job alone                      | GPU kernel time per jet event | s per jet event (with hadronization) |
+| -------------------------------------------- | ----------------------------- | ------------------------------------ |
+| before the changes                           | 1.15 s                        | 5.6                                  |
+| one viscous kernel (forced there, see above) | 1.07 s                        | 5.5                                  |
+| + `--active-region-jet 0.1`                  | 0.64 s                        | 4.8                                  |
+| + `--face-flux`                              | 0.56 s                        | 4.6                                  |
+| + `--string-gpu --surface-gpu`               | 0.60 s                        | 2.8                                  |
+
+The kernels need half the GPU time of the GB10's and the three changes cut it by the same factors, but the job hardly notices: on that box the CPU's freeze-out search is 64 % of the step time (32 of 50 s per job), so `--surface-gpu` is what shortens an event there, and the first event of a background goes from 17.1 to 6.4 s with `--string-gpu` as well. All host–device copies together are 3 % of the step time, so PCIe is not the limit.
+
+**On a Mac only the jet leg's active region pays.** Checked on an M3 Max (Metal, 2026-12-22):
+
+- the jet leg's region works as on CUDA: 31–33 % of the blocks on the 100 × 100 × 60 grid, the backgrounds and showers bit-identical, the wake within 0.008 % per event, a 6-event job 26.8 instead of 33.0 s;
+- the one-kernel viscous update and the fluxes once per face were ported to Metal and give the same physics at rounding level, but neither is faster on Apple's GPU (the face kernel is 17 % slower per step). A Mac build therefore runs the four viscous kernels and the fluxes per cell as before: leave `--face-flux` off there;
+- with one job on the Mac the older GPU options add to it: a 3-event job takes 15.8 s on the whole grid, 12.9 s with the jet leg's region, 10.9 s with `--surface-gpu` and 10.2 s with `--string-gpu` as well (every further jet on a background 2.2 instead of 3.6 s; the wake within 0.004 % per event against the whole grid);
+- several jobs on the M3 Max (`--hadrons-only`, the default XML with p̂T 50–70 GeV, 10 jets per background, 3 jobs with 5 threads): about 1,050 jet events/h without options and 2,250–2,300 with the jet leg's region and both GPU options (915 and 1,710–1,740 with the start-up of these 10-event jobs). Five jobs with 3 threads are no faster within the scatter. A laptop throttles under sustained load: the same setting lost a third between a cool and a warm run, and repeats differ by up to 13 %.
+
+The same job on both machines, one job alone (`run_prod_jet.py` with its default XML, 100 × 100 × 60, three events on one background, both surfaces to a particlize file):
+
+|                                | GB10: the 3 events | GB10: each further jet | M3 Max: the 3-event job | M3 Max: each further jet |
+| ------------------------------ | ------------------ | ---------------------- | ----------------------- | ------------------------ |
+| before the changes, whole grid | 26.4 s             | 5.6 s                  | 15.8 s                  | 3.6 s                    |
+| one viscous kernel (GB10 only) | 25.2 s             | 5.4 s                  | –                       | –                        |
+| + `--active-region-jet 0.1`    | 20.8 s             | 4.0 s                  | 12.9 s                  | –                        |
+| + `--surface-gpu`              | 17.3 s             | 3.1 s                  | 10.9 s                  | –                        |
+| + `--string-gpu`               | 16.0 s             | 3.2 s                  | 10.2 s                  | 2.2 s                    |
+| + `--face-flux` (GB10 only)    | 15.2 s             | 3.1 s                  | –                       | –                        |
+
+One job alone, the M3 Max is about 1.5 times faster per jet event than the GB10, and the options take the same share off on both (a further jet −40 to −45 %). The jet legs evolve 34 % of their blocks on the GB10 and 31–33 % on the Mac. The GB10's side is the sum of the events' times; whether the Mac's job totals include the start-up is not recorded. The GB10 makes up for it with more jobs at once on its 20 cores.
+
+#### The viscous update as one kernel (on by default)
+
+θ, aμ, σμν, the advection of Wμν and Π and their relaxation were four kernels with five buffers between them (21 floats per cell written and read back). `gpu_viscous_fused` does the four in one, with the intermediate values in registers: that part takes 978 instead of 1,689 µs per substep (−42 %), the GPU time per jet event falls by 17 %.
+
+- **The same result, bit for bit**: the job's hadron files and both legs' freeze-out surfaces (12.5 M cells) are identical to the build before.
+- **A build tests itself.** Whether the two paths round alike depends on the compiler, so every process compares them on the GPU in its first 32 substeps and in every 512th after them. A build in which they differ goes on with the four kernels and says so.
+- **With nvcc 12 they differ.** The GB10's build (nvcc 13.0) passes the test. A build with nvcc 12.9 on an RTX 3090 box does not, nor do the kernels compiled with the production image's 12.4: about 3 floats in 10,000 differ per substep, so such a build keeps the four kernels, with the results it always had, and gains nothing by default. `MUSIC_VISCOUS_FUSED=1` turns the fused kernel on there as a campaign choice at rounding level (at most 6 of 1.14 M surface cells per event; that part of a step −27 % on the 3090).
+- `MUSIC_VISCOUS_FUSED=0` runs the four kernels, `=check` compares every substep and prints the number of floats that differ (0 expected).
+
+#### The jet leg's own active region (opt-in)
+
+The two legs of a two-stage job need different things from MUSIC. The background's evolution is the medium of the jet: the showers and the liquefier read its temperature and flow velocity wherever a parton is, also outside the freeze-out surface. Of the jet leg's evolution only the freeze-out surface is used, when the job does not store the evolution itself. So the jet leg can leave out every cell that cannot reach its surface, which is far more than the vacuum the [active region](#the-active-region-opt-in) skips.
+
+`run_prod_jet.py --active-region-jet 0.1` (with `--hadrons-only` or `--particlize-only`) gives MUSIC_2 a region of its own: the blocks within 4 cells of a cell with e > 0.1 GeV/fm³, 0.41 of the freeze-out energy density. MUSIC_2 still starts from MUSIC_1's checkpoint, and MUSIC_1 evolves the whole grid as before.
+
+| 6 backgrounds, 60 jet events, against the whole grid | `--active-region-jet 0.1`               |
+| ---------------------------------------------------- | --------------------------------------- |
+| blocks the jet legs evolve                           | 46 % (42–50 % per jet leg)              |
+| backgrounds, showers                                 | identical (not touched)                 |
+| jet-leg surfaces: cells, pion yield, ⟨pT⟩            | within 1.6 × 10⁻⁵, 4 × 10⁻⁶, 1.3 × 10⁻⁵ |
+| wake (jet leg − background, pion dN/dy), per event   | rms 0.007 %, at most 0.03 %             |
+| wake summed over the events                          | −0.002 %                                |
+
+These numbers come from a smooth Cooper–Frye integral over the surfaces, so they carry no sampling noise.
+
+- **Why not a higher threshold.** A frozen cell keeps its energy density while its evolved neighbours dilute, so the region is surrounded by cells that stay just below the threshold. A droplet deposited late in such cells can lift them above freeze-out: at 0.2 GeV/fm³ one event in 30 gained 132 surface cells and 1.3 % of wake. At 0.1 no event of 60 moves by more than 0.03 %. `--active-region-jet EPS,HALO` sets other values; MUSIC refuses a threshold at or above the freeze-out energy density (a warning, and the whole grid).
+- **Not for pair files.** Outside its region the jet leg's stored evolution is frozen, so the wake field ejet − ebg would be wrong in the dilute part. The driver refuses the option without `--hadrons-only` or `--particlize-only`.
+- **With `--active-region` for the background too**, the background's region has to contain the jet leg's (a threshold not above, a halo not below), or MUSIC_2 cannot start from the checkpoint; the driver checks this. The background's default halo is 3, so use `--active-region-jet 0.1,3`, or give the background halo 4 as well (`--xml-set "Hydro[1]/MUSIC/active_region_halo=4"`). On the M3 Max `--active-region 1e-5` with halo 4 plus the jet leg's region was the fastest of the three (a 3-event job 12.4 s, against 12.9 s with the jet leg's region alone and 15.8 s on the whole grid).
+- One setting per campaign; the job's `.json` records it (`"hydro"`: `active_region_jet`).
+
+#### The KT fluxes once per face (opt-in)
+
+The ideal step computed the flux through every face twice, once in each of the two cells that share it. With the conserving flux rule (the [conservation fixes](#the-conservation-fixes-on-by-default)) both cells compute the same flux, so `--face-flux` (`<kt_face_flux>1`) computes each face once, per block of 8 × 8 × 4 cells: 3.5 faces per cell instead of 6. The ideal step takes 1,145 instead of 1,696 µs per substep (−32 %), the GPU time per jet event falls by another 16 %.
+
+Not bit-identical: the same scheme, rounded differently by the compiler, and the flux out of a cell is now exactly the flux into its neighbour. Against the fluxes per cell (6 backgrounds, 60 jet events): the same showers; surfaces within 10 of 1.1 M cells; pion yield and ⟨pT⟩ within 2 × 10⁻⁷, v₂ within 2 × 10⁻⁵; the wake within 0.006 % per event. That is the level of the solver stop. It needs the conservation fixes (not `--no-hydro-fixes`), and one setting per campaign. `run_prod_jet.py` and `run_prod_jet_single.py` take the option. It is for 3+1D grids: on a 2+1D grid a face has nothing to share and the kernel is slower, so MUSIC keeps the fluxes per cell there and says so in the log.
+
 ### Two more opt-in kernels: the strings' source and free streaming
 
 MUSIC4GPU has two more kernels, each off by default and switched on per job. Both leave the physics as it is (the CPU code computes the same quantities in double precision).
@@ -153,12 +484,13 @@ Every 0.1 fm/c MUSIC looks for the cubes between the last checked step and the c
 - **Only for one freeze-out energy density, without charges** (`Include_Rhob` 0), without the vorticity output, with the surface in memory and in 3+1D, the productions' settings; otherwise MUSIC keeps the CPU search and says why.
 - **Accuracy:** 100 Au+Au 0–10 % events (10,150 checks, M3 Max): the same number of surface cells as the CPU search in every check, the energy through the surface within 2.3 × 10⁻⁷, bulk dN/dy, ⟨pT⟩, spectra, v₂{2} and v₃{2} within 1σ. The same cell counts with CUDA on the GB10, where the output is the same at 1 and 5 threads. Not bit-identical with the CPU's surface: use one setting for all jobs of a campaign.
 - **Speed, one job:** the surface takes 0.20–0.24 s per event at any thread count, against 1.05 s (M3 Max) and 1.06–1.16 s (GB10) on the CPU at 5 threads, 3.1 s at 1 thread. One Au+Au jet job on the GB10 (p̂T 30–40, 10 iSS samples, 5 threads): **4.88 → 4.00 s** per event.
+- **Less host time per check** (December 2026): every MUSIC run used to grow a new 140 MB surface vector, which was most of the GPU search's time on an RTX 3090 (4.6 s per job of 11 legs for 0.57 s of kernels). The vector's storage is now kept between runs, with the same surface cell for cell: 0.37 → 0.26 s per leg on the GB10, the hydro part of a jet event 2.11 → 1.96 s with everything on the GPU.
 - **Speed, jobs sharing a GPU:** 4 jobs side by side on the GB10 made the same events per hour with either surface (CPU 1,323 / 1,290, GPU 1,206 / 1,337, two sets each; the GPU 84–92 % busy). With several jobs per GPU the GPU is the shared resource, and a job's CPU surface runs while the other jobs use the GPU.
 
-**When to turn the GPU options on.** `--string-gpu` and `--surface-gpu` move work from the CPU cores to the GPU:
+**When to turn the GPU options on.** `--string-gpu` and `--surface-gpu` move work from the CPU cores to the GPU, so they help where the host is the limit and not where the GPU is ([the rule and the numbers](#one-job-alone)):
 
-- **Several jobs share one GPU and there are cores to spare** (the GB10 at 4 × 5 threads): the GPU is the bottleneck; keep the surface on the CPU, or measure.
-- **One job per GPU, few or slow CPU cores per GPU, a Mac, single-event tests:** turn both on.
+- **Several jobs share a GPU that is already full** (the GB10 at 4–8 jobs, 80–95 % busy): keep both off.
+- **One job per GPU, a discrete GPU with capacity to spare, few or slow CPU cores per GPU, a Mac, single-event tests:** turn both on.
 
 ## How close is the GPU to CPU MUSIC?
 
@@ -185,124 +517,6 @@ Every 0.1 fm/c MUSIC looks for the cubes between the last checked step and the c
 - **Limits:** 6 events, one centrality, one p̂T window. A large campaign compared with the CPU build has not been done.
 
 Full details: [MUSIC_CPU_vs_GPU.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/MUSIC_CPU_vs_GPU.md). The physics of the productions themselves is on [The physics](https://glacier-hic.github.io/glacier/about/physics/index.md).
-
-## Headline numbers
-
-Measured on specific machines, before the December 2026 changes
-
-These numbers come from a handful of machines and code states, and they change as the code does. Each one is given with its hardware and settings. They predate the changes listed at the top of this page (the GPU freeze-out surface, the FNO route's compiled load and GPU surface, the iSS speed-up); updated benchmarks are in progress. Re-measure on your own hardware before you size a campaign.
-
-The productions:
-
-- **Au+Au jets, campaign setting:** `prod_jet` (two stages: MUSIC_1 background, then MUSIC_2 with jet deposition) with `--pthat-bins 10-20,20-30,30-40 --jets-per-bin 5 --parton-ymax 0.6 --write-particlize both`: one background per 15 jet events, pair file and particlize file written. An "event" is a jet event.
-- **O+O, hadron files only:** `prod_isr --bulk-hadrons 10 --no-particlize --no-hydro-file` (bulk hadrons made in the job, nothing else kept).
-
-The rates are events per hour for the whole machine, from the campaign's makespan.
-
-### Throughput per machine
-
-| machine                                                                        | production                                                                                                                                                                                                                                                                                                | launch                                                                             | events/h                                                                                          | per event                                                                     |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| **2 × RTX 3090**, Threadripper 3960X (24 cores), 125 GB; Docker, current image | Au+Au, campaign setting, 15-event jobs                                                                                                                                                                                                                                                                    | per GPU: 10 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync, LBT cache, stagger 12 s | **2,160** (1,080 per GPU); ~2,400–2,500 expected with 45-event jobs                               | ~25 s in a loaded job; 2.1 GPU-s, 35 core-s; 0.243 GB on disk                 |
-|                                                                                | O+O, hadron files only, ±10.5 fm grid, 60-event jobs                                                                                                                                                                                                                                                      | per GPU: 8 jobs, `OMP_NUM_THREADS=3`, MPS, blocking sync                           | **13,728** (6,860 per GPU)                                                                        | 4.0 s in a loaded job; 0.34 GPU-s, 6.1 core-s; 0.13 MB on disk                |
-| **NVIDIA GB10**, 20 cores, 121 GB unified memory; native build                 | Au+Au, campaign setting, older code¹                                                                                                                                                                                                                                                                      | 4 jobs, MPS, `OMP_NUM_THREADS=5`, passive, blocking sync                           | **381** (~750–800 expected with the current code in this setting, not measured; see the next row) | 34–37 s in a job of 4                                                         |
-|                                                                                | Au+Au two-stage, current code (2026-12), **not** the campaign setting: one p̂T window, one background per 10 jet events, `config/AuAu_JS_tune_AA22_3d.xml` (MUSIC grid 87 × 87 × 60 instead of 100 × 100 × 60), stage 2 in the job (`--hadrons-only`: iSS 2 × 50 oversamples, Colorless 10 fragmentations) | 5 jobs, MPS, `OMP_NUM_THREADS=4`, blocking sync, stagger 15 s                      | **~1,240** (1,187–1,235 by makespan)                                                              | 14.3–15.0 s in a job of 5; GPU ~95 % busy, ~5 of 20 cores; 4.4–5.7 GB per job |
-|                                                                                | O+O, hadron files only, older code¹ and ±15 fm grid                                                                                                                                                                                                                                                       | 8 jobs, MPS, `OMP_NUM_THREADS=2`                                                   | **1,620** (~3,500–4,500 expected, not measured)                                                   | 17 s in a job of 8; GPU 92 % busy                                             |
-|                                                                                | Pb+Pb 5.02 TeV Z+jet vs Au+Au jets, hadrons only, 2 jobs                                                                                                                                                                                                                                                  | `OMP_NUM_THREADS=6`, blocking sync                                                 | Pb+Pb **323**, Au+Au 693 in the same setup                                                        | Pb+Pb 2.1× the time and memory (14–16 GB per job)                             |
-| **Apple M3 Max**, 16 cores, 64 GB; Metal                                       | Au+Au, older code¹, **not** the campaign setting: a new background every event, p̂T 50–70 GeV, no particlize file                                                                                                                                                                                          | 3 jobs, `OMP_NUM_THREADS=5`, passive, LBT cache                                    | **263** (284 from the per-event times)                                                            | ~38 s in a job of 3                                                           |
-|                                                                                | O+O                                                                                                                                                                                                                                                                                                       | not measured as a campaign                                                         | –                                                                                                 | –                                                                             |
-
-¹ These campaigns predate the latest GPU changes (the solver stop and the late time step) and, on the M3 Max, the host-CPU fixes; both machines are GPU-bound, so these should help them most. The expected rates are estimates.
-
-**One job alone** (no other job on the machine):
-
-| machine                     | job                                                                   | time                                                                                                                                 |
-| --------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 2 × RTX 3090, current image | Au+Au campaign setting, 15-event job                                  | 11.3 s per event with 48 threads, 15.0 s with 3; a jet event on a reused background 10.7 s ([breakdown](#where-an-events-time-goes)) |
-| M3 Max, current code        | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both`        | 54.7 s in all; a jet event on a reused background 6.5–7.2 s                                                                          |
-|                             | O+O, 4 events                                                         | 9.2 s                                                                                                                                |
-|                             | one O+O event through the whole chain (to hadrons) with the Mac wheel | 27 s                                                                                                                                 |
-| GB10, older code            | Au+Au two-stage, 4 events, `--reuse 2 --write-particlize both`        | 92.9 s; a jet event on a reused background 12.3–14.6 s                                                                               |
-|                             | O+O                                                                   | ~5 s per event                                                                                                                       |
-
-### GPU vs CPU MUSIC
-
-How much faster a production runs on the GPU than on MUSIC's CPU path (`MUSIC_FORCE_CPU=1`, same binary, same events) on the **same machine**. These are speed-ups over each machine's own CPU, not a comparison between GPUs. Two numbers answer different questions:
-
-- **Single event:** one job alone on the machine, GPU against CPU path. This is what a user running a few events sees.
-- **Whole machine:** each path with as many jobs at once as pays, best events/h against best events/h. This is what a campaign sees.
-
-Single event: one job alone, GPU vs CPU pathWhole machine: best events/h, GPU vs CPU pathRange
-
-Speed-up of the GPU over MUSIC's CPU path on the same machine. Hover a bar for the measured times and rates; the numbers are in the table below.
-
-|                            | 2 × RTX 3090, Threadripper 3960X (24 cores)                | GB10 (20 Arm cores, one integrated GPU)   | M3 Max (12 performance + 4 efficiency cores, Metal) |
-| -------------------------- | ---------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
-| code and setting           | current `cu124` image, Au+Au campaign setting (2026-10-23) | code of 2026-10-03 to 10-08               | code of 2026-09 to 10-10                            |
-| one job alone, CPU path    | 60.9 s/event (59 events/h)                                 | 230 s/event                               | 302 s/event                                         |
-| one job alone, GPU         | 11.3 s/event (319 events/h)                                | 32 s/event                                | 28 s/event                                          |
-| **single-event speed-up**  | **5.4×**                                                   | **7.2×**                                  | **10.8×** (12.8× in a September test)               |
-| CPU path, machine full     | 4 jobs × 12 threads: 62 events/h (1.05× one job)           | not measured; 1.0–1.1× assumed            | not measured; 1.05–1.25× assumed                    |
-| GPU, machine full          | 10 jobs per GPU, MPS: 2,846 events/h (8.9× one job)        | 6 jobs, MPS: 205 events/h (1.74× one job) | 3 jobs: 284 events/h (1.69× one job)                |
-| **whole-machine speed-up** | **~46×** (35× counting job startup and ramp-up)            | **~11–13×**                               | **~15–17×**                                         |
-
-The whole-machine speed-up is the single-event speed-up times what concurrent jobs add on the GPU, divided by what they add on the CPU path. The two differ this much because:
-
-- **One GPU job leaves the machine mostly idle.** On the 3090 box a job alone keeps the GPU 18 % busy and 4.4 of 48 threads. More jobs fill the spare GPU and cores: 20 jobs (10 per GPU) give 8.9× the rate of one.
-- **One CPU-path job already fills the machine.** MUSIC's OpenMP loops keep 42 of 48 threads busy, so 4 jobs × 12 threads gain only 5 %.
-- **The 3090 box gains most** because it has two GPUs and 24 fast cores, so 20 jobs fit. Its rate is now limited by the CPUs (22 of 24 cores busy, GPUs 62 % busy). The GB10 and the M3 Max each have one integrated GPU, which is ~85 % busy at 3–6 jobs; more jobs add nothing.
-
-The GB10 and M3 Max numbers are older
-
-Their CPU/GPU pairs come from the 2026-10-08 comparison (6 events, two per background, MUSIC's own grid); their concurrent-job gains from a setting with a new background every event and p̂T 50–70 GeV. Both predate the GPU-side speed-ups of 2026-10-11/12 (on the M3 Max a job alone got 43 % faster), while the CPU path gained only the late time step, so their speed-ups today are probably higher. One CPU-path and one GPU job with the current code (~15 minutes per machine) would settle them.
-
-- **The CPU path is a fair reference.** It takes the late time step, but MUSIC_2 starts from τ0 instead of restarting from MUSIC_1's state, which is how a CPU production would run. Both paths gave the same p̂T values and droplet counts.
-- **MUSIC alone** gains more than the whole event. Per time step: 9.1× on the 3090 (vs 48 threads), ~5.2–5.5× on the GB10 (vs 20 threads), 5.0× on the M3 Max (vs 12 threads). One O+O event (wall time, indicative): ~3.5×, ~5.5× and ~8×.
-
-### Where an event's time goes
-
-The stages of one Au+Au event at the campaign setting, for **one job alone on the 3090 box**, same image on both paths (measured 2026-10-23 and 10-25, before the December 2026 changes: the freeze-out surface and iSS below now take less; an updated breakdown is in progress). Stage 1 is the GPU job; stage 2 is iSS on the saved freeze-out surfaces, run later on CPU cores. Times are per event in a 15-event job, so the background's hydro counts one fifteenth.
-
-| per event, one job alone                     | GPU, 3 threads (campaign) | GPU, 48 threads         | CPU path, 48 threads    |
-| -------------------------------------------- | ------------------------- | ----------------------- | ----------------------- |
-| jet-leg hydro (MUSIC_2)                      | 8.24 s                    | 5.14 s                  | 51.52 s                 |
-| GPU kernels                                  | 2.07 s (GPU 25 % busy)    | 1.80 s (GPU 35 % busy)  | –                       |
-| CPU work around them                         | 6.17 s (1.8 cores)        | 3.34 s (7.6 threads)    | 51.52 s (45.5 threads)  |
-| background hydro (MUSIC_1 + copy), ⅟₁₅       | 1.00 s                    | 0.36 s                  | 3.78 s                  |
-| Pythia + Matter + LBT + liquefier            | 0.13 s                    | 0.14 s                  | 0.13 s                  |
-| pair file writer                             | 4.34 s                    | 4.36 s                  | 4.18 s                  |
-| particlize file writer                       | 1.32 s                    | 1.27 s                  | 1.27 s                  |
-| **stage 1**                                  | **15.0 s** (hydro 61 %)   | **11.3 s** (hydro 49 %) | **60.9 s** (hydro 91 %) |
-| stage 2, one core: iSS (400 oversamples)     | 6.45 s                    | 6.45 s                  | 6.45 s                  |
-| stage 2, one core: jet fragmentation + files | 0.86 s                    | 0.86 s                  | 0.86 s                  |
-| **both stages**                              | **22.3 s**                | **18.6 s**              | **68.2 s**              |
-
-Inside the jet leg's hydro (`MUSIC_PROFILE=1`, 3 threads): the RK steps, where the host waits for the kernels, take 1.96 s; putting the string and droplet source terms on the grid (CPU, OpenMP) 2.93 s; the freeze-out surface 2.64 s (Cornelius 1.93 s, on the CPU after a copy from the GPU); packing and copying the frames 0.35 s; init and other 0.36 s. (With `--surface-gpu`, since 2026-12, the surface takes about 0.2 s per event.)
-
-- **The GPU computes for about 2 s of a 15 s event.** The rest of the hydro is CPU work around the kernels, which runs in parallel: 48 threads cut it from 6.2 to 3.3 s, while the GPU part stays at ~2 s.
-- **Matter + LBT take 0.13 s per event, under 1 %,** including Pythia and the liquefier, the same on both paths.
-- **The writers take 5.6 s on one core,** as long as the GPU-path hydro with 48 threads; the pair file alone 4.3 s (reading the frames, resampling, HDF5). `--particlize-only` skips it.
-- **Counting stage 2 lowers the single-event speed-up from 5.4× to 3.7×** (18.6 s against 68.2 s), since iSS costs the same on both paths. Stage 2 usually runs on a CPU cluster (`slurm_hadronize.sh`), where 4–5 cores keep up with 2,160 events/h; on the 3090 box itself it would cost ~17 % of stage 1's rate (~38× instead of 46× over the CPU path, an estimate).
-
-iSS in stage 1?
-
-Today the hydro (GPU and CPU parts) is about half of a stage-1 event. iSS at 400 oversamples adds ~7.3 s on one core, about as long as the hydro, so moving it into stage 1 drops the hydro to 30–40 % of the event if the job still writes its files (22.3 s and 18.6 s per event above). It stays near half only without the writers (`--hadrons-only`, ~16.6 s and ~13.0 s) or with few oversamples (1–10 oversamples cost mostly a fixed ~2.6 s per surface). But `--hadrons-only` writes no pair file, so there is no hydro history for FNO training and no surfaces to sample again. On a full 3090 box, already CPU-limited, iSS in stage 1 costs ~17 % of the rate either way. These rows add measured stage times; they were not run as jobs.
-
-### Other speed-ups that matter
-
-A pair event once took ~184 s on the GB10. Much of the way to today's rates came from the CPU side, with bit-identical output:
-
-- **MUSIC's host work:** the string source fill skips empty steps and bins strings by transverse reach (15.3 → 5.9 s per event); the jet source is prepared once per step and the liquefier evaluates only droplets that can deposit (pair event 184 → 60 s).
-- **Parallel freeze-out surface:** the surface search runs η-slices in parallel with OpenMP, deterministic across thread counts (9.6 → 1.2 s per event); with [`--surface-gpu`](#the-freeze-out-surface-on-the-gpu-opt-in) it runs on the GPU (0.20–0.24 s per event).
-- **The FNO route's SurfaceFinder** reads the stored evolution directly instead of looking every field up by name (2026-12, bit-identical): 1.02 → 0.47 s per event on the GB10, 1.43 → 0.40 s on the M3 Max (5 threads). With `run_fno_live.py --surface-gpu` its crossing test and Cornelius run on the GPU (MUSIC4GPU's `IsosurfaceGPU`, opt-in, float): 0.54 → 0.24 s on the GB10, 0.40 → 0.17 s on the M3 Max.
-- **Viscous terms rebuilt from a stored history** (X-SCAPE `HistoryViscous`, on by default in the FNO route): on the CPU with OpenMP (1.9 s per surface on one thread, 0.6 s on five, M3 Max), opt-in on the GPU with `--viscous-gpu` (MUSIC4GPU's `HistoryViscousGPU`, float, 1e-6 of the CPU's): 0.08–0.13 s on the M3 Max, 0.07–0.14 s on the GB10 ([what it computes](https://glacier-hic.github.io/glacier/about/physics/#14-hadrons-from-a-stored-hydro-history)).
-- **The FNO route's load** (T, P, s from the EoS and the copy into `bulk_info`) in one compiled pass, bit-identical: 0.78 → 0.24 s per event on the GB10, 0.88 → 0.16 s on the M3 Max; 4 FNO jobs on the GB10 1,519 → 1,706 events/h ([3+1D FNO hydro](https://glacier-hic.github.io/glacier/contribs/fno3d/#compared-with-music)).
-- **MUSIC_2 restarts from MUSIC_1's state** at the step before the first droplet, instead of re-running the early evolution (two-stage job −19 % wall time, on by default).
-- **iSS:** the per-surface fixed cost fell from ~16.5 s to ~4 s, and the sampling loop was repacked; `hadronize.py` on both legs at 500 oversamples now takes ~10.6 s on one core (8.8 s with `--correlated`), against ~58 s before. The δf coefficient table is parsed once per process instead of once per sampled surface (50–65 ms each time; no setting, bit-identical): a 2+1D jet event with `--bulk-oversample 5` 1.47 → 1.08 s (M3 Max), 1.43 → 1.16–1.22 s (GB10); 3D about 1 %. Since 2026-12 ([glacier-hic/iSS#2](https://github.com/glacier-hic/iSS/pull/2)): the yields per thermodynamic state of the surface (a MUSIC Au+Au surface has ~13,000 states for 1.2M cells, 99 % of them on the isotherm) and the sampling tables built in the same pass, the same hadrons bit for bit on the M3 Max and the GB10. iSS per surface at 40 samples: 2.85 → 1.15 s on one thread, 1.18 → 0.63 s on five (M3 Max); correlated sampling 0.80 → 0.39 s on five threads.
-- **HDF5 writers and memory:** Blosc-zstd compression and a background stored once for all its jet events take the pair file from 400 to 170 MB per event (15 jets per background); reading the legs one frame at a time and a slim copy of the hydro history for the jets took a job's memory from ~20 GB to ~6–7 GB.
-- **Shared LBT tables** (`LBT_TABLE_CACHE`): one read-only copy of LBT's 0.66 GB of tables for all jobs on a machine.
-
-The complete list, with what is and is not bit-identical: [OPTIMIZATION_CHANGES.md](https://github.com/glacier-hic/glacier/blob/main/docs/notes/OPTIMIZATION_CHANGES.md).
 
 ## Recommended launch settings
 
@@ -353,6 +567,8 @@ OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive MUSIC_CUDA_SYNC=block \
 
 For O+O: `OMP_NUM_THREADS=2` and `-j 8 --mps`.
 
+With `--hadrons-only --active-region-jet 0.1 --face-flux` the GPU is no longer the limit for Au+Au, and more jobs with fewer threads pay: `OMP_NUM_THREADS=2` and `-j 8 --mps` made 2,890 events/h, `OMP_NUM_THREADS=4` and `-j 5` 2,620 ([measured](#less-work-per-step)).
+
 **Mac (Metal):**
 
 ```bash
@@ -361,6 +577,8 @@ OMP_NUM_THREADS=5 OMP_WAIT_POLICY=passive KMP_BLOCKTIME=0 \
   ./run_jobs.sh -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
 # from any folder: glacier-run-jobs --driver jet-wake -j 3 --campaign test 20 25 0 ~/glacier-work/prod/out
 ```
+
+With `--hadrons-only --active-region-jet 0.1 --surface-gpu --string-gpu` these 3 jobs made about 2,250–2,300 jet events/h on an M3 Max against about 1,050 without the options; 5 jobs with 3 threads were no faster ([measured](#less-work-per-step)).
 
 `-j 4` with 4 threads was not better than `-j 3`. `--mps` and `MUSIC_CUDA_SYNC` don't apply. Keep the Mac awake for long campaigns (`caffeinate -i ./run_jobs.sh ...`).
 

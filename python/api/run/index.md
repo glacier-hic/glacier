@@ -310,6 +310,28 @@ pyglacier.prod.options -- the production drivers' shared command-line options, t
 
 Put --active-region into the job XML's first block (every MUSIC instance reads it there); returns problems.
 
+#### `add_active_region_jet_arg(p: argparse.ArgumentParser) -> None`
+
+--active-region-jet for run_prod_jet.py (the active region of MUSIC_2 alone).
+
+#### `parse_active_region_jet(text: str) -> tuple`
+
+'EPS' or 'EPS,HALO' -> (eps [GeV/fm^3], halo [cells]); ValueError with the reason.
+
+#### `apply_active_region_jet(a, music_bg, music_jet, main_xml: str, *, stores_jet_leg: bool, restart: bool) -> list`
+
+Put --active-region-jet into MUSIC_2's own block (which overrides the first block for that instance) and the jet leg's region into a.hydro; returns problems. A region the user XML gives MUSIC_2 itself is checked in the same way.
+
+music_bg, music_jet: the job XML's first (MUSIC_1) and second (MUSIC_2) MUSIC blocks. stores_jet_leg: the job keeps the jet leg's evolution (a pair file). restart: MUSIC_2 starts from MUSIC_1's checkpoint (--music2-restart).
+
+#### `add_face_flux_arg(p: argparse.ArgumentParser) -> None`
+
+--face-flux for the drivers (MUSIC4GPU ).
+
+#### `apply_face_flux(a, music, main_xml: str) -> list`
+
+Put --face-flux into the job XML's first block (every MUSIC instance reads it there) and the value the job runs with into a.hydro; returns problems. Call it after apply_hydro_fixes (it reads a.hydro); a driver without that record (the one-stage driver) gets the tag alone.
+
 #### `add_string_gpu_arg(p: argparse.ArgumentParser) -> None`
 
 --string-gpu for the drivers (MUSIC4GPU ).

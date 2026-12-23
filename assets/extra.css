@@ -361,3 +361,37 @@ body.dz-noscroll {
 .md-typeset .changes-3 table:not([class]) th:nth-child(1) { width: 17%; }
 .md-typeset .changes-3 table:not([class]) th:nth-child(2) { width: 70%; }
 .md-typeset .changes-3 table:not([class]) th:nth-child(3) { width: 13%; }
+
+/* Dense tables: for any table with four or more columns, or with long text in its cells.
+   The default layout leaves such a table's text columns 150-200 px wide at laptop widths:
+   the first column of option names must not wrap, and the theme's cell padding takes 40 px
+   per column. Tighter cells and a slightly smaller font give about a third more characters
+   per line. Wrap the table in <div class="dense-table" markdown> ... </div> (blank lines
+   around the table inside the div). */
+.md-typeset .dense-table table:not([class]),
+.md-typeset .dense-table table:not([class]) th,
+.md-typeset .dense-table table:not([class]) td {
+  font-size: 0.8rem;
+}
+.md-typeset .dense-table table:not([class]) th,
+.md-typeset .dense-table table:not([class]) td {
+  padding: 0.55rem 0.6rem;
+}
+
+/* ... and for a five-column table whose first column is text (a machine, not an option): fixed
+   widths, so that one long column does not take the room of the others. Wrap in
+   <div class="dense-table machine-table" markdown> (machine, production, launch, events/h,
+   per event). */
+.md-typeset .machine-table table:not([class]) {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+.md-typeset .machine-table table:not([class]) td {
+  overflow-wrap: anywhere;
+}
+.md-typeset .machine-table table:not([class]) th:nth-child(1) { width: 16%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(2) { width: 26%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(3) { width: 20%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(4) { width: 19%; }
+.md-typeset .machine-table table:not([class]) th:nth-child(5) { width: 19%; }

@@ -2422,6 +2422,61 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.add_active_region_jet_arg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_active_region_jet_arg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.parse_active_region_jet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;parse_active_region_jet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.apply_active_region_jet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;apply_active_region_jet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.add_face_flux_arg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_face_flux_arg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.apply_face_flux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;apply_face_flux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pyglacier.prod.options.add_string_gpu_arg" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5334,6 +5389,61 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.add_active_region_jet_arg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_active_region_jet_arg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.parse_active_region_jet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;parse_active_region_jet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.apply_active_region_jet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;apply_active_region_jet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.add_face_flux_arg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_face_flux_arg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.prod.options.apply_face_flux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;apply_face_flux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pyglacier.prod.options.add_string_gpu_arg" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7553,6 +7663,104 @@ driver runs with when neither the option nor the user XML sets it (None: X-SCAPE
 
         <p>Put --active-region into the job XML's first <hydro><music> block (every MUSIC
 instance reads it there); returns problems.</music></hydro></p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.prod.options.add_active_region_jet_arg" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">add_active_region_jet_arg</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#pyglacier.prod.options.add_active_region_jet_arg" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>--active-region-jet for run_prod_jet.py (the active region of MUSIC_2 alone).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.prod.options.parse_active_region_jet" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">parse_active_region_jet</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span></code>
+
+<a href="#pyglacier.prod.options.parse_active_region_jet" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>'EPS' or 'EPS,HALO' -&gt; (eps [GeV/fm^3], halo [cells]); ValueError with the reason.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.prod.options.apply_active_region_jet" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">apply_active_region_jet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">music_bg</span><span class="p">,</span> <span class="n">music_jet</span><span class="p">,</span> <span class="n">main_xml</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stores_jet_leg</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">restart</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span></code>
+
+<a href="#pyglacier.prod.options.apply_active_region_jet" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Put --active-region-jet into MUSIC_2's own <hydro><music> block (which overrides
+the first block for that instance) and the jet leg's region into a.hydro; returns
+problems.  A region the user XML gives MUSIC_2 itself is checked in the same way.</music></hydro></p>
+<p>music_bg, music_jet: the job XML's first (MUSIC_1) and second (MUSIC_2) MUSIC blocks.
+stores_jet_leg: the job keeps the jet leg's evolution (a pair file).
+restart: MUSIC_2 starts from MUSIC_1's checkpoint (--music2-restart).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.prod.options.add_face_flux_arg" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">add_face_flux_arg</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+
+<a href="#pyglacier.prod.options.add_face_flux_arg" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>--face-flux for the drivers (MUSIC4GPU <hydro><music><kt_face_flux>).</kt_face_flux></music></hydro></p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.prod.options.apply_face_flux" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">apply_face_flux</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">music</span><span class="p">,</span> <span class="n">main_xml</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span></code>
+
+<a href="#pyglacier.prod.options.apply_face_flux" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Put --face-flux into the job XML's first <hydro><music> block (every MUSIC instance
+reads it there) and the value the job runs with into a.hydro; returns problems.  Call
+it after apply_hydro_fixes (it reads a.hydro); a driver without that record (the
+one-stage driver) gets the tag alone.</music></hydro></p>
 
 
     </div>

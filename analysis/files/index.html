@@ -4143,6 +4143,16 @@ data sets:</p>
 <td><code>&lt;active_region_eps&gt;</code> in the job XML (<code>prod_user_xml</code>); absent or 0: the whole grid</td>
 </tr>
 <tr>
+<td><strong>the jet leg's own active region</strong> (<code>--active-region-jet</code>, opt-in)</td>
+<td>the jet leg evolves only the cells near its freeze-out surface: the same showers and backgrounds, the wake within 0.03 % per event. Only in jobs without the jet leg's evolution (<code>--hadrons-only</code>, <code>--particlize-only</code>). Keep one setting per campaign</td>
+<td><code>"hydro"</code> in the job's <code>.json</code> (<code>active_region_jet</code>: threshold, halo); <code>&lt;active_region_eps&gt;</code> in MUSIC_2's block of the job XML</td>
+</tr>
+<tr>
+<td><strong>the KT fluxes once per face</strong> (<code>--face-flux</code>, opt-in)</td>
+<td>the same scheme at float rounding (yields within 2 × 10⁻⁷, v₂ within 2 × 10⁻⁵), not the same bits. Keep one setting per campaign</td>
+<td><code>"hydro"</code> in the job's <code>.json</code> (<code>kt_face_flux</code>); <code>&lt;kt_face_flux&gt;</code> in the job XML</td>
+</tr>
+<tr>
 <td>the image or build</td>
 <td>MUSIC on the GPU and on the CPU differ at 2 × 10⁻³: one image per campaign</td>
 <td><code>prod_build</code>, <code>prod_host</code>; the campaign's notes</td>

@@ -2416,6 +2416,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Compared with MUSIC">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#with-music4gpus-december-2026-step-kernels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With MUSIC4GPU's December 2026 step kernels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3721,6 +3738,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Compared with MUSIC">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#with-music4gpus-december-2026-step-kernels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With MUSIC4GPU's December 2026 step kernels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -4394,7 +4428,17 @@ on the GPU (<code>--surface-gpu</code>); the FNO route is <code>run_fno_live.py<
 (<code>--surface-gpu</code>). The same seed gives the same hard scatterings. Measured on the GB10 on 2026-12-19
 (means over events 2–8 of 8-event jobs; the machine was not otherwise idle, so treat
 differences below about 5 % as noise).</p>
-<p><strong>One job alone, per event:</strong></p>
+<div class="admonition note">
+<p class="admonition-title">MUSIC's rates in these two tables are from before its step-kernel changes</p>
+<p>Both tables were measured on 2026-12-19. MUSIC4GPU's step kernels of 2026-12-22 made
+MUSIC's route much faster: with four jobs it makes 1,535 events per hour by default and
+1,765 with <code>--face-flux</code>, against the 1,300 of the table below, and is now level with the
+FNO route (1,630–1,750). One job alone takes 4.9 s per event by default and 4.4 s with
+<code>--face-flux</code> instead of 5.2 s in the same session. The re-measurement, with the FNO
+route's current default:
+<a href="#with-music4gpus-december-2026-step-kernels">With MUSIC4GPU's December 2026 step kernels</a>.</p>
+</div>
+<p><strong>One job alone, per event</strong> (2026-12-19, MUSIC before its step-kernel changes):</p>
 <table>
 <thead>
 <tr>
@@ -4482,8 +4526,8 @@ differences below about 5 % as noise).</p>
 3.68 s with MUSIC (2.81 s with <code>--surface-gpu</code>) and 2.74 s with the FNO (2.46 s). The FNO
 route needs the load and the SurfaceFinder after the prediction; MUSIC finds its freeze-out
 surface on the fly.</p>
-<p><strong>Events per hour on one machine:</strong> 4 jobs side by side, 5 threads each (all 20 cores, one
-GPU), 8 jet events per job:</p>
+<p><strong>Events per hour on one machine</strong> (2026-12-19, MUSIC before its step-kernel changes): 4 jobs
+side by side, 5 threads each (all 20 cores, one GPU), 8 jet events per job:</p>
 <table>
 <thead>
 <tr>
@@ -4520,8 +4564,9 @@ GPU), 8 jet events per job:</p>
 </table>
 <p>Side by side, MUSIC's jobs share the GPU for their hydro, and its GPU surface makes no
 measurable difference: it shortens a job's events, but the GPU is already the shared resource.
-The FNO jobs need less GPU time, and the FNO route makes about 30 % more events per hour than
-MUSIC's. The FNO measurements are single runs, after the compiled load of 2026-12-19 (before
+The FNO jobs need less GPU time, and the FNO route made about 30 % more events per hour than
+MUSIC's with the step kernels of that date; with those of 2026-12-22 the two routes are level
+(<a href="#with-music4gpus-december-2026-step-kernels">below</a>). The FNO measurements are single runs, after the compiled load of 2026-12-19 (before
 it: 4.15 s per event alone, 1,519 events per hour, the GPU 74 % busy); differences below
 about 5 % are noise.</p>
 <ul>
@@ -4536,6 +4581,68 @@ about 5 % are noise.</p>
 <p>The FNO route is now close to GPU-bound on the GB10. A finer FNO grid makes it slower: the
 prediction, the load, the surface and iSS grow with the cell count, while MATTER + LBT's
 lookups do not. Against MUSIC on the CPU (no GPU), the FNO route is far faster.</p>
+<h4 id="with-music4gpus-december-2026-step-kernels">With MUSIC4GPU's December 2026 step kernels<a class="headerlink" href="#with-music4gpus-december-2026-step-kernels" title="Permanent link">¶</a></h4>
+<p>Re-measured on the GB10 on 2026-12-22, in one session, with MUSIC4GPU's two new step kernels
+(<a href="../../about/gpu/#less-work-per-step">GPU acceleration</a>): the viscous update as
+one kernel (on by default, the same output) and the KT fluxes once per face (<code>--face-flux</code>,
+opt-in). The same setting and seeds in every column; the seconds are means over events 2–8 of
+each job. The FNO route's default now includes the viscous rebuild on the CPU, which the table
+above did not have.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MUSIC, the build before</th>
+<th>MUSIC, one viscous kernel (default)</th>
+<th>MUSIC, <code>--face-flux</code> too</th>
+<th>FNO (<code>MV_s2</code>), viscous rebuild on the CPU (default)</th>
+<th>FNO, <code>--no-viscous</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one job alone, per event</td>
+<td>5.20 s</td>
+<td>4.89 s</td>
+<td>4.42 s</td>
+<td>3.93 s</td>
+<td>3.54 s</td>
+</tr>
+<tr>
+<td>4 jobs, events per hour</td>
+<td>1,301</td>
+<td>1,535</td>
+<td>1,765</td>
+<td>1,628</td>
+<td>1,746</td>
+</tr>
+<tr>
+<td>4 jobs, per job and event</td>
+<td>11.1 s</td>
+<td>9.4 s</td>
+<td>8.2 s</td>
+<td>8.9 s</td>
+<td>8.3 s</td>
+</tr>
+<tr>
+<td>4 jobs, GPU utilization</td>
+<td>90 %</td>
+<td>84 %</td>
+<td>88 %</td>
+<td>72 %</td>
+<td>73 %</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>With four jobs sharing the GPU the two routes are now level</strong>, within the ~5 % noise of
+  these runs: MUSIC makes 6 % fewer events per hour than the FNO route by default and 8 % more
+  with <code>--face-flux</code>.</li>
+<li><strong>One job alone, the FNO route is still faster</strong>: 3.9 s per event against 4.9 s (4.4 s with
+  <code>--face-flux</code>). A single job keeps the GPU only 32–44 % busy, so less GPU work helps it less.</li>
+<li>The build before reproduces the table above (1,301 against 1,290–1,337 events/h), and the
+  FNO route without the viscous rebuild its 1,706–1,738 (1,746).</li>
+</ul>
 <h3 id="on-a-mac-with-the-viscous-rebuild">On a Mac, with the viscous rebuild<a class="headerlink" href="#on-a-mac-with-the-viscous-rebuild" title="Permanent link">¶</a></h3>
 <p>The same comparison on an M3 Max (2026-12-20): MUSIC4GPU with its hydro on Metal, the FNO
 (<code>U400_s2</code>) on MLX with the viscous rebuild; jet events (pTHat 30–40 GeV) with <strong>100</strong> iSS
@@ -4585,6 +4692,55 @@ included) over its events:</p>
 <li><strong>Not a production throughput</strong>: two jobs only. A common benchmark of every speed-up, single
   job and production, with a CPU-only MUSIC as reference, is still to come.</li>
 </ul>
+<p>The same setting on the GB10 (2026-12-22: two jobs side by side, 5 threads each, 100 iSS
+samples, <code>U400_s2</code> on PyTorch, 16 events per job, means over events 2–16), with MUSIC4GPU's
+December 2026 step kernels, which are CUDA kernels:</p>
+<table>
+<thead>
+<tr>
+<th>GB10, 2 jobs</th>
+<th>s/event</th>
+<th>events/h (2 jobs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MUSIC, the build before, <code>--string-gpu</code></td>
+<td>6.98</td>
+<td>1,031</td>
+</tr>
+<tr>
+<td>MUSIC, one viscous kernel (default), <code>--string-gpu</code></td>
+<td>6.16</td>
+<td>1,169</td>
+</tr>
+<tr>
+<td>MUSIC, <code>--face-flux</code> too</td>
+<td>5.71</td>
+<td>1,261</td>
+</tr>
+<tr>
+<td>MUSIC, <code>--face-flux --surface-gpu</code></td>
+<td>4.93</td>
+<td>1,460</td>
+</tr>
+<tr>
+<td>FNO <code>--viscous</code> on the CPU, <code>--string-gpu</code></td>
+<td>5.72</td>
+<td>1,260</td>
+</tr>
+<tr>
+<td>FNO, <code>--string-gpu --surface-gpu --viscous-gpu</code></td>
+<td>5.12</td>
+<td>1,407</td>
+</tr>
+</tbody>
+</table>
+<p>With the same code the M3 Max is the faster machine at two jobs (5.5 against 7.0 s per MUSIC
+event). Two jobs use half of the GB10's cores and keep its GPU 62–69 % busy; it reaches its
+rate with four or five. With the new kernels MUSIC on the GB10 is level with the FNO route in
+this setting too. On the M3 Max the two kernels were tried and give no gain (the Metal port
+of the fluxes once per face is slower), so the Mac's rows above stand.</p>
 <p>The GPU options give the same hadrons and surface cells per event as the CPU. Details:
 glacier-analysis
 <a href="https://github.com/glacier-hic/glacier-analysis/tree/main/validation/hydro_hist_vs_surface/viscous_corr"><code>viscous_corr/</code></a>,

@@ -3917,6 +3917,17 @@ the container <code>/opt/glacier/production/prod_jet</code>, Docker's start dire
   with the late step, ×0.74 with <code>--late-dtau 0</code>. The medium changes at float rounding, the
   wake energy by ~0.8 % per event, unbiased; hadron-level checks are still open. One setting per
   campaign: <a href="../../about/gpu/#the-active-region-opt-in">the active region</a>.</li>
+<li><code>--active-region-jet 0.1</code> gives the jet leg a region of its own (with <code>--hadrons-only</code> or
+  <code>--particlize-only</code>; <strong>off by default</strong>): MUSIC_2 evolves only the blocks within 4 cells of
+  e &gt; 0.1 GeV/fm³, 46 % of them, and still starts from MUSIC_1's checkpoint. The background
+  is not touched, so the showers are the same; the wake changes by less than 0.03 % per event
+  (60 events). With 5 jobs sharing a GB10: 1,370 → 2,190 events/h; on an M3 Max
+  a 6-event job 33.0 → 26.8 s.
+  <a href="../../about/gpu/#the-jet-legs-own-active-region-opt-in">Details</a>.</li>
+<li><code>--face-flux</code> computes MUSIC's KT fluxes once per face instead of once per cell and face
+  (<code>&lt;kt_face_flux&gt;</code>; <strong>off by default</strong>; CUDA builds, on a Mac it is slower): the ideal step
+  −32 %, the same scheme at float rounding (yields within 2 × 10⁻⁷). One setting per campaign:
+  <a href="../../about/gpu/#the-kt-fluxes-once-per-face-opt-in">details</a>.</li>
 <li><code>--no-hydro-fixes</code> switches off MUSIC4GPU's <a href="../../about/gpu/#the-conservation-fixes-on-by-default">conservation fixes</a>
   (on by default since 2026-11-17): only to continue a campaign begun before them. The job's
   <code>.json</code> records the setting (<code>"hydro"</code>).</li>
@@ -4298,6 +4309,10 @@ background sampled per window and the hadrons rounded:</p>
 <tr>
 <td>GB10, <code>-j 5 --mps</code>, <code>OMP_NUM_THREADS=4</code> (current code; not the campaign setting: one p̂<sub>T</sub> window, one background per 10 events, the AA22 3D grid of 87 × 87 × 60 cells, stage 2 in the job with <code>--hadrons-only</code>)</td>
 <td><strong>~1,240 events/h</strong>, ~14–15 s per event in a job, GPU ~95 % busy (2026-12; 336 with the code before the solver stop and the late time step)</td>
+</tr>
+<tr>
+<td>GB10, the same setting with the new step kernels (p̂<sub>T</sub> 30–40 GeV, 60-event jobs)</td>
+<td><strong>1,370 events/h</strong> by default (one viscous kernel; 1,190 before), <strong>2,190</strong> with <code>--active-region-jet 0.1</code>, <strong>2,620</strong> with <code>--face-flux</code> too (<a href="../../about/gpu/#less-work-per-step">details</a>)</td>
 </tr>
 <tr>
 <td>host memory per job</td>

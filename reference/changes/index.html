@@ -3637,6 +3637,24 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 <tbody>
 <tr>
 <td>X-SCAPE <code>glacier</code></td>
+<td><code>EvolutionHistory</code>: <code>tau_eta_is_tz</code>, <code>boost_invariant</code> and the grid values are initialized. <code>MpiMusic</code> never set <code>tau_eta_is_tz</code>, so in a MUSIC job it held whatever the heap did, and a non-zero value switched the Milne interpolation of the next row off for the whole job, without a message. Unit test <code>DefaultHistoryHasItsFlagsCleared</code>.</td>
+<td>physics fix: a job in which the flag read non-zero ran without the Milne interpolation (the flow velocity at a droplet 0.4–0.9 % off, other showers in every event); jobs in which it read 0 are unchanged bit for bit. Which it was followed incidental details of the invocation, job by job (two more XML tags or another output folder changed it): in the regression gate's two-stage cases on the GB10 two of four jobs ran without it on 2026-12-20 and none of twelve reruns on 12-22; the standard two-stage job read non-zero on the RTX 3090 box</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/16">#16</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td>The active region's tags per MUSIC instance: <code>&lt;active_region_eps&gt;</code>, <code>&lt;active_region_halo&gt;</code>, <code>&lt;active_region_dtau&gt;</code> in an instance's own <code>&lt;Hydro&gt;&lt;MUSIC&gt;</code> block override the first block's, so the jet leg (MUSIC_2) of a two-stage job can evolve a tighter region than its background (<code>run_prod_jet.py --active-region-jet</code>).</td>
+<td>unchanged without such tags; opt-in: the same showers, the wake within 0.03 % per event at 0.1 GeV/fm³, halo 4</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/17">#17</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
+<td><code>&lt;Hydro&gt;&lt;MUSIC&gt;&lt;kt_face_flux&gt;</code> (0 in <code>jetscape_main.xml</code>): MUSIC4GPU computes the KT fluxes once per face (<code>run_prod_jet.py --face-flux</code>).</td>
+<td>default unchanged; opt-in: float rounding</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/18">#18</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
 <td><code>EvolutionHistory</code>: the flow velocity between the points of a stored (τ, x, y, η<sub>s</sub>) history is interpolated in Milne components (u<sup>τ</sup>, u<sup>x</sup>, u<sup>y</sup>, τu<sup>η</sup>), not as the lab v<sub>z</sub>; on by default (<code>milne_velocity</code>, pyglacier <code>set_milne_velocity(False)</code> restores the old). Unit test <code>evolution_milne_velocity</code>.</td>
 <td>physics fix: the linear lab v<sub>z</sub> ≈ tanh η<sub>s</sub> pulled the longitudinal flow toward mid-rapidity (0.024 in rapidity on the FNO grid); it changes every read of such a history (FNO surfaces, MATTER and LBT in a stored medium)</td>
 <td><a href="https://github.com/glacier-hic/X-SCAPE/pull/15">#15</a></td>
@@ -3700,6 +3718,42 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 <td>PythiaGun <code>&lt;partonPtMin&gt;</code>, also in the table below.</td>
 <td>opt-in</td>
 <td><a href="https://github.com/glacier-hic/X-SCAPE/pull/2">#2</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>After a failed GPU allocation that MUSIC handles (the leg runs on the CPU), the CUDA runtime's last error is cleared. Before, the next leg on the GPU printed it as a failed kernel launch (<code>kernel launch '…' failed: out of memory</code>) although the launch had succeeded.</td>
+<td>unchanged (a false message removed)</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/38">#38</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>The freeze-out surface vector's storage is carried over between runs instead of being grown again in every leg (<code>MUSIC::new_evolve</code>); the GPU search skips the uncrossed cubes' flags eight at a time. GPU surface search 0.37 → 0.26 s per leg on the GB10. docs/FreezeoutGPU.md.</td>
+<td>bit-identical</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/37">#37</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>The viscous update as one CUDA kernel, <code>gpu_viscous_fused</code>, instead of four with five buffers between them: 1,689 → 978 µs per substep on the GB10. Every process compares the two paths in its first 32 substeps and every 512th after them and falls back to the four kernels if they differ (<code>MUSIC_VISCOUS_FUSED</code> 0 / 1 / check). README_CUDA.md, Phase 10.</td>
+<td>bit-identical with nvcc 13.0 (GB10); with nvcc 12 (RTX 3090, the production image) the two differ at rounding level and the build keeps the four kernels</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/33">#33</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td><code>kt_face_flux 1</code>: the KT fluxes once per face, per block of 8 × 8 × 4 cells (<code>gpu_ideal_faces</code>, CUDA), instead of once in each of the two cells of a face: the ideal step 1,696 → 1,145 µs per substep; a 2+1D grid keeps the fluxes per cell. README_CUDA.md, Phase 11.</td>
+<td>default unchanged; opt-in: float rounding (surfaces within 10 of 1.1 M cells, yields within 2e-7, v₂ within 2e-5)</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/34">#34</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>Metal ports of the one-kernel viscous update and of <code>kt_face_flux</code> (<code>music_kernels.metal</code>). Correct on an M3 Max at rounding level, but not faster there (the face kernel is 17 % slower per step), so a Mac build keeps the four viscous kernels unless <code>MUSIC_VISCOUS_FUSED=1</code> asks for the fused one, and the fluxes per cell unless <code>kt_face_flux</code> is 1.</td>
+<td>unchanged by default (checked on an M3 Max: bit-identical with the new code off)</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/35">#35</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
+<td>The active region: a run may start from the checkpoint of a run that evolved a larger region (the whole grid, or a threshold not above and a halo not below its own); <code>active_region_eps</code> at or above the freeze-out energy density evolves the whole grid, with a warning. README_CUDA.md, Phase 8.</td>
+<td>unchanged with one region for both legs; a tighter region for the jet leg: opt-in</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/36">#36</a></td>
 </tr>
 <tr>
 <td>MUSIC4GPU</td>
