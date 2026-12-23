@@ -135,8 +135,12 @@ cp -R "$PYTHIA/share/Pythia8/xmldoc" "$PYTHIA/share/Pythia8/pdfdata" "$TREE/Pyth
     echo "$d $(git -C "$XSCAPE_SRC/$d" rev-parse HEAD) $(git -C "$XSCAPE_SRC/$d" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   done
   # glacier-contrib: external/glacier-contrib from 1.3 (not built into the wheel; its pin is
-  # recorded), X-SCAPE's external_packages/js-contrib before
-  C="$GLACIER_ROOT/external/glacier-contrib"; [ -d "$C" ] || C="$XSCAPE_SRC/external_packages/js-contrib"
+  # recorded), beside the X-SCAPE tree that is built (release.sh's fresh clone: up to 1.3.0
+  # this read the checkout the script runs from, which had to be kept at its pin), else this
+  # checkout's; X-SCAPE's external_packages/js-contrib before 1.3
+  C="$XSCAPE_SRC/../glacier-contrib"
+  [ -e "$C/.git" ] || C="$GLACIER_ROOT/external/glacier-contrib"
+  [ -d "$C" ] || C="$XSCAPE_SRC/external_packages/js-contrib"
   echo "glacier-contrib $(git -C "$C" rev-parse HEAD) $(git -C "$C" status --porcelain --untracked-files=no | wc -l | tr -d ' ') modified"
   echo "LBT-tables $LBT_TABLES_COMMIT (not in the wheel: glacier-fetch-data lbt)"
   echo "macOS $(sw_vers -productVersion), $(xcodebuild -version | tr '\n' ' ')"
