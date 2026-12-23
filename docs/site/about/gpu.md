@@ -92,12 +92,13 @@ update with nvcc 12): [Less work per step](#less-work-per-step).
 - **stock X-SCAPE 2.1.1** as released, with its own CPU MUSIC, iSS and 3dMCGlauber, built in
   the JETSCAPE container (GCC 11, Release) and run on all 20 threads;
 - **GLACIER with MUSIC's CPU path** (`MUSIC_FORCE_CPU=1`, 20 threads);
-- **GLACIER on the GPU** (4 threads): the pinned build, the current code with the step-kernel
-  options, and with `--string-gpu --surface-gpu` as well.
+- **GLACIER on the GPU** (4 threads): the build before the step-kernel changes (MUSIC4GPU
+  `d4577ca`), the current code with the step-kernel options, and with
+  `--string-gpu --surface-gpu` as well.
 
 <div class="dense-table" markdown>
 
-| GB10, one job alone | stock X-SCAPE 2.1.1 | GLACIER, CPU path | GLACIER, GPU, pinned build | GLACIER, GPU, current code | and both GPU options |
+| GB10, one job alone | stock X-SCAPE 2.1.1 | GLACIER, CPU path | GLACIER, GPU, before | GLACIER, GPU, current code | and both GPU options |
 |---|---:|---:|---:|---:|---:|
 | a jet event on a reused background | 131 s | 55 s | 5.1 s | 3.5 s | 2.6 s |
 | faster than stock 2.1.1 by | – | 2.4× | 26× | 37× | 50× |
@@ -128,11 +129,12 @@ update with nvcc 12): [Less work per step](#less-work-per-step).
 
 ### One job alone
 
-No other job on the machine; 2026-12-22, current code:
+No other job on the machine, 2026-12-22. "Before" is the build before the step-kernel changes
+(MUSIC4GPU `d4577ca`):
 
 <div class="dense-table" markdown>
 
-| machine | job | pinned build | with the step-kernel changes | and both GPU options |
+| machine | job | before | with the step-kernel changes | and both GPU options |
 |---|---|---:|---:|---:|
 | GB10 | two-stage Au+Au, `--hadrons-only`: a jet event on a reused background | 5.1 s | 3.5 s | 2.6 s |
 | | the same job: the first event of a background | 12.6 s | 11.0 s | 6.8 s |
@@ -308,7 +310,7 @@ one job alone, summed over its background and 10 jet legs):
 
 <div class="dense-table" markdown>
 
-| RTX 3090, per job of 11 legs | pinned build | with the step-kernel options | and both GPU options |
+| RTX 3090, per job of 11 legs | before | with the step-kernel options | and both GPU options |
 |---|---:|---:|---:|
 | all MUSIC steps | 50.0 s | 39.5 s | 11.9 s |
 | the RK steps (kernels and the host work around them) | 17.5 s | 11.1 s | 6.7 s |
@@ -705,7 +707,7 @@ Measured on an RTX 3090 (Threadripper 3960X, nvcc 12.9, 2026-12-22, the same job
 
 | RTX 3090, one job alone | GPU kernel time per jet event | s per jet event (with hadronization) |
 |---|---:|---:|
-| pinned build | 1.15 s | 5.6 |
+| before the changes | 1.15 s | 5.6 |
 | one viscous kernel (forced there, see above) | 1.07 s | 5.5 |
 | + `--active-region-jet 0.1` | 0.64 s | 4.8 |
 | + `--face-flux` | 0.56 s | 4.6 |
@@ -743,7 +745,7 @@ The same job on both machines, one job alone (`run_prod_jet.py` with its default
 
 | | GB10: the 3 events | GB10: each further jet | M3 Max: the 3-event job | M3 Max: each further jet |
 |---|---:|---:|---:|---:|
-| pinned build, whole grid | 26.4 s | 5.6 s | 15.8 s | 3.6 s |
+| before the changes, whole grid | 26.4 s | 5.6 s | 15.8 s | 3.6 s |
 | one viscous kernel (GB10 only) | 25.2 s | 5.4 s | – | – |
 | + `--active-region-jet 0.1` | 20.8 s | 4.0 s | 12.9 s | – |
 | + `--surface-gpu` | 17.3 s | 3.1 s | 10.9 s | – |

@@ -87,8 +87,8 @@ stack was js-contrib's: its release notes are in
   `kt_face_flux`). In the one-stage chain (4 jobs, one medium per jet event) 1,535 → 1,765
   events/h, which is the FNO route's rate (1,628 with its viscous rebuild, 1,746 without). On
   a 2+1D grid the kernel has nothing to share and is slower, so MUSIC keeps the fluxes per
-  cell there, with a line in the log. CUDA only: a Metal port gives the same results at rounding level but is
-  17 % slower per step on an M3 Max (glacier-hic/MUSIC4GPU#35, not merged), so leave it off
+  cell there, with a line in the log. For CUDA: the Metal port (glacier-hic/MUSIC4GPU#35) gives the same results at rounding level but is
+  17 % slower per step on an M3 Max, so leave it off
   on a Mac. glacier-hic/MUSIC4GPU#34, glacier-hic/X-SCAPE#18.
 
 ### Changed
@@ -106,6 +106,15 @@ stack was js-contrib's: its release notes are in
   legs paired (`--correlated`, which needs correlated sampling).
 - **The FNO route too** (glacier-contrib `4027b0b`, glacier-hic/glacier-contrib#122: `run_fno_live.py`, `hadronize_evolution.py`):
   `--uncorrelated-sampling`, and its hadron files record `iss_sampling`.
+
+- **X-SCAPE pinned at `f9c4f5e`** (glacier-hic/X-SCAPE#16, #17, #18) and **MUSIC4GPU at
+  `be68a30`** (glacier-hic/MUSIC4GPU#33 to #38): the entries of this section that name those
+  pull requests. The regression gate on the GB10 (2026-12-22): all tests pass, and the short
+  productions give the data of the build before bit for bit in every job in which that
+  build's Milne flag read 0 (see Fixed).
+- **glacier-contrib pinned at `4a96b7a`**: its FastHydro tests find X-SCAPE's main XML in the
+  glacier-contrib layout, so the one test of the gate's level 1 that had failed since the
+  contribs moved out of X-SCAPE's tree passes.
 
 ### The `js_fno` environment (`tools/conda_install`)
 
@@ -187,8 +196,9 @@ stack was js-contrib's: its release notes are in
   keeps the four kernels by itself, logs it once per process, and gains nothing by default;
   `MUSIC_VISCOUS_FUSED=1` uses the fused kernel there at rounding level (at most 6 of 1.14 M
   surface cells per event; 533 → 392 µs per substep on the 3090).
-  CUDA only: on Metal a port of the kernel is neither bit-identical (about 13 % of the floats
-  differ, at rounding) nor faster on an M3 Max, so a Mac build keeps the four kernels.
+  For CUDA: on Metal the kernel's port (glacier-hic/MUSIC4GPU#35) is neither bit-identical
+  (about 13 % of the floats differ, at rounding) nor faster on an M3 Max, so a Mac build keeps
+  the four kernels unless `MUSIC_VISCOUS_FUSED=1` asks for it.
 - **iSS 40–60 % less time per surface, the same hadrons:** iSS `e0ea702`
   (glacier-hic/iSS#2; X-SCAPE `0ce7f28`, glacier-hic/X-SCAPE#14). The particle yields per
   thermodynamic state of the surface instead of per cell (a MUSIC Au+Au surface: ~13,000
@@ -286,15 +296,19 @@ stack was js-contrib's: its release notes are in
   2026-12-22: two jobs with the same seed, one with two more tags in its XML, read 0 and 69;
   their backgrounds were bitwise identical, the flow velocity at a droplet differed by
   0.4–0.9 %, and the showers of all 10 events differed (59.2 against 60.9 GeV deposited in
-  the first). Repeated runs of one job gave the same value, so on one machine it is a
-  property of the job's configuration; which value a past campaign had cannot be read from
-  its files (a rerun of one of its jobs with the fix tells: the same showers mean it read 0).
+  the first). Repeated runs of one command gave the same value, but the value follows
+  incidental details of the invocation, not the physics setting. **In the regression gate's
+  two-stage cases on the GB10, two of four jobs ran without the interpolation on 2026-12-20,
+  and none of twelve when the same commands were rerun with the same binaries on 12-22** into
+  another output folder. A build with the flag forced on reproduces those two jobs of 12-20
+  bit for bit, the fixed build all the others. So a campaign made with such a build can be a
+  mix, job by job; which a job had cannot be read from its files (a rerun of that job with
+  the fix tells: the same showers mean it read 0).
   Now the history's flags and grid values are initialized (false, 0). Jobs in which the flag
   read 0 are unchanged, bit for bit. Affected: productions with X-SCAPE `4656992` or later
-  (2026-12-20) up to this fix; before that the MUSIC route did not read the flag. **On the
-  RTX 3090 box the standard two-stage job reads non-zero**: there the pinned build ran without
-  the Milne interpolation (with the fix 270 instead of 252 droplets in 10 events), while the
-  same job on the GB10 and four job shapes on an M3 Max read 0.
+  (2026-12-20) up to this fix; before that the MUSIC route did not read the flag. On the
+  RTX 3090 box the standard two-stage job read non-zero (with the fix 270 instead of 252
+  droplets in 10 events); on an M3 Max four job shapes read 0.
 - **The flow velocity between the grid points of a stored history** (X-SCAPE
   `EvolutionHistory`, `milne_velocity`, on by default): the lab vz ≈ tanh η_s was interpolated
   linearly between η_s grid points, which undershoots the curve and pulled the longitudinal

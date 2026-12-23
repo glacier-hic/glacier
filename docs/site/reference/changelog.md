@@ -45,8 +45,10 @@ route gives the same files and is faster; two GPU searches of the freeze-out sur
 - **Fixed:** in a MUSIC job the flow velocity's Milne interpolation (X-SCAPE #15, 2026-12-20)
   was on or off by chance: a flag in X-SCAPE's `EvolutionHistory` that switches it off was
   never initialized ([what it changed](changes.md#glaciers-x-scape-branch-and-its-packages)).
-  Jobs in which it was on are unchanged, bit for bit. The standard jobs had it on on the GB10
-  and an M3 Max, and off on the RTX 3090 box.
+  Jobs in which it was on are unchanged, bit for bit. Which a job had followed incidental
+  details of its invocation: on the GB10 two of four regression jobs ran without it on
+  2026-12-20 and none of twelve reruns on 12-22; the standard job had it off on the RTX 3090
+  box. A production made between 2026-12-20 and this fix can be a mix, job by job.
 - **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
   rounded mass (`--keep-bits-p`) fell below the Λγ threshold; such a mass now gets the PDG mass
   (`pyglacier.decays`, #26). Only hadrons that could not decay are affected.
