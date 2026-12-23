@@ -11,7 +11,8 @@ on [INSPIRE-HEP](https://inspirehep.net). Which module does what is explained in
 
 GLACIER has no paper of its own; each release has a DOI on Zenodo (from 1.2.0). Cite:
 
-1. **the GLACIER release you used**, by its DOI: 1.3.0 is
+1. **the GLACIER release you used**, by its DOI: 1.4.0 is
+   [doi:10.5281/zenodo.25550425](https://doi.org/10.5281/zenodo.25550425), 1.3.0 is
    [doi:10.5281/zenodo.25396955](https://doi.org/10.5281/zenodo.25396955), 1.2.0 is
    [doi:10.5281/zenodo.25210807](https://doi.org/10.5281/zenodo.25210807);
    [doi:10.5281/zenodo.25210806](https://doi.org/10.5281/zenodo.25210806) names all versions and
@@ -27,10 +28,10 @@ GLACIER has no paper of its own; each release has a DOI on Zenodo (from 1.2.0). 
 @software{glacier,
   author    = {Putschke, Joern},
   title     = {{GLACIER}: GPU-accelerated Liquefier And Coupled In-medium Energy-loss Routines},
-  version   = {1.3.0},
+  version   = {1.4.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25396955},
-  url       = {https://doi.org/10.5281/zenodo.25396955},
+  doi       = {10.5281/zenodo.25550425},
+  url       = {https://doi.org/10.5281/zenodo.25550425},
   year      = {2026}
 }
 ```
