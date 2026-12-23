@@ -15,8 +15,9 @@ plan a campaign or pick hardware. To launch jobs, see [Clusters, GPUs and monito
     the stages concerned.
 
     - **MUSIC's step kernels do less work** ([details](#less-work-per-step)): the viscous
-      update as one kernel instead of four (bit-identical and on by itself with nvcc 13; a
-      build with nvcc 12, such as the production image's, keeps the four kernels), the jet
+      update as one kernel instead of four (bit-identical and on by itself in a build with
+      nvcc 13.0, such as a source build on the GB10; the production images, built with nvcc
+      12.4, 12.6 and 13.2, keep the four kernels), the jet
       leg of a two-stage job in a region of its own (`--active-region-jet`, opt-in), and the
       KT fluxes once per face (`--face-flux`, opt-in). Two-stage Au+Au jets: 1,190 → 2,620
       events/h with 5 jobs sharing a GB10, about 2,740 → 4,230 on one RTX 3090 with 10 jobs.
@@ -86,7 +87,7 @@ p̂<sub>T</sub> 30–40 GeV), the M3 Max the default XML (100 × 100 × 60, p̂<
 50–70 GeV). The events/h count the events finished while all jobs were running. The seconds
 are for a jet event on a reused background, with its hadronization except on the M3 Max. What
 each change does, and where it does not pay (the two step kernels on a Mac, the one-kernel
-update with nvcc 12): [Less work per step](#less-work-per-step).
+update with a compiler other than nvcc 13.0): [Less work per step](#less-work-per-step).
 
 **Against the CPU and against stock X-SCAPE 2.1.1**, the same job on the GB10, one job alone
 (2026-12-22):
@@ -678,7 +679,7 @@ p̂<sub>T</sub> 30–40 GeV, hadrons made in the job):
 | | GPU kernel time per jet event | 5 jobs sharing the GB10 | output |
 |---|---:|---:|---|
 | before | 2.41 s | 1,190 events/h | |
-| the viscous update as one kernel (**on by default** with nvcc 13) | 2.01 s | 1,370 | the same, bit for bit |
+| the viscous update as one kernel (**on by default** with nvcc 13.0) | 2.01 s | 1,370 | the same, bit for bit |
 | + the jet leg's own active region (`--active-region-jet 0.1`) | 1.17 s | 2,190 | the same showers; the wake within 0.03 % per event |
 | + the KT fluxes once per face (`--face-flux`) | 1.04 s | 2,620 | float rounding (yields within 2 × 10⁻⁷) |
 
@@ -779,12 +780,14 @@ part takes 978 instead of 1,689 µs per substep (−42 %), the GPU time per jet 
 - **A build tests itself.** Whether the two paths round alike depends on the compiler, so every
   process compares them on the GPU in its first 32 substeps and in every 512th after them. A
   build in which they differ goes on with the four kernels and says so.
-- **With nvcc 12 they differ.** The GB10's build (nvcc 13.0) passes the test. A build with nvcc
-  12.9 on an RTX 3090 box does not, nor do the kernels compiled with the production image's
-  12.4: about 3 floats in 10,000 differ per substep, so such a build keeps the four kernels,
-  with the results it always had, and gains nothing by default. `MUSIC_VISCOUS_FUSED=1` turns
-  the fused kernel on there as a campaign choice at rounding level (at most 6 of 1.14 M
-  surface cells per event; that part of a step −27 % on the 3090).
+- **Only nvcc 13.0 gives the same bits so far.** The GB10's source build (nvcc 13.0.88) passes
+  the test. A build with nvcc 12.9 on an RTX 3090 box does not (about 3 floats in 10,000 differ
+  per substep), and neither do the three production images of 1.4.0: `cu130` is built with
+  nvcc 13.2 (about 500 floats differ per substep on the 87 × 87 × 60 grid; checked on the
+  GB10), `cu126` with 12.6 (checked on the GB10) and `cu124` with 12.4. Such a build keeps the
+  four kernels, with the results it always had, and gains nothing by default.
+  `MUSIC_VISCOUS_FUSED=1` turns the fused kernel on there as a campaign choice at rounding
+  level (on the 3090: at most 6 of 1.14 M surface cells per event, that part of a step −27 %).
 - `MUSIC_VISCOUS_FUSED=0` runs the four kernels, `=check` compares every substep and prints
   the number of floats that differ (0 expected).
 

@@ -202,6 +202,10 @@ stack was js-contrib's: its release notes are in
   keeps the four kernels by itself, logs it once per process, and gains nothing by default;
   `MUSIC_VISCOUS_FUSED=1` uses the fused kernel there at rounding level (at most 6 of 1.14 M
   surface cells per event; 533 → 392 µs per substep on the 3090).
+  **The 1.4.0 images keep the four kernels too** (checked on the GB10 after the release):
+  `cu130` is built with nvcc 13.2, whose fused kernel differs in about 500 floats per substep
+  on the 87 × 87 × 60 grid, and `cu126` with 12.6. So far the bits agree only with nvcc
+  13.0.88, the GB10's source build.
   For CUDA: on Metal the kernel's port (glacier-hic/MUSIC4GPU#35) is neither bit-identical
   (about 13 % of the floats differ, at rounding) nor faster on an M3 Max, so a Mac build keeps
   the four kernels unless `MUSIC_VISCOUS_FUSED=1` asks for it.
