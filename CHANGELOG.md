@@ -9,6 +9,8 @@ stack was js-contrib's: its release notes are in
 
 ## Unreleased
 
+## 1.4.0 (2026-12-22), tag `v1.4.0`
+
 ### New
 
 - **Viscous terms rebuilt from a stored hydro history** (X-SCAPE `HistoryViscous`; pyglacier
