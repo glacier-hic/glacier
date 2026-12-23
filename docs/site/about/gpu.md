@@ -464,7 +464,7 @@ flowchart TB
   subgraph MR["MUSIC route (default)"]
     direction TB
     M1["MUSIC_1: background hydro<br/><b>GPU</b>"]:::gpu
-    L["CausalLiquefier droplets<br/>CPU"]
+    L["CausalLiquefier: the droplets and<br/>their source on the hydro grid<br/>CPU (added to the step on the GPU)"]
     M2["MUSIC_2: jet leg with the droplets<br/><b>GPU</b>"]:::gpu
     S["freeze-out surfaces of both legs<br/>CPU, OpenMP<br/><b>GPU with ‑‑surface‑gpu</b>"]:::opt
     L --> M2
@@ -509,6 +509,14 @@ GPU with the option named:
 `--active-region`, `--active-region-jet` and `--face-flux` put nothing new on the GPU; they
 make its hydro steps cheaper ([the active region](#the-active-region-opt-in),
 [less work per step](#less-work-per-step)).
+
+**The jet source is the one piece of a hydro step still on the CPU.** The liquefier turns the
+shower's soft partons into droplets, and at every step that has droplets their causal
+diffusion kernel is evaluated on MUSIC's grid on the CPU (OpenMP, only the cells a droplet
+reaches); the GPU's step kernel then adds that source. It has no GPU version, unlike the
+strings' source. With everything else on the GPU it takes 0.12 s per jet leg on the GB10,
+6 % of the step time, and about as much on an RTX 3090, where half of it is the upload of the
+source buffer.
 
 - **On the CPU:** the initial state, Pythia, the jet energy loss (Matter, LBT), the liquefier's
   droplets (the source is evaluated on the CPU and integrated on the GPU), the freeze-out
