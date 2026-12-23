@@ -3560,9 +3560,10 @@ and glacierfno 0.6.0:</p>
   the same cells, the energy within 5e-6; 0.54 → 0.24 s per event on the GB10.</li>
 <li><strong>MUSIC's viscous update as one GPU kernel, same output</strong> (CUDA; MUSIC4GPU #33): GPU time per
   two-stage Au+Au jet event 2.41 → 2.01 s, 5 jobs sharing a GB10 1,190 → 1,370
-  events/h. Bit for bit the four kernels' result with nvcc 13; every process tests that and
-  falls back if a build differs, which a build with nvcc 12 (the production image, the RTX
-  box) does (<a href="../../about/gpu/#less-work-per-step">details</a>).</li>
+  events/h. Bit for bit the four kernels' result with nvcc 13.0 (a source build on the GB10);
+  every process tests that and falls back if a build differs, which the three production
+  images (nvcc 12.4, 12.6, 13.2) and the RTX box's build (12.9) do
+  (<a href="../../about/gpu/#less-work-per-step">details</a>).</li>
 <li><strong>Opt-in: the jet leg's own active region</strong> (<code>run_prod_jet.py --active-region-jet 0.1</code>, with
   <code>--hadrons-only</code> or <code>--particlize-only</code>): MUSIC_2 evolves only the cells near its freeze-out
   surface (46 % of its blocks) and still starts from MUSIC_1's checkpoint; the background and

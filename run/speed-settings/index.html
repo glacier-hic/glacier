@@ -3535,7 +3535,7 @@ changes the output.</p>
 </tr>
 <tr>
 <td>the viscous update as one GPU kernel</td>
-<td>MUSIC4GPU, CUDA builds with nvcc 13; a build with nvcc 12 (the production image) keeps the four kernels (<a href="../../about/gpu/#the-viscous-update-as-one-kernel-on-by-default">why</a>)</td>
+<td>MUSIC4GPU, CUDA builds with nvcc 13.0 (a source build on the GB10); the production images (nvcc 12.4, 12.6, 13.2) keep the four kernels (<a href="../../about/gpu/#the-viscous-update-as-one-kernel-on-by-default">why</a>)</td>
 <td>one kernel instead of four: GPU time per Au+Au jet event −17 %, 1,190 → 1,370 events/h with 5 jobs sharing a GB10</td>
 <td>same, bit for bit (every process tests that and falls back if its build differs)</td>
 <td><code>MUSIC_VISCOUS_FUSED=0</code></td>

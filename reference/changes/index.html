@@ -3734,7 +3734,7 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 <tr>
 <td>MUSIC4GPU</td>
 <td>The viscous update as one CUDA kernel, <code>gpu_viscous_fused</code>, instead of four with five buffers between them: 1,689 → 978 µs per substep on the GB10. Every process compares the two paths in its first 32 substeps and every 512th after them and falls back to the four kernels if they differ (<code>MUSIC_VISCOUS_FUSED</code> 0 / 1 / check). README_CUDA.md, Phase 10.</td>
-<td>bit-identical with nvcc 13.0 (GB10); with nvcc 12 (RTX 3090, the production image) the two differ at rounding level and the build keeps the four kernels</td>
+<td>bit-identical with nvcc 13.0 (a source build on the GB10); with nvcc 12.4, 12.6, 12.9 and 13.2 (the RTX 3090 box and the three production images of 1.4.0) the two differ at rounding level and the build keeps the four kernels</td>
 <td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/33">#33</a></td>
 </tr>
 <tr>
