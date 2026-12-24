@@ -63,6 +63,7 @@
 #include "JetScapeTask.h"
 #include "JetScapeParticles.h"
 #include "SoftParticlization.h"
+#include "stage_timer.h"
 #include "surface_rows.h"
 #include "Hadronization.h"
 #include "HadronizationManager.h"
@@ -275,15 +276,26 @@ void bind_hadronization(py::module_ &m) {
         if (cells.ndim() != 2 || cells.shape(1) != kSurfaceNCols)
           throw std::invalid_argument(
               "soft_sample_cells: need an (N, 32) array, columns SURFACE_CELL_COLUMNS");
+        bool ok;
+#ifdef SOFTPARTICLIZATION_HAS_SAMPLE_CELL_ROWS
+        {
+          // the module reads the rows itself: no SurfaceCellInfo copy of the surface
+          GLACIER_STAGE_TIMER("iSS: SampleCells, all of it");
+          const float *rows = cells.data();
+          const long n_cells = static_cast<long>(cells.shape(0));
+          py::gil_scoped_release release;
+          ok = soft->SampleCellRows(rows, n_cells, seed, n_samples);
+        }
+#else
         auto a = cells.unchecked<2>();
         std::vector<SurfaceCellInfo> v(static_cast<size_t>(a.shape(0)));
         for (py::ssize_t i = 0; i < a.shape(0); ++i)
           surface_cell_from_row(&a(i, 0), v[i]);    // fields iSS ignores stay zero
-        bool ok;
         {
           py::gil_scoped_release release;
           ok = soft->SampleCells(v, seed, n_samples);
         }
+#endif
         if (!ok)
           throw std::invalid_argument(
               "soft_sample_cells: this module cannot sample given cells (or n_samples < 1, "

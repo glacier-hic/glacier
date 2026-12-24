@@ -44,6 +44,7 @@
 #include "PreequilibriumDynamics.h"
 #include "JetScapeModuleBase.h"
 #include "LiquefierBase.h"
+#include "stage_timer.h"
 #include "surface_rows.h"
 
 namespace py = pybind11;
@@ -944,16 +945,21 @@ void bind_fluid_dynamics(py::module_ &m) {
            "Return a copy of the freeze-out surface cell vector.")
       .def("surface_to_numpy",
            [](FluidDynamics &f) {
+             GLACIER_STAGE_TIMER("surface: framework -> numpy");
+             // the cells read in place where X-SCAPE has them so (no copy of the
+             // vector), every row written on the job's threads
+#ifdef FLUIDDYNAMICS_HAS_SURFACE_CELLS
+             const std::vector<SurfaceCellInfo> &v = f.SurfaceCells();
+#else
              std::vector<SurfaceCellInfo> v;
              f.getSurfaceCellVector(v);
+#endif
              const py::ssize_t n = static_cast<py::ssize_t>(v.size());
              py::array_t<float> out({n, (py::ssize_t)kSurfaceNCols});
-             auto a = out.mutable_unchecked<2>();
-             for (py::ssize_t i = 0; i < n; ++i) {
-               float row[kSurfaceNCols];
-               surface_cell_to_row(v[i], row);
-               for (int c = 0; c < kSurfaceNCols; ++c) a(i, c) = row[c];
-             }
+             float *rows = out.mutable_data();
+             #pragma omp parallel for schedule(static)
+             for (py::ssize_t i = 0; i < n; ++i)
+               surface_cell_to_row(v[i], rows + i * kSurfaceNCols);
              return out;
            },
            "The freeze-out surface as an (N, 32) float32 array, one row per cell, "

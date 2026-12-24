@@ -23,6 +23,20 @@ constexpr const char *kSurfaceColumns[kSurfaceNCols] = {
     "nQ",   "nS",   "muB",  "muQ",  "muS",  "pi00", "pi01", "pi02",
     "pi03", "pi11", "pi12", "pi13", "pi22", "pi23", "pi33", "Pi"};
 
+#ifdef SURFACECELLINFO_HAS_ROWS
+// The row layout is X-SCAPE's (SurfaceCellInfo.h): its modules read rows too
+// (SoftParticlization::SampleCellRows).
+static_assert(kSurfaceNCols == Jetscape::kSurfaceCellRowLength,
+              "SURFACE_CELL_COLUMNS and X-SCAPE's surface row differ in length");
+
+inline void surface_cell_to_row(const SurfaceCellInfo &c, float *r) {
+  Jetscape::SurfaceCellToRow(c, r);
+}
+
+inline void surface_cell_from_row(const float *r, SurfaceCellInfo &c) {
+  Jetscape::SurfaceCellFromRow(r, c);
+}
+#else
 inline void surface_cell_to_row(const SurfaceCellInfo &c, float *r) {
   r[0] = c.tau;
   r[1] = c.x;
@@ -62,5 +76,6 @@ inline void surface_cell_from_row(const float *r, SurfaceCellInfo &c) {
   for (int j = 0; j < 10; ++j) c.pi[j] = r[21 + j];
   c.bulk_Pi = r[31];
 }
+#endif
 
 }  // namespace
