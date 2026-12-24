@@ -62,8 +62,8 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
-- **X-SCAPE pinned at `ff37645`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at
-  `5e934b7`** (glacier-hic/MUSIC4GPU#39) and **iSS at `6e08f3f`**
+- **X-SCAPE pinned at `2322dc0`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at
+  `973ea93`** (glacier-hic/MUSIC4GPU#39) and **iSS at `87c9189`**
   (glacier-hic/iSS#3): the entries under Faster. The regression gate on the GB10 (levels 1 and 2, 2026-12-24): all 1,126 tests pass, and every dataset of the 11 short productions is identical to the 1.4.0 reference's; the files differ only in the iSS commit they record.
 
 ## 1.4.0 (2026-12-22), tag `v1.4.0`
