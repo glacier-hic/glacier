@@ -9,6 +9,63 @@ stack was js-contrib's: its release notes are in
 
 ## Unreleased
 
+### Faster
+
+- **Less host time and memory per jet event, the same output** (the speed assessment of
+  2026-12-23/24: glacier-hic/MUSIC4GPU#39, glacier-hic/X-SCAPE#20,
+  glacier-hic/iSS#3, and pyglacier). After 1.4.0's kernel speed-ups a jet event of the
+  two-stage chain is bound by the host between the GPU's steps. One job alone, `--hadrons-only`,
+  the hadron files identical to 1.4.0's in every case:
+
+    - GB10, Au+Au 0–10 %, 4 threads, the blocking wait: a jet event 3.68 → 3.44 s without the
+      iSS change (with it and `MUSIC_CUDA_SYNC=poll`: 2.82 s); the peak memory of a 40-event
+      job 5.67 → 4.78 GiB.
+    - GB10, `run_prod_jet_single.py`, 40 events: 55.6 → 48.3 s with the lookups alone.
+    - GB10, the two-stage job with pair and particlize files, 10 events: 86.7 → 72.7 s.
+
+  With several jobs sharing a GPU that is already busy the rate changes little (5 jobs on the
+  GB10: 2,697 → 2,737 events/h with the first five of these changes); the gain there is the
+  memory per job. The parts:
+    - **iSS, correlated sampling** (glacier-hic/iSS#3): the block yields two species
+      at a time in a 2-double vector, the cell blocks by counting instead of a sort, the states
+      numbered on the job's threads. The sampling step per surface 26–32 % shorter (GB10, Pb+Pb
+      at 3 threads: 582 → 417 ms; RTX 3090 box, Pb+Pb dijets at 3 threads: 1,027 → 760 ms, a jet
+      event 3.23 → 2.94 s). The new file is built without floating-point contraction and
+      checks itself against the old loop; `ISS_BLOCK_YIELDS=loop` and `ISS_PREPARE_SERIAL=1`
+      give the code as before.
+    - **Memory** (X-SCAPE `MusicWrapper`, MUSIC4GPU `release_hydro_info_upto`): the framework's
+      copy of a new background's evolution is made in blocks, MUSIC gives each copied block's
+      pages back, and the previous medium's buffer is freed before MUSIC builds the new one. The
+      store and the copy are never both whole in memory, which was a job's peak.
+      `XSCAPE_KEEP_HISTORY_BUFFER=1`: as before.
+    - **The GPU grid's buffers are kept between MUSIC runs** (CUDA): a leg no longer frees and
+      page-locks its staging memory again. The MUSIC set-up of a jet event on an RTX 3090 (Pb+Pb,
+      134 × 134 × 80) 0.52 → 0.24 s; on the GB10 43 → 17 ms per leg. `MUSIC_GPU_GRID_REUSE=0`:
+      as before.
+    - **Medium lookups** (`EvolutionHistory`): no message formatting for points outside the
+      history, cosh and sinh once per η<sub>s</sub> value, and `get()` on a record store through
+      the records' own interpolation. A jet event on a reused medium 293 → 104 ms.
+    - **The jet source:** the liquefier's grid source visits only the droplets that deposit at
+      the query time (`LiquefierBase::deposits_at`; MUSIC's source pre-pass 0.105 → 0.027 s per
+      jet leg on the GB10), and MUSIC runs a substep whose source fill wrote nothing as one
+      without a source. `XSCAPE_JET_SOURCE_SKIP=0`, `MUSIC_SOURCE_SKIP_EMPTY=0`: as before.
+    - **`MUSIC_CUDA_SYNC=poll`** (opt-in, CUDA): the host asks the GPU every 50 µs whether a
+      substep is done. For one job per GPU on a GB10, where the blocking wait returns 0.3–1.3 ms
+      late on every substep: a jet event 3.44 → 2.87 s at the CPU time of `block`. Nothing to
+      gain on an RTX 3090 (the blocking wait returns after 41 µs) or with jobs sharing the GPU;
+      the launchers keep `block`.
+    - **The pair and particlize writers** (pyglacier): `get_native_frame_numpy` reads a stored
+      frame on the job's threads (`PairH5Writer.Exec` 2.24 → 1.29 s per jet event), and Blosc
+      compresses on the job's threads: `h5_compression.blosc_threads()` sets `BLOSC_NTHREADS`,
+      when the environment has none, to `OMP_NUM_THREADS` (at most 8). The values read back are
+      the same; the bytes of a compressed chunk can differ in the order of its blocks.
+
+### Changed
+
+- **X-SCAPE pinned at `ff37645`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at
+  `5e934b7`** (glacier-hic/MUSIC4GPU#39) and **iSS at `6e08f3f`**
+  (glacier-hic/iSS#3): the entries under Faster. The regression gate on the GB10 (levels 1 and 2, 2026-12-24): all 1,126 tests pass, and every dataset of the 11 short productions is identical to the 1.4.0 reference's; the files differ only in the iSS commit they record.
+
 ## 1.4.0 (2026-12-22), tag `v1.4.0`
 
 ### New
