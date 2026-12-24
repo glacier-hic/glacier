@@ -251,17 +251,24 @@ void bind_music(py::module_ &m) {
                throw std::out_of_range("get_native_frame_numpy: step " + std::to_string(it) +
                                        " outside [0, " + std::to_string(ntau) + ")");
              py::array_t<float> arr(std::vector<py::ssize_t>{g.nx, g.ny, g.neta, 4});
-             float *out = arr.mutable_data();
+             float *const out = arr.mutable_data();
              {
+               // The cells are independent reads of MUSIC's store and each
+               // lands at its own index: on the job's threads, the same array.
                py::gil_scoped_release release;
-               FluidCellInfo cell;
                const long base = (long)it * n_per_step;
-               for (long ic = 0; ic < n_per_step; ic++) {
-                 h.get_native_fluid_cell((int)(base + ic), cell);
-                 *out++ = (float)cell.energy_density;
-                 *out++ = (float)cell.vx;
-                 *out++ = (float)cell.vy;
-                 *out++ = (float)cell.vz;
+#pragma omp parallel
+               {
+                 FluidCellInfo cell;
+#pragma omp for schedule(static)
+                 for (long ic = 0; ic < n_per_step; ic++) {
+                   h.get_native_fluid_cell((int)(base + ic), cell);
+                   float *const o = out + 4 * ic;
+                   o[0] = (float)cell.energy_density;
+                   o[1] = (float)cell.vx;
+                   o[2] = (float)cell.vy;
+                   o[3] = (float)cell.vz;
+                 }
                }
              }
              return arr;

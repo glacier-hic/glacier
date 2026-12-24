@@ -41,6 +41,7 @@ run.
 | threads per job | `OMP_NUM_THREADS` ≈ cores per GPU / P, at least 2 | more threads than cores oversubscribe them |
 | `OMP_WAIT_POLICY=passive` | environment | idle OpenMP threads sleep instead of spinning |
 | `MUSIC_CUDA_SYNC=block` | environment | the host sleeps while it waits for the GPU: ~30 % less CPU per event at the same throughput |
+| `MUSIC_CUDA_SYNC=poll` | environment, instead of `block` (after 1.4.0) | only for one job per GPU on a GB10: the blocking wait returns late there, a jet event 3.44 → 2.87 s. No gain on a discrete GPU or with jobs sharing the GPU |
 | `LBT_TABLE_CACHE=FILE` | environment; FILE in a bound, writable directory | all jobs map one read-only copy of LBT's 0.66 GB of tables: −0.6 GB and 6–11 s of start-up per job. The first job writes it |
 | `--stagger S` | `run_jobs.sh` option | the first P jobs start S s apart, so their memory peaks don't coincide (12 for 8–10 jobs per GPU) |
 | `--mps` | `run_jobs.sh` option, CUDA only | the jobs share the GPU through CUDA MPS: +5–12 % where it works |

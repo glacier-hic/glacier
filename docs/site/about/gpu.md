@@ -177,6 +177,31 @@ They move host work (the strings' source fill, the freeze-out search) onto the G
   [Checking a run](../run/clusters.md#checking-a-run)). Well below 80 %: the host is the
   limit. Above 90 %: the GPU is.
 
+**After 1.4.0: the host between the GPU's steps** (on `main`, not yet released; the same output
+bit for bit). With the step kernels above, a jet event of one job alone waits mostly for the
+host. The changes need no setting, except the polling wait:
+
+<div class="dense-table" markdown>
+
+| machine | job, one alone, `--hadrons-only` with all step-kernel changes | before | after |
+|---|---|---:|---:|
+| GB10, 4 threads | two-stage Au+Au: a jet event on a reused background | 3.68 s | 3.44 s (without the iSS change) |
+| | the same with the iSS change and `MUSIC_CUDA_SYNC=poll` | – | 2.82 s |
+| | the same job, 40 events: peak memory | 5.67 GiB | 4.78 GiB |
+| | two-stage Au+Au with pair and particlize files, 10 events | 86.7 s | 72.7 s |
+| | `run_prod_jet_single.py`, 40 events, one medium per 10 jets | 55.6 s | 48.3 s (the medium lookups alone) |
+| RTX 3090, 3 threads | Pb+Pb dijets with both GPU options, 40 samples: iSS per surface | 1,027 ms | 760 ms |
+| | the same job: a jet event, the iSS change alone | 3.23 s | 2.94 s |
+| | the same job: MUSIC's set-up per jet event (the GPU grid's buffers kept) | 0.52 s | 0.24 s |
+
+</div>
+
+"Before" is 1.4.0, except in the RTX 3090's two iSS rows, where it is the same build with
+iSS's code as in 1.4.0. What changed is listed under
+[Other speed-ups that matter](#other-speed-ups-that-matter). With
+several jobs sharing a GPU that is already busy the events/h change little (five jobs on the
+GB10: 2,697 → 2,737); there the gain is the memory per job.
+
 ??? note dense-table "Older single-job measurements (October 2026 and before)"
 
     | machine | job | time |
@@ -423,6 +448,28 @@ side, with bit-identical output:
   same hadrons bit for bit on the M3 Max and the GB10. iSS per surface at 40 samples:
   2.85 → 1.15 s on one thread, 1.18 → 0.63 s on five (M3 Max); correlated sampling 0.80 →
   0.39 s on five threads.
+  Since [glacier-hic/iSS#3](https://github.com/glacier-hic/iSS/pull/3) (after 1.4.0): with
+  correlated sampling about 78 % of iSS's time per surface does not depend on the number of
+  samples. Its block yields are computed two species at a time in a 2-double vector, the cell
+  blocks are found by counting instead of a sort, and the states are numbered on the job's
+  threads: the same hadrons bit for bit, the sampling step per surface 26–32 % shorter (GB10,
+  Pb+Pb at 3 threads 582 → 417 ms, Au+Au at 4 threads 369 → 264 ms; RTX 3090, Pb+Pb at 3
+  threads 1,027 → 760 ms).
+- **The host between MUSIC's steps** (after 1.4.0, bit-identical, no setting): the GPU grid's
+  buffers are kept between MUSIC runs instead of being freed and page-locked again for every
+  leg (RTX 3090, Pb+Pb: MUSIC's set-up per jet event 0.52 → 0.24 s); the liquefier's grid
+  source visits only the droplets that deposit at the query time, and a substep whose source
+  fill wrote nothing runs as one without a source (source pre-pass 0.105 → 0.027 s per jet
+  leg on the GB10); Matter, LBT and the liquefier read the medium through the stored records
+  (a jet event on a reused medium 293 → 104 ms in the one-stage chain).
+- **The framework's copy of a new background in blocks** (after 1.4.0): MUSIC gives the pages
+  of each copied block back and the previous medium's buffer is freed first, so MUSIC's store
+  and the copy are never both whole in memory, which was a job's peak: 5.67 → 4.78 GiB for a
+  two-stage Au+Au job on the GB10.
+- **The pair and particlize writers on the job's threads** (after 1.4.0): the stored frames
+  are read and Blosc compresses on the job's threads (`BLOSC_NTHREADS`, set to
+  `OMP_NUM_THREADS`, at most 8, when the environment has none): a two-stage job with both
+  files 86.7 → 72.7 s on the GB10 (10 events).
 - **HDF5 writers and memory:** Blosc-zstd compression and a background stored once for all
   its jet events take the pair file from 400 to 170 MB per event (15 jets per background);
   reading the legs one frame at a time and a slim copy of the hydro history for the jets took a
@@ -1001,7 +1048,7 @@ cores, GPU and memory. These are the measured best values:
 | jobs at once (`run_jobs.sh -j`) | Au+Au 10, O+O 8 | Au+Au 4, O+O 8 | Au+Au 3 | `P=10` (default; see the per-GPU table) |
 | `OMP_NUM_THREADS` | 3 | Au+Au 5, O+O 2 | 5 | `cpus-per-task / P`, at least 2 (set by the script) |
 | `OMP_WAIT_POLICY` | `passive` | `passive` (no measurable effect here) | `passive`, with `KMP_BLOCKTIME=0` | `passive` (set by the script) |
-| `MUSIC_CUDA_SYNC` | `block` | `block` | – (CUDA only) | `block` (default) |
+| `MUSIC_CUDA_SYNC` | `block` | `block`; `poll` for one job per GPU | – (CUDA only) | `block` (default) |
 | CUDA MPS (`--mps`) | yes, one daemon per container | yes, natively (not in a container) | – (CUDA only) | off (`USE_MPS=0`), never tried on a cluster |
 | `LBT_TABLE_CACHE` | yes (Au+Au) | optional (−0.6 GB per job) | yes | yes (Au+Au, default path) |
 | `--stagger` | 12 s (Au+Au) | – | no gain | 12 s (Au+Au, default) |
@@ -1021,6 +1068,12 @@ cores, GPU and memory. These are the measured best values:
 - **`MUSIC_CUDA_SYNC=block`:** the host thread sleeps while it waits for the GPU instead of
   spinning, ~30 % less CPU per event at the same throughput. The job log says
   `[MUSIC-GPU] host sync: block`.
+- **`MUSIC_CUDA_SYNC=poll`** (after 1.4.0): the host asks the GPU every 50 µs whether a substep
+  is done. On the GB10 the blocking wait returns 0.3–1.3 ms after the GPU has finished, on
+  every substep; with `poll` a jet event of one job alone takes 2.87 s instead of 3.44 s, at
+  the CPU time of `block`. Use it for **one job per GPU on a GB10**. On an RTX 3090 the
+  blocking wait returns after 41 µs, and with several jobs sharing the GPU the wait is not
+  the limit: keep `block` there.
 - **CUDA MPS** lets the kernels of several jobs run side by side instead of taking turns:
   +5–7 % on the 3090s, +12.5 % on the GB10 at 4 jobs. Try without it first; if the GPU is
   under ~60 % busy it won't help. The MPS daemon does not start inside a container on the

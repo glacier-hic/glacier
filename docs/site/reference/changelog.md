@@ -9,7 +9,16 @@ tables), each change with what it does to the output, is on
 
 ## Unreleased (main, since 1.4.0)
 
-Nothing yet.
+- **Less host time and memory per jet event, the same output** (MUSIC4GPU #39, X-SCAPE
+  #20, iSS #3, pyglacier): one job alone on the GB10 (Au+Au 0–10 %, 4 threads) a
+  jet event 3.68 → 3.44 s without the iSS change, and the peak memory of a 40-event job 5.67 → 4.78 GiB; iSS's
+  correlated sampling 26–32 % less time per surface (a Pb+Pb dijet event on an RTX 3090 box
+  3.23 → 2.94 s); the GPU grid's buffers kept between MUSIC runs (set-up of a jet event on an
+  RTX 3090 0.52 → 0.24 s); pair and particlize files written on the job's threads. With jobs
+  sharing a busy GPU the gain is the memory per job.
+- **`MUSIC_CUDA_SYNC=poll`** (opt-in): for one job per GPU on a GB10 a jet event 3.44 → 2.87 s;
+  no gain on a discrete GPU or with jobs sharing the GPU
+  ([Speed settings](../run/speed-settings.md)).
 
 ## 1.4.0 (2026-12-22)
 
