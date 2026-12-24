@@ -3569,6 +3569,13 @@ changes the output.</p>
 <td><code>--uncorrelated-sampling</code></td>
 </tr>
 <tr>
+<td>Blosc on the job's threads</td>
+<td><code>BLOSC_NTHREADS</code> (environment); unset, pyglacier's writers set it to <code>OMP_NUM_THREADS</code>, at most 8</td>
+<td>the pair and particlize files are compressed on the job's threads, and the pair writer reads the stored frames on them: a two-stage job with both files 86.7 → 72.7 s (GB10, 10 events)</td>
+<td>same values (the bytes of a compressed chunk can differ)</td>
+<td><code>BLOSC_NTHREADS=1</code></td>
+</tr>
+<tr>
 <td>passive OpenMP waits</td>
 <td>GPU builds of MUSIC</td>
 <td>idle OpenMP threads sleep instead of spinning (GB10: CPU time 106 → 9 s for one run)</td>
@@ -3583,7 +3590,13 @@ changes the output.</p>
 liquefier evaluating only droplets that can deposit; iSS's δf table read once per process;
 the SurfaceFinder reading node temperatures and interpolating straight from the stored records
 (FNO route), and its speed limit testing all cells in one compiled pass; MUSIC's reconstruction solvers stopping at float resolution (at the level of float
-rounding).</p>
+rounding); the GPU grid's buffers kept between MUSIC runs (<code>MUSIC_GPU_GRID_REUSE=0</code> frees them
+as before); the framework's copy of a new background made in blocks, so that MUSIC's store and
+the copy are never both in memory (−0.9 GiB at the peak of an Au+Au job;
+<code>XSCAPE_KEEP_HISTORY_BUFFER=1</code> as before); the medium lookups of Matter, LBT and the liquefier
+through the stored records; a jet-source substep that deposits nothing run as one without a
+source; iSS's block yields two species at a time and its cell blocks and states on the job's
+threads (<code>ISS_BLOCK_YIELDS=loop</code>, <code>ISS_PREPARE_SERIAL=1</code> as before).</p>
 <h2 id="off-by-default-launch-settings-same-output">Off by default: launch settings (same output)<a class="headerlink" href="#off-by-default-launch-settings-same-output" title="Permanent link">¶</a></h2>
 <p>Set per machine; <a href="../clusters/#launch-settings">Clusters, GPUs and monitoring</a> has the measured
 values.</p>
@@ -3609,6 +3622,12 @@ values.</p>
 <td>environment (CUDA)</td>
 <td>the host sleeps while it waits for the GPU: ~30 % less CPU per event</td>
 <td><code>auto</code> (<code>slurm_prod_array.sh</code> sets <code>block</code>)</td>
+</tr>
+<tr>
+<td><code>MUSIC_CUDA_SYNC=poll</code></td>
+<td>environment (CUDA)</td>
+<td>the host asks the GPU every 50 µs whether a substep is done, instead of the blocking wait, which on a GB10 returns 0.3–1.3 ms late: a jet event 3.44 → 2.87 s for <strong>one job per GPU on a GB10</strong>, at the CPU time of <code>block</code>. No gain on an RTX 3090 or with jobs sharing the GPU: keep <code>block</code> there</td>
+<td><code>auto</code></td>
 </tr>
 <tr>
 <td><code>LBT_TABLE_CACHE=FILE</code></td>

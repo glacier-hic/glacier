@@ -3691,6 +3691,11 @@ run.</p>
 <td>the host sleeps while it waits for the GPU: ~30 % less CPU per event at the same throughput</td>
 </tr>
 <tr>
+<td><code>MUSIC_CUDA_SYNC=poll</code></td>
+<td>environment, instead of <code>block</code> (after 1.4.0)</td>
+<td>only for one job per GPU on a GB10: the blocking wait returns late there, a jet event 3.44 → 2.87 s. No gain on a discrete GPU or with jobs sharing the GPU</td>
+</tr>
+<tr>
 <td><code>LBT_TABLE_CACHE=FILE</code></td>
 <td>environment; FILE in a bound, writable directory</td>
 <td>all jobs map one read-only copy of LBT's 0.66 GB of tables: −0.6 GB and 6–11 s of start-up per job. The first job writes it</td>

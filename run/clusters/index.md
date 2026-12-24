@@ -21,15 +21,16 @@ An O+O job needs ~1.5 GB and, with 10 oversamples in the job, ~6 core-s per even
 
 None of these changes the output; together they decide how many jobs fit and how fast they run.
 
-| setting                   | how                                               | why                                                                                                                         |
-| ------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| jobs per GPU              | `run_jobs.sh -j P`                                | the GPU needs several jobs to stay busy (10 on an RTX 3090 with 12 cores per GPU)                                           |
-| threads per job           | `OMP_NUM_THREADS` ≈ cores per GPU / P, at least 2 | more threads than cores oversubscribe them                                                                                  |
-| `OMP_WAIT_POLICY=passive` | environment                                       | idle OpenMP threads sleep instead of spinning                                                                               |
-| `MUSIC_CUDA_SYNC=block`   | environment                                       | the host sleeps while it waits for the GPU: ~30 % less CPU per event at the same throughput                                 |
-| `LBT_TABLE_CACHE=FILE`    | environment; FILE in a bound, writable directory  | all jobs map one read-only copy of LBT's 0.66 GB of tables: −0.6 GB and 6–11 s of start-up per job. The first job writes it |
-| `--stagger S`             | `run_jobs.sh` option                              | the first P jobs start S s apart, so their memory peaks don't coincide (12 for 8–10 jobs per GPU)                           |
-| `--mps`                   | `run_jobs.sh` option, CUDA only                   | the jobs share the GPU through CUDA MPS: +5–12 % where it works                                                             |
+| setting                   | how                                               | why                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| jobs per GPU              | `run_jobs.sh -j P`                                | the GPU needs several jobs to stay busy (10 on an RTX 3090 with 12 cores per GPU)                                                                           |
+| threads per job           | `OMP_NUM_THREADS` ≈ cores per GPU / P, at least 2 | more threads than cores oversubscribe them                                                                                                                  |
+| `OMP_WAIT_POLICY=passive` | environment                                       | idle OpenMP threads sleep instead of spinning                                                                                                               |
+| `MUSIC_CUDA_SYNC=block`   | environment                                       | the host sleeps while it waits for the GPU: ~30 % less CPU per event at the same throughput                                                                 |
+| `MUSIC_CUDA_SYNC=poll`    | environment, instead of `block` (after 1.4.0)     | only for one job per GPU on a GB10: the blocking wait returns late there, a jet event 3.44 → 2.87 s. No gain on a discrete GPU or with jobs sharing the GPU |
+| `LBT_TABLE_CACHE=FILE`    | environment; FILE in a bound, writable directory  | all jobs map one read-only copy of LBT's 0.66 GB of tables: −0.6 GB and 6–11 s of start-up per job. The first job writes it                                 |
+| `--stagger S`             | `run_jobs.sh` option                              | the first P jobs start S s apart, so their memory peaks don't coincide (12 for 8–10 jobs per GPU)                                                           |
+| `--mps`                   | `run_jobs.sh` option, CUDA only                   | the jobs share the GPU through CUDA MPS: +5–12 % where it works                                                                                             |
 
 Parallel showers (`--eloss-threads -1`, X-SCAPE `<Eloss><nThreads>`; the default of the O+O ISR driver, off in the Au+Au drivers) use the same `OMP_NUM_THREADS`: the showers start after the hydro, so the budget is not exceeded. Set `OMP_NUM_THREADS` for O+O jobs: unset, each job runs its showers on all cores of the node. Unlike the settings above they change the output (the showers of a seed), so they are a campaign choice, not a launch setting.
 

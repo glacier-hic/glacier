@@ -574,6 +574,14 @@ A mapping (h5py keyword arguments, or an `hdf5plugin` filter object) is passed t
 
 Reading a Blosc file needs the filter registered, i.e. `import hdf5plugin` somewhere in the process before the first read -- importing this module does that. Without `hdf5plugin` a Blosc spec falls back to lzf with a warning, so a writer never fails on a missing optional package.
 
+#### `blosc_threads(n=None)`
+
+Let Blosc compress and decompress with several threads; returns the number in effect.
+
+The HDF5 Blosc filter runs on one thread unless `BLOSC_NTHREADS` says otherwise (c-blosc reads it at every call), and the writers spend most of their time in it: the pair and particlize files of a two-stage Au+Au job took 6.9 s per jet event with one thread and 5.9 s with four (GB10, 2026-12). Blosc splits a chunk into blocks and gives them to its threads, so the stored values are the same; only the order of the blocks inside a compressed chunk can differ, which no reader sees.
+
+Sets `BLOSC_NTHREADS` only when the environment does not have it: `n`, else the job's `OMP_NUM_THREADS`, else the machine's cores, at most 8 (more gains nothing on 2-8 MB chunks). `BLOSC_NTHREADS=1` in the environment keeps the single thread.
+
 #### `enable_filters()`
 
 Register the `hdf5plugin` filters (Blosc, ...) with HDF5. True if available.

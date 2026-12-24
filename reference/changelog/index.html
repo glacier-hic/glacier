@@ -3521,7 +3521,18 @@ X-SCAPE and the packages GLACIER pins (MUSIC4GPU, iSS, 3dMCGlauber, freestream-m
 tables), each change with what it does to the output, is on
 <a href="../changes/">X-SCAPE and package changes</a>.</p>
 <h2 id="unreleased-main-since-140">Unreleased (main, since 1.4.0)<a class="headerlink" href="#unreleased-main-since-140" title="Permanent link">¶</a></h2>
-<p>Nothing yet.</p>
+<ul>
+<li><strong>Less host time and memory per jet event, the same output</strong> (MUSIC4GPU #39, X-SCAPE
+  #20, iSS #3, pyglacier): one job alone on the GB10 (Au+Au 0–10 %, 4 threads) a
+  jet event 3.68 → 3.44 s without the iSS change, and the peak memory of a 40-event job 5.67 → 4.78 GiB; iSS's
+  correlated sampling 26–32 % less time per surface (a Pb+Pb dijet event on an RTX 3090 box
+  3.23 → 2.94 s); the GPU grid's buffers kept between MUSIC runs (set-up of a jet event on an
+  RTX 3090 0.52 → 0.24 s); pair and particlize files written on the job's threads. With jobs
+  sharing a busy GPU the gain is the memory per job.</li>
+<li><strong><code>MUSIC_CUDA_SYNC=poll</code></strong> (opt-in): for one job per GPU on a GB10 a jet event 3.44 → 2.87 s;
+  no gain on a discrete GPU or with jobs sharing the GPU
+  (<a href="../../run/speed-settings/">Speed settings</a>).</li>
+</ul>
 <h2 id="140-2026-12-22">1.4.0 (2026-12-22)<a class="headerlink" href="#140-2026-12-22" title="Permanent link">¶</a></h2>
 <p>Against 1.3.0 the jets' results change and hadron samples are other draws of the same
 distributions; MUSIC's hydro has no new default. With MUSIC4GPU <code>v1.5gpu</code>, glacier-contrib 1.4.0

@@ -3637,6 +3637,12 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 <tbody>
 <tr>
 <td>X-SCAPE <code>glacier</code></td>
+<td>Less host time and memory per jet event: <code>EvolutionHistory</code> lookups without message formatting for points outside the history, cosh and sinh once per η<sub>s</sub> value, <code>get()</code> on a record store through the records' interpolation (a jet event on a reused medium 293 → 104 ms); the slim framework copy made in blocks while MUSIC releases the copied pages, and the old medium's buffer freed first (peak memory of an Au+Au job 5.67 → 4.78 GiB); <code>LiquefierBase::deposits_at()</code>, so that the grid source visits only the droplets that deposit at the query time. <code>get_music4gpu.sh</code> and <code>get_iSS.sh</code> pin the commits of the two rows below. Switches back: <code>XSCAPE_HISTORY_GET=cells</code>, <code>XSCAPE_KEEP_HISTORY_BUFFER=1</code>, <code>XSCAPE_JET_SOURCE_SKIP=0</code>.</td>
+<td>bit-identical</td>
+<td><a href="https://github.com/glacier-hic/X-SCAPE/pull/20">#20</a></td>
+</tr>
+<tr>
+<td>X-SCAPE <code>glacier</code></td>
 <td><code>EvolutionHistory</code>: <code>tau_eta_is_tz</code>, <code>boost_invariant</code> and the grid values are initialized. <code>MpiMusic</code> never set <code>tau_eta_is_tz</code>, so in a MUSIC job it held whatever the heap did, and a non-zero value switched the Milne interpolation of the next row off for the whole job, without a message. Unit test <code>DefaultHistoryHasItsFlagsCleared</code>.</td>
 <td>physics fix: a job in which the flag read non-zero ran without the Milne interpolation (the flow velocity at a droplet 0.4–0.9 % off, other showers in every event); jobs in which it read 0 are unchanged bit for bit. Which it was followed incidental details of the invocation, job by job (two more XML tags or another output folder changed it): in the regression gate's two-stage cases on the GB10 two of four jobs ran without it on 2026-12-20 and none of twelve reruns on 12-22; the standard two-stage job read non-zero on the RTX 3090 box</td>
 <td><a href="https://github.com/glacier-hic/X-SCAPE/pull/16">#16</a></td>
@@ -3721,6 +3727,12 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 </tr>
 <tr>
 <td>MUSIC4GPU</td>
+<td>Host side of a job with many MUSIC runs: the GPU grid's buffers kept between runs (CUDA; set-up of a jet event on an RTX 3090 0.52 → 0.24 s; <code>MUSIC_GPU_GRID_REUSE=0</code>), <code>gpu_active_mark</code> stores a block's flag once, a substep whose source fill wrote nothing runs without a source (<code>MUSIC_SOURCE_SKIP_EMPTY=0</code>), sinh and cosh of η<sub>s</sub> from a table when stored cells are read (<code>MUSIC_ETA_TABLE=0</code>), <code>MUSIC::release_hydro_info_upto</code> for a reader that copies the store, and <code>MUSIC_CUDA_SYNC=poll</code> (opt-in: the host asks the GPU every 50 µs; one job on a GB10 3.44 → 2.87 s per jet event, no gain on a discrete GPU). README.md.</td>
+<td>bit-identical</td>
+<td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/39">#39</a></td>
+</tr>
+<tr>
+<td>MUSIC4GPU</td>
 <td>After a failed GPU allocation that MUSIC handles (the leg runs on the CPU), the CUDA runtime's last error is cleared. Before, the next leg on the GPU printed it as a failed kernel launch (<code>kernel launch '…' failed: out of memory</code>) although the launch had succeeded.</td>
 <td>unchanged (a false message removed)</td>
 <td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/38">#38</a></td>
@@ -3778,6 +3790,12 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 <td>FreeStreamGPU and StringSourceGPU, also in the table below (<code>&lt;gpu&gt;1</code>, <code>&lt;string_source_gpu&gt;1</code>).</td>
 <td>opt-in</td>
 <td><a href="https://github.com/glacier-hic/MUSIC4GPU/pull/28">#28</a></td>
+</tr>
+<tr>
+<td>iSS</td>
+<td>Correlated sampling: the block yields two species at a time in a 2-double vector (<code>BlockYields.cpp</code>, built without floating-point contraction, checked against the loop in every process), the cell blocks by counting instead of a sort, the states numbered on the threads. The sampling step per surface 26–32 % shorter (RTX 3090, Pb+Pb at 3 threads: 1,027 → 760 ms). <code>ISS_BLOCK_YIELDS=loop</code>, <code>ISS_PREPARE_SERIAL=1</code>: as before.</td>
+<td>bit-identical</td>
+<td><a href="https://github.com/glacier-hic/iSS/pull/3">#3</a></td>
 </tr>
 <tr>
 <td>iSS</td>

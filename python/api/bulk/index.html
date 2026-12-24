@@ -2823,6 +2823,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#pyglacier.h5_compression.blosc_threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;blosc_threads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pyglacier.h5_compression.enable_filters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5104,6 +5115,17 @@
   
     <nav class="md-nav" aria-label="&nbsp;h5_compression">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pyglacier.h5_compression.blosc_threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;blosc_threads
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#pyglacier.h5_compression.enable_filters" class="md-nav__link">
@@ -7581,6 +7603,33 @@ a missing optional package.</p>
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="pyglacier.h5_compression.blosc_threads" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">blosc_threads</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#pyglacier.h5_compression.blosc_threads" class="headerlink" title="Permanent link">¶</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Let Blosc compress and decompress with several threads; returns the number in effect.</p>
+<p>The HDF5 Blosc filter runs on one thread unless <code>BLOSC_NTHREADS</code> says otherwise (c-blosc
+reads it at every call), and the writers spend most of their time in it: the pair and
+particlize files of a two-stage Au+Au job took 6.9 s per jet event with one thread and
+5.9 s with four (GB10, 2026-12).  Blosc splits a chunk into blocks and gives them to its
+threads, so the stored values are the same; only the order of the blocks inside a
+compressed chunk can differ, which no reader sees.</p>
+<p>Sets <code>BLOSC_NTHREADS</code> only when the environment does not have it: <code>n</code>, else the job's
+<code>OMP_NUM_THREADS</code>, else the machine's cores, at most 8 (more gains nothing on 2-8 MB
+chunks).  <code>BLOSC_NTHREADS=1</code> in the environment keeps the single thread.</p>
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
