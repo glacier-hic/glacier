@@ -38,6 +38,7 @@ Other productions write a subset or a variant:
 |---|---|
 | Au+Au hydro only (`prod_hydro`) | `AuAu_0_10_*.h5` with `arr` only (~140 MB per event) |
 | Au+Au **hadrons only** (`run_prod_jet.py --hadrons-only`) | the three hadron files and the undecayed `_primary` bulk files, written in the job; no pair and no particlize file; the event record sits in the jet files' `units/` |
+| the same with `--wake-record` | also `<stem>_wake.h5`: per event the droplets, the background along their way and the wake's mean hadrons, for training a wake model (layout: `pyglacier.wake_record`) |
 | O+O with ISR (`prod_isr`) | one hydro per event (`OO_isr_*.h5`, ~17 MB), a particlize file (~10 MB), the jet hadrons and optionally the bulk hadrons made in the job; in development, not ready for physics, see the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
 | Z+jet (Pb+Pb) | hadrons-only jobs, as above, with the Z and its leptons in the event record; see [Z+jet and other systems](../run/zjet-other.md) |
 | any jet production with `--extra-hard` | the same files plus `<stem>_hadrons_extra_frag.h5` and the extras' records; minimum bias (`--hard none`) has no `jet_frag`; see [below](#the-events-other-hard-scatterings) and [Extra hard scatterings](../run/extra-hard.md) |

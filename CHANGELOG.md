@@ -9,6 +9,15 @@ stack was js-contrib's: its release notes are in
 
 ## Unreleased
 
+### New
+
+- **A training record of the wake** (`run_prod_jet.py --hadrons-only --wake-record`,
+  `pyglacier.wake_record`): `<stem>_wake.h5` with, per jet event, the droplets, the background
+  fluid along each droplet's way and the wake's mean hadrons without sampling noise
+  (glacier-contrib's `SmoothHadrons`). `--wake-scales`, `--wake-scale-every`: the jet leg
+  repeated on the same background with the droplets' four-momenta scaled. Off by default; the
+  hadron files are identical with and without it.
+
 ### Faster
 
 - **Less host time and memory per jet event, the same output** (the speed assessment of
@@ -62,6 +71,8 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **glacier-contrib pinned at `1e49af1`** (glacier-hic/glacier-contrib#128, #129):
+  `pyfnohydro3d.smooth_iss`, the mean of iSS's samples of a surface.
 - **X-SCAPE pinned at `2322dc0`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at
   `973ea93`** (glacier-hic/MUSIC4GPU#39) and **iSS at `87c9189`**
   (glacier-hic/iSS#3): the entries under Faster. The regression gate on the GB10 (levels 1 and 2, 2026-12-24): all 1,126 tests pass, and every dataset of the 11 short productions is identical to the 1.4.0 reference's; the files differ only in the iSS commit they record.

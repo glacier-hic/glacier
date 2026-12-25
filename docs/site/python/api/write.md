@@ -100,6 +100,8 @@ hadron file (until 2.0 also the scripts `run_h5toROOT.py`, `hadrons_to_hepmc3.py
 
 ::: pyglacier.pair_h5
 
+::: pyglacier.wake_record
+
 ::: pyglacier.surface_replay
 
 ::: pyglacier.liquefier_io

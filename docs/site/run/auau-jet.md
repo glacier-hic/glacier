@@ -382,6 +382,24 @@ two-stage path bit for bit for the same seed, file identifier and sample counts 
 GB10 it cost ~4 % in events/h against `--particlize-only` and wrote 0.64 MB per event, against
 ~160 MB in two stages.
 
+#### A training record of the wake (`--wake-record`)
+
+With `--hadrons-only`, `--wake-record` also writes `<stem>_wake.h5`: what a model of the wake is
+trained on. Per jet event it holds the droplets MUSIC got, the background fluid along each droplet's way, and
+the wake's hadrons as the mean of iSS's samples, without sampling noise, so that no
+oversampling is needed. With `--wake-scales 0.5,2,4` the jet leg is repeated on the same background with
+all droplets scaled; `--wake-scale-every 4` does so for every fourth event only:
+
+```bash
+./run_jobs.sh -j 4 --mps 4 250 0 /work/AuAu_wake --reuse 5 --hadrons-only \
+    --wake-record --wake-scales 0.5,2,4 --wake-scale-every 4
+```
+
+The job's hadron files are the same with and without the record. It needs an NVIDIA GPU, nvcc
+or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a GB10 an event takes about 8 s
+more, a scaled jet leg about 12 s (one job alone); the file grows by about 0.3 MB per event and
+0.1 MB per scaled leg. The layout: `pyglacier.wake_record`.
+
 ## 4. A realistic campaign
 
 The campaign setting used for the production runs: three pT̂ windows, 5 jets per window per
