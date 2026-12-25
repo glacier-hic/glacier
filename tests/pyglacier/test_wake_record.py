@@ -39,7 +39,8 @@ def _row(tau, x, y, eta):
 def test_medium_follows_the_flow():
     rows = np.array([_row(0.5, 1.1, -2.3, 0.6), _row(1.63, 0.0, 0.0, 0.0)])
     m = wr.medium(_frames(vr=0.5), GRID, rows, tau_delay=0.5)
-    assert m["path"].shape == (2, 26, 3) and m["around"].shape == (2, 26, 6, 4)
+    assert m["path"].shape == (2, 26, 3) and m["around"].shape == (2, 26, 12, 4)
+    assert np.array_equal(wr.AROUND[:6], 2 * wr.AROUND[6:])
     assert np.allclose(np.diff(m["tau"]), 0.2)
     # Bjorken flow: eta stays; the transverse drift is vr per fm/c, from the deposit on
     drift = 0.5 * np.clip(m["tau"][None] - (rows[:, :1] + 0.5), 0, None)

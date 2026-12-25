@@ -396,9 +396,9 @@ all droplets scaled; `--wake-scale-every 4` does so for every fourth event only:
 ```
 
 The job's hadron files are the same with and without the record. It needs an NVIDIA GPU, nvcc
-or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a GB10 an event takes about 8 s
-more, a scaled jet leg about 12 s (one job alone); the file grows by about 0.3 MB per event and
-0.1 MB per scaled leg. The layout: `pyglacier.wake_record`.
+or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a GB10 an event takes up to 6 s
+more, and a scaled jet leg that and the hydro's time; the first job on a machine also makes a table of the
+decays, once, in one to two minutes. The file grows by about 0.5 MB per event and 0.25 MB per scaled leg. The layout: `pyglacier.wake_record`.
 
 #### The wake from a trained model (`--wake-model`)
 

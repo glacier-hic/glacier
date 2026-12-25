@@ -398,7 +398,7 @@ def parse_args() -> argparse.Namespace:
                    help="also write <stem>_wake.h5, the training record of a wake model "
                         "(pyglacier.wake_record): per event the droplets, the background along "
                         "their way and the wake's mean hadrons without sampling noise. Needs an "
-                        "NVIDIA GPU and glacier-contrib's pyfnohydro3d; ~7 s per surface on a GB10")
+                        "NVIDIA GPU and glacier-contrib's pyfnohydro3d; up to 6 s per surface on a GB10")
     h.add_argument("--wake-scales", default=None, dest="wake_scales", metavar="S1,S2,...",
                    help="--wake-record: repeat the jet leg with all droplets' four-momenta "
                         "times each of these (e.g. 0.5,2,4), on the same background")
