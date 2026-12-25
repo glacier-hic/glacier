@@ -416,7 +416,7 @@ are the same as without the model, for the same seed.
 
 - The file carries the settings of its training. A job with another EOS, freeze-out temperature,
   viscosity or liquefier is refused; another collision system or pT̂ range only with
-  `--wake-model-anyway`.
+  `--wake-model-anyway`. Other cell sizes of the hydro only give a warning.
 - It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
 - It ends at pT = 4 GeV and \|y\| = 4, and its hadrons have no positions.
 - It needs PyTorch. The models are made in glacier-hic/glacier-ml-wake.

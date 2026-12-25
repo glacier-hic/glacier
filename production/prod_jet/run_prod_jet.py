@@ -940,19 +940,20 @@ def check_wake_model(a) -> None:
 
 def open_wake_model(a, provenance, root):
     """--wake-model: the model, checked against this job (sys.exit)."""
-    from pyglacier.wake_model import WakeModel, response_settings
+    from pyglacier.wake_model import WakeModel, grid_settings, response_settings
     try:
         model = WakeModel(a.wake_model)
     except (RuntimeError, ValueError) as exc:
         sys.exit(f"run_prod_jet.py: --wake-model: {exc}")
-    bad, untested = model.check({**provenance, "response": response_settings(root)})
+    bad, untested, notes = model.check({**provenance, "response": response_settings(root),
+                                        "grid": grid_settings(root)})
     if bad:
         sys.exit("run_prod_jet.py: --wake-model was trained with other settings: "
                  + "; ".join(bad))
     if untested and not a.wake_model_anyway:
         sys.exit("run_prod_jet.py: --wake-model was not trained for this job: "
                  + "; ".join(untested) + " (--wake-model-anyway to use it there)")
-    for msg in untested:
+    for msg in untested + notes:
         print(f"run_prod_jet.py: WARNING -- --wake-model outside its training: {msg}",
               file=sys.stderr)
     return model

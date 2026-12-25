@@ -28,7 +28,7 @@ import time
 import numpy as np
 
 __all__ = ["FORMAT", "PSTAT", "PSTAT_NEGATIVE", "WakeModel", "WakeFromModel", "refine",
-           "response_settings"]
+           "response_settings", "grid_settings"]
 
 FORMAT = "glacier/wake_model"
 FORMAT_VERSION = 1
@@ -39,6 +39,9 @@ FINE_Y, FINE_PHI = 5, 4
 CHECKED = ("system", "eos", "T_fo", "response", "prod_hard")
 #: of those, what only limits where the model was tested: --wake-model-anyway accepts another
 RANGE = ("system", "prod_hard")
+#: what may differ with a warning: the wake hardly depends on the hydro's cells while they are
+#: as fine as in the training
+WARN = ("grid",)
 
 
 #: the settings of a job XML that decide how the medium answers to a droplet
@@ -94,6 +97,12 @@ def refine(counts, fine_y=FINE_Y, fine_phi=FINE_PHI):
     return np.diff(s(np.arange(n_y * fine_y + 1) / fine_y), axis=-2)
 
 
+def grid_settings(root):
+    """The hydro's cell sizes, from a job XML's root -> a JSON text."""
+    out = {k: root.findtext(f"IS/grid_step_{k}") for k in "xyz"}
+    return json.dumps({k: float(v) for k, v in out.items() if v}, sort_keys=True)
+
+
 class WakeModel:
     """The model in ``path``; ``device`` for the network (default: the CPU)."""
 
@@ -129,9 +138,9 @@ class WakeModel:
 
     def check(self, provenance):
         """What of the job's settings differs from the training's -> (refused, only outside the
-        range the model was tested in), lists of messages."""
-        bad, untested = [], []
-        for key in CHECKED:
+        range the model was tested in, only worth a warning), lists of messages."""
+        bad, untested, notes = [], [], []
+        for key in CHECKED + WARN:
             want = self.settings["trained_on"].get(key)
             if want is None:
                 continue
@@ -139,8 +148,9 @@ class WakeModel:
             same = (np.isclose(float(have), float(want)) if isinstance(want, (int, float))
                     and have is not None else str(have) == str(want))
             if not same:
-                (untested if key in RANGE else bad).append(f"{key}: {have}, trained with {want}")
-        return bad, untested
+                to = notes if key in WARN else untested if key in RANGE else bad
+                to.append(f"{key}: {have}, trained with {want}")
+        return bad, untested, notes
 
     def counts(self, droplets, medium):
         """The wake's mean counts per (group, pT, y, phi) bin.  ``droplets``: (M, 8);

@@ -26,12 +26,14 @@ from pyglacier.hadrons_h5 import (HadronFileReader, HadronH5Writer, Hadrons,  # 
 
 PT = [0.0, 0.5, 1.0, 2.0]
 Y, PHI = np.arange(-3.75, 4, 0.5), (np.arange(32) + 0.5) * np.pi / 16
-XML = """<jetscape><Hydro><MUSIC><EOS>91</EOS><shear_viscosity_eta_over_s>0.108</shear_viscosity_eta_over_s>
+XML = """<jetscape><IS><grid_step_x> 0.3 </grid_step_x><grid_step_z>0.2</grid_step_z></IS>
+<Hydro><MUSIC><EOS>91</EOS><shear_viscosity_eta_over_s>0.108</shear_viscosity_eta_over_s>
 <beastMode>1</beastMode></MUSIC></Hydro>
 <Liquefier><CausalLiquefier><tau_delay>1.0</tau_delay></CausalLiquefier></Liquefier></jetscape>"""
 SETTINGS = {"system": "Au+Au 200 GeV, b in [0.0, 4.7] fm", "eos": "91", "T_fo": 0.15,
             "prod_hard": "PythiaGun pTHat 50-70 GeV",
-            "response": wm.response_settings(ET.fromstring(XML))}
+            "response": wm.response_settings(ET.fromstring(XML)),
+            "grid": wm.grid_settings(ET.fromstring(XML))}
 
 
 def _counts():
@@ -120,13 +122,19 @@ def test_counts_and_samples(path):
 
 def test_check_refuses_other_settings(path):
     model = wm.WakeModel(path)
-    assert model.check(dict(SETTINGS, more=1)) == ([], [])
+    assert model.check(dict(SETTINGS, more=1)) == ([], [], [])
     other = XML.replace("0.108", "0.2")
-    bad, untested = model.check(dict(SETTINGS, eos="9", system="Pb+Pb",
-                                     response=wm.response_settings(ET.fromstring(other))))
+    finer = wm.grid_settings(ET.fromstring(XML.replace("0.3 <", "0.15 <")))
+    bad, untested, notes = model.check(dict(SETTINGS, eos="9", system="Pb+Pb", grid=finer,
+                                            response=wm.response_settings(
+                                                ET.fromstring(other))))
     assert [b.split(":")[0] for b in bad] == ["eos", "response"]
     assert [b.split(":")[0] for b in untested] == ["system"]
-    # numbers compare as numbers, the grid does not matter
+    assert [b.split(":")[0] for b in notes] == ["grid"]
+    # a model file without the grid is not compared
+    del model.settings["trained_on"]["grid"]
+    assert model.check(dict(SETTINGS, grid=finer)) == ([], [], [])
+    # numbers compare as numbers, how MUSIC runs does not matter
     same = XML.replace("1.0<", "1<").replace("<beastMode>1", "<beastMode>0")
     assert wm.response_settings(ET.fromstring(same)) == SETTINGS["response"]
 
