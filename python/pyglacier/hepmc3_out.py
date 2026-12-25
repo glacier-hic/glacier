@@ -243,7 +243,8 @@ def _physical_event(je, local, bulk=True):
     """Sample 0 of the event's bulk plus sample 0 of its fragments (jet_frag, extra_frag):
     the jet leg's bulk (bulk_jet), or, in a campaign without one (no medium response:
     run_prod_jet_single.py, matter-only jets), the background the event used (bulk_bg,
-    the same hydro event); without either (p+p reference) the fragments alone."""
+    the same hydro event); without either (p+p reference) the fragments alone.  A modelled
+    wake (bulk_wake) is that background plus the wake's hadrons, the negative ones as holes."""
     from .hadrons_h5 import FIELDS, ORIGIN, _concat
 
     parts = []
@@ -251,6 +252,11 @@ def _physical_event(je, local, bulk=True):
         if je.bulk_jet is not None:
             if je.bulk_jet.n_samples(local):
                 parts.append((je.bulk_jet.sample_event(local, 0), ORIGIN["bulk"]))
+        elif je.modelled_wake:
+            if je.n_oversamples(local):
+                u, s = je._wake_background_sample(local, 0)
+                parts += [(je.bulk_bg.sample_event(u, s), ORIGIN["bulk"]),
+                          (je.bulk_wake.sample_event(local, 0), ORIGIN["wake"])]
         elif je.bulk_bg is not None:
             u = je.bg_unit(local)
             if u is not None and je.bulk_bg.n_samples(u):

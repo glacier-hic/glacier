@@ -56,7 +56,7 @@ TAGS = ("bulk_jet", "bulk_bg", "jet_frag", "extra_frag")
 WAKE2D_TAGS = ("bulk_jet_m1p", "bulk_jet_m1m", "bulk_jet_m2", "bulk_jet_m3p", "bulk_jet_m3m",
                "bulk_jet_m2s")
 # the seeds' key: append new tags only
-TAG_INDEX = {t: k for k, t in enumerate(TAGS + WAKE2D_TAGS)}
+TAG_INDEX = {t: k for k, t in enumerate(TAGS + WAKE2D_TAGS + ("bulk_wake",))}
 #: how the extras' showers are hadronized (run_prod_jet.py / hadronize.py --extra-hadronize)
 EXTRA_HADRONIZE = ("groups", "per_scattering")
 
@@ -387,6 +387,12 @@ def tag_attrs(tag, core, decay_attrs, *, common_seeds=False, correlated=False,
     each other; for jet_frag the Pythia version; with decay_level "base" the decay level,
     decay_level_attrs).  ``correlated_sampling`` records the legs paired (--correlated);
     ``iss_sampling`` (iss_sampling_mode, when given) how iSS sampled, paired or not."""
+    if tag == "bulk_wake":                                  # run_prod_jet.py --wake-model
+        if decay_level != "base":
+            raise ValueError("the wake model's hadrons are at the base decay level")
+        return {"generator": "wake model (pyglacier.wake_model)", "decayed": True,
+                "decay_level": "base", "signed": True, "hadron_list": "SMASH",
+                "common_seeds": False, "correlated_sampling": False}
     if tag in ("jet_frag", "extra_frag"):
         return {"generator": "ColorlessHadronization (X-SCAPE)", "decayed": True,
                 "pythia_version": int(getattr(core, "PYTHIA_VERSION", 0)),

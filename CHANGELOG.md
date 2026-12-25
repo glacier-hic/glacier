@@ -18,6 +18,15 @@ stack was js-contrib's: its release notes are in
   repeated on the same background with the droplets' four-momenta scaled. Off by default; the
   hadron files are identical with and without it.
 
+- **The wake from a trained model** (`run_prod_jet.py --hadrons-only --wake-model FILE`,
+  `pyglacier.wake_model`): the second hydro run and iSS on its surface are replaced by a network
+  that gives the wake's hadrons from the droplets and the background. Writes
+  `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: signed hadrons, those with `pstat` < 0
+  count with weight −1. `HadronFileReader`, `JetEvents`, the ROOT and the HepMC3 converter read
+  it. The model file refuses a job with other physics settings than its training. Jets, fragments
+  and background of a seed are the same with and without it. Needs PyTorch; the models come from
+  glacier-hic/glacier-ml-wake.
+
 ### Faster
 
 - **Less host time and memory per jet event, the same output** (the speed assessment of

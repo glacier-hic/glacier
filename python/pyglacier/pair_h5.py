@@ -207,6 +207,10 @@ class PairH5Writer:
     read_jet : bool
         False (needs ``store_evolution=False``): do not read the jet leg's evolution; see
         the module docstring for what ``diag`` then holds instead.
+    run_jet : bool
+        False (needs ``read_jet=False``): the jet leg does not run at all; the framework skips
+        it, and the droplets stay in the liquefier until the caller clears them
+        (run_prod_jet.py --wake-model).  Its steps in ``diag`` are then the background's.
     edge_e_threshold : float, optional
         Energy density [GeV/fm^3], normally MUSIC's freeze-out value e(T_fo).  Every event
         records per leg the largest energy density on the transverse faces of the OUTPUT
@@ -233,7 +237,7 @@ class PairH5Writer:
                  compression=DEFAULT_COMPRESSION, keep_bits=None, store_droplets=True,
                  store_showers=True, keep_surface=(), provenance=None, extra_attrs=None,
                  force=True, verbose=False, bg_layout="auto", reuse=1,
-                 store_evolution=True, read_jet=True, edge_e_threshold=None,
+                 store_evolution=True, read_jet=True, run_jet=True, edge_e_threshold=None,
                  verify_bg_reuse=False, extra_hard=False):
         if grid_mode not in ("grid", "native"):
             raise ValueError(f"grid_mode must be 'grid' or 'native', got {grid_mode!r}")
@@ -263,7 +267,9 @@ class PairH5Writer:
         # the evolution the background frames go to
         self._bg_ds = BG_STORE if bg_layout == "shared" else "arr_bg"
         self._store_evolution = bool(store_evolution)
-        self._read_jet = bool(read_jet)
+        self._read_jet, self._run_jet = bool(read_jet), bool(run_jet)
+        if self._read_jet and not self._run_jet:
+            raise ValueError("run_jet=False needs read_jet=False: there is no jet leg to read")
         if self._store_evolution and not self._read_jet:
             raise ValueError("read_jet=False needs store_evolution=False: arr is the jet leg")
         self._edge_e_threshold = (None if edge_e_threshold is None
@@ -317,6 +323,8 @@ class PairH5Writer:
                 f"attach: {self._bg_id} has dump_hydro_only set, so it will not fill "
                 "bulk_info and Matter/LBT would see no medium. Set "
                 "<Hydro><MUSIC><dump_hydro_only>0 (the jet leg is switched here).")
+        if not self._run_jet:
+            jet.SetActive(False)                # neither Exec nor Clear from the framework
         jet.set_dump_hydro_only(True)
         if hasattr(jet, "set_store_evolution"):    # read_jet=False: nothing reads it
             jet.set_store_evolution(self._read_jet)
@@ -370,7 +378,8 @@ class PairH5Writer:
         finally:
             # The jet leg's native store and (in the null test) the droplets are not
             # released by anything else.
-            self._jet.clear_hydro_info_from_memory()
+            if self._run_jet:
+                self._jet.clear_hydro_info_from_memory()
             if not self._deposition and self._liq is not None:
                 self._liq.ClearTask()
 
@@ -378,7 +387,8 @@ class PairH5Writer:
         i = self._i
         try:
             src_bg = Grid.from_bulk_info(self._bg.get_bulk_info())
-            src_jet = Grid.from_bulk_info(self._jet.get_bulk_info())
+            src_jet = (Grid.from_bulk_info(self._jet.get_bulk_info()) if self._run_jet
+                       else src_bg)
         except Exception as exc:                      # noqa: BLE001 - never kill the run
             warnings.warn(f"PairH5Writer: skipping event {i}: no grid ({exc})",
                           RuntimeWarning, stacklevel=3)
@@ -522,7 +532,7 @@ class PairH5Writer:
         d.update(self._shower_rows())
         d.update(tau0_music=float(jet_src.tau_min), ntau_bg=n_bg, bg_id=self._bg_first,
                  **jet_diag)
-        for leg, hydro in (("bg", self._bg), ("jet", self._jet)):
+        for leg, hydro in (("bg", self._bg),) + ((("jet", self._jet),) if self._run_jet else ()):
             hit = _hit_grid_boundary(hydro)
             if hit is not None:
                 d[f"{leg}_hit_boundary"] = int(hit)

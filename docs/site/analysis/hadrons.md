@@ -213,6 +213,19 @@ observables see [Bulk and flow](bulk.md). The per-analysis switches are on
 [Jets with FastJet](jets.md#7-worked-examples-the-zjet-campaign-analyses) and
 [ROOT and C++](root.md).
 
+## A modelled wake
+
+Productions with `--wake-model` ([the option](../run/auau-jet.md#the-wake-from-a-trained-model-wake-model))
+have `bulk_wake` instead of `bulk_jet`: the wake alone. Its hadrons with `pstat` < 0 are
+missing ones, which the background has and the event has not.
+
+- `r.hist("bulk_wake", ...)` and `r.total` count them with weight −1.
+- `r.jet_minus_background(...)` gives this wake (with `fragments=True` plus the fragments), so
+  analyses of the difference run unchanged.
+- `r.jet_event(e, k)` is a sample of the background plus the wake's hadrons (`origin` 3) and the fragments.
+  **Subtract the ones with `pstat` < 0 yourself**, e.g. from the jets they fall into, as for the
+  medium's holes.
+
 ## 5. pT̂ windows and cross sections
 
 Campaigns with several pT̂ windows per background (`--pthat-bins`) have one Pythia, and one

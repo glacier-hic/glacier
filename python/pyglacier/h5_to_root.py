@@ -88,12 +88,13 @@ import numpy as np
 from .version import version as _glacier_version
 
 
-TAGS = ("bulk_jet", "bulk_bg", "jet_frag", "extra_frag")
+TAGS = ("bulk_jet", "bulk_bg", "jet_frag", "extra_frag", "bulk_wake")
 #: the tags converted by default; extra_frag is added when an input has extra hard
 #: scatterings
 DEFAULT_TAGS = ("bulk_jet", "bulk_bg", "jet_frag")
 #: the per-event columns of a tag's units: n_samples_<name>, seed_<name>
-TAG_NAME = {"bulk_jet": "jet", "bulk_bg": "bg", "jet_frag": "frag", "extra_frag": "extra"}
+TAG_NAME = {"bulk_jet": "jet", "bulk_bg": "bg", "jet_frag": "frag", "extra_frag": "extra",
+            "bulk_wake": "wake"}
 #: settings recorded in provenance; an existing output made with others gets a warning
 SETTING_KEYS = ("tags", "format", "writer", "no_x", "eta_max", "charged", "bits_p", "bits_x",
                 "compression")
@@ -212,9 +213,15 @@ def has_extras(stem):
 
 
 def stem_tags(stem, tags):
-    """The tags of ``tags`` that ``stem`` has: extra_frag only with extra hard scatterings,
+    """The tags of ``tags`` that ``stem`` has: bulk_wake instead of bulk_jet with a modelled
+    wake (run_prod_jet.py --wake-model), extra_frag only with extra hard scatterings,
     jet_frag not in a minimum-bias job (run_prod_jet.py --hard none: no trigger, its event
     record's ``extra_no_trigger``)."""
+    if (os.path.exists(f"{stem}_hadrons_bulk_wake.h5")
+            and not os.path.exists(f"{stem}_hadrons_bulk_jet.h5")):
+        tags = [t for t in dict.fromkeys("bulk_wake" if t == "bulk_jet" else t for t in tags)]
+    else:
+        tags = [t for t in tags if t != "bulk_wake"]
     if "extra_frag" not in tags and "jet_frag" not in tags:
         return list(tags)
     a = _attrs(event_file(stem))
@@ -563,10 +570,10 @@ def write_campaign(path, stems, outs, settings):
             acc = [r.pthat_bin_acceptance(i) for i in k]
             # the events that have hadrons, as jet_minus_background counts them (all, for
             # a completely hadronized campaign)
-            has = "bulk_jet" in settings["tags"]
+            has = bool({"bulk_jet", "bulk_wake"} & set(settings["tags"]))
             n_all = np.array([len(r.pthat_bin_events(i)) for i in k], np.int64)
             n_ev = np.array([sum(1 for e in r.pthat_bin_events(i)
-                                 if not has or r.n_samples("bulk_jet", e) > 0) for i in k],
+                                 if not has or r.n_oversamples(e) > 0) for i in k],
                             np.int64)
             s_mb = np.array([x[0] for x in sig])
             win = {"window": np.arange(len(bins), dtype=np.int32), "pthat_lo": bins[:, 0],

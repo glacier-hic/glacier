@@ -155,16 +155,22 @@ __all__ = ["FORMAT", "FORMAT_VERSION", "TAGS", "CHARGED", "SPECIES", "FIELDS", "
 FIELDS = ("pid", "pstat", "p", "x")
 
 #: JetEvents.jet_event(): value of the ``origin`` array per source
-ORIGIN = {"bulk": 0, "frag": 1, "extra": 2}
+ORIGIN = {"bulk": 0, "frag": 1, "extra": 2, "wake": 3}
 
 FORMAT = "xscape/hadrons"
 FORMAT_VERSION = 1
 
-TAGS = ("bulk_jet", "bulk_bg", "jet_frag", "extra_frag")
+TAGS = ("bulk_jet", "bulk_bg", "jet_frag", "extra_frag", "bulk_wake")
 """The hadron tags, one file each (``<stem>_hadrons_<tag>.h5``): ``bulk_jet`` (iSS, the jet
 leg: medium + wake), ``bulk_bg`` (iSS, the background: medium alone), ``jet_frag`` (the jet's
 own hadrons), ``extra_frag`` (fragments of the other hard scatterings, with extra hard
-scatterings only).  ``HadronFileReader`` reads these four."""
+scatterings only), ``bulk_wake`` (the wake alone, from a model instead of a second hydro run:
+run_prod_jet.py --wake-model, which then writes no ``bulk_jet``; signed, see SIGNED).
+``HadronFileReader`` reads these five."""
+#: tags whose hadrons with ``pstat`` < 0 are missing ones: a difference of two samplings, in which
+#: they count with weight -1.  The readers' sums and histograms do that; whoever takes the hadrons
+#: themselves (jet finding) has to subtract them
+SIGNED = ("bulk_wake",)
 #: the fragment tags (ColorlessHadronization; one unit per event)
 FRAG_TAGS = ("jet_frag", "extra_frag")
 #: the 2+1D wake's weighted jet legs (run_prod_wake_2d.py, pyglacier.wake2d): iSS, one unit
@@ -231,7 +237,7 @@ SPECIES = {
 ROUNDABLE = ("p", "x")
 
 #: tags whose unit is an event, so they can carry the event's shower initiators
-INITIATOR_TAGS = ("bulk_jet", "jet_frag", "extra_frag") + WAKE2D_TAGS
+INITIATOR_TAGS = ("bulk_jet", "jet_frag", "extra_frag", "bulk_wake") + WAKE2D_TAGS
 
 
 def _keep_bits_map(keep_bits):
@@ -1072,6 +1078,15 @@ class Hadrons:
             return self.charged
         return np.isin(self.pid, SPECIES[name])
 
+    @property
+    def sign(self):
+        """The weight each hadron counts with: 1, or -1 for the negative ones (``pstat`` < 0)
+        of a signed file (SIGNED)."""
+        n = np.ones(len(self.pid))
+        if self.attrs.get("signed", False):
+            n[self.pstat < 0] = -1
+        return n
+
     def _select(self, mask, units):
         m = np.ones(len(self.pid), bool) if mask is None else np.asarray(mask).copy()
         if units is None:
@@ -1086,7 +1101,7 @@ class Hadrons:
         """Sample-averaged histogram over ``units`` (default all), and its error.
         ``values`` may be a tuple for an N-d histogram."""
         m, norm = self._select(mask, units)
-        w = np.ones(m.sum()) if weights is None else np.asarray(weights)[m]
+        w = (np.ones(m.sum()) if weights is None else np.asarray(weights)[m]) * self.sign[m]
         nd = isinstance(values, tuple)
         vals = tuple(v[m] for v in values) if nd else (values[m],)
         bins = bins if nd else (bins,)
@@ -1097,7 +1112,7 @@ class Hadrons:
     def total(self, mask=None, weights=None, units=None):
         """Sample-averaged sum over hadrons (default: count), and its error."""
         m, norm = self._select(mask, units)
-        w = np.ones(m.sum()) if weights is None else np.asarray(weights)[m]
+        w = (np.ones(m.sum()) if weights is None else np.asarray(weights)[m]) * self.sign[m]
         return w.sum() / norm, np.sqrt((w ** 2).sum()) / norm
 
 
@@ -1261,12 +1276,13 @@ class JetEvents:
     """
 
     def __init__(self, bulk_jet=None, jet_frag=None, bulk_bg=None, particlize=None,
-                 extra_frag=None, decay_to=AUTO):
+                 extra_frag=None, decay_to=AUTO, bulk_wake=None):
         hf = lambda p: HadronFile(p, decay_to=decay_to) if p else None
         self.bulk_jet = hf(bulk_jet)
         self.jet_frag = hf(jet_frag)
         self.bulk_bg = hf(bulk_bg)
         self.extra_frag = hf(extra_frag)
+        self.bulk_wake = hf(bulk_wake)
         self.decay_to = decay_to
         self._bg_unit = None
         if particlize:
@@ -1274,13 +1290,13 @@ class JetEvents:
             with ParticlizeFile(particlize) as pf:
                 if pf.has_events("bg_unit"):
                     self._bg_unit = pf.events("bg_unit")
-        for name in ("bulk_jet", "jet_frag", "bulk_bg", "extra_frag"):
+        for name in ("bulk_jet", "jet_frag", "bulk_bg", "extra_frag", "bulk_wake"):
             hf = getattr(self, name)
             if hf is not None and hf.tag != name:
                 raise ValueError(f"{hf.path} holds tag {hf.tag!r}, not {name!r}")
         if self._bg_unit is None:
             # run_prod_jet.py --hadrons-only: the event record is in the jet files' units/
-            for hf in (self.jet_frag, self.bulk_jet):
+            for hf in (self.jet_frag, self.bulk_jet, self.bulk_wake):
                 if hf is not None and hf.attrs.get("hadrons_only") and "bg_unit" in hf.units:
                     self._bg_unit = np.asarray(hf.units["bg_unit"])
                     break
@@ -1296,7 +1312,8 @@ class JetEvents:
 
         return cls(have(f"{stem}_hadrons_bulk_jet.h5"), have(f"{stem}_hadrons_jet_frag.h5"),
                    have(f"{stem}_hadrons_bulk_bg.h5"), have(f"{stem}_particlize.h5"),
-                   have(f"{stem}_hadrons_extra_frag.h5"), decay_to=decay_to)
+                   have(f"{stem}_hadrons_extra_frag.h5"), decay_to=decay_to,
+                   bulk_wake=have(f"{stem}_hadrons_bulk_wake.h5"))
 
     def __enter__(self):
         return self
@@ -1306,7 +1323,8 @@ class JetEvents:
         return False
 
     def close(self):
-        for hf in (self.bulk_jet, self.jet_frag, self.bulk_bg, self.extra_frag):
+        for hf in (self.bulk_jet, self.jet_frag, self.bulk_bg, self.extra_frag,
+                   self.bulk_wake):
             if hf is not None:
                 hf.close()
 
@@ -1317,8 +1335,24 @@ class JetEvents:
         return hf
 
     def n_oversamples(self, event):
-        """iSS oversamples of ``event``'s jet leg (0: its surface was empty)."""
-        return self._need("bulk_jet").n_samples(event)
+        """iSS oversamples of ``event``'s jet leg (0: its surface was empty); with a modelled
+        wake its samples."""
+        return self._need("bulk_wake" if self.modelled_wake else "bulk_jet").n_samples(event)
+
+    @property
+    def modelled_wake(self):
+        """Whether the wake is a model's (``bulk_wake``) instead of a jet leg's."""
+        return self.bulk_jet is None and self.bulk_wake is not None
+
+    def _wake_background_sample(self, event, k):
+        """The background sample under sample ``k`` of a modelled wake: every event of a
+        background gets its own, as long as there are enough."""
+        u = self.bg_unit(event)
+        n = self._need("bulk_bg").n_samples(u)
+        if not n:
+            raise ValueError(f"background {u} has no samples")
+        before = 0 if self._bg_unit is None else int((self._bg_unit[:event] == u).sum())
+        return u, (before * self.n_oversamples(event) + k) % n
 
     def n_frag(self, event):
         return self._need("jet_frag").n_samples(event)
@@ -1340,9 +1374,17 @@ class JetEvents:
         partons: dict of pid, pstat, p, x and origin (0 bulk, 1 fragment, 2 the fragments
         of the event's other hard scatterings).  With an extra_frag file the extras are part
         of the event (``extras=False`` leaves them out); they use the same fragmentation
-        index."""
-        bulk = self._need("bulk_jet").sample_event(event, k)
-        parts = [(bulk, ORIGIN["bulk"])]
+        index.
+
+        With a modelled wake (no bulk_jet, but bulk_wake) the bulk is a sample of the background
+        plus the wake's hadrons, origin 3 (without positions: ``x`` NaN).  Those of them with ``pstat`` < 0 are to be
+        subtracted: they are hadrons the background has and the event has not."""
+        if self.modelled_wake:
+            u, s = self._wake_background_sample(event, k)
+            parts = [(self.bulk_bg.sample_event(u, s), ORIGIN["bulk"]),
+                     (self.bulk_wake.sample_event(event, k), ORIGIN["wake"])]
+        else:
+            parts = [(self._need("bulk_jet").sample_event(event, k), ORIGIN["bulk"])]
         for name, origin, on in (("jet_frag", "frag", fragments),
                                  ("extra_frag", "extra", fragments and extras)):
             hf = getattr(self, name)
@@ -1538,6 +1580,11 @@ def _sample_of(unit_offsets, u, k, unit):
 
 
 def _concat(parts):
+    # a modelled wake has no positions: NaN beside parts that have them
+    if len({np.shape(ev["x"])[1] for ev, _ in parts}) > 1:
+        fill = lambda x: (np.asarray(x) if np.shape(x)[1]                       # noqa: E731
+                          else np.full((len(x), 4), np.nan, np.float32))
+        parts = [({**ev, "x": fill(ev["x"])}, o) for ev, o in parts]
     out = {name: np.concatenate([np.asarray(ev[name]) for ev, _ in parts])
            for name in FIELDS}
     out["origin"] = np.concatenate([np.full(len(ev["pid"]), o, dtype=np.int8)
@@ -1576,6 +1623,9 @@ class EventHadrons:
             setattr(self, name, getattr(h, name)[a:b])
         self.n_samples = s1 - s0
         self.sample = h.sample[a:b] - s0
+        #: a signed file's weights (Hadrons.sign), which the reader's sums include; None else
+        self.sign = (np.where(self.pstat < 0, -1.0, 1.0) if h.attrs.get("signed", False)
+                     else None)
 
     def __len__(self):
         return len(self.pid)
@@ -1673,7 +1723,7 @@ class HadronFileReader:
     the events committed since, close the reader and open a new one (HDF5 keeps one view
     of a file per process while it is open).
 
-    **Tags.**  The first argument of ``hist`` and ``total`` is one of ``TAGS``, the four
+    **Tags.**  The first argument of ``hist`` and ``total`` is one of ``TAGS``, the
     hadron files a production file can have, ``<stem>_hadrons_<tag>.h5``:
 
     - ``bulk_jet``: iSS on the jet leg's surface, the medium with the wake; one unit per
@@ -1684,6 +1734,10 @@ class HadronFileReader:
     - ``jet_frag``: the jet's own hadrons, the fragmentation of its surviving partons; one
       unit per event.  Also in ``jet_event`` and, with ``fragments=True``,
       ``jet_minus_background``.
+    - ``bulk_wake``: the wake alone from a model (run_prod_jet.py --wake-model), instead of
+      ``bulk_jet``; one unit per event.  Its hadrons with ``pstat`` < 0 count with weight -1
+      in ``hist`` and ``total``.  ``jet_minus_background`` then is this wake, and
+      ``jet_event`` a background sample plus its hadrons.
     - ``extra_frag``: the fragments of the event's other hard scatterings, only in
       campaigns with extra hard scatterings; used like ``jet_frag`` (``extras=False``
       leaves them out).
@@ -1775,7 +1829,8 @@ class HadronFileReader:
                           "(hadronize.py --charged), others all: results for neutral or all "
                           "hadrons are only right for the latter; keep one --charged setting "
                           "per campaign", RuntimeWarning, stacklevel=2)
-        pos = {sel["positions"] for f in self._files for sel in f["selection"].values()}
+        pos = {sel["positions"] for f in self._files for t, sel in f["selection"].items()
+               if t not in SIGNED}
         if len(pos) > 1:
             import warnings
             warnings.warn("HadronFileReader: some hadron files have no positions "
@@ -2099,7 +2154,7 @@ class HadronFileReader:
 
     def _load_initiators(self, i):
         f = self._files[i]
-        for tag in ("bulk_jet", "jet_frag"):     # the trigger's (extra_frag: the extras')
+        for tag in ("bulk_jet", "jet_frag", "bulk_wake"):     # the trigger's (extra_frag: the extras')
             path = f["tags"].get(tag)
             if path is None:
                 continue
@@ -2171,7 +2226,12 @@ class HadronFileReader:
         return self._jet_events(i).background_event(local, k)
 
     def n_oversamples(self, event):
-        return self.n_samples("bulk_jet", event)
+        i, _ = self.locate(event)
+        return self.n_samples("bulk_wake" if self._modelled_wake(i) else "bulk_jet", event)
+
+    def _modelled_wake(self, i):
+        tags = self._files[i]["tags"]
+        return "bulk_jet" not in tags and "bulk_wake" in tags
 
     def n_frag(self, event):
         return self.n_samples("jet_frag", event)
@@ -2365,8 +2425,20 @@ class HadronFileReader:
         (default): paired if the files were sampled correlated (:attr:`correlated`).
         Paired needs the same number of samples, at least 2, on both legs of an event.
         ``per_event``: see the class docstring.
+
+        Files with a modelled wake (bulk_wake, no bulk_jet) hold the difference itself.
         """
         g = self.events(events)
+        modelled = {self._modelled_wake(i) for i in range(len(self._files))}
+        if modelled == {True, False}:
+            raise ValueError("jet_minus_background: some files have a modelled wake (bulk_wake), "
+                             "others MUSIC's (bulk_jet): read each set on its own")
+        if modelled == {True}:
+            if paired:
+                raise ValueError("paired: a modelled wake has no second leg to pair with")
+            d, err = self._accumulate("bulk_wake", values, bins, mask, weights, g, per_event)
+            return self._add_fragments(d, err ** 2, fragments, extras, values, bins, mask,
+                                       weights, g, per_event)
         keep = np.array([self.n_samples("bulk_jet", e) > 0
                          and self.n_samples("bulk_bg", e) > 0 for e in g], dtype=bool)
         g = g[keep]
@@ -2379,6 +2451,12 @@ class HadronFileReader:
             hj, ej = self._accumulate("bulk_jet", values, bins, mask, weights, g, per_event)
             hb, eb = self._accumulate("bulk_bg", values, bins, mask, weights, g, per_event)
             d, var = hj - hb, ej ** 2 + eb ** 2
+        return self._add_fragments(d, var, fragments, extras, values, bins, mask, weights, g,
+                                   per_event)
+
+    def _add_fragments(self, d, var, fragments, extras, values, bins, mask, weights, g,
+                       per_event):
+        """jet_minus_background's fragments and error -> (difference, error)."""
         if fragments:
             for tag in ("jet_frag",) + (("extra_frag",) if extras else ()):
                 if not any(tag in f["tags"] for f in self._files):
@@ -2774,7 +2852,7 @@ def _selection(ev, info, mask, weights):
     rows = np.flatnonzero(m)
     w = np.ones(len(rows)) if weights is None else np.asarray(
         _resolve(weights, ev, info), dtype=float)[m]
-    return m, rows, w
+    return m, rows, w if ev.sign is None else w * ev.sign[m]
 
 
 def _binned(ev, info, values, edges, shape, mask, weights, selection=None):
