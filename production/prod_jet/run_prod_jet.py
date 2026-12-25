@@ -394,6 +394,16 @@ def parse_args() -> argparse.Namespace:
                         "--correlated)")
     h.add_argument("--correlated-block", default=None, dest="correlated_block",
                    metavar="DTAU,DX,DETA", help="its block size (hadronize.py)")
+    h.add_argument("--wake-record", action="store_true", dest="wake_record",
+                   help="also write <stem>_wake.h5, the training record of a wake model "
+                        "(pyglacier.wake_record): per event the droplets, the background along "
+                        "their way and the wake's mean hadrons without sampling noise. Needs an "
+                        "NVIDIA GPU and glacier-contrib's pyfnohydro3d; ~7 s per surface on a GB10")
+    h.add_argument("--wake-scales", default=None, dest="wake_scales", metavar="S1,S2,...",
+                   help="--wake-record: repeat the jet leg with all droplets' four-momenta "
+                        "times each of these (e.g. 0.5,2,4), on the same background")
+    h.add_argument("--wake-scale-every", type=int, default=1, dest="wake_scale_every",
+                   metavar="N", help="--wake-scales only for every N-th event (default 1: all)")
     p.add_argument("--dry-run", action="store_true", dest="dry_run",
                    help="check the XML and grid, write the job XML, print the plan; do not run")
     jswd.add_seed_args(p, "3dMCGlauber, Pythia, Matter/LBT")
@@ -877,6 +887,26 @@ HADRON_VALUE_OPTS = ("hadronize_seed", "oversample", "oversample_bg", "oversampl
 HADRON_FLAG_OPTS = ("charged", "no_x", "correlated")
 
 
+def check_wake_record(a) -> None:
+    """--wake-record and its options; ``a.wake_scales`` becomes a tuple (sys.exit)."""
+    if not a.wake_record:
+        if a.wake_scales is not None or a.wake_scale_every != 1:
+            sys.exit("run_prod_jet.py: --wake-scales and --wake-scale-every need --wake-record")
+        a.wake_scales = ()
+        return
+    if not a.hadrons_only:
+        sys.exit("run_prod_jet.py: --wake-record needs --hadrons-only")
+    if a.no_deposit or a.hard == "none":
+        sys.exit("run_prod_jet.py: --wake-record needs a jet that deposits: drop "
+                 + ("--no-deposit" if a.no_deposit else "--hard none"))
+    try:
+        a.wake_scales = tuple(float(s) for s in (a.wake_scales or "").split(",") if s.strip())
+    except ValueError:
+        sys.exit(f"run_prod_jet.py: --wake-scales takes numbers, got {a.wake_scales!r}")
+    if any(not s > 0 for s in a.wake_scales) or a.wake_scale_every < 1:
+        sys.exit("run_prod_jet.py: --wake-scales must be > 0 and --wake-scale-every >= 1")
+
+
 def check_hadrons_only(a) -> None:
     """--hadrons-only: its defaults, and what it cannot be combined with (sys.exit)."""
     from pyglacier import hadronizer as hz
@@ -1196,6 +1226,7 @@ def main() -> int:
         check_extra_hard(a)
     except ValueError as exc:
         sys.exit(f"run_prod_jet.py: {exc}")
+    check_wake_record(a)
     check_hadrons_only(a)          # --hadrons-only: both surfaces, no pair file, a sink
     if a.validate_inline and a.write_particlize == "none":
         sys.exit("run_prod_jet.py: --validate-inline compares with the stored surfaces and "
@@ -1306,7 +1337,8 @@ def main() -> int:
         print(f"  output   {out_particlize}")
     if a.hadrons_only:
         print(f"  output   {stem}_hadrons_{{{','.join(hadron_tags(a))}}}.h5"
-              + (" + *_primary.h5" if a.keep_primaries_n > 0 else ""))
+              + (" + *_primary.h5" if a.keep_primaries_n > 0 else "")
+              + (f", {stem}_wake.h5" if a.wake_record else ""))
     file_uuid, uuid_reuse = None, {}
     if out_particlize or a.hadrons_only:
         outs = ([out_particlize, stem + ".json"]
@@ -1323,6 +1355,16 @@ def main() -> int:
               + (f", eCMforHadronization {a.ecm:g} (the collision's)" if a.ecm else ""))
     if a.dry_run:
         return 0
+    if a.wake_record:
+        from pyglacier.wake_record import smooth_class
+        try:
+            smooth_class()                          # before the job starts
+        except RuntimeError as exc:
+            sys.exit(f"run_prod_jet.py: {exc}")
+        eos = music_eos(root, a.main_xml)
+        if eos != "91":
+            sys.exit(f"run_prod_jet.py: --wake-record covers the SMASH hadron list only (EOS "
+                     f"91), not EOS {eos}")
 
     import h5py
     import numpy as np
@@ -1428,6 +1470,16 @@ def main() -> int:
     if a.hadrons_only:
         hadr = HadronsOnly(a, stem, pwriter, provenance, *hxml)
         hadr.records = records
+    wake = None
+    if a.wake_record:
+        from pyglacier.wake_record import WakeRecordWriter, smooth_hadrons
+        legs = {t.GetId(): t for t in jetscape.GetTaskList()}
+        wake = WakeRecordWriter(
+            stem + "_wake.h5", smooth_hadrons(hxml[0], pwriter.attrs["music_input"]),
+            tau_delay=writer.liquefier_tau_delay, scales=a.wake_scales,
+            scale_every=a.wake_scale_every,
+            attrs={**provenance, "file_uuid": file_uuid, "hadronize_xml": hxml[0],
+                   "music_input": pwriter.attrs["music_input"]})
 
     late = 0
     droplets = e_late = 0.0
@@ -1454,8 +1506,13 @@ def main() -> int:
                              **{k: d[k] for k in particlize_diag if k in d})
                 if inline is not None:
                     pwriter.write_events(idx, **inline.capture(idx))
+            wmsg, t_wake = None, 0.0
+            if idx is not None and wake is not None:
+                t_wake = time.time()
+                wmsg = wake.capture(records[-1], legs[BG_ID], legs[JET_ID])
+                t_wake = time.time() - t_wake
             jetscape.ClearPerEvent()
-            wall = time.time() - t0
+            wall = time.time() - t0 - t_wake
             if idx is None:
                 print(f"prod_jet: event {i + 1}/{a.events} SKIPPED (see warning)")
                 continue
@@ -1505,6 +1562,8 @@ def main() -> int:
             print(msg)
             if hmsg:
                 print(f"prod_jet: event {i + 1}/{a.events} hadrons: {hmsg}")
+            if wmsg:
+                print(f"prod_jet: event {i + 1}/{a.events} wake record: {wmsg}")
         windows = None if gun is None else pthat_windows_final(gun)
         if xgun is not None:
             windows = {**(windows or {}), **extra_hard_final(xgun)}
@@ -1524,6 +1583,9 @@ def main() -> int:
                         attrs={**(windows or {}), "prod_wall_s_total": time.time() - t_job,
                                "nevents": pwriter.GetNumberOfEventsWritten(),
                                "complete_job": finished})
+        if wake is not None:
+            wake.close(finished and wake.n_events == writer.GetNumberOfEventsWritten(),
+                       windows)
 
     n = writer.GetNumberOfEventsWritten()
     if n and not a.particlize_only:
@@ -1567,6 +1629,10 @@ def main() -> int:
                                            "base_seed": a.hadronize_seed,
                                            "correlated": a.correlated},
                        backgrounds_capped=hadr.n_capped)
+    if wake is not None:
+        summary.update(wake_record=wake.path, wake_scales=list(a.wake_scales),
+                       wake_scale_every=a.wake_scale_every,
+                       wake_record_s_total=round(wake.seconds, 1))
     if writer.bg_layout == "shared":
         summary["bg_layout"] = "shared"
     if a.trigger_kind != "none":
