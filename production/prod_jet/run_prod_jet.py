@@ -404,6 +404,15 @@ def parse_args() -> argparse.Namespace:
                         "times each of these (e.g. 0.5,2,4), on the same background")
     h.add_argument("--wake-scale-every", type=int, default=1, dest="wake_scale_every",
                    metavar="N", help="--wake-scales only for every N-th event (default 1: all)")
+    h.add_argument("--wake-model", default=None, dest="wake_model", metavar="FILE",
+                   help="the wake's hadrons from this trained model (pyglacier.wake_model) "
+                        "instead of MUSIC_2 and iSS on its surface, which then do not run: "
+                        "writes <stem>_hadrons_bulk_wake.h5 (signed hadrons, the wake alone) "
+                        "in place of bulk_jet. Needs --hadrons-only and PyTorch; refuses a job "
+                        "with other physics settings than the model's training")
+    h.add_argument("--wake-model-anyway", action="store_true", dest="wake_model_anyway",
+                   help="--wake-model also for a collision system or a pTHat range the model "
+                        "was not trained in")
     p.add_argument("--dry-run", action="store_true", dest="dry_run",
                    help="check the XML and grid, write the job XML, print the plan; do not run")
     jswd.add_seed_args(p, "3dMCGlauber, Pythia, Matter/LBT")
@@ -536,12 +545,13 @@ def configure_extra_hard(a, pg) -> list:
 def surface_legs(a) -> set:
     """Legs whose MUSIC builds a freeze-out surface: --surface plus --write-particlize."""
     legs = {"none": set(), "bg": {"bg"}, "jet": {"jet"}, "both": {"bg", "jet"}}[a.surface]
-    legs |= {"none": set(), "jet": {"jet"}, "both": {"bg", "jet"}}[a.write_particlize]
+    legs |= set(particlize_legs(a))
     return legs
 
 
 def particlize_legs(a) -> tuple:
-    return {"none": (), "jet": ("jet",), "both": ("jet", "bg")}[a.write_particlize]
+    return {"none": (), "bg": ("bg",), "jet": ("jet",),        # "bg": --wake-model only
+            "both": ("jet", "bg")}[a.write_particlize]
 
 
 def add_inline_hadronization(root, hadronize_xml):
@@ -907,6 +917,48 @@ def check_wake_record(a) -> None:
         sys.exit("run_prod_jet.py: --wake-scales must be > 0 and --wake-scale-every >= 1")
 
 
+def check_wake_model(a) -> None:
+    """--wake-model: what it needs and excludes; after check_hadrons_only (sys.exit)."""
+    if not a.wake_model:
+        if a.wake_model_anyway:
+            sys.exit("run_prod_jet.py: --wake-model-anyway needs --wake-model")
+        return
+    if not a.hadrons_only:
+        sys.exit("run_prod_jet.py: --wake-model needs --hadrons-only")
+    for bad, what in ((a.no_deposit, "--no-deposit"), (a.hard == "none", "--hard none"),
+                      (a.wake_record, "--wake-record"), (a.correlated, "--correlated"),
+                      (a.extra_hard, "--extra-hard"), (a.surface in ("jet", "both"),
+                                                       f"--surface {a.surface}"),
+                      (a.decay_level != "base", f"--decay-level {a.decay_level}")):
+        if bad:
+            sys.exit(f"run_prod_jet.py: --wake-model cannot be combined with {what}")
+    if not os.path.isfile(a.wake_model):
+        sys.exit(f"run_prod_jet.py: --wake-model: no file {a.wake_model}")
+    a.wake_model = os.path.abspath(a.wake_model)
+    a.write_particlize, a.music2_restart = "bg", False         # MUSIC_2 does not run
+
+
+def open_wake_model(a, provenance, root):
+    """--wake-model: the model, checked against this job (sys.exit)."""
+    from pyglacier.wake_model import WakeModel, grid_settings, response_settings
+    try:
+        model = WakeModel(a.wake_model)
+    except (RuntimeError, ValueError) as exc:
+        sys.exit(f"run_prod_jet.py: --wake-model: {exc}")
+    bad, untested, notes = model.check({**provenance, "response": response_settings(root),
+                                        "grid": grid_settings(root)})
+    if bad:
+        sys.exit("run_prod_jet.py: --wake-model was trained with other settings: "
+                 + "; ".join(bad))
+    if untested and not a.wake_model_anyway:
+        sys.exit("run_prod_jet.py: --wake-model was not trained for this job: "
+                 + "; ".join(untested) + " (--wake-model-anyway to use it there)")
+    for msg in untested + notes:
+        print(f"run_prod_jet.py: WARNING -- --wake-model outside its training: {msg}",
+              file=sys.stderr)
+    return model
+
+
 def check_hadrons_only(a) -> None:
     """--hadrons-only: its defaults, and what it cannot be combined with (sys.exit)."""
     from pyglacier import hadronizer as hz
@@ -972,7 +1024,7 @@ def check_hadrons_only(a) -> None:
 def hadron_tags(a) -> tuple:
     """The hadron files of a --hadrons-only job: no jet_frag without a trigger (--hard
     none), extra_frag with --extra-hard."""
-    return (("bulk_jet", "bulk_bg") + (() if a.hard == "none" else ("jet_frag",))
+    return (("bulk_wake" if getattr(a, "wake_model", None) else "bulk_jet", "bulk_bg") + (() if a.hard == "none" else ("jet_frag",))
             + (("extra_frag",) if a.extra_hard else ()))
 
 
@@ -1016,7 +1068,7 @@ class HadronsOnly:
     #: units/ keys the Hadronizer sets itself (not taken from the event record)
     RESERVED = ("unit", "event", "seed", "n_cells", "n_partons", "n_samples")
 
-    def __init__(self, a, stem, pwriter, provenance, xml_text, blocks):
+    def __init__(self, a, stem, pwriter, provenance, xml_text, blocks, model=None):
         from pyglacier import hadronizer as hz
         from pyglacier import pyjetscape_core as core
         from pyglacier.hadrons_h5 import PRIMARY_OF
@@ -1025,7 +1077,7 @@ class HadronsOnly:
             if not getattr(core, cap, False):
                 sys.exit(f"run_prod_jet.py: --hadrons-only needs PyJetscape with {cap} "
                          "(X-SCAPE auau_hadrons_only or later)")
-        self.a, self.hz = a, hz
+        self.a, self.hz, self.model = a, hz, model
         # The modules are made after JetScape.Init and outside its task list; the task
         # counter is set back afterwards, so every later task (the per-event jet-loss
         # clones) gets the ID, and so the random seed, it would have had without them.
@@ -1055,6 +1107,7 @@ class HadronsOnly:
         per_unit = str(a.oversample_bg).lower() in hz.PER_UNIT_OVERSAMPLE_BG
         self.outs = {}
         for t in hadron_tags(a):
+            modelled = t == "bulk_wake"
             try:
                 extra = hz.tag_attrs(t, core, decay, common_seeds=a.correlated,
                                      correlated=a.correlated, decay_level=a.decay_level,
@@ -1073,6 +1126,9 @@ class HadronsOnly:
                               "oversample_jet": int(a.oversample)})
             else:
                 n = a.oversample
+            if modelled:
+                extra.update(wake_model=a.wake_model,
+                             wake_model_settings=json.dumps(self.model.settings))
             self.outs[t] = f"{stem}_hadrons_{t}.h5"
             ppath = (f"{stem}_hadrons_{PRIMARY_OF[t]}.h5"
                      if t in PRIMARY_OF and a.keep_primaries_n > 0 else None)
@@ -1080,7 +1136,7 @@ class HadronsOnly:
                 self.outs[PRIMARY_OF[t]] = ppath
             self.h.open(t, self.outs[t], n_samples=n, attrs=dict(common, **extra),
                         keep_bits=keep_bits, eta_max=a.eta_max, charged_only=a.charged,
-                        positions=not a.no_x, initiators=t != "bulk_bg",
+                        positions=not a.no_x and not modelled, initiators=t != "bulk_bg",
                         partons=t in ("jet_frag", "extra_frag"),
                         primary_tag=PRIMARY_OF.get(t), primary_path=ppath,
                         keep_primaries=a.keep_primaries_n,
@@ -1128,10 +1184,16 @@ class HadronsOnly:
             from pyglacier.particlize_h5 import split_by_scatter
             (partons, ini), (x_partons, x_ini, x_scat) = split_by_scatter(
                 partons, ini, rec["initiator_scatter"])
-        had, _ = h.bulk("bulk_jet", e, rec["jet"], h.bulk_jet_seed(e, bg_unit), a.oversample,
-                        event=e, initiators=ini,
-                        keep_primaries=a.keep_primaries_n, **scal)
-        msg = f"bulk_jet {0 if had is None else len(had['pid'])}"
+        if self.model is not None:
+            seed = h.seed("bulk_wake", e)
+            had = self.model.sample(rec["wake"], seed, a.oversample)
+            h.writers["bulk_wake"].append_unit(had, ini, unit=e, event=e, seed=seed, **scal)
+            msg = (f"bulk_wake {(had['pstat'] > 0).sum()} - {(had['pstat'] < 0).sum()}")
+        else:
+            had, _ = h.bulk("bulk_jet", e, rec["jet"], h.bulk_jet_seed(e, bg_unit),
+                            a.oversample, event=e, initiators=ini,
+                            keep_primaries=a.keep_primaries_n, **scal)
+            msg = f"bulk_jet {0 if had is None else len(had['pid'])}"
         if rec["bg"] is not None:
             n, capped = hz.samples_per_background(a.oversample, a.oversample_bg,
                                                   self._background_uses(i_loop),
@@ -1228,6 +1290,7 @@ def main() -> int:
         sys.exit(f"run_prod_jet.py: {exc}")
     check_wake_record(a)
     check_hadrons_only(a)          # --hadrons-only: both surfaces, no pair file, a sink
+    check_wake_model(a)            # --wake-model: the background's surface only
     if a.validate_inline and a.write_particlize == "none":
         sys.exit("run_prod_jet.py: --validate-inline compares with the stored surfaces and "
                  "partons; add --write-particlize jet (or both)")
@@ -1311,7 +1374,8 @@ def main() -> int:
           + (f", particlize input: {a.write_particlize}" if particlize_legs(a) else "")
           + (" (no pair file)" if a.particlize_only and not a.hadrons_only else "")
           + (" + inline iSS/Colorless (validation)" if a.validate_inline else "")
-          + (", HADRONS ONLY (no pair or particlize file)" if a.hadrons_only else ""))
+          + (", HADRONS ONLY (no pair or particlize file)" if a.hadrons_only else "")
+          + (f", the wake from {a.wake_model} (no {JET_ID})" if a.wake_model else ""))
     print(f"  build    {a.build}")
     print(f"  job XML  {xml}")
     if a.eloss_threads:
@@ -1415,10 +1479,13 @@ def main() -> int:
         "system": jsbulk.collision_system(root, a.main_xml),
         "initial_state_kind": "3dMCGlauber_strings",
         "hydro": jswd.hydro_label(a.build),
-        "jet": "Matter + LBT, CausalLiquefier droplets into MUSIC_2",
+        "jet": ("Matter + LBT, CausalLiquefier droplets into a wake model" if a.wake_model
+                else "Matter + LBT, CausalLiquefier droplets into MUSIC_2"),
+        **({"prod_wake_model": a.wake_model} if a.wake_model else {}),
         "T_fo": jsbulk.music_freezeout_temperature(root, a.main_xml),
         "eos": music_eos(root, a.main_xml),
     }
+    model = open_wake_model(a, provenance, root) if a.wake_model else None
     writer = PairH5Writer(
         out_h5, bg_id=BG_ID, jet_id=JET_ID, grid_mode=grid_mode,
         out_grid=None if a.native else grid, choose_ntau=max_ntau,
@@ -1429,7 +1496,7 @@ def main() -> int:
                                       "parametrization 3, second-order terms"},
         keep_surface=particlize_legs(a), extra_attrs=provenance, verbose=True,
         bg_layout=a.bg_layout, reuse=a.reuse, store_evolution=not a.particlize_only,
-        read_jet=not a.particlize_only, edge_e_threshold=a.edge_e_threshold,
+        read_jet=not a.particlize_only, run_jet=model is None, edge_e_threshold=a.edge_e_threshold,
         extra_hard=a.extra_hard)
     pwriter = None
     records = []                       # --hadrons-only: the particlize writer's memory sink
@@ -1468,7 +1535,7 @@ def main() -> int:
     ini = open_initial_state(jetscape)
     hadr = None
     if a.hadrons_only:
-        hadr = HadronsOnly(a, stem, pwriter, provenance, *hxml)
+        hadr = HadronsOnly(a, stem, pwriter, provenance, *hxml, model=model)
         hadr.records = records
     wake = None
     if a.wake_record:
@@ -1480,6 +1547,12 @@ def main() -> int:
             scale_every=a.wake_scale_every,
             attrs={**provenance, "file_uuid": file_uuid, "hadronize_xml": hxml[0],
                    "music_input": pwriter.attrs["music_input"]})
+
+    modelled = None
+    if model is not None:
+        from pyglacier.wake_model import WakeFromModel
+        modelled = WakeFromModel(model, writer.liquefier_tau_delay)
+        liquefier = {t.GetId(): t for t in jetscape.GetTaskList()}[JET_ID].get_liquefier()
 
     late = 0
     droplets = e_late = 0.0
@@ -1511,6 +1584,10 @@ def main() -> int:
                 t_wake = time.time()
                 wmsg = wake.capture(records[-1], legs[BG_ID], legs[JET_ID])
                 t_wake = time.time() - t_wake
+            if modelled is not None:
+                if idx is not None:
+                    records[-1]["wake"] = modelled.capture(bg_hydro, liquefier)
+                liquefier.ClearTask()                  # as MUSIC_2 would have
             jetscape.ClearPerEvent()
             wall = time.time() - t0 - t_wake
             if idx is None:
@@ -1524,7 +1601,8 @@ def main() -> int:
             droplets += d["n_droplets"]
             e_late += d["E_droplets_late"]
             n_extra_total += d.get("n_extra", 0)
-            frames = (f"jet/bg frames {d['ntau_jet']}/{d['ntau_bg']}" if "ntau_jet" in d
+            frames = (f"no {JET_ID}, bg {d['ntau_bg']} frames" if model is not None
+                      else f"jet/bg frames {d['ntau_jet']}/{d['ntau_bg']}" if "ntau_jet" in d
                       else f"jet {d['ntau_jet_music']} MUSIC steps, bg {d['ntau_bg']} frames")
             msg = (f"prod_jet: event {i + 1}/{a.events} done in {wall:.1f} s, "
                    f"MUSIC tau0 = {d['tau0_music']:.3f} fm/c"
@@ -1633,6 +1711,8 @@ def main() -> int:
         summary.update(wake_record=wake.path, wake_scales=list(a.wake_scales),
                        wake_scale_every=a.wake_scale_every,
                        wake_record_s_total=round(wake.seconds, 1))
+    if modelled is not None:
+        summary.update(wake_model=a.wake_model, wake_model_s_total=round(modelled.seconds, 2))
     if writer.bg_layout == "shared":
         summary["bg_layout"] = "shared"
     if a.trigger_kind != "none":

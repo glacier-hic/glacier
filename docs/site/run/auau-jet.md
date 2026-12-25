@@ -400,6 +400,27 @@ or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a 
 more, a scaled jet leg about 12 s (one job alone); the file grows by about 0.3 MB per event and
 0.1 MB per scaled leg. The layout: `pyglacier.wake_record`.
 
+#### The wake from a trained model (`--wake-model`)
+
+With `--hadrons-only`, `--wake-model FILE` leaves out the second hydro run and iSS on its surface.
+A network gives the wake's hadrons from the event's droplets and the background along their ways:
+
+```bash
+./run_jobs.sh -j 4 --mps 4 250 0 /work/AuAu_model --reuse 5 --hadrons-only --wake-model wake.pt
+```
+
+The job writes `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: the wake alone, not the whole bulk.
+It is a difference, so some of its hadrons are missing ones: they have `pstat` < 0 and
+count with weight −1 ([how to read it](../analysis/hadrons.md#a-modelled-wake)). Jets, fragments and background
+are the same as without the model, for the same seed.
+
+- The file carries the settings of its training. A job with another EOS, freeze-out temperature,
+  viscosity or liquefier is refused; another collision system or pT̂ range only with
+  `--wake-model-anyway`. Other cell sizes of the hydro only give a warning.
+- It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
+- It ends at pT = 4 GeV and \|y\| = 4, and its hadrons have no positions.
+- It needs PyTorch. The models are made in glacier-hic/glacier-ml-wake.
+
 ## 4. A realistic campaign
 
 The campaign setting used for the production runs: three pT̂ windows, 5 jets per window per

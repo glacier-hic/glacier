@@ -142,7 +142,7 @@ def check_imports(tree: Tree) -> dict:
         raise SystemExit(f"gate: importing pyglacier/fasthydro failed:\n{res.stderr}")
     info = json.loads(res.stdout.strip().splitlines()[-1])
     for mod, home in (("pyglacier", tree.pyj), ("fasthydro", tree.jsc)):
-        if not Path(info[mod]).resolve().is_relative_to(home):
+        if not Path(info[mod]).resolve().is_relative_to(home.resolve()):
             raise SystemExit(f"gate: {mod} comes from {info[mod]}, not from {home}")
     if not info["core"]:
         raise SystemExit(f"gate: pyglacier has no compiled core in {tree.pyj}: build first")
