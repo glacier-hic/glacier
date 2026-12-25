@@ -80,7 +80,7 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
-- **glacier-contrib pinned at `5576e43`** (glacier-hic/glacier-contrib#128, #129):
+- **glacier-contrib pinned at `0625e98`** (glacier-hic/glacier-contrib#128, #129, #130):
   `pyfnohydro3d.smooth_iss`, the mean of iSS's samples of a surface.
 - **X-SCAPE pinned at `2322dc0`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at
   `973ea93`** (glacier-hic/MUSIC4GPU#39) and **iSS at `87c9189`**
