@@ -52,7 +52,8 @@ from ._common import config_dir, no_partons_message
 CONFIG = config_dir()
 
 #: event-record columns carried over (when the source has them)
-UNIT_KEYS = ("pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_sub", "parton_y_lead",
+UNIT_KEYS = ("jet_hit_boundary", "bg_hit_boundary",          # MUSIC cut the event off
+             "pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_sub", "parton_y_lead",
              "parton_y_sub", "glauber_b", "glauber_ncoll", "glauber_npart", "has_medium", "tau0_music",
              "sigma_gen", "sigma_err", "hydro_event", "hydro_ran", "reuse_index")
 #: file attributes carried over
@@ -247,7 +248,7 @@ def main(argv=None, config=None) -> int:
     hf_in = None
     if a.beam_ends == "stored":
         from pyglacier.hadrons_h5 import HadronFile
-        hf_in = HadronFile(src, decay_to=None)
+        hf_in = HadronFile(src, decay_to=None, _every_unit=True)
         if not hf_in.has_hadronization_input:
             sys.exit(f"rehadronize_icolored.py: --beam-ends stored needs hadronization_input/ in {src}")
         try:                                     # the job's own eCMforHadronization, as close to the job as possible

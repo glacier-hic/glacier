@@ -1690,6 +1690,7 @@ def main() -> int:
                "legs_cut_at_max_ntau": writer.n_clipped,
                "edge_e_threshold": a.edge_e_threshold,
                "events_hit_edge": writer.n_hit_edge,
+               "events_cut_off": writer.n_hit_boundary,
                "droplets_total": int(droplets), "E_droplets_late_total": round(e_late, 3),
                "wall_s": round(time.time() - t_job, 1)}
     if out_particlize:
@@ -1710,6 +1711,7 @@ def main() -> int:
     if wake is not None:
         summary.update(wake_record=wake.path, wake_scales=list(a.wake_scales),
                        wake_scale_every=a.wake_scale_every,
+                       wake_reruns_cut_off=wake.n_reruns_cut_off,
                        wake_record_s_total=round(wake.seconds, 1))
     if modelled is not None:
         summary.update(wake_model=a.wake_model, wake_model_s_total=round(modelled.seconds, 2))

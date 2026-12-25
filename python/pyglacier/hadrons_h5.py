@@ -579,6 +579,80 @@ def _read_rows(dset, starts, stops):
     return out
 
 
+# ── events MUSIC cut off at the edge of its grid ─────────────────────────────────────────────
+#: 1 for an event whose jet leg or background reached the transverse edge of MUSIC's grid with
+#: its freeze-out surface: MUSIC stops there, a part of the medium is missing, and the hadrons
+#: are wrong.  In ``units/`` of the jet's hadron files and ``events/`` of the particlize file
+CUT_OFF_FLAGS = ("jet_hit_boundary", "bg_hit_boundary")
+
+
+class CutOffEventError(ValueError):
+    """An event was asked for that MUSIC cut off at the edge of its grid."""
+
+
+def cut_off(table):
+    """Which rows of an event table (``units/`` or ``events/``: {column: values}) MUSIC cut off
+    at the edge of its grid -> bools, or None if the table has no such flags.  A background's
+    flag holds for every event that uses it.  No reader returns these events."""
+    flags = [np.nan_to_num(np.asarray(table[k], dtype=np.float64)) != 0
+             for k in CUT_OFF_FLAGS if k in table]
+    if not flags:
+        return None
+    out = np.logical_or.reduce(flags)
+    if "bg_hit_boundary" in table and "bg_unit" in table and flags[-1].any():
+        bg = np.asarray(table["bg_unit"])
+        out = out | np.isin(bg, bg[flags[-1]])
+    return out
+
+
+def _warn_cut_off(who, names, n, stacklevel=3):
+    import warnings
+
+    more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+    warnings.warn(f"{who}: {len(names)} of {n} events left out: MUSIC stopped them at the edge "
+                  "of its grid, so a part of the medium is missing "
+                  f"({' / '.join(CUT_OFF_FLAGS)}): {', '.join(names[:3])}{more}",
+                  RuntimeWarning, stacklevel=stacklevel + 1)
+
+
+def _refuse_cut_off(path, unit):
+    raise CutOffEventError(
+        f"{path}: event {unit} was cut off: MUSIC stopped it at the edge of its grid, so a part "
+        f"of the medium is missing ({' / '.join(CUT_OFF_FLAGS)}); leave it out "
+        "(HadronFileReader does)")
+
+
+def _flag_table(f):
+    """The columns of an open hadron file that :func:`_whole_units` needs."""
+    return {k: f["units"][k][:] for k in CUT_OFF_FLAGS + ("bg_unit", "unit")
+            if "units" in f and k in f["units"]}
+
+
+def _event_flags(pf):
+    """The same of an open ParticlizeFile, for :func:`cut_off`."""
+    return {k: pf.events(k) for k in CUT_OFF_FLAGS + ("bg_unit",) if pf.has_events(k)}
+
+
+def _n_units(f):
+    return len(f["hadrons"]["unit_offsets"]) - 1
+
+
+def _whole_units(path, table, units, n):
+    """``units`` (positions as for :func:`_read_units`, None: all ``n``) without the cut-off
+    ones, with a warning if there are any."""
+    cut = cut_off(table)
+    if cut is None or not cut.any():
+        return units
+    sel = np.atleast_1d(np.arange(n)[slice(None) if units is None else units])
+    bad = sel[cut[sel]]
+    if not len(bad):
+        return units
+    ids = table.get("unit", np.arange(n))
+    _warn_cut_off(os.path.basename(str(path)), [f"event {int(ids[u])}" for u in bad], len(sel),
+                  stacklevel=4)
+    return sel[~cut[sel]]
+
+
 def _read_units(f, units, names):
     """The hadron fields ``names`` of an open hadron file, all units (``units`` None) or
     those at the positions ``units`` (an index array or slice, in that order; repeats
@@ -622,13 +696,23 @@ def decay_level_for(f, decay_to=AUTO):
 
 
 def read_units(f, n, decay_to=AUTO):
-    """The hadrons of the first ``n`` units (events) of an open hadron file ``f``, at a decay
-    level (``decay_to`` as :class:`HadronFileReader`'s) -> dict: ``p`` (float64, E px py pz),
+    """The hadrons of the first ``n`` units (events) of an open hadron file ``f``, or of the
+    units at the positions ``n`` (an array, e.g. :func:`whole_units`'), at a decay level
+    (``decay_to`` as :class:`HadronFileReader`'s) -> dict: ``p`` (float64, E px py pz),
     ``pid``, ``pstat``, ``sample_offsets`` (n_samples + 1, from 0), ``unit_offsets`` (n + 1,
     from 0), ``counts`` (hadrons per unit) and ``level`` (None: as stored).  Decayed with
     :func:`decay_samples`, the seeds and positions of every reader and of the HepMC3 converter,
-    so the same hadrons."""
+    so the same hadrons.  Events that MUSIC cut off at the edge of its grid are refused
+    (:class:`CutOffEventError`): pass ``whole_units(f, n)`` to leave them out."""
     g = f["hadrons"]
+    flags = _flag_table(f)
+    cut = cut_off(flags)
+    if cut is not None:
+        sel = np.arange(n) if np.ndim(n) == 0 else np.asarray(n, dtype=np.int64)
+        for u in sel[cut[sel]][:1]:
+            _refuse_cut_off(f.filename, int(flags["unit"][u]) if "unit" in flags else int(u))
+    if np.ndim(n):
+        return _read_unit_positions(f, np.asarray(n, dtype=np.int64), decay_to)
     so = g["sample_offsets"][:]
     uo = np.asarray(g["unit_offsets"][: n + 1], dtype=np.int64)
     ns = int(uo[-1])
@@ -648,13 +732,37 @@ def read_units(f, n, decay_to=AUTO):
             "unit_offsets": uo, "counts": np.diff(so[uo]), "level": level}
 
 
+def _read_unit_positions(f, units, decay_to):
+    """:func:`read_units` for the units at the positions ``units``."""
+    names = ["pid", "p"] + [k for k in ("pstat", "x") if k in f["hadrons"]]
+    d, so, uo, table = _read_units(f, units, names)
+    pid, p = d["pid"], d["p"]
+    pst = d["pstat"] if "pstat" in d else np.zeros(len(pid), np.int32)
+    level = decay_level_for(f, decay_to)
+    if level is not None:
+        x = d["x"] if "x" in d else _no_positions(len(pid))
+        r = decay_samples({"pid": pid, "pstat": pst, "p": p, "x": x}, so, uo, table,
+                          str(f.attrs.get("tag", "")), level)
+        pid, pst, p, so = r["pid"], r["pstat"], r["p"], r["sample_offsets"]
+    return {"p": np.asarray(p, dtype=np.float64), "pid": pid, "pstat": pst, "sample_offsets": so,
+            "unit_offsets": uo, "counts": np.diff(np.asarray(so)[uo]), "level": level}
+
+
+def whole_units(f, n):
+    """The positions of the first ``n`` units of an open hadron file that MUSIC did not cut off
+    at the edge of its grid (:func:`cut_off`), for :func:`read_units` and for the rows of
+    ``units/``; a warning names those left out."""
+    return _whole_units(f.filename, _flag_table(f), np.arange(n), _n_units(f))
+
+
 def unit_momenta(f, n, charged=True, with_pid=False, decay_to=AUTO):
-    """Momenta (E, px, py, pz) and particles per unit of the first ``n`` units, at the decay
-    level of :func:`read_units` -> (p, counts) or (p, counts, pid).  ``charged``: the charged
-    particles only (a file written with --charged holds nothing else; one with all hadrons is
+    """Momenta (E, px, py, pz) and particles per unit of the first ``n`` units (or of the units
+    at the positions ``n``), at the decay level of :func:`read_units` -> (p, counts) or
+    (p, counts, pid).  ``charged``: the charged particles only (a file written with --charged holds nothing else; one with all hadrons is
     filtered by species), so that counts mean the same for both kinds of file."""
     r = read_units(f, n, decay_to)
     p, pid, counts = r["p"], r["pid"], r["counts"]
+    n = len(counts)
     if charged and not bool(f.attrs.get("charged_only", False)):
         keep = np.isin(np.abs(pid), CHARGED_ABS)
         ev = np.repeat(np.arange(n), counts)
@@ -1001,9 +1109,10 @@ class Hadrons:
         self.samples_per_unit = per_unit
 
     @classmethod
-    def from_h5(cls, path, units=None, decay_to=AUTO):
+    def from_h5(cls, path, units=None, decay_to=AUTO, _every_unit=False):
         """Read a file (``units``: an index array/slice to keep only those units; only
-        their rows are read from disk).  ``decay_to``: decay the hadrons when reading
+        their rows are read from disk).  Events that MUSIC cut off at the edge of its grid are
+        left out, with a warning (:func:`cut_off`).  ``decay_to``: decay the hadrons when reading
         (:func:`decay_sample`; required for base-level files, :func:`check_decay_to`); the
         decayed hadrons and the links are then in ``decayed``, ``decayed_offsets`` and
         ``parent``.  A dict {file type: level} picks this file's level (:func:`decay_for`)."""
@@ -1017,6 +1126,8 @@ class Hadrons:
             attrs = dict(f.attrs)
             level = check_decay_to(path, attrs, decay_to)
             names = ["pid", "pstat", "p"] + (["x"] if "x" in f["hadrons"] else [])
+            if not _every_unit:                    # (True: the tools that compare two files)
+                units = _whole_units(path, _flag_table(f), units, _n_units(f))
             d, so, uo, utab = _read_units(f, units, names)
         x = d["x"] if "x" in d else _no_positions(len(d["pid"]))
         h = cls(d["pid"], d["pstat"], d["p"], x, so, uo, attrs=attrs, units=utab)
@@ -1122,9 +1233,12 @@ class HadronFile:
 
         with HadronFile("…_hadrons_bulk_jet.h5") as hf:
             ev = hf.sample_event(3, 17)       # oversample 17 of event 3
+
+    ``cut_off``: per unit, whether MUSIC stopped the event at the edge of its grid (None: the
+    file has no such flags); ``sample_event`` refuses these (:class:`CutOffEventError`).
     """
 
-    def __init__(self, path, decay_to=AUTO):
+    def __init__(self, path, decay_to=AUTO, _every_unit=False):
         import h5py
 
         from . import h5_compression  # noqa: F401  (Blosc filter)
@@ -1151,6 +1265,8 @@ class HadronFile:
             n = int(n)
             self.unit_offsets = self.unit_offsets[:n + 1]
             self.units = {k: v[:n] for k, v in self.units.items()}
+        self.cut_off = cut_off(self.units)
+        self._every_unit = bool(_every_unit)     # True: the tools that copy or compare files
 
     def __enter__(self):
         return self
@@ -1247,6 +1363,8 @@ class HadronFile:
         and ``scatter`` if the file has per-hadron scatterings (extra_frag,
         per_scattering)."""
         u = self.unit_index(unit)
+        if self.cut_off is not None and self.cut_off[u] and not self._every_unit:
+            _refuse_cut_off(self.path, unit)
         s = _sample_of(self.unit_offsets, u, k, unit)
         a, b = int(self.sample_offsets[s]), int(self.sample_offsets[s + 1])
         out = {name: (self._g[name][a:b] if name in self._g else _no_positions(b - a))
@@ -1273,6 +1391,9 @@ class JetEvents:
     the particlize file (``events/bg_unit``), or for run_prod_jet.py --hadrons-only files
     from the jet files' ``units/bg_unit``, which is what makes ``--reuse`` work; without
     either only events that started a background can be looked up.
+
+    ``events()`` lists the events to loop over: all but those MUSIC cut off at the edge of its
+    grid, which ``jet_event`` and ``background_event`` refuse (:class:`CutOffEventError`).
     """
 
     def __init__(self, bulk_jet=None, jet_frag=None, bulk_bg=None, particlize=None,
@@ -1285,15 +1406,24 @@ class JetEvents:
         self.bulk_wake = hf(bulk_wake)
         self.decay_to = decay_to
         self._bg_unit = None
+        self._cut_off, self._name = {}, ""       # {event: True}
         if particlize:
             from .particlize_h5 import ParticlizeFile
             with ParticlizeFile(particlize) as pf:
                 if pf.has_events("bg_unit"):
                     self._bg_unit = pf.events("bg_unit")
+                cut = cut_off(_event_flags(pf))
+                if cut is not None:
+                    self._cut_off.update((int(e), True) for e in np.flatnonzero(cut))
         for name in ("bulk_jet", "jet_frag", "bulk_bg", "extra_frag", "bulk_wake"):
             hf = getattr(self, name)
             if hf is not None and hf.tag != name:
                 raise ValueError(f"{hf.path} holds tag {hf.tag!r}, not {name!r}")
+            if hf is not None:
+                self._name = self._name or hf.path
+                if hf.cut_off is not None:
+                    ids = hf.units.get("unit", np.arange(hf.n_units))
+                    self._cut_off.update((int(u), True) for u in np.asarray(ids)[hf.cut_off])
         if self._bg_unit is None:
             # run_prod_jet.py --hadrons-only: the event record is in the jet files' units/
             for hf in (self.jet_frag, self.bulk_jet, self.bulk_wake):
@@ -1333,6 +1463,26 @@ class JetEvents:
         if hf is None:
             raise ValueError(f"no {name} file")
         return hf
+
+    def events(self):
+        """The production file's event numbers, without those MUSIC cut off at the edge of its
+        grid (a warning names them)."""
+        for hf in (self.bulk_jet, self.bulk_wake, self.jet_frag):
+            if hf is not None:
+                ids = [int(u) for u in hf.units.get("unit", np.arange(hf.n_units))]
+                break
+        else:
+            raise ValueError("no bulk_jet, bulk_wake or jet_frag file")
+        out = [e for e in ids if e not in self._cut_off]
+        if len(out) < len(ids):
+            _warn_cut_off(os.path.basename(self._name),
+                          [f"event {e}" for e in ids if e in self._cut_off], len(ids),
+                          stacklevel=2)
+        return out
+
+    def _check_whole(self, event):
+        if int(event) in self._cut_off:
+            _refuse_cut_off(self._name, int(event))
 
     def n_oversamples(self, event):
         """iSS oversamples of ``event``'s jet leg (0: its surface was empty); with a modelled
@@ -1379,6 +1529,7 @@ class JetEvents:
         With a modelled wake (no bulk_jet, but bulk_wake) the bulk is a sample of the background
         plus the wake's hadrons, origin 3 (without positions: ``x`` NaN).  Those of them with
         ``pstat`` < 0 are to be subtracted: hadrons the background has and the event has not."""
+        self._check_whole(event)
         if self.modelled_wake:
             u, s = self._wake_background_sample(event, k)
             parts = [(self.bulk_bg.sample_event(u, s), ORIGIN["bulk"]),
@@ -1403,6 +1554,7 @@ class JetEvents:
 
     def background_event(self, event, k):
         """Oversample ``k`` of the background ``event`` used: dict of pid, pstat, p, x."""
+        self._check_whole(event)
         return self._need("bulk_bg").sample_event(self.bg_unit(event), k)
 
     def iter_jet_events(self, event, frag_sample=None):
@@ -1723,6 +1875,12 @@ class HadronFileReader:
     the events committed since, close the reader and open a new one (HDF5 keeps one view
     of a file per process while it is open).
 
+    **Events MUSIC cut off.**  If an event's freeze-out surface reaches the edge of MUSIC's
+    grid, MUSIC stops there and the event's hadrons are wrong (``jet_hit_boundary``,
+    ``bg_hit_boundary``: :func:`cut_off`).  The reader leaves these events out, with a warning:
+    they have no global number, do not count in ``n_events``, and enter no average.
+    ``left_out()`` lists them.
+
     **Tags.**  The first argument of ``hist`` and ``total`` is one of ``TAGS``, the
     hadron files a production file can have, ``<stem>_hadrons_<tag>.h5``:
 
@@ -1836,8 +1994,17 @@ class HadronFileReader:
             warnings.warn("HadronFileReader: some hadron files have no positions "
                           "(hadronize.py --no-x): their x is empty; keep one --no-x setting "
                           "per campaign", RuntimeWarning, stacklevel=2)
-        n = np.array([f["nevents"] for f in self._files], dtype=np.int64)
-        self._offsets = np.concatenate([[0], np.cumsum(n)])
+        #: per production file its events (their numbers in the file) that have a global one:
+        #: all but those MUSIC cut off at the edge of its grid
+        self._kept = [np.arange(f["nevents"]) if f.get("cut_off") is None
+                      else np.flatnonzero(~f["cut_off"][:f["nevents"]]) for f in self._files]
+        self._offsets = np.concatenate([[0], np.cumsum([len(k) for k in self._kept])])
+        self._offsets = self._offsets.astype(np.int64)
+        out = self.left_out()
+        if out:
+            _warn_cut_off("HadronFileReader", [f"{os.path.basename(stem)} event {e}"
+                                               for stem, e in out],
+                          sum(f["nevents"] for f in self._files), stacklevel=2)
         dup = self.duplicate_backgrounds()
         if dup:
             import warnings
@@ -1883,6 +2050,7 @@ class HadronFileReader:
                                   else None),
                     "pthat": pf.events("pthat") if pf.has_events("pthat") else None,
                     "n_coll": pf.events("n_coll") if pf.has_events("n_coll") else None,
+                    "cut_off": cut_off(_event_flags(pf)),
                     "z": {k: pf.events(k) for k in Z_COLUMNS if pf.has_events(k)} or None}
             for key, attr in (("pthat_bins", "pthat_bins"),
                               ("sigma_gen", "pthat_bin_sigma_gen"),
@@ -1940,7 +2108,14 @@ class HadronFileReader:
     # ── bookkeeping ─────────────────────────────────────────────────────────────
     @property
     def n_events(self):
+        """The campaign's events, without those MUSIC cut off (:meth:`left_out`)."""
         return int(self._offsets[-1])
+
+    def left_out(self):
+        """The events MUSIC cut off at the edge of its grid, which this reader leaves out:
+        ``[(stem, event in that production file)]``."""
+        return [(f["stem"], int(e)) for f, kept in zip(self._files, self._kept)
+                for e in np.setdiff1d(np.arange(f["nevents"]), kept)]
 
     def duplicate_backgrounds(self):
         """Backgrounds found in more than one production file, as a list of
@@ -1955,8 +2130,8 @@ class HadronFileReader:
             if f["bg_unit"] is None:
                 continue
             first = {}
-            for local, u in enumerate(np.asarray(f["bg_unit"])):
-                first.setdefault(int(u), local)
+            for local in self._kept[i]:
+                first.setdefault(int(f["bg_unit"][local]), int(local))
             for local in first.values():
                 g = self.global_event(i, local)
                 if f["bg_key"] is not None:
@@ -2028,7 +2203,11 @@ class HadronFileReader:
         if not 0 <= g < self.n_events:
             raise IndexError(f"event {g} out of range (0..{self.n_events - 1})")
         i = int(np.searchsorted(self._offsets, g, side="right") - 1)
-        return i, g - int(self._offsets[i])
+        return i, int(self._kept[i][g - int(self._offsets[i])])
+
+    def _local(self, i, g):
+        """The events ``g`` (global, all of file ``i``) as their numbers in the file."""
+        return self._kept[i][np.asarray(g, dtype=np.int64) - int(self._offsets[i])]
 
     # ── pTHat windows (run_prod_jet.py --pthat-bins) ────────────────────────────
     @property
@@ -2053,7 +2232,8 @@ class HadronFileReader:
             b = f["pthat_bin"]
             if b is None:
                 raise ValueError(f"{f['stem']}_particlize.h5 has no events/pthat_bin")
-            out.append(self._offsets[i] + np.flatnonzero(np.asarray(b, dtype=np.int64) == k))
+            b = np.asarray(b, dtype=np.int64)[self._kept[i]]
+            out.append(self._offsets[i] + np.flatnonzero(b == k))
         return np.concatenate(out).astype(np.int64)
 
     def pthat_bin_sigma(self, k):
@@ -2095,7 +2275,13 @@ class HadronFileReader:
         return acc, float(np.sqrt(acc * (1.0 - acc) / tried))
 
     def global_event(self, file_index, local_event):
-        return int(self._offsets[file_index]) + int(local_event)
+        kept, e = self._kept[file_index], int(local_event)
+        at = int(np.searchsorted(kept, e))
+        if at == len(kept) or kept[at] != e:
+            if 0 <= e < self._files[file_index]["nevents"]:
+                _refuse_cut_off(self._files[file_index]["stem"], e)
+            raise IndexError(f"{self._files[file_index]['stem']}: no event {e}")
+        return int(self._offsets[file_index]) + at
 
     def event_info(self, event):
         i, local = self.locate(event)
@@ -2303,7 +2489,7 @@ class HadronFileReader:
         counts, ks, per_event = [], [], []
         table = {"event": [], "file": [], "local_event": [], "file_unit": []}
         for i, path in paths.items():
-            local = g[files == i] - int(self._offsets[i])
+            local = self._local(i, g[files == i])
             units = [self._unit_of(i, tag, e) for e in local]
             with open_h5(path) as f:
                 ids = f["units"]["unit"][:] if "units" in f and "unit" in f["units"] else None
@@ -2487,7 +2673,7 @@ class HadronFileReader:
         n_used = 0
         files = np.searchsorted(self._offsets, g, side="right") - 1
         for i in np.unique(files):
-            local = [int(e) for e in g[files == i] - int(self._offsets[i])]
+            local = [int(e) for e in self._local(i, g[files == i])]
             groups = {}
             for e in local:
                 groups.setdefault(self._unit_of(i, "bulk_bg", e), []).append(e)
@@ -2553,7 +2739,7 @@ class HadronFileReader:
             return total.reshape(shape), sq.reshape(shape)
         files = np.searchsorted(self._offsets, g, side="right") - 1
         for i in np.unique(files):
-            local = g[files == i] - int(self._offsets[i])
+            local = self._local(i, g[files == i])
             counts = self._samples_of(i, tag)
             by_unit = {}
             for e in local:
@@ -2696,7 +2882,7 @@ def _limit_to_committed(info):
     if n < n0:
         info["complete"] = False
     info["nevents"] = n
-    for key in ("bg_unit", "bg_key", "n_cells_bg", "pthat_bin", "pthat", "n_coll"):
+    for key in ("bg_unit", "bg_key", "n_cells_bg", "pthat_bin", "pthat", "n_coll", "cut_off"):
         if info.get(key) is not None:
             info[key] = info[key][:n]
     if info.get("z"):
@@ -2727,6 +2913,8 @@ def _hadrons_only_info(stem):
                     "bg_unit": get("bg_unit"), "bg_key": get("bg_key"),
                     "n_cells_bg": get("n_cells_bg"), "pthat_bin": get("pthat_bin"),
                     "pthat": get("pthat"), "n_coll": get("n_coll"),
+                    "cut_off": cut_off({k: get(k) for k in CUT_OFF_FLAGS + ("bg_unit",)
+                                        if k in units}),
                     "z": {k: get(k) for k in Z_COLUMNS if k in units} or None}
             for key, attr in (("pthat_bins", "pthat_bins"),
                               ("sigma_gen", "pthat_bin_sigma_gen"),

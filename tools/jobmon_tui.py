@@ -104,6 +104,7 @@ def job_detail(job):
     if job.log_age is not None:
         lines.append(Text(f"log    changed {jm.fmt_dt(job.log_age)} ago"))
     for k in ("seed", "campaign", "wall_s", "droplets_total", "events_hit_edge",
+              "events_cut_off",
               "events_skipped", "hadronize_s_total"):
         if r.get(k) not in (None, 0, {}):
             lines.append(Text(f"{k:<14} {r[k]}", style="dim"))

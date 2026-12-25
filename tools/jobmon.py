@@ -332,6 +332,11 @@ class Monitor:
                         if isinstance(edge, dict) else str(edge))
                 notes.append((j, f"grid edge: fluid above freeze-out at the edge of the stored "
                                  f"box in {legs} event(s)"))
+            cut = r.get("events_cut_off") or {}
+            if any(cut.values()):
+                legs = ", ".join(f"{k} {v}" for k, v in cut.items() if v)
+                notes.append((j, f"cut off: MUSIC stopped {legs} event(s) at the edge of its "
+                                 "grid; the readers leave them out"))
             if r.get("events_skipped"):
                 errs = Counter(s.get("error", "?") for s in r.get("skipped", []))
                 notes.append((j, f"skipped {r['events_skipped']} event(s) on purpose: "

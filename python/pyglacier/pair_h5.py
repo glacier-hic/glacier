@@ -275,6 +275,7 @@ class PairH5Writer:
         self._edge_e_threshold = (None if edge_e_threshold is None
                                   else float(edge_e_threshold))
         self._n_hit_edge = {"bg": 0, "jet": 0}
+        self._n_hit_boundary = {"bg": 0, "jet": 0}
 
         self._bg = self._jet = self._liq = self._mgr = None
         self._deposition = None                 # True: MUSIC_2 has the liquefier
@@ -536,6 +537,7 @@ class PairH5Writer:
             hit = _hit_grid_boundary(hydro)
             if hit is not None:
                 d[f"{leg}_hit_boundary"] = int(hit)
+                self._n_hit_boundary[leg] += int(hit)
         for leg, edge in (("bg", bg_edge), ("jet", jet_edge)):
             if edge is not None:
                 d.update(edge.diag(leg, self._edge_e_threshold))
@@ -612,6 +614,13 @@ class PairH5Writer:
         if not self._read_jet:
             n["jet"] = None
         return n
+
+    @property
+    def n_hit_boundary(self):
+        """Events so far whose leg MUSIC stopped at the transverse edge of its grid, as
+        ``{"bg": n, "jet": n}`` (a reused background counts once per event).  The readers
+        leave these events out (hadrons_h5.cut_off)."""
+        return dict(self._n_hit_boundary)
 
     @property
     def liquefier_tau_delay(self):

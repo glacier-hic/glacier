@@ -62,6 +62,24 @@ def export_level(path, decay_to="auto"):
         return check_decay_to(path, dict(f.attrs), decay_to)
 
 
+def _flags(f, tag, particlize):
+    """The cut-off flags of an open hadron file's units (hadrons_h5.cut_off): its own, or, if it
+    was hadronized before hadronize.py copied them, its particlize file's."""
+    import h5py
+
+    from pyglacier.hadrons_h5 import CUT_OFF_FLAGS, _flag_table
+
+    table = _flag_table(f)
+    if tag == "bulk_bg" or particlize is None or any(k in table for k in CUT_OFF_FLAGS):
+        return table
+    with h5py.File(particlize, "r") as pf:
+        event = f["units/event"][:]
+        for k in CUT_OFF_FLAGS + ("bg_unit",):
+            if f"events/{k}" in pf:
+                table[k] = pf[f"events/{k}"][:][event]
+    return table
+
+
 def load_columns(path, *, with_x=True, eta_max=None, charged=False, particlize=None,
                  decay_to="auto"):
     """A hadron file as flat columns: per sample (``soff``, ``event``, ``unit``, ``sample``,
@@ -72,22 +90,28 @@ def load_columns(path, *, with_x=True, eta_max=None, charged=False, particlize=N
     not exported (the HepMC3 converter keeps it); ``cols["decay_level"]`` says what was done.
     ``eta_max`` / ``charged`` drop hadrons; every sample keeps its entry.  ``bg_unit`` comes
     from the file's own ``units/bg_unit`` (run_prod_jet.py --hadrons-only), else from
-    ``particlize`` (default: the file the hadron file names as its ``source``, next to it)."""
+    ``particlize`` (default: the file the hadron file names as its ``source``, next to it).
+    Events that MUSIC cut off at the edge of its grid (hadrons_h5.cut_off) get no entries, with a
+    warning."""
     import h5py
 
     from pyglacier import h5_compression  # noqa: F401  (Blosc filter)
-    from pyglacier.hadrons_h5 import CHARGED, Hadrons, _no_positions, check_decay_to, pseudorapidity
+    from pyglacier.hadrons_h5 import (CHARGED, Hadrons, _n_units, _no_positions, _read_units,
+                                      _whole_units, check_decay_to, pseudorapidity)
 
     with h5py.File(path, "r") as f:
         attrs = dict(f.attrs)
         tag = str(f.attrs["tag"])
-        g = f["hadrons"]
-        so = g["sample_offsets"][:].astype(np.int64)
-        uo = g["unit_offsets"][:].astype(np.int64)
-        pid, pstat, p = g["pid"][:], g["pstat"][:], g["p"][:]
-        x = g["x"][:] if with_x and "x" in g else None      # hadronize.py --no-x: none
-        units = {k: f["units"][k][:] for k in f["units"]}
+        names = ["pid", "pstat", "p"]
+        if with_x and "x" in f["hadrons"]:                  # hadronize.py --no-x: none
+            names.append("x")
         source = str(f.attrs.get("source", ""))
+        part = particlize or os.path.join(os.path.dirname(os.path.abspath(path)), source)
+        part = part if (particlize or source) and os.path.exists(part) else None
+        d, so, uo, units = _read_units(
+            f, _whole_units(path, _flags(f, tag, part), None, _n_units(f)), names)
+        so, uo = so.astype(np.int64), uo.astype(np.int64)
+        pid, pstat, p, x = d["pid"], d["pstat"], d["p"], d.get("x")
     level = check_decay_to(path, attrs, decay_to)
     if level is not None:               # decayed as the readers do (Hadrons.decayed_to)
         h = Hadrons(pid, pstat, p, x if x is not None else _no_positions(len(pid)), so, uo,
@@ -107,8 +131,7 @@ def load_columns(path, *, with_x=True, eta_max=None, charged=False, particlize=N
         cols["bg_unit"] = units["bg_unit"].astype(np.int32)[sample_unit]
     else:
         cols["bg_unit"] = np.full(len(so) - 1, -1, np.int32)
-        part = particlize or os.path.join(os.path.dirname(os.path.abspath(path)), source)
-        if (particlize or source) and os.path.exists(part):
+        if part:
             with h5py.File(part, "r") as pf:
                 if "events/bg_unit" in pf:
                     cols["bg_unit"] = pf["events/bg_unit"][:].astype(np.int32)[cols["event"]]

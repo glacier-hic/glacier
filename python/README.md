@@ -1117,7 +1117,8 @@ The main XML default is 1; CPU MUSIC ignores the setting and always builds the s
   when it is 0 (different initial conditions), and when a jet leg that received droplets
   equals the background (MUSIC ignored the liquefier).
 * **`diag/{bg,jet}_hit_boundary`** flags a leg MUSIC stopped because its freeze-out surface
-  reached the grid edge.
+  reached the grid edge (`n_hit_boundary` counts them). The event's hadrons are wrong; the
+  readers of `hadrons_h5` leave it out.
 * **`diag/{bg,jet}_edge_e_max`** is the largest energy density on the x and y faces of the
   **output** grid (the YAML's box, or MUSIC's grid with `grid_mode="native"`) over all the
   leg's frames; `..._eta` the same on the η faces. With `edge_e_threshold` (MUSIC's

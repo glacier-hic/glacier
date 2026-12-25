@@ -531,7 +531,7 @@ def compare_jet_frag(ref_path, new_path, events):
     from pyglacier.hadrons_h5 import Hadrons
 
     # as stored: the regenerated file is compared with the original hadron by hadron
-    ref, new = Hadrons.from_h5(ref_path, decay_to=None), Hadrons.from_h5(new_path, decay_to=None)
+    ref, new = (Hadrons.from_h5(p, decay_to=None, _every_unit=True) for p in (ref_path, new_path))
     n_bad = 0
     for e in events:
         nr, nn = ref.n_samples(e), new.n_samples(e)
@@ -565,7 +565,7 @@ class JetFileInput:
     def __init__(self, path):
         from pyglacier.hadrons_h5 import HadronFile
 
-        self.hf = HadronFile(path, decay_to=None)          # partons and event record, as stored
+        self.hf = HadronFile(path, decay_to=None, _every_unit=True)   # partons and event record, as stored
         if self.hf.tag != "jet_frag" or not self.hf.has_partons:
             self.hf.close()
             raise ValueError(f"{path}: no jet_frag file with partons/ (run_prod_jet.py "
@@ -941,6 +941,14 @@ def main(argv=None, config_dir=None):
         rows = ini[0][int(ini[1][e]):int(ini[1][e + 1])]
         return rows[pf.initiator_scatter(e) == 0] if extras else rows
 
+    from pyglacier.hadrons_h5 import CUT_OFF_FLAGS
+    flags = {k: pf.events(k) for k in CUT_OFF_FLAGS if pf.has_events(k)}
+
+    def flags_of(e):
+        """units/: whether MUSIC cut the event off at the edge of its grid (the readers leave
+        it out then)."""
+        return {k: int(np.nan_to_num(v[e]) != 0) for k, v in flags.items()}
+
     t0 = time.time()
     finished = False
     bg_done = set()
@@ -954,7 +962,7 @@ def main(argv=None, config_dir=None):
                                              if a.common_seeds else None))
                 had, _ = h.bulk("bulk_jet", e, pf.surface_unit("jet", e), seed, oversample,
                                 event=e, initiators=initiators_of(e),
-                                keep_primaries=a.keep_primaries)
+                                keep_primaries=a.keep_primaries, **flags_of(e))
                 msg.append(f"bulk_jet {0 if had is None else len(had['pid'])} hadrons")
             if "bulk_bg" in tags:
                 u = int(pf.events("bg_unit")[e])
@@ -974,14 +982,15 @@ def main(argv=None, config_dir=None):
             if "jet_frag" in tags:
                 seeds = ([int(pf.events("inline_pythia_seed")[e])] if a.use_stored_seeds
                          else [h.seed("jet_frag", e, s) for s in range(n_frag)])
-                samples = h.fragments(e, partons, seeds, initiators=initiators_of(e))
+                samples = h.fragments(e, partons, seeds, initiators=initiators_of(e),
+                                      **flags_of(e))
                 msg.append(f"jet_frag {sum(len(d['pid']) for d in samples) / n_frag:.1f}"
                            "/sample")
             if "extra_frag" in tags:
                 samples = h.extra_fragments(e, x_partons, n_frag, initiators=x_ini,
                                             initiator_scatter=x_scat,
                                             scatterings=pf.scatterings(e),
-                                            mode=a.extra_hadronize)
+                                            mode=a.extra_hadronize, **flags_of(e))
                 msg.append(f"extra_frag {sum(len(d['pid']) for d in samples) / n_frag:.1f}"
                            "/sample")
             print("  " + ", ".join(msg), flush=True)

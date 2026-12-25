@@ -129,8 +129,11 @@ bits, GB10, 2026-09-29), with the defaults (RNTuple, ROOT writer, positions kept
 - **A leg that never froze out shows up here too.** File 0002's background ran to MUSIC's
   300-frame limit (`events.ntau_bg` = 300, against ~100 elsewhere). Its surface has 3.5 M
   cells, and iSS samples ~88 000 hadrons per sample from it instead of ~7000. The
-  converter copies what is there. `events.ntau_bg`, `ntau_jet` and the `*_hit_boundary`
-  and `*_hit_edge` flags let an analysis find and drop such events, as `wake_observables.ipynb` does.
+  converter copies what is there. `events.ntau_bg`, `ntau_jet` and the `*_hit_edge` flags let
+  an analysis find and drop such events, as `wake_observables.ipynb` does.
+- **Events MUSIC stopped at the edge of its grid** (`*_hit_boundary`) are not exported (after
+  1.4.0): they keep their row in `events`, with no samples (`n_samples_jet` = 0), like an event
+  with an empty surface.
 
 ### Checking a conversion: `check_h5_vs_root.py`
 

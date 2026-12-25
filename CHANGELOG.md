@@ -80,6 +80,17 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **Events that MUSIC cut off at the edge of its grid are left out by every reader.** If the
+  freeze-out surface reaches the transverse edge, MUSIC stops the event there and its hadrons are
+  wrong; the jobs already flagged this (`jet_hit_boundary`, `bg_hit_boundary`), but nothing used
+  the flag. `HadronFileReader` now gives these events no number and warns (`left_out()` lists
+  them; `n_events` and all averages are without them), `Hadrons.from_h5` and `HadronArray.from_h5`
+  leave them out with a warning, `JetEvents`, `HadronFile.sample_event` and `read_units` refuse
+  them (`CutOffEventError`), and the ROOT and HepMC3 converters do not export them. In a campaign
+  with such an event, the global event numbers after it shift by one; without one, nothing changes.
+  The jobs' `.json` counts them (`events_cut_off`), `glacier-jobmon` shows them, hadronize.py
+  copies the flags to the hadron files' `units/`, and the wake record flags its scaled reruns.
+  Found in 1 of 2,000 Au+Au 0–10 % dijet events, where a jet deposited energy at r = 13 fm.
 - **glacier-contrib pinned at `0625e98`** (glacier-hic/glacier-contrib#128, #129, #130):
   `pyfnohydro3d.smooth_iss`, the mean of iSS's samples of a surface.
 - **X-SCAPE pinned at `2322dc0`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at

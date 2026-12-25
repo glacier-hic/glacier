@@ -808,6 +808,7 @@ def test_a_leg_stopped_at_the_grid_boundary_is_flagged(tmp_path):
     with pytest.warns(RuntimeWarning, match="jet leg's freeze-out surface reached"):
         w.Exec()
     w.Finish()
+    assert w.n_hit_boundary == {"bg": 0, "jet": 1}
     with h5py.File(tmp_path / "pair.h5", "r") as f:
         assert f["diag/jet_hit_boundary"][0] == 1 and f["diag/bg_hit_boundary"][0] == 0
 
