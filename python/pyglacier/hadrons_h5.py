@@ -1377,8 +1377,8 @@ class JetEvents:
         index.
 
         With a modelled wake (no bulk_jet, but bulk_wake) the bulk is a sample of the background
-        plus the wake's hadrons, origin 3 (without positions: ``x`` NaN).  Those of them with ``pstat`` < 0 are to be
-        subtracted: they are hadrons the background has and the event has not."""
+        plus the wake's hadrons, origin 3 (without positions: ``x`` NaN).  Those of them with
+        ``pstat`` < 0 are to be subtracted: hadrons the background has and the event has not."""
         if self.modelled_wake:
             u, s = self._wake_background_sample(event, k)
             parts = [(self.bulk_bg.sample_event(u, s), ORIGIN["bulk"]),
