@@ -25,7 +25,7 @@ The file (HDF5), ``<stem>_wake.h5``::
         path              (M, T, 3): x, y, eta of the fluid element that is at the droplet's
                           place when it deposits (at tau + tau_delay; before that its place)
         along             (M, T, 4): the background there
-        around            (M, T, 6, 4): and at around_offsets from it
+        around            (M, T, 12, 4): and at around_offsets from it
         wake              (group, pT, y, phi): jet leg - background, mean counts per bin
         momentum          (E, px, py, pz) of the wake: the surfaces' difference [GeV]
         scaled/xS/        wake, momentum with the droplets' four-momenta times S
@@ -50,10 +50,15 @@ __all__ = ["FORMAT", "MEDIUM_COLUMNS", "AROUND", "medium", "surface_momentum", "
            "smooth_hadrons", "WakeRecordWriter"]
 
 FORMAT = "glacier/wake_record"
-FORMAT_VERSION = 1
+#: 2: twice as many rapidity bins; the medium at twice as many places around, the six of
+#: version 1 first
+FORMAT_VERSION = 2
 MEDIUM_COLUMNS = ("e", "vx", "vy", "veta")
 #: (x, y, eta) steps from the fluid element where the medium is recorded too [fm, fm, 1]
 AROUND = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 0.5], [0, 0, -0.5]])
+AROUND = np.concatenate([AROUND, AROUND / 2])
+#: the wake's rapidity bins: narrower than a jet core; and the points per bin that they need
+Y_BIN, Y_POINTS = 0.25, 2
 #: spacing of the recorded times [fm/c]
 TAU_STEP = 0.2
 
@@ -143,8 +148,8 @@ def smooth_class():
 
 
 def smooth_hadrons(hadronize_xml, music_input):
-    """SmoothHadrons with the settings of the job's iSS."""
-    return smooth_class().from_job(hadronize_xml, music_input)
+    """SmoothHadrons with the settings of the job's iSS and the record's rapidity bins."""
+    return smooth_class().from_job(hadronize_xml, music_input, dy=Y_BIN, y_points=Y_POINTS)
 
 
 class WakeRecordWriter:

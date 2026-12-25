@@ -14,7 +14,7 @@ stack was js-contrib's: its release notes are in
 - **A training record of the wake** (`run_prod_jet.py --hadrons-only --wake-record`,
   `pyglacier.wake_record`): `<stem>_wake.h5` with, per jet event, the droplets, the background
   fluid along each droplet's way and the wake's mean hadrons without sampling noise
-  (glacier-contrib's `SmoothHadrons`). `--wake-scales`, `--wake-scale-every`: the jet leg
+  (glacier-contrib's `SmoothHadrons`), in rapidity bins of 0.25. `--wake-scales`, `--wake-scale-every`: the jet leg
   repeated on the same background with the droplets' four-momenta scaled. Off by default; the
   hadron files are identical with and without it.
 
@@ -80,7 +80,7 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
-- **glacier-contrib pinned at `5576e43`** (glacier-hic/glacier-contrib#128, #129):
+- **glacier-contrib pinned at `0625e98`** (glacier-hic/glacier-contrib#128, #129, #130):
   `pyfnohydro3d.smooth_iss`, the mean of iSS's samples of a surface.
 - **X-SCAPE pinned at `2322dc0`** (glacier-hic/X-SCAPE#20), **MUSIC4GPU at
   `973ea93`** (glacier-hic/MUSIC4GPU#39) and **iSS at `87c9189`**
