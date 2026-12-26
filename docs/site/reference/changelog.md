@@ -19,6 +19,8 @@ tables), each change with what it does to the output, is on
 - **`MUSIC_CUDA_SYNC=poll`** (opt-in): for one job per GPU on a GB10 a jet event 3.44 → 2.87 s;
   no gain on a discrete GPU or with jobs sharing the GPU
   ([Speed settings](../run/speed-settings.md)).
+- **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
+  rounded mass was just above the threshold of its rare decay to Λe⁺e⁻.
 
 ## 1.4.0 (2026-12-22)
 

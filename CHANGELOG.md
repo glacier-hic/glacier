@@ -97,6 +97,16 @@ stack was js-contrib's: its release notes are in
   `973ea93`** (glacier-hic/MUSIC4GPU#39) and **iSS at `87c9189`**
   (glacier-hic/iSS#3): the entries under Faster. The regression gate on the GB10 (levels 1 and 2, 2026-12-24): all 1,126 tests pass, and every dataset of the 11 short productions is identical to the 1.4.0 reference's; the files differ only in the iSS commit they record.
 
+### Fixed
+
+- **Reading decayed hadrons: a Σ⁰ whose rounded mass is just above Λe⁺e⁻** (`pyglacier.decays`).
+  1.4.0 gives a mass below the lightest threshold (Λγ, 1.1157 GeV) the PDG mass. An energetic Σ⁰
+  rounded by `--keep-bits-p` to 1.1172–1.119 GeV is above it, but when Pythia picks Σ⁰ → Λe⁺e⁻
+  (0.5 %, threshold 1.1167 GeV) it finds no phase space, and the read stopped with "Pythia failed
+  to decay a 3212" (one of 1.8 million Σ⁰ of a p+p sample at 5.02 TeV). A hadron Pythia cannot
+  decay now gets the PDG mass and a second try, counted in `n_mass_reset`; all other decays are
+  the same as before. Python only, no rebuild. `tests/pyglacier/test_decays.py`.
+
 ## 1.4.0 (2026-12-22), tag `v1.4.0`
 
 ### New
