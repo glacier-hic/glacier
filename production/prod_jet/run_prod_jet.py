@@ -404,6 +404,9 @@ def parse_args() -> argparse.Namespace:
                         "times each of these (e.g. 0.5,2,4), on the same background")
     h.add_argument("--wake-scale-every", type=int, default=1, dest="wake_scale_every",
                    metavar="N", help="--wake-scales only for every N-th event (default 1: all)")
+    h.add_argument("--wake-background-map", action="store_true", dest="wake_background_map",
+                   help="--wake-record: also store each background's whole medium in coarse cells "
+                        "of about 1 fm (for models that see more than the droplets' surroundings)")
     h.add_argument("--wake-model", default=None, dest="wake_model", metavar="FILE",
                    help="the wake's hadrons from this trained model (pyglacier.wake_model) "
                         "instead of MUSIC_2 and iSS on its surface, which then do not run: "
@@ -902,6 +905,8 @@ def check_wake_record(a) -> None:
     if not a.wake_record:
         if a.wake_scales is not None or a.wake_scale_every != 1:
             sys.exit("run_prod_jet.py: --wake-scales and --wake-scale-every need --wake-record")
+        if a.wake_background_map:
+            sys.exit("run_prod_jet.py: --wake-background-map needs --wake-record")
         a.wake_scales = ()
         return
     if not a.hadrons_only:
@@ -1544,7 +1549,7 @@ def main() -> int:
         wake = WakeRecordWriter(
             stem + "_wake.h5", smooth_hadrons(hxml[0], pwriter.attrs["music_input"]),
             tau_delay=writer.liquefier_tau_delay, scales=a.wake_scales,
-            scale_every=a.wake_scale_every,
+            scale_every=a.wake_scale_every, background_map=a.wake_background_map,
             attrs={**provenance, "file_uuid": file_uuid, "hadronize_xml": hxml[0],
                    "music_input": pwriter.attrs["music_input"]})
 
@@ -1712,7 +1717,8 @@ def main() -> int:
         summary.update(wake_record=wake.path, wake_scales=list(a.wake_scales),
                        wake_scale_every=a.wake_scale_every,
                        wake_reruns_cut_off=wake.n_reruns_cut_off,
-                       wake_record_s_total=round(wake.seconds, 1))
+                       wake_record_s_total=round(wake.seconds, 1),
+                       **({"wake_background_map": True} if wake.background_map else {}))
     if modelled is not None:
         summary.update(wake_model=a.wake_model, wake_model_s_total=round(modelled.seconds, 2))
     if writer.bg_layout == "shared":

@@ -16,6 +16,8 @@ The file (HDF5), ``<stem>_wake.h5``::
     backgrounds/NNNNNN/   one per background (its bg_unit)
         hadrons           (group, pT, y, phi): mean counts per bin
         momentum          (E, px, py, pz) through its surface [GeV]
+        map, map_tau, map_x, map_y, map_eta     only with ``background_map``: the whole medium in
+                          coarse cells, (time, x, y, eta, 4), and the cells' centres
     events/NNNNNN/        one per jet event; attrs: the event record (bg_unit, pthat ...)
         droplets          (M, 8): tau, x, y, eta, E, px, py, pz, as given to MUSIC
         fluid             (M, 4): the background where each was made (fluid_columns)
@@ -51,7 +53,7 @@ from .liquefier_io import DROPLET_COLUMNS, FLUID_COLUMNS, droplet_fluid, droplet
 from .pair_h5 import _hit_grid_boundary
 from .showers import INITIATOR_COLUMNS
 
-__all__ = ["FORMAT", "MEDIUM_COLUMNS", "AROUND", "medium", "surface_momentum", "smooth_class",
+__all__ = ["FORMAT", "MEDIUM_COLUMNS", "AROUND", "MAP_STEP", "medium", "background_map", "surface_momentum", "smooth_class",
            "smooth_hadrons", "WakeRecordWriter"]
 
 FORMAT = "glacier/wake_record"
@@ -66,6 +68,8 @@ AROUND = np.concatenate([AROUND, AROUND / 2])
 Y_BIN, Y_POINTS = 0.25, 2
 #: spacing of the recorded times [fm/c]
 TAU_STEP = 0.2
+#: about the cells of the background map: tau [fm/c], x and y [fm], eta; whole cells of the grid
+MAP_STEP = (0.4, 1.0, 0.5)
 
 
 def _at(frame, grid, points):
@@ -123,6 +127,39 @@ def medium(frames, grid, rows, tau_delay, tau_step=TAU_STEP):
             np.stack(v, 1).astype(np.float32) for k, v in out.items()}
 
 
+def background_map(frames, grid, step=MAP_STEP):
+    """The whole background in coarse cells -> dict of map (T, X, Y, ETA, 4), map_tau, map_x,
+    map_y, map_eta (the cells' centres).  Of MEDIUM_COLUMNS the energy density is the mean over a
+    cell's grid points, the velocity their mean weighted with the energy density.  Half
+    precision.  ``frames``, ``grid`` as for :func:`medium`; ``step``: see MAP_STEP."""
+    every, *n = (max(1, int(round(s / d))) if d else 1 for s, d in
+                 zip((step[0], step[1], step[1], step[2]), (grid.dtau, grid.dx, grid.dy, grid.deta)))
+    starts = [np.arange(0, size, k) for size, k in zip((grid.nx, grid.ny, grid.neta), n)]
+
+    def cells(a):
+        for axis, at in enumerate(starts):
+            a = np.add.reduceat(a, at, axis=axis)
+        return a
+
+    points = cells(np.ones((grid.nx, grid.ny, grid.neta)))
+    eta = grid.eta_min + np.arange(grid.neta) * grid.deta
+    ch, sh = np.cosh(eta), np.sinh(eta)
+    times = range(0, len(frames), every)
+    out = np.empty((len(times),) + points.shape + (4,), np.float16)
+    for t, k in enumerate(times):
+        e, vx, vy, vz = np.moveaxis(np.asarray(frames[k], dtype=float), -1, 0)
+        boosted = np.where(e > 0, e / (ch - vz * sh), 0)                  # e u^t / u^tau
+        total = cells(e)
+        some = np.where(total > 0, total, 1)
+        out[t] = np.stack([total / points] + [cells(boosted * v) / some for v in
+                                              (vx, vy, vz * ch - sh)], -1)
+    centre = [low + d * (at + np.minimum(at + k, size) - 1) / 2 for low, d, at, k, size in
+              zip((grid.x_min, grid.y_min, grid.eta_min), (grid.dx, grid.dy, grid.deta), starts, n,
+                  (grid.nx, grid.ny, grid.neta))]
+    return {"map": out, "map_tau": grid.tau_min + grid.dtau * np.array(times),
+            **{f"map_{name}": c for name, c in zip(("x", "y", "eta"), centre)}}
+
+
 def surface_momentum(cells):
     """The four-momentum (E, px, py, pz) [GeV] through a surface (N, 32),
     particlize_h5.SURFACE_COLUMNS, shear and bulk stress included."""
@@ -160,10 +197,11 @@ def smooth_hadrons(hadronize_xml, music_input):
 class WakeRecordWriter:
     """Writes ``path``.  ``smooth``: surface cells -> mean hadron counts (:func:`smooth_hadrons`);
     ``attrs``: the production's root attributes; ``scales``: factors on the droplets' momenta,
-    applied to every ``scale_every``-th event."""
+    applied to every ``scale_every``-th event; ``background_map``: also store
+    :func:`background_map` of each background."""
 
     def __init__(self, path, smooth, *, tau_delay, attrs=None, scales=(), scale_every=1,
-                 tau_step=TAU_STEP):
+                 tau_step=TAU_STEP, background_map=False):
         import h5py
 
         self.path, self.smooth, self.tau_delay = str(path), smooth, float(tau_delay)
@@ -174,6 +212,7 @@ class WakeRecordWriter:
         if any(s <= 0 for s in self.scales):
             raise ValueError(f"scales must be > 0, got {self.scales}")
         self._bg, self._bg_unit, self._checked = None, None, False
+        self.background_map = bool(background_map)
         #: scaled reruns MUSIC stopped at the edge of its grid
         self.n_reruns_cut_off = 0
         self.f = h5py.File(self.path, "w")
@@ -186,6 +225,8 @@ class WakeRecordWriter:
                                  initiator_columns=list(INITIATOR_COLUMNS),
                                  medium_columns=list(MEDIUM_COLUMNS), around_offsets=AROUND,
                                  scales=self.scales, scale_every=self.scale_every))
+        if self.background_map:
+            self.f.attrs["background_map_step"] = MAP_STEP
         self.f.create_group("events")
         self.f.create_group("backgrounds")
 
@@ -207,7 +248,8 @@ class WakeRecordWriter:
             self._bg = (self.smooth(record["bg"]), surface_momentum(record["bg"]))
             self._bg_unit = unit
             self._put(self.f.create_group(f"backgrounds/{unit:06d}"),
-                      hadrons=self._bg[0].astype(np.float32), momentum=self._bg[1])
+                      hadrons=self._bg[0].astype(np.float32), momentum=self._bg[1],
+                      **(background_map(*framework_frames(bg)) if self.background_map else {}))
         if unit != self._bg_unit:
             raise RuntimeError(f"event {e} uses background {unit}, not {self._bg_unit}")
         liquefier = jet.get_liquefier()

@@ -15,7 +15,8 @@ stack was js-contrib's: its release notes are in
   `pyglacier.wake_record`): `<stem>_wake.h5` with, per jet event, the droplets, the background
   fluid along each droplet's way and the wake's mean hadrons without sampling noise
   (glacier-contrib's `SmoothHadrons`), in rapidity bins of 0.25. `--wake-scales`, `--wake-scale-every`: the jet leg
-  repeated on the same background with the droplets' four-momenta scaled. Off by default; the
+  repeated on the same background with the droplets' four-momenta scaled.
+  `--wake-background-map`: also the whole background in cells of about 1 fm. Off by default; the
   hadron files are identical with and without it.
 
 - **The wake from a trained model** (`run_prod_jet.py --hadrons-only --wake-model FILE`,
