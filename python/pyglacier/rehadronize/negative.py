@@ -244,7 +244,7 @@ def main(argv=None, config=None):
         sys.exit(f"negative_hadrons.py: {os.path.basename(a.jet_frag)} was made by Colorless, "
                  "which with take_recoil already hadronizes the holes itself (hadrons with "
                  "pstat -1 in the same file): the negative hadrons are for iColored jobs")
-    hf = HadronFile(a.jet_frag, decay_to=None)                   # as stored
+    hf = HadronFile(a.jet_frag, decay_to=None, _every_unit=True)                   # as stored
     if hf.tag != "jet_frag" or not hf.has_partons:
         sys.exit(f"negative_hadrons.py: {a.jet_frag} has no partons/ (run_prod_oo_isr.py --store-partons)")
     if not a.no_partners and not hf.has_hadronization_input:

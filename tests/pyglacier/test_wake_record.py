@@ -175,6 +175,19 @@ def test_writer(tmp_path):
         assert "scaled" not in f["events/000001"]
 
 
+def test_reruns_cut_off_at_the_grid_edge_are_flagged(tmp_path):
+    jet = _Jet(np.array([_row(0.6, 0, 0, 0), _row(0.8, 1, 0, 0)]))
+    big = 1.5 * jet.liq.rows[:, 4].sum()
+    jet.get_hit_grid_boundary = lambda: jet.liq.rows[:, 4].sum() > big
+    w = wr.WakeRecordWriter(tmp_path / "c_wake.h5", _Smooth(), tau_delay=0.5, scales=(0.5, 2))
+    msg = w.capture(_record(0, 0, jet, True), _bg(), jet)
+    w.close(True)
+    assert w.n_reruns_cut_off == 1 and "cut off at the grid's edge (flagged): x2," in msg
+    with h5py.File(tmp_path / "c_wake.h5") as f:
+        g = f["events/000000/scaled"]
+        assert g["x0.5"].attrs["jet_hit_boundary"] == 0 and g["x2"].attrs["jet_hit_boundary"] == 1
+
+
 def test_writer_refuses_another_jet_leg(tmp_path):
     jet = _Jet(np.array([_row(0.6, 0, 0, 0)]))
     rec = _record(0, 0, jet, True)

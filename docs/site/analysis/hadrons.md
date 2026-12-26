@@ -56,6 +56,16 @@ Events are numbered globally, in the sorted order of the files: `r.locate(g)` gi
 (file index, local event), `r.global_event(file, local)` the reverse, and `r.stems` lists the
 files.
 
+**Events MUSIC cut off are left out** (after 1.4.0). If an event's freeze-out surface reaches the
+transverse edge of MUSIC's grid, e.g. because the jet deposits energy far outside, MUSIC stops that
+event there. A part of the medium is then missing from its surface, and one such event can dominate
+the wake of a whole campaign. The jobs flag these events (`jet_hit_boundary`, `bg_hit_boundary` in
+`units/`), and the reader leaves them out with a warning: they get no global number, do not count
+in `r.n_events` and enter no average. `r.left_out()` lists them. `Hadrons.from_h5` and
+`HadronArray.from_h5` leave them out too; `JetEvents`, `HadronFile.sample_event` and `read_units`,
+which take the event's number in its file, stop with `CutOffEventError` (loop over
+`JetEvents.events()`; for `read_units` pass `whole_units(f, n)`).
+
 **What it checks on open:**
 
 - a hadron file whose recorded `source_uuid` is not its particlize file's `file_uuid` (renamed,

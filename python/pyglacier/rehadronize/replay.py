@@ -147,7 +147,8 @@ def hadronize_retry(core, module, inp, seed, max_reseed, label):
 
 
 #: event-record columns carried over from the source (when present), as rehadronize_colorless.py
-UNIT_KEYS = ("pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_sub", "parton_y_lead",
+UNIT_KEYS = ("jet_hit_boundary", "bg_hit_boundary",          # MUSIC cut the event off
+             "pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_sub", "parton_y_lead",
              "parton_y_sub", "glauber_b", "glauber_ncoll", "glauber_npart", "has_medium", "tau0_music",
              "sigma_gen", "sigma_err", "hydro_event", "hydro_ran", "reuse_index")
 #: file attributes carried over (the analyses' window weights and parton cut)
@@ -165,7 +166,7 @@ def compare_check(hf, check_writer, check_path, checked):
     from pyglacier.hadrons_h5 import HadronFile
 
     check_writer.close(complete=True)
-    with HadronFile(check_path, decay_to=None) as new:          # as stored, like the file
+    with HadronFile(check_path, decay_to=None, _every_unit=True) as new:          # as stored, like the file
         n_bad = 0
         for unit, seed, n_all, note in checked:
             old, d = hf.sample_event(unit, 0), new.sample_event(unit, 0)
@@ -277,7 +278,7 @@ def main(argv=None, config=None):
     if not getattr(core, "ICOLORED_HAS_INPUT_RECORD", False):
         sys.exit("rehadronize_jets.py: this PyJetscape has no hadronize_input (X-SCAPE "
                  "smash_ready or later)")
-    hf = HadronFile(a.jet_frag, decay_to=None)                   # as stored: input and --check reference
+    hf = HadronFile(a.jet_frag, decay_to=None, _every_unit=True)                   # as stored: input and --check reference
     if hf.tag != "jet_frag":
         sys.exit(f"rehadronize_jets.py: {a.jet_frag} is no jet_frag file")
     if not hf.has_hadronization_input:

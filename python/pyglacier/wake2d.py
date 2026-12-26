@@ -249,8 +249,17 @@ class Wake2D:
         self.close()
 
     def events(self):
-        """The recorded event numbers (units/unit of bulk_jet)."""
-        return [int(u) for u in self.units["unit"]]
+        """The recorded event numbers (units/unit of bulk_jet), without those a MUSIC run of
+        which stopped at the edge of its grid (hadrons_h5.cut_off; a warning names them)."""
+        from .hadrons_h5 import _warn_cut_off
+
+        ids = [int(u) for u in self.units["unit"]]
+        cut = {int(u) for f in self.files.values() if f.cut_off is not None and "unit" in f.units
+               for u in f.units["unit"][f.cut_off]}
+        if cut & set(ids):
+            _warn_cut_off(os.path.basename(self.stem), [f"event {e}" for e in ids if e in cut],
+                          len(ids), stacklevel=2)
+        return [e for e in ids if e not in cut]
 
     def info(self, event):
         """The event's units/ row of bulk_jet (eta_c, eta_var, bg_unit, pthat, ...)."""

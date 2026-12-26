@@ -46,7 +46,8 @@ and ``<campaign>_campaign.root`` (--campaign-file) with
 
     windows                       per pTHat window over all converted files: sigma_mb and
                                   its error (HadronFileReader.pthat_bin_sigma), acceptance,
-                                  n_events (with jet-leg hadrons; n_events_produced: all)
+                                  n_events (with jet-leg hadrons; n_events_produced: all
+                                  but those cut off, below)
                                   and weight_mb = sigma_mb / n_events, the weight of one
                                   event of that window in a cross-section-weighted sum
                                   over windows
@@ -67,6 +68,9 @@ and ``<campaign>_campaign.root`` (--campaign-file) with
 - **Writer.**  --writer auto (default) uses ROOT (PyROOT) for the hadron ntuples when it
   imports, uproot otherwise; the small tables are always written by uproot.  See
   tools/root_export/README.md for sizes and speeds.
+- **Events MUSIC cut off.**  An event that MUSIC stopped at the edge of its grid
+  (jet_hit_boundary, bg_hit_boundary) keeps its row in ``events``, with no samples
+  (n_samples_jet ... 0), like an event with an empty surface: its hadrons are not exported.
 - **Memory.**  ~80 B per hadron of the largest tag while it is converted: ~3.5 GB for a
   15-event file at 400 oversamples.
 - **Statistics.**  Oversamples of one event, and the events of one background, are not
@@ -285,7 +289,7 @@ def event_table(stem, tags):
     import h5py
 
     from pyglacier import h5_compression  # noqa: F401
-    from pyglacier.hadrons_h5 import INITIATOR_COLUMNS
+    from pyglacier.hadrons_h5 import INITIATOR_COLUMNS, cut_off
 
     src = event_file(stem)
     hadrons_only = not src.endswith("_particlize.h5")
@@ -339,6 +343,8 @@ def event_table(stem, tags):
         name = TAG_NAME[t]
         key = cols["bg_unit"] if t == "bulk_bg" else cols["event"]
         n_s = dict(zip(units["unit"].tolist(), units["n_samples"].tolist()))
+        if t != "bulk_bg" and (cut := cut_off(cols)) is not None:
+            n_s.update((int(e), 0) for e in cols["event"][cut])   # not exported (load_columns)
         seed = dict(zip(units["unit"].tolist(), units["seed"].tolist()))
         cols[f"n_samples_{name}"] = np.array([n_s.get(int(u), 0) for u in key], np.int32)
         cols[f"seed_{name}"] = np.array([seed.get(int(u), -1) for u in key], np.int64)
@@ -554,9 +560,10 @@ def write_campaign(path, stems, outs, settings):
     from pyglacier.hadrons_h5 import HadronFileReader
 
     with HadronFileReader(stems) as r:
+        n_file = np.array([f["nevents"] for f in r._files], np.int64)    # rows of its events
         files = {"file_index": np.arange(r.n_files, dtype=np.int32),
-                 "n_events": np.array([f["nevents"] for f in r._files], np.int32),
-                 "event_offset": np.asarray(r._offsets[:-1], np.int64),
+                 "n_events": n_file.astype(np.int32),
+                 "event_offset": np.cumsum(n_file) - n_file,
                  "prod_seed": np.array([int(f["seed"]) if f["seed"] is not None else -1
                                         for f in r._files], np.int64),
                  "n_backgrounds": np.array([len(np.unique(f["bg_unit"]))

@@ -112,13 +112,16 @@ class HadronArray:
         import h5py
 
         from . import h5_compression  # noqa: F401  (the Blosc filter)
-        from .hadrons_h5 import FORMAT, _read_units, check_decay_to
+        from .hadrons_h5 import (FORMAT, _flag_table, _n_units, _read_units, _whole_units,
+                                 check_decay_to)
 
         with h5py.File(path, "r") as f:
             if f.attrs.get("format") != FORMAT:
                 raise ValueError(f"{path}: not a {FORMAT} file")
             attrs = dict(f.attrs)
             names = ["pid", "pstat", "p"] + (["x"] if "x" in f["hadrons"] else [])
+            # without the events MUSIC cut off at the edge of its grid (hadrons_h5.cut_off)
+            units = _whole_units(path, _flag_table(f), units, _n_units(f))
             data, so, uo, table = _read_units(f, units, names)
         info = {"unit_offsets": uo, "units": table, "attrs": attrs, "path": str(path),
                 "decay_level": None}

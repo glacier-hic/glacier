@@ -30,6 +30,10 @@ The file (HDF5), ``<stem>_wake.h5``::
         momentum          (E, px, py, pz) of the wake: the surfaces' difference [GeV]
         scaled/xS/        wake, momentum with the droplets' four-momenta times S
 
+``jet_hit_boundary`` = 1 (attribute of an event's group, and of a ``scaled/xS`` for that rerun):
+MUSIC stopped this run at the edge of its grid, a part of the medium is missing and the wake is
+wrong: leave it out (likewise ``bg_hit_boundary`` of an event, for all its runs).
+
 An event's group is complete when it has the attribute ``written``.  The medium columns are the
 energy density [GeV/fm^3] and the velocity relative to the Bjorken flow at that eta, (u^x, u^y,
 tau u^eta) / u^tau: the same at every rapidity, and smooth between the cells, which the lab
@@ -44,6 +48,7 @@ import numpy as np
 
 from .bulk_sources import framework_frames
 from .liquefier_io import DROPLET_COLUMNS, FLUID_COLUMNS, droplet_fluid, droplets
+from .pair_h5 import _hit_grid_boundary
 from .showers import INITIATOR_COLUMNS
 
 __all__ = ["FORMAT", "MEDIUM_COLUMNS", "AROUND", "medium", "surface_momentum", "smooth_class",
@@ -169,6 +174,8 @@ class WakeRecordWriter:
         if any(s <= 0 for s in self.scales):
             raise ValueError(f"scales must be > 0, got {self.scales}")
         self._bg, self._bg_unit, self._checked = None, None, False
+        #: scaled reruns MUSIC stopped at the edge of its grid
+        self.n_reruns_cut_off = 0
         self.f = h5py.File(self.path, "w")
         self.f.attrs.update(dict(attrs or {}, format=FORMAT, format_version=FORMAT_VERSION,
                                  complete=False, tau_delay=self.tau_delay,
@@ -214,6 +221,7 @@ class WakeRecordWriter:
         self._put(g, droplets=rows, fluid=fluid, initiators=record["initiators"],
                   **medium(frames, grid, rows, self.tau_delay, self.tau_step))
         self._wake(g, record["jet"])
+        cut = []
         scaled = bool(self.scales) and len(rows) > 0 and e % self.scale_every == 0
         if scaled:
             sources = np.c_[rows, fluid]
@@ -223,7 +231,14 @@ class WakeRecordWriter:
                                        "gives another surface")
                 self._checked = True
             for s in self.scales:
-                self._wake(g.create_group(f"scaled/x{s:g}"), self._rerun(jet, sources, s))
+                run = g.create_group(f"scaled/x{s:g}")
+                self._wake(run, self._rerun(jet, sources, s))
+                hit = _hit_grid_boundary(jet)
+                if hit is not None:
+                    run.attrs["jet_hit_boundary"] = int(hit)
+                if hit:
+                    cut.append(s)
+            self.n_reruns_cut_off += len(cut)
         g.attrs["written"] = True
         self.n_events += 1
         self.f.flush()
@@ -231,6 +246,8 @@ class WakeRecordWriter:
         self.seconds += dt
         return (f"{len(rows)} droplets, deposit {rows[:, 4].sum():.1f} GeV, wake "
                 f"{g['momentum'][0]:.1f} GeV" + (f", scaled {self.scales}" if scaled else "")
+                + (f", cut off at the grid's edge (flagged): x{', x'.join(f'{s:g}' for s in cut)}"
+                   if cut else "")
                 + f", in {dt:.1f} s")
 
     def _wake(self, group, cells):

@@ -50,7 +50,8 @@ CONFIG = config_dir()
 #: event-record columns carried over (when the source has them); bg_unit (the event's bulk unit),
 #: n_cells_bg and n_showers as run_prod_jet_single.py writes them, so that HadronFileReader pairs the new
 #: jet file with the job's bulk file (<stem>_hadrons_bulk_bg.h5 in the same folder)
-UNIT_KEYS = ("pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_sub", "parton_y_lead",
+UNIT_KEYS = ("jet_hit_boundary", "bg_hit_boundary",          # MUSIC cut the event off
+             "pthat", "pthat_bin", "event_weight", "parton_pt_lead", "parton_pt_sub", "parton_y_lead",
              "parton_y_sub", "glauber_b", "glauber_ncoll", "glauber_npart", "has_medium", "tau0_music",
              "sigma_gen", "sigma_err", "hydro_event", "hydro_ran", "reuse_index", "bg_unit", "n_cells_bg",
              "n_showers")

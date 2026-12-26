@@ -537,6 +537,10 @@ guide, [`README_OO.md`](README_OO.md), has a campaign loader, the weights and re
 
 ### Bad runs
 
+Events that MUSIC stopped at the edge of its grid (`{bg,jet}_hit_boundary`) are left out by the
+readers of `pyglacier.hadrons_h5` and by the ROOT and HepMC3 converters, with a warning. An
+analysis that reads the HDF5 arrays itself must do that too (`hadrons_h5.cut_off(units)`).
+
 Two rare failures show up in the data, not in the logs. Check for them before an analysis:
 
 - **A leg that never froze out** (a MUSIC4GPU stall, seen in one job of the gridnorm
