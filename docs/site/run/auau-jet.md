@@ -400,6 +400,9 @@ or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a 
 more, and a scaled jet leg that and the hydro's time; the first job on a machine also makes a table of the
 decays, once, in one to two minutes. The file grows by about 0.5 MB per event and 0.25 MB per scaled leg. The layout: `pyglacier.wake_record`.
 
+`--wake-background-map` also stores each background's whole medium, averaged over cells of about 1 fm, 0.5 in
+rapidity and every 0.4 fm/c (1 to 2 MB per background). It is off by default: today's models do not use it.
+
 #### The wake from a trained model (`--wake-model`)
 
 With `--hadrons-only`, `--wake-model FILE` leaves out the second hydro run and iSS on its surface.

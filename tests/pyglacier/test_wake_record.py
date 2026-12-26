@@ -70,6 +70,28 @@ def test_medium_outside_the_grid():
     assert m["path"][0, -1, 0] < 10.6                      # stops where the fluid ends
 
 
+def test_background_map():
+    vr, rapidity = 0.5, lambda eta: 1.2 * eta
+    m = wr.background_map(_frames(vr, rapidity), GRID, step=(0.4, 1.0, 0.5))
+    # 41 points of 0.5 fm in pairs, the last alone; 33 of 0.25 likewise; every 8th frame
+    assert m["map"].shape == (13, 21, 21, 17, 4) and m["map"].dtype == np.float16
+    assert np.allclose(m["map_tau"], 0.5 + 0.4 * np.arange(13))
+    assert np.allclose(m["map_x"][[0, 1, -1]], [-9.75, -8.75, 10])
+    assert np.allclose(m["map_eta"][[0, -1]], [-3.875, 4])
+    x, y, eta = np.meshgrid(m["map_x"], m["map_y"], m["map_eta"], indexing="ij")
+    assert np.allclose(m["map"][3, ..., 0], 50 + x + 2 * y + 3 * eta, rtol=1e-3)
+    # the last cells hold one point: the velocities there are exact
+    e1 = eta[0, 0, -1]
+    assert np.allclose(m["map"][0, -1, -1, -1, 1:],
+                       [vr / np.cosh(rapidity(e1) - e1), 0, np.tanh(rapidity(e1) - e1)], atol=1e-3)
+    # weighted with the energy density, and no fluid gives zeros
+    f = np.zeros((GRID.nx, GRID.ny, GRID.neta, 4))
+    f[0, 0, 0], f[1, 0, 0] = [3, 0.4 / np.cosh(-4), 0, np.tanh(-4)], [1, 0, 0, np.tanh(-4)]
+    c = wr.background_map([f], GRID, step=(0.4, 1.0, 0.5))["map"][0]
+    assert np.allclose(c[0, 0, 0], [4 / 8, 0.3, 0, c[0, 0, 0, 3]], atol=1e-3)
+    assert np.all(c[1:] == 0)
+
+
 def _cells(n=1, **kw):
     from pyglacier.particlize_h5 import SURFACE_COLUMNS
     c = np.zeros((n, len(SURFACE_COLUMNS)), np.float32)
@@ -175,6 +197,24 @@ def test_writer(tmp_path):
         assert "scaled" not in f["events/000001"]
 
 
+def test_writer_stores_the_background_map_only_when_asked(tmp_path):
+    for name, option in (("off", {}), ("on", {"background_map": True})):
+        jet = _Jet(np.array([_row(0.6, 0, 0, 0)]))
+        w = wr.WakeRecordWriter(tmp_path / f"{name}_wake.h5", _Smooth(), tau_delay=0.5, **option)
+        w.capture(_record(0, 0, jet, True), _bg(), jet)
+        w.capture(_record(1, 0, jet, False), _bg(), jet)
+        w.close(True)
+    with h5py.File(tmp_path / "off_wake.h5") as off, h5py.File(tmp_path / "on_wake.h5") as on:
+        assert set(off["backgrounds/000000"]) == {"hadrons", "momentum"}
+        assert "background_map_step" not in off.attrs
+        g = on["backgrounds/000000"]
+        assert set(g) == {"hadrons", "momentum", "map", "map_tau", "map_x", "map_y", "map_eta"}
+        assert g["map"].shape[:-1] == tuple(len(g[f"map_{k}"]) for k in ("tau", "x", "y", "eta"))
+        assert np.all(g["map"][..., 0] == 1)
+        for k in off["events/000000"]:
+            assert np.array_equal(off["events/000000"][k], on["events/000000"][k])
+
+
 def test_reruns_cut_off_at_the_grid_edge_are_flagged(tmp_path):
     jet = _Jet(np.array([_row(0.6, 0, 0, 0), _row(0.8, 1, 0, 0)]))
     big = 1.5 * jet.liq.rows[:, 4].sum()
@@ -221,7 +261,9 @@ def test_options(monkeypatch):
     a = check("--hadrons-only", "--wake-record", "--wake-scales", "0.5,2,4", "--wake-scale-every",
               "4")
     assert a.wake_scales == (0.5, 2.0, 4.0) and a.wake_scale_every == 4
-    for bad in (["--wake-record"], ["--wake-scales", "2"],
+    assert not a.wake_background_map
+    assert check("--hadrons-only", "--wake-record", "--wake-background-map").wake_background_map
+    for bad in (["--wake-record"], ["--wake-scales", "2"], ["--wake-background-map"],
                 ["--hadrons-only", "--wake-record", "--no-deposit"],
                 ["--hadrons-only", "--wake-record", "--wake-scales", "0,2"],
                 ["--hadrons-only", "--wake-record", "--wake-scales", "x"],
