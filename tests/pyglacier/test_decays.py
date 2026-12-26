@@ -168,6 +168,44 @@ def test_mass_below_the_decay_threshold_reset(standard):
     np.testing.assert_array_equal(out["decayed"]["p"][0], ok[0])
 
 
+@pytest.mark.parametrize("backend", ["auto", "pythia8"])
+def test_mass_just_above_a_rare_channels_threshold(backend):
+    """A Sigma0 rounded to 1.1172 GeV, above Lambda gamma and barely above Lambda e+ e-: when
+    Pythia picks the latter (0.5 %) it finds no phase space.  That hadron gets the PDG mass and
+    decays, the others stay as they are (before: Pythia failed to decay a 3212)."""
+    dec = Decayer("standard", backend=backend)
+    s0 = np.array([32.15625, 22.1640625, -17.921875, 14.84375])          # keep_bits p 12
+    m = np.sqrt(s0[0] ** 2 - (s0[1:] ** 2).sum())
+    assert m == pytest.approx(1.11724, abs=1e-5) and m > dec._m_threshold(3212)
+
+    def fails(seed):
+        try:
+            dec._backend.run(np.array([3212], np.int32), s0[None], np.array([m]), np.zeros((1, 4)),
+                             np.array([seed]), False)
+        except RuntimeError:
+            return True
+        return False
+
+    from pyglacier.decays import hadron_seeds
+    pid, p, _ = _hadrons([111, 221, 311, 3212, 111], seed=21)
+    pid, p = np.insert(pid, 2, 3212), np.insert(p, 2, s0, axis=0)
+    seed = next(s for s in range(1, 5000) if fails(int(hadron_seeds(s, pid, p)[2])))
+    out = dec.decay(pid, p, seed=seed, vertices=False)
+    assert out["n_mass_reset"] == 1
+    d, f = out["decayed"], out["final"]
+    k = np.flatnonzero(d["origin"] == 2)[0]
+    assert np.sqrt(d["p"][k, 0] ** 2 - (d["p"][k, 1:] ** 2).sum()) == pytest.approx(dec._backend.m0(3212), rel=1e-9)
+    assert sorted(f["pid"][f["parent"] == k].tolist()) == [-11, 11, 3122]
+    np.testing.assert_array_equal(d["p"][k, 1:], s0[1:])                 # p kept
+    np.testing.assert_allclose(f["p"][f["parent"] == k].sum(0), d["p"][k], rtol=1e-9, atol=1e-9)
+    # the other hadrons: as from a sample without it
+    keep = np.arange(len(pid)) != 2
+    ref = dec.decay(pid[keep], p[keep], seed=seed, vertices=False)
+    assert ref["n_mass_reset"] == 0
+    np.testing.assert_array_equal(f["p"][f["origin"] != 2], ref["final"]["p"])
+    np.testing.assert_array_equal(f["pid"][f["origin"] != 2], ref["final"]["pid"])
+
+
 def test_thresholds_the_same_in_both_backends():
     core = Decayer("standard", backend="auto")
     if core.backend != "core":

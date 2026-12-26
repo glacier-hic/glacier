@@ -428,6 +428,23 @@ class Decayer:
             self._decays_cache[a] = r
         return r
 
+    def _reset_failing(self, pid, p, m, m0, x, seeds, vertices) -> int:
+        """After a failed run: the hadrons Pythia cannot decay get the PDG mass (p, m changed in
+        place) -> how many.  A mass just above the threshold of a rarer channel (a rounded
+        Sigma0 at 1.1172 GeV, Lambda e+ e-) leaves Pythia no phase space when it picks that
+        channel.  Each hadron decays in its own event with its own seed, so the others' decays
+        stay the same.  One that fails with the PDG mass too raises in the second run."""
+        n = 0
+        for i in range(len(pid)):
+            one = slice(i, i + 1)
+            try:
+                self._backend.run(pid[one], p[one], m[one], x[one], seeds[one], vertices)
+            except RuntimeError:
+                m[i] = m0[i]
+                p[i, 0] = np.sqrt(np.sum(p[i, 1:] ** 2) + m0[i] ** 2)
+                n += 1
+        return n
+
     def decay(self, pid, p, x=None, pstat=None, seed: int = 1, vertices: bool = True) -> dict:
         """Decay one sample's hadrons.  pid (n,), p (n, 4) [E, px, py, pz] GeV, x (n, 4)
         [t, x, y, z] fm or None (= the origin), pstat (n,) or None.  vertices=False skips
@@ -474,8 +491,12 @@ class Decayer:
                 m[bad] = m0[bad]
                 gp[bad, 0] = np.sqrt(np.sum(gp[bad, 1:] ** 2, axis=1) + m0[bad] ** 2)
             seeds = hadron_seeds(seed, pid[go], p[go])     # from the momenta as given
-            r_pid, r_mot, r_fin, r_p, r_x, r_xd = self._backend.run(pid[go], gp, m, x[go], seeds,
-                                                                    vertices)
+            try:
+                rec = self._backend.run(pid[go], gp, m, x[go], seeds, vertices)
+            except RuntimeError:
+                n_reset += self._reset_failing(pid[go], gp, m, m0, x[go], seeds, vertices)
+                rec = self._backend.run(pid[go], gp, m, x[go], seeds, vertices)
+            r_pid, r_mot, r_fin, r_p, r_x, r_xd = rec
             nr = len(r_pid)
             # root input row of every record entry (mothers precede their daughters)
             anc = np.arange(nr)
