@@ -139,6 +139,23 @@ def test_check_refuses_other_settings(path):
     assert wm.response_settings(ET.fromstring(same)) == SETTINGS["response"]
 
 
+@pytest.mark.parametrize("system, fine", [
+    ("Au+Au 200 GeV, b in [0.0, 13.29] fm", True), ("Au+Au 200 GeV, b in [0.0, 4.7] fm", True),
+    ("Au+Au 200 GeV, b in [0, 4.70] fm", True), ("Au+Au 200 GeV, b in [9.40, 13.290] fm", True),
+    ("Au+Au 200 GeV, b in [9.4, 14.86] fm", False), ("Au+Au 200 GeV, b in [13.3, 14.0] fm", False),
+    ("Pb+Pb 5020 GeV, b in [0.0, 4.7] fm", False), ("Au+Au 62.4 GeV, b in [0.0, 4.7] fm", False),
+    ("Au+Au 200 GeV", False), (None, False)])
+def test_impact_parameters_inside_the_training(system, fine):
+    assert wm.inside(system, "Au+Au 200 GeV, b in [0.0, 13.29] fm") is fine
+
+
+def test_check_accepts_a_centrality_inside(path):
+    model = wm.WakeModel(path)
+    assert model.check(dict(SETTINGS, system="Au+Au 200 GeV, b in [2.0, 4.0] fm")) == ([], [], [])
+    _, untested, _ = model.check(dict(SETTINGS, system="Au+Au 200 GeV, b in [4.7, 6.6] fm"))
+    assert len(untested) == 1
+
+
 def test_not_a_wake_model(tmp_path):
     torch = pytest.importorskip("torch")
     f = tmp_path / "x.pt"

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import time
 
 import numpy as np
@@ -68,6 +69,15 @@ def response_settings(root):
             return text
 
     return json.dumps({k: value(v) for k, v in out.items()}, sort_keys=True)
+
+
+def inside(have, want):
+    """Whether the system ``have``, "Au+Au 200 GeV, b in [0.0, 4.7] fm", is the one of ``want`` with
+    its impact parameters all inside those of ``want``."""
+    h, w = (re.fullmatch(r"(.*\bb in \[)([\d.]+), ([\d.]+)(\].*)", str(s)) for s in (have, want))
+    if not h or not w or (h[1], h[4]) != (w[1], w[4]):
+        return False
+    return (float(w[2]) - 1e-6 <= float(h[2]) <= float(h[3]) <= float(w[3]) + 1e-6)
 
 
 def refine(counts, fine_y=FINE_Y, fine_phi=FINE_PHI):
@@ -138,7 +148,8 @@ class WakeModel:
 
     def check(self, provenance):
         """What of the job's settings differs from the training's -> (refused, only outside the
-        range the model was tested in, only worth a warning), lists of messages."""
+        range the model was tested in, only worth a warning), lists of messages.  Any impact
+        parameters inside the training's are fine."""
         bad, untested, notes = [], [], []
         for key in CHECKED + WARN:
             want = self.settings["trained_on"].get(key)
@@ -146,7 +157,8 @@ class WakeModel:
                 continue
             have = provenance.get(key)
             same = (np.isclose(float(have), float(want)) if isinstance(want, (int, float))
-                    and have is not None else str(have) == str(want))
+                    and have is not None else str(have) == str(want)
+                    or key == "system" and inside(have, want))
             if not same:
                 to = notes if key in WARN else untested if key in RANGE else bad
                 to.append(f"{key}: {have}, trained with {want}")
