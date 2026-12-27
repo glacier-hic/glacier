@@ -418,8 +418,12 @@ count with weight −1 ([how to read it](../analysis/hadrons.md#a-modelled-wake)
 are the same as without the model, for the same seed.
 
 - The file carries the settings of its training. A job with another EOS, freeze-out temperature,
-  viscosity or liquefier is refused; another collision system or pT̂ range, or impact parameters
-  outside the training's, only with `--wake-model-anyway`. Any centrality inside the trained range is fine. Other cell sizes of the hydro only give a warning.
+  viscosity or liquefier is refused. Any centrality inside the trained range is fine; one outside it, another
+  collision system or another generator of the jets (`--hard`) needs `--wake-model-untested`.
+- Another pT̂ range or other cell sizes of the hydro only give a warning. The model sees the deposits and the
+  medium, not pT̂; the README of the model file says where it was tested.
+- `wake_model_outside`, an attribute of the wake's file and an entry of the job's `.json`, lists all these differences
+  (`[]`: none).
 - It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
 - It ends at pT = 4 GeV and \|y\| = 4, and its hadrons have no positions.
 - It needs PyTorch. The models are made in glacier-hic/glacier-ml-wake.

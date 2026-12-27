@@ -38,7 +38,9 @@ PSTAT, PSTAT_NEGATIVE = 11, -1
 FINE_Y, FINE_PHI = 5, 4
 #: the provenance a job must share with the training events
 CHECKED = ("system", "eos", "T_fo", "response", "prod_hard")
-#: of those, what only limits where the model was tested: --wake-model-anyway accepts another
+#: of those, what only limits where the model was tested: --wake-model-untested accepts another.  The
+#: same generator with other jets (pTHat, cuts) is only a warning: the model sees the deposits and
+#: the medium, and their size hardly depends on pTHat
 RANGE = ("system", "prod_hard")
 #: what may differ with a warning: the wake hardly depends on the hydro's cells while they are
 #: as fine as in the training
@@ -149,7 +151,8 @@ class WakeModel:
     def check(self, provenance):
         """What of the job's settings differs from the training's -> (refused, only outside the
         range the model was tested in, only worth a warning), lists of messages.  Any impact
-        parameters inside the training's are fine."""
+        parameters inside the training's are fine; other jets of the same generator are worth a
+        warning."""
         bad, untested, notes = [], [], []
         for key in CHECKED + WARN:
             want = self.settings["trained_on"].get(key)
@@ -160,7 +163,9 @@ class WakeModel:
                     and have is not None else str(have) == str(want)
                     or key == "system" and inside(have, want))
             if not same:
-                to = notes if key in WARN else untested if key in RANGE else bad
+                generator = [(str(v).split() or [""])[0] for v in (have, want)]
+                note = key in WARN or key == "prod_hard" and generator[0] == generator[1]
+                to = notes if note else untested if key in RANGE else bad
                 to.append(f"{key}: {have}, trained with {want}")
         return bad, untested, notes
 
