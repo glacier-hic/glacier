@@ -156,6 +156,17 @@ def test_check_accepts_a_centrality_inside(path):
     assert len(untested) == 1
 
 
+@pytest.mark.parametrize("hard, where", [
+    ("PythiaGun pTHat 10-20 GeV", 2), ("PythiaGun pTHat 50-70 GeV, leading parton |y| < 0.6", 2),
+    ("PGun pT 50 GeV", 1), (None, 1)])
+def test_other_jets(path, hard, where):
+    """a warning for the same generator, the option for another one"""
+    model = wm.WakeModel(path)
+    model.settings["trained_on"]["prod_hard"] = "PythiaGun pTHat 50-70 GeV"
+    found = model.check(dict(SETTINGS, prod_hard=hard))
+    assert [len(f) for f in found] == [int(i == where) for i in range(3)]
+
+
 def test_not_a_wake_model(tmp_path):
     torch = pytest.importorskip("torch")
     f = tmp_path / "x.pt"
@@ -271,7 +282,7 @@ def test_options(path):
 
     def args(**kw):
         return SimpleNamespace(**dict(
-            wake_model=str(path), wake_model_anyway=False, hadrons_only=True, no_deposit=False,
+            wake_model=str(path), wake_model_untested=False, hadrons_only=True, no_deposit=False,
             hard="pythia", wake_record=False, correlated=False, extra_hard=False, surface="none",
             decay_level="base", write_particlize="both", music2_restart=True) | kw)
 
@@ -285,11 +296,13 @@ def test_options(path):
         with pytest.raises(SystemExit, match="wake-model"):
             rpj.check_wake_model(args(**bad))
     with pytest.raises(SystemExit, match="needs --wake-model"):
-        rpj.check_wake_model(args(wake_model=None, wake_model_anyway=True))
+        rpj.check_wake_model(args(wake_model=None, wake_model_untested=True))
     a, root = args(), ET.fromstring(XML)
     assert rpj.open_wake_model(a, SETTINGS, root).settings["trained_on"] == SETTINGS
     with pytest.raises(SystemExit, match="not trained for this job.*Pb"):
         rpj.open_wake_model(a, dict(SETTINGS, system="Pb+Pb"), root)
-    rpj.open_wake_model(args(wake_model_anyway=True), dict(SETTINGS, system="Pb+Pb"), root)
+    assert rpj.open_wake_model(a, SETTINGS, root).outside == []
+    model = rpj.open_wake_model(args(wake_model_untested=True), dict(SETTINGS, system="Pb+Pb"), root)
+    assert len(model.outside) == 1 and "Pb+Pb" in model.outside[0]
     with pytest.raises(SystemExit, match="other settings.*T_fo"):
-        rpj.open_wake_model(args(wake_model_anyway=True), dict(SETTINGS, T_fo=0.14), root)
+        rpj.open_wake_model(args(wake_model_untested=True), dict(SETTINGS, T_fo=0.14), root)

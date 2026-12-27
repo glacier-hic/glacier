@@ -413,9 +413,10 @@ def parse_args() -> argparse.Namespace:
                         "writes <stem>_hadrons_bulk_wake.h5 (signed hadrons, the wake alone) "
                         "in place of bulk_jet. Needs --hadrons-only and PyTorch; refuses a job "
                         "with other physics settings than the model's training")
-    h.add_argument("--wake-model-anyway", action="store_true", dest="wake_model_anyway",
-                   help="--wake-model also for a collision system or a pTHat range the model "
-                        "was not trained in")
+    h.add_argument("--wake-model-untested", action="store_true", dest="wake_model_untested",
+                   help="--wake-model also where the model was not tested: another collision "
+                        "system, a centrality outside the training's, another generator of the "
+                        "jets (another pTHat range only gives a warning)")
     p.add_argument("--dry-run", action="store_true", dest="dry_run",
                    help="check the XML and grid, write the job XML, print the plan; do not run")
     jswd.add_seed_args(p, "3dMCGlauber, Pythia, Matter/LBT")
@@ -925,8 +926,8 @@ def check_wake_record(a) -> None:
 def check_wake_model(a) -> None:
     """--wake-model: what it needs and excludes; after check_hadrons_only (sys.exit)."""
     if not a.wake_model:
-        if a.wake_model_anyway:
-            sys.exit("run_prod_jet.py: --wake-model-anyway needs --wake-model")
+        if a.wake_model_untested:
+            sys.exit("run_prod_jet.py: --wake-model-untested needs --wake-model")
         return
     if not a.hadrons_only:
         sys.exit("run_prod_jet.py: --wake-model needs --hadrons-only")
@@ -955,9 +956,10 @@ def open_wake_model(a, provenance, root):
     if bad:
         sys.exit("run_prod_jet.py: --wake-model was trained with other settings: "
                  + "; ".join(bad))
-    if untested and not a.wake_model_anyway:
+    if untested and not a.wake_model_untested:
         sys.exit("run_prod_jet.py: --wake-model was not trained for this job: "
-                 + "; ".join(untested) + " (--wake-model-anyway to use it there)")
+                 + "; ".join(untested) + " (--wake-model-untested to use it there)")
+    model.outside = untested + notes                           # kept in the wake's file
     for msg in untested + notes:
         print(f"run_prod_jet.py: WARNING -- --wake-model outside its training: {msg}",
               file=sys.stderr)
@@ -1133,7 +1135,8 @@ class HadronsOnly:
                 n = a.oversample
             if modelled:
                 extra.update(wake_model=a.wake_model,
-                             wake_model_settings=json.dumps(self.model.settings))
+                             wake_model_settings=json.dumps(self.model.settings),
+                             wake_model_outside=json.dumps(self.model.outside))
             self.outs[t] = f"{stem}_hadrons_{t}.h5"
             ppath = (f"{stem}_hadrons_{PRIMARY_OF[t]}.h5"
                      if t in PRIMARY_OF and a.keep_primaries_n > 0 else None)
@@ -1720,7 +1723,8 @@ def main() -> int:
                        wake_record_s_total=round(wake.seconds, 1),
                        **({"wake_background_map": True} if wake.background_map else {}))
     if modelled is not None:
-        summary.update(wake_model=a.wake_model, wake_model_s_total=round(modelled.seconds, 2))
+        summary.update(wake_model=a.wake_model, wake_model_outside=model.outside,
+                       wake_model_s_total=round(modelled.seconds, 2))
     if writer.bg_layout == "shared":
         summary["bg_layout"] = "shared"
     if a.trigger_kind != "none":

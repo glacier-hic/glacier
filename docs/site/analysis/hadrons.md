@@ -235,6 +235,7 @@ missing ones, which the background has and the event has not.
 - `r.jet_event(e, k)` is a sample of the background plus the wake's hadrons (`origin` 3) and the fragments.
   **Subtract the ones with `pstat` < 0 yourself**, e.g. from the jets they fall into, as for the
   medium's holes.
+- The file's attribute `wake_model_outside` lists where the job differs from the model's training (`[]`: nowhere).
 
 ## 5. pT̂ windows and cross sections
 
