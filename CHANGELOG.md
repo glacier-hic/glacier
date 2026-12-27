@@ -24,7 +24,8 @@ stack was js-contrib's: its release notes are in
   that gives the wake's hadrons from the droplets and the background. Writes
   `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: signed hadrons, those with `pstat` < 0
   count with weight −1. `HadronFileReader`, `JetEvents`, the ROOT and the HepMC3 converter read
-  it. The model file refuses a job with other physics settings than its training. Jets, fragments
+  it. The model file refuses a job with other physics settings than its training; any impact
+  parameters inside the trained range are accepted. Jets, fragments
   and background of a seed are the same with and without it. Needs PyTorch; the models come from
   glacier-hic/glacier-ml-wake.
 
