@@ -137,6 +137,26 @@ def test_check_refuses_other_settings(path):
     # numbers compare as numbers, how MUSIC runs does not matter
     same = XML.replace("1.0<", "1<").replace("<beastMode>1", "<beastMode>0")
     assert wm.response_settings(ET.fromstring(same)) == SETTINGS["response"]
+    # a job without the settings is refused
+    assert model.check({k: v for k, v in SETTINGS.items() if k != "response"})[0]
+
+
+def test_check_only_warns_about_the_liquefiers_cell_sizes(path):
+    """X-SCAPE only prints them; its time step and its physics are refused."""
+    def response(**settings):
+        tags = "".join(f"<{k}> {v} </{k}>" for k, v in settings.items())
+        return wm.response_settings(ET.fromstring(XML.replace("<tau_delay>", tags + "<tau_delay>")))
+
+    model, trained = wm.WakeModel(path), dict(dtau=0.02, dx=0.3, dy=0.3, deta=0.2)
+    model.settings["trained_on"]["response"] = response(**trained)
+    for change, n_bad, n_notes in ((dict(), 0, 0), (dict(dx=0.2, dy=0.2, deta=0.1), 0, 3),
+                                   (dict(dtau=0.01), 1, 0), (dict(d_diff=0.04), 1, 0),
+                                   (dict(dx=0.2, dtau=0.01), 1, 1)):
+        bad, untested, notes = model.check(dict(SETTINGS, response=response(**{**trained,
+                                                                               **change})))
+        assert (len(bad), untested, len(notes)) == (n_bad, [], n_notes), change
+    assert bad == ["response: liquefier/dtau 0.01, trained with 0.02"]
+    assert notes == ["response: liquefier/dx 0.2, trained with 0.3"]
 
 
 @pytest.mark.parametrize("system, fine", [
@@ -306,3 +326,137 @@ def test_options(path):
     assert len(model.outside) == 1 and "Pb+Pb" in model.outside[0]
     with pytest.raises(SystemExit, match="other settings.*T_fo"):
         rpj.open_wake_model(args(wake_model_untested=True), dict(SETTINGS, T_fo=0.14), root)
+
+
+# --- the network without PyTorch (its counts against the training code's: glacier-ml-wake) ---
+
+CONFIG = dict(n_out=[2, 3], channels=3, pair_channels=2, hidden=8, latent=6, n_m=5, n_b=4,
+              width=0.75, dropout=0.1, second_order=True, context=True, context_channels=4,
+              extra=0, pair_m=4)
+
+
+def _weights(n=2, seed=0):
+    from pyglacier.wake_network import FEATURES
+    rng, f = np.random.default_rng(seed), len(FEATURES)
+    kernel = 5 * 2 * 4 * 4
+    shapes = {"out": (3, 2, 3), "out2": (3, 2, 3), "level": (2,), "medium.0.weight": (8, f),
+              "medium.0.bias": (8,), "medium.3.weight": (6, 8), "medium.3.bias": (6,),
+              "kernel.weight": (3 * kernel, 6), "kernel.bias": (3 * kernel,),
+              "kernel2.weight": (2 * kernel, 6), "kernel2.bias": (2 * kernel,),
+              "kernel4.weight": (3 * kernel, 6), "message.0.weight": (8, 13 + 12),
+              "message.0.bias": (8,), "message.2.weight": (16, 8), "message.2.bias": (16,),
+              "changed.0.weight": (8, 10), "changed.0.bias": (8,), "changed.2.weight": (6, 8),
+              "changed.2.bias": (6,)}
+    w = {k: rng.normal(size=(n,) + s) * 0.3 for k, s in shapes.items()}
+    odd = [np.array([k.split("@")[0] in names for k in FEATURES]) for names in
+           (("v_t", "dphi", "grad_t"), ("v_eta", "deta", "grad_eta"))]
+    fixed = {"y": Y, "phi": PHI, "mean": np.zeros(f), "std": np.full(f, 2.0),
+             "scale_out": np.ones((2, 3)), "flip_phi": np.where(odd[0], -1, 1),
+             "flip_eta": np.where(odd[1], -1, 1)}
+    return w | {k: np.repeat(np.asarray(v, float)[None], n, 0) for k, v in fixed.items()}
+
+
+def _event(M=5, T=30):
+    rng = np.random.default_rng(4)
+    tau = 0.4 + 0.2 * np.arange(T)
+    d = rng.normal(size=(M, 8)) + [2, 0, 0, 0, 3, 0, 0, 0]
+    along = rng.uniform(-0.5, 0.5, (M, T, 4))
+    along[..., 0] = np.exp(2 - 0.5 * tau + rng.normal(size=(M, 1)))
+    around = np.repeat(along[:, :, None], 6, 2) * rng.uniform(0.8, 1.2, (M, T, 6, 4))
+    return d, tau, rng.normal(size=(M, T, 3)), along, around
+
+
+def _turned(event, angle):
+    c, s = np.cos(angle), np.sin(angle)
+    out = [a.copy() for a in event]
+    for a, i in ((out[0], 1), (out[0], 5), (out[2], 0), (out[3], 1), (out[4], 1)):
+        x, y = a[..., i].copy(), a[..., i + 1].copy()
+        a[..., i], a[..., i + 1] = c * x - s * y, s * x + c * y
+    # the gradients are along x and y: by a quarter turn the neighbours change places
+    out[4] = out[4][:, :, [3, 2, 0, 1, 4, 5]]
+    return out
+
+
+def test_network_without_torch():
+    from pyglacier.wake_network import Network
+    net, event = Network(_weights(), CONFIG, 1.0), _event()
+    a = net(*event)
+    assert a.shape == (2, 3, 16, 32) and np.isfinite(a).all() and np.abs(a).max() > 0
+    close = dict(atol=2e-5 * np.abs(a).max(), rtol=0)
+    # the mean of the networks, in any order of the droplets
+    single = [Network({k: v[i:i + 1] for k, v in _weights().items()}, CONFIG, 1.0)(*event)
+              for i in range(2)]
+    np.testing.assert_allclose(a, (single[0] + single[1]) / 2, **close)
+    np.testing.assert_allclose(net(*(x if x.ndim == 1 else x[::-1] for x in event)), a, **close)
+    # a quarter turn about the beam, and the mirror in rapidity
+    np.testing.assert_allclose(net(*_turned(event, np.pi / 2)), np.roll(a, 8, -1), **close)
+    d, tau, path, along, around = (x.copy() for x in event)
+    for x, i in ((d, 3), (d, 7), (path, 2), (along, 3), (around, 3)):
+        x[..., i] *= -1
+    around = around[:, :, [0, 1, 2, 3, 5, 4]]
+    np.testing.assert_allclose(net(d, tau, path, along, around), a[:, :, ::-1], **close)
+    # cutting a droplet in two changes nothing
+    half = event[0].copy()
+    half[0, 4:] /= 2
+    two = [np.concatenate([x[:1], x]) if x.ndim > 1 else x for x in (half, *event[1:])]
+    two[0][1] = half[0]
+    np.testing.assert_allclose(net(*two), a, **close)
+
+
+def test_silu_far_below_zero():
+    from pyglacier.wake_network import Network
+    with np.errstate(over="raise", invalid="raise"):
+        out = Network(_weights(), CONFIG, 1.0)._silu(np.array([-500, -100, -1, 0, 100], np.float32))
+    np.testing.assert_allclose(out, [0, 0, -1 / (1 + np.e), 0, 100], atol=1e-30, rtol=1e-6)
+
+
+def test_model_file_without_torch(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "torch", None)                 # an import would fail
+    share = np.zeros((2, 3, 3, 2))
+    share[0, :, 0], share[0, :, 1, 0], share[1, :, 2, 1] = 0.25, 0.5, 1
+    info = dict(format=wm.FORMAT, format_version=1, pt_edges=PT, y=Y.tolist(), phi=PHI.tolist(),
+                groups=["pi+-", "p"], trained_on=SETTINGS, tau_delay=1.0, networks=[CONFIG] * 2)
+    from pyglacier import wake_network
+    out, test = tmp_path / "wake.npz", _event()
+    names = ("droplets", "tau", "path", "along", "around")
+    test = dict(zip(names, test), counts=wake_network.Network(_weights(), CONFIG, 1.0)(*test))
+
+    def write(info, test=test, **more):
+        np.savez(out, settings=np.array(json.dumps(info)), pid=np.array([211, -211, 2212]),
+                 mass=[0.138, 0.138, 0.938], share=share,
+                 **{f"network/{k}": v for k, v in _weights().items()},
+                 **{f"test/0/{k}": v for k, v in test.items()}, **more)
+
+    write(info)
+    model, (d, *rest) = wm.WakeModel(out), _event()
+    assert model.check(SETTINGS) == ([], [], [])
+    c = model.counts(d, dict(zip(("tau", "path", "along", "around"), rest)))
+    assert c.shape == model.shape and np.abs(c).max() > 0
+    h = model.sample(c, seed=1, n_samples=2)
+    assert len(h["pid"]) == h["sample_counts"].sum()
+    write(info | {"format_version": 99})
+    with pytest.raises(ValueError, match="version"):
+        wm.WakeModel(out)
+    # what this code would calculate in another way than the training, or leave out
+    write(info, test=dict(test, counts=test["counts"] * 1.001))
+    with pytest.raises(ValueError, match="does not calculate"):
+        wm.WakeModel(out)
+    write(info, test={})
+    with pytest.raises(ValueError, match="no test events"):
+        wm.WakeModel(out)
+    write(info | {"networks": [CONFIG | {"third_order": True}] * 2})
+    with pytest.raises(ValueError, match="third_order"):
+        wm.WakeModel(out)
+    write(info, **{"network/out3": np.zeros((2, 1))})
+    with pytest.raises(ValueError, match="out3"):
+        wm.WakeModel(out)
+    write(info)
+    assert wm.WakeModel(out).test_difference < 1e-6
+    for name, value in (("E_FREEZE", 0.5), ("FRACTIONS", (0.0, 0.2, 0.5, 0.75, 1.0))):
+        with monkeypatch.context() as patch:
+            patch.setattr(wake_network, name, value)
+            with pytest.raises(ValueError, match="does not calculate"):
+                wm.WakeModel(out)
+    (tmp_path / "wake.pt").write_bytes(b"x")
+    with pytest.raises(RuntimeError, match="needs PyTorch"):
+        wm.WakeModel(tmp_path / "wake.pt")

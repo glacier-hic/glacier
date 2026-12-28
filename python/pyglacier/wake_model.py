@@ -2,11 +2,15 @@
 pyglacier.wake_model -- the hadrons of a jet's wake from a trained model, instead of the second
 hydro run (MUSIC_2) and iSS on it.  ``run_prod_jet.py --wake-model FILE`` uses it.
 
-A model file (TorchScript, made by glacier-hic/glacier-ml-wake's ``glacierwake.export``) holds the
-network, from an event's droplets and the background along their ways (as in
-:mod:`pyglacier.wake_record`) to the wake's mean hadron counts per (group, pT, y, phi) bin, plus
-the settings it was trained with and the hadrons' composition inside the bins.  PyTorch is all it
-needs.
+A model file (made by glacier-hic/glacier-ml-wake) holds the network, from an event's droplets and
+the background along their ways (as in :mod:`pyglacier.wake_record`) to the wake's mean hadron
+counts per (group, pT, y, phi) bin, plus the settings it was trained with and the hadrons'
+composition inside the bins.  Two kinds of file, the same counts to single precision:
+
+* ``.npz`` (``glacierwake.export_numpy``): the weights, for :mod:`pyglacier.wake_network`; needs
+  only NumPy.  A few events with the training code's counts are in the file and are repeated when it
+  is opened: a file that this GLACIER does not calculate as in the training is refused
+* ``.pt`` (``glacierwake.export``): TorchScript, any network; needs PyTorch
 
     model = WakeModel("wake.pt")
     model.check(provenance)                                  # refuses other physics settings
@@ -25,6 +29,7 @@ import io
 import json
 import re
 import time
+import zipfile
 
 import numpy as np
 
@@ -34,6 +39,8 @@ __all__ = ["FORMAT", "PSTAT", "PSTAT_NEGATIVE", "WakeModel", "WakeFromModel", "r
 FORMAT = "glacier/wake_model"
 FORMAT_VERSION = 1
 PSTAT, PSTAT_NEGATIVE = 11, -1
+#: an .npz file's test events: the largest difference in any bin over the event's largest bin
+TOLERANCE = 1e-4
 #: sub-bins per bin in y and phi that the hadrons are drawn in
 FINE_Y, FINE_PHI = 5, 4
 #: the provenance a job must share with the training events
@@ -45,6 +52,8 @@ RANGE = ("system", "prod_hard")
 #: what may differ with a warning: the wake hardly depends on the hydro's cells while they are
 #: as fine as in the training
 WARN = ("grid",)
+#: of the response: the liquefier's copy of the hydro's cell sizes, which X-SCAPE only prints
+CELLS = ("liquefier/dx", "liquefier/dy", "liquefier/deta")
 
 
 #: the settings of a job XML that decide how the medium answers to a droplet
@@ -71,6 +80,17 @@ def response_settings(root):
             return text
 
     return json.dumps({k: value(v) for k, v in out.items()}, sort_keys=True)
+
+
+def response_differences(have, want):
+    """What differs between two :func:`response_settings` -> (settings of the physics, only the
+    cell sizes of CELLS), lists of messages."""
+    have, want = (json.loads(v) if v else {} for v in (have, want))
+    out = [], []
+    for k in sorted(set(have) | set(want)):
+        if have.get(k) != want.get(k):
+            out[k in CELLS].append(f"response: {k} {have.get(k)}, trained with {want.get(k)}")
+    return out
 
 
 def inside(have, want):
@@ -116,27 +136,14 @@ def grid_settings(root):
 
 
 class WakeModel:
-    """The model in ``path``; ``device`` for the network (default: the CPU)."""
+    """The model in ``path``; ``device`` for a TorchScript file's network (default: the CPU)."""
 
     def __init__(self, path, device="cpu"):
-        try:
-            import torch
-        except ImportError as exc:
-            raise RuntimeError(f"a wake model needs PyTorch: {exc}") from exc
-        self._torch, self.path, self.device = torch, str(path), torch.device(device)
-        extra = {"settings.json": "", "hadrons.npz": ""}
-        self.net = torch.jit.load(self.path, map_location=self.device, _extra_files=extra).eval()
-        if not extra["settings.json"]:
-            raise ValueError(f"{path} is not a wake model (glacierwake.export makes them)")
-        self.settings = s = json.loads(extra["settings.json"])
-        if s.get("format") != FORMAT or s.get("format_version", 0) > FORMAT_VERSION:
-            raise ValueError(f"{path}: format {s.get('format')!r} version "
-                             f"{s.get('format_version')}, this GLACIER reads {FORMAT!r} up to "
-                             f"version {FORMAT_VERSION}")
-        blob = extra["hadrons.npz"]
-        with np.load(io.BytesIO(blob if isinstance(blob, bytes) else blob.encode("latin-1"))) as f:
-            #: per (group, pT bin): the cumulative share of (species, pT sub-bin)
-            self._pid, self._mass, share = f["pid"], f["mass"], f["share"]
+        self.path = str(path)
+        #: per (group, pT bin): the cumulative share of (species, pT sub-bin)
+        self._pid, self._mass, share = (self._open_numpy() if self._is_numpy()
+                                        else self._open_torch(device))
+        s = self.settings
         self.pt_edges, self.y, self.phi = (np.asarray(s[k], float)
                                            for k in ("pt_edges", "y", "phi"))
         self.shape = (len(s["groups"]), len(self.pt_edges) - 1, len(self.y), len(self.phi))
@@ -147,6 +154,75 @@ class WakeModel:
         if not (flat[..., -1] > 0).all():
             raise ValueError(f"{path}: a bin without hadrons in the composition")
         self._cumulative = flat / flat[..., -1:]
+
+    def _is_numpy(self):
+        if not zipfile.is_zipfile(self.path):
+            return False
+        with zipfile.ZipFile(self.path) as f:
+            return "settings.npy" in f.namelist()
+
+    def _read_settings(self, text):
+        self.settings = s = json.loads(text)
+        if s.get("format") != FORMAT or s.get("format_version", 0) > FORMAT_VERSION:
+            raise ValueError(f"{self.path}: format {s.get('format')!r} version "
+                             f"{s.get('format_version')}, this GLACIER reads {FORMAT!r} up to "
+                             f"version {FORMAT_VERSION}")
+
+    def _open_numpy(self):
+        """An .npz: ``settings`` (JSON), ``pid``, ``mass``, ``share``, ``network/<name>`` and the
+        test events ``test/<number>/<droplets, tau, path, along, around, counts>``."""
+        from .wake_network import Network
+
+        with np.load(self.path, allow_pickle=False) as f:
+            self._read_settings(str(f["settings"]))
+            weights = {k[len("network/"):]: f[k] for k in f.files if k.startswith("network/")}
+            composition = f["pid"], f["mass"], f["share"]
+            tests = {}
+            for k in f.files:
+                if k.startswith("test/"):
+                    _, number, name = k.split("/")
+                    tests.setdefault(number, {})[name] = f[k]
+        first, *others = self.settings["networks"]
+        if any(c != first for c in others):
+            raise ValueError(f"{self.path}: networks with different settings")
+        try:
+            self._net = Network(weights, first, self.settings["tau_delay"])
+        except ValueError as exc:
+            raise ValueError(f"{self.path}: {exc}") from exc
+        if not tests:
+            raise ValueError(f"{self.path}: no test events in the file")
+        #: the largest difference to the training code on the file's test events
+        self.test_difference = max(
+            float(np.abs(self._net(*(t[k] for k in ("droplets", "tau", "path", "along", "around")))
+                         - t["counts"]).max() / np.abs(t["counts"]).max()) for t in tests.values())
+        if not self.test_difference < TOLERANCE:                            # also if it is nan
+            raise ValueError(
+                f"{self.path}: this GLACIER does not calculate the network as in its training: the "
+                f"file's test events differ by {self.test_difference:.1e} of the largest bin. Use "
+                "the model's .pt file, or a file and a GLACIER that belong together")
+        return composition
+
+    def _open_torch(self, device):
+        try:
+            import torch
+        except ImportError as exc:
+            raise RuntimeError(f"{self.path} needs PyTorch ({exc}); a model's .npz file does "
+                               "not") from exc
+        extra = {"settings.json": "", "hadrons.npz": ""}
+        net = torch.jit.load(self.path, map_location=device, _extra_files=extra).eval()
+        if not extra["settings.json"]:
+            raise ValueError(f"{self.path} is not a wake model (glacierwake.export makes them)")
+        self._read_settings(extra["settings.json"])
+
+        def run(*arrays):
+            with torch.no_grad():
+                return net(*(torch.as_tensor(np.asarray(a), dtype=torch.float32, device=device)
+                             for a in arrays)).cpu().numpy()
+
+        self._net = run
+        blob = extra["hadrons.npz"]
+        with np.load(io.BytesIO(blob if isinstance(blob, bytes) else blob.encode("latin-1"))) as f:
+            return f["pid"], f["mass"], f["share"]
 
     def check(self, provenance):
         """What of the job's settings differs from the training's -> (refused, only outside the
@@ -159,6 +235,11 @@ class WakeModel:
             if want is None:
                 continue
             have = provenance.get(key)
+            if key == "response":
+                physics, cells = response_differences(have, want)
+                bad += physics
+                notes += cells
+                continue
             same = (np.isclose(float(have), float(want)) if isinstance(want, (int, float))
                     and have is not None else str(have) == str(want)
                     or key == "system" and inside(have, want))
@@ -174,12 +255,8 @@ class WakeModel:
         ``medium``: pyglacier.wake_record.medium's dict."""
         if not len(droplets):
             return np.zeros(self.shape)
-        torch = self._torch
-        x = [torch.as_tensor(np.asarray(a), dtype=torch.float32, device=self.device)
-             for a in (droplets, medium["tau"], medium["path"], medium["along"],
-                       medium["around"])]
-        with torch.no_grad():
-            out = self.net(*x).cpu().numpy().astype(float)
+        out = np.asarray(self._net(droplets, *(medium[k] for k in
+                                               ("tau", "path", "along", "around"))), float)
         if out.shape != self.shape or not np.isfinite(out).all():
             raise RuntimeError(f"{self.path}: the network gave {out.shape}, not finite counts of "
                                f"shape {self.shape}")

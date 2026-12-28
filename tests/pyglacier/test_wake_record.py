@@ -70,6 +70,30 @@ def test_medium_outside_the_grid():
     assert m["path"][0, -1, 0] < 10.6                      # stops where the fluid ends
 
 
+def _swirl():
+    """A medium with every flow component, different at every time and place."""
+    x, y, eta = np.meshgrid(*(GRID.axis(k) for k in ("x", "y", "eta")), indexing="ij")
+    for k in range(GRID.ntau):
+        tau = GRID.tau_min + k * GRID.dtau
+        Y = 1.1 * eta + 0.03 * x
+        e = 20 / tau * np.exp(-((x - 0.5) ** 2 + 1.5 * y ** 2) / 40 - eta ** 2 / 12)
+        vx, vy = 0.06 * x + 0.03 * y, 0.05 * y - 0.02 * x + 0.1
+        yield np.stack([e, vx / np.cosh(Y), vy / np.cosh(Y), np.tanh(Y)], -1)
+
+
+def test_medium_is_the_one_of_the_trained_models():
+    """Fixed numbers: a wake model is only right for the inputs it was trained with.  If this has to
+    change, existing models (glacier-hic/glacier-ml-wake) need a new training."""
+    rows = np.array([_row(0.7, 2.1, -1.3, 0.6), _row(1.33, -3.2, 0.8, -1.1)])
+    m = wr.medium(list(_swirl()), GRID, rows, tau_delay=1.0)
+    got = [m["tau"][15], *m["path"][0, 15], *m["path"][1, 25], *m["along"][0, 15],
+           *m["along"][1, 25], *m["around"][0, 15, :6, 0], *m["around"][1, 25, 7, 1:]]
+    want = [3.5, 2.26344, -1.31601, 0.69312, -3.73727, 1.4993, -1.28756, 4.74052,
+            0.0954036, -0.0109601, 0.136339, 1.85717, -0.174143, 0.242614, -0.236291, 4.23476,
+            5.04867, 5.03847, 4.13929, 4.3828, 4.91856, -0.20255, 0.25141, -0.2504]
+    np.testing.assert_allclose(got, want, rtol=2e-5)
+
+
 def test_background_map():
     vr, rapidity = 0.5, lambda eta: 1.2 * eta
     m = wr.background_map(_frames(vr, rapidity), GRID, step=(0.4, 1.0, 0.5))

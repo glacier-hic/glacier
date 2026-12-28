@@ -420,13 +420,16 @@ are the same as without the model, for the same seed.
 - The file carries the settings of its training. A job with another EOS, freeze-out temperature,
   viscosity or liquefier is refused. Any centrality inside the trained range is fine; one outside it, another
   collision system or another generator of the jets (`--hard`) needs `--wake-model-untested`.
-- Another pT̂ range or other cell sizes of the hydro only give a warning. The model sees the deposits and the
-  medium, not pT̂; the README of the model file says where it was tested.
+- Another pT̂ range or other cell sizes of the hydro (`<grid_step_x>` ... and the liquefier's `<dx>`, `<dy>`,
+  `<deta>`) only give a warning. The model sees the deposits and the medium at fixed distances around them, not
+  pT̂ or the hydro's cells; the README of the model file says where it was tested. Cells coarser than in the
+  training are not advised.
 - `wake_model_outside`, an attribute of the wake's file and an entry of the job's `.json`, lists all these differences
   (`[]`: none).
 - It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
 - It ends at pT = 4 GeV and \|y\| = 4, and its hadrons have no positions.
-- It needs PyTorch. The models are made in glacier-hic/glacier-ml-wake.
+- A model comes as an `.npz` file, which needs nothing more, or as a `.pt` file, which needs PyTorch. Both give the same
+  wake: an `.npz` file brings a few test events of the training code, and a job stops if it doesn't reproduce them. The models are made in glacier-hic/glacier-ml-wake.
 
 ## 4. A realistic campaign
 
