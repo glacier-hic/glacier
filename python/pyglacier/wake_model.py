@@ -2,11 +2,14 @@
 pyglacier.wake_model -- the hadrons of a jet's wake from a trained model, instead of the second
 hydro run (MUSIC_2) and iSS on it.  ``run_prod_jet.py --wake-model FILE`` uses it.
 
-A model file (TorchScript, made by glacier-hic/glacier-ml-wake's ``glacierwake.export``) holds the
-network, from an event's droplets and the background along their ways (as in
-:mod:`pyglacier.wake_record`) to the wake's mean hadron counts per (group, pT, y, phi) bin, plus
-the settings it was trained with and the hadrons' composition inside the bins.  PyTorch is all it
-needs.
+A model file (made by glacier-hic/glacier-ml-wake) holds the network, from an event's droplets and
+the background along their ways (as in :mod:`pyglacier.wake_record`) to the wake's mean hadron
+counts per (group, pT, y, phi) bin, plus the settings it was trained with and the hadrons'
+composition inside the bins.  Two kinds of file, the same counts to single precision:
+
+* ``.npz`` (``glacierwake.export_numpy``): the weights, for :mod:`pyglacier.wake_network`; needs
+  only NumPy
+* ``.pt`` (``glacierwake.export``): TorchScript, any network; needs PyTorch
 
     model = WakeModel("wake.pt")
     model.check(provenance)                                  # refuses other physics settings
@@ -25,6 +28,7 @@ import io
 import json
 import re
 import time
+import zipfile
 
 import numpy as np
 
@@ -116,27 +120,14 @@ def grid_settings(root):
 
 
 class WakeModel:
-    """The model in ``path``; ``device`` for the network (default: the CPU)."""
+    """The model in ``path``; ``device`` for a TorchScript file's network (default: the CPU)."""
 
     def __init__(self, path, device="cpu"):
-        try:
-            import torch
-        except ImportError as exc:
-            raise RuntimeError(f"a wake model needs PyTorch: {exc}") from exc
-        self._torch, self.path, self.device = torch, str(path), torch.device(device)
-        extra = {"settings.json": "", "hadrons.npz": ""}
-        self.net = torch.jit.load(self.path, map_location=self.device, _extra_files=extra).eval()
-        if not extra["settings.json"]:
-            raise ValueError(f"{path} is not a wake model (glacierwake.export makes them)")
-        self.settings = s = json.loads(extra["settings.json"])
-        if s.get("format") != FORMAT or s.get("format_version", 0) > FORMAT_VERSION:
-            raise ValueError(f"{path}: format {s.get('format')!r} version "
-                             f"{s.get('format_version')}, this GLACIER reads {FORMAT!r} up to "
-                             f"version {FORMAT_VERSION}")
-        blob = extra["hadrons.npz"]
-        with np.load(io.BytesIO(blob if isinstance(blob, bytes) else blob.encode("latin-1"))) as f:
-            #: per (group, pT bin): the cumulative share of (species, pT sub-bin)
-            self._pid, self._mass, share = f["pid"], f["mass"], f["share"]
+        self.path = str(path)
+        #: per (group, pT bin): the cumulative share of (species, pT sub-bin)
+        self._pid, self._mass, share = (self._open_numpy() if self._is_numpy()
+                                        else self._open_torch(device))
+        s = self.settings
         self.pt_edges, self.y, self.phi = (np.asarray(s[k], float)
                                            for k in ("pt_edges", "y", "phi"))
         self.shape = (len(s["groups"]), len(self.pt_edges) - 1, len(self.y), len(self.phi))
@@ -147,6 +138,52 @@ class WakeModel:
         if not (flat[..., -1] > 0).all():
             raise ValueError(f"{path}: a bin without hadrons in the composition")
         self._cumulative = flat / flat[..., -1:]
+
+    def _is_numpy(self):
+        if not zipfile.is_zipfile(self.path):
+            return False
+        with zipfile.ZipFile(self.path) as f:
+            return "settings.npy" in f.namelist()
+
+    def _read_settings(self, text):
+        self.settings = s = json.loads(text)
+        if s.get("format") != FORMAT or s.get("format_version", 0) > FORMAT_VERSION:
+            raise ValueError(f"{self.path}: format {s.get('format')!r} version "
+                             f"{s.get('format_version')}, this GLACIER reads {FORMAT!r} up to "
+                             f"version {FORMAT_VERSION}")
+
+    def _open_numpy(self):
+        """An .npz: ``settings`` (JSON), ``pid``, ``mass``, ``share`` and ``network/<name>``."""
+        from .wake_network import Network
+
+        with np.load(self.path, allow_pickle=False) as f:
+            self._read_settings(str(f["settings"]))
+            weights = {k[len("network/"):]: f[k] for k in f.files if k.startswith("network/")}
+            composition = f["pid"], f["mass"], f["share"]
+        self._net = Network(weights, self.settings["networks"][0], self.settings["tau_delay"])
+        return composition
+
+    def _open_torch(self, device):
+        try:
+            import torch
+        except ImportError as exc:
+            raise RuntimeError(f"{self.path} needs PyTorch ({exc}); a model's .npz file does "
+                               "not") from exc
+        extra = {"settings.json": "", "hadrons.npz": ""}
+        net = torch.jit.load(self.path, map_location=device, _extra_files=extra).eval()
+        if not extra["settings.json"]:
+            raise ValueError(f"{self.path} is not a wake model (glacierwake.export makes them)")
+        self._read_settings(extra["settings.json"])
+
+        def run(*arrays):
+            with torch.no_grad():
+                return net(*(torch.as_tensor(np.asarray(a), dtype=torch.float32, device=device)
+                             for a in arrays)).cpu().numpy()
+
+        self._net = run
+        blob = extra["hadrons.npz"]
+        with np.load(io.BytesIO(blob if isinstance(blob, bytes) else blob.encode("latin-1"))) as f:
+            return f["pid"], f["mass"], f["share"]
 
     def check(self, provenance):
         """What of the job's settings differs from the training's -> (refused, only outside the
@@ -174,12 +211,8 @@ class WakeModel:
         ``medium``: pyglacier.wake_record.medium's dict."""
         if not len(droplets):
             return np.zeros(self.shape)
-        torch = self._torch
-        x = [torch.as_tensor(np.asarray(a), dtype=torch.float32, device=self.device)
-             for a in (droplets, medium["tau"], medium["path"], medium["along"],
-                       medium["around"])]
-        with torch.no_grad():
-            out = self.net(*x).cpu().numpy().astype(float)
+        out = np.asarray(self._net(droplets, *(medium[k] for k in
+                                               ("tau", "path", "along", "around"))), float)
         if out.shape != self.shape or not np.isfinite(out).all():
             raise RuntimeError(f"{self.path}: the network gave {out.shape}, not finite counts of "
                                f"shape {self.shape}")

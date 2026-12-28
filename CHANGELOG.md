@@ -27,7 +27,8 @@ stack was js-contrib's: its release notes are in
   it. The model file refuses a job with other physics settings than its training; any impact
   parameters inside the trained range are accepted, another pT̂ range gives a warning, and
   another system or centrality needs `--wake-model-untested`. Jets, fragments
-  and background of a seed are the same with and without it. Needs PyTorch; the models come from
+  and background of a seed are the same with and without it. A model's `.npz` file needs only
+  NumPy (`pyglacier.wake_network`), its `.pt` file PyTorch; the models come from
   glacier-hic/glacier-ml-wake.
 
 ### Faster

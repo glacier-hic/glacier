@@ -411,7 +411,8 @@ def parse_args() -> argparse.Namespace:
                    help="the wake's hadrons from this trained model (pyglacier.wake_model) "
                         "instead of MUSIC_2 and iSS on its surface, which then do not run: "
                         "writes <stem>_hadrons_bulk_wake.h5 (signed hadrons, the wake alone) "
-                        "in place of bulk_jet. Needs --hadrons-only and PyTorch; refuses a job "
+                        "in place of bulk_jet. Needs --hadrons-only, and PyTorch for a .pt file "
+                        "but not for an .npz one; refuses a job "
                         "with other physics settings than the model's training")
     h.add_argument("--wake-model-untested", action="store_true", dest="wake_model_untested",
                    help="--wake-model also where the model was not tested: another collision "
