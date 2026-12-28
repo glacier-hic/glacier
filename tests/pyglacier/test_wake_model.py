@@ -137,6 +137,26 @@ def test_check_refuses_other_settings(path):
     # numbers compare as numbers, how MUSIC runs does not matter
     same = XML.replace("1.0<", "1<").replace("<beastMode>1", "<beastMode>0")
     assert wm.response_settings(ET.fromstring(same)) == SETTINGS["response"]
+    # a job without the settings is refused
+    assert model.check({k: v for k, v in SETTINGS.items() if k != "response"})[0]
+
+
+def test_check_only_warns_about_the_liquefiers_cell_sizes(path):
+    """X-SCAPE only prints them; its time step and its physics are refused."""
+    def response(**settings):
+        tags = "".join(f"<{k}> {v} </{k}>" for k, v in settings.items())
+        return wm.response_settings(ET.fromstring(XML.replace("<tau_delay>", tags + "<tau_delay>")))
+
+    model, trained = wm.WakeModel(path), dict(dtau=0.02, dx=0.3, dy=0.3, deta=0.2)
+    model.settings["trained_on"]["response"] = response(**trained)
+    for change, n_bad, n_notes in ((dict(), 0, 0), (dict(dx=0.2, dy=0.2, deta=0.1), 0, 3),
+                                   (dict(dtau=0.01), 1, 0), (dict(d_diff=0.04), 1, 0),
+                                   (dict(dx=0.2, dtau=0.01), 1, 1)):
+        bad, untested, notes = model.check(dict(SETTINGS, response=response(**{**trained,
+                                                                               **change})))
+        assert (len(bad), untested, len(notes)) == (n_bad, [], n_notes), change
+    assert bad == ["response: liquefier/dtau 0.01, trained with 0.02"]
+    assert notes == ["response: liquefier/dx 0.2, trained with 0.3"]
 
 
 @pytest.mark.parametrize("system, fine", [

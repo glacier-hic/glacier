@@ -25,7 +25,8 @@ stack was js-contrib's: its release notes are in
   `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: signed hadrons, those with `pstat` < 0
   count with weight −1. `HadronFileReader`, `JetEvents`, the ROOT and the HepMC3 converter read
   it. The model file refuses a job with other physics settings than its training; any impact
-  parameters inside the trained range are accepted, another pT̂ range gives a warning, and
+  parameters inside the trained range are accepted, another pT̂ range or other cell sizes of
+  the hydro give a warning, and
   another system or centrality needs `--wake-model-untested`. Jets, fragments
   and background of a seed are the same with and without it. A model's `.npz` file needs only
   NumPy (`pyglacier.wake_network`), its `.pt` file PyTorch; the models come from

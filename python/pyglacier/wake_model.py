@@ -52,6 +52,8 @@ RANGE = ("system", "prod_hard")
 #: what may differ with a warning: the wake hardly depends on the hydro's cells while they are
 #: as fine as in the training
 WARN = ("grid",)
+#: of the response: the liquefier's copy of the hydro's cell sizes, which X-SCAPE only prints
+CELLS = ("liquefier/dx", "liquefier/dy", "liquefier/deta")
 
 
 #: the settings of a job XML that decide how the medium answers to a droplet
@@ -78,6 +80,17 @@ def response_settings(root):
             return text
 
     return json.dumps({k: value(v) for k, v in out.items()}, sort_keys=True)
+
+
+def response_differences(have, want):
+    """What differs between two :func:`response_settings` -> (settings of the physics, only the
+    cell sizes of CELLS), lists of messages."""
+    have, want = (json.loads(v) if v else {} for v in (have, want))
+    out = [], []
+    for k in sorted(set(have) | set(want)):
+        if have.get(k) != want.get(k):
+            out[k in CELLS].append(f"response: {k} {have.get(k)}, trained with {want.get(k)}")
+    return out
 
 
 def inside(have, want):
@@ -222,6 +235,11 @@ class WakeModel:
             if want is None:
                 continue
             have = provenance.get(key)
+            if key == "response":
+                physics, cells = response_differences(have, want)
+                bad += physics
+                notes += cells
+                continue
             same = (np.isclose(float(have), float(want)) if isinstance(want, (int, float))
                     and have is not None else str(have) == str(want)
                     or key == "system" and inside(have, want))
