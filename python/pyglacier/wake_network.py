@@ -6,6 +6,10 @@ model (``glacierwake.model``, PyTorch), describes it and writes its weights to a
     net = Network(weights, config, tau_delay)
     counts = net(droplets, tau, path, along, around)         # (group, pT, y, phi)
 
+The calculation exists twice, here and in the training code.  So that they cannot part unnoticed, a
+model's file holds a few events with the training code's counts, which pyglacier.wake_model repeats
+when it opens the file, and settings or weights that are not known here are refused.
+
 The same sums as in the training code, in another order: the networks of a model share their
 shapes and run together, and the mirror images and the droplets' four-momenta go in before the
 large weights and not after, which leaves few and small matrix products.
@@ -29,6 +33,14 @@ FEATURES = (("tau_dep", "r0", "tau_left", "cold")
             + tuple(f"{n}@{f:g}" for f in FRACTIONS
                     for n in ("log_e", "v_r", "v_t", "v_eta", "r", "dphi", "deta",
                               "grad_r", "grad_t", "grad_eta", "div_perp")))
+#: the settings of glacierwake.model.WakeModel that this code knows (dropout: the training only)
+SETTINGS = {"n_out", "channels", "pair_channels", "hidden", "latent", "n_m", "n_b", "width",
+            "dropout", "second_order", "context", "context_channels", "extra", "pair_m"}
+#: and its weights
+WEIGHTS = {"y", "phi", "mean", "std", "scale_out", "flip_phi", "flip_eta", "out", "out2", "level",
+           "kernel4.weight"} | {f"{name}.{kind}" for kind in ("weight", "bias") for name in (
+               "medium.0", "medium.3", "kernel", "kernel2", "message.0", "message.2", "changed.0",
+               "changed.2")}
 #: the mirror images: (in phi, in eta)
 MIRRORS = ((1, 1), (-1, 1), (1, -1), (-1, -1))
 
@@ -72,6 +84,9 @@ class Network:
     settings they share; ``xp``: the array library, NumPy or one that has the same functions."""
 
     def __init__(self, weights, config, tau_delay, xp=np):
+        if odd := (set(config) ^ SETTINGS) | (set(weights) ^ WEIGHTS):
+            raise ValueError("the network's settings or weights are not the ones this code knows: "
+                             + ", ".join(sorted(odd)))
         if not (config.get("second_order") and config.get("context")) or config.get("extra"):
             raise ValueError("only networks with second_order and context and without extra "
                              "features")

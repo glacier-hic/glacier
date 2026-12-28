@@ -427,7 +427,7 @@ are the same as without the model, for the same seed.
 - It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
 - It ends at pT = 4 GeV and \|y\| = 4, and its hadrons have no positions.
 - A model comes as an `.npz` file, which needs nothing more, or as a `.pt` file, which needs PyTorch. Both give the same
-  wake. The models are made in glacier-hic/glacier-ml-wake.
+  wake: an `.npz` file brings a few test events of the training code, and a job stops if it doesn't reproduce them. The models are made in glacier-hic/glacier-ml-wake.
 
 ## 4. A realistic campaign
 

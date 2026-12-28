@@ -311,7 +311,8 @@ def test_options(path):
 # --- the network without PyTorch (its counts against the training code's: glacier-ml-wake) ---
 
 CONFIG = dict(n_out=[2, 3], channels=3, pair_channels=2, hidden=8, latent=6, n_m=5, n_b=4,
-              width=0.75, second_order=True, context=True, context_channels=4, extra=0, pair_m=4)
+              width=0.75, dropout=0.1, second_order=True, context=True, context_channels=4,
+              extra=0, pair_m=4)
 
 
 def _weights(n=2, seed=0):
@@ -388,12 +389,16 @@ def test_model_file_without_torch(tmp_path, monkeypatch):
     share[0, :, 0], share[0, :, 1, 0], share[1, :, 2, 1] = 0.25, 0.5, 1
     info = dict(format=wm.FORMAT, format_version=1, pt_edges=PT, y=Y.tolist(), phi=PHI.tolist(),
                 groups=["pi+-", "p"], trained_on=SETTINGS, tau_delay=1.0, networks=[CONFIG] * 2)
-    out = tmp_path / "wake.npz"
+    from pyglacier import wake_network
+    out, test = tmp_path / "wake.npz", _event()
+    names = ("droplets", "tau", "path", "along", "around")
+    test = dict(zip(names, test), counts=wake_network.Network(_weights(), CONFIG, 1.0)(*test))
 
-    def write(info):
+    def write(info, test=test, **more):
         np.savez(out, settings=np.array(json.dumps(info)), pid=np.array([211, -211, 2212]),
                  mass=[0.138, 0.138, 0.938], share=share,
-                 **{f"network/{k}": v for k, v in _weights().items()})
+                 **{f"network/{k}": v for k, v in _weights().items()},
+                 **{f"test/0/{k}": v for k, v in test.items()}, **more)
 
     write(info)
     model, (d, *rest) = wm.WakeModel(out), _event()
@@ -405,6 +410,26 @@ def test_model_file_without_torch(tmp_path, monkeypatch):
     write(info | {"format_version": 99})
     with pytest.raises(ValueError, match="version"):
         wm.WakeModel(out)
+    # what this code would calculate in another way than the training, or leave out
+    write(info, test=dict(test, counts=test["counts"] * 1.001))
+    with pytest.raises(ValueError, match="does not calculate"):
+        wm.WakeModel(out)
+    write(info, test={})
+    with pytest.raises(ValueError, match="no test events"):
+        wm.WakeModel(out)
+    write(info | {"networks": [CONFIG | {"third_order": True}] * 2})
+    with pytest.raises(ValueError, match="third_order"):
+        wm.WakeModel(out)
+    write(info, **{"network/out3": np.zeros((2, 1))})
+    with pytest.raises(ValueError, match="out3"):
+        wm.WakeModel(out)
+    write(info)
+    assert wm.WakeModel(out).test_difference < 1e-6
+    for name, value in (("E_FREEZE", 0.5), ("FRACTIONS", (0.0, 0.2, 0.5, 0.75, 1.0))):
+        with monkeypatch.context() as patch:
+            patch.setattr(wake_network, name, value)
+            with pytest.raises(ValueError, match="does not calculate"):
+                wm.WakeModel(out)
     (tmp_path / "wake.pt").write_bytes(b"x")
     with pytest.raises(RuntimeError, match="needs PyTorch"):
         wm.WakeModel(tmp_path / "wake.pt")

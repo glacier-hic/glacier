@@ -8,7 +8,8 @@ counts per (group, pT, y, phi) bin, plus the settings it was trained with and th
 composition inside the bins.  Two kinds of file, the same counts to single precision:
 
 * ``.npz`` (``glacierwake.export_numpy``): the weights, for :mod:`pyglacier.wake_network`; needs
-  only NumPy
+  only NumPy.  A few events with the training code's counts are in the file and are repeated when it
+  is opened: a file that this GLACIER does not calculate as in the training is refused
 * ``.pt`` (``glacierwake.export``): TorchScript, any network; needs PyTorch
 
     model = WakeModel("wake.pt")
@@ -38,6 +39,8 @@ __all__ = ["FORMAT", "PSTAT", "PSTAT_NEGATIVE", "WakeModel", "WakeFromModel", "r
 FORMAT = "glacier/wake_model"
 FORMAT_VERSION = 1
 PSTAT, PSTAT_NEGATIVE = 11, -1
+#: an .npz file's test events: the largest difference in any bin over the event's largest bin
+TOLERANCE = 1e-4
 #: sub-bins per bin in y and phi that the hadrons are drawn in
 FINE_Y, FINE_PHI = 5, 4
 #: the provenance a job must share with the training events
@@ -153,14 +156,37 @@ class WakeModel:
                              f"version {FORMAT_VERSION}")
 
     def _open_numpy(self):
-        """An .npz: ``settings`` (JSON), ``pid``, ``mass``, ``share`` and ``network/<name>``."""
+        """An .npz: ``settings`` (JSON), ``pid``, ``mass``, ``share``, ``network/<name>`` and the
+        test events ``test/<number>/<droplets, tau, path, along, around, counts>``."""
         from .wake_network import Network
 
         with np.load(self.path, allow_pickle=False) as f:
             self._read_settings(str(f["settings"]))
             weights = {k[len("network/"):]: f[k] for k in f.files if k.startswith("network/")}
             composition = f["pid"], f["mass"], f["share"]
-        self._net = Network(weights, self.settings["networks"][0], self.settings["tau_delay"])
+            tests = {}
+            for k in f.files:
+                if k.startswith("test/"):
+                    _, number, name = k.split("/")
+                    tests.setdefault(number, {})[name] = f[k]
+        first, *others = self.settings["networks"]
+        if any(c != first for c in others):
+            raise ValueError(f"{self.path}: networks with different settings")
+        try:
+            self._net = Network(weights, first, self.settings["tau_delay"])
+        except ValueError as exc:
+            raise ValueError(f"{self.path}: {exc}") from exc
+        if not tests:
+            raise ValueError(f"{self.path}: no test events in the file")
+        #: the largest difference to the training code on the file's test events
+        self.test_difference = max(
+            float(np.abs(self._net(*(t[k] for k in ("droplets", "tau", "path", "along", "around")))
+                         - t["counts"]).max() / np.abs(t["counts"]).max()) for t in tests.values())
+        if not self.test_difference < TOLERANCE:                            # also if it is nan
+            raise ValueError(
+                f"{self.path}: this GLACIER does not calculate the network as in its training: the "
+                f"file's test events differ by {self.test_difference:.1e} of the largest bin. Use "
+                "the model's .pt file, or a file and a GLACIER that belong together")
         return composition
 
     def _open_torch(self, device):
