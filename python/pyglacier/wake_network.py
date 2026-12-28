@@ -156,7 +156,7 @@ class Network:
                        for _, k in self.sizes]
 
     def _silu(self, x):
-        return x / (1 + self.xp.exp(-x))
+        return x / (1 + self.xp.exp(self.xp.minimum(-x, 80)))       # single precision ends at 88
 
     def _hermite(self, x):
         """(D, n_b, y), the even functions first."""

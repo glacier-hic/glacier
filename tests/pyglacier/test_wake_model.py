@@ -403,6 +403,13 @@ def test_network_without_torch():
     np.testing.assert_allclose(net(*two), a, **close)
 
 
+def test_silu_far_below_zero():
+    from pyglacier.wake_network import Network
+    with np.errstate(over="raise", invalid="raise"):
+        out = Network(_weights(), CONFIG, 1.0)._silu(np.array([-500, -100, -1, 0, 100], np.float32))
+    np.testing.assert_allclose(out, [0, 0, -1 / (1 + np.e), 0, 100], atol=1e-30, rtol=1e-6)
+
+
 def test_model_file_without_torch(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "torch", None)                 # an import would fail
     share = np.zeros((2, 3, 3, 2))
