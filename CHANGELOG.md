@@ -117,6 +117,14 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **No NaN and no unphysical hadrons far forward** (iSS at `15f2f88`, glacier-hic/iSS#4; X-SCAPE's
+  `get_iSS.sh` has the same pin, glacier-hic/X-SCAPE#21). iSS boosted cells and decay products with
+  single-precision velocities, which lose 1/γ² from γ ≈ 1000 on. Pb+Pb samples at 5.02 TeV had about 35
+  NaN hadrons per million, which stopped reads with "Pythia failed to decay", and hadrons of up to tens
+  of TeV. One 0–10 % event, 300 samples, the same surface and seed: 343 NaN → 0 in 9.4 million hadrons,
+  and the energy per sample is 874 ± 1 instead of 890 ± 1 TeV (the surface carries 869). |η| < 5 is
+  unchanged to 1e-4; at |η| 8–9 there are about 1 % fewer hadrons with 4–7 % lower ⟨pT⟩. Needs a rebuild.
+  Files written before keep their NaN; do not combine them with new ones beyond |η| ≈ 5.
 - **Reading decayed hadrons: a Σ⁰ whose rounded mass is just above Λe⁺e⁻** (`pyglacier.decays`).
   1.4.0 gives a mass below the lightest threshold (Λγ, 1.1157 GeV) the PDG mass. An energetic Σ⁰
   rounded by `--keep-bits-p` to 1.1172–1.119 GeV is above it, but when Pythia picks Σ⁰ → Λe⁺e⁻
