@@ -4,7 +4,7 @@ The physics of a production is in its user XML, so a new collision system or a d
 process is mostly a copy of an XML with a few lines changed. This page covers the two cases
 that already exist: the **Z+jet production** in Pb+Pb at 5.02 TeV, made for the CMS and ATLAS
 Z–hadron and Z+jet measurements, and **Pb+Pb jets at the LHC** from your own XML, with the
-steps to take for any other system. O+O and Ne+Ne at 5.36 TeV, and the event's other hard
+steps to take for any other system. The event's other hard
 scatterings, which matter at the LHC, are on [Extra hard scatterings](extra-hard.md). Both run through the Au+Au jet production's driver
 `run_prod_jet.py`, so everything in [Au+Au jets](auau-jet.md) applies. At the end, the
 production wizard plans the launch command for any of the productions.
@@ -156,7 +156,7 @@ Matter in vacuum then runs down to the XML's `Q0` of 2 GeV. The p+p reference th
 AA22 energy loss of the two-stage XMLs (since 2026-12-02, [The physics](../about/physics.md#4-jet-energy-loss-matter-and-lbt))
 is JETSCAPE's PP19, with `Q0` 1 GeV: `config/pp19_5020_ZJet.xml` has this file's Z+jet hard process with
 PP19's Matter, so for the PP19 reference pass `--user-xml $D/pp19_5020_ZJet.xml` instead (`pp19_5020.xml` and
-`pp19_5360.xml` are the hard-QCD ones for Pb+Pb, O+O and Ne+Ne).
+`pp19_5360.xml` are the hard-QCD ones at 5.02 and 5.36 TeV).
 
 ### What to know in the files
 
@@ -216,7 +216,8 @@ diff $T/AuAu_MCGlauber_MUSIC_0_10_jet.xml xml/PbPb_0_10_jet.xml     # 8 lines mu
 
 `config/PbPb_0_10_jet.xml` (with `grid_PbPb.yaml`) was made with this recipe before 2026-12-02.
 It keeps the earlier 3dMCGlauber string parameters, as the other LHC XMLs do, and extra hard
-scatterings above 15 GeV; today's template gives the RHIC bulk tune and 10 GeV. For the LHC
+scatterings above 15 GeV, and since 2026-12-30 it has the Pb+Pb refit's `ylossParam4At10` 2.8 and freeze-out at
+0.12 GeV/fm³ ([The physics](../about/physics.md#7-hydrodynamics-music)); today's template gives the RHIC bulk tune and 10 GeV. For the LHC
 files' extras threshold add `-e 's#<pTHatMin>10</pTHatMin>#<pTHatMin>15</pTHatMin>#'` (then 9
 lines differ). Use the shipped file as it is, or the recipe as a start for another system.
 
@@ -229,7 +230,8 @@ or writers (the hadrons come from stage 2); an output grid inside MUSIC's grid.
 **Choices to make before a production:**
 
 - **The tune.** The 3D MC-Glauber, viscosity, freeze-out and energy-loss parameters are those
-  of the Au+Au 200 GeV production; none is tuned at the LHC. Check the bulk against data
+  of the Au+Au 200 GeV production in a file made with the recipe; none is tuned at the LHC. The shipped Pb+Pb XMLs
+  have two values refitted to Pb+Pb (rapidity loss, freeze-out). Check the bulk against data
   first (ALICE: dN_ch/dη at \|η\| < 0.5 is 1943 ± 54 at 0–5 % and 1587 ± 47 at 5–10 %).
 - **Pythia's MPI.** PythiaGun switches multi-parton interactions on, and every parton it hands
   over is showered and can deposit; at 5.02 TeV that is many more partons than at 200 GeV.
@@ -384,8 +386,7 @@ interactive wizard needs `textual` (in the analysis venv), and runs in a browser
 
 ## Next steps
 
-- [Extra hard scatterings, O+O and Ne+Ne](extra-hard.md): the event's other hard scatterings,
-  minimum bias, the light ions at 5.36 TeV.
+- [Extra hard scatterings](extra-hard.md): the event's other hard scatterings, minimum bias.
 - [Clusters, GPUs and monitoring](clusters.md): SLURM, several GPUs, `jobmon.py`.
 - [Hadrons](../analysis/hadrons.md) and [Jets with FastJet](../analysis/jets.md): reading
   the outputs.

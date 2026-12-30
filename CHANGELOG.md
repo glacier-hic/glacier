@@ -85,6 +85,19 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **The 3D Pb+Pb inputs have the Pb+Pb refit of the bulk** (`config/PbPb_0_10_jet.xml`,
+  `PbPb_0_30_ZJet.xml`; arXiv:2601.17234, Table V): `ylossParam4At10` 2.95 → 2.8 and freeze-out at
+  0.12 GeV/fm³ (136 MeV) instead of T = 150 MeV. dN_ch/dη falls by 4–8 %: 1–3 % above ALICE at
+  |η| < 0.5 and 0–40 % (before 6–8 %), still 12–13 % above at 2 < |η| < 3.5 (208 events). Samples from
+  before and after are not combinable; `--wake-model` refuses a Pb+Pb model trained before. The old
+  settings are kept as `config/PbPb_0_10_jet_ml-wake.xml`, for jobs with the LHC wake model
+  `wake_PbPb_0_80_v1`, which was trained on them. The Au+Au, 200 GeV O+O and 2+1D inputs are unchanged.
+
+- **The O+O and Ne+Ne inputs at 5.36 TeV are removed for now** (`config/OO_5360_jet.xml`,
+  `NeNe_5360_jet.xml`): their bulk was the RHIC fit, refitted neither for the LHC nor for small
+  systems. They are in 1.4.0 (`git show v1.4.0:production/config/OO_5360_jet.xml`). `grid_oo.yaml` and
+  the p+p reference `pp19_5360.xml` stay.
+
 - **Events that MUSIC cut off at the edge of its grid are left out by every reader.** If the
   freeze-out surface reaches the transverse edge, MUSIC stops the event there and its hadrons are
   wrong; the jobs already flagged this (`jet_hit_boundary`, `bg_hit_boundary`), but nothing used
@@ -104,6 +117,14 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **No NaN and no unphysical hadrons far forward** (iSS at `15f2f88`, glacier-hic/iSS#4; X-SCAPE's
+  `get_iSS.sh` has the same pin, X-SCAPE at `950e322`, glacier-hic/X-SCAPE#21). iSS boosted cells and decay products with
+  single-precision velocities, which lose 1/γ² from γ ≈ 1000 on. Pb+Pb samples at 5.02 TeV had about 35
+  NaN hadrons per million, which stopped reads with "Pythia failed to decay", and hadrons of up to tens
+  of TeV. One 0–10 % event, 300 samples, the same surface and seed: 343 NaN → 0 in 9.4 million hadrons,
+  and the energy per sample is 874 ± 1 instead of 890 ± 1 TeV (the surface carries 869). |η| < 5 is
+  unchanged to 1e-4; at |η| 8–9 there are about 1 % fewer hadrons with 4–7 % lower ⟨pT⟩. Needs a rebuild.
+  Files written before keep their NaN; do not combine them with new ones beyond |η| ≈ 5.
 - **Reading decayed hadrons: a Σ⁰ whose rounded mass is just above Λe⁺e⁻** (`pyglacier.decays`).
   1.4.0 gives a mass below the lightest threshold (Λγ, 1.1157 GeV) the PDG mass. An energetic Σ⁰
   rounded by `--keep-bits-p` to 1.1172–1.119 GeV is above it, but when Pythia picks Σ⁰ → Λe⁺e⁻

@@ -1328,7 +1328,7 @@ diff $T/AuAu_MCGlauber_MUSIC_0_10_jet.xml xml/PbPb_0_10_jet.xml     # 8 lines mu
 [`contribs/PyJetscape/example/config/`](../../production/config/) (in the image:
 `/opt/X-SCAPE/external_packages/js-contrib/contribs/PyJetscape/example/config/`, no bind
 needed): `PbPb_0_10_jet.xml` (the output of this recipe, with a header comment that says so;
-EOS 91 since 2026-10-15), the larger output grid `grid_PbPb.yaml` (below) and
+EOS 91 since 2026-10-15, the Pb+Pb refit's rapidity loss and freeze-out since 2026-12-30), the larger output grid `grid_PbPb.yaml` (below) and
 `PbPb_0_30_ZJet.xml`, the jet XML at 0–30 % (`b_max` 8.57 fm) with a Z+jet `<PythiaGun>` (Z → ee/μμ, `<trigger>Z`;
 [`Plans/PLAN_ZJET_CMS10x.md`](Plans/PLAN_ZJET_CMS10x.md), launchers in `utils/zjet/`). Use them
 as they are, or copy them as a start for another system.
@@ -1336,10 +1336,11 @@ as they are, or copy them as a start for another system.
 **Choices to make, not made here:**
 
 - **The tune.** The 3dMCGlauber string and rapidity-loss parameters, MUSIC's η/s(T) and ζ/s(T),
-  T_fo and the Matter/LBT/liquefier settings are those of the Au+Au 200 GeV production. None
-  is tuned at the LHC. The rapidity loss is interpolated in the beam rapidity
+  T_fo and the Matter/LBT/liquefier settings of this recipe are those of the Au+Au 200 GeV production. None
+  is tuned at the LHC; the shipped Pb+Pb XMLs have `At10` = 2.8 and freeze-out at 0.12 GeV/fm³ since
+  2026-12-30 (the Pb+Pb refit of arXiv:2601.17234, Table V). The rapidity loss is interpolated in the beam rapidity
   (`ylossParam4At2` … `At10`); at y_beam = 8.5 `ylossParam4At6` and `At10` decide it, and
-  X-SCAPE's own 5.02 TeV p+Pb XMLs use `At10` = 2.30 where this file has 2.95. Check the bulk
+  X-SCAPE's own 5.02 TeV p+Pb XMLs use `At10` = 2.30. Check the bulk
   against data before a production: ALICE measures dN_ch/dη(\|η\| < 0.5) = 1943 ± 54 at 0–5 %
   and 1587 ± 47 at 5–10 % (PRL 116 (2016) 222302); v₂, ⟨pT⟩ and the spectra next.
 - **Pythia's MPI.** PythiaGun switches `PartonLevel:MPI = on`, and every parton it hands over
@@ -1457,8 +1458,8 @@ A Pb+Pb collision has N_coll × σ(p̂T > p₀)/σ_NN hard scatterings: ~8 above
 ~35 above 10 GeV. `--extra-hard` adds them to every jet event on top of the triggering one,
 showered in the jet leg (`prod_jet/README.md` §G,
 [`Plans/PLAN_multi_hard.md`](Plans/PLAN_multi_hard.md)). Without the option nothing changes.
-Their threshold p₀ is in each XML (`<PythiaGun><extraHard><pTHatMin>`): 10 GeV for Au+Au, O+O
-and Ne+Ne, 15 GeV for Pb+Pb.
+Their threshold p₀ is in each XML (`<PythiaGun><extraHard><pTHatMin>`): 10 GeV for Au+Au,
+15 GeV for Pb+Pb.
 
 ```bash
 # inside the container, as in §2-§4: add the options to the stage-1 arguments
@@ -1473,13 +1474,7 @@ and Ne+Ne, 15 GeV for Pb+Pb.
   `bulk_jet` holds the wakes of all scatterings. `HadronFileReader` adds `extra_frag` to the
   event by default ([`README_analysis.md`](README_analysis.md)). `hadronize.py` handles
   particlize files with extras by itself.
-- **Small systems at the LHC:** `OO_5360_jet.xml` and `NeNe_5360_jet.xml` (in the image's
-  `example/config/`), with `grid_oo.yaml`: 0–10 % (b < 2.09 / 2.41 fm, ⟨N_coll⟩ 42 / 51),
-  `b_max` 20 for minimum bias. The bulk is the Pb+Pb file's, **untuned** for small systems
-  (two test events: dN_ch/dη(|η| < 0.5) ≈ 136 / 131, ⟨pT⟩ ≈ 0.59 / 0.65 GeV; compare with
-  ATLAS 2606.20257 before quoting numbers). ~1.5–1.8 extras per 0–10 % event above 10 GeV.
-  Name the files with `TAG_PREFIX=OO_5360_seed` / `NeNe_5360_seed` (as `PbPb_0_10_seed` in
-  §9); without it they are `AuAu_0_10_jet_*`.
+- **Small systems at the LHC:** the O+O and Ne+Ne inputs at 5.36 TeV are removed for now (2026-12-30; `git show v1.4.0:production/config/OO_5360_jet.xml`).
 - **Minimum bias** (`--hard none --extra-hard`): no trigger, an event is the bulk and its
   extras (N may be 0), weight 1. For the bulk observables (Nch, [pT], vₙ: glacier-analysis's
   `analysis/bulk/`); `bulk_jet − bulk_bg` is then the extras' effect on them.

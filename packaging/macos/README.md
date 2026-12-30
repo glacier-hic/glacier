@@ -250,18 +250,15 @@ python run_prod_oo_isr.py --events 2 --seed 5 --outdir ~/glacier-work/prod/out_o
   uproot (included) reads ROOT files.
 - **The event's other hard scatterings** (from 0.2.0; [`README_extra_hard.md`](https://github.com/glacier-hic/glacier/blob/main/docs/notes/README_extra_hard.md)):
   `--extra-hard` adds them to the triggering one, `--hard none --extra-hard` makes minimum-bias
-  events. The O+O and Ne+Ne XMLs at 5.36 TeV are in `config/`:
+  events:
 
   ```bash
   cd ~/glacier-work/production/prod_jet
   python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only --outdir ~/glacier-work/prod/extra
-  python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
-      --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5 \
-      --outdir ~/glacier-work/prod/nene
-  TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 4 30 1 ~/glacier-work/prod/oo_mb \
-      --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
+  TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh --campaign mb1 4 30 1 ~/glacier-work/prod/pbpb_mb \
+      --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
       --hard none --extra-hard --hadrons-only
-  python ~/glacier-work/glacier-analysis/analysis/bulk/bulk_obs.py ~/glacier-work/prod/oo_mb   # Nch, [pT], v_n{2} (glacier-analysis, §3)
+  python ~/glacier-work/glacier-analysis/analysis/bulk/bulk_obs.py ~/glacier-work/prod/pbpb_mb   # Nch, [pT], v_n{2} (glacier-analysis, §3)
   ```
 
   These XMLs need X-SCAPE's `<extraHard>` (0.2.0 or later). In an older environment

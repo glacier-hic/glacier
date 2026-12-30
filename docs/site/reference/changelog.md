@@ -19,6 +19,14 @@ tables), each change with what it does to the output, is on
 - **`MUSIC_CUDA_SYNC=poll`** (opt-in): for one job per GPU on a GB10 a jet event 3.44 → 2.87 s;
   no gain on a discrete GPU or with jobs sharing the GPU
   ([Speed settings](../run/speed-settings.md)).
+- **The 3D Pb+Pb inputs have the Pb+Pb refit of the bulk** (arXiv:2601.17234, Table V: y-loss 2.8,
+  freeze-out at 0.12 GeV/fm³): dN<sub>ch</sub>/dη falls by 4–8 %, to 1–3 % above ALICE at |η| < 0.5
+  and 0–40 %. Not combinable with samples made before. The old settings stay as
+  `PbPb_0_10_jet_ml-wake.xml`, for the LHC wake model trained on them.
+- **The O+O and Ne+Ne inputs at 5.36 TeV are removed for now**
+  ([Extra hard scatterings](../run/extra-hard.md#oo-and-nene-at-536-tev)).
+- **Fixed:** NaN hadrons and unphysical energies far forward in Pb+Pb (iSS #4, X-SCAPE #21); |η| < 5
+  is unchanged. Needs a rebuild.
 - **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s
   rounded mass was just above the threshold of its rare decay to Λe⁺e⁻.
 

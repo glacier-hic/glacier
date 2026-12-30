@@ -16,7 +16,7 @@ reference = "js-contrib v1.9 (8fa020e) and js-analysis v1.9 (86a8b54) on X-SCAPE
 [components.xscape]
 repo = "https://github.com/glacier-hic/X-SCAPE.git"
 ref = "glacier"
-commit = "2322dc01c6ebab75a8b38fc3d869bb793f6fbf03"
+commit = "950e322e87b247d6f36d972d9a6e5b40e36018b5"
 path = "external/xscape"
 
 [components.music4gpu]
@@ -33,7 +33,7 @@ data = ["EOS/hotQCD/*.dat"]
 [components.iss]
 repo = "https://github.com/glacier-hic/iSS.git"
 ref = "glacier"
-commit = "87c918996fa905c292a1c56a24eafc6de69cdba0"
+commit = "15f2f88e0f0892a5165a04d94c06fcae06e5d996"
 path = "external/xscape/external_packages/iSS"
 post = [
   "cd iSS_tables/EOS_tables && bash download_HRG4D.sh",

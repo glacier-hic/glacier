@@ -4,7 +4,7 @@
   sqrt(s) = 5.36 TeV, for prod_AuAu_0_10_jet/run_prod_vacuum.py (which takes from a user XML the general
   settings, <Hard><PythiaGun> and <Eloss> with Matter; in_vac 1 and recoil_on 0 forced; Colorless from the
   hadronize XML, eCMforHadronization = the PythiaGun's eCM).  The p+p reference of the jet XMLs with JETSCAPE's
-  AA22 energy loss in O+O and Ne+Ne at 5.36 TeV (config/OO_5360_jet.xml, NeNe_5360_jet.xml); run_prod_vacuum.py has no extra hard scatterings (p+p is one collision, Pythia's own MPI).
+  AA22 energy loss in O+O and Ne+Ne at 5.36 TeV (their XMLs are removed for now, 2026-12-30); run_prod_vacuum.py has no extra hard scatterings (p+p is one collision, Pythia's own MPI).
 
     Pythia (8.312 defaults: PDF pSet 13 = NNPDF2.3 QCD+QED LO, alpha_s 0.130, Monash): ISR on, MPI on, FSR off;
       X-SCAPE's PythiaGun also switches prompt-photon processes on (PromptPhoton:all), which Table I has off
