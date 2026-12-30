@@ -118,7 +118,7 @@ stack was js-contrib's: its release notes are in
 ### Fixed
 
 - **No NaN and no unphysical hadrons far forward** (iSS at `15f2f88`, glacier-hic/iSS#4; X-SCAPE's
-  `get_iSS.sh` has the same pin, glacier-hic/X-SCAPE#21). iSS boosted cells and decay products with
+  `get_iSS.sh` has the same pin, X-SCAPE at `950e322`, glacier-hic/X-SCAPE#21). iSS boosted cells and decay products with
   single-precision velocities, which lose 1/γ² from γ ≈ 1000 on. Pb+Pb samples at 5.02 TeV had about 35
   NaN hadrons per million, which stopped reads with "Pythia failed to decay", and hadrons of up to tens
   of TeV. One 0–10 % event, 300 samples, the same surface and seed: 343 NaN → 0 in 9.4 million hadrons,
