@@ -1,7 +1,7 @@
 # The event's other hard scatterings, and the bulk and flow analysis
 
 This guide covers the production option `--extra-hard` (each event's other hard
-scatterings), its minimum-bias mode, the O+O and Ne+Ne inputs at 5.36 TeV, the files, how
+scatterings), its minimum-bias mode, the files, how
 analyses read the extras, and the bulk and flow tools in
 [glacier-analysis `analysis/bulk/`](https://github.com/glacier-hic/glacier-analysis/blob/main/analysis/bulk/README.md). The
 design decisions and the full validation are in
@@ -103,15 +103,9 @@ python run_prod_jet.py --events 24 --seed 1 --user-xml ../config/PbPb_0_30_ZJet.
     --grid ../config/grid_PbPb.yaml --pthat-bins 20-30,30-35,35-45,45-55,55-70,70-200 \
     --jets-per-bin 4 --lepton-ptmin 20 --lepton-etamax 2.5 --extra-hard --hadrons-only
 
-# O+O / Ne+Ne 0-10 % at 5.36 TeV, with a trigger and extras
-python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only
-python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only
-
 # minimum bias (no trigger), for the bulk observables: correlated legs, several samples
-python run_prod_jet.py --events 30 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --hard none --extra-hard --hadrons-only \
+python run_prod_jet.py --events 30 --seed 1 --user-xml ../config/PbPb_0_10_jet.xml \
+    --grid ../config/grid_PbPb.yaml --hard none --extra-hard --hadrons-only \
     --oversample 10 --correlated
 
 # a two-stage campaign: particlize files, then hadronize.py (which handles the extras itself)
@@ -130,34 +124,25 @@ The energy in that line, `extra_E`, includes the extras' forward ISR partons, wh
 most of it. `extra_pt` is the better measure of what they bring to mid-rapidity.
 
 **File names.** The driver's default name is `AuAu_0_10_jet[_<campaign>]_seed<NNNN>`, whatever
-the XML, so the O+O, Ne+Ne and Pb+Pb runs above are written as `AuAu_0_10_jet_*`. Name them
+the XML, so the Pb+Pb runs above are written as `AuAu_0_10_jet_*`. Name them
 yourself, as for Pb+Pb ([`README_2stage.md`](README_2stage.md) §9): `--out` for a single job,
 `TAG_PREFIX` for a campaign through `run_jobs.sh` (it must end in `_seed`; one prefix per
 OUTDIR, which is how a campaign resumes):
 
 ```bash
-python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out OO_5360_seed0001.h5
-TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_oo_mb1 \
-    --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
+python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/PbPb_0_10_jet.xml \
+    --grid ../config/grid_PbPb.yaml --extra-hard --hadrons-only --out PbPb_0_10_seed0001.h5
+TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh --campaign mb1 20 30 1 out_pbpb_mb1 \
+    --user-xml ../config/PbPb_0_10_jet.xml --grid ../config/grid_PbPb.yaml \
     --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-                                                  # -> OO_5360_mb1_seed0001.* ...
-TAG_PREFIX=NeNe_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_nene_mb1 \
-    --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml \
-    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
+                                                  # -> PbPb_0_10_mb1_seed0001.* ...
 ```
 
 `launch_2gpu.sh` and `slurm_prod_array.sh` pass `TAG_PREFIX` into the container.
 
-**The O+O and Ne+Ne XMLs** (`example/config/OO_5360_jet.xml`, `NeNe_5360_jet.xml`) are copies
-of `PbPb_0_10_jet.xml`: 3dMCGlauber's ¹⁶O / PGCM ²⁰Ne configurations (`Ne20` is
-3dMCGlauber's name for neon), √s_NN = 5.36 TeV, MUSIC's transverse grid ±12 fm, b < 2.09 /
-2.41 fm for 0–10 %. Those edges are the 10 % quantile of b in 80,000 minimum-bias 3dMCGlauber
-events; set `b_max` to 20 for minimum bias. The bulk is the RHIC best fit of the JETSCAPE 3D
-calibration (arXiv:2601.17234, Table IV), **not refitted** at the LHC (the paper's Pb+Pb refit:
-e_sw 0.120 GeV/fm³, y_loss(y = 10) 2.800; here T_fo = 150 MeV, 2.95; no afterburner) nor for small systems. Two
-test events give dN_ch/dη(|η| < 0.5) ≈ 136 (O+O) and 131 (Ne+Ne), ⟨pT⟩ ≈ 0.59 / 0.65 GeV:
-compare with ATLAS (arXiv:2606.20257) and ALICE before quoting numbers.
+**The O+O and Ne+Ne XMLs** at 5.36 TeV (`OO_5360_jet.xml`, `NeNe_5360_jet.xml`) are removed for now (2026-12-30): their bulk
+was the RHIC fit (arXiv:2601.17234, Table IV), refitted neither for the LHC nor for small systems. GLACIER 1.0.0 to 1.4.0 have
+them (`git show v1.4.0:production/config/OO_5360_jet.xml`). The numbers for these systems here were made with them.
 
 ---
 
@@ -170,7 +155,7 @@ writes `on`, `noTrigger`, and `pTHatMin` / `fixedN` / `warmup` when given):
 |---|---|---|
 | `<on>` | 0 | 1: the extras on |
 | `<noTrigger>` | 0 | 1: no triggering scattering, the extras alone (`--hard none`). Refuses `<pTHatBins>`, `<partonYMax>`, `<trigger>` |
-| `<pTHatMin>` | 15 | their p̂T threshold [GeV]. The production XMLs set their system's: 10 (`AuAu_MCGlauber_MUSIC_0_10_jet.xml`, `OO_5360_jet.xml`, `NeNe_5360_jet.xml`), 15 (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) |
+| `<pTHatMin>` | 15 | their p̂T threshold [GeV]. The production XMLs set their system's: 10 (`AuAu_MCGlauber_MUSIC_0_10_jet.xml`), 15 (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) |
 | `<sigmaNN>` | empty | σ_NN^inel [mb]; empty: 3dMCGlauber's parametrisation at `<eCM>`, the one its N_coll is made with (40.8 mb at 200 GeV, 67.6 at 5.02 TeV, 68.3 at 5.36 TeV) |
 | `<warmup>` | 20000 | Pythia events at Init for σ(p̂T > p₀) (Pythia's `sigmaGen`, error `sigmaErr`); kept fixed for the job |
 | `<fixedN>` | −1 | ≥ 0: exactly that many per event (tests); < 0: Poisson |
@@ -475,10 +460,6 @@ scatterings.
 an observable built from them is zero by construction. Differences in `bulk_jet` and the full
 event are the extras' effect, event by event.
 
-**Small systems.** Run `OO_5360_jet.xml` / `NeNe_5360_jet.xml` with a trigger (jets, Z) or
-minimum bias, at 0–10 % or with `b_max` 20, and the same tools. Check dN_ch/dη and v₂{2}
-against the LHC O+O / Ne+Ne data first (§2).
-
 **Z+jet with the extras' background.** The Pb+Pb 0–30 % Z+jet campaign as before, plus
 `--extra-hard`; the map steps then use B = bulk_bg + extra_frag (`zjet/ANA_Zjet.md`).
 
@@ -510,8 +491,7 @@ Cost (Pb+Pb 0–10 %, 3 events, the same backgrounds, one job alone, `--hadrons-
   They are uncorrelated with the trigger and average out in trigger-relative correlations, but
   add noise. A third leg is a later option (D14).
 - No energy subtraction from the strings (D4); a stage-2 topic.
-- The O+O / Ne+Ne bulk is the RHIC fit of arXiv:2601.17234, not refitted; the 0–10 % b edges
-  are geometric, not multiplicity classes.
+- The 0–10 % b edges are geometric, not multiplicity classes.
 - The per-hadron `hadrons/scatter` is not exported to ROOT; event weights for `--pthat-bins`
   are not applied in the bulk tools.
 - The Z+jet B_mixed takes the extras from other Z events on the nearest backgrounds (the

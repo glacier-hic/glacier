@@ -574,8 +574,6 @@ CONFIG = EXAMPLE / "config"
     ("AuAu_MCGlauber_MUSIC_0_10_fast.xml", "", "AuAu_0_10"),
     ("PbPb_0_30_ZJet.xml", "jet", "PbPb_0_30_jet"),
     ("PbPb_0_10_jet.xml", "jet", "PbPb_0_10_jet"),
-    ("NeNe_5360_jet.xml", "jet", "NeNe_0_10_jet"),                      # Ne20: no mass number
-    ("OO_5360_jet.xml", "jet", "OO_0_10_jet"),
     ("OO_MCGlauber_MUSIC_isr.xml", "isr", "OO_isr"),                    # today's default name
     ("pp200_isr_rhictune.xml", "isr", "pp_isr"),
     ("AuAu_SIMS_2d_AA22.xml", "jet", None),                             # Trento: no nuclei
@@ -584,6 +582,18 @@ def test_system_base(xml, kind, want):
     from pyglacier.jobs import system_base
     assert system_base(CONFIG / xml, kind) == want
     assert system_base(CONFIG / "missing.xml", kind) is None
+
+
+@pytest.mark.parametrize("nucleus,want", [("Ne20", "NeNe_0_10_jet"), ("O", "OO_0_10_jet")])
+def test_system_base_of_another_system(tmp_path, nucleus, want):
+    """A user's own XML: the nuclei without their mass numbers."""
+    from pyglacier.jobs import system_base
+    text = (CONFIG / "PbPb_0_10_jet.xml").read_text()
+    for tag in ("projectile", "target"):
+        assert f"<{tag}>Pb</{tag}>" in text
+        text = text.replace(f"<{tag}>Pb</{tag}>", f"<{tag}>{nucleus}</{tag}>")
+    (tmp_path / "own.xml").write_text(text)
+    assert system_base(tmp_path / "own.xml", "jet") == want
 
 
 def test_default_prefix(tmp_path):

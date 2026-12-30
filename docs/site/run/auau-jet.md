@@ -420,6 +420,8 @@ are the same as without the model, for the same seed.
 - The file carries the settings of its training. A job with another EOS, freeze-out temperature,
   viscosity or liquefier is refused. Any centrality inside the trained range is fine; one outside it, another
   collision system or another generator of the jets (`--hard`) needs `--wake-model-untested`.
+  For the Pb+Pb model `wake_PbPb_0_80_v1` use `production/config/PbPb_0_10_jet_ml-wake.xml`, the settings it was
+  trained on; `PbPb_0_10_jet.xml` has another freeze-out since 2026-12-30 and is refused.
 - Another pT̂ range or other cell sizes of the hydro (`<grid_step_x>` ... and the liquefier's `<dx>`, `<dy>`,
   `<deta>`) only give a warning. The model sees the deposits and the medium at fixed distances around them, not
   pT̂ or the hydro's cells; the README of the model file says where it was tested. Cells coarser than in the

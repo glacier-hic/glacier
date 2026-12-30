@@ -231,9 +231,7 @@ class:
     ```
 
 Scale the threshold to see the dependence on p₀ (`--extra-pthat-min 20`, `15`, `10`, same
-seeds: the backgrounds are the same). For O+O and Ne+Ne, use `OO_5360_jet.xml` /
-`NeNe_5360_jet.xml` with `grid_oo.yaml`, and check dN_ch/dη and v₂{2} against the LHC data
-first ([O+O and Ne+Ne at 5.36 TeV](../run/extra-hard.md#oo-and-nene-at-536-tev)).
+seeds: the backgrounds are the same).
 
 ## 6. Histograms and jets of a minimum-bias campaign
 

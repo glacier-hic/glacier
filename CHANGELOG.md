@@ -85,6 +85,19 @@ stack was js-contrib's: its release notes are in
 
 ### Changed
 
+- **The 3D Pb+Pb inputs have the Pb+Pb refit of the bulk** (`config/PbPb_0_10_jet.xml`,
+  `PbPb_0_30_ZJet.xml`; arXiv:2601.17234, Table V): `ylossParam4At10` 2.95 → 2.8 and freeze-out at
+  0.12 GeV/fm³ (136 MeV) instead of T = 150 MeV. dN_ch/dη falls by 4–8 %: 1–3 % above ALICE at
+  |η| < 0.5 and 0–40 % (before 6–8 %), still 12–13 % above at 2 < |η| < 3.5 (208 events). Samples from
+  before and after are not combinable; `--wake-model` refuses a Pb+Pb model trained before. The old
+  settings are kept as `config/PbPb_0_10_jet_ml-wake.xml`, for jobs with the LHC wake model
+  `wake_PbPb_0_80_v1`, which was trained on them. The Au+Au, 200 GeV O+O and 2+1D inputs are unchanged.
+
+- **The O+O and Ne+Ne inputs at 5.36 TeV are removed for now** (`config/OO_5360_jet.xml`,
+  `NeNe_5360_jet.xml`): their bulk was the RHIC fit, refitted neither for the LHC nor for small
+  systems. They are in 1.4.0 (`git show v1.4.0:production/config/OO_5360_jet.xml`). `grid_oo.yaml` and
+  the p+p reference `pp19_5360.xml` stay.
+
 - **Events that MUSIC cut off at the edge of its grid are left out by every reader.** If the
   freeze-out surface reaches the transverse edge, MUSIC stops the event there and its hadrons are
   wrong; the jobs already flagged this (`jet_hit_boundary`, `bg_hit_boundary`), but nothing used

@@ -15,8 +15,8 @@
 #   test XMLs  one event of each X-SCAPE test XML in share/xscape/config with glacier-run: the
 #              ones in RUNS run, every other one stops with its reason
 #   examples   one event of each example script that runs X-SCAPE, from the glacier-examples copy,
-#              including the multi_hard ones (Au+Au with extras, Ne+Ne 5.36 TeV with a trigger,
-#              O+O 5.36 TeV minimum bias through run_jobs.sh, watched by glacier-jobmon);
+#              including the multi_hard ones (Au+Au with extras, Au+Au minimum bias with two
+#              extras through run_jobs.sh, watched by glacier-jobmon);
 #              glacier-run-jobs --dry-run (also --driver), glacier-prod --list and a driver's
 #              --help; the Au+Au event as HepMC3 (glacier-to-hepmc3), its graphs checked
 #   glacier-analysis  the guide's step 6: a clone (GLACIER_ANALYSIS=DIR, or the old JS_ANALYSIS:
@@ -134,13 +134,10 @@ grep_log auau_extra_hard "extra scattering"
 # 2+1D: TRENTo + free streaming (on the GPU) + MUSIC (USE_FREESTREAM, from 1.7 on)
 check auau_2d_fs_gpu 0 "$J" python run_prod_jet_single.py --events 1 --seed 1 \
   --user-xml ../config/AuAu_SIMS_2d_AA22.xml --fs-gpu --outdir "$O/auau_2d" --seed-registry none
-check nene_5360_extra_hard 0 "$J" python run_prod_jet.py --events 1 --seed 1 \
-  --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml --extra-hard --hadrons-only \
-  --outdir "$O/nene" --out NeNe_5360_seed0001.h5 --seed-registry none
-check oo_5360_mb_run_jobs 0 "$J" env TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign smoke 1 1 1 "$O/oo_mb" \
-  --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml --hard none --extra-hard --hadrons-only
-check jobmon 0 "$OUT" glacier-jobmon "$O/oo_mb" --njobs 1
-check h5_inspect 0 "$OUT" bash -c "glacier-h5-inspect \$(ls '$O'/oo_mb/*_hadrons_bulk_jet.h5 | head -1)"
+check auau_mb_run_jobs 0 "$J" env TAG_PREFIX=AuAu_mb_seed ./run_jobs.sh --campaign smoke 1 1 1 "$O/auau_mb" \
+  --hard none --extra-hard --extra-n 2 --hadrons-only
+check jobmon 0 "$OUT" glacier-jobmon "$O/auau_mb" --njobs 1
+check h5_inspect 0 "$OUT" bash -c "glacier-h5-inspect \$(ls '$O'/auau_mb/*_hadrons_bulk_jet.h5 | head -1)"
 check check_deposition 0 "$OUT" glacier-check-deposition "$O/auau_extra"
 # the campaign runner as a command (its driver: $PROD_SCRIPT, default the pair driver): the
 # commands only, nothing written
@@ -179,7 +176,7 @@ check jsa_check_env 0 "$JSA" python env/check_env.py
 check first_event 0 "$JSA" python analysis/tutorials/first_event.py "$O/oo_workflow"
 grep_log first_event "dN_ch/deta at \\|eta\\| < 0.5"
 check wake_hadrons_help 0 "$JSA/analysis" python wake_hadrons.py --help
-check bulk_obs 0 "$JSA/analysis/bulk" python bulk_obs.py "$O/oo_mb"
+check bulk_obs 0 "$JSA/analysis/bulk" python bulk_obs.py "$O/auau_mb"
 
 echo "== notebooks"
 check nb_oo_workflow 0 "$EX/pythonic" jupyter nbconvert --to notebook --execute oo_workflow.ipynb \

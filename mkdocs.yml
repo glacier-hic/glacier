@@ -212,7 +212,7 @@ plugins:
           - run/auau-one-stage.md: Au+Au 0-10 % with a jet in one hydro leg reused for many jets (no liquefier); glacier-prod jet (run_prod_jet_single.py), config/AuAu_JS_tune_AA22_3d.xml with all settings, options, outputs, costs, the p+p reference
           - run/auau-jet.md: the main production, Au+Au 0-10 % with a jet in two hydro legs; glacier-prod jet-wake (run_prod_jet.py), run_jobs.sh / glacier-run-jobs, glacier-hadronize
           - run/zjet-other.md: Z+jet, Pb+Pb and other systems by changing the user XML
-          - run/extra-hard.md: extra hard scatterings per event, O+O and Ne+Ne, minimum bias
+          - run/extra-hard.md: extra hard scatterings per event, minimum bias
           - run/hadronization.md: every way to make the hadrons, bulk (iSS) and jets (Colorless, iColored, Hybrid), in the job or afterwards from the particlize file (glacier-hadronize, hadronize.py) or a jet file's partons (glacier-rehadronize colorless, icolored, replay, negative); what each production stores, where the scripts are, checks
           - run/clusters.md: jobs per GPU, SLURM, several GPUs, jobmon, checking a run, troubleshooting
           - run/osdf.md: downloading, reading in place and uploading productions on the OSDF with js_osdf.py

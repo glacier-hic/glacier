@@ -26,7 +26,13 @@
      4.95 fm is 0-9.8 %.  Not switched yet (see <MCGlauber>).
      One event run with it on 2026-10-13 (README_2stage.md section 9); remade on
      2026-10-15 from the EOS 91 template (smash_ready).  Everything else, including most
-     comments below, is the Au+Au 200 GeV template's: not tuned at the LHC.
+     comments below, is the Au+Au 200 GeV template's of that time: not tuned at the LHC.
+     BULK CHANGED 2026-12-30 to the Pb+Pb 5.02 TeV refit of JETSCAPE's 3D calibration
+     (arXiv:2601.17234, Table V): ylossParam4At10 2.95 to 2.8, freeze-out at 0.12 GeV/fm^3
+     (use_eps_for_freeze_out 1) instead of T = 150 MeV.  The rest is still its RHIC fit (Table IV),
+     without the fit's UrQMD afterburner.  Samples made before and after are not combinable, and a
+     wake model trained before refuses this file.  dN_ch/deta against ALICE (208 events, eight
+     classes): 1.01 to 1.03 at 0-40 % and abs(eta) below 0.5 (before 1.06 to 1.08), 1.12 to 1.13 at abs(eta) 2 to 3.5.
      Use: run_prod_jet.py ... user-xml ../config/PbPb_0_10_jet.xml grid ../config/grid_PbPb.yaml -->
 
 <!-- Copyright (c) The JETSCAPE Collaboration, 2018 -->
@@ -170,7 +176,7 @@
       <ylossParam4At2>1.610</ylossParam4At2>
       <ylossParam4At4>1.685</ylossParam4At4>
       <ylossParam4At6>1.685</ylossParam4At6>
-      <ylossParam4At10>2.95</ylossParam4At10>
+      <ylossParam4At10>2.8</ylossParam4At10> <!--Pb+Pb refit, arXiv:2601.17234 Table V; 2.95 (its RHIC fit) until 2026-12-30-->
       <ylossParam4var>0.682</ylossParam4var>
       <remnant_energy_loss_fraction>0.536</remnant_energy_loss_fraction> <!--Nucleon remnant's energy loss fraction (fraction of string's y_loss) [0, 1]-->
       <fluctuation_remnant_energy_loss_fraction>0</fluctuation_remnant_energy_loss_fraction>
@@ -309,9 +315,11 @@
       <Include_Rhob>0</Include_Rhob>
       <Include_QS>0</Include_QS>
       <!--freeze-out parameters-->
-      <!--0: freeze out at freezeout_temperature; eps_switch is then ignored-->
-      <use_eps_for_freeze_out>0</use_eps_for_freeze_out>
-      <freezeout_temperature>0.15</freezeout_temperature>
+      <!--1: freeze out at the energy density eps_switch [GeV/fm^3] (Pb+Pb refit, arXiv:2601.17234
+          Table V; until 2026-12-30: 0, at T = 0.15 GeV).  MUSIC then ignores freezeout_temperature; it is
+          eps_switch's temperature with EOS 91, which the drivers record as T_fo: change both together-->
+      <use_eps_for_freeze_out>1</use_eps_for_freeze_out>
+      <freezeout_temperature>0.1364</freezeout_temperature>
       <eps_switch>0.12</eps_switch>
       <Do_FreezeOut_lowtemp>1</Do_FreezeOut_lowtemp>
       <average_surface_over_this_many_time_steps>5</average_surface_over_this_many_time_steps>

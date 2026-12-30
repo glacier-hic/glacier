@@ -1169,7 +1169,7 @@ The full guide: [`docs/notes/README_extra_hard.md`](../../docs/notes/README_extr
 
 A nucleus–nucleus collision has N_coll × σ(p̂T > p₀)/σ_NN hard scatterings, not one.
 `--extra-hard` adds them on top of the triggering one: per jet event N ~ Poisson(N_coll σ/σ_NN)
-"extras" above p₀ (the XML's `<PythiaGun><extraHard><pTHatMin>`: 10 GeV for Au+Au, O+O, Ne+Ne,
+"extras" above p₀ (the XML's `<PythiaGun><extraHard><pTHatMin>`: 10 GeV for Au+Au,
 15 GeV for Pb+Pb; `--extra-pthat-min` overrides), each at its own binary collision of the
 background's 3dMCGlauber event, from a Pythia instance of their own (HardQCD, ISR on, MPI off,
 FSR as `<FSR_on>`; σ from a 20,000-event warm-up at Init). Their partons shower in the jet
@@ -1181,13 +1181,13 @@ response to all scatterings). Their energy is not taken out of the strings, as f
 python run_prod_jet.py --events 10 --seed 1 --extra-hard --hadrons-only
 python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/PbPb_0_30_ZJet.xml \
        --grid ../config/grid_PbPb.yaml --extra-hard --hadrons-only          # Z+jet + extras
-python run_prod_jet.py --events 30 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-       --grid ../config/grid_oo.yaml --hard none --extra-hard --hadrons-only \
-       --out OO_5360_mb_seed0001.h5                                     # minimum bias
+python run_prod_jet.py --events 30 --seed 1 --user-xml ../config/PbPb_0_10_jet.xml \
+       --grid ../config/grid_PbPb.yaml --hard none --extra-hard --hadrons-only \
+       --out PbPb_0_10_mb_seed0001.h5                                   # minimum bias
 ```
 
-The default file name follows the XML's system (1.1.0): `OO_0_10_jet_*`, `NeNe_0_10_jet_*`,
-`PbPb_0_10_jet_*`; `--out` (one job) or `TAG_PREFIX=OO_5360_seed ./run_jobs.sh ...` (a campaign)
+The default file name follows the XML's system (1.1.0): `AuAu_0_10_jet_*`,
+`PbPb_0_10_jet_*`; `--out` (one job) or `TAG_PREFIX=PbPb_0_10_seed ./run_jobs.sh ...` (a campaign)
 choose another.
 
 | option | |

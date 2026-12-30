@@ -178,7 +178,7 @@ The image's setups (`config/README.md` in the image has the details):
 | `AuAu_SIMS_2d_AA22_v2.xml` | the 2D chain (the default of `jet-wake-2d`) | `jet-wake-2d` | – |
 | `PbPb_0_10_jet.xml` | Pb+Pb 5.02 TeV 0–10 % with a jet | `jet-wake`, `jet` | `grid_PbPb.yaml` |
 | `PbPb_0_30_ZJet.xml` | Pb+Pb 5.02 TeV 0–30 % Z+jet | `jet-wake` | `grid_PbPb.yaml` |
-| `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | O+O / Ne+Ne 5.36 TeV 0–10 % with a jet | `jet-wake`, `jet` | `grid_oo.yaml` |
+| `PbPb_0_10_jet_ml-wake.xml` | the settings the LHC wake model was trained on, for `--wake-model` | `jet-wake` | `grid_PbPb.yaml` |
 | `OO_MCGlauber_MUSIC_isr.xml` | O+O with ISR (the default of `isr`) | `isr` | default |
 | `pp200_isr_rhictune.xml`, `pp200_isr_vacuum.xml` | p+p 200 GeV with ISR | `isr` | default |
 | `pp19_200.xml`, `pp19_5020.xml`, `pp19_5020_ZJet.xml`, `pp19_5360.xml` | the PP19 p+p references of the A+A setups at 200 GeV, 5.02 TeV, Z+jet, 5.36 TeV | `vacuum` | – |

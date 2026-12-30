@@ -23,7 +23,7 @@ surrogates. This section shows how to run them, from the fastest to the most com
 - [Z+jet and other systems](zjet-other.md): Pb+Pb with a Z trigger, or your own collision
   system;
 - [multiple hard scatterings and minimum bias](extra-hard.md): the event's other hard
-  scatterings, minimum bias, O+O and Ne+Ne;
+  scatterings, minimum bias;
 - and how to scale up to [clusters with many GPUs](clusters.md) and share the outputs on
   [the OSDF](osdf.md).
 
@@ -133,7 +133,7 @@ for campaigns. In the container they are under
 | `prod_isr` (`isr`), Au+Au | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored (experimental) with the real beam remnants; in development | as O+O | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
 | Z+jet | `tools/zjet/`: Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver | hadron files with the Z and its leptons recorded per event | [Z+jet and other systems](zjet-other.md) |
 | your own system | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed | as `prod_jet` | [Z+jet and other systems](zjet-other.md#another-collision-system-pbpb-at-the-lhc) |
-| extra hard scatterings | minimum bias, O+O and Ne+Ne at 5.36 TeV: any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml` | as `prod_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
+| extra hard scatterings | minimum bias: any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`) | as `prod_jet`, plus `<stem>_hadrons_extra_frag.h5` | [Extra hard scatterings](extra-hard.md) |
 
 </div>
 
@@ -305,8 +305,7 @@ with `OO_isr_`. The formats are described in [What a production writes](../analy
   Au+Au jet events of the two-stage production.
 - [Au+Au jets (two stages)](auau-jet.md): the main production, from the first job to a
   campaign.
-- [Extra hard scatterings, O+O and Ne+Ne](extra-hard.md): the event's other hard
-  scatterings, minimum bias, the light ions at the LHC.
+- [Extra hard scatterings](extra-hard.md): the event's other hard scatterings, minimum bias.
 - [Clusters, GPUs and monitoring](clusters.md): SLURM, several GPUs, `jobmon.py`.
 - [Data on the OSDF](osdf.md): download existing productions or share yours.
 - Running and writing from a Python script of your own:

@@ -5,8 +5,7 @@ trigger. A nucleus–nucleus collision has many more, N_coll × σ(p̂T > p₀)/
 the LHC they matter: their fragments are the jet background a Pb+Pb event otherwise lacks (the
 fake jets, the B of Z+jet, the hard tail of the underlying event), and their wakes change the
 bulk (Nch, [pT], vₙ). `run_prod_jet.py --extra-hard` adds these **extras** above a threshold
-p₀ to every event. The same option, without a trigger, gives **minimum-bias** events, and two
-new inputs run **O+O and Ne+Ne at 5.36 TeV**. Everything on [Au+Au jets](auau-jet.md) applies;
+p₀ to every event. The same option, without a trigger, gives **minimum-bias** events. Everything on [Au+Au jets](auau-jet.md) applies;
 this page adds what is new. The analysis side is on [Bulk and flow](../analysis/bulk.md) and
 in the [Hadrons](../analysis/hadrons.md#the-events-other-hard-scatterings) page.
 
@@ -126,7 +125,7 @@ summed p_T (`extra_pt` in the files) is the better measure of what they bring to
 Lower thresholds put more of the hard tail into the bulk and cost more. Below ~10 GeV the
 extras' energy becomes a sizeable part of what the strings already carry; that needs minijets
 with energy subtraction and a retuned bulk, which this option does not do. The production
-XMLs set 10 GeV for Au+Au, O+O and Ne+Ne, 15 GeV for Pb+Pb.
+XMLs set 10 GeV for Au+Au, 15 GeV for Pb+Pb.
 
 Cost on the GB10 (Pb+Pb 0–10 %, 3 events, the same backgrounds, one job alone,
 `--hadrons-only`; hadronization ~5 s per event either way):
@@ -151,7 +150,7 @@ there yourself to change a default for a whole campaign. The defaults are in X-S
 |---|---|---|
 | `<on>` | 0 | 1: the extras on (`--extra-hard`) |
 | `<noTrigger>` | 0 | 1: no triggering scattering, the extras alone (`--hard none`). Refuses `<pTHatBins>`, `<partonYMax>`, `<trigger>` |
-| `<pTHatMin>` | 15 | their p̂T threshold [GeV] (`--extra-pthat-min`). The production XMLs set their system's: 10 (`AuAu_MCGlauber_MUSIC_0_10_jet.xml`, `OO_5360_jet.xml`, `NeNe_5360_jet.xml`), 15 (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) |
+| `<pTHatMin>` | 15 | their p̂T threshold [GeV] (`--extra-pthat-min`). The production XMLs set their system's: 10 (`AuAu_MCGlauber_MUSIC_0_10_jet.xml`), 15 (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) |
 | `<sigmaNN>` | empty | σ_NN^inel [mb]; empty: 3dMCGlauber's parametrization at `<eCM>`, the one its N_coll is made with (40.8 mb at 200 GeV, 67.6 at 5.02 TeV, 68.3 at 5.36 TeV) |
 | `<warmup>` | 20000 | Pythia events at Init for σ(p̂T > p₀) (`--extra-warmup`); kept fixed for the job |
 | `<fixedN>` | −1 | ≥ 0: exactly that many per event (`--extra-n`, tests); < 0: Poisson |
@@ -193,69 +192,14 @@ the same seeds (the backgrounds are the same) to see the dependence on p₀.
 
 ## O+O and Ne+Ne at 5.36 TeV
 
-`production/config/OO_5360_jet.xml` and `NeNe_5360_jet.xml` (in the image's `/opt/glacier/production/config/`)
-are copies of `PbPb_0_10_jet.xml` for the LHC's light-ion run:
-
-- 3dMCGlauber's ¹⁶O and PGCM ²⁰Ne configurations (`Ne20` is 3dMCGlauber's name for neon),
-  √s_NN = 5.36 TeV, MUSIC's transverse grid ±12 fm, the output grid `grid_oo.yaml`;
-- 0–10 %: b < 2.09 fm (O+O) and 2.41 fm (Ne+Ne), the 10 % quantile of b in 80,000
-  minimum-bias 3dMCGlauber events, ⟨N_coll⟩ 42 / 51; set `b_max` to 20 for minimum bias;
-- `<extraHard><pTHatMin>` 10 GeV.
-
-!!! warning "Not refitted for the LHC or for small systems"
-    The bulk settings are the Pb+Pb file's: the RHIC best fit of the JETSCAPE 3D calibration
-    ([arXiv:2601.17234](https://arxiv.org/abs/2601.17234)), without the paper's Pb+Pb refit and without an afterburner
-    ([The physics](../about/physics.md#7-hydrodynamics-music)). Two test events give dN_ch/dη(|η| < 0.5) ≈ 136
-    (O+O) and 131 (Ne+Ne), ⟨pT⟩ ≈ 0.59 / 0.65 GeV. Compare dN_ch/dη and v₂{2} with ATLAS
-    ([arXiv:2606.20257](https://arxiv.org/abs/2606.20257)) and ALICE
-    ([arXiv:2604.07184](https://arxiv.org/abs/2604.07184)) before quoting numbers. The 0–10 %
-    edges are geometric, not multiplicity classes.
-
-=== "From any folder"
-
-    ```bash
-    # 0-10 % with a jet trigger and extras
-    glacier-prod jet-wake --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-        --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out OO_5360_seed0001.h5
-    glacier-prod jet-wake --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
-        --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5
-
-    # minimum-bias campaigns, correlated legs, 10 samples per event
-    TAG_PREFIX=OO_5360_seed glacier-run-jobs --driver jet-wake --campaign mb1 20 30 1 out_oo_mb1 \
-        --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
-        --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-                                                      # -> OO_5360_mb1_seed0001.* ...
-    TAG_PREFIX=NeNe_5360_seed glacier-run-jobs --driver jet-wake --campaign mb1 20 30 1 out_nene_mb1 \
-        --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml \
-        --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-    ```
-
-=== "In the production folder"
-
-    ```bash
-    # 0-10 % with a jet trigger and extras
-    python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-        --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out OO_5360_seed0001.h5
-    python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
-        --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5
-
-    # minimum-bias campaigns, correlated legs, 10 samples per event
-    TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_oo_mb1 \
-        --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
-        --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-                                                      # -> OO_5360_mb1_seed0001.* ...
-    TAG_PREFIX=NeNe_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_nene_mb1 \
-        --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml \
-        --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-    ```
-
-These run through the jet production's driver, so they are not the O+O production with
-initial-state radiation at 200 GeV (`prod_isr`, in development): no initial-state shower
-module, the two-leg pair, and the Au+Au jet production's files.
+The two inputs, `OO_5360_jet.xml` and `NeNe_5360_jet.xml`, are **removed for now** (2026-12-30): their bulk was the RHIC
+fit, refitted neither for the LHC nor for small systems. GLACIER 1.0.0 to 1.4.0 have them (`git show v1.4.0:production/config/OO_5360_jet.xml` in a
+checkout); the driver runs them as any other XML, with `--grid ../config/grid_oo.yaml`. The numbers for these systems on
+this page were made with them.
 
 !!! tip "Name the files"
     Since GLACIER 1.1.0 the default name follows the XML's system, `<system>_jet[_<campaign>]_seed<NNNN>`
-    (`OO_0_10_jet_…`, `NeNe_0_10_jet_…`, `PbPb_0_10_jet_…`, from `<IS><MCGlauber>`'s nuclei and
+    (`AuAu_0_10_jet_…`, `PbPb_0_10_jet_…`, from `<IS><MCGlauber>`'s nuclei and
     centrality label); 1.0.0 wrote `AuAu_0_10_jet_*` whatever the XML. Use `--out` for a single
     job and `TAG_PREFIX` for a campaign through `run_jobs.sh` to choose another (it must end in
     `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass
