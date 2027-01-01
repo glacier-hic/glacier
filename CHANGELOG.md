@@ -37,7 +37,7 @@ stack was js-contrib's: its release notes are in
   next to the original ones or in `afterburner_dir`; the jet's own hadrons and a modelled wake,
   which SMASH did not see, come from the original files. A missing SMASH file is an error; with a
   modelled wake a warning says that only the background was rescattered. The files are made by the
-  driver in jhputschke/smash-fast, branch `afterburner`.
+  driver in glacier-hic/smash-fast (`afterburner/`).
 
 - **`weight` in single events**: `jet_event` and `background_event` give per hadron 1, or −1 for the
   ones to subtract (`pstat` < 0: a modelled wake's missing hadrons, the medium's holes).

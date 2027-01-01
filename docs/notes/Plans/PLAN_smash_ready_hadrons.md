@@ -522,7 +522,7 @@ chosen from 3.0's timing, the List-modus options for hadrons emitted at differen
 far as known, SMASH propagates them back and gives them a formation time; check for 3.2.2), the
 output (final particles only), `only_decays` as a switch.
 
-**What `smash-fast` (`jhputschke/smash-fast`) can do for these settings:**
+**What `smash-fast` (`glacier-hic/smash-fast`) can do for these settings:**
 
 | its speed-up | applies to the afterburner? |
 |---|---|
