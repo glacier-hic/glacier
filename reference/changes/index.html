@@ -3793,6 +3793,12 @@ candidate), plus the changes in this table. The packages X-SCAPE fetches are pin
 </tr>
 <tr>
 <td>iSS</td>
+<td>The boosts of the cells and of the decay products keep 1/γ² (double precision, u<sup>0</sup> from the normalization, u = p/M instead of p/E in the decays). Far forward in Pb+Pb at 5.02 TeV hadrons came out with NaN momenta (about 35 per million) or with energies up to tens of TeV. Unit tests <code>ForwardCells</code>, <code>particle_decay</code>.</td>
+<td>physics fix: |η| &lt; 5 unchanged; at |η| 8–9 about 1 % fewer hadrons and 4–7 % lower ⟨p<sub>T</sub>⟩ in 0–10 % Pb+Pb</td>
+<td><a href="https://github.com/glacier-hic/iSS/pull/4">#4</a></td>
+</tr>
+<tr>
+<td>iSS</td>
 <td>Correlated sampling: the block yields two species at a time in a 2-double vector (<code>BlockYields.cpp</code>, built without floating-point contraction, checked against the loop in every process), the cell blocks by counting instead of a sort, the states numbered on the threads. The sampling step per surface 26–32 % shorter (RTX 3090, Pb+Pb at 3 threads: 1,027 → 760 ms). <code>ISS_BLOCK_YIELDS=loop</code>, <code>ISS_PREPARE_SERIAL=1</code>: as before.</td>
 <td>bit-identical</td>
 <td><a href="https://github.com/glacier-hic/iSS/pull/3">#3</a></td>

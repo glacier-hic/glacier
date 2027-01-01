@@ -33,6 +33,8 @@ Every reader on this page takes `decay_to`. The default `"auto"` decays files st
 
 Events are numbered globally, in the sorted order of the files: `r.locate(g)` gives (file index, local event), `r.global_event(file, local)` the reverse, and `r.stems` lists the files.
 
+**Events MUSIC cut off are left out** (after 1.4.0). If an event's freeze-out surface reaches the transverse edge of MUSIC's grid, e.g. because the jet deposits energy far outside, MUSIC stops that event there. A part of the medium is then missing from its surface, and one such event can dominate the wake of a whole campaign. The jobs flag these events (`jet_hit_boundary`, `bg_hit_boundary` in `units/`), and the reader leaves them out with a warning: they get no global number, do not count in `r.n_events` and enter no average. `r.left_out()` lists them. `Hadrons.from_h5` and `HadronArray.from_h5` leave them out too; `JetEvents`, `HadronFile.sample_event` and `read_units`, which take the event's number in its file, stop with `CutOffEventError` (loop over `JetEvents.events()`; for `read_units` pass `whole_units(f, n)`).
+
 **What it checks on open:**
 
 - a hadron file whose recorded `source_uuid` is not its particlize file's `file_uuid` (renamed, or from another run) is refused (`check_uuid=False` overrides);
@@ -71,11 +73,22 @@ with HadronFileReader("/path/to/campaign") as r:
 - **Callables get the event's `info`** (EventInfo: `event`, `stem`, `local_event`, `bg_unit`, `seed`, `pthat_bin`, `pthat`, `n_coll`, `z`, `initiators()`), which jet-relative observables need: above, Δφ to the event's leading initiator.
 - **Names are faster.** With names only, a background shared by several events is binned once and counted for each of them. For a callable that does not use `info`, pass `per_event=False` for the same single pass; the result is identical.
 - **`events=`** restricts any of them to a subset, e.g. one pT̂ window.
-- **`jet_minus_background`** uses only events whose jet leg *and* background have samples, each against its own background. `fragments=True` adds the jet's own hadrons, and the extra hard scatterings' if the campaign has them (`extras=False` leaves those out).
+- **`jet_minus_background`** uses only events whose jet leg *and* background have samples, each against its own background. `fragments=True` adds the jet's own hadrons, and the extra hard scatterings' if the campaign has them (`extras=False` leaves those out); their negative hadrons are subtracted (below).
 
 Which error
 
 For files hadronized with `--correlated`, `jet_minus_background` takes its error from the spread of the per-sample differences (`paired=True`, chosen automatically: `r.correlated`), the only right error when the legs share hadrons. The default compound-Poisson error treats every hadron as independent; resonance daughters in one bin make it ~20 % too small for soft multiplicities, which `paired=True` also avoids for independent legs with equal sample counts.
+
+Negative hadrons in the jet files are subtracted (new after 1.4.0)
+
+In jets with recoils but without the liquefier ([one-stage Au+Au](https://glacier-hic.github.io/glacier/run/auau-one-stage/#the-holes-subtracted-at-hadron-level), for example), the medium's holes are stored in `jet_frag` and `extra_frag` as hadrons with `pstat` < 0. `hist`, `total` and `jet_minus_background(fragments=True)` count them with weight −1 by default, whatever `weights` you give, and so do `hist` and `total` of `Hadrons`.
+
+- **GLACIER 1.4.0 and older added them.** Low pT changes most: in one 3D Pb+Pb jet file, all stored hadrons at 0.5–1 GeV, 5.3 per event instead of 74.7; above 8 GeV nothing changes.
+- **Don't put the sign into `weights` as well,** or they are added again. A histogram of squared weights is not a variance for such files: use the error that `hist` returns.
+- **Functions that return hadrons don't subtract:** with `jet_event`, `hadron_array`, `HadronFile`, `read_units` or h5py do it yourself. `jet_event` gives the sign as `ev["weight"]`.
+- **To leave them out,** pass `mask=lambda ev, info: ev.pstat >= 0`.
+
+Productions with the liquefier have none: the holes go into the hydro.
 
 ## 3. A worked example: multiplicity and spectra
 
@@ -149,6 +162,15 @@ with HadronFileReader("/path/to/campaign") as r:
 ```
 
 `jet_event(..., extras=False)` leaves them out of a single event. A **minimum-bias** campaign (`--hard none`) has no `jet_frag` and no trigger; analyses that need a trigger (the Z+jet and Z–hadron map steps, `qa.py`, `wake_iso.py`) refuse it. For its bulk observables see [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md). The per-analysis switches are on [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/#7-worked-examples-the-zjet-campaign-analyses) and [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md).
+
+## A modelled wake
+
+Productions with `--wake-model` ([the option](https://glacier-hic.github.io/glacier/run/auau-jet/#the-wake-from-a-trained-model-wake-model)) have `bulk_wake` instead of `bulk_jet`: the wake alone. Its hadrons with `pstat` < 0 are missing ones, which the background has and the event has not.
+
+- `r.hist("bulk_wake", ...)` and `r.total` count them with weight −1.
+- `r.jet_minus_background(...)` gives this wake (with `fragments=True` plus the fragments), so analyses of the difference run unchanged.
+- `r.jet_event(e, k)` is a sample of the background plus the wake's hadrons (`origin` 3) and the fragments. **Subtract the ones with `pstat` < 0 yourself** (`ev["weight"]` is −1 for them, 1 for all others), e.g. from the jets they fall into, as for the medium's holes.
+- The file's attribute `wake_model_outside` lists where the job differs from the model's training (`[]`: nowhere).
 
 ## 5. pT̂ windows and cross sections
 

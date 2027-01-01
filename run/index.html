@@ -3413,7 +3413,7 @@ surrogates. This section shows how to run them, from the fastest to the most com
 <li><a href="zjet-other/">Z+jet and other systems</a>: Pb+Pb with a Z trigger, or your own collision
   system;</li>
 <li><a href="extra-hard/">multiple hard scatterings and minimum bias</a>: the event's other hard
-  scatterings, minimum bias, O+O and Ne+Ne;</li>
+  scatterings, minimum bias;</li>
 <li>and how to scale up to <a href="clusters/">clusters with many GPUs</a> and share the outputs on
   <a href="osdf/">the OSDF</a>.</li>
 </ul>
@@ -3615,7 +3615,7 @@ for campaigns. In the container they are under
 </tr>
 <tr>
 <td>extra hard scatterings</td>
-<td>minimum bias, O+O and Ne+Ne at 5.36 TeV: any jet production plus the event's other hard scatterings (<code>--extra-hard</code>), or the bulk and its hard scatterings alone (<code>--hard none</code>); <code>OO_5360_jet.xml</code>, <code>NeNe_5360_jet.xml</code></td>
+<td>minimum bias: any jet production plus the event's other hard scatterings (<code>--extra-hard</code>), or the bulk and its hard scatterings alone (<code>--hard none</code>)</td>
 <td>as <code>prod_jet</code>, plus <code>&lt;stem&gt;_hadrons_extra_frag.h5</code></td>
 <td><a href="extra-hard/">Extra hard scatterings</a></td>
 </tr>
@@ -3832,8 +3832,7 @@ with <code>OO_isr_</code>. The formats are described in <a href="../analysis/fil
   Au+Au jet events of the two-stage production.</li>
 <li><a href="auau-jet/">Au+Au jets (two stages)</a>: the main production, from the first job to a
   campaign.</li>
-<li><a href="extra-hard/">Extra hard scatterings, O+O and Ne+Ne</a>: the event's other hard
-  scatterings, minimum bias, the light ions at the LHC.</li>
+<li><a href="extra-hard/">Extra hard scatterings</a>: the event's other hard scatterings, minimum bias.</li>
 <li><a href="clusters/">Clusters, GPUs and monitoring</a>: SLURM, several GPUs, <code>jobmon.py</code>.</li>
 <li><a href="osdf/">Data on the OSDF</a>: download existing productions or share yours.</li>
 <li>Running and writing from a Python script of your own:

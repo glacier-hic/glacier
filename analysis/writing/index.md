@@ -151,7 +151,7 @@ On one file of the tutorials' p+p reference (`pp_ref`: 1,500 events with 10 frag
 - **The same holds for everything per sample:** the bulk's oversamples (they share one fluid), and the jets of the next section, found in each fragmentation: histogram them per sample, then mean_over_samples before any sum or error. A sample without hadrons (Pythia could not hadronize it) is left out of its event's average.
 - **More fragmentations** make the average per event smoother, not the error N times smaller: the error goes down only as far as the hadronization's share of the event-to-event spread.
 - **With hydro reuse,** give the events of one medium one group (above): the averaging per event comes first, then the grouping.
-- The RAA script above does exactly this. HadronFileReader's `hist` also averages the samples per event first; its error is compound-Poisson per event, not the spread over events ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md)). `HadronFileReader.n_frag(e)` says how many fragmentations an event has.
+- The RAA script above does exactly this. HadronFileReader's `hist` also averages the samples per event first; its error is compound-Poisson per event, not the spread over events ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md)). It subtracts the holes' hadrons itself (after 1.4.0): don't pass it the `sign` of this script as `weights`. `HadronFileReader.n_frag(e)` says how many fragmentations an event has.
 
 ## Jets with the holes subtracted
 

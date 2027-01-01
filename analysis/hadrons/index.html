@@ -1651,6 +1651,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-modelled-wake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A modelled wake
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-pt-windows-and-cross-sections" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3551,6 +3562,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-modelled-wake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A modelled wake
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-pt-windows-and-cross-sections" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3656,7 +3678,7 @@ vetting; they are meant mainly as examples of how to use the simulation outputs.
 </div>
 <p>This page shows how to read the hadron files of a whole campaign as one data set, fill
 histograms with the right per-event statistics, pull out single events, weight pT̂ windows by
-their cross sections, and spot bad runs. The tool for almost all of it is <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>
+their cross sections, and spot bad runs. The tool for almost all of it is <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False, afterburner=None, afterburner_dir=None)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>
 from <a class="autorefs autorefs-internal" title="            pyglacier.hadrons_h5" href="../../python/api/analyse/#pyglacier.hadrons_h5"><code>pyglacier.hadrons_h5</code></a>; lower-level readers and the Pythonic <a class="autorefs autorefs-internal" title="              HadronArray(pid, pstat, p, x, mass, sample_offsets=None, info=None, *, parent=None, decayed=None, decayed_offsets=None, x_decay=None)" href="../../python/api/analyse/#pyglacier.hadron_array.HadronArray"><code>HadronArray</code></a> are at the end,
 for when you need one file, one sample or awkward arrays. It applies to the Au+Au jet
 productions (two stages or hadrons-only jobs), the Z+jet productions and the productions with
@@ -3699,6 +3721,15 @@ being written; to see the events committed since, close the reader and open a ne
 <p>Events are numbered globally, in the sorted order of the files: <code>r.locate(g)</code> gives
 (file index, local event), <code>r.global_event(file, local)</code> the reverse, and <code>r.stems</code> lists the
 files.</p>
+<p><strong>Events MUSIC cut off are left out</strong> (after 1.4.0). If an event's freeze-out surface reaches the
+transverse edge of MUSIC's grid, e.g. because the jet deposits energy far outside, MUSIC stops that
+event there. A part of the medium is then missing from its surface, and one such event can dominate
+the wake of a whole campaign. The jobs flag these events (<code>jet_hit_boundary</code>, <code>bg_hit_boundary</code> in
+<code>units/</code>), and the reader leaves them out with a warning: they get no global number, do not count
+in <code>r.n_events</code> and enter no average. <code>r.left_out()</code> lists them. <code>Hadrons.from_h5</code> and
+<code>HadronArray.from_h5</code> leave them out too; <code>JetEvents</code>, <code>HadronFile.sample_event</code> and <code>read_units</code>,
+which take the event's number in its file, stop with <code>CutOffEventError</code> (loop over
+<code>JetEvents.events()</code>; for <code>read_units</code> pass <code>whole_units(f, n)</code>).</p>
 <p><strong>What it checks on open:</strong></p>
 <ul>
 <li>a hadron file whose recorded <code>source_uuid</code> is not its particlize file's <code>file_uuid</code> (renamed,
@@ -3751,7 +3782,8 @@ per event, added over events).</p>
 <li><strong><code>events=</code></strong> restricts any of them to a subset, e.g. one pT̂ window.</li>
 <li><strong><code>jet_minus_background</code></strong> uses only events whose jet leg <em>and</em> background have samples, each
   against its own background. <code>fragments=True</code> adds the jet's own hadrons, and the extra hard
-  scatterings' if the campaign has them (<code>extras=False</code> leaves those out).</li>
+  scatterings' if the campaign has them (<code>extras=False</code> leaves those out); their negative hadrons
+  are subtracted (below).</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Which error</p>
@@ -3761,6 +3793,24 @@ spread of the per-sample differences (<code>paired=True</code>, chosen automatic
 compound-Poisson error treats every hadron as independent; resonance daughters in one bin make
 it ~20 % too small for soft multiplicities, which <code>paired=True</code> also avoids for independent
 legs with equal sample counts.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Negative hadrons in the jet files are subtracted (new after 1.4.0)</p>
+<p>In jets with recoils but without the liquefier
+(<a href="../../run/auau-one-stage/#the-holes-subtracted-at-hadron-level">one-stage Au+Au</a>, for example), the
+medium's holes are stored in <code>jet_frag</code> and <code>extra_frag</code> as hadrons with <code>pstat</code> &lt; 0. <code>hist</code>, <code>total</code> and
+<code>jet_minus_background(fragments=True)</code> count them with weight −1 by default, whatever <code>weights</code> you
+give, and so do <code>hist</code> and <code>total</code> of <code>Hadrons</code>.</p>
+<ul>
+<li><strong>GLACIER 1.4.0 and older added them.</strong> Low p<sub>T</sub> changes most: in one 3D Pb+Pb jet file, all
+  stored hadrons at 0.5–1 GeV, 5.3 per event instead of 74.7; above 8 GeV nothing changes.</li>
+<li><strong>Don't put the sign into <code>weights</code> as well,</strong> or they are added again. A histogram of squared weights is
+  not a variance for such files: use the error that <code>hist</code> returns.</li>
+<li><strong>Functions that return hadrons don't subtract:</strong> with <code>jet_event</code>, <code>hadron_array</code>, <code>HadronFile</code>,
+  <code>read_units</code> or h5py do it yourself. <code>jet_event</code> gives the sign as <code>ev["weight"]</code>.</li>
+<li><strong>To leave them out,</strong> pass <code>mask=lambda ev, info: ev.pstat &gt;= 0</code>.</li>
+</ul>
+<p>Productions with the liquefier have none: the holes go into the hydro.</p>
 </div>
 <h2 id="3-a-worked-example-multiplicity-and-spectra">3. A worked example: multiplicity and spectra<a class="headerlink" href="#3-a-worked-example-multiplicity-and-spectra" title="Permanent link">¶</a></h2>
 <p>The charged dN/dη of the background and of the jet events, the identified spectra at
@@ -3839,6 +3889,19 @@ campaign (<code>--hard none</code>) has no <code>jet_frag</code> and no trigger;
 observables see <a href="../bulk/">Bulk and flow</a>. The per-analysis switches are on
 <a href="../jets/#7-worked-examples-the-zjet-campaign-analyses">Jets with FastJet</a> and
 <a href="../root/">ROOT and C++</a>.</p>
+<h2 id="a-modelled-wake">A modelled wake<a class="headerlink" href="#a-modelled-wake" title="Permanent link">¶</a></h2>
+<p>Productions with <code>--wake-model</code> (<a href="../../run/auau-jet/#the-wake-from-a-trained-model-wake-model">the option</a>)
+have <code>bulk_wake</code> instead of <code>bulk_jet</code>: the wake alone. Its hadrons with <code>pstat</code> &lt; 0 are
+missing ones, which the background has and the event has not.</p>
+<ul>
+<li><code>r.hist("bulk_wake", ...)</code> and <code>r.total</code> count them with weight −1.</li>
+<li><code>r.jet_minus_background(...)</code> gives this wake (with <code>fragments=True</code> plus the fragments), so
+  analyses of the difference run unchanged.</li>
+<li><code>r.jet_event(e, k)</code> is a sample of the background plus the wake's hadrons (<code>origin</code> 3) and the fragments.
+  <strong>Subtract the ones with <code>pstat</code> &lt; 0 yourself</strong> (<code>ev["weight"]</code> is −1 for them, 1 for all others), e.g.
+  from the jets they fall into, as for the medium's holes.</li>
+<li>The file's attribute <code>wake_model_outside</code> lists where the job differs from the model's training (<code>[]</code>: nowhere).</li>
+</ul>
 <h2 id="5-pt-windows-and-cross-sections">5. pT̂ windows and cross sections<a class="headerlink" href="#5-pt-windows-and-cross-sections" title="Permanent link">¶</a></h2>
 <p>Campaigns with several pT̂ windows per background (<code>--pthat-bins</code>) have one Pythia, and one
 cross section, per window. Each window's histogram is a per-event average, so the windows can

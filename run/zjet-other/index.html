@@ -3652,7 +3652,7 @@
 process is mostly a copy of an XML with a few lines changed. This page covers the two cases
 that already exist: the <strong>Z+jet production</strong> in Pb+Pb at 5.02 TeV, made for the CMS and ATLAS
 Z–hadron and Z+jet measurements, and <strong>Pb+Pb jets at the LHC</strong> from your own XML, with the
-steps to take for any other system. O+O and Ne+Ne at 5.36 TeV, and the event's other hard
+steps to take for any other system. The event's other hard
 scatterings, which matter at the LHC, are on <a href="../extra-hard/">Extra hard scatterings</a>. Both run through the Au+Au jet production's driver
 <code>run_prod_jet.py</code>, so everything in <a href="../auau-jet/">Au+Au jets</a> applies. At the end, the
 production wizard plans the launch command for any of the productions.</p>
@@ -3831,7 +3831,7 @@ Give it seeds of its own: the Pb+Pb campaigns' seeds would give the same Pythia 
 AA22 energy loss of the two-stage XMLs (since 2026-12-02, <a href="../../about/physics/#4-jet-energy-loss-matter-and-lbt">The physics</a>)
 is JETSCAPE's PP19, with <code>Q0</code> 1 GeV: <code>config/pp19_5020_ZJet.xml</code> has this file's Z+jet hard process with
 PP19's Matter, so for the PP19 reference pass <code>--user-xml $D/pp19_5020_ZJet.xml</code> instead (<code>pp19_5020.xml</code> and
-<code>pp19_5360.xml</code> are the hard-QCD ones for Pb+Pb, O+O and Ne+Ne).</p>
+<code>pp19_5360.xml</code> are the hard-QCD ones at 5.02 and 5.36 TeV).</p>
 <h3 id="what-to-know-in-the-files">What to know in the files<a class="headerlink" href="#what-to-know-in-the-files" title="Permanent link">¶</a></h3>
 <ul>
 <li><strong>The Z per event</strong> is in <code>units/</code> of the hadron files (<code>z_pt</code>, <code>z_y</code>, <code>z_phi</code>, <code>z_m</code>,
@@ -3927,7 +3927,8 @@ container, <code>~/glacier-work</code> on a Mac; in a source build, the glacier 
 </code></pre></div>
 <p><code>config/PbPb_0_10_jet.xml</code> (with <code>grid_PbPb.yaml</code>) was made with this recipe before 2026-12-02.
 It keeps the earlier 3dMCGlauber string parameters, as the other LHC XMLs do, and extra hard
-scatterings above 15 GeV; today's template gives the RHIC bulk tune and 10 GeV. For the LHC
+scatterings above 15 GeV, and since 2026-12-30 it has the Pb+Pb refit's <code>ylossParam4At10</code> 2.8 and freeze-out at
+0.12 GeV/fm³ (<a href="../../about/physics/#7-hydrodynamics-music">The physics</a>); today's template gives the RHIC bulk tune and 10 GeV. For the LHC
 files' extras threshold add <code>-e 's#&lt;pTHatMin&gt;10&lt;/pTHatMin&gt;#&lt;pTHatMin&gt;15&lt;/pTHatMin&gt;#'</code> (then 9
 lines differ). Use the shipped file as it is, or the recipe as a start for another system.</p>
 <p><strong>What the driver checks</strong> (it refuses an XML that breaks the two-stage setup, before any
@@ -3938,7 +3939,8 @@ or writers (the hadrons come from stage 2); an output grid inside MUSIC's grid.<
 <p><strong>Choices to make before a production:</strong></p>
 <ul>
 <li><strong>The tune.</strong> The 3D MC-Glauber, viscosity, freeze-out and energy-loss parameters are those
-  of the Au+Au 200 GeV production; none is tuned at the LHC. Check the bulk against data
+  of the Au+Au 200 GeV production in a file made with the recipe; none is tuned at the LHC. The shipped Pb+Pb XMLs
+  have two values refitted to Pb+Pb (rapidity loss, freeze-out). Check the bulk against data
   first (ALICE: dN_ch/dη at |η| &lt; 0.5 is 1943 ± 54 at 0–5 % and 1587 ± 47 at 5–10 %).</li>
 <li><strong>Pythia's MPI.</strong> PythiaGun switches multi-parton interactions on, and every parton it hands
   over is showered and can deposit; at 5.02 TeV that is many more partons than at 200 GeV.
@@ -4159,8 +4161,7 @@ interactive wizard needs <code>textual</code> (in the analysis venv), and runs i
 <code>tools/prod_presets.json</code>.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>
-<li><a href="../extra-hard/">Extra hard scatterings, O+O and Ne+Ne</a>: the event's other hard scatterings,
-  minimum bias, the light ions at 5.36 TeV.</li>
+<li><a href="../extra-hard/">Extra hard scatterings</a>: the event's other hard scatterings, minimum bias.</li>
 <li><a href="../clusters/">Clusters, GPUs and monitoring</a>: SLURM, several GPUs, <code>jobmon.py</code>.</li>
 <li><a href="../../analysis/hadrons/">Hadrons</a> and <a href="../../analysis/jets/">Jets with FastJet</a>: reading
   the outputs.</li>

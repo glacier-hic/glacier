@@ -163,7 +163,7 @@ The full runs, the OSDF copy of the stored samples and the figures: [Au+Au RAA a
 
 ## The holes: subtracted at hadron level
 
-MATTER's and LBT's scatterings kick partons out of the medium (the recoils, hadronized with the jet) and leave holes, negative-energy partons that carry the momentum missing from the medium. Colorless hadronizes the holes separately, in a negative pass, into hadrons with pstat −1 (stored with E > 0). As in JETSCAPE's paper (2204.01163, eq. 28) an analysis subtracts them: spectra are positive minus negative hadrons, jets are clustered from the positive hadrons and the negative hadrons within ΔR < R of the axis are subtracted. In the validation the subtraction lowers the charged-jet RAA by 2–13 % (model results, not vetted).
+MATTER's and LBT's scatterings kick partons out of the medium (the recoils, hadronized with the jet) and leave holes, negative-energy partons that carry the momentum missing from the medium. Colorless hadronizes the holes separately, in a negative pass, into hadrons with pstat −1 (stored with E > 0). As in JETSCAPE's paper (2204.01163, eq. 28) an analysis subtracts them: spectra are positive minus negative hadrons, jets are clustered from the positive hadrons and the negative hadrons within ΔR < R of the axis are subtracted. `HadronFileReader`'s `hist` and `total` do this for spectra by default ([after 1.4.0](https://glacier-hic.github.io/glacier/analysis/hadrons/#2-histograms-totals-and-the-wake)). In the validation the subtraction lowers the charged-jet RAA by 2–13 % (model results, not vetted).
 
 ## Costs (GB10, measured)
 

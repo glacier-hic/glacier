@@ -428,7 +428,8 @@ and `<campaign>_campaign.root` (--campaign-file) with
 ```text
 windows                       per pTHat window over all converted files: sigma_mb and
                               its error (HadronFileReader.pthat_bin_sigma), acceptance,
-                              n_events (with jet-leg hadrons; n_events_produced: all)
+                              n_events (with jet-leg hadrons; n_events_produced: all
+                              but those cut off, below)
                               and weight_mb = sigma_mb / n_events, the weight of one
                               event of that window in a cross-section-weighted sum
                               over windows
@@ -442,6 +443,7 @@ provenance                    TObjString, JSON: the files (stems, ROOT files, uu
 - **Only complete inputs.** A production file is converted once its particlize file and the hadron files of every --tags tag it has are complete; the others are reported and skipped. extra_frag belongs to the production files with extra hard scatterings (their `extra_hard` attribute), jet_frag to all but the minimum-bias ones (run_prod_jet.py --hard none: `extra_no_trigger`); the default tags add extra_frag when any input has it.
 - **Restarting.** Outputs are written to `.part` and renamed when complete; existing outputs are kept (with a warning if they were made with other settings) unless --force. Re-running the same command finishes an interrupted pass.
 - **Writer.** --writer auto (default) uses ROOT (PyROOT) for the hadron ntuples when it imports, uproot otherwise; the small tables are always written by uproot. See tools/root_export/README.md for sizes and speeds.
+- **Events MUSIC cut off.** An event that MUSIC stopped at the edge of its grid (jet_hit_boundary, bg_hit_boundary) keeps its row in `events`, with no samples (n_samples_jet ... 0), like an event with an empty surface: its hadrons are not exported.
 - **Memory.** ~80 B per hadron of the largest tag while it is converted: ~3.5 GB for a 15-event file at 400 oversamples.
 - **Statistics.** Oversamples of one event, and the events of one background, are not independent: see tools/root_export/README.md.
 
@@ -492,7 +494,7 @@ Writers (--writer): `root` through PyROOT (root_writers.h; TTree or RNTuple, opt
 
 #### `load_columns(path, *, with_x=True, eta_max=None, charged=False, particlize=None, decay_to='auto')`
 
-A hadron file as flat columns: per sample (`soff`, `event`, `unit`, `sample`, `bg_unit`) and per hadron (`pid`, `pstat`, `E` ... `pz`, `t` ... `z`). `decay_to`: the readers' decay level (pyglacier.hadrons_h5; default "auto": base-level files decayed to "standard", others as stored), applied before the cuts with the readers' seeds, so the exported hadrons are the readers' final hadrons; the decay history itself is not exported (the HepMC3 converter keeps it); `cols["decay_level"]` says what was done. `eta_max` / `charged` drop hadrons; every sample keeps its entry. `bg_unit` comes from the file's own `units/bg_unit` (run_prod_jet.py --hadrons-only), else from `particlize` (default: the file the hadron file names as its `source`, next to it).
+A hadron file as flat columns: per sample (`soff`, `event`, `unit`, `sample`, `bg_unit`) and per hadron (`pid`, `pstat`, `E` ... `pz`, `t` ... `z`). `decay_to`: the readers' decay level (pyglacier.hadrons_h5; default "auto": base-level files decayed to "standard", others as stored), applied before the cuts with the readers' seeds, so the exported hadrons are the readers' final hadrons; the decay history itself is not exported (the HepMC3 converter keeps it); `cols["decay_level"]` says what was done. `eta_max` / `charged` drop hadrons; every sample keeps its entry. `bg_unit` comes from the file's own `units/bg_unit` (run_prod_jet.py --hadrons-only), else from `particlize` (default: the file the hadron file names as its `source`, next to it). Events that MUSIC cut off at the edge of its grid (hadrons_h5.cut_off) get no entries, with a warning.
 
 #### `write_root(out, cols, *, fmt='ttree', bits_p=0, bits_x=0, compression=505, update=False)`
 
@@ -629,7 +631,7 @@ The PairFile of file `i` (kept open until another one is asked for).
 
 global event -> (its PairFile, the event in it).
 
-#### `PairH5Writer(out_file_name='pair_evo.h5', *, bg_id='MUSIC_1', jet_id='MUSIC_2', grid_mode='grid', out_grid=None, tau_stride=1, choose_ntau=0, compression=DEFAULT_COMPRESSION, keep_bits=None, store_droplets=True, store_showers=True, keep_surface=(), provenance=None, extra_attrs=None, force=True, verbose=False, bg_layout='auto', reuse=1, store_evolution=True, read_jet=True, edge_e_threshold=None, verify_bg_reuse=False, extra_hard=False)`
+#### `PairH5Writer(out_file_name='pair_evo.h5', *, bg_id='MUSIC_1', jet_id='MUSIC_2', grid_mode='grid', out_grid=None, tau_stride=1, choose_ntau=0, compression=DEFAULT_COMPRESSION, keep_bits=None, store_droplets=True, store_showers=True, keep_surface=(), provenance=None, extra_attrs=None, force=True, verbose=False, bg_layout='auto', reuse=1, store_evolution=True, read_jet=True, run_jet=True, edge_e_threshold=None, verify_bg_reuse=False, extra_hard=False)`
 
 Write the background and jet legs of a two-stage MUSIC run as one pair file.
 
@@ -654,6 +656,7 @@ Parameters:
 - **`reuse`** (`int`, default: `1` ) – Events per background (setReuseHydro), for bg_layout="auto". Which events share a background is still decided from the data (diag/bg_id), never from this number.
 - **`store_evolution`** (`bool`, default: `True` ) – False: write no file (no evolutions, droplets or showers) but run every per-event step and check, so Exec()'s index, last_event_diag and last_bg_key are unchanged -- the bookkeeping a particlize file needs without the pair file.
 - **`read_jet`** (`bool`, default: `True` ) – False (needs store_evolution=False): do not read the jet leg's evolution; see the module docstring for what diag then holds instead.
+- **`run_jet`** (`bool`, default: `True` ) – False (needs read_jet=False): the jet leg does not run at all; the framework skips it, and the droplets stay in the liquefier until the caller clears them (run_prod_jet.py --wake-model). Its steps in diag are then the background's.
 - **`edge_e_threshold`** (`float`, default: `None` ) – Energy density [GeV/fm^3], normally MUSIC's freeze-out value e(T_fo). Every event records per leg the largest energy density on the transverse faces of the OUTPUT grid (the first and last x and y planes, over all stored frames) as diag/{bg,jet}\_edge_e_max, and on the eta faces as ...\_edge_e_max_eta. With a threshold, diag/{bg,jet}\_hit_edge is 1 when the transverse value exceeds it: fluid above freeze-out reached the edge of the stored box, so the stored evolution misses part of it (MUSIC's own, larger grid does not). None: the maxima only, no flag.
 - **`verify_bg_reuse`** (`bool`, default: `False` ) – A reused background is recognised by a fingerprint of its raw frames (grid, frame count and three whole frames), and then neither read nor resampled again: its frame hashes and edge maxima come from the event that first used it. Not with bg_layout="full" and a file, which stores the background in every row. True: read and resample it anyway and raise if the fingerprint matched a different background (a check for tests, at the old cost).
 - **`extra_hard`** (`bool`, default: `False` ) – The events have other hard scatterings (PythiaGun's ): store each event's scatterings/ (Exec's scatterings, SCATTER_COLUMNS rows).
@@ -673,6 +676,10 @@ Legs cut at a pinned `choose_ntau` so far.
 ##### `n_hit_edge`
 
 Events so far whose leg exceeded `edge_e_threshold` on the transverse faces of the output grid, as `{"bg": n, "jet": n}` (a reused background counts once per event). `"jet"` is None with `read_jet=False`: not measured.
+
+##### `n_hit_boundary`
+
+Events so far whose leg MUSIC stopped at the transverse edge of its grid, as `{"bg": n, "jet": n}` (a reused background counts once per event). The readers leave these events out (hadrons_h5.cut_off).
 
 ##### `liquefier_tau_delay`
 
@@ -709,6 +716,132 @@ Close the file. Idempotent.
 #### `shower_group_attrs()`
 
 The `shower/` group attributes FastHydro's `PairedH5Writer` writes.
+
+### `pyglacier.wake_record`
+
+pyglacier.wake_record -- a compact record of each jet event's wake: what a model of the wake is trained on (glacier-hic/glacier-ml-wake). `run_prod_jet.py --wake-record` writes it.
+
+Per jet event the droplets MUSIC_2 got, the background fluid along each droplet's way, and the wake's hadrons: the mean of iSS's samples on the jet leg's surface minus the background's, signed, without sampling noise (`pyfnohydro3d.smooth_iss` of glacier-contrib). For some events the jet leg is repeated with all droplets' four-momenta scaled, on the same background: the response to a smaller and to a larger deposit. A few 100 KB per event; the surfaces are not stored.
+
+The file (HDF5), `<stem>_wake.h5`::
+
+```text
+attrs             format, format_version, complete, tau_delay, the grids' bins (pt_edges, y,
+                  phi, groups), droplet_columns, fluid_columns, medium_columns,
+                  around_offsets, scales, the production's provenance
+backgrounds/NNNNNN/   one per background (its bg_unit)
+    hadrons           (group, pT, y, phi): mean counts per bin
+    momentum          (E, px, py, pz) through its surface [GeV]
+    map, map_tau, map_x, map_y, map_eta     only with ``background_map``: the whole medium in
+                      coarse cells, (time, x, y, eta, 4), and the cells' centres
+events/NNNNNN/        one per jet event; attrs: the event record (bg_unit, pthat ...)
+    droplets          (M, 8): tau, x, y, eta, E, px, py, pz, as given to MUSIC
+    fluid             (M, 4): the background where each was made (fluid_columns)
+    initiators        the hard partons (pyglacier.showers.INITIATOR_COLUMNS)
+    tau               (T,): the times of the medium [fm/c]
+    fixed             (M, T, 4): the background at the droplet's x, y, eta
+    path              (M, T, 3): x, y, eta of the fluid element that is at the droplet's
+                      place when it deposits (at tau + tau_delay; before that its place)
+    along             (M, T, 4): the background there
+    around            (M, T, 12, 4): and at around_offsets from it
+    wake              (group, pT, y, phi): jet leg - background, mean counts per bin
+    momentum          (E, px, py, pz) of the wake: the surfaces' difference [GeV]
+    scaled/xS/        wake, momentum with the droplets' four-momenta times S
+```
+
+`jet_hit_boundary` = 1 (attribute of an event's group, and of a `scaled/xS` for that rerun): MUSIC stopped this run at the edge of its grid, a part of the medium is missing and the wake is wrong: leave it out (likewise `bg_hit_boundary` of an event, for all its runs).
+
+An event's group is complete when it has the attribute `written`. The medium columns are the energy density [GeV/fm^3] and the velocity relative to the Bjorken flow at that eta, (u^x, u^y, tau u^eta) / u^tau: the same at every rapidity, and smooth between the cells, which the lab velocity in `fluid` is not. All zero outside MUSIC's grid.
+
+#### `WakeRecordWriter(path, smooth, *, tau_delay, attrs=None, scales=(), scale_every=1, tau_step=TAU_STEP, background_map=False)`
+
+Writes `path`. `smooth`: surface cells -> mean hadron counts (`smooth_hadrons`); `attrs`: the production's root attributes; `scales`: factors on the droplets' momenta, applied to every `scale_every`-th event; `background_map`: also store `background_map` of each background.
+
+##### `capture(record, bg, jet)`
+
+Record the current event -> a log line. `record`: the particlize writer's memory record (pyglacier.particlize_h5); `bg`, `jet`: the two live MUSIC legs. Between the particlize writer's `Exec` and `ClearPerEvent`: with scaled droplets it runs the jet leg again, so nothing may read that leg afterwards.
+
+##### `close(complete, attrs=None)`
+
+Close the file; `attrs`: more root attributes.
+
+#### `medium(frames, grid, rows, tau_delay, tau_step=TAU_STEP)`
+
+The background along each droplet's way -> dict of tau, fixed, path, along, around (see the module). `frames`: indexable by time, each (nx, ny, neta, 4), read once in order; `grid`: their pyglacier.bulk_sources.Grid; `rows`: the droplets.
+
+#### `background_map(frames, grid, step=MAP_STEP)`
+
+The whole background in coarse cells -> dict of map (T, X, Y, ETA, 4), map_tau, map_x, map_y, map_eta (the cells' centres). Of MEDIUM_COLUMNS the energy density is the mean over a cell's grid points, the velocity their mean weighted with the energy density. Half precision. `frames`, `grid` as for `medium`; `step`: see MAP_STEP.
+
+#### `surface_momentum(cells)`
+
+The four-momentum (E, px, py, pz) [GeV] through a surface (N, 32), particlize_h5.SURFACE_COLUMNS, shear and bulk stress included.
+
+#### `smooth_class()`
+
+glacier-contrib's SmoothHadrons; RuntimeError where it is not installed.
+
+#### `smooth_hadrons(hadronize_xml, music_input)`
+
+SmoothHadrons with the settings of the job's iSS and the record's rapidity bins.
+
+### `pyglacier.wake_model`
+
+pyglacier.wake_model -- the hadrons of a jet's wake from a trained model, instead of the second hydro run (MUSIC_2) and iSS on it. `run_prod_jet.py --wake-model FILE` uses it.
+
+A model file (made by glacier-hic/glacier-ml-wake) holds the network, from an event's droplets and the background along their ways (as in `pyglacier.wake_record`) to the wake's mean hadron counts per (group, pT, y, phi) bin, plus the settings it was trained with and the hadrons' composition inside the bins. Two kinds of file, the same counts to single precision:
+
+- `.npz` (`glacierwake.export_numpy`): the weights, for `pyglacier.wake_network`; needs only NumPy. A few events with the training code's counts are in the file and are repeated when it is opened: a file that this GLACIER does not calculate as in the training is refused
+
+- `.pt` (`glacierwake.export`): TorchScript, any network; needs PyTorch
+
+  model = WakeModel("wake.pt") model.check(provenance) # refuses other physics settings counts = model.counts(droplets, medium) # (group, pT, y, phi) hadrons = model.sample(counts, seed=1, n_samples=1) # as soft_hadrons_numpy
+
+The counts are a difference, jet leg minus background: some bins are negative. Hadrons drawn from those have `pstat` -1 and count with weight -1, the others `pstat` 11 as iSS's. They are at the "base" decay level. Not in the model: hadrons above the last pT edge or beyond |y| of the last bin, and positions.
+
+#### `WakeModel(path, device='cpu')`
+
+The model in `path`; `device` for a TorchScript file's network (default: the CPU).
+
+##### `check(provenance)`
+
+What of the job's settings differs from the training's -> (refused, only outside the range the model was tested in, only worth a warning), lists of messages. Any impact parameters inside the training's are fine; other jets of the same generator are worth a warning.
+
+##### `counts(droplets, medium)`
+
+The wake's mean counts per (group, pT, y, phi) bin. `droplets`: (M, 8); `medium`: pyglacier.wake_record.medium's dict.
+
+##### `sample(counts, seed, n_samples)`
+
+Hadrons drawn from the counts: independent (Poisson) in every sample -> dict of pid, pstat, p, x and sample_counts.
+
+#### `WakeFromModel(model, tau_delay)`
+
+The driver's side of a wake model: per event the droplets and the background out of the live job -> the wake's mean counts.
+
+##### `capture(bg, liquefier)`
+
+The current event's counts; `bg`: the live background leg. Before `ClearPerEvent`.
+
+#### `response_settings(root)`
+
+The liquefier's and the hydro's settings behind the wake, from a job XML's root -> a JSON text, the same for equal settings.
+
+#### `response_differences(have, want)`
+
+What differs between two `response_settings` -> (settings of the physics, only the cell sizes of CELLS), lists of messages.
+
+#### `inside(have, want)`
+
+Whether the system `have`, "Au+Au 200 GeV, b in [0.0, 4.7] fm", is the one of `want` with its impact parameters all inside those of `want`.
+
+#### `refine(counts, fine_y=FINE_Y, fine_phi=FINE_PHI)`
+
+Counts per bin (..., y, phi) -> (..., y * fine_y, phi * fine_phi) of a smooth density that has the same content in every bin.
+
+#### `grid_settings(root)`
+
+The hydro's cell sizes, from a job XML's root -> a JSON text.
 
 ### `pyglacier.surface_replay`
 

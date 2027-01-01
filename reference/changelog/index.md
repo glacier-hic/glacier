@@ -6,6 +6,11 @@ GLACIER's own changes, release by release, newest first, starting with what is o
 
 - **Less host time and memory per jet event, the same output** (MUSIC4GPU #39, X-SCAPE #20, iSS #3, pyglacier): one job alone on the GB10 (Au+Au 0–10 %, 4 threads) a jet event 3.68 → 3.44 s without the iSS change, and the peak memory of a 40-event job 5.67 → 4.78 GiB; iSS's correlated sampling 26–32 % less time per surface (a Pb+Pb dijet event on an RTX 3090 box 3.23 → 2.94 s); the GPU grid's buffers kept between MUSIC runs (set-up of a jet event on an RTX 3090 0.52 → 0.24 s); pair and particlize files written on the job's threads. With jobs sharing a busy GPU the gain is the memory per job.
 - **`MUSIC_CUDA_SYNC=poll`** (opt-in): for one job per GPU on a GB10 a jet event 3.44 → 2.87 s; no gain on a discrete GPU or with jobs sharing the GPU ([Speed settings](https://glacier-hic.github.io/glacier/run/speed-settings/index.md)).
+- **The 3D Pb+Pb inputs have the Pb+Pb refit of the bulk** (arXiv:2601.17234, Table V: y-loss 2.8, freeze-out at 0.12 GeV/fm³): dNch/dη falls by 4–8 %, to 1–3 % above ALICE at |η| < 0.5 and 0–40 %. Not combinable with samples made before. The old settings stay as `PbPb_0_10_jet_ml-wake.xml`, for the LHC wake model trained on them.
+- **The O+O and Ne+Ne inputs at 5.36 TeV are removed for now** ([Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/#oo-and-nene-at-536-tev)).
+- **Fixed, changes results:** `hist`, `total` and `jet_minus_background(fragments=True)` subtract the negative hadrons (`pstat` < 0) in the jet files of productions with recoils and no liquefier; before they added them ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/#2-histograms-totals-and-the-wake)).
+- **Fixed:** NaN hadrons and unphysical energies far forward in Pb+Pb (iSS #4, X-SCAPE #21); |η| < 5 is unchanged. Needs a rebuild.
+- **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s rounded mass was just above the threshold of its rare decay to Λe⁺e⁻.
 
 ## 1.4.0 (2026-12-22)
 

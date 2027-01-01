@@ -22,6 +22,7 @@ with HadronFileReader("/path/to/campaign") as r:
 ```
 
 - **`values`, `mask`, `weights`** are names (`pt`, `eta`, `y`, `phi`, `E`, `pid`, `charged`, a species such as `"pi+"`, `"K"`, `"p+pbar"`) or callables `f(ev, info)` with one value per hadron. A tuple of names gives an N-dimensional histogram.
+- **Negative hadrons** (`pstat` < 0: the medium's holes in `jet_frag` and `extra_frag`, and a modelled wake's) count with weight −1 by default; in the jet files GLACIER 1.4.0 and older added them. Don't put the sign into `weights` too ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/#2-histograms-totals-and-the-wake)).
 
 ### The tags
 
@@ -77,7 +78,7 @@ with HadronFileReader("/path/to/campaign") as r:
         ...
 ```
 
-`r.n_oversamples(e)` and `r.n_frag(e)` give the counts; oversample k is paired with fragmentation k mod `n_frag(e)`.
+`ev["weight"]` is −1 for the hadrons to subtract (`pstat` < 0), 1 for all others: single events contain them unsubtracted. `r.n_oversamples(e)` and `r.n_frag(e)` give the counts; oversample k is paired with fragmentation k mod `n_frag(e)`.
 
 ### A subset of events
 
@@ -104,10 +105,13 @@ with HadronFileReader("/path/to/campaign") as r:
     E, px, py, pz = ev["p"].astype(np.float64).T
     pt = np.hypot(px, py)
     keep = np.isin(np.abs(ev["pid"]), CHARGED) & (pt > 0.15) & (np.abs(np.arcsinh(pz / pt)) < 1.1)
+    keep &= ev["pstat"] >= 0                                # not the negative hadrons (see below)
     parts = [fj.PseudoJet(px[i], py[i], pz[i], np.hypot(pt[i], pz[i])) for i in np.flatnonzero(keep)]
     cs = fj.ClusterSequence(parts, fj.JetDefinition(fj.antikt_algorithm, 0.4))
     jets = fj.sorted_by_pt(cs.inclusive_jets(10.0))         # pT > 10 GeV
 ```
+
+If the files have negative hadrons (`pstat` < 0), subtract those within ΔR < R from each jet afterwards: [Jets with the holes subtracted](https://glacier-hic.github.io/glacier/analysis/writing/#jets-with-the-holes-subtracted).
 
 ### Many samples at once: arrays for FastJet and awkward
 
@@ -277,7 +281,7 @@ A whole campaign
 
 `HadronFileReader` reads the files of many production files (one per seed) as one data set, the way the hydro files of a campaign are read side by side rather than merged: events get a global index, `jet_event`/`background_event` work across seeds, and `hist`/`total`/`jet_minus_background` accumulate event by event over all files, with the background re-evaluated per event (jet-relative observables) and correct errors when a background is reused.
 
-### `pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)`
+### `pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False, afterburner=None, afterburner_dir=None)`
 
 The hadron files of a whole campaign, read as one data set.
 
@@ -291,20 +295,38 @@ dN, err = reader.jet_minus_background(dphi_jet, bins, mask=soft_charged)
 
 `source` is a directory, a glob pattern (of particlize or hadron files), or a list of stems / particlize paths. Every production file needs its `<stem>_particlize.h5` (event count, the event -> background map, the file uuid) and whichever `<stem>_hadrons_<tag>.h5` hadronize.py made -- or, for run_prod_jet.py --hadrons-only, only its hadron files: the event record is then in the jet files' `units/` (`bg_unit`, `pthat_bin` ...) and the run's settings in their attributes (`hadrons_only`). With `check_uuid` a hadron file whose `source_uuid` is not its particlize file's `file_uuid` (hadrons-only: the jet file's) is refused: files renamed or mixed across runs cannot pair up silently.
 
+**After SMASH.** `afterburner="smash"` reads the bulk legs after SMASH, `source` being the original files as always::
+
+```text
+HadronFileReader("out", afterburner="smash")                               # SMASH files in out/
+HadronFileReader("out", afterburner="smash", afterburner_dir="out_smash")  # or elsewhere
+```
+
+`bulk_jet` and `bulk_bg` are then `<stem>_smash_hadrons_<tag>.h5`; the jet's own hadrons (`jet_frag`, `extra_frag`) and a modelled wake did not go through SMASH and come from the original files. A missing SMASH file is an error. Without the option, SMASH files lying between the original ones are not read.
+
 **Running campaigns.** A job holds its files locked while it writes them, and opening one then raises `FileLockedError`. `live=True` reads them anyway: without HDF5 file locking (the writers are not disturbed), and only the events every file of a production file has committed (`nunits_written`; bulk_bg also needs the event's background). `incomplete()` lists the production files still being written. To see the events committed since, close the reader and open a new one (HDF5 keeps one view of a file per process while it is open).
 
-**Tags.** The first argument of `hist` and `total` is one of `TAGS`, the four hadron files a production file can have, `<stem>_hadrons_<tag>.h5`:
+**Events MUSIC cut off.** If an event's freeze-out surface reaches the edge of MUSIC's grid, MUSIC stops there and the event's hadrons are wrong (`jet_hit_boundary`, `bg_hit_boundary`: `cut_off`). The reader leaves these events out, with a warning: they have no global number, do not count in `n_events`, and enter no average. `left_out()` lists them.
+
+**Tags.** The first argument of `hist` and `total` is one of `TAGS`, the hadron files a production file can have, `<stem>_hadrons_<tag>.h5`:
 
 - `bulk_jet`: iSS on the jet leg's surface, the medium with the wake; one unit per event. Also used by `jet_event` and `jet_minus_background`.
 - `bulk_bg`: iSS on the background's surface, the medium alone; one unit per background, shared by the events that reused it. Also used by `background_event` and `jet_minus_background`.
 - `jet_frag`: the jet's own hadrons, the fragmentation of its surviving partons; one unit per event. Also in `jet_event` and, with `fragments=True`, `jet_minus_background`.
+- `bulk_wake`: the wake alone from a model (run_prod_jet.py --wake-model), instead of `bulk_jet`; one unit per event. Its hadrons with `pstat` < 0 count with weight -1 in `hist` and `total`. `jet_minus_background` then is this wake, and `jet_event` a background sample plus its hadrons.
 - `extra_frag`: the fragments of the event's other hard scatterings, only in campaigns with extra hard scatterings; used like `jet_frag` (`extras=False` leaves them out).
+
+**Negative hadrons.** In `jet_frag` and `extra_frag` (the medium's holes: recoils without a liquefier) and in `bulk_wake` a hadron with `pstat` < 0 is to be subtracted. `hist`, `total` and `jet_minus_background` do that, whatever `weights` are given: don't put the sign into `weights` too. The functions that return hadrons leave it to the caller.
 
 `tags()` gives the tags every file of the campaign has, `tags(i)` those of file `i`; a call that needs a missing tag raises. The undecayed iSS hadrons of `--keep-primaries` (`PRIMARY_TAGS`) are not read here: open those files with `HadronFile` or `Hadrons.from_h5`.
 
 **Histograms** are event averages of per-sample means: for every event the samples of its unit are histogrammed and divided by that unit's number of samples, and these per-event means are averaged over the events -- every event weighs the same, even when the files were hadronized with different `--oversample`. Errors are compound-Poisson per event, added over events; `jet_minus_background` of correlated legs (hadronize.py --correlated) takes its error from the per-sample differences instead (`paired`). With common seeds (hadronize.py --common-seeds or --correlated) the jet legs of the events sharing a background draw its random numbers, sample by sample, so they are not independent: bulk_jet's error then comes from the spread of their per-sample sums (the events of one background summed per sample, as `paired` does). `values`, `mask` and `weights` are either a name (an `EventHadrons` attribute, or 'charged', or a species name for `mask`) or a callable `f(ev, info)` returning one value per hadron, where `ev` is an `EventHadrons` and `info` an `EventInfo` -- so jet-relative observables use `info.initiators()`. For an N-d histogram `values` is a tuple of names, or a callable returning a tuple. A background reused by several events counts once for each of them, and its hadrons, counted several times, enter the error as the correlated sum they are. Events whose unit has no samples (an empty surface) are skipped.
 
 `per_event` decides how a reused background is evaluated. Names depend on the hadrons only, so by default (None) a background is binned once and counted for each of its events when `values`, `mask` and `weights` are all names -- n events sharing a background cost one pass, not n. A callable may depend on the event (its `info`), so with one the background is binned once per event with that event's `info`. Pass `per_event=False` for callables that don't use `info` (a lab-frame tuple such as `lambda ev, info: (ev.eta, ev.phi, ev.pt)`) to get the single pass for them too; `True` forces the per-event evaluation. Both give the same result.
+
+#### `n_events`
+
+The campaign's events, without those MUSIC cut off (`left_out`).
 
 #### `pthat_bins`
 
@@ -317,6 +339,10 @@ True if every file's bulk_jet and bulk_bg were sampled correlated (hadronize.py 
 #### `decay_levels()`
 
 {file type: decay level} this reader applies (None: as stored); with a per-type `decay_to` dict the levels differ between the types.
+
+#### `left_out()`
+
+The events MUSIC cut off at the edge of its grid, which this reader leaves out: `[(stem, event in that production file)]`.
 
 #### `duplicate_backgrounds()`
 
@@ -405,6 +431,8 @@ Sample-averaged sum over hadrons (default: count) and its error.
 
 `paired`: the error of the bulk difference from the spread of the per-sample differences, sample k of the jet leg minus sample k of its background (the events sharing a background summed per sample), instead of the two legs' errors added. With correlated legs (hadronize.py --correlated) only the paired error is right: the added one ignores that the legs' noise cancels and is ~3x too large. None (default): paired if the files were sampled correlated (`correlated`). Paired needs the same number of samples, at least 2, on both legs of an event. `per_event`: see the class docstring.
 
+Files with a modelled wake (bulk_wake, no bulk_jet) hold the difference itself.
+
 ### `pyglacier.hadrons_h5.EventHadrons(h, u)`
 
 All samples of one tag for one event: per-hadron arrays with kinematics.
@@ -435,7 +463,7 @@ The path of this event's pair file (from the particlize file's `pair_file` attri
 
 This event's hard scatterings, (S, 8) in particlize_h5.SCATTER_COLUMNS order (the trigger's first, scatter 0); None without extra hard scatterings.
 
-### `pyglacier.hadrons_h5.HadronFile(path, decay_to=AUTO)`
+### `pyglacier.hadrons_h5.HadronFile(path, decay_to=AUTO, _every_unit=False)`
 
 A hadron file opened for random access: single samples are read from disk, so a campaign-sized file is never loaded whole.
 
@@ -443,6 +471,8 @@ A hadron file opened for random access: single samples are read from disk, so a 
 with HadronFile("…_hadrons_bulk_jet.h5") as hf:
     ev = hf.sample_event(3, 17)       # oversample 17 of event 3
 ```
+
+`cut_off`: per unit, whether MUSIC stopped the event at the edge of its grid (None: the file has no such flags); `sample_event` refuses these (`CutOffEventError`).
 
 #### `initiators(unit)`
 
@@ -477,11 +507,15 @@ h = Hadrons.from_h5("hadrons_bulk_jet.h5")
 dndy, err = h.hist(h.y, np.linspace(-1, 1, 11), mask=h.species("charged"))
 ```
 
-`hist` / `total` return the average over the selected units of the per-sample quantity, i.e. sum of weights divided by the number of samples in those units, and its compound-Poisson error.
+`hist` / `total` return the average over the selected units of the per-sample quantity, i.e. sum of weights divided by the number of samples in those units, and its compound-Poisson error. In jet and wake files hadrons with `pstat` < 0 are subtracted (`sign`).
 
-#### `from_h5(path, units=None, decay_to=AUTO)`
+#### `sign`
 
-Read a file (`units`: an index array/slice to keep only those units; only their rows are read from disk). `decay_to`: decay the hadrons when reading (`decay_sample`; required for base-level files, `check_decay_to`); the decayed hadrons and the links are then in `decayed`, `decayed_offsets` and `parent`. A dict {file type: level} picks this file's level (`decay_for`).
+The weight each hadron counts with in `hist` and `total`: 1, or -1 for the negative ones (`pstat` < 0) of a fragment or wake file (NEGATIVE_TAGS).
+
+#### `from_h5(path, units=None, decay_to=AUTO, _every_unit=False)`
+
+Read a file (`units`: an index array/slice to keep only those units; only their rows are read from disk). Events that MUSIC cut off at the edge of its grid are left out, with a warning (`cut_off`). `decay_to`: decay the hadrons when reading (`decay_sample`; required for base-level files, `check_decay_to`); the decayed hadrons and the links are then in `decayed`, `decayed_offsets` and `parent`. A dict {file type: level} picks this file's level (`decay_for`).
 
 #### `decayed_to(decay_to)`
 
@@ -511,7 +545,7 @@ Sample-averaged histogram over `units` (default all), and its error. `values` ma
 
 Sample-averaged sum over hadrons (default: count), and its error.
 
-### `pyglacier.hadrons_h5.JetEvents(bulk_jet=None, jet_frag=None, bulk_bg=None, particlize=None, extra_frag=None, decay_to=AUTO)`
+### `pyglacier.hadrons_h5.JetEvents(bulk_jet=None, jet_frag=None, bulk_bg=None, particlize=None, extra_frag=None, decay_to=AUTO, bulk_wake=None)`
 
 The hadron files of one production file, combined per event.
 
@@ -523,13 +557,29 @@ with JetEvents.from_stem("out/AuAu_0_10_jet_seed0001") as je:
 
 `jet_event` concatenates the bulk hadrons and the fragments and adds an `origin` array (`ORIGIN`: 0 bulk, 1 jet fragment). The fragmentation used for oversample `k` is `frag_sample` if given, else `k mod n_frag` -- with `--n-frag` equal to `--oversample` every oversample gets its own. The background an event used comes from the particlize file (`events/bg_unit`), or for run_prod_jet.py --hadrons-only files from the jet files' `units/bg_unit`, which is what makes `--reuse` work; without either only events that started a background can be looked up.
 
-#### `from_stem(stem, decay_to=AUTO)`
+`jet_event` and `background_event` also give `weight`, per hadron 1, or -1 for the ones to subtract (`pstat` < 0: a modelled wake's missing hadrons, the medium's holes): sums over an event are `(ev["weight"] * ...).sum()`.
+
+`from_stem(stem, afterburner="smash")` takes the bulk after SMASH and the jet's own hadrons (and a modelled wake) from the original files.
+
+`events()` lists the events to loop over: all but those MUSIC cut off at the edge of its grid, which `jet_event` and `background_event` refuse (`CutOffEventError`).
+
+#### `modelled_wake`
+
+Whether the wake is a model's (`bulk_wake`) instead of a jet leg's.
+
+#### `from_stem(stem, decay_to=AUTO, *, afterburner=None, afterburner_dir=None)`
 
 The files hadronize.py writes for `<stem>_particlize.h5` (missing ones are skipped); `decay_to` as for `HadronFile`.
 
+`afterburner="smash"`: the bulk legs after SMASH (`<stem>_smash_hadrons_bulk_*.h5`, next to the original files or in `afterburner_dir`), everything else from `stem`. A missing SMASH file is an error, and so are files of different runs.
+
+#### `events()`
+
+The production file's event numbers, without those MUSIC cut off at the edge of its grid (a warning names them).
+
 #### `n_oversamples(event)`
 
-iSS oversamples of `event`'s jet leg (0: its surface was empty).
+iSS oversamples of `event`'s jet leg (0: its surface was empty); with a modelled wake its samples.
 
 #### `bg_unit(event)`
 
@@ -537,7 +587,9 @@ The background unit `event` used.
 
 #### `jet_event(event, k, frag_sample=None, fragments=True, extras=True)`
 
-Oversample `k` of `event`'s jet-leg bulk plus one fragmentation of its partons: dict of pid, pstat, p, x and origin (0 bulk, 1 fragment, 2 the fragments of the event's other hard scatterings). With an extra_frag file the extras are part of the event (`extras=False` leaves them out); they use the same fragmentation index.
+Oversample `k` of `event`'s jet-leg bulk plus one fragmentation of its partons: dict of pid, pstat, p, x, weight (1, or -1: to be subtracted) and origin (0 bulk, 1 fragment, 2 the fragments of the event's other hard scatterings). With an extra_frag file the extras are part of the event (`extras=False` leaves them out); they use the same fragmentation index.
+
+With a modelled wake (no bulk_jet, but bulk_wake) the bulk is a sample of the background plus the wake's hadrons, origin 3 (without positions: `x` NaN). Those of them with `pstat` < 0 are to be subtracted (`weight` -1): hadrons the background has and the event has not.
 
 #### `scatterings(event)`
 
@@ -545,7 +597,7 @@ Oversample `k` of `event`'s jet-leg bulk plus one fragmentation of its partons: 
 
 #### `background_event(event, k)`
 
-Oversample `k` of the background `event` used: dict of pid, pstat, p, x.
+Oversample `k` of the background `event` used: dict of pid, pstat, p, x and weight (all 1).
 
 #### `iter_jet_events(event, frag_sample=None)`
 
@@ -567,9 +619,9 @@ The |eta| cut a hadron file (path or open h5py.File) was written with; None: non
 
 What a hadron file (path or open h5py.File) stores: `{"eta_max": cut or None, "charged_only": bool, "positions": bool}` (hadronize.py --eta-max, --charged, --no-x).
 
-### `pyglacier.hadrons_h5.TAGS = ('bulk_jet', 'bulk_bg', 'jet_frag', 'extra_frag')`
+### `pyglacier.hadrons_h5.TAGS = ('bulk_jet', 'bulk_bg', 'jet_frag', 'extra_frag', 'bulk_wake')`
 
-The hadron tags, one file each (`<stem>_hadrons_<tag>.h5`): `bulk_jet` (iSS, the jet leg: medium + wake), `bulk_bg` (iSS, the background: medium alone), `jet_frag` (the jet's own hadrons), `extra_frag` (fragments of the other hard scatterings, with extra hard scatterings only). `HadronFileReader` reads these four.
+The hadron tags, one file each (`<stem>_hadrons_<tag>.h5`): `bulk_jet` (iSS, the jet leg: medium + wake), `bulk_bg` (iSS, the background: medium alone), `jet_frag` (the jet's own hadrons), `extra_frag` (fragments of the other hard scatterings, with extra hard scatterings only), `bulk_wake` (the wake alone, from a model instead of a second hydro run: run_prod_jet.py --wake-model, which then writes no `bulk_jet`; signed, see SIGNED). `HadronFileReader` reads these five.
 
 ### `pyglacier.hadrons_h5.PRIMARY_TAGS = ('bulk_jet_primary', 'bulk_bg_primary')`
 
@@ -577,7 +629,7 @@ iSS's undecayed hadrons (`--keep-primaries`), one file per bulk tag; read them w
 
 ### `pyglacier.hadrons_h5.FIELDS = ('pid', 'pstat', 'p', 'x')`
 
-### `pyglacier.hadrons_h5.ORIGIN = {'bulk': 0, 'frag': 1, 'extra': 2}`
+### `pyglacier.hadrons_h5.ORIGIN = {'bulk': 0, 'frag': 1, 'extra': 2, 'wake': 3}`
 
 ### `pyglacier.hadrons_h5.CHARGED = (211, 321, 2212, 3222, 3112, 3312, 3334, 11, 13)`
 
@@ -1224,7 +1276,9 @@ What to record next to decayed results (backend, Pythia version, settings).
 
 ##### `decay(pid, p, x=None, pstat=None, seed: int = 1, vertices: bool = True) -> dict`
 
-Decay one sample's hadrons. pid (n,), p (n, 4) [E, px, py, pz] GeV, x (n, 4) [t, x, y, z] fm or None (= the origin), pstat (n,) or None. vertices=False skips the lifetimes and decay vertices (about twice as fast): products then take their input row's position and x_decay is NaN. The two modes draw random numbers differently, so one seed gives different (equally valid) decays in each. Returns {"final", "decayed", "n_mass_reset", \*\*info()}.
+Decay one sample's hadrons. pid (n,), p (n, 4) [E, px, py, pz] GeV, x (n, 4) [t, x, y, z] fm or None (= the origin), pstat (n,) or None. vertices=False skips the lifetimes and decay vertices (about twice as fast): products then take their input row's position and x_decay is NaN. The two modes draw random numbers differently, so one seed gives different (equally valid) decays in each. Returns {"final", "decayed", "n_mass_reset", "n_undecayed", "n_dropped", \*\*info()}.
+
+Two kinds of hadrons do not stop the analysis, but give a warning with pid, pT, eta and phi: one that Pythia cannot decay stays as it is (`n_undecayed`), and one whose stored momentum is not a number is left out (`n_dropped`).
 
 #### `decay_seed(unit_seed: int, sample: int = 0, stream: int = 0) -> int`
 
@@ -1309,11 +1363,11 @@ What the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-a
 
 ### `pyglacier.hadrons_h5.read_units(f, n, decay_to=AUTO)`
 
-The hadrons of the first `n` units (events) of an open hadron file `f`, at a decay level (`decay_to` as `HadronFileReader`'s) -> dict: `p` (float64, E px py pz), `pid`, `pstat`, `sample_offsets` (n_samples + 1, from 0), `unit_offsets` (n + 1, from 0), `counts` (hadrons per unit) and `level` (None: as stored). Decayed with `decay_samples`, the seeds and positions of every reader and of the HepMC3 converter, so the same hadrons.
+The hadrons of the first `n` units (events) of an open hadron file `f`, or of the units at the positions `n` (an array, e.g. `whole_units`'), at a decay level (`decay_to` as `HadronFileReader`'s) -> dict: `p` (float64, E px py pz), `pid`, `pstat`, `sample_offsets` (n_samples + 1, from 0), `unit_offsets` (n + 1, from 0), `counts` (hadrons per unit) and `level` (None: as stored). Decayed with `decay_samples`, the seeds and positions of every reader and of the HepMC3 converter, so the same hadrons. Events that MUSIC cut off at the edge of its grid are refused (`CutOffEventError`): pass `whole_units(f, n)` to leave them out.
 
 ### `pyglacier.hadrons_h5.unit_momenta(f, n, charged=True, with_pid=False, decay_to=AUTO)`
 
-Momenta (E, px, py, pz) and particles per unit of the first `n` units, at the decay level of `read_units` -> (p, counts) or (p, counts, pid). `charged`: the charged particles only (a file written with --charged holds nothing else; one with all hadrons is filtered by species), so that counts mean the same for both kinds of file.
+Momenta (E, px, py, pz) and particles per unit of the first `n` units (or of the units at the positions `n`), at the decay level of `read_units` -> (p, counts) or (p, counts, pid). `charged`: the charged particles only (a file written with --charged holds nothing else; one with all hadrons is filtered by species), so that counts mean the same for both kinds of file.
 
 ### `pyglacier.hadrons_h5.decay_level_for(f, decay_to=AUTO)`
 
@@ -1462,7 +1516,7 @@ The hadron files of one run_prod_wake_2d.py job, combined per event with the wei
 
 ##### `events()`
 
-The recorded event numbers (units/unit of bulk_jet).
+The recorded event numbers (units/unit of bulk_jet), without those a MUSIC run of which stopped at the edge of its grid (hadrons_h5.cut_off; a warning names them).
 
 ##### `info(event)`
 

@@ -223,6 +223,36 @@ glacier-run-jobs --driver jet-wake -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --
 
 Its options are `hadronize.py`'s (`--oversample`, default 1; `--n-frag`, default 1; `--correlated`; `--eta-max`, `--charged`, `--no-x`; the rounding is `--hadron-keep-bits-p/-x`; `--file-uuid` to repeat a stored job). The hadrons equal those of the two-stage path bit for bit for the same seed, file identifier and sample counts (`hadronize.py --oversample 1 --oversample-bg auto --n-frag 1` on that job's particlize file; [Reproducing a job](#reproducing-a-job)). What is lost: no surfaces (no new samples later) and no hydro history. On the GB10 it cost ~4 % in events/h against `--particlize-only` and wrote 0.64 MB per event, against ~160 MB in two stages.
 
+#### A training record of the wake (`--wake-record`)
+
+With `--hadrons-only`, `--wake-record` also writes `<stem>_wake.h5`: what a model of the wake is trained on. Per jet event it holds the droplets MUSIC got, the background fluid along each droplet's way, and the wake's hadrons as the mean of iSS's samples, without sampling noise, so that no oversampling is needed. With `--wake-scales 0.5,2,4` the jet leg is repeated on the same background with all droplets scaled; `--wake-scale-every 4` does so for every fourth event only:
+
+```bash
+./run_jobs.sh -j 4 --mps 4 250 0 /work/AuAu_wake --reuse 5 --hadrons-only \
+    --wake-record --wake-scales 0.5,2,4 --wake-scale-every 4
+```
+
+The job's hadron files are the same with and without the record. It needs an NVIDIA GPU, nvcc or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a GB10 an event takes up to 6 s more, and a scaled jet leg that and the hydro's time; the first job on a machine also makes a table of the decays, once, in one to two minutes. The file grows by about 0.5 MB per event and 0.25 MB per scaled leg. The layout: `pyglacier.wake_record`.
+
+`--wake-background-map` also stores each background's whole medium, averaged over cells of about 1 fm, 0.5 in rapidity and every 0.4 fm/c (1 to 2 MB per background). It is off by default: today's models do not use it.
+
+#### The wake from a trained model (`--wake-model`)
+
+With `--hadrons-only`, `--wake-model FILE` leaves out the second hydro run and iSS on its surface. A network gives the wake's hadrons from the event's droplets and the background along their ways:
+
+```bash
+./run_jobs.sh -j 4 --mps 4 250 0 /work/AuAu_model --reuse 5 --hadrons-only --wake-model wake.pt
+```
+
+The job writes `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: the wake alone, not the whole bulk. It is a difference, so some of its hadrons are missing ones: they have `pstat` < 0 and count with weight −1 ([how to read it](https://glacier-hic.github.io/glacier/analysis/hadrons/#a-modelled-wake)). Jets, fragments and background are the same as without the model, for the same seed.
+
+- The file carries the settings of its training. A job with another EOS, freeze-out temperature, viscosity or liquefier is refused. Any centrality inside the trained range is fine; one outside it, another collision system or another generator of the jets (`--hard`) needs `--wake-model-untested`. For the Pb+Pb model `wake_PbPb_0_80_v1` use `production/config/PbPb_0_10_jet_ml-wake.xml`, the settings it was trained on; `PbPb_0_10_jet.xml` has another freeze-out since 2026-12-30 and is refused.
+- Another pT̂ range or other cell sizes of the hydro (`<grid_step_x>` ... and the liquefier's `<dx>`, `<dy>`, `<deta>`) only give a warning. The model sees the deposits and the medium at fixed distances around them, not pT̂ or the hydro's cells; the README of the model file says where it was tested. Cells coarser than in the training are not advised.
+- `wake_model_outside`, an attribute of the wake's file and an entry of the job's `.json`, lists all these differences (`[]`: none).
+- It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
+- It ends at pT = 4 GeV and |y| = 4, and its hadrons have no positions.
+- A model comes as an `.npz` file, which needs nothing more, or as a `.pt` file, which needs PyTorch. Both give the same wake: an `.npz` file brings a few test events of the training code, and a job stops if it doesn't reproduce them. The models are made in glacier-hic/glacier-ml-wake.
+
 ## 4. A realistic campaign
 
 The campaign setting used for the production runs: three pT̂ windows, 5 jets per window per background, the leading parton at |y| < 0.6, everything stored for hadronization.

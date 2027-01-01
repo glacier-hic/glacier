@@ -3597,8 +3597,7 @@ trigger. A nucleus–nucleus collision has many more, N_coll × σ(p̂T &gt; p�
 the LHC they matter: their fragments are the jet background a Pb+Pb event otherwise lacks (the
 fake jets, the B of Z+jet, the hard tail of the underlying event), and their wakes change the
 bulk (Nch, [pT], vₙ). <code>run_prod_jet.py --extra-hard</code> adds these <strong>extras</strong> above a threshold
-p₀ to every event. The same option, without a trigger, gives <strong>minimum-bias</strong> events, and two
-new inputs run <strong>O+O and Ne+Ne at 5.36 TeV</strong>. Everything on <a href="../auau-jet/">Au+Au jets</a> applies;
+p₀ to every event. The same option, without a trigger, gives <strong>minimum-bias</strong> events. Everything on <a href="../auau-jet/">Au+Au jets</a> applies;
 this page adds what is new. The analysis side is on <a href="../../analysis/bulk/">Bulk and flow</a> and
 in the <a href="../../analysis/hadrons/#the-events-other-hard-scatterings">Hadrons</a> page.</p>
 <div class="admonition warning">
@@ -3788,7 +3787,7 @@ summed p_T (<code>extra_pt</code> in the files) is the better measure of what th
 <p>Lower thresholds put more of the hard tail into the bulk and cost more. Below ~10 GeV the
 extras' energy becomes a sizeable part of what the strings already carry; that needs minijets
 with energy subtraction and a retuned bulk, which this option does not do. The production
-XMLs set 10 GeV for Au+Au, O+O and Ne+Ne, 15 GeV for Pb+Pb.</p>
+XMLs set 10 GeV for Au+Au, 15 GeV for Pb+Pb.</p>
 <p>Cost on the GB10 (Pb+Pb 0–10 %, 3 events, the same backgrounds, one job alone,
 <code>--hadrons-only</code>; hadronization ~5 s per event either way):</p>
 <table>
@@ -3860,7 +3859,7 @@ there yourself to change a default for a whole campaign. The defaults are in X-S
 <tr>
 <td><code>&lt;pTHatMin&gt;</code></td>
 <td>15</td>
-<td>their p̂T threshold [GeV] (<code>--extra-pthat-min</code>). The production XMLs set their system's: 10 (<code>AuAu_MCGlauber_MUSIC_0_10_jet.xml</code>, <code>OO_5360_jet.xml</code>, <code>NeNe_5360_jet.xml</code>), 15 (<code>PbPb_0_10_jet.xml</code>, <code>PbPb_0_30_ZJet.xml</code>)</td>
+<td>their p̂T threshold [GeV] (<code>--extra-pthat-min</code>). The production XMLs set their system's: 10 (<code>AuAu_MCGlauber_MUSIC_0_10_jet.xml</code>), 15 (<code>PbPb_0_10_jet.xml</code>, <code>PbPb_0_30_ZJet.xml</code>)</td>
 </tr>
 <tr>
 <td><code>&lt;sigmaNN&gt;</code></td>
@@ -3915,70 +3914,14 @@ paired differences are small-noise:</p>
 XML for all impact parameters. Scale the threshold with <code>--extra-pthat-min 20</code>, <code>15</code>, <code>10</code> on
 the same seeds (the backgrounds are the same) to see the dependence on p₀.</p>
 <h2 id="oo-and-nene-at-536-tev">O+O and Ne+Ne at 5.36 TeV<a class="headerlink" href="#oo-and-nene-at-536-tev" title="Permanent link">¶</a></h2>
-<p><code>production/config/OO_5360_jet.xml</code> and <code>NeNe_5360_jet.xml</code> (in the image's <code>/opt/glacier/production/config/</code>)
-are copies of <code>PbPb_0_10_jet.xml</code> for the LHC's light-ion run:</p>
-<ul>
-<li>3dMCGlauber's ¹⁶O and PGCM ²⁰Ne configurations (<code>Ne20</code> is 3dMCGlauber's name for neon),
-  √s_NN = 5.36 TeV, MUSIC's transverse grid ±12 fm, the output grid <code>grid_oo.yaml</code>;</li>
-<li>0–10 %: b &lt; 2.09 fm (O+O) and 2.41 fm (Ne+Ne), the 10 % quantile of b in 80,000
-  minimum-bias 3dMCGlauber events, ⟨N_coll⟩ 42 / 51; set <code>b_max</code> to 20 for minimum bias;</li>
-<li><code>&lt;extraHard&gt;&lt;pTHatMin&gt;</code> 10 GeV.</li>
-</ul>
-<div class="admonition warning">
-<p class="admonition-title">Not refitted for the LHC or for small systems</p>
-<p>The bulk settings are the Pb+Pb file's: the RHIC best fit of the JETSCAPE 3D calibration
-(<a href="https://arxiv.org/abs/2601.17234">arXiv:2601.17234</a>), without the paper's Pb+Pb refit and without an afterburner
-(<a href="../../about/physics/#7-hydrodynamics-music">The physics</a>). Two test events give dN_ch/dη(|η| &lt; 0.5) ≈ 136
-(O+O) and 131 (Ne+Ne), ⟨pT⟩ ≈ 0.59 / 0.65 GeV. Compare dN_ch/dη and v₂{2} with ATLAS
-(<a href="https://arxiv.org/abs/2606.20257">arXiv:2606.20257</a>) and ALICE
-(<a href="https://arxiv.org/abs/2604.07184">arXiv:2604.07184</a>) before quoting numbers. The 0–10 %
-edges are geometric, not multiplicity classes.</p>
-</div>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio"><input id="__tabbed_3_2" name="__tabbed_3" type="radio"><div class="tabbed-labels"><label for="__tabbed_3_1">From any folder</label><label for="__tabbed_3_2">In the production folder</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 0-10 % with a jet trigger and extras</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/OO_5360_jet.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--out<span class="w"> </span>OO_5360_seed0001.h5
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>glacier-prod<span class="w"> </span>jet-wake<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/NeNe_5360_jet.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--out<span class="w"> </span>NeNe_5360_seed0001.h5
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># minimum-bias campaigns, correlated legs, 10 samples per event</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="nv">TAG_PREFIX</span><span class="o">=</span>OO_5360_seed<span class="w"> </span>glacier-run-jobs<span class="w"> </span>--driver<span class="w"> </span>jet-wake<span class="w"> </span>--campaign<span class="w"> </span>mb1<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>out_oo_mb1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span>--user-xml<span class="w"> </span>../config/OO_5360_jet.xml<span class="w"> </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span>--hard<span class="w"> </span>none<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--correlated
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">                                                  </span><span class="c1"># -&gt; OO_5360_mb1_seed0001.* ...</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nv">TAG_PREFIX</span><span class="o">=</span>NeNe_5360_seed<span class="w"> </span>glacier-run-jobs<span class="w"> </span>--driver<span class="w"> </span>jet-wake<span class="w"> </span>--campaign<span class="w"> </span>mb1<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>out_nene_mb1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span>--user-xml<span class="w"> </span>../config/NeNe_5360_jet.xml<span class="w"> </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span>--hard<span class="w"> </span>none<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--correlated
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># 0-10 % with a jet trigger and extras</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/OO_5360_jet.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--out<span class="w"> </span>OO_5360_seed0001.h5
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>python<span class="w"> </span>run_prod_jet.py<span class="w"> </span>--events<span class="w"> </span><span class="m">10</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--user-xml<span class="w"> </span>../config/NeNe_5360_jet.xml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--out<span class="w"> </span>NeNe_5360_seed0001.h5
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># minimum-bias campaigns, correlated legs, 10 samples per event</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nv">TAG_PREFIX</span><span class="o">=</span>OO_5360_seed<span class="w"> </span>./run_jobs.sh<span class="w"> </span>--campaign<span class="w"> </span>mb1<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>out_oo_mb1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span>--user-xml<span class="w"> </span>../config/OO_5360_jet.xml<span class="w"> </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span>--hard<span class="w"> </span>none<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--correlated
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">                                                  </span><span class="c1"># -&gt; OO_5360_mb1_seed0001.* ...</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="nv">TAG_PREFIX</span><span class="o">=</span>NeNe_5360_seed<span class="w"> </span>./run_jobs.sh<span class="w"> </span>--campaign<span class="w"> </span>mb1<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>out_nene_mb1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span>--user-xml<span class="w"> </span>../config/NeNe_5360_jet.xml<span class="w"> </span>--grid<span class="w"> </span>../config/grid_oo.yaml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span>--hard<span class="w"> </span>none<span class="w"> </span>--extra-hard<span class="w"> </span>--hadrons-only<span class="w"> </span>--oversample<span class="w"> </span><span class="m">10</span><span class="w"> </span>--correlated
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>These run through the jet production's driver, so they are not the O+O production with
-initial-state radiation at 200 GeV (<code>prod_isr</code>, in development): no initial-state shower
-module, the two-leg pair, and the Au+Au jet production's files.</p>
+<p>The two inputs, <code>OO_5360_jet.xml</code> and <code>NeNe_5360_jet.xml</code>, are <strong>removed for now</strong> (2026-12-30): their bulk was the RHIC
+fit, refitted neither for the LHC nor for small systems. GLACIER 1.0.0 to 1.4.0 have them (<code>git show v1.4.0:production/config/OO_5360_jet.xml</code> in a
+checkout); the driver runs them as any other XML, with <code>--grid ../config/grid_oo.yaml</code>. The numbers for these systems on
+this page were made with them.</p>
 <div class="admonition tip">
 <p class="admonition-title">Name the files</p>
 <p>Since GLACIER 1.1.0 the default name follows the XML's system, <code>&lt;system&gt;_jet[_&lt;campaign&gt;]_seed&lt;NNNN&gt;</code>
-(<code>OO_0_10_jet_…</code>, <code>NeNe_0_10_jet_…</code>, <code>PbPb_0_10_jet_…</code>, from <code>&lt;IS&gt;&lt;MCGlauber&gt;</code>'s nuclei and
+(<code>AuAu_0_10_jet_…</code>, <code>PbPb_0_10_jet_…</code>, from <code>&lt;IS&gt;&lt;MCGlauber&gt;</code>'s nuclei and
 centrality label); 1.0.0 wrote <code>AuAu_0_10_jet_*</code> whatever the XML. Use <code>--out</code> for a single
 job and <code>TAG_PREFIX</code> for a campaign through <code>run_jobs.sh</code> to choose another (it must end in
 <code>_seed</code>; one prefix per OUTDIR). <code>launch_2gpu.sh</code> and <code>slurm_prod_array.sh</code> pass
@@ -4001,7 +3944,7 @@ job and <code>TAG_PREFIX</code> for a campaign through <code>run_jobs.sh</code> 
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
 <ul>
 <li><a href="../../analysis/hadrons/#the-events-other-hard-scatterings">Hadrons</a>: the extras in
-  <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>, and "the event without its trigger".</li>
+  <a class="autorefs autorefs-internal" title="              pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False, afterburner=None, afterburner_dir=None)" href="../../python/api/analyse/#pyglacier.hadrons_h5.HadronFileReader"><code>HadronFileReader</code></a>, and "the event without its trigger".</li>
 <li><a href="../../analysis/jets/">Jets with FastJet</a>: the Z+jet and dijet analyses with the extras' B.</li>
 <li><a href="../../analysis/bulk/">Bulk and flow</a>: Nch, [pT] and vₙ{2}, and what the extras do to them.</li>
 <li>Full details and the validation:

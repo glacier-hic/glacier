@@ -3883,14 +3883,6 @@ settings. Publications are linked where each model appears and collected in
 <td>background/jet pair</td>
 <td>iSS + Colorless</td>
 </tr>
-<tr>
-<td>O+O, Ne+Ne with a jet</td>
-<td>O+O, Ne+Ne, 5.36 TeV</td>
-<td>0–10 % (<span class="arithmatex">\(b &lt; 2.09\)</span> / 2.41 fm), or minimum bias</td>
-<td>PYTHIA 8 dijet (the RHIC bulk fit, not refitted)</td>
-<td>background/jet pair</td>
-<td>iSS + Colorless</td>
-</tr>
 </tbody>
 </table>
 <p>Any of the jet setups can add the event's <strong>other hard scatterings</strong> above a threshold
@@ -3921,7 +3913,7 @@ deceleration model: <a href="https://arxiv.org/abs/2203.04685">arXiv:2203.04685<
   from parton distributions at <span class="arithmatex">\(Q^2 = 1\)</span> GeV<span class="arithmatex">\(^2\)</span>.</li>
 <li><strong>Strings.</strong> Every binary collision can produce a QCD string (the number per NN collision
   fluctuates). The string ends decelerate with a parametrized rapidity loss
-  (<code>rapidity_loss_method</code> 4; <code>ylossParam4At2…At10</code> = 1.610, 1.685, 1.685, 2.95, variance
+  (<code>rapidity_loss_method</code> 4; <code>ylossParam4At2…At10</code> = 1.610, 1.685, 1.685, 2.95 (3D Pb+Pb: 2.8), variance
   0.682) and the nucleon remnants lose a fraction 0.536 of the string's rapidity loss. The
   strings form at <span class="arithmatex">\(\tau_{\rm form}\)</span> with mean 0.424 fm/c (Au+Au, Pb+Pb) or 0.5 fm/c (O+O).
   No baryon junctions; baryon number is not evolved in the hydro.</li>
@@ -4154,12 +4146,17 @@ part of the bulk and cannot be separated.</p>
 (strings, η/s(T), ζ/s(T)) are the RHIC best fit (MAP) of the JETSCAPE 3D Bayesian calibration
 of 3D Glauber + MUSIC + iSS + UrQMD, fitted to Au+Au and d+Au at 200 GeV (<a href="https://arxiv.org/abs/2601.17234">arXiv:2601.17234</a>, Table IV); it
 reached the productions through X-SCAPE's <code>BulkFastTest</code> configs. Three differences from that
-fit: the productions freeze out at T_fo = 150 MeV rather than on the paper's energy density,
+fit: the productions other than Pb+Pb freeze out at T_fo = 150 MeV rather than on the paper's energy density,
 α_shift (MUSIC's transverse string shift, 0.477 in the fit) stays 0 because X-SCAPE does not
-pass it to MUSIC, and no afterburner runs after iSS. The Pb+Pb, Z+jet, O+O and Ne+Ne inputs use
-the RHIC set unchanged; the paper's Pb+Pb 5.02 TeV refit (Table V: e_sw = 0.120 GeV/fm³,
-T ≈ 136 MeV, and y_loss(y = 10) = 2.800) is not applied.
-Since 2026-12-02 all three Au+Au XMLs (the hydro-only <code>AuAu_MCGlauber_MUSIC_0_10_fast.xml</code>, the two-stage
+pass it to MUSIC, and no afterburner runs after iSS. The 3D Pb+Pb inputs (<code>PbPb_0_10_jet.xml</code>,
+<code>PbPb_0_30_ZJet.xml</code>) have the paper's Pb+Pb 5.02 TeV refit since 2026-12-30 (Table V: freeze-out at
+e_sw = 0.120 GeV/fm³, T ≈ 136 MeV, and y_loss(y = 10) = 2.800); before, they used the RHIC set
+unchanged (150 MeV, 2.95): samples from before and after are not combinable. The old settings are kept
+in <code>PbPb_0_10_jet_ml-wake.xml</code> for the LHC wake model, which was trained on them.</p>
+<p>Against ALICE's dN_ch/dη in Pb+Pb (<a href="https://arxiv.org/abs/1612.08966">arXiv:1612.08966</a>; 208 events, classes in <span class="arithmatex">\(b\)</span>) the
+refit is 1–3 % high at |η| &lt; 0.5 and 0–40 % (before: 6–8 %), 6 ± 3 % at 40–50 % and 12 ± 6 % at 50–60 %. The distribution is too wide:
+12–13 % high at 2 &lt; |η| &lt; 3.5 and 0–40 % (before: 19–20 %; ALICE's uncertainty there is 5 %).</p>
+<p>Since 2026-12-02 all three Au+Au XMLs (the hydro-only <code>AuAu_MCGlauber_MUSIC_0_10_fast.xml</code>, the two-stage
 <code>AuAu_MCGlauber_MUSIC_0_10_jet.xml</code> and the one-stage <code>AuAu_JS_tune_AA22_3d.xml</code>, the Au+Au validation's
 medium) use instead the string parameters of this project's RHIC bulk tune: BG 5.0, shadowing factor 0.45, rapidity-loss nodes 1.6 / 2.15 / 2.15 /
 2.15 with variance 0.45 (the MAP values above: 3.96, 0.0, 1.61 / 1.685 / 1.685 / 2.95, 0.682);
@@ -4198,7 +4195,7 @@ MUSIC's settings are unchanged. Hydro evolutions made before and after are not t
 </tr>
 <tr>
 <td>freeze-out</td>
-<td><span class="arithmatex">\(T_{\rm fo}\)</span> = 150 MeV (0.243 GeV/fm<span class="arithmatex">\(^3\)</span> with EOS 91)</td>
+<td><span class="arithmatex">\(T_{\rm fo}\)</span> = 150 MeV (0.243 GeV/fm<span class="arithmatex">\(^3\)</span> with EOS 91); 3D Pb+Pb: 0.12 GeV/fm<span class="arithmatex">\(^3\)</span> (136 MeV)</td>
 </tr>
 <tr>
 <td>stored evolution</td>
@@ -4466,7 +4463,7 @@ wakes are part of the bulk. The option adds them (stage 1 of the design in
   ISR on, MPI off, FSR off (MATTER showers), at a binary collision drawn from the event's
   collisions. Its partons above 2 GeV, typically 4–5 with <span class="arithmatex">\(\sum p_T\)</span> 40–60 GeV, shower in
   MATTER and LBT with the trigger's.</li>
-<li><strong>Thresholds:</strong> 10 GeV in the Au+Au, O+O and Ne+Ne inputs, 15 GeV in the Pb+Pb ones.
+<li><strong>Thresholds:</strong> 10 GeV in the Au+Au inputs, 15 GeV in the Pb+Pb ones.
   Below ~10 GeV the extras' energy becomes a sizeable part of what the strings already carry,
   and semi-hard minijets would have to take their energy out of the strings and come with a
   retuned bulk; that is a later stage.</li>
@@ -4479,9 +4476,7 @@ wakes are part of the bulk. The option adds them (stage 1 of the design in
 <li><strong>Minimum bias</strong> (<code>--hard none</code>): no trigger, only the extras (N may be 0), every event with
   weight 1. This is the setup for the bulk observables (<span class="arithmatex">\(N_{\rm ch}\)</span>, <span class="arithmatex">\([p_T]\)</span>, <span class="arithmatex">\(v_n\{2\}\)</span>)
   and for what the extras do to them (<a href="../../analysis/bulk/">Bulk and flow</a>).</li>
-<li><strong>O+O and Ne+Ne at 5.36 TeV:</strong> copies of the Pb+Pb jet input with <span class="arithmatex">\(^{16}\)</span>O and PGCM
-  <span class="arithmatex">\(^{20}\)</span>Ne nuclei; the bulk is the RHIC fit of <a href="https://arxiv.org/abs/2601.17234">arXiv:2601.17234</a> (section <a href="#7-hydrodynamics-music">7</a>),
-  neither refitted at the LHC nor for small systems.</li>
+<li><strong>O+O and Ne+Ne at 5.36 TeV:</strong> the inputs are <a href="../../run/extra-hard/#oo-and-nene-at-536-tev">removed for now</a>.</li>
 </ul>
 <p>One trigger plus Poisson extras is the right event when the trigger is rare
 (<span class="arithmatex">\(N_{\rm coll}\,\sigma_{\rm trigger}/\sigma_{NN} \ll 1\)</span>: a Z, dijets above ~50 GeV); for low
@@ -4500,8 +4495,8 @@ trigger windows (10–30 GeV) it is an approximation.</p>
 <li><strong>No energy subtraction</strong> from the strings for the hard scatterings, nor minijets below
   <span class="arithmatex">\(p_0\)</span> (section <a href="#15-the-events-other-hard-scatterings">15</a>).</li>
 <li><strong>Centrality from <span class="arithmatex">\(b\)</span></strong>, not from an event-activity class.</li>
-<li><strong>The LHC inputs use the RHIC bulk fit</strong> of <a href="https://arxiv.org/abs/2601.17234">arXiv:2601.17234</a>, without its Pb+Pb refit (freeze-out,
-  y_loss at y = 10), with T_fo = 150 MeV, α_shift = 0 and no UrQMD/SMASH afterburner
+<li><strong>The 3D Pb+Pb inputs use the bulk fit</strong> of <a href="https://arxiv.org/abs/2601.17234">arXiv:2601.17234</a> with its Pb+Pb refit (freeze-out,
+  y_loss at y = 10), but with α_shift = 0 and no UrQMD/SMASH afterburner
   (section <a href="#7-hydrodynamics-music">7</a>).</li>
 <li><strong>Droplets after the jet leg's freeze-out are lost</strong> (recorded per event).</li>
 <li><strong>The stored hydro history has no viscous fields</strong> and is resampled onto a coarser grid;

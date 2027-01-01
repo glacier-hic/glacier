@@ -1195,7 +1195,7 @@ python run_hadronize.py ~/glacier-work/prod/out -j 4 --oversample 500 --n-frag 5
 - **Several jobs at once:** on an M3 Max, `-j 3` with `OMP_NUM_THREADS=5` and `OMP_WAIT_POLICY=passive` gave the most events per hour; aim for `-j` × threads ≈ the number of performance cores. Without `passive`, idle OpenMP threads spin and slow the other jobs down.
 - **Long campaigns:** keep the Mac awake, e.g. `caffeinate -i ./run_jobs.sh ...` (or `caffeinate -i glacier-run-jobs --driver jet-wake ...`).
 - **ROOT output** (`glacier-to-root` with ROOT) needs PyROOT, which this environment does not have; uproot writes and reads the ROOT files instead.
-- **The extra hard scatterings, minimum bias, O+O and Ne+Ne at 5.36 TeV** (`run_prod_jet.py --extra-hard`, `--hard none`, `../config/OO_5360_jet.xml`, `NeNe_5360_jet.xml`) need the 0.2.0 environment or later. An older one stops with the unknown-tag message for `<extraHard>`: install the new release next to it.
+- **The extra hard scatterings and minimum bias** (`run_prod_jet.py --extra-hard`, `--hard none`) need the 0.2.0 environment or later. An older one stops with the unknown-tag message for `<extraHard>`: install the new release next to it.
 
 **Plan, watch and upload with the tools.** `glacier-prodwizard` writes the launch commands for this Mac with the measured settings (machine `mac_wheel`: this environment, your copy of the examples, `run_jobs.sh`) and estimates the duration, disk and memory; it never starts jobs. `glacier-jobmon` watches the campaign.
 
@@ -1308,7 +1308,7 @@ The wheel is built without ROOT, HepMC, SMASH, CLVisc, IPGlasma and PyTorch (the
 
 |                                               | runs                                                                                                                                                                                                                                                                                                                    | does not run (why)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **productions**                               | `prod_hydro/run_prod.py`, `prod_jet/run_prod_jet.py` (also `--extra-hard`, `--hard none`, the 5.36 TeV O+O and Ne+Ne XMLs), `run_prod_vacuum.py`, `hadronize.py`, `run_hadronize.py` (`glacier-hadronize`), `prod_isr/run_prod_oo_isr.py`, `run_jobs.sh`, `glacier-rehadronize`                                         | `glacier-to-root` with ROOT (PyROOT)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **productions**                               | `prod_hydro/run_prod.py`, `prod_jet/run_prod_jet.py` (also `--extra-hard`, `--hard none`), `run_prod_vacuum.py`, `hadronize.py`, `run_hadronize.py` (`glacier-hadronize`), `prod_isr/run_prod_oo_isr.py`, `run_jobs.sh`, `glacier-rehadronize`                                                                          | `glacier-to-root` with ROOT (PyROOT)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **examples**                                  | `pythonic/` (scripts and both notebooks), `python_modules/`, `per_event_loop.py`, `python_bulk_h5_writer.py`, `inspect_bulk_info.py`, `python_bulk_root_writer.py` (uproot); the analyses of [glacier-analysis](https://glacier-hic.github.io/glacier/install/analysis-env/#the-mac-wheel), cloned next to the examples | `python_fno_test.py` (PyTorch), `python_fast_bulk_root_writer.py`, `validate_h5_vs_root.py`, `examples/validation/music_cpu_gpu_hydro.py` (a CPU MUSIC), `examples/validation/hadro_compare/run_hadro_compare.sh` (two builds); of glacier-analysis: `analysis_root/` (ROOT), the movie step of `analysis/zjet/test/make_data.sh` (Visualization)                                                                                                                                                     |
 | **X-SCAPE's test XMLs** (installed `config/`) | `jetscape_user.xml`, `_MUSIC`, `_DIS`, `_photoproduction`, `_twostagehydro`, `_brick_hybrid_hadronization`, `_OO_ISR_MatterLBT_iColored`, `_FSFileTest` (TRENTo + free streaming + MUSIC)                                                                                                                               | the rest: the HepMC writer (`_rMatterLbt`, `_root_test`; `-f` runs them without it), ROOT writers (`BulkFastTest/`, `_dAu3d`), SMASH (`_AA_dukeTune`, `_sims` too), CLVisc, IPGlasma, test hydro files (`_HydroFile`, `_PbPb_hard_nPDF`; `_AA_dukeTune_InitialFromFile` reads `/data`), LHAPDF6 (`_nPDF_test`), automatic module setup off (`FVvsMUSIC/`, `_iMATTERMCGlauber*`, `_MUSICMainClockTest`, `_SMASH*`, `_test`); `_MCGlauberMUSIC` and `3D/` use a tag no main XML has (`<nEvents_MCGla>`) |
 
@@ -1928,7 +1928,7 @@ A *production* is a set of ready-made scripts that run one physics setup of X-SC
 - [Au+Au jets in two stages](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): the real wake, a background/jet pair of 3D hydro evolutions with the causal liquefier, hadronized on GPU-free nodes afterwards;
 - [hydro only](#hydro-only-prod_hydro): the 3D medium without a jet, for training the ML hydro;
 - [Z+jet and other systems](https://glacier-hic.github.io/glacier/run/zjet-other/index.md): Pb+Pb with a Z trigger, or your own collision system;
-- [multiple hard scatterings and minimum bias](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): the event's other hard scatterings, minimum bias, O+O and Ne+Ne;
+- [multiple hard scatterings and minimum bias](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): the event's other hard scatterings, minimum bias;
 - and how to scale up to [clusters with many GPUs](https://glacier-hic.github.io/glacier/run/clusters/index.md) and share the outputs on [the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md).
 
 [The run commands](https://glacier-hic.github.io/glacier/run/commands/index.md) lists every command of a production in the order a production uses them, each with the page that shows it in depth.
@@ -1989,7 +1989,7 @@ All productions live in GLACIER's [`production/`](https://github.com/glacier-hic
 | `prod_isr` (`isr`), Au+Au  | the O+O chain with Au nuclei: ISR, one MUSIC run per event or, opt-in, one per N events (`--reuse N`), Matter (+ LBT experimental), iColored (experimental) with the real beam remnants; in development                                                                     | as O+O                                                                                                                                           | [folder README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md)                           |
 | Z+jet                      | `tools/zjet/`: Pb+Pb at 5.02 TeV, 0–30 %, with a Z → ee/μμ trigger, through the jet production's driver                                                                                                                                                                     | hadron files with the Z and its leptons recorded per event                                                                                       | [Z+jet and other systems](https://glacier-hic.github.io/glacier/run/zjet-other/index.md)                                  |
 | your own system            | e.g. Pb+Pb at the LHC: a copy of the jet XML with the collision changed                                                                                                                                                                                                     | as `prod_jet`                                                                                                                                    | [Z+jet and other systems](https://glacier-hic.github.io/glacier/run/zjet-other/#another-collision-system-pbpb-at-the-lhc) |
-| extra hard scatterings     | minimum bias, O+O and Ne+Ne at 5.36 TeV: any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`); `OO_5360_jet.xml`, `NeNe_5360_jet.xml`                                                    | as `prod_jet`, plus `<stem>_hadrons_extra_frag.h5`                                                                                               | [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md)                                   |
+| extra hard scatterings     | minimum bias: any jet production plus the event's other hard scatterings (`--extra-hard`), or the bulk and its hard scatterings alone (`--hard none`)                                                                                                                       | as `prod_jet`, plus `<stem>_hadrons_extra_frag.h5`                                                                                               | [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md)                                   |
 
 The quickest way to see the whole chain work is one event of the one-stage Au+Au driver: [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md).
 
@@ -2084,7 +2084,7 @@ The stem is `AuAu_0_10_jet_seedNNNN` for an explicit seed and `AuAu_0_10_jet_<ca
 
 - [Your first event](https://glacier-hic.github.io/glacier/run/first-event/index.md): one Au+Au event through the one-stage chain, then two Au+Au jet events of the two-stage production.
 - [Au+Au jets (two stages)](https://glacier-hic.github.io/glacier/run/auau-jet/index.md): the main production, from the first job to a campaign.
-- [Extra hard scatterings, O+O and Ne+Ne](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): the event's other hard scatterings, minimum bias, the light ions at the LHC.
+- [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): the event's other hard scatterings, minimum bias.
 - [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md): SLURM, several GPUs, `jobmon.py`.
 - [Data on the OSDF](https://glacier-hic.github.io/glacier/run/osdf/index.md): download existing productions or share yours.
 - Running and writing from a Python script of your own: [Python API → Run events](https://glacier-hic.github.io/glacier/python/api/run/index.md) and [Write the files](https://glacier-hic.github.io/glacier/python/api/write/index.md).
@@ -2808,7 +2808,7 @@ The full runs, the OSDF copy of the stored samples and the figures: [Au+Au RAA a
 
 ## The holes: subtracted at hadron level
 
-MATTER's and LBT's scatterings kick partons out of the medium (the recoils, hadronized with the jet) and leave holes, negative-energy partons that carry the momentum missing from the medium. Colorless hadronizes the holes separately, in a negative pass, into hadrons with pstat −1 (stored with E > 0). As in JETSCAPE's paper (2204.01163, eq. 28) an analysis subtracts them: spectra are positive minus negative hadrons, jets are clustered from the positive hadrons and the negative hadrons within ΔR < R of the axis are subtracted. In the validation the subtraction lowers the charged-jet RAA by 2–13 % (model results, not vetted).
+MATTER's and LBT's scatterings kick partons out of the medium (the recoils, hadronized with the jet) and leave holes, negative-energy partons that carry the momentum missing from the medium. Colorless hadronizes the holes separately, in a negative pass, into hadrons with pstat −1 (stored with E > 0). As in JETSCAPE's paper (2204.01163, eq. 28) an analysis subtracts them: spectra are positive minus negative hadrons, jets are clustered from the positive hadrons and the negative hadrons within ΔR < R of the axis are subtracted. `HadronFileReader`'s `hist` and `total` do this for spectra by default ([after 1.4.0](https://glacier-hic.github.io/glacier/analysis/hadrons/#2-histograms-totals-and-the-wake)). In the validation the subtraction lowers the charged-jet RAA by 2–13 % (model results, not vetted).
 
 ## Costs (GB10, measured)
 
@@ -3061,6 +3061,36 @@ glacier-run-jobs --driver jet-wake -j 8 --mps 60 45 0 /work/AuAu_ho --reuse 4 --
 
 Its options are `hadronize.py`'s (`--oversample`, default 1; `--n-frag`, default 1; `--correlated`; `--eta-max`, `--charged`, `--no-x`; the rounding is `--hadron-keep-bits-p/-x`; `--file-uuid` to repeat a stored job). The hadrons equal those of the two-stage path bit for bit for the same seed, file identifier and sample counts (`hadronize.py --oversample 1 --oversample-bg auto --n-frag 1` on that job's particlize file; [Reproducing a job](#reproducing-a-job)). What is lost: no surfaces (no new samples later) and no hydro history. On the GB10 it cost ~4 % in events/h against `--particlize-only` and wrote 0.64 MB per event, against ~160 MB in two stages.
 
+#### A training record of the wake (`--wake-record`)
+
+With `--hadrons-only`, `--wake-record` also writes `<stem>_wake.h5`: what a model of the wake is trained on. Per jet event it holds the droplets MUSIC got, the background fluid along each droplet's way, and the wake's hadrons as the mean of iSS's samples, without sampling noise, so that no oversampling is needed. With `--wake-scales 0.5,2,4` the jet leg is repeated on the same background with all droplets scaled; `--wake-scale-every 4` does so for every fourth event only:
+
+```bash
+./run_jobs.sh -j 4 --mps 4 250 0 /work/AuAu_wake --reuse 5 --hadrons-only \
+    --wake-record --wake-scales 0.5,2,4 --wake-scale-every 4
+```
+
+The job's hadron files are the same with and without the record. It needs an NVIDIA GPU, nvcc or a kernel compiled before, glacier-contrib's `pyfnohydro3d`, and EOS 91. On a GB10 an event takes up to 6 s more, and a scaled jet leg that and the hydro's time; the first job on a machine also makes a table of the decays, once, in one to two minutes. The file grows by about 0.5 MB per event and 0.25 MB per scaled leg. The layout: `pyglacier.wake_record`.
+
+`--wake-background-map` also stores each background's whole medium, averaged over cells of about 1 fm, 0.5 in rapidity and every 0.4 fm/c (1 to 2 MB per background). It is off by default: today's models do not use it.
+
+#### The wake from a trained model (`--wake-model`)
+
+With `--hadrons-only`, `--wake-model FILE` leaves out the second hydro run and iSS on its surface. A network gives the wake's hadrons from the event's droplets and the background along their ways:
+
+```bash
+./run_jobs.sh -j 4 --mps 4 250 0 /work/AuAu_model --reuse 5 --hadrons-only --wake-model wake.pt
+```
+
+The job writes `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: the wake alone, not the whole bulk. It is a difference, so some of its hadrons are missing ones: they have `pstat` < 0 and count with weight −1 ([how to read it](https://glacier-hic.github.io/glacier/analysis/hadrons/#a-modelled-wake)). Jets, fragments and background are the same as without the model, for the same seed.
+
+- The file carries the settings of its training. A job with another EOS, freeze-out temperature, viscosity or liquefier is refused. Any centrality inside the trained range is fine; one outside it, another collision system or another generator of the jets (`--hard`) needs `--wake-model-untested`. For the Pb+Pb model `wake_PbPb_0_80_v1` use `production/config/PbPb_0_10_jet_ml-wake.xml`, the settings it was trained on; `PbPb_0_10_jet.xml` has another freeze-out since 2026-12-30 and is refused.
+- Another pT̂ range or other cell sizes of the hydro (`<grid_step_x>` ... and the liquefier's `<dx>`, `<dy>`, `<deta>`) only give a warning. The model sees the deposits and the medium at fixed distances around them, not pT̂ or the hydro's cells; the README of the model file says where it was tested. Cells coarser than in the training are not advised.
+- `wake_model_outside`, an attribute of the wake's file and an entry of the job's `.json`, lists all these differences (`[]`: none).
+- It cannot be combined with `--correlated`, `--extra-hard` or `--wake-record`.
+- It ends at pT = 4 GeV and |y| = 4, and its hadrons have no positions.
+- A model comes as an `.npz` file, which needs nothing more, or as a `.pt` file, which needs PyTorch. Both give the same wake: an `.npz` file brings a few test events of the training code, and a job stops if it doesn't reproduce them. The models are made in glacier-hic/glacier-ml-wake.
+
 ## 4. A realistic campaign
 
 The campaign setting used for the production runs: three pT̂ windows, 5 jets per window per background, the leading parton at |y| < 0.6, everything stored for hadronization.
@@ -3170,7 +3200,7 @@ Full details, every option and the measurements: [`prod_jet/README.md`](https://
 
 # Z+jet and other collision systems
 
-The physics of a production is in its user XML, so a new collision system or a different hard process is mostly a copy of an XML with a few lines changed. This page covers the two cases that already exist: the **Z+jet production** in Pb+Pb at 5.02 TeV, made for the CMS and ATLAS Z–hadron and Z+jet measurements, and **Pb+Pb jets at the LHC** from your own XML, with the steps to take for any other system. O+O and Ne+Ne at 5.36 TeV, and the event's other hard scatterings, which matter at the LHC, are on [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md). Both run through the Au+Au jet production's driver `run_prod_jet.py`, so everything in [Au+Au jets](https://glacier-hic.github.io/glacier/run/auau-jet/index.md) applies. At the end, the production wizard plans the launch command for any of the productions.
+The physics of a production is in its user XML, so a new collision system or a different hard process is mostly a copy of an XML with a few lines changed. This page covers the two cases that already exist: the **Z+jet production** in Pb+Pb at 5.02 TeV, made for the CMS and ATLAS Z–hadron and Z+jet measurements, and **Pb+Pb jets at the LHC** from your own XML, with the steps to take for any other system. The event's other hard scatterings, which matter at the LHC, are on [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md). Both run through the Au+Au jet production's driver `run_prod_jet.py`, so everything in [Au+Au jets](https://glacier-hic.github.io/glacier/run/auau-jet/index.md) applies. At the end, the production wizard plans the launch command for any of the productions.
 
 ## Z+jet in Pb+Pb at 5.02 TeV
 
@@ -3284,7 +3314,7 @@ python run_prod_vacuum.py --events 12000 --seed 900001 --campaign zjet_pp \
 
 It writes one `<stem>_hadrons_jet_frag.h5` (attribute `vacuum`), read like the Pb+Pb jet files. Give it seeds of its own: the Pb+Pb campaigns' seeds would give the same Pythia events.
 
-Matter in vacuum then runs down to the XML's `Q0` of 2 GeV. The p+p reference that belongs to the AA22 energy loss of the two-stage XMLs (since 2026-12-02, [The physics](https://glacier-hic.github.io/glacier/about/physics/#4-jet-energy-loss-matter-and-lbt)) is JETSCAPE's PP19, with `Q0` 1 GeV: `config/pp19_5020_ZJet.xml` has this file's Z+jet hard process with PP19's Matter, so for the PP19 reference pass `--user-xml $D/pp19_5020_ZJet.xml` instead (`pp19_5020.xml` and `pp19_5360.xml` are the hard-QCD ones for Pb+Pb, O+O and Ne+Ne).
+Matter in vacuum then runs down to the XML's `Q0` of 2 GeV. The p+p reference that belongs to the AA22 energy loss of the two-stage XMLs (since 2026-12-02, [The physics](https://glacier-hic.github.io/glacier/about/physics/#4-jet-energy-loss-matter-and-lbt)) is JETSCAPE's PP19, with `Q0` 1 GeV: `config/pp19_5020_ZJet.xml` has this file's Z+jet hard process with PP19's Matter, so for the PP19 reference pass `--user-xml $D/pp19_5020_ZJet.xml` instead (`pp19_5020.xml` and `pp19_5360.xml` are the hard-QCD ones at 5.02 and 5.36 TeV).
 
 ### What to know in the files
 
@@ -3328,13 +3358,13 @@ sed -e 's#<projectile>Au</projectile>#<projectile>Pb</projectile>#' \
 diff $T/AuAu_MCGlauber_MUSIC_0_10_jet.xml xml/PbPb_0_10_jet.xml     # 8 lines must differ
 ```
 
-`config/PbPb_0_10_jet.xml` (with `grid_PbPb.yaml`) was made with this recipe before 2026-12-02. It keeps the earlier 3dMCGlauber string parameters, as the other LHC XMLs do, and extra hard scatterings above 15 GeV; today's template gives the RHIC bulk tune and 10 GeV. For the LHC files' extras threshold add `-e 's#<pTHatMin>10</pTHatMin>#<pTHatMin>15</pTHatMin>#'` (then 9 lines differ). Use the shipped file as it is, or the recipe as a start for another system.
+`config/PbPb_0_10_jet.xml` (with `grid_PbPb.yaml`) was made with this recipe before 2026-12-02. It keeps the earlier 3dMCGlauber string parameters, as the other LHC XMLs do, and extra hard scatterings above 15 GeV, and since 2026-12-30 it has the Pb+Pb refit's `ylossParam4At10` 2.8 and freeze-out at 0.12 GeV/fm³ ([The physics](https://glacier-hic.github.io/glacier/about/physics/#7-hydrodynamics-music)); today's template gives the RHIC bulk tune and 10 GeV. For the LHC files' extras threshold add `-e 's#<pTHatMin>10</pTHatMin>#<pTHatMin>15</pTHatMin>#'` (then 9 lines differ). Use the shipped file as it is, or the recipe as a start for another system.
 
 **What the driver checks** (it refuses an XML that breaks the two-stage setup, before any event): exactly two `<Hydro><MUSIC>` blocks, `MUSIC_1` (background) and `MUSIC_2` (jet leg), all MUSIC settings in the first; the liquefier's `<dtau>` equal to MUSIC's starting step; a `<Hard><PythiaGun>` block; no `<SoftParticlization>`, `<JetHadronization>`, `<Afterburner>` or writers (the hadrons come from stage 2); an output grid inside MUSIC's grid.
 
 **Choices to make before a production:**
 
-- **The tune.** The 3D MC-Glauber, viscosity, freeze-out and energy-loss parameters are those of the Au+Au 200 GeV production; none is tuned at the LHC. Check the bulk against data first (ALICE: dN_ch/dη at |η| < 0.5 is 1943 ± 54 at 0–5 % and 1587 ± 47 at 5–10 %).
+- **The tune.** The 3D MC-Glauber, viscosity, freeze-out and energy-loss parameters are those of the Au+Au 200 GeV production in a file made with the recipe; none is tuned at the LHC. The shipped Pb+Pb XMLs have two values refitted to Pb+Pb (rapidity loss, freeze-out). Check the bulk against data first (ALICE: dN_ch/dη at |η| < 0.5 is 1943 ± 54 at 0–5 % and 1587 ± 47 at 5–10 %).
 - **Pythia's MPI.** PythiaGun switches multi-parton interactions on, and every parton it hands over is showered and can deposit; at 5.02 TeV that is many more partons than at 200 GeV. `PartonLevel:MPI = off` in `<LinesToRead>` leaves the hard process and its ISR.
 - **The output grid.** The default grid (±12.2 fm) fits, but the jet leg can reach its edge: `grid_PbPb.yaml` is larger with the same cells (files of different grids don't go into one training set).
 - **Names.** The files follow the XML's system, `PbPb_0_10_jet_…` (GLACIER 1.1.0); `TAG_PREFIX=PbPb_0_10_seed` names them `PbPb_0_10_…` (letters, digits, `.`, `_`, `-`, ending in `_seed`; one per OUTDIR).
@@ -3460,13 +3490,13 @@ The machines (`--machine`) are `2x3090`, `gb10`, `m3max`, `mac_wheel` and SLURM 
 
 ## Next steps
 
-- [Extra hard scatterings, O+O and Ne+Ne](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): the event's other hard scatterings, minimum bias, the light ions at 5.36 TeV.
+- [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md): the event's other hard scatterings, minimum bias.
 - [Clusters, GPUs and monitoring](https://glacier-hic.github.io/glacier/run/clusters/index.md): SLURM, several GPUs, `jobmon.py`.
 - [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md) and [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/index.md): reading the outputs.
 
 # Multiple hard scatterings and minimum bias
 
-Without extra options, every event of the jet production has exactly one hard scattering: the trigger. A nucleus–nucleus collision has many more, N_coll × σ(p̂T > p₀)/σ_NN of them, and at the LHC they matter: their fragments are the jet background a Pb+Pb event otherwise lacks (the fake jets, the B of Z+jet, the hard tail of the underlying event), and their wakes change the bulk (Nch, [pT], vₙ). `run_prod_jet.py --extra-hard` adds these **extras** above a threshold p₀ to every event. The same option, without a trigger, gives **minimum-bias** events, and two new inputs run **O+O and Ne+Ne at 5.36 TeV**. Everything on [Au+Au jets](https://glacier-hic.github.io/glacier/run/auau-jet/index.md) applies; this page adds what is new. The analysis side is on [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md) and in the [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/#the-events-other-hard-scatterings) page.
+Without extra options, every event of the jet production has exactly one hard scattering: the trigger. A nucleus–nucleus collision has many more, N_coll × σ(p̂T > p₀)/σ_NN of them, and at the LHC they matter: their fragments are the jet background a Pb+Pb event otherwise lacks (the fake jets, the B of Z+jet, the hard tail of the underlying event), and their wakes change the bulk (Nch, [pT], vₙ). `run_prod_jet.py --extra-hard` adds these **extras** above a threshold p₀ to every event. The same option, without a trigger, gives **minimum-bias** events. Everything on [Au+Au jets](https://glacier-hic.github.io/glacier/run/auau-jet/index.md) applies; this page adds what is new. The analysis side is on [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md) and in the [Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/#the-events-other-hard-scatterings) page.
 
 Work in progress
 
@@ -3566,7 +3596,7 @@ The energy in that line includes the extras' forward ISR partons, which carry mo
 
 ### Choosing p₀
 
-Lower thresholds put more of the hard tail into the bulk and cost more. Below ~10 GeV the extras' energy becomes a sizeable part of what the strings already carry; that needs minijets with energy subtraction and a retuned bulk, which this option does not do. The production XMLs set 10 GeV for Au+Au, O+O and Ne+Ne, 15 GeV for Pb+Pb.
+Lower thresholds put more of the hard tail into the bulk and cost more. Below ~10 GeV the extras' energy becomes a sizeable part of what the strings already carry; that needs minijets with energy subtraction and a retuned bulk, which this option does not do. The production XMLs set 10 GeV for Au+Au, 15 GeV for Pb+Pb.
 
 Cost on the GB10 (Pb+Pb 0–10 %, 3 events, the same backgrounds, one job alone, `--hadrons-only`; hadronization ~5 s per event either way):
 
@@ -3583,15 +3613,15 @@ The time grows with the showers and with MUSIC_2's jet source (all cells × the 
 
 The driver writes the settings into `<Hard><PythiaGun><extraHard>` of the job XML; set them there yourself to change a default for a whole campaign. The defaults are in X-SCAPE's `config/jetscape_main.xml`.
 
-| tag             | default |                                                                                                                                                                                                                          |
-| --------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<on>`          | 0       | 1: the extras on (`--extra-hard`)                                                                                                                                                                                        |
-| `<noTrigger>`   | 0       | 1: no triggering scattering, the extras alone (`--hard none`). Refuses `<pTHatBins>`, `<partonYMax>`, `<trigger>`                                                                                                        |
-| `<pTHatMin>`    | 15      | their p̂T threshold [GeV] (`--extra-pthat-min`). The production XMLs set their system's: 10 (`AuAu_MCGlauber_MUSIC_0_10_jet.xml`, `OO_5360_jet.xml`, `NeNe_5360_jet.xml`), 15 (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) |
-| `<sigmaNN>`     | empty   | σ_NN^inel [mb]; empty: 3dMCGlauber's parametrization at `<eCM>`, the one its N_coll is made with (40.8 mb at 200 GeV, 67.6 at 5.02 TeV, 68.3 at 5.36 TeV)                                                                |
-| `<warmup>`      | 20000   | Pythia events at Init for σ(p̂T > p₀) (`--extra-warmup`); kept fixed for the job                                                                                                                                          |
-| `<fixedN>`      | −1      | ≥ 0: exactly that many per event (`--extra-n`, tests); < 0: Poisson                                                                                                                                                      |
-| `<LinesToRead>` | empty   | more Pythia settings for the extras' instance only (not the trigger's `<LinesToRead>`, which may hold a Z process)                                                                                                       |
+| tag             | default |                                                                                                                                                                                  |
+| --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<on>`          | 0       | 1: the extras on (`--extra-hard`)                                                                                                                                                |
+| `<noTrigger>`   | 0       | 1: no triggering scattering, the extras alone (`--hard none`). Refuses `<pTHatBins>`, `<partonYMax>`, `<trigger>`                                                                |
+| `<pTHatMin>`    | 15      | their p̂T threshold [GeV] (`--extra-pthat-min`). The production XMLs set their system's: 10 (`AuAu_MCGlauber_MUSIC_0_10_jet.xml`), 15 (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) |
+| `<sigmaNN>`     | empty   | σ_NN^inel [mb]; empty: 3dMCGlauber's parametrization at `<eCM>`, the one its N_coll is made with (40.8 mb at 200 GeV, 67.6 at 5.02 TeV, 68.3 at 5.36 TeV)                        |
+| `<warmup>`      | 20000   | Pythia events at Init for σ(p̂T > p₀) (`--extra-warmup`); kept fixed for the job                                                                                                  |
+| `<fixedN>`      | −1      | ≥ 0: exactly that many per event (`--extra-n`, tests); < 0: Poisson                                                                                                              |
+| `<LinesToRead>` | empty   | more Pythia settings for the extras' instance only (not the trigger's `<LinesToRead>`, which may hold a Z process)                                                               |
 
 The extras' Pythia runs `HardQCD:all = on` with `PhaseSpace:pTHatMin` = p₀, ISR on, MPI off, FSR as `<FSR_on>` (off in production: Matter showers), hadron level off, and the trigger's `<eCM>` and `<softMomentumCutoff>`.
 
@@ -3619,59 +3649,11 @@ For the 0–10 % XMLs this is minimum bias *within* 0–10 %; set `b_max` to 20 
 
 ## O+O and Ne+Ne at 5.36 TeV
 
-`production/config/OO_5360_jet.xml` and `NeNe_5360_jet.xml` (in the image's `/opt/glacier/production/config/`) are copies of `PbPb_0_10_jet.xml` for the LHC's light-ion run:
-
-- 3dMCGlauber's ¹⁶O and PGCM ²⁰Ne configurations (`Ne20` is 3dMCGlauber's name for neon), √s_NN = 5.36 TeV, MUSIC's transverse grid ±12 fm, the output grid `grid_oo.yaml`;
-- 0–10 %: b < 2.09 fm (O+O) and 2.41 fm (Ne+Ne), the 10 % quantile of b in 80,000 minimum-bias 3dMCGlauber events, ⟨N_coll⟩ 42 / 51; set `b_max` to 20 for minimum bias;
-- `<extraHard><pTHatMin>` 10 GeV.
-
-Not refitted for the LHC or for small systems
-
-The bulk settings are the Pb+Pb file's: the RHIC best fit of the JETSCAPE 3D calibration ([arXiv:2601.17234](https://arxiv.org/abs/2601.17234)), without the paper's Pb+Pb refit and without an afterburner ([The physics](https://glacier-hic.github.io/glacier/about/physics/#7-hydrodynamics-music)). Two test events give dN_ch/dη(|η| < 0.5) ≈ 136 (O+O) and 131 (Ne+Ne), ⟨pT⟩ ≈ 0.59 / 0.65 GeV. Compare dN_ch/dη and v₂{2} with ATLAS ([arXiv:2606.20257](https://arxiv.org/abs/2606.20257)) and ALICE ([arXiv:2604.07184](https://arxiv.org/abs/2604.07184)) before quoting numbers. The 0–10 % edges are geometric, not multiplicity classes.
-
-**From any folder:**
-
-```bash
-# 0-10 % with a jet trigger and extras
-glacier-prod jet-wake --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out OO_5360_seed0001.h5
-glacier-prod jet-wake --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5
-
-# minimum-bias campaigns, correlated legs, 10 samples per event
-TAG_PREFIX=OO_5360_seed glacier-run-jobs --driver jet-wake --campaign mb1 20 30 1 out_oo_mb1 \
-    --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
-    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-                                                  # -> OO_5360_mb1_seed0001.* ...
-TAG_PREFIX=NeNe_5360_seed glacier-run-jobs --driver jet-wake --campaign mb1 20 30 1 out_nene_mb1 \
-    --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml \
-    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-```
-
-**In the production folder:**
-
-```bash
-# 0-10 % with a jet trigger and extras
-python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/OO_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out OO_5360_seed0001.h5
-python run_prod_jet.py --events 10 --seed 1 --user-xml ../config/NeNe_5360_jet.xml \
-    --grid ../config/grid_oo.yaml --extra-hard --hadrons-only --out NeNe_5360_seed0001.h5
-
-# minimum-bias campaigns, correlated legs, 10 samples per event
-TAG_PREFIX=OO_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_oo_mb1 \
-    --user-xml ../config/OO_5360_jet.xml --grid ../config/grid_oo.yaml \
-    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-                                                  # -> OO_5360_mb1_seed0001.* ...
-TAG_PREFIX=NeNe_5360_seed ./run_jobs.sh --campaign mb1 20 30 1 out_nene_mb1 \
-    --user-xml ../config/NeNe_5360_jet.xml --grid ../config/grid_oo.yaml \
-    --hard none --extra-hard --hadrons-only --oversample 10 --correlated
-```
-
-These run through the jet production's driver, so they are not the O+O production with initial-state radiation at 200 GeV (`prod_isr`, in development): no initial-state shower module, the two-leg pair, and the Au+Au jet production's files.
+The two inputs, `OO_5360_jet.xml` and `NeNe_5360_jet.xml`, are **removed for now** (2026-12-30): their bulk was the RHIC fit, refitted neither for the LHC nor for small systems. GLACIER 1.0.0 to 1.4.0 have them (`git show v1.4.0:production/config/OO_5360_jet.xml` in a checkout); the driver runs them as any other XML, with `--grid ../config/grid_oo.yaml`. The numbers for these systems on this page were made with them.
 
 Name the files
 
-Since GLACIER 1.1.0 the default name follows the XML's system, `<system>_jet[_<campaign>]_seed<NNNN>` (`OO_0_10_jet_…`, `NeNe_0_10_jet_…`, `PbPb_0_10_jet_…`, from `<IS><MCGlauber>`'s nuclei and centrality label); 1.0.0 wrote `AuAu_0_10_jet_*` whatever the XML. Use `--out` for a single job and `TAG_PREFIX` for a campaign through `run_jobs.sh` to choose another (it must end in `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass `TAG_PREFIX` into the container.
+Since GLACIER 1.1.0 the default name follows the XML's system, `<system>_jet[_<campaign>]_seed<NNNN>` (`AuAu_0_10_jet_…`, `PbPb_0_10_jet_…`, from `<IS><MCGlauber>`'s nuclei and centrality label); 1.0.0 wrote `AuAu_0_10_jet_*` whatever the XML. Use `--out` for a single job and `TAG_PREFIX` for a campaign through `run_jobs.sh` to choose another (it must end in `_seed`; one prefix per OUTDIR). `launch_2gpu.sh` and `slurm_prod_array.sh` pass `TAG_PREFIX` into the container.
 
 ## What the files hold
 
@@ -4512,6 +4494,8 @@ Other productions write a subset or a variant:
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Au+Au hydro only (`prod_hydro`)                           | `AuAu_0_10_*.h5` with `arr` only (~140 MB per event)                                                                                                                                                                                                                                       |
 | Au+Au **hadrons only** (`run_prod_jet.py --hadrons-only`) | the three hadron files and the undecayed `_primary` bulk files, written in the job; no pair and no particlize file; the event record sits in the jet files' `units/`                                                                                                                       |
+| the same with `--wake-record`                             | also `<stem>_wake.h5`: per event the droplets, the background along their way and the wake's mean hadrons, for training a wake model (layout: `pyglacier.wake_record`)                                                                                                                     |
+| the same with `--wake-model FILE`                         | `<stem>_hadrons_bulk_wake.h5` in place of `bulk_jet`: the wake alone, from a trained model                                                                                                                                                                                                 |
 | O+O with ISR (`prod_isr`)                                 | one hydro per event (`OO_isr_*.h5`, ~17 MB), a particlize file (~10 MB), the jet hadrons and optionally the bulk hadrons made in the job; in development, not ready for physics, see the [folder's README](https://github.com/glacier-hic/glacier/blob/main/production/prod_isr/README.md) |
 | Z+jet (Pb+Pb)                                             | hadrons-only jobs, as above, with the Z and its leptons in the event record; see [Z+jet and other systems](https://glacier-hic.github.io/glacier/run/zjet-other/index.md)                                                                                                                  |
 | any jet production with `--extra-hard`                    | the same files plus `<stem>_hadrons_extra_frag.h5` and the extras' records; minimum bias (`--hard none`) has no `jet_frag`; see [below](#the-events-other-hard-scatterings) and [Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/index.md)                    |
@@ -4590,6 +4574,7 @@ Particlize files from before the initiators were added have no `initiators/` gro
 | `bulk_bg`    | iSS on the background's surface: bulk                                                                                 | a background (shared by the events that reused it) |
 | `jet_frag`   | Colorless hadronization of the surviving partons (O+O: iColored, in the job); with `--extra-hard` the trigger's alone | an event                                           |
 | `extra_frag` | only with `--extra-hard`: Colorless hadronization of the other hard scatterings' surviving partons                    | an event                                           |
+| `bulk_wake`  | only with `--wake-model`, in place of `bulk_jet`: the wake alone, signed                                              | an event                                           |
 
 Each file keeps every sample apart:
 
@@ -4749,6 +4734,8 @@ Every reader on this page takes `decay_to`. The default `"auto"` decays files st
 
 Events are numbered globally, in the sorted order of the files: `r.locate(g)` gives (file index, local event), `r.global_event(file, local)` the reverse, and `r.stems` lists the files.
 
+**Events MUSIC cut off are left out** (after 1.4.0). If an event's freeze-out surface reaches the transverse edge of MUSIC's grid, e.g. because the jet deposits energy far outside, MUSIC stops that event there. A part of the medium is then missing from its surface, and one such event can dominate the wake of a whole campaign. The jobs flag these events (`jet_hit_boundary`, `bg_hit_boundary` in `units/`), and the reader leaves them out with a warning: they get no global number, do not count in `r.n_events` and enter no average. `r.left_out()` lists them. `Hadrons.from_h5` and `HadronArray.from_h5` leave them out too; `JetEvents`, `HadronFile.sample_event` and `read_units`, which take the event's number in its file, stop with `CutOffEventError` (loop over `JetEvents.events()`; for `read_units` pass `whole_units(f, n)`).
+
 **What it checks on open:**
 
 - a hadron file whose recorded `source_uuid` is not its particlize file's `file_uuid` (renamed, or from another run) is refused (`check_uuid=False` overrides);
@@ -4787,11 +4774,22 @@ with HadronFileReader("/path/to/campaign") as r:
 - **Callables get the event's `info`** (EventInfo: `event`, `stem`, `local_event`, `bg_unit`, `seed`, `pthat_bin`, `pthat`, `n_coll`, `z`, `initiators()`), which jet-relative observables need: above, Δφ to the event's leading initiator.
 - **Names are faster.** With names only, a background shared by several events is binned once and counted for each of them. For a callable that does not use `info`, pass `per_event=False` for the same single pass; the result is identical.
 - **`events=`** restricts any of them to a subset, e.g. one pT̂ window.
-- **`jet_minus_background`** uses only events whose jet leg *and* background have samples, each against its own background. `fragments=True` adds the jet's own hadrons, and the extra hard scatterings' if the campaign has them (`extras=False` leaves those out).
+- **`jet_minus_background`** uses only events whose jet leg *and* background have samples, each against its own background. `fragments=True` adds the jet's own hadrons, and the extra hard scatterings' if the campaign has them (`extras=False` leaves those out); their negative hadrons are subtracted (below).
 
 Which error
 
 For files hadronized with `--correlated`, `jet_minus_background` takes its error from the spread of the per-sample differences (`paired=True`, chosen automatically: `r.correlated`), the only right error when the legs share hadrons. The default compound-Poisson error treats every hadron as independent; resonance daughters in one bin make it ~20 % too small for soft multiplicities, which `paired=True` also avoids for independent legs with equal sample counts.
+
+Negative hadrons in the jet files are subtracted (new after 1.4.0)
+
+In jets with recoils but without the liquefier ([one-stage Au+Au](https://glacier-hic.github.io/glacier/run/auau-one-stage/#the-holes-subtracted-at-hadron-level), for example), the medium's holes are stored in `jet_frag` and `extra_frag` as hadrons with `pstat` < 0. `hist`, `total` and `jet_minus_background(fragments=True)` count them with weight −1 by default, whatever `weights` you give, and so do `hist` and `total` of `Hadrons`.
+
+- **GLACIER 1.4.0 and older added them.** Low pT changes most: in one 3D Pb+Pb jet file, all stored hadrons at 0.5–1 GeV, 5.3 per event instead of 74.7; above 8 GeV nothing changes.
+- **Don't put the sign into `weights` as well,** or they are added again. A histogram of squared weights is not a variance for such files: use the error that `hist` returns.
+- **Functions that return hadrons don't subtract:** with `jet_event`, `hadron_array`, `HadronFile`, `read_units` or h5py do it yourself. `jet_event` gives the sign as `ev["weight"]`.
+- **To leave them out,** pass `mask=lambda ev, info: ev.pstat >= 0`.
+
+Productions with the liquefier have none: the holes go into the hydro.
 
 ## 3. A worked example: multiplicity and spectra
 
@@ -4865,6 +4863,15 @@ with HadronFileReader("/path/to/campaign") as r:
 ```
 
 `jet_event(..., extras=False)` leaves them out of a single event. A **minimum-bias** campaign (`--hard none`) has no `jet_frag` and no trigger; analyses that need a trigger (the Z+jet and Z–hadron map steps, `qa.py`, `wake_iso.py`) refuse it. For its bulk observables see [Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md). The per-analysis switches are on [Jets with FastJet](https://glacier-hic.github.io/glacier/analysis/jets/#7-worked-examples-the-zjet-campaign-analyses) and [ROOT and C++](https://glacier-hic.github.io/glacier/analysis/root/index.md).
+
+## A modelled wake
+
+Productions with `--wake-model` ([the option](https://glacier-hic.github.io/glacier/run/auau-jet/#the-wake-from-a-trained-model-wake-model)) have `bulk_wake` instead of `bulk_jet`: the wake alone. Its hadrons with `pstat` < 0 are missing ones, which the background has and the event has not.
+
+- `r.hist("bulk_wake", ...)` and `r.total` count them with weight −1.
+- `r.jet_minus_background(...)` gives this wake (with `fragments=True` plus the fragments), so analyses of the difference run unchanged.
+- `r.jet_event(e, k)` is a sample of the background plus the wake's hadrons (`origin` 3) and the fragments. **Subtract the ones with `pstat` < 0 yourself** (`ev["weight"]` is −1 for them, 1 for all others), e.g. from the jets they fall into, as for the medium's holes.
+- The file's attribute `wake_model_outside` lists where the job differs from the model's training (`[]`: nowhere).
 
 ## 5. pT̂ windows and cross sections
 
@@ -5004,7 +5011,7 @@ The Python bindings cannot set FastJet's ghost seed, so the ghosts get new rando
 
 ## 3. The classic interface, with ρA subtraction
 
-The whole jet event of every oversample, clustered with areas, ρ from the kT jets, and the subtracted spectrum per event:
+The whole jet event of every oversample, clustered with areas, ρ from the kT jets, and the subtracted spectrum per event. Negative hadrons (`pstat` < 0: a modelled wake's, or the medium's holes without a liquefier) must not be clustered; where the files have them, subtract those inside each jet afterwards ([Jets with the holes subtracted](https://glacier-hic.github.io/glacier/analysis/writing/#jets-with-the-holes-subtracted)):
 
 ```python
 import numpy as np
@@ -5024,7 +5031,7 @@ def pseudojets(ev, charged=True, pt_min=0.15):
     E, px, py, pz = np.asarray(ev["p"], dtype=np.float64).T
     pt = np.hypot(px, py)
     eta = np.arcsinh(pz / np.maximum(pt, 1e-12))
-    keep = (np.abs(eta) < ETA_MAX) & (pt > pt_min)
+    keep = (np.abs(eta) < ETA_MAX) & (pt > pt_min) & (ev["pstat"] >= 0)     # no negative hadrons
     if charged:
         keep &= np.isin(np.abs(ev["pid"]), CHARGED_PID)
     out = []
@@ -5375,7 +5382,7 @@ On one file of the tutorials' p+p reference (`pp_ref`: 1,500 events with 10 frag
 - **The same holds for everything per sample:** the bulk's oversamples (they share one fluid), and the jets of the next section, found in each fragmentation: histogram them per sample, then mean_over_samples before any sum or error. A sample without hadrons (Pythia could not hadronize it) is left out of its event's average.
 - **More fragmentations** make the average per event smoother, not the error N times smaller: the error goes down only as far as the hadronization's share of the event-to-event spread.
 - **With hydro reuse,** give the events of one medium one group (above): the averaging per event comes first, then the grouping.
-- The RAA script above does exactly this. HadronFileReader's `hist` also averages the samples per event first; its error is compound-Poisson per event, not the spread over events ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md)). `HadronFileReader.n_frag(e)` says how many fragmentations an event has.
+- The RAA script above does exactly this. HadronFileReader's `hist` also averages the samples per event first; its error is compound-Poisson per event, not the spread over events ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/index.md)). It subtracts the holes' hadrons itself (after 1.4.0): don't pass it the `sign` of this script as `weights`. `HadronFileReader.n_frag(e)` says how many fragmentations an event has.
 
 ## Jets with the holes subtracted
 
@@ -6190,7 +6197,7 @@ python bulk_obs.py $OUT --ncoll-classes 0 50 100 --out mb_x.json
 # delta_bulk_jet/dc2, dpt, rdnch: the extras' wakes;  delta_full: + their fragments
 ```
 
-Scale the threshold to see the dependence on p₀ (`--extra-pthat-min 20`, `15`, `10`, same seeds: the backgrounds are the same). For O+O and Ne+Ne, use `OO_5360_jet.xml` / `NeNe_5360_jet.xml` with `grid_oo.yaml`, and check dN_ch/dη and v₂{2} against the LHC data first ([O+O and Ne+Ne at 5.36 TeV](https://glacier-hic.github.io/glacier/run/extra-hard/#oo-and-nene-at-536-tev)).
+Scale the threshold to see the dependence on p₀ (`--extra-pthat-min 20`, `15`, `10`, same seeds: the backgrounds are the same).
 
 ## 6. Histograms and jets of a minimum-bias campaign
 
@@ -7430,7 +7437,7 @@ Every class and function of pyglacier with its signature and documentation, gene
 | page                                                                                       | what you do with it                                                                                                                                                               | modules                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Run events](https://glacier-hic.github.io/glacier/python/api/run/index.md)                | run X-SCAPE from Python, one event at a time; a working directory per job; modules in Python; the production drivers' shared code and the campaign runner                         | `pythonic`, `run_jetscape`, `prod` (`options`, `bulk`, `hard`, `xmledit`, `hadronization`), `jobs`, `workdir`, `paths`, `copy_examples`                                                                                                     |
-| [Write the files](https://glacier-hic.github.io/glacier/python/api/write/index.md)         | store hadrons from your own runs; the writers behind the production files; the second stage and the ROOT converters                                                               | `hadrons_h5` (writer), `particlize_h5` (writer), `hadronizer`, `hadronize`, `h5_to_root`, `root_out`, `pair_h5`, `surface_replay`, `liquefier_io`                                                                                           |
+| [Write the files](https://glacier-hic.github.io/glacier/python/api/write/index.md)         | store hadrons from your own runs; the writers behind the production files; the second stage and the ROOT converters                                                               | `hadrons_h5` (writer), `particlize_h5` (writer), `hadronizer`, `hadronize`, `h5_to_root`, `root_out`, `pair_h5`, `surface_replay`, `liquefier_io`, `wake_record`, `wake_model`                                                              |
 | [Analyse the files](https://glacier-hic.github.io/glacier/python/api/analyse/index.md)     | read a campaign: histograms with per-event errors, the wake, single events, jets, surfaces, the hydro pair; decay levels and HepMC3; the analyses' building blocks; the 2+1D wake | `hadrons_h5` (readers), `particlize_h5` (reader), `hadron_array`, `awkward_views`, `records`, `particles`, `showers`, `decays`, `hepmc3_out`, `hepmc3_check`, `kinematics`, `jets`, `stitching`, `cooper_frye`, `surface_summary`, `wake2d` |
 | [ROOT, bulk and FNO files](https://glacier-hic.github.io/glacier/python/api/bulk/index.md) | the hydro evolution as ROOT or HDF5 for machine learning, and the PyTorch hydro module                                                                                            | `fast_root_bulk`, `bulk_root_writer`, `fast_h5_bulk`, `bulk_sources`, `fno_h5_writer`, `h5_compression`, `repad_h5`, `fno_hydro`, `utils`                                                                                                   |
 | [C++ bindings](https://glacier-hic.github.io/glacier/python/api/core/index.md)             | X-SCAPE's classes with their C++ names, and what the Pythonic layer adds to them                                                                                                  | `pyjetscape_core`                                                                                                                                                                                                                           |
@@ -8739,7 +8746,8 @@ and `<campaign>_campaign.root` (--campaign-file) with
 ```text
 windows                       per pTHat window over all converted files: sigma_mb and
                               its error (HadronFileReader.pthat_bin_sigma), acceptance,
-                              n_events (with jet-leg hadrons; n_events_produced: all)
+                              n_events (with jet-leg hadrons; n_events_produced: all
+                              but those cut off, below)
                               and weight_mb = sigma_mb / n_events, the weight of one
                               event of that window in a cross-section-weighted sum
                               over windows
@@ -8753,6 +8761,7 @@ provenance                    TObjString, JSON: the files (stems, ROOT files, uu
 - **Only complete inputs.** A production file is converted once its particlize file and the hadron files of every --tags tag it has are complete; the others are reported and skipped. extra_frag belongs to the production files with extra hard scatterings (their `extra_hard` attribute), jet_frag to all but the minimum-bias ones (run_prod_jet.py --hard none: `extra_no_trigger`); the default tags add extra_frag when any input has it.
 - **Restarting.** Outputs are written to `.part` and renamed when complete; existing outputs are kept (with a warning if they were made with other settings) unless --force. Re-running the same command finishes an interrupted pass.
 - **Writer.** --writer auto (default) uses ROOT (PyROOT) for the hadron ntuples when it imports, uproot otherwise; the small tables are always written by uproot. See tools/root_export/README.md for sizes and speeds.
+- **Events MUSIC cut off.** An event that MUSIC stopped at the edge of its grid (jet_hit_boundary, bg_hit_boundary) keeps its row in `events`, with no samples (n_samples_jet ... 0), like an event with an empty surface: its hadrons are not exported.
 - **Memory.** ~80 B per hadron of the largest tag while it is converted: ~3.5 GB for a 15-event file at 400 oversamples.
 - **Statistics.** Oversamples of one event, and the events of one background, are not independent: see tools/root_export/README.md.
 
@@ -8803,7 +8812,7 @@ Writers (--writer): `root` through PyROOT (root_writers.h; TTree or RNTuple, opt
 
 #### `load_columns(path, *, with_x=True, eta_max=None, charged=False, particlize=None, decay_to='auto')`
 
-A hadron file as flat columns: per sample (`soff`, `event`, `unit`, `sample`, `bg_unit`) and per hadron (`pid`, `pstat`, `E` ... `pz`, `t` ... `z`). `decay_to`: the readers' decay level (pyglacier.hadrons_h5; default "auto": base-level files decayed to "standard", others as stored), applied before the cuts with the readers' seeds, so the exported hadrons are the readers' final hadrons; the decay history itself is not exported (the HepMC3 converter keeps it); `cols["decay_level"]` says what was done. `eta_max` / `charged` drop hadrons; every sample keeps its entry. `bg_unit` comes from the file's own `units/bg_unit` (run_prod_jet.py --hadrons-only), else from `particlize` (default: the file the hadron file names as its `source`, next to it).
+A hadron file as flat columns: per sample (`soff`, `event`, `unit`, `sample`, `bg_unit`) and per hadron (`pid`, `pstat`, `E` ... `pz`, `t` ... `z`). `decay_to`: the readers' decay level (pyglacier.hadrons_h5; default "auto": base-level files decayed to "standard", others as stored), applied before the cuts with the readers' seeds, so the exported hadrons are the readers' final hadrons; the decay history itself is not exported (the HepMC3 converter keeps it); `cols["decay_level"]` says what was done. `eta_max` / `charged` drop hadrons; every sample keeps its entry. `bg_unit` comes from the file's own `units/bg_unit` (run_prod_jet.py --hadrons-only), else from `particlize` (default: the file the hadron file names as its `source`, next to it). Events that MUSIC cut off at the edge of its grid (hadrons_h5.cut_off) get no entries, with a warning.
 
 #### `write_root(out, cols, *, fmt='ttree', bits_p=0, bits_x=0, compression=505, update=False)`
 
@@ -8940,7 +8949,7 @@ The PairFile of file `i` (kept open until another one is asked for).
 
 global event -> (its PairFile, the event in it).
 
-#### `PairH5Writer(out_file_name='pair_evo.h5', *, bg_id='MUSIC_1', jet_id='MUSIC_2', grid_mode='grid', out_grid=None, tau_stride=1, choose_ntau=0, compression=DEFAULT_COMPRESSION, keep_bits=None, store_droplets=True, store_showers=True, keep_surface=(), provenance=None, extra_attrs=None, force=True, verbose=False, bg_layout='auto', reuse=1, store_evolution=True, read_jet=True, edge_e_threshold=None, verify_bg_reuse=False, extra_hard=False)`
+#### `PairH5Writer(out_file_name='pair_evo.h5', *, bg_id='MUSIC_1', jet_id='MUSIC_2', grid_mode='grid', out_grid=None, tau_stride=1, choose_ntau=0, compression=DEFAULT_COMPRESSION, keep_bits=None, store_droplets=True, store_showers=True, keep_surface=(), provenance=None, extra_attrs=None, force=True, verbose=False, bg_layout='auto', reuse=1, store_evolution=True, read_jet=True, run_jet=True, edge_e_threshold=None, verify_bg_reuse=False, extra_hard=False)`
 
 Write the background and jet legs of a two-stage MUSIC run as one pair file.
 
@@ -8965,6 +8974,7 @@ Parameters:
 - **`reuse`** (`int`, default: `1` ) – Events per background (setReuseHydro), for bg_layout="auto". Which events share a background is still decided from the data (diag/bg_id), never from this number.
 - **`store_evolution`** (`bool`, default: `True` ) – False: write no file (no evolutions, droplets or showers) but run every per-event step and check, so Exec()'s index, last_event_diag and last_bg_key are unchanged -- the bookkeeping a particlize file needs without the pair file.
 - **`read_jet`** (`bool`, default: `True` ) – False (needs store_evolution=False): do not read the jet leg's evolution; see the module docstring for what diag then holds instead.
+- **`run_jet`** (`bool`, default: `True` ) – False (needs read_jet=False): the jet leg does not run at all; the framework skips it, and the droplets stay in the liquefier until the caller clears them (run_prod_jet.py --wake-model). Its steps in diag are then the background's.
 - **`edge_e_threshold`** (`float`, default: `None` ) – Energy density [GeV/fm^3], normally MUSIC's freeze-out value e(T_fo). Every event records per leg the largest energy density on the transverse faces of the OUTPUT grid (the first and last x and y planes, over all stored frames) as diag/{bg,jet}\_edge_e_max, and on the eta faces as ...\_edge_e_max_eta. With a threshold, diag/{bg,jet}\_hit_edge is 1 when the transverse value exceeds it: fluid above freeze-out reached the edge of the stored box, so the stored evolution misses part of it (MUSIC's own, larger grid does not). None: the maxima only, no flag.
 - **`verify_bg_reuse`** (`bool`, default: `False` ) – A reused background is recognised by a fingerprint of its raw frames (grid, frame count and three whole frames), and then neither read nor resampled again: its frame hashes and edge maxima come from the event that first used it. Not with bg_layout="full" and a file, which stores the background in every row. True: read and resample it anyway and raise if the fingerprint matched a different background (a check for tests, at the old cost).
 - **`extra_hard`** (`bool`, default: `False` ) – The events have other hard scatterings (PythiaGun's ): store each event's scatterings/ (Exec's scatterings, SCATTER_COLUMNS rows).
@@ -8984,6 +8994,10 @@ Legs cut at a pinned `choose_ntau` so far.
 ##### `n_hit_edge`
 
 Events so far whose leg exceeded `edge_e_threshold` on the transverse faces of the output grid, as `{"bg": n, "jet": n}` (a reused background counts once per event). `"jet"` is None with `read_jet=False`: not measured.
+
+##### `n_hit_boundary`
+
+Events so far whose leg MUSIC stopped at the transverse edge of its grid, as `{"bg": n, "jet": n}` (a reused background counts once per event). The readers leave these events out (hadrons_h5.cut_off).
 
 ##### `liquefier_tau_delay`
 
@@ -9020,6 +9034,132 @@ Close the file. Idempotent.
 #### `shower_group_attrs()`
 
 The `shower/` group attributes FastHydro's `PairedH5Writer` writes.
+
+### `pyglacier.wake_record`
+
+pyglacier.wake_record -- a compact record of each jet event's wake: what a model of the wake is trained on (glacier-hic/glacier-ml-wake). `run_prod_jet.py --wake-record` writes it.
+
+Per jet event the droplets MUSIC_2 got, the background fluid along each droplet's way, and the wake's hadrons: the mean of iSS's samples on the jet leg's surface minus the background's, signed, without sampling noise (`pyfnohydro3d.smooth_iss` of glacier-contrib). For some events the jet leg is repeated with all droplets' four-momenta scaled, on the same background: the response to a smaller and to a larger deposit. A few 100 KB per event; the surfaces are not stored.
+
+The file (HDF5), `<stem>_wake.h5`::
+
+```text
+attrs             format, format_version, complete, tau_delay, the grids' bins (pt_edges, y,
+                  phi, groups), droplet_columns, fluid_columns, medium_columns,
+                  around_offsets, scales, the production's provenance
+backgrounds/NNNNNN/   one per background (its bg_unit)
+    hadrons           (group, pT, y, phi): mean counts per bin
+    momentum          (E, px, py, pz) through its surface [GeV]
+    map, map_tau, map_x, map_y, map_eta     only with ``background_map``: the whole medium in
+                      coarse cells, (time, x, y, eta, 4), and the cells' centres
+events/NNNNNN/        one per jet event; attrs: the event record (bg_unit, pthat ...)
+    droplets          (M, 8): tau, x, y, eta, E, px, py, pz, as given to MUSIC
+    fluid             (M, 4): the background where each was made (fluid_columns)
+    initiators        the hard partons (pyglacier.showers.INITIATOR_COLUMNS)
+    tau               (T,): the times of the medium [fm/c]
+    fixed             (M, T, 4): the background at the droplet's x, y, eta
+    path              (M, T, 3): x, y, eta of the fluid element that is at the droplet's
+                      place when it deposits (at tau + tau_delay; before that its place)
+    along             (M, T, 4): the background there
+    around            (M, T, 12, 4): and at around_offsets from it
+    wake              (group, pT, y, phi): jet leg - background, mean counts per bin
+    momentum          (E, px, py, pz) of the wake: the surfaces' difference [GeV]
+    scaled/xS/        wake, momentum with the droplets' four-momenta times S
+```
+
+`jet_hit_boundary` = 1 (attribute of an event's group, and of a `scaled/xS` for that rerun): MUSIC stopped this run at the edge of its grid, a part of the medium is missing and the wake is wrong: leave it out (likewise `bg_hit_boundary` of an event, for all its runs).
+
+An event's group is complete when it has the attribute `written`. The medium columns are the energy density [GeV/fm^3] and the velocity relative to the Bjorken flow at that eta, (u^x, u^y, tau u^eta) / u^tau: the same at every rapidity, and smooth between the cells, which the lab velocity in `fluid` is not. All zero outside MUSIC's grid.
+
+#### `WakeRecordWriter(path, smooth, *, tau_delay, attrs=None, scales=(), scale_every=1, tau_step=TAU_STEP, background_map=False)`
+
+Writes `path`. `smooth`: surface cells -> mean hadron counts (`smooth_hadrons`); `attrs`: the production's root attributes; `scales`: factors on the droplets' momenta, applied to every `scale_every`-th event; `background_map`: also store `background_map` of each background.
+
+##### `capture(record, bg, jet)`
+
+Record the current event -> a log line. `record`: the particlize writer's memory record (pyglacier.particlize_h5); `bg`, `jet`: the two live MUSIC legs. Between the particlize writer's `Exec` and `ClearPerEvent`: with scaled droplets it runs the jet leg again, so nothing may read that leg afterwards.
+
+##### `close(complete, attrs=None)`
+
+Close the file; `attrs`: more root attributes.
+
+#### `medium(frames, grid, rows, tau_delay, tau_step=TAU_STEP)`
+
+The background along each droplet's way -> dict of tau, fixed, path, along, around (see the module). `frames`: indexable by time, each (nx, ny, neta, 4), read once in order; `grid`: their pyglacier.bulk_sources.Grid; `rows`: the droplets.
+
+#### `background_map(frames, grid, step=MAP_STEP)`
+
+The whole background in coarse cells -> dict of map (T, X, Y, ETA, 4), map_tau, map_x, map_y, map_eta (the cells' centres). Of MEDIUM_COLUMNS the energy density is the mean over a cell's grid points, the velocity their mean weighted with the energy density. Half precision. `frames`, `grid` as for `medium`; `step`: see MAP_STEP.
+
+#### `surface_momentum(cells)`
+
+The four-momentum (E, px, py, pz) [GeV] through a surface (N, 32), particlize_h5.SURFACE_COLUMNS, shear and bulk stress included.
+
+#### `smooth_class()`
+
+glacier-contrib's SmoothHadrons; RuntimeError where it is not installed.
+
+#### `smooth_hadrons(hadronize_xml, music_input)`
+
+SmoothHadrons with the settings of the job's iSS and the record's rapidity bins.
+
+### `pyglacier.wake_model`
+
+pyglacier.wake_model -- the hadrons of a jet's wake from a trained model, instead of the second hydro run (MUSIC_2) and iSS on it. `run_prod_jet.py --wake-model FILE` uses it.
+
+A model file (made by glacier-hic/glacier-ml-wake) holds the network, from an event's droplets and the background along their ways (as in `pyglacier.wake_record`) to the wake's mean hadron counts per (group, pT, y, phi) bin, plus the settings it was trained with and the hadrons' composition inside the bins. Two kinds of file, the same counts to single precision:
+
+- `.npz` (`glacierwake.export_numpy`): the weights, for `pyglacier.wake_network`; needs only NumPy. A few events with the training code's counts are in the file and are repeated when it is opened: a file that this GLACIER does not calculate as in the training is refused
+
+- `.pt` (`glacierwake.export`): TorchScript, any network; needs PyTorch
+
+  model = WakeModel("wake.pt") model.check(provenance) # refuses other physics settings counts = model.counts(droplets, medium) # (group, pT, y, phi) hadrons = model.sample(counts, seed=1, n_samples=1) # as soft_hadrons_numpy
+
+The counts are a difference, jet leg minus background: some bins are negative. Hadrons drawn from those have `pstat` -1 and count with weight -1, the others `pstat` 11 as iSS's. They are at the "base" decay level. Not in the model: hadrons above the last pT edge or beyond |y| of the last bin, and positions.
+
+#### `WakeModel(path, device='cpu')`
+
+The model in `path`; `device` for a TorchScript file's network (default: the CPU).
+
+##### `check(provenance)`
+
+What of the job's settings differs from the training's -> (refused, only outside the range the model was tested in, only worth a warning), lists of messages. Any impact parameters inside the training's are fine; other jets of the same generator are worth a warning.
+
+##### `counts(droplets, medium)`
+
+The wake's mean counts per (group, pT, y, phi) bin. `droplets`: (M, 8); `medium`: pyglacier.wake_record.medium's dict.
+
+##### `sample(counts, seed, n_samples)`
+
+Hadrons drawn from the counts: independent (Poisson) in every sample -> dict of pid, pstat, p, x and sample_counts.
+
+#### `WakeFromModel(model, tau_delay)`
+
+The driver's side of a wake model: per event the droplets and the background out of the live job -> the wake's mean counts.
+
+##### `capture(bg, liquefier)`
+
+The current event's counts; `bg`: the live background leg. Before `ClearPerEvent`.
+
+#### `response_settings(root)`
+
+The liquefier's and the hydro's settings behind the wake, from a job XML's root -> a JSON text, the same for equal settings.
+
+#### `response_differences(have, want)`
+
+What differs between two `response_settings` -> (settings of the physics, only the cell sizes of CELLS), lists of messages.
+
+#### `inside(have, want)`
+
+Whether the system `have`, "Au+Au 200 GeV, b in [0.0, 4.7] fm", is the one of `want` with its impact parameters all inside those of `want`.
+
+#### `refine(counts, fine_y=FINE_Y, fine_phi=FINE_PHI)`
+
+Counts per bin (..., y, phi) -> (..., y * fine_y, phi * fine_phi) of a smooth density that has the same content in every bin.
+
+#### `grid_settings(root)`
+
+The hydro's cell sizes, from a job XML's root -> a JSON text.
 
 ### `pyglacier.surface_replay`
 
@@ -9115,6 +9255,7 @@ with HadronFileReader("/path/to/campaign") as r:
 ```
 
 - **`values`, `mask`, `weights`** are names (`pt`, `eta`, `y`, `phi`, `E`, `pid`, `charged`, a species such as `"pi+"`, `"K"`, `"p+pbar"`) or callables `f(ev, info)` with one value per hadron. A tuple of names gives an N-dimensional histogram.
+- **Negative hadrons** (`pstat` < 0: the medium's holes in `jet_frag` and `extra_frag`, and a modelled wake's) count with weight −1 by default; in the jet files GLACIER 1.4.0 and older added them. Don't put the sign into `weights` too ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/#2-histograms-totals-and-the-wake)).
 
 ### The tags
 
@@ -9170,7 +9311,7 @@ with HadronFileReader("/path/to/campaign") as r:
         ...
 ```
 
-`r.n_oversamples(e)` and `r.n_frag(e)` give the counts; oversample k is paired with fragmentation k mod `n_frag(e)`.
+`ev["weight"]` is −1 for the hadrons to subtract (`pstat` < 0), 1 for all others: single events contain them unsubtracted. `r.n_oversamples(e)` and `r.n_frag(e)` give the counts; oversample k is paired with fragmentation k mod `n_frag(e)`.
 
 ### A subset of events
 
@@ -9197,10 +9338,13 @@ with HadronFileReader("/path/to/campaign") as r:
     E, px, py, pz = ev["p"].astype(np.float64).T
     pt = np.hypot(px, py)
     keep = np.isin(np.abs(ev["pid"]), CHARGED) & (pt > 0.15) & (np.abs(np.arcsinh(pz / pt)) < 1.1)
+    keep &= ev["pstat"] >= 0                                # not the negative hadrons (see below)
     parts = [fj.PseudoJet(px[i], py[i], pz[i], np.hypot(pt[i], pz[i])) for i in np.flatnonzero(keep)]
     cs = fj.ClusterSequence(parts, fj.JetDefinition(fj.antikt_algorithm, 0.4))
     jets = fj.sorted_by_pt(cs.inclusive_jets(10.0))         # pT > 10 GeV
 ```
+
+If the files have negative hadrons (`pstat` < 0), subtract those within ΔR < R from each jet afterwards: [Jets with the holes subtracted](https://glacier-hic.github.io/glacier/analysis/writing/#jets-with-the-holes-subtracted).
 
 ### Many samples at once: arrays for FastJet and awkward
 
@@ -9370,7 +9514,7 @@ A whole campaign
 
 `HadronFileReader` reads the files of many production files (one per seed) as one data set, the way the hydro files of a campaign are read side by side rather than merged: events get a global index, `jet_event`/`background_event` work across seeds, and `hist`/`total`/`jet_minus_background` accumulate event by event over all files, with the background re-evaluated per event (jet-relative observables) and correct errors when a background is reused.
 
-### `pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False)`
+### `pyglacier.hadrons_h5.HadronFileReader(source, *, check_uuid=True, decay_to=AUTO, live=False, afterburner=None, afterburner_dir=None)`
 
 The hadron files of a whole campaign, read as one data set.
 
@@ -9384,20 +9528,38 @@ dN, err = reader.jet_minus_background(dphi_jet, bins, mask=soft_charged)
 
 `source` is a directory, a glob pattern (of particlize or hadron files), or a list of stems / particlize paths. Every production file needs its `<stem>_particlize.h5` (event count, the event -> background map, the file uuid) and whichever `<stem>_hadrons_<tag>.h5` hadronize.py made -- or, for run_prod_jet.py --hadrons-only, only its hadron files: the event record is then in the jet files' `units/` (`bg_unit`, `pthat_bin` ...) and the run's settings in their attributes (`hadrons_only`). With `check_uuid` a hadron file whose `source_uuid` is not its particlize file's `file_uuid` (hadrons-only: the jet file's) is refused: files renamed or mixed across runs cannot pair up silently.
 
+**After SMASH.** `afterburner="smash"` reads the bulk legs after SMASH, `source` being the original files as always::
+
+```text
+HadronFileReader("out", afterburner="smash")                               # SMASH files in out/
+HadronFileReader("out", afterburner="smash", afterburner_dir="out_smash")  # or elsewhere
+```
+
+`bulk_jet` and `bulk_bg` are then `<stem>_smash_hadrons_<tag>.h5`; the jet's own hadrons (`jet_frag`, `extra_frag`) and a modelled wake did not go through SMASH and come from the original files. A missing SMASH file is an error. Without the option, SMASH files lying between the original ones are not read.
+
 **Running campaigns.** A job holds its files locked while it writes them, and opening one then raises `FileLockedError`. `live=True` reads them anyway: without HDF5 file locking (the writers are not disturbed), and only the events every file of a production file has committed (`nunits_written`; bulk_bg also needs the event's background). `incomplete()` lists the production files still being written. To see the events committed since, close the reader and open a new one (HDF5 keeps one view of a file per process while it is open).
 
-**Tags.** The first argument of `hist` and `total` is one of `TAGS`, the four hadron files a production file can have, `<stem>_hadrons_<tag>.h5`:
+**Events MUSIC cut off.** If an event's freeze-out surface reaches the edge of MUSIC's grid, MUSIC stops there and the event's hadrons are wrong (`jet_hit_boundary`, `bg_hit_boundary`: `cut_off`). The reader leaves these events out, with a warning: they have no global number, do not count in `n_events`, and enter no average. `left_out()` lists them.
+
+**Tags.** The first argument of `hist` and `total` is one of `TAGS`, the hadron files a production file can have, `<stem>_hadrons_<tag>.h5`:
 
 - `bulk_jet`: iSS on the jet leg's surface, the medium with the wake; one unit per event. Also used by `jet_event` and `jet_minus_background`.
 - `bulk_bg`: iSS on the background's surface, the medium alone; one unit per background, shared by the events that reused it. Also used by `background_event` and `jet_minus_background`.
 - `jet_frag`: the jet's own hadrons, the fragmentation of its surviving partons; one unit per event. Also in `jet_event` and, with `fragments=True`, `jet_minus_background`.
+- `bulk_wake`: the wake alone from a model (run_prod_jet.py --wake-model), instead of `bulk_jet`; one unit per event. Its hadrons with `pstat` < 0 count with weight -1 in `hist` and `total`. `jet_minus_background` then is this wake, and `jet_event` a background sample plus its hadrons.
 - `extra_frag`: the fragments of the event's other hard scatterings, only in campaigns with extra hard scatterings; used like `jet_frag` (`extras=False` leaves them out).
+
+**Negative hadrons.** In `jet_frag` and `extra_frag` (the medium's holes: recoils without a liquefier) and in `bulk_wake` a hadron with `pstat` < 0 is to be subtracted. `hist`, `total` and `jet_minus_background` do that, whatever `weights` are given: don't put the sign into `weights` too. The functions that return hadrons leave it to the caller.
 
 `tags()` gives the tags every file of the campaign has, `tags(i)` those of file `i`; a call that needs a missing tag raises. The undecayed iSS hadrons of `--keep-primaries` (`PRIMARY_TAGS`) are not read here: open those files with `HadronFile` or `Hadrons.from_h5`.
 
 **Histograms** are event averages of per-sample means: for every event the samples of its unit are histogrammed and divided by that unit's number of samples, and these per-event means are averaged over the events -- every event weighs the same, even when the files were hadronized with different `--oversample`. Errors are compound-Poisson per event, added over events; `jet_minus_background` of correlated legs (hadronize.py --correlated) takes its error from the per-sample differences instead (`paired`). With common seeds (hadronize.py --common-seeds or --correlated) the jet legs of the events sharing a background draw its random numbers, sample by sample, so they are not independent: bulk_jet's error then comes from the spread of their per-sample sums (the events of one background summed per sample, as `paired` does). `values`, `mask` and `weights` are either a name (an `EventHadrons` attribute, or 'charged', or a species name for `mask`) or a callable `f(ev, info)` returning one value per hadron, where `ev` is an `EventHadrons` and `info` an `EventInfo` -- so jet-relative observables use `info.initiators()`. For an N-d histogram `values` is a tuple of names, or a callable returning a tuple. A background reused by several events counts once for each of them, and its hadrons, counted several times, enter the error as the correlated sum they are. Events whose unit has no samples (an empty surface) are skipped.
 
 `per_event` decides how a reused background is evaluated. Names depend on the hadrons only, so by default (None) a background is binned once and counted for each of its events when `values`, `mask` and `weights` are all names -- n events sharing a background cost one pass, not n. A callable may depend on the event (its `info`), so with one the background is binned once per event with that event's `info`. Pass `per_event=False` for callables that don't use `info` (a lab-frame tuple such as `lambda ev, info: (ev.eta, ev.phi, ev.pt)`) to get the single pass for them too; `True` forces the per-event evaluation. Both give the same result.
+
+#### `n_events`
+
+The campaign's events, without those MUSIC cut off (`left_out`).
 
 #### `pthat_bins`
 
@@ -9410,6 +9572,10 @@ True if every file's bulk_jet and bulk_bg were sampled correlated (hadronize.py 
 #### `decay_levels()`
 
 {file type: decay level} this reader applies (None: as stored); with a per-type `decay_to` dict the levels differ between the types.
+
+#### `left_out()`
+
+The events MUSIC cut off at the edge of its grid, which this reader leaves out: `[(stem, event in that production file)]`.
 
 #### `duplicate_backgrounds()`
 
@@ -9498,6 +9664,8 @@ Sample-averaged sum over hadrons (default: count) and its error.
 
 `paired`: the error of the bulk difference from the spread of the per-sample differences, sample k of the jet leg minus sample k of its background (the events sharing a background summed per sample), instead of the two legs' errors added. With correlated legs (hadronize.py --correlated) only the paired error is right: the added one ignores that the legs' noise cancels and is ~3x too large. None (default): paired if the files were sampled correlated (`correlated`). Paired needs the same number of samples, at least 2, on both legs of an event. `per_event`: see the class docstring.
 
+Files with a modelled wake (bulk_wake, no bulk_jet) hold the difference itself.
+
 ### `pyglacier.hadrons_h5.EventHadrons(h, u)`
 
 All samples of one tag for one event: per-hadron arrays with kinematics.
@@ -9528,7 +9696,7 @@ The path of this event's pair file (from the particlize file's `pair_file` attri
 
 This event's hard scatterings, (S, 8) in particlize_h5.SCATTER_COLUMNS order (the trigger's first, scatter 0); None without extra hard scatterings.
 
-### `pyglacier.hadrons_h5.HadronFile(path, decay_to=AUTO)`
+### `pyglacier.hadrons_h5.HadronFile(path, decay_to=AUTO, _every_unit=False)`
 
 A hadron file opened for random access: single samples are read from disk, so a campaign-sized file is never loaded whole.
 
@@ -9536,6 +9704,8 @@ A hadron file opened for random access: single samples are read from disk, so a 
 with HadronFile("…_hadrons_bulk_jet.h5") as hf:
     ev = hf.sample_event(3, 17)       # oversample 17 of event 3
 ```
+
+`cut_off`: per unit, whether MUSIC stopped the event at the edge of its grid (None: the file has no such flags); `sample_event` refuses these (`CutOffEventError`).
 
 #### `initiators(unit)`
 
@@ -9570,11 +9740,15 @@ h = Hadrons.from_h5("hadrons_bulk_jet.h5")
 dndy, err = h.hist(h.y, np.linspace(-1, 1, 11), mask=h.species("charged"))
 ```
 
-`hist` / `total` return the average over the selected units of the per-sample quantity, i.e. sum of weights divided by the number of samples in those units, and its compound-Poisson error.
+`hist` / `total` return the average over the selected units of the per-sample quantity, i.e. sum of weights divided by the number of samples in those units, and its compound-Poisson error. In jet and wake files hadrons with `pstat` < 0 are subtracted (`sign`).
 
-#### `from_h5(path, units=None, decay_to=AUTO)`
+#### `sign`
 
-Read a file (`units`: an index array/slice to keep only those units; only their rows are read from disk). `decay_to`: decay the hadrons when reading (`decay_sample`; required for base-level files, `check_decay_to`); the decayed hadrons and the links are then in `decayed`, `decayed_offsets` and `parent`. A dict {file type: level} picks this file's level (`decay_for`).
+The weight each hadron counts with in `hist` and `total`: 1, or -1 for the negative ones (`pstat` < 0) of a fragment or wake file (NEGATIVE_TAGS).
+
+#### `from_h5(path, units=None, decay_to=AUTO, _every_unit=False)`
+
+Read a file (`units`: an index array/slice to keep only those units; only their rows are read from disk). Events that MUSIC cut off at the edge of its grid are left out, with a warning (`cut_off`). `decay_to`: decay the hadrons when reading (`decay_sample`; required for base-level files, `check_decay_to`); the decayed hadrons and the links are then in `decayed`, `decayed_offsets` and `parent`. A dict {file type: level} picks this file's level (`decay_for`).
 
 #### `decayed_to(decay_to)`
 
@@ -9604,7 +9778,7 @@ Sample-averaged histogram over `units` (default all), and its error. `values` ma
 
 Sample-averaged sum over hadrons (default: count), and its error.
 
-### `pyglacier.hadrons_h5.JetEvents(bulk_jet=None, jet_frag=None, bulk_bg=None, particlize=None, extra_frag=None, decay_to=AUTO)`
+### `pyglacier.hadrons_h5.JetEvents(bulk_jet=None, jet_frag=None, bulk_bg=None, particlize=None, extra_frag=None, decay_to=AUTO, bulk_wake=None)`
 
 The hadron files of one production file, combined per event.
 
@@ -9616,13 +9790,29 @@ with JetEvents.from_stem("out/AuAu_0_10_jet_seed0001") as je:
 
 `jet_event` concatenates the bulk hadrons and the fragments and adds an `origin` array (`ORIGIN`: 0 bulk, 1 jet fragment). The fragmentation used for oversample `k` is `frag_sample` if given, else `k mod n_frag` -- with `--n-frag` equal to `--oversample` every oversample gets its own. The background an event used comes from the particlize file (`events/bg_unit`), or for run_prod_jet.py --hadrons-only files from the jet files' `units/bg_unit`, which is what makes `--reuse` work; without either only events that started a background can be looked up.
 
-#### `from_stem(stem, decay_to=AUTO)`
+`jet_event` and `background_event` also give `weight`, per hadron 1, or -1 for the ones to subtract (`pstat` < 0: a modelled wake's missing hadrons, the medium's holes): sums over an event are `(ev["weight"] * ...).sum()`.
+
+`from_stem(stem, afterburner="smash")` takes the bulk after SMASH and the jet's own hadrons (and a modelled wake) from the original files.
+
+`events()` lists the events to loop over: all but those MUSIC cut off at the edge of its grid, which `jet_event` and `background_event` refuse (`CutOffEventError`).
+
+#### `modelled_wake`
+
+Whether the wake is a model's (`bulk_wake`) instead of a jet leg's.
+
+#### `from_stem(stem, decay_to=AUTO, *, afterburner=None, afterburner_dir=None)`
 
 The files hadronize.py writes for `<stem>_particlize.h5` (missing ones are skipped); `decay_to` as for `HadronFile`.
 
+`afterburner="smash"`: the bulk legs after SMASH (`<stem>_smash_hadrons_bulk_*.h5`, next to the original files or in `afterburner_dir`), everything else from `stem`. A missing SMASH file is an error, and so are files of different runs.
+
+#### `events()`
+
+The production file's event numbers, without those MUSIC cut off at the edge of its grid (a warning names them).
+
 #### `n_oversamples(event)`
 
-iSS oversamples of `event`'s jet leg (0: its surface was empty).
+iSS oversamples of `event`'s jet leg (0: its surface was empty); with a modelled wake its samples.
 
 #### `bg_unit(event)`
 
@@ -9630,7 +9820,9 @@ The background unit `event` used.
 
 #### `jet_event(event, k, frag_sample=None, fragments=True, extras=True)`
 
-Oversample `k` of `event`'s jet-leg bulk plus one fragmentation of its partons: dict of pid, pstat, p, x and origin (0 bulk, 1 fragment, 2 the fragments of the event's other hard scatterings). With an extra_frag file the extras are part of the event (`extras=False` leaves them out); they use the same fragmentation index.
+Oversample `k` of `event`'s jet-leg bulk plus one fragmentation of its partons: dict of pid, pstat, p, x, weight (1, or -1: to be subtracted) and origin (0 bulk, 1 fragment, 2 the fragments of the event's other hard scatterings). With an extra_frag file the extras are part of the event (`extras=False` leaves them out); they use the same fragmentation index.
+
+With a modelled wake (no bulk_jet, but bulk_wake) the bulk is a sample of the background plus the wake's hadrons, origin 3 (without positions: `x` NaN). Those of them with `pstat` < 0 are to be subtracted (`weight` -1): hadrons the background has and the event has not.
 
 #### `scatterings(event)`
 
@@ -9638,7 +9830,7 @@ Oversample `k` of `event`'s jet-leg bulk plus one fragmentation of its partons: 
 
 #### `background_event(event, k)`
 
-Oversample `k` of the background `event` used: dict of pid, pstat, p, x.
+Oversample `k` of the background `event` used: dict of pid, pstat, p, x and weight (all 1).
 
 #### `iter_jet_events(event, frag_sample=None)`
 
@@ -9660,9 +9852,9 @@ The |eta| cut a hadron file (path or open h5py.File) was written with; None: non
 
 What a hadron file (path or open h5py.File) stores: `{"eta_max": cut or None, "charged_only": bool, "positions": bool}` (hadronize.py --eta-max, --charged, --no-x).
 
-### `pyglacier.hadrons_h5.TAGS = ('bulk_jet', 'bulk_bg', 'jet_frag', 'extra_frag')`
+### `pyglacier.hadrons_h5.TAGS = ('bulk_jet', 'bulk_bg', 'jet_frag', 'extra_frag', 'bulk_wake')`
 
-The hadron tags, one file each (`<stem>_hadrons_<tag>.h5`): `bulk_jet` (iSS, the jet leg: medium + wake), `bulk_bg` (iSS, the background: medium alone), `jet_frag` (the jet's own hadrons), `extra_frag` (fragments of the other hard scatterings, with extra hard scatterings only). `HadronFileReader` reads these four.
+The hadron tags, one file each (`<stem>_hadrons_<tag>.h5`): `bulk_jet` (iSS, the jet leg: medium + wake), `bulk_bg` (iSS, the background: medium alone), `jet_frag` (the jet's own hadrons), `extra_frag` (fragments of the other hard scatterings, with extra hard scatterings only), `bulk_wake` (the wake alone, from a model instead of a second hydro run: run_prod_jet.py --wake-model, which then writes no `bulk_jet`; signed, see SIGNED). `HadronFileReader` reads these five.
 
 ### `pyglacier.hadrons_h5.PRIMARY_TAGS = ('bulk_jet_primary', 'bulk_bg_primary')`
 
@@ -9670,7 +9862,7 @@ iSS's undecayed hadrons (`--keep-primaries`), one file per bulk tag; read them w
 
 ### `pyglacier.hadrons_h5.FIELDS = ('pid', 'pstat', 'p', 'x')`
 
-### `pyglacier.hadrons_h5.ORIGIN = {'bulk': 0, 'frag': 1, 'extra': 2}`
+### `pyglacier.hadrons_h5.ORIGIN = {'bulk': 0, 'frag': 1, 'extra': 2, 'wake': 3}`
 
 ### `pyglacier.hadrons_h5.CHARGED = (211, 321, 2212, 3222, 3112, 3312, 3334, 11, 13)`
 
@@ -10317,7 +10509,9 @@ What to record next to decayed results (backend, Pythia version, settings).
 
 ##### `decay(pid, p, x=None, pstat=None, seed: int = 1, vertices: bool = True) -> dict`
 
-Decay one sample's hadrons. pid (n,), p (n, 4) [E, px, py, pz] GeV, x (n, 4) [t, x, y, z] fm or None (= the origin), pstat (n,) or None. vertices=False skips the lifetimes and decay vertices (about twice as fast): products then take their input row's position and x_decay is NaN. The two modes draw random numbers differently, so one seed gives different (equally valid) decays in each. Returns {"final", "decayed", "n_mass_reset", \*\*info()}.
+Decay one sample's hadrons. pid (n,), p (n, 4) [E, px, py, pz] GeV, x (n, 4) [t, x, y, z] fm or None (= the origin), pstat (n,) or None. vertices=False skips the lifetimes and decay vertices (about twice as fast): products then take their input row's position and x_decay is NaN. The two modes draw random numbers differently, so one seed gives different (equally valid) decays in each. Returns {"final", "decayed", "n_mass_reset", "n_undecayed", "n_dropped", \*\*info()}.
+
+Two kinds of hadrons do not stop the analysis, but give a warning with pid, pT, eta and phi: one that Pythia cannot decay stays as it is (`n_undecayed`), and one whose stored momentum is not a number is left out (`n_dropped`).
 
 #### `decay_seed(unit_seed: int, sample: int = 0, stream: int = 0) -> int`
 
@@ -10402,11 +10596,11 @@ What the analyses of [glacier-analysis](https://github.com/glacier-hic/glacier-a
 
 ### `pyglacier.hadrons_h5.read_units(f, n, decay_to=AUTO)`
 
-The hadrons of the first `n` units (events) of an open hadron file `f`, at a decay level (`decay_to` as `HadronFileReader`'s) -> dict: `p` (float64, E px py pz), `pid`, `pstat`, `sample_offsets` (n_samples + 1, from 0), `unit_offsets` (n + 1, from 0), `counts` (hadrons per unit) and `level` (None: as stored). Decayed with `decay_samples`, the seeds and positions of every reader and of the HepMC3 converter, so the same hadrons.
+The hadrons of the first `n` units (events) of an open hadron file `f`, or of the units at the positions `n` (an array, e.g. `whole_units`'), at a decay level (`decay_to` as `HadronFileReader`'s) -> dict: `p` (float64, E px py pz), `pid`, `pstat`, `sample_offsets` (n_samples + 1, from 0), `unit_offsets` (n + 1, from 0), `counts` (hadrons per unit) and `level` (None: as stored). Decayed with `decay_samples`, the seeds and positions of every reader and of the HepMC3 converter, so the same hadrons. Events that MUSIC cut off at the edge of its grid are refused (`CutOffEventError`): pass `whole_units(f, n)` to leave them out.
 
 ### `pyglacier.hadrons_h5.unit_momenta(f, n, charged=True, with_pid=False, decay_to=AUTO)`
 
-Momenta (E, px, py, pz) and particles per unit of the first `n` units, at the decay level of `read_units` -> (p, counts) or (p, counts, pid). `charged`: the charged particles only (a file written with --charged holds nothing else; one with all hadrons is filtered by species), so that counts mean the same for both kinds of file.
+Momenta (E, px, py, pz) and particles per unit of the first `n` units (or of the units at the positions `n`), at the decay level of `read_units` -> (p, counts) or (p, counts, pid). `charged`: the charged particles only (a file written with --charged holds nothing else; one with all hadrons is filtered by species), so that counts mean the same for both kinds of file.
 
 ### `pyglacier.hadrons_h5.decay_level_for(f, decay_to=AUTO)`
 
@@ -10555,7 +10749,7 @@ The hadron files of one run_prod_wake_2d.py job, combined per event with the wei
 
 ##### `events()`
 
-The recorded event numbers (units/unit of bulk_jet).
+The recorded event numbers (units/unit of bulk_jet), without those a MUSIC run of which stopped at the edge of its grid (hadrons_h5.cut_off; a warning names them).
 
 ##### `info(event)`
 
@@ -23096,15 +23290,14 @@ This page describes what the GLACIER productions simulate, stage by stage, as th
 
 ## The setups at a glance
 
-| setup                           | system                             | centrality                                       | hard process                                                                  | hydro                                         | hadrons                                                                                                                                                                                            |
-| ------------------------------- | ---------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Au+Au with a jet                | Au+Au, `$\sqrt{s_{NN}}$` = 200 GeV | 0–10 % (`$b < 4.7$` fm)                          | PYTHIA 8 dijet, `$\hat p_T$` 50–70 GeV by default                             | background/jet pair of MUSIC runs             | iSS + Colorless, afterwards on CPUs (or in the job)                                                                                                                                                |
-| Au+Au with a jet, one hydro leg | Au+Au, 200 GeV                     | 0–10 % (`$b < 4.7$` fm)                          | PYTHIA 8 dijet, `$\hat p_T$` windows                                          | one MUSIC run reused for N jets, no liquefier | Colorless and iSS in the job ([one stage](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md), [the validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md)) |
-| Au+Au hydro only                | Au+Au, 200 GeV                     | 0–10 %                                           | none                                                                          | one MUSIC run                                 | none (FNO training data)                                                                                                                                                                           |
-| O+O with ISR                    | O+O, 200 GeV                       | `$b < 3$` fm (about 0–24 %)                      | PYTHIA 8 + iMATTER initial-state radiation, `$\hat p_T$` 20–40 GeV by default | one MUSIC run                                 | iColored in the job (experimental); iSS in the job or afterwards                                                                                                                                   |
-| Pb+Pb with a jet                | Pb+Pb, 5.02 TeV                    | 0–10 % (`$b < 4.95$` fm)                         | PYTHIA 8 dijet                                                                | background/jet pair                           | iSS + Colorless                                                                                                                                                                                    |
-| Pb+Pb Z+jet                     | Pb+Pb, 5.02 TeV                    | 0–30 % (`$b < 8.57$` fm)                         | PYTHIA 8 Z + parton, Z → ee, μμ                                               | background/jet pair                           | iSS + Colorless                                                                                                                                                                                    |
-| O+O, Ne+Ne with a jet           | O+O, Ne+Ne, 5.36 TeV               | 0–10 % (`$b < 2.09$` / 2.41 fm), or minimum bias | PYTHIA 8 dijet (the RHIC bulk fit, not refitted)                              | background/jet pair                           | iSS + Colorless                                                                                                                                                                                    |
+| setup                           | system                             | centrality                  | hard process                                                                  | hydro                                         | hadrons                                                                                                                                                                                            |
+| ------------------------------- | ---------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Au+Au with a jet                | Au+Au, `$\sqrt{s_{NN}}$` = 200 GeV | 0–10 % (`$b < 4.7$` fm)     | PYTHIA 8 dijet, `$\hat p_T$` 50–70 GeV by default                             | background/jet pair of MUSIC runs             | iSS + Colorless, afterwards on CPUs (or in the job)                                                                                                                                                |
+| Au+Au with a jet, one hydro leg | Au+Au, 200 GeV                     | 0–10 % (`$b < 4.7$` fm)     | PYTHIA 8 dijet, `$\hat p_T$` windows                                          | one MUSIC run reused for N jets, no liquefier | Colorless and iSS in the job ([one stage](https://glacier-hic.github.io/glacier/run/auau-one-stage/index.md), [the validation](https://glacier-hic.github.io/glacier/analysis/auau-rhic/index.md)) |
+| Au+Au hydro only                | Au+Au, 200 GeV                     | 0–10 %                      | none                                                                          | one MUSIC run                                 | none (FNO training data)                                                                                                                                                                           |
+| O+O with ISR                    | O+O, 200 GeV                       | `$b < 3$` fm (about 0–24 %) | PYTHIA 8 + iMATTER initial-state radiation, `$\hat p_T$` 20–40 GeV by default | one MUSIC run                                 | iColored in the job (experimental); iSS in the job or afterwards                                                                                                                                   |
+| Pb+Pb with a jet                | Pb+Pb, 5.02 TeV                    | 0–10 % (`$b < 4.95$` fm)    | PYTHIA 8 dijet                                                                | background/jet pair                           | iSS + Colorless                                                                                                                                                                                    |
+| Pb+Pb Z+jet                     | Pb+Pb, 5.02 TeV                    | 0–30 % (`$b < 8.57$` fm)    | PYTHIA 8 Z + parton, Z → ee, μμ                                               | background/jet pair                           | iSS + Colorless                                                                                                                                                                                    |
 
 Any of the jet setups can add the event's **other hard scatterings** above a threshold `$p_0$` (`--extra-hard`), or run them alone as minimum-bias events: section [15](#15-the-events-other-hard-scatterings).
 
@@ -23131,7 +23324,7 @@ flowchart LR
 The initial state is the dynamical 3D Monte Carlo Glauber model of Shen and Schenke ([arXiv:1710.00881](https://arxiv.org/abs/1710.00881); its rapidity-loss and string deceleration model: [arXiv:2203.04685](https://arxiv.org/abs/2203.04685)):
 
 - **Nucleons and quarks.** Nucleon positions are sampled for Au and Pb (minimum distance 0.9 fm). For O+O they are read from O-16 configuration files with `$\alpha$` clustering (PGCM). The participants are valence quarks (`useQuarks` 1) whose momentum fractions come from parton distributions at `$Q^2 = 1$` GeV`$^2$`.
-- **Strings.** Every binary collision can produce a QCD string (the number per NN collision fluctuates). The string ends decelerate with a parametrized rapidity loss (`rapidity_loss_method` 4; `ylossParam4At2…At10` = 1.610, 1.685, 1.685, 2.95, variance 0.682) and the nucleon remnants lose a fraction 0.536 of the string's rapidity loss. The strings form at `$\tau_{\rm form}$` with mean 0.424 fm/c (Au+Au, Pb+Pb) or 0.5 fm/c (O+O). No baryon junctions; baryon number is not evolved in the hydro.
+- **Strings.** Every binary collision can produce a QCD string (the number per NN collision fluctuates). The string ends decelerate with a parametrized rapidity loss (`rapidity_loss_method` 4; `ylossParam4At2…At10` = 1.610, 1.685, 1.685, 2.95 (3D Pb+Pb: 2.8), variance 0.682) and the nucleon remnants lose a fraction 0.536 of the string's rapidity loss. The strings form at `$\tau_{\rm form}$` with mean 0.424 fm/c (Au+Au, Pb+Pb) or 0.5 fm/c (O+O). No baryon junctions; baryon number is not evolved in the hydro.
 - **Centrality is selected on `$b$` only.** Inside X-SCAPE the generator samples `$b$` with `$P(b) \propto b$` between `b_min` and `b_max` and requires two or more participants; the `cenMin`/`cenMax` tags act only in the standalone 3dMCGlauber program. The `b_max` values are geometric: `$\pi b_{\max}^2$` = 10 % of the Au+Au cross section (4.7 fm), and 10 % and 30 % of 7.7 b for Pb+Pb (4.95 fm, 8.57 fm). For O+O at 200 GeV this model's `$\sigma_{\rm inel}$` is 1.55 b, so `$b < 3$` fm is about 0–24 %.
 - **Where the hard scattering happens.** The hard process is placed at one of the event's binary-collision points, in `$x, y$`, at `$z = t = 0$`. Each event has exactly one hard scattering, while in nature the rate grows with `$N_{\rm coll}$`: `n_coll` (or `glauber_ncoll`) is recorded per event so the analysis can weight with it.
 
@@ -23228,7 +23421,11 @@ In the O+O production there is only one MUSIC run per event, so there the medium
 
 ## 7. Hydrodynamics: MUSIC
 
-The fluid is evolved by MUSIC, a 3+1D second-order viscous hydrodynamics code ([arXiv:1004.1408](https://arxiv.org/abs/1004.1408), [arXiv:1009.3244](https://arxiv.org/abs/1009.3244), [arXiv:1509.06738](https://arxiv.org/abs/1509.06738)), here through its GPU port MUSIC4GPU (the same equations and numerical scheme; see [GPU acceleration](https://glacier-hic.github.io/glacier/about/gpu/index.md)). The bulk settings (strings, η/s(T), ζ/s(T)) are the RHIC best fit (MAP) of the JETSCAPE 3D Bayesian calibration of 3D Glauber + MUSIC + iSS + UrQMD, fitted to Au+Au and d+Au at 200 GeV ([arXiv:2601.17234](https://arxiv.org/abs/2601.17234), Table IV); it reached the productions through X-SCAPE's `BulkFastTest` configs. Three differences from that fit: the productions freeze out at T_fo = 150 MeV rather than on the paper's energy density, α_shift (MUSIC's transverse string shift, 0.477 in the fit) stays 0 because X-SCAPE does not pass it to MUSIC, and no afterburner runs after iSS. The Pb+Pb, Z+jet, O+O and Ne+Ne inputs use the RHIC set unchanged; the paper's Pb+Pb 5.02 TeV refit (Table V: e_sw = 0.120 GeV/fm³, T ≈ 136 MeV, and y_loss(y = 10) = 2.800) is not applied. Since 2026-12-02 all three Au+Au XMLs (the hydro-only `AuAu_MCGlauber_MUSIC_0_10_fast.xml`, the two-stage `AuAu_MCGlauber_MUSIC_0_10_jet.xml` and the one-stage `AuAu_JS_tune_AA22_3d.xml`, the Au+Au validation's medium) use instead the string parameters of this project's RHIC bulk tune: BG 5.0, shadowing factor 0.45, rapidity-loss nodes 1.6 / 2.15 / 2.15 / 2.15 with variance 0.45 (the MAP values above: 3.96, 0.0, 1.61 / 1.685 / 1.685 / 2.95, 0.682); MUSIC's settings are unchanged. Hydro evolutions made before and after are not the same medium: do not mix them in one training set.
+The fluid is evolved by MUSIC, a 3+1D second-order viscous hydrodynamics code ([arXiv:1004.1408](https://arxiv.org/abs/1004.1408), [arXiv:1009.3244](https://arxiv.org/abs/1009.3244), [arXiv:1509.06738](https://arxiv.org/abs/1509.06738)), here through its GPU port MUSIC4GPU (the same equations and numerical scheme; see [GPU acceleration](https://glacier-hic.github.io/glacier/about/gpu/index.md)). The bulk settings (strings, η/s(T), ζ/s(T)) are the RHIC best fit (MAP) of the JETSCAPE 3D Bayesian calibration of 3D Glauber + MUSIC + iSS + UrQMD, fitted to Au+Au and d+Au at 200 GeV ([arXiv:2601.17234](https://arxiv.org/abs/2601.17234), Table IV); it reached the productions through X-SCAPE's `BulkFastTest` configs. Three differences from that fit: the productions other than Pb+Pb freeze out at T_fo = 150 MeV rather than on the paper's energy density, α_shift (MUSIC's transverse string shift, 0.477 in the fit) stays 0 because X-SCAPE does not pass it to MUSIC, and no afterburner runs after iSS. The 3D Pb+Pb inputs (`PbPb_0_10_jet.xml`, `PbPb_0_30_ZJet.xml`) have the paper's Pb+Pb 5.02 TeV refit since 2026-12-30 (Table V: freeze-out at e_sw = 0.120 GeV/fm³, T ≈ 136 MeV, and y_loss(y = 10) = 2.800); before, they used the RHIC set unchanged (150 MeV, 2.95): samples from before and after are not combinable. The old settings are kept in `PbPb_0_10_jet_ml-wake.xml` for the LHC wake model, which was trained on them.
+
+Against ALICE's dN_ch/dη in Pb+Pb ([arXiv:1612.08966](https://arxiv.org/abs/1612.08966); 208 events, classes in `$b$`) the refit is 1–3 % high at |η| < 0.5 and 0–40 % (before: 6–8 %), 6 ± 3 % at 40–50 % and 12 ± 6 % at 50–60 %. The distribution is too wide: 12–13 % high at 2 < |η| < 3.5 and 0–40 % (before: 19–20 %; ALICE's uncertainty there is 5 %).
+
+Since 2026-12-02 all three Au+Au XMLs (the hydro-only `AuAu_MCGlauber_MUSIC_0_10_fast.xml`, the two-stage `AuAu_MCGlauber_MUSIC_0_10_jet.xml` and the one-stage `AuAu_JS_tune_AA22_3d.xml`, the Au+Au validation's medium) use instead the string parameters of this project's RHIC bulk tune: BG 5.0, shadowing factor 0.45, rapidity-loss nodes 1.6 / 2.15 / 2.15 / 2.15 with variance 0.45 (the MAP values above: 3.96, 0.0, 1.61 / 1.685 / 1.685 / 2.95, 0.682); MUSIC's settings are unchanged. Hydro evolutions made before and after are not the same medium: do not mix them in one training set.
 
 |                    | setting                                                                                                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23238,7 +23435,7 @@ The fluid is evolved by MUSIC, a 3+1D second-order viscous hydrodynamics code ([
 | second-order terms | on (`Include_second_order_terms` 1)                                                                                                                                                                                             |
 | conserved charges  | none (`Include_Rhob` 0, `Include_QS` 0)                                                                                                                                                                                         |
 | numerics           | Kurganov–Tadmor scheme in single precision (`beastMode` 1); `$\Delta\tau$` = 0.02 fm/c, 0.05 fm/c from `$\tau$` = 3 fm/c on                                                                                                     |
-| freeze-out         | `$T_{\rm fo}$` = 150 MeV (0.243 GeV/fm`$^3$` with EOS 91)                                                                                                                                                                       |
+| freeze-out         | `$T_{\rm fo}$` = 150 MeV (0.243 GeV/fm`$^3$` with EOS 91); 3D Pb+Pb: 0.12 GeV/fm`$^3$` (136 MeV)                                                                                                                                |
 | stored evolution   | every 0.1 fm/c: `$e, v_x, v_y, v_z$`, resampled onto the output grid                                                                                                                                                            |
 
 The transport coefficients use the functional forms of the JETSCAPE Bayesian analysis ([arXiv:2011.01430](https://arxiv.org/abs/2011.01430)) with these values:
@@ -23360,11 +23557,11 @@ Without `--extra-hard` every event has one hard scattering, the trigger, at one 
 
 - **How many:** `$N \sim$` Poisson`$(\mu)$`, `$\mu = N_{\rm coll}\,\sigma/\sigma_{NN}$`, with `$N_{\rm coll}$` of the event's 3D MC-Glauber collision, `$\sigma(\hat p_T > p_0)$` from 20,000 PYTHIA 8 warm-up events at the start of the job, and `$\sigma_{NN}^{\rm inel}$` from 3dMCGlauber's own parametrization at `$\sqrt{s_{NN}}$` (`$\sigma_{\rm tot} - \sigma_{\rm el}$`, each a fit `$a + b\ln s + c\ln^2 s$` to pp data: 40.8 mb at 200 GeV, 67.6 mb at 5.02 TeV, 68.3 mb at 5.36 TeV), so that `$\mu$` is consistent with the Glauber collision.
 - **Each extra:** one PYTHIA 8 event of an instance of its own, `HardQCD:all` above `$p_0$`, ISR on, MPI off, FSR off (MATTER showers), at a binary collision drawn from the event's collisions. Its partons above 2 GeV, typically 4–5 with `$\sum p_T$` 40–60 GeV, shower in MATTER and LBT with the trigger's.
-- **Thresholds:** 10 GeV in the Au+Au, O+O and Ne+Ne inputs, 15 GeV in the Pb+Pb ones. Below ~10 GeV the extras' energy becomes a sizeable part of what the strings already carry, and semi-hard minijets would have to take their energy out of the strings and come with a retuned bulk; that is a later stage.
+- **Thresholds:** 10 GeV in the Au+Au inputs, 15 GeV in the Pb+Pb ones. Below ~10 GeV the extras' energy becomes a sizeable part of what the strings already carry, and semi-hard minijets would have to take their energy out of the strings and come with a retuned bulk; that is a later stage.
 - **The two legs:** the background leg (MUSIC_1) stays the strings alone; the jet leg (MUSIC_2) gets the droplets of all scatterings. So the jet leg minus the background is the response to the trigger and the extras together.
 - **The trigger is untouched:** the extras run on random-number streams of their own, so with the same seed the trigger's showers, its hadrons and the background are bit-identical with and without them. Running the same seeds twice is a paired measurement of their effect.
 - **Minimum bias** (`--hard none`): no trigger, only the extras (N may be 0), every event with weight 1. This is the setup for the bulk observables (`$N_{\rm ch}$`, `$[p_T]$`, `$v_n\{2\}$`) and for what the extras do to them ([Bulk and flow](https://glacier-hic.github.io/glacier/analysis/bulk/index.md)).
-- **O+O and Ne+Ne at 5.36 TeV:** copies of the Pb+Pb jet input with `$^{16}$`O and PGCM `$^{20}$`Ne nuclei; the bulk is the RHIC fit of [arXiv:2601.17234](https://arxiv.org/abs/2601.17234) (section [7](#7-hydrodynamics-music)), neither refitted at the LHC nor for small systems.
+- **O+O and Ne+Ne at 5.36 TeV:** the inputs are [removed for now](https://glacier-hic.github.io/glacier/run/extra-hard/#oo-and-nene-at-536-tev).
 
 One trigger plus Poisson extras is the right event when the trigger is rare (`$N_{\rm coll}\,\sigma_{\rm trigger}/\sigma_{NN} \ll 1$`: a Z, dijets above ~50 GeV); for low trigger windows (10–30 GeV) it is an approximation.
 
@@ -23378,7 +23575,7 @@ Keep these in mind when interpreting the output
 - **One hard scattering per event** unless `--extra-hard` adds the others above `$p_0$`: the event samples are hard-triggered; use the recorded `$N_{\rm coll}$` and the per-window cross sections as weights.
 - **No energy subtraction** from the strings for the hard scatterings, nor minijets below `$p_0$` (section [15](#15-the-events-other-hard-scatterings)).
 - **Centrality from `$b$`**, not from an event-activity class.
-- **The LHC inputs use the RHIC bulk fit** of [arXiv:2601.17234](https://arxiv.org/abs/2601.17234), without its Pb+Pb refit (freeze-out, y_loss at y = 10), with T_fo = 150 MeV, α_shift = 0 and no UrQMD/SMASH afterburner (section [7](#7-hydrodynamics-music)).
+- **The 3D Pb+Pb inputs use the bulk fit** of [arXiv:2601.17234](https://arxiv.org/abs/2601.17234) with its Pb+Pb refit (freeze-out, y_loss at y = 10), but with α_shift = 0 and no UrQMD/SMASH afterburner (section [7](#7-hydrodynamics-music)).
 - **Droplets after the jet leg's freeze-out are lost** (recorded per event).
 - **The stored hydro history has no viscous fields** and is resampled onto a coarser grid; the fields can be rebuilt from it to about 1 % in the bulk observables, the jet wake from such a history stays about 11 % low (section [14](#14-hadrons-from-a-stored-hydro-history)).
 
@@ -24501,6 +24698,11 @@ GLACIER's own changes, release by release, newest first, starting with what is o
 
 - **Less host time and memory per jet event, the same output** (MUSIC4GPU #39, X-SCAPE #20, iSS #3, pyglacier): one job alone on the GB10 (Au+Au 0–10 %, 4 threads) a jet event 3.68 → 3.44 s without the iSS change, and the peak memory of a 40-event job 5.67 → 4.78 GiB; iSS's correlated sampling 26–32 % less time per surface (a Pb+Pb dijet event on an RTX 3090 box 3.23 → 2.94 s); the GPU grid's buffers kept between MUSIC runs (set-up of a jet event on an RTX 3090 0.52 → 0.24 s); pair and particlize files written on the job's threads. With jobs sharing a busy GPU the gain is the memory per job.
 - **`MUSIC_CUDA_SYNC=poll`** (opt-in): for one job per GPU on a GB10 a jet event 3.44 → 2.87 s; no gain on a discrete GPU or with jobs sharing the GPU ([Speed settings](https://glacier-hic.github.io/glacier/run/speed-settings/index.md)).
+- **The 3D Pb+Pb inputs have the Pb+Pb refit of the bulk** (arXiv:2601.17234, Table V: y-loss 2.8, freeze-out at 0.12 GeV/fm³): dNch/dη falls by 4–8 %, to 1–3 % above ALICE at |η| < 0.5 and 0–40 %. Not combinable with samples made before. The old settings stay as `PbPb_0_10_jet_ml-wake.xml`, for the LHC wake model trained on them.
+- **The O+O and Ne+Ne inputs at 5.36 TeV are removed for now** ([Extra hard scatterings](https://glacier-hic.github.io/glacier/run/extra-hard/#oo-and-nene-at-536-tev)).
+- **Fixed, changes results:** `hist`, `total` and `jet_minus_background(fragments=True)` subtract the negative hadrons (`pstat` < 0) in the jet files of productions with recoils and no liquefier; before they added them ([Hadrons](https://glacier-hic.github.io/glacier/analysis/hadrons/#2-histograms-totals-and-the-wake)).
+- **Fixed:** NaN hadrons and unphysical energies far forward in Pb+Pb (iSS #4, X-SCAPE #21); |η| < 5 is unchanged. Needs a rebuild.
+- **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s rounded mass was just above the threshold of its rare decay to Λe⁺e⁻.
 
 ## 1.4.0 (2026-12-22)
 
@@ -24595,6 +24797,7 @@ GLACIER builds X-SCAPE from [glacier-hic/X-SCAPE](https://github.com/glacier-hic
 | MUSIC4GPU         | IsosurfaceGPU: X-SCAPE's `SurfaceFinder` search on the GPU (Metal and CUDA), the same flat Cornelius as FreezeoutGPU.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | opt-in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [#31](https://github.com/glacier-hic/MUSIC4GPU/pull/31)                                                                                                                   |
 | MUSIC4GPU         | FreezeoutGPU: MUSIC's freeze-out surface on the GPU (Metal and CUDA), off by default (`freeze_out_surface_gpu 0`); `gpu/cornelius_flat.h` in double is cornelius.cpp bit for bit; the CPU search's interpolation rewritten field by field (bit-identical, 2–12 % faster). [docs/FreezeoutGPU.md](https://github.com/glacier-hic/MUSIC4GPU/blob/XSCAPE/docs/FreezeoutGPU.md).                                                                                                                                                                                                                                                                                                                                                                        | default bit-identical                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | [#29](https://github.com/glacier-hic/MUSIC4GPU/pull/29), [#30](https://github.com/glacier-hic/MUSIC4GPU/pull/30)                                                          |
 | MUSIC4GPU         | FreeStreamGPU and StringSourceGPU, also in the table below (`<gpu>1`, `<string_source_gpu>1`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | opt-in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [#28](https://github.com/glacier-hic/MUSIC4GPU/pull/28)                                                                                                                   |
+| iSS               | The boosts of the cells and of the decay products keep 1/γ² (double precision, u0 from the normalization, u = p/M instead of p/E in the decays). Far forward in Pb+Pb at 5.02 TeV hadrons came out with NaN momenta (about 35 per million) or with energies up to tens of TeV. Unit tests `ForwardCells`, `particle_decay`.                                                                                                                                                                                                                                                                                                                                                                                                                         | physics fix:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | η                                                                                                                                                                         |
 | iSS               | Correlated sampling: the block yields two species at a time in a 2-double vector (`BlockYields.cpp`, built without floating-point contraction, checked against the loop in every process), the cell blocks by counting instead of a sort, the states numbered on the threads. The sampling step per surface 26–32 % shorter (RTX 3090, Pb+Pb at 3 threads: 1,027 → 760 ms). `ISS_BLOCK_YIELDS=loop`, `ISS_PREPARE_SERIAL=1`: as before.                                                                                                                                                                                                                                                                                                             | bit-identical                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | [#3](https://github.com/glacier-hic/iSS/pull/3)                                                                                                                           |
 | iSS               | SMASH-list decays: daughter masses that fit as floats, no `exit(1)`; also in the table below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | bit-identical unless the fix triggers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | [#1](https://github.com/glacier-hic/iSS/pull/1)                                                                                                                           |
 | iSS               | The yields by thermodynamic state, computed on demand (FSSW): 1.4–2× faster per surface (merged, `e0ea702`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | bit-identical (checked on the M3 Max and the GB10)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [#2](https://github.com/glacier-hic/iSS/pull/2)                                                                                                                           |
