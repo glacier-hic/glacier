@@ -148,7 +148,7 @@ __all__ = ["FORMAT", "FORMAT_VERSION", "TAGS", "CHARGED", "SPECIES", "FIELDS", "
            "pair_initiators", "add_initiators", "PRIMARY_TAGS", "PRIMARY_OF",
            "HADRONIZATION_INPUT_COLUMNS", "PARTON_COLUMNS", "HadronH5Writer", "Hadrons",
            "HadronFile",
-           "JetEvents", "HadronFileReader",
+           "JetEvents", "HadronFileReader", "AFTERBURNERS",
            "EventHadrons", "EventInfo", "Z_COLUMNS", "z_record"]
 
 #: per-hadron arrays of one event (a sample), as sample_event() returns them
@@ -171,6 +171,10 @@ run_prod_jet.py --wake-model, which then writes no ``bulk_jet``; signed, see SIG
 #: they count with weight -1.  The readers' sums and histograms do that; whoever takes the hadrons
 #: themselves (jet finding) has to subtract them
 SIGNED = ("bulk_wake",)
+#: the afterburners whose files the readers know (``afterburner=``): ``<stem>_<name>_hadrons_<tag>.h5``
+AFTERBURNERS = ("smash",)
+#: the tags an afterburner rewrites; the others have no positions and stay as they are
+AFTERBURNER_TAGS = ("bulk_jet", "bulk_bg")
 #: the fragment tags (ColorlessHadronization; one unit per event)
 FRAG_TAGS = ("jet_frag", "extra_frag")
 #: the 2+1D wake's weighted jet legs (run_prod_wake_2d.py, pyglacier.wake2d): iSS, one unit
@@ -1377,6 +1381,59 @@ class HadronFile:
         return out
 
 
+def _check_afterburner(afterburner, afterburner_dir):
+    if afterburner is None:
+        if afterburner_dir is not None:
+            raise ValueError("afterburner_dir needs afterburner='smash'")
+    elif afterburner not in AFTERBURNERS:
+        raise ValueError(f"afterburner {afterburner!r}: known are {AFTERBURNERS} and None")
+
+
+def _tag_paths(stem, afterburner=None, afterburner_dir=None):
+    """The hadron files of ``stem`` -> ({tag: path}, [afterburner files that are missing]).  With
+    an afterburner the bulk legs are its files, ``<stem>_smash_hadrons_bulk_{bg,jet}.h5`` next to
+    the original ones or in ``afterburner_dir``; every other tag is the original file."""
+    paths = {t: f"{stem}_hadrons_{t}.h5" for t in TAGS}
+    have = {t: p for t, p in paths.items() if os.path.exists(p)}
+    if afterburner is None:
+        return have, []
+    folder, name = os.path.split(stem)
+    folder = folder if afterburner_dir is None else os.fspath(afterburner_dir)
+    missing = []
+    for t in AFTERBURNER_TAGS:
+        after = os.path.join(folder, f"{name}_{afterburner}_hadrons_{t}.h5")
+        if os.path.exists(after):
+            have[t] = after
+        elif have.pop(t, None) or os.path.exists(f"{stem}_hadrons_{t}_primary.h5"):
+            missing.append(after)               # never the leg without the afterburner instead
+    if not missing and not set(have) & set(AFTERBURNER_TAGS):
+        missing.append(os.path.join(folder, f"{name}_{afterburner}_hadrons_bulk_bg.h5"))
+    return have, missing
+
+
+def _refuse_missing(afterburner, missing, n_jobs=1, n_bad=1):
+    raise FileNotFoundError(
+        f"afterburner={afterburner!r}: {len(missing)} file(s) missing in {n_bad} of {n_jobs} "
+        f"production file(s), e.g. {missing[0]}. Run the afterburner on both bulk legs, name the "
+        "folder of its files with afterburner_dir, or read only the production files it has done "
+        "(a list of stems)")
+
+
+def _warn_afterburner(who, tags, stem, afterburner, stacklevel=3):
+    """What is easily overlooked with an afterburner's files."""
+    import warnings
+
+    if afterburner and "bulk_wake" in tags and "bulk_jet" not in tags:
+        warnings.warn(f"{who}: afterburner={afterburner!r} with a modelled wake: only the background "
+                      "went through the afterburner, the wake's hadrons (bulk_wake) have no positions "
+                      "and are added as the model gives them", RuntimeWarning, stacklevel=stacklevel)
+    name = next((a for a in AFTERBURNERS if stem.endswith(f"_{a}")), None)
+    if afterburner is None and name and "bulk_jet" in tags and "jet_frag" not in tags:
+        warnings.warn(f"{who}: {os.path.basename(stem)} are an afterburner's files alone, without the "
+                      "jet's own hadrons (jet_frag): for complete events give the original files and "
+                      f"afterburner={name!r}", RuntimeWarning, stacklevel=stacklevel)
+
+
 class JetEvents:
     """The hadron files of one production file, combined per event.
 
@@ -1391,6 +1448,13 @@ class JetEvents:
     the particlize file (``events/bg_unit``), or for run_prod_jet.py --hadrons-only files
     from the jet files' ``units/bg_unit``, which is what makes ``--reuse`` work; without
     either only events that started a background can be looked up.
+
+    ``jet_event`` and ``background_event`` also give ``weight``, per hadron 1, or -1 for the ones
+    to subtract (``pstat`` < 0: a modelled wake's missing hadrons, the medium's holes): sums over
+    an event are ``(ev["weight"] * ...).sum()``.
+
+    ``from_stem(stem, afterburner="smash")`` takes the bulk after SMASH and the jet's own hadrons
+    (and a modelled wake) from the original files.
 
     ``events()`` lists the events to loop over: all but those MUSIC cut off at the edge of its
     grid, which ``jet_event`` and ``background_event`` refuse (:class:`CutOffEventError`).
@@ -1432,18 +1496,32 @@ class JetEvents:
                     break
 
     @classmethod
-    def from_stem(cls, stem, decay_to=AUTO):
+    def from_stem(cls, stem, decay_to=AUTO, *, afterburner=None, afterburner_dir=None):
         """The files hadronize.py writes for ``<stem>_particlize.h5`` (missing ones are
-        skipped); ``decay_to`` as for :class:`HadronFile`."""
-        import os
+        skipped); ``decay_to`` as for :class:`HadronFile`.
 
-        def have(p):
-            return p if os.path.exists(p) else None
+        ``afterburner="smash"``: the bulk legs after SMASH (``<stem>_smash_hadrons_bulk_*.h5``,
+        next to the original files or in ``afterburner_dir``), everything else from ``stem``.  A
+        missing SMASH file is an error, and so are files of different runs."""
+        stem = os.fspath(stem)
+        _check_afterburner(afterburner, afterburner_dir)
+        paths, missing = _tag_paths(stem, afterburner, afterburner_dir)
+        if missing:
+            _refuse_missing(afterburner, missing)
+        _warn_afterburner("JetEvents", paths, stem, afterburner)
+        je = cls._from_paths(stem, paths, decay_to)
+        if afterburner:
+            runs = {t: str(getattr(je, t).attrs.get("source_uuid", "")) for t in paths}
+            if len(set(runs.values())) > 1:
+                je.close()
+                raise ValueError(f"{stem}: the files are not of the same run (source_uuid {runs})")
+        return je
 
-        return cls(have(f"{stem}_hadrons_bulk_jet.h5"), have(f"{stem}_hadrons_jet_frag.h5"),
-                   have(f"{stem}_hadrons_bulk_bg.h5"), have(f"{stem}_particlize.h5"),
-                   have(f"{stem}_hadrons_extra_frag.h5"), decay_to=decay_to,
-                   bulk_wake=have(f"{stem}_hadrons_bulk_wake.h5"))
+    @classmethod
+    def _from_paths(cls, stem, paths, decay_to):
+        particlize = f"{stem}_particlize.h5"
+        return cls(particlize=particlize if os.path.exists(particlize) else None,
+                   decay_to=decay_to, **paths)
 
     def __enter__(self):
         return self
@@ -1521,14 +1599,15 @@ class JetEvents:
 
     def jet_event(self, event, k, frag_sample=None, fragments=True, extras=True):
         """Oversample ``k`` of ``event``'s jet-leg bulk plus one fragmentation of its
-        partons: dict of pid, pstat, p, x and origin (0 bulk, 1 fragment, 2 the fragments
-        of the event's other hard scatterings).  With an extra_frag file the extras are part
+        partons: dict of pid, pstat, p, x, weight (1, or -1: to be subtracted) and origin (0
+        bulk, 1 fragment, 2 the fragments of the event's other hard scatterings).  With an extra_frag file the extras are part
         of the event (``extras=False`` leaves them out); they use the same fragmentation
         index.
 
         With a modelled wake (no bulk_jet, but bulk_wake) the bulk is a sample of the background
         plus the wake's hadrons, origin 3 (without positions: ``x`` NaN).  Those of them with
-        ``pstat`` < 0 are to be subtracted: hadrons the background has and the event has not."""
+        ``pstat`` < 0 are to be subtracted (``weight`` -1): hadrons the background has and the
+        event has not."""
         self._check_whole(event)
         if self.modelled_wake:
             u, s = self._wake_background_sample(event, k)
@@ -1546,16 +1625,17 @@ class JetEvents:
                     ev = hf.sample_event(event, j)
                     parts.append(({f: ev[f] for f in FIELDS + ("parent", "decayed")
                                    if f in ev}, ORIGIN[origin]))
-        return _concat(parts)
+        return _weighted(_concat(parts))
 
     def scatterings(self, event):
         """``event``'s hard scatterings (S, 8), SCATTER_COLUMNS; None without extras."""
         return None if self.extra_frag is None else self.extra_frag.scatterings(event)
 
     def background_event(self, event, k):
-        """Oversample ``k`` of the background ``event`` used: dict of pid, pstat, p, x."""
+        """Oversample ``k`` of the background ``event`` used: dict of pid, pstat, p, x
+        and weight (all 1)."""
         self._check_whole(event)
-        return self._need("bulk_bg").sample_event(self.bg_unit(event), k)
+        return _weighted(self._need("bulk_bg").sample_event(self.bg_unit(event), k))
 
     def iter_jet_events(self, event, frag_sample=None):
         """All oversamples of ``event`` as jet events (k = 0 .. n_oversamples - 1)."""
@@ -1731,6 +1811,11 @@ def _sample_of(unit_offsets, u, k, unit):
     return int(unit_offsets[u]) + int(k)
 
 
+def _weighted(ev):
+    """``ev`` with ``weight``: 1, or -1 for the hadrons to subtract (``pstat`` < 0)."""
+    return {**ev, "weight": np.where(np.asarray(ev["pstat"]) < 0, -1.0, 1.0)}
+
+
 def _concat(parts):
     # a modelled wake has no positions: NaN beside parts that have them
     if len({np.shape(ev["x"])[1] for ev, _ in parts}) > 1:
@@ -1867,6 +1952,17 @@ class HadronFileReader:
     particlize file's ``file_uuid`` (hadrons-only: the jet file's) is refused: files renamed
     or mixed across runs cannot pair up silently.
 
+    **After SMASH.**  ``afterburner="smash"`` reads the bulk legs after SMASH, ``source`` being
+    the original files as always::
+
+        HadronFileReader("out", afterburner="smash")                               # SMASH files in out/
+        HadronFileReader("out", afterburner="smash", afterburner_dir="out_smash")  # or elsewhere
+
+    ``bulk_jet`` and ``bulk_bg`` are then ``<stem>_smash_hadrons_<tag>.h5``; the jet's own hadrons
+    (``jet_frag``, ``extra_frag``) and a modelled wake did not go through SMASH and come from the
+    original files.  A missing SMASH file is an error.  Without the option, SMASH files lying
+    between the original ones are not read.
+
     **Running campaigns.**  A job holds its files locked while it writes them, and opening
     one then raises :class:`FileLockedError`.  ``live=True`` reads them anyway: without
     HDF5 file locking (the writers are not disturbed), and only the events every file of a
@@ -1940,22 +2036,37 @@ class HadronFileReader:
         ``decay_to`` dict the levels differ between the types."""
         return decay_levels(self.decay_to, self.tags())
 
-    def __init__(self, source, *, check_uuid=True, decay_to=AUTO, live=False):
+    def __init__(self, source, *, check_uuid=True, decay_to=AUTO, live=False, afterburner=None,
+                 afterburner_dir=None):
+        _check_afterburner(afterburner, afterburner_dir)
+        #: "smash": the bulk legs are SMASH's files, in ``afterburner_dir`` (None: next to the others)
+        self.afterburner, self.afterburner_dir = afterburner, afterburner_dir
         #: decay the hadrons when reading (decay_sample; required for base-level files)
         self.decay_to = decay_to
         #: read files that jobs are still writing: no file locking, committed events only
         self.live = bool(live)
         self._files = []
-        for stem in _find_stems(source, live=self.live):
+        stems = _find_stems(source, live=self.live)
+        paths = {stem: _tag_paths(stem, afterburner, afterburner_dir) for stem in stems}
+        bad = [m for _, m in paths.values() if m]
+        if bad:
+            _refuse_missing(afterburner, sum(bad, []), len(stems), len(bad))
+        for stem in stems:
             if self.live:
                 _register_stem(stem)
-            info = self._open_stem(stem, check_uuid, decay_to)
+            info = self._open_stem(stem, check_uuid, decay_to, paths[stem][0])
             if self.live:
                 _limit_to_committed(info)
             self._files.append(info)
         if not self._files:
             raise FileNotFoundError(f"no *_particlize.h5 (or --hadrons-only jet file) found for "
                                     f"{source!r}")
+        done = set()
+        for f in self._files:                       # one warning per kind, not per file
+            kind = (afterburner, tuple(f["tags"]), f["stem"].endswith(AFTERBURNERS))
+            if kind not in done:
+                _warn_afterburner("HadronFileReader", f["tags"], f["stem"], afterburner)
+                done.add(kind)
         if self.live and self.incomplete():
             import warnings
             n_live = sum(f["nevents"] for f in self._files if not f["complete"])
@@ -2027,7 +2138,7 @@ class HadronFileReader:
 
     # ── discovery ───────────────────────────────────────────────────────────────
     @staticmethod
-    def _open_stem(stem, check_uuid, decay_to=AUTO):
+    def _open_stem(stem, check_uuid, decay_to=AUTO, paths=None):
         import h5py
 
         from . import h5_compression  # noqa: F401
@@ -2035,7 +2146,7 @@ class HadronFileReader:
 
         if not os.path.exists(f"{stem}_particlize.h5"):
             info = _hadrons_only_info(stem)
-            return HadronFileReader._open_tags(stem, info, check_uuid, decay_to)
+            return HadronFileReader._open_tags(stem, info, check_uuid, decay_to, paths)
         with ParticlizeFile(f"{stem}_particlize.h5") as pf:
             uuid = str(pf.attrs.get("file_uuid", ""))
             info = {"stem": stem, "nevents": pf.nevents, "uuid": uuid,
@@ -2063,11 +2174,12 @@ class HadronFileReader:
             info["parton_ymax"] = pf.attrs.get("parton_ymax")
             info["parton_ptmin"] = pf.attrs.get("parton_ptmin")
             info["complete"] = bool(pf.attrs.get("complete", True))
-        return HadronFileReader._open_tags(stem, info, check_uuid, decay_to)
+        return HadronFileReader._open_tags(stem, info, check_uuid, decay_to, paths)
 
     @staticmethod
-    def _open_tags(stem, info, check_uuid, decay_to=AUTO):
-        """The hadron files of ``stem``, checked against the production file's uuid."""
+    def _open_tags(stem, info, check_uuid, decay_to=AUTO, paths=None):
+        """The hadron files of ``stem`` (``paths``: {tag: path}, default the original ones),
+        checked against the production file's uuid."""
         import h5py
 
         uuid = info["uuid"]
@@ -2076,9 +2188,10 @@ class HadronFileReader:
         info["selection"], info["common_seeds"] = {}, {}
         info.setdefault("complete", True)
         info["committed_units"] = {}
+        paths = _tag_paths(stem)[0] if paths is None else paths
         for tag in TAGS:
-            path = f"{stem}_hadrons_{tag}.h5"
-            if not os.path.exists(path):
+            path = paths.get(tag)
+            if path is None:
                 continue
             with open_h5(path) as f:
                 check_decay_to(path, f.attrs, decay_to)
@@ -2398,7 +2511,8 @@ class HadronFileReader:
         if self._je[0] != i:
             if self._je[1] is not None:
                 self._je[1].close()
-            self._je = (i, JetEvents.from_stem(self._files[i]["stem"], decay_to=self.decay_to))
+            f = self._files[i]
+            self._je = (i, JetEvents._from_paths(f["stem"], f["tags"], self.decay_to))
         return self._je[1]
 
     def jet_event(self, event, k, frag_sample=None, fragments=True, extras=True):
@@ -2931,6 +3045,14 @@ def _hadrons_only_info(stem):
     raise FileNotFoundError(f"no particlize file and no --hadrons-only jet file for {stem}")
 
 
+def without_afterburner(stems):
+    """``stems`` without an afterburner's ``<stem>_smash`` whose ``<stem>`` is there too: these
+    are the same events again, not more of them."""
+    stems = set(stems)
+    return {s for s in stems if not any(s.endswith(f"_{a}") and s[:-len(a) - 1] in stems
+                                        for a in AFTERBURNERS)}
+
+
 def _find_stems(source, live=False):
     import glob
     import os
@@ -2957,6 +3079,7 @@ def _find_stems(source, live=False):
                 p = p[:-len(suf)]
                 break
         stems.add(p)
+    stems = without_afterburner(stems)
     missing = [s for s in stems if not os.path.exists(f"{s}_particlize.h5")
                and not any(_is_hadrons_only(f"{s}_hadrons_{t}.h5", live)
                            for t in EVENT_RECORD_TAGS)]

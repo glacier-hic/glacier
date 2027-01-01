@@ -32,6 +32,16 @@ stack was js-contrib's: its release notes are in
   NumPy (`pyglacier.wake_network`), its `.pt` file PyTorch; the models come from
   glacier-hic/glacier-ml-wake.
 
+- **Reading events after SMASH** (`HadronFileReader(..., afterburner="smash")`, also
+  `JetEvents.from_stem`): the bulk legs are SMASH's files, `<stem>_smash_hadrons_bulk_{jet,bg}.h5`
+  next to the original ones or in `afterburner_dir`; the jet's own hadrons and a modelled wake,
+  which SMASH did not see, come from the original files. A missing SMASH file is an error; with a
+  modelled wake a warning says that only the background was rescattered. The files are made by the
+  driver in jhputschke/smash-fast, branch `afterburner`.
+
+- **`weight` in single events**: `jet_event` and `background_event` give per hadron 1, or −1 for the
+  ones to subtract (`pstat` < 0: a modelled wake's missing hadrons, the medium's holes).
+
 ### Faster
 
 - **Less host time and memory per jet event, the same output** (the speed assessment of
@@ -116,6 +126,10 @@ stack was js-contrib's: its release notes are in
   (glacier-hic/iSS#3): the entries under Faster. The regression gate on the GB10 (levels 1 and 2, 2026-12-24): all 1,126 tests pass, and every dataset of the 11 short productions is identical to the 1.4.0 reference's; the files differ only in the iSS commit they record.
 
 ### Fixed
+
+- **SMASH files next to the original ones were read as further events**: `HadronFileReader` and
+  `h5_to_root` on such a folder counted every event twice, half of them without the jet's own
+  hadrons. They now read the original files only, unless `afterburner="smash"` asks for SMASH's.
 
 - **Broken hadrons no longer stop an analysis** (`pyglacier.decays`, so every reader that decays).
   Pb+Pb files made with an iSS before `15f2f88` hold a few far forward hadrons with NaN momenta

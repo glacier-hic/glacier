@@ -239,7 +239,7 @@ def test_jet_event_is_bulk_plus_jet_and_extra_fragments(tmp_path):
     with JetEvents.from_stem(str(stem)) as je:
         ev = je.jet_event(0, 0)
         assert np.bincount(ev["origin"]).tolist() == [5, 2, 3]
-        assert ORIGIN["extra"] == 2 and set(ev) == set(FIELDS) | {"origin"}
+        assert ORIGIN["extra"] == 2 and set(ev) == set(FIELDS) | {"origin", "weight"}
         assert len(je.jet_event(0, 0, extras=False)["pid"]) == 7
         assert len(je.jet_event(0, 0, fragments=False)["pid"]) == 5
         assert je.scatterings(0) is not None
