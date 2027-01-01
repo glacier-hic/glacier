@@ -121,7 +121,8 @@ with HadronFileReader("/path/to/campaign") as r:
 - **`events=`** restricts any of them to a subset, e.g. one pT̂ window.
 - **`jet_minus_background`** uses only events whose jet leg *and* background have samples, each
   against its own background. `fragments=True` adds the jet's own hadrons, and the extra hard
-  scatterings' if the campaign has them (`extras=False` leaves those out).
+  scatterings' if the campaign has them (`extras=False` leaves those out); their negative hadrons
+  are subtracted (below).
 
 !!! note "Which error"
     For files hadronized with `--correlated`, `jet_minus_background` takes its error from the
@@ -130,6 +131,23 @@ with HadronFileReader("/path/to/campaign") as r:
     compound-Poisson error treats every hadron as independent; resonance daughters in one bin make
     it ~20 % too small for soft multiplicities, which `paired=True` also avoids for independent
     legs with equal sample counts.
+
+!!! warning "Negative hadrons in the jet files are subtracted (new after 1.4.0)"
+    In jets with recoils but without the liquefier
+    ([one-stage Au+Au](../run/auau-one-stage.md#the-holes-subtracted-at-hadron-level), for example), the
+    medium's holes are stored in `jet_frag` and `extra_frag` as hadrons with `pstat` < 0. `hist`, `total` and
+    `jet_minus_background(fragments=True)` count them with weight −1 by default, whatever `weights` you
+    give, and so do `hist` and `total` of `Hadrons`.
+
+    - **GLACIER 1.4.0 and older added them.** Low p<sub>T</sub> changes most: in one 3D Pb+Pb jet file, all
+      stored hadrons at 0.5–1 GeV, 5.3 per event instead of 74.7; above 8 GeV nothing changes.
+    - **Don't put the sign into `weights` as well,** or they are added again. A histogram of squared weights is
+      not a variance for such files: use the error that `hist` returns.
+    - **Functions that return hadrons don't subtract:** with `jet_event`, `hadron_array`, `HadronFile`,
+      `read_units` or h5py do it yourself. `jet_event` gives the sign as `ev["weight"]`.
+    - **To leave them out,** pass `mask=lambda ev, info: ev.pstat >= 0`.
+
+    Productions with the liquefier have none: the holes go into the hydro.
 
 ## 3. A worked example: multiplicity and spectra
 
@@ -233,8 +251,8 @@ missing ones, which the background has and the event has not.
 - `r.jet_minus_background(...)` gives this wake (with `fragments=True` plus the fragments), so
   analyses of the difference run unchanged.
 - `r.jet_event(e, k)` is a sample of the background plus the wake's hadrons (`origin` 3) and the fragments.
-  **Subtract the ones with `pstat` < 0 yourself**, e.g. from the jets they fall into, as for the
-  medium's holes.
+  **Subtract the ones with `pstat` < 0 yourself** (`ev["weight"]` is −1 for them, 1 for all others), e.g.
+  from the jets they fall into, as for the medium's holes.
 - The file's attribute `wake_model_outside` lists where the job differs from the model's training (`[]`: nowhere).
 
 ## 5. pT̂ windows and cross sections

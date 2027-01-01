@@ -55,7 +55,9 @@ The notebooks and the snippets below use one set of choices; change them deliber
 ## 3. The classic interface, with ρA subtraction
 
 The whole jet event of every oversample, clustered with areas, ρ from the kT jets, and the
-subtracted spectrum per event:
+subtracted spectrum per event. Negative hadrons (`pstat` < 0: a modelled wake's, or the medium's holes
+without a liquefier) must not be clustered; where the files have them, subtract those inside each jet
+afterwards ([Jets with the holes subtracted](writing.md#jets-with-the-holes-subtracted)):
 
 ```python
 import numpy as np
@@ -75,7 +77,7 @@ def pseudojets(ev, charged=True, pt_min=0.15):
     E, px, py, pz = np.asarray(ev["p"], dtype=np.float64).T
     pt = np.hypot(px, py)
     eta = np.arcsinh(pz / np.maximum(pt, 1e-12))
-    keep = (np.abs(eta) < ETA_MAX) & (pt > pt_min)
+    keep = (np.abs(eta) < ETA_MAX) & (pt > pt_min) & (ev["pstat"] >= 0)     # no negative hadrons
     if charged:
         keep &= np.isin(np.abs(ev["pid"]), CHARGED_PID)
     out = []
