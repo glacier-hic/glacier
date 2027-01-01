@@ -127,6 +127,15 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **Negative jet hadrons are subtracted in histograms**: with recoils and no liquefier, `jet_frag` and
+  `extra_frag` hold the medium's holes as hadrons with `pstat` < 0. `hist`, `total` and
+  `jet_minus_background(fragments=True)` of `HadronFileReader`, and `hist` and `total` of `Hadrons`,
+  added them; they now count with weight −1, as those of a modelled wake did already. **Results of these
+  functions change for such files** (3D Pb+Pb R_AA production: 44 % of the jet files' hadrons), all others are
+  the same bit for bit. Scripts that read the hadrons and subtract them themselves are not affected. A script
+  that gave these functions the sign in `weights` must drop it, and `weights` of w² no longer sum to a
+  variance for such files: use the error the functions return.
+
 - **SMASH files next to the original ones were read as further events**: `HadronFileReader` and
   `h5_to_root` on such a folder counted every event twice, half of them without the jet's own
   hadrons. They now read the original files only, unless `afterburner="smash"` asks for SMASH's.

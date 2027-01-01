@@ -167,9 +167,7 @@ own hadrons), ``extra_frag`` (fragments of the other hard scatterings, with extr
 scatterings only), ``bulk_wake`` (the wake alone, from a model instead of a second hydro run:
 run_prod_jet.py --wake-model, which then writes no ``bulk_jet``; signed, see SIGNED).
 ``HadronFileReader`` reads these five."""
-#: tags whose hadrons with ``pstat`` < 0 are missing ones: a difference of two samplings, in which
-#: they count with weight -1.  The readers' sums and histograms do that; whoever takes the hadrons
-#: themselves (jet finding) has to subtract them
+#: the difference of two samplings: its hadrons with ``pstat`` < 0 are missing ones
 SIGNED = ("bulk_wake",)
 #: the afterburners whose files the readers know (``afterburner=``): ``<stem>_<name>_hadrons_<tag>.h5``
 AFTERBURNERS = ("smash",)
@@ -177,6 +175,11 @@ AFTERBURNERS = ("smash",)
 AFTERBURNER_TAGS = ("bulk_jet", "bulk_bg")
 #: the fragment tags (ColorlessHadronization; one unit per event)
 FRAG_TAGS = ("jet_frag", "extra_frag")
+#: tags in which a hadron with ``pstat`` < 0 counts with weight -1: the missing ones of a modelled
+#: wake, and the medium's holes in the fragments (``take_recoil`` without a liquefier).  The sums
+#: and histograms of Hadrons and HadronFileReader do that; whoever takes the hadrons themselves
+#: (jet finding) has to subtract them
+NEGATIVE_TAGS = SIGNED + FRAG_TAGS
 #: the 2+1D wake's weighted jet legs (run_prod_wake_2d.py, pyglacier.wake2d): iSS, one unit
 #: per event as bulk_jet (which is leg A); not read by HadronFileReader
 WAKE2D_TAGS = ("bulk_jet_m1p", "bulk_jet_m1m", "bulk_jet_m2", "bulk_jet_m3p", "bulk_jet_m3m",
@@ -1077,6 +1080,11 @@ class HadronH5Writer:
         return False
 
 
+def _has_negatives(attrs):
+    """Whether hadrons with ``pstat`` < 0 of a file with these attributes count with -1."""
+    return bool(attrs.get("signed", False)) or str(attrs.get("tag", "")) in NEGATIVE_TAGS
+
+
 class Hadrons:
     """All hadrons of one file, with per-unit and per-sample structure and kinematics.
 
@@ -1085,7 +1093,8 @@ class Hadrons:
 
     ``hist`` / ``total`` return the average over the selected units of the per-sample
     quantity, i.e. sum of weights divided by the number of samples in those units, and
-    its compound-Poisson error.
+    its compound-Poisson error.  In jet and wake files hadrons with ``pstat`` < 0 are subtracted
+    (:attr:`sign`).
     """
 
     def __init__(self, pid, pstat, p, x, sample_offsets, unit_offsets, attrs=None,
@@ -1195,10 +1204,10 @@ class Hadrons:
 
     @property
     def sign(self):
-        """The weight each hadron counts with: 1, or -1 for the negative ones (``pstat`` < 0)
-        of a signed file (SIGNED)."""
+        """The weight each hadron counts with in :meth:`hist` and :meth:`total`: 1, or -1 for the
+        negative ones (``pstat`` < 0) of a fragment or wake file (NEGATIVE_TAGS)."""
         n = np.ones(len(self.pid))
-        if self.attrs.get("signed", False):
+        if _has_negatives(self.attrs):
             n[self.pstat < 0] = -1
         return n
 
@@ -1860,8 +1869,9 @@ class EventHadrons:
             setattr(self, name, getattr(h, name)[a:b])
         self.n_samples = s1 - s0
         self.sample = h.sample[a:b] - s0
-        #: a signed file's weights (Hadrons.sign), which the reader's sums include; None else
-        self.sign = (np.where(self.pstat < 0, -1.0, 1.0) if h.attrs.get("signed", False)
+        #: the weights of a file with negative hadrons (Hadrons.sign), which the reader's sums
+        #: include; None: all 1
+        self.sign = (np.where(self.pstat < 0, -1.0, 1.0) if _has_negatives(h.attrs)
                      else None)
 
     def __len__(self):
@@ -1995,6 +2005,11 @@ class HadronFileReader:
     - ``extra_frag``: the fragments of the event's other hard scatterings, only in
       campaigns with extra hard scatterings; used like ``jet_frag`` (``extras=False``
       leaves them out).
+
+    **Negative hadrons.**  In ``jet_frag`` and ``extra_frag`` (the medium's holes: recoils without
+    a liquefier) and in ``bulk_wake`` a hadron with ``pstat`` < 0 is to be subtracted.  ``hist``,
+    ``total`` and ``jet_minus_background`` do that, whatever ``weights`` are given: don't put the
+    sign into ``weights`` too.  The functions that return hadrons leave it to the caller.
 
     ``tags()`` gives the tags every file of the campaign has, ``tags(i)`` those of file
     ``i``; a call that needs a missing tag raises.  The undecayed iSS hadrons of
