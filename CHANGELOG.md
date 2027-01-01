@@ -117,6 +117,14 @@ stack was js-contrib's: its release notes are in
 
 ### Fixed
 
+- **Broken hadrons no longer stop an analysis** (`pyglacier.decays`, so every reader that decays).
+  Pb+Pb files made with an iSS before `15f2f88` hold a few far forward hadrons with NaN momenta
+  (`PbPb_0_10`: about one per sample), and reading such a sample raised "Pythia failed to decay a
+  111". These hadrons are now left out, and a hadron that Pythia cannot decay stays undecayed. Both
+  give a warning with pid, pT, η and φ (the first 10 one by one, then the count) and are counted in
+  `n_dropped` and `n_undecayed`. Read as stored (`decay_to=None`), the NaN hadrons are still there.
+  Files without them read bit for bit as before.
+
 - **No NaN and no unphysical hadrons far forward** (iSS at `15f2f88`, glacier-hic/iSS#4; X-SCAPE's
   `get_iSS.sh` has the same pin, X-SCAPE at `950e322`, glacier-hic/X-SCAPE#21). iSS boosted cells and decay products with
   single-precision velocities, which lose 1/γ² from γ ≈ 1000 on. Pb+Pb samples at 5.02 TeV had about 35
