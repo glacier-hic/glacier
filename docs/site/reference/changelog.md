@@ -25,6 +25,9 @@ tables), each change with what it does to the output, is on
   `PbPb_0_10_jet_ml-wake.xml`, for the LHC wake model trained on them.
 - **The O+O and Ne+Ne inputs at 5.36 TeV are removed for now**
   ([Extra hard scatterings](../run/extra-hard.md#oo-and-nene-at-536-tev)).
+- **Fixed, changes results:** `hist`, `total` and `jet_minus_background(fragments=True)` subtract the
+  negative hadrons (`pstat` < 0) in the jet files of productions with recoils and no liquefier; before they
+  added them ([Hadrons](../analysis/hadrons.md#2-histograms-totals-and-the-wake)).
 - **Fixed:** NaN hadrons and unphysical energies far forward in Pb+Pb (iSS #4, X-SCAPE #21); |η| < 5
   is unchanged. Needs a rebuild.
 - **Fixed:** reading decayed hadrons stopped with "Pythia failed to decay a 3212" when a Σ⁰'s

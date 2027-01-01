@@ -32,6 +32,16 @@ stack was js-contrib's: its release notes are in
   NumPy (`pyglacier.wake_network`), its `.pt` file PyTorch; the models come from
   glacier-hic/glacier-ml-wake.
 
+- **Reading events after SMASH** (`HadronFileReader(..., afterburner="smash")`, also
+  `JetEvents.from_stem`): the bulk legs are SMASH's files, `<stem>_smash_hadrons_bulk_{jet,bg}.h5`
+  next to the original ones or in `afterburner_dir`; the jet's own hadrons and a modelled wake,
+  which SMASH did not see, come from the original files. A missing SMASH file is an error; with a
+  modelled wake a warning says that only the background was rescattered. The files are made by the
+  driver in jhputschke/smash-fast, branch `afterburner`.
+
+- **`weight` in single events**: `jet_event` and `background_event` give per hadron 1, or −1 for the
+  ones to subtract (`pstat` < 0: a modelled wake's missing hadrons, the medium's holes).
+
 ### Faster
 
 - **Less host time and memory per jet event, the same output** (the speed assessment of
@@ -116,6 +126,27 @@ stack was js-contrib's: its release notes are in
   (glacier-hic/iSS#3): the entries under Faster. The regression gate on the GB10 (levels 1 and 2, 2026-12-24): all 1,126 tests pass, and every dataset of the 11 short productions is identical to the 1.4.0 reference's; the files differ only in the iSS commit they record.
 
 ### Fixed
+
+- **Negative jet hadrons are subtracted in histograms**: with recoils and no liquefier, `jet_frag` and
+  `extra_frag` hold the medium's holes as hadrons with `pstat` < 0. `hist`, `total` and
+  `jet_minus_background(fragments=True)` of `HadronFileReader`, and `hist` and `total` of `Hadrons`,
+  added them; they now count with weight −1, as those of a modelled wake did already. **Results of these
+  functions change for such files** (3D Pb+Pb R_AA production: 44 % of the jet files' hadrons), all others are
+  the same bit for bit. Scripts that read the hadrons and subtract them themselves are not affected. A script
+  that gave these functions the sign in `weights` must drop it, and `weights` of w² no longer sum to a
+  variance for such files: use the error the functions return.
+
+- **SMASH files next to the original ones were read as further events**: `HadronFileReader` and
+  `h5_to_root` on such a folder counted every event twice, half of them without the jet's own
+  hadrons. They now read the original files only, unless `afterburner="smash"` asks for SMASH's.
+
+- **Broken hadrons no longer stop an analysis** (`pyglacier.decays`, so every reader that decays).
+  Pb+Pb files made with an iSS before `15f2f88` hold a few far forward hadrons with NaN momenta
+  (`PbPb_0_10`: about one per sample), and reading such a sample raised "Pythia failed to decay a
+  111". These hadrons are now left out, and a hadron that Pythia cannot decay stays undecayed. Both
+  give a warning with pid, pT, η and φ (the first 10 one by one, then the count) and are counted in
+  `n_dropped` and `n_undecayed`. Read as stored (`decay_to=None`), the NaN hadrons are still there.
+  Files without them read bit for bit as before.
 
 - **No NaN and no unphysical hadrons far forward** (iSS at `15f2f88`, glacier-hic/iSS#4; X-SCAPE's
   `get_iSS.sh` has the same pin, X-SCAPE at `950e322`, glacier-hic/X-SCAPE#21). iSS boosted cells and decay products with

@@ -281,3 +281,68 @@ def test_a_hadron_decays_alike_alone_in_an_event_and_reordered(standard):
             got = np.sort(res["final"]["p"][res["final"]["origin"] == row], axis=0)
             want = np.sort(alone["final"]["p"], axis=0)
             np.testing.assert_array_equal(got, want)
+
+
+def _fresh_warnings(monkeypatch):
+    from pyglacier import decays
+    monkeypatch.setattr(decays, "_n_warned", {})
+
+
+@pytest.mark.parametrize("backend", ["auto", "pythia8"])
+def test_momentum_not_a_number_is_left_out(backend, monkeypatch):
+    """Files made with an iSS before 15f2f88 hold a few far forward hadrons with NaN momenta
+    (before: Pythia failed to decay a 111).  They are left out with a warning, stable or not,
+    and the others decay as without them."""
+    _fresh_warnings(monkeypatch)
+    dec = Decayer("standard", backend=backend)
+    pid, p, x = _hadrons([111, 211, 221, 2212, 111], seed=3)
+    bad_pid = np.insert(pid, [1, 3], [111, -211])
+    bad_p = np.insert(p, [1, 3], np.full((2, 4), np.nan), axis=0)
+    with pytest.warns(RuntimeWarning, match=r"left out.*pid (111|-211), pT, eta and phi unknown") as w:
+        out = dec.decay(bad_pid, bad_p, seed=9)
+    assert len(w) == 2
+    assert (out["n_dropped"], out["n_undecayed"], out["n_mass_reset"]) == (2, 0, 0)
+    ref = dec.decay(pid, p, seed=9)
+    assert ref["n_dropped"] == 0
+    for part in ("final", "decayed"):
+        for k in ("pid", "p", "parent"):
+            np.testing.assert_array_equal(out[part][k], ref[part][k])
+    np.testing.assert_array_equal(bad_pid[out["final"]["origin"]], pid[ref["final"]["origin"]])
+
+
+def test_hadron_pythia_cannot_decay_is_kept(monkeypatch):
+    """A hadron that fails with the PDG mass too stays undecayed, with a warning that says
+    which; the others decay as without it."""
+    _fresh_warnings(monkeypatch)
+    dec = Decayer("standard", backend="pythia8")
+    pid, p, x = _hadrons([111, 221, 3212, 111], seed=4)
+    run = dec._backend.run
+
+    def fails_for_eta(pid, *a, **k):
+        if 221 in pid:
+            raise RuntimeError("Pythia failed to decay a 221")
+        return run(pid, *a, **k)
+
+    monkeypatch.setattr(dec._backend, "run", fails_for_eta)
+    pt, phi = np.hypot(p[1, 1], p[1, 2]), np.arctan2(p[1, 2], p[1, 1])
+    with pytest.warns(RuntimeWarning, match="kept undecayed") as w:
+        out = dec.decay(pid, p, seed=9)
+    assert f"pid 221, pT = {pt:.3f} GeV" in str(w[0].message) and f"phi = {phi:.2f}" in str(w[0].message)
+    assert out["n_undecayed"] == 1 and out["n_dropped"] == 0
+    f = out["final"]
+    k = np.flatnonzero(f["pid"] == 221)
+    assert len(k) == 1 and f["parent"][k[0]] == -1 and f["origin"][k[0]] == 1
+    np.testing.assert_array_equal(f["p"][k[0]], p[1])
+    keep = np.arange(4) != 1
+    ref = dec.decay(pid[keep], p[keep], seed=9)["final"]
+    np.testing.assert_array_equal(f["p"][f["origin"] != 1], ref["p"])
+
+
+def test_warnings_are_limited(monkeypatch):
+    from pyglacier import decays
+    _fresh_warnings(monkeypatch)
+    dec = Decayer("standard", backend="pythia8")
+    with pytest.warns(RuntimeWarning) as w:
+        out = dec.decay(np.full(150, 111), np.full((150, 4), np.nan), seed=1)
+    assert out["n_dropped"] == 150 and len(out["final"]["pid"]) == 0
+    assert len(w) == decays.N_WARN + 1 and "100 hadrons so far" in str(w[-1].message)

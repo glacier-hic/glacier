@@ -191,7 +191,8 @@ per fragmentation are 0.41 to 0.85 of the right ones, the smallest fraction at l
   comes first, then the grouping.
 - The R<sub>AA</sub> script above does exactly this. [`HadronFileReader`][pyglacier.hadrons_h5.HadronFileReader]'s
   `hist` also averages the samples per event first; its error is compound-Poisson per event,
-  not the spread over events ([Hadrons](hadrons.md)). `HadronFileReader.n_frag(e)` says how many
+  not the spread over events ([Hadrons](hadrons.md)). It subtracts the holes' hadrons itself
+  (after 1.4.0): don't pass it the `sign` of this script as `weights`. `HadronFileReader.n_frag(e)` says how many
   fragmentations an event has.
 
 ## Jets with the holes subtracted

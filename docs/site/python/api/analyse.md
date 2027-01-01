@@ -32,6 +32,9 @@ with HadronFileReader("/path/to/campaign") as r:
 - **`values`, `mask`, `weights`** are names (`pt`, `eta`, `y`, `phi`, `E`, `pid`, `charged`,
   a species such as `"pi+"`, `"K"`, `"p+pbar"`) or callables `f(ev, info)` with one value per
   hadron. A tuple of names gives an N-dimensional histogram.
+- **Negative hadrons** (`pstat` < 0: the medium's holes in `jet_frag` and `extra_frag`, and a modelled wake's)
+  count with weight −1 by default; in the jet files GLACIER 1.4.0 and older added them. Don't put the sign
+  into `weights` too ([Hadrons](../../analysis/hadrons.md#2-histograms-totals-and-the-wake)).
 
 ### The tags
 
@@ -96,7 +99,8 @@ with HadronFileReader("/path/to/campaign") as r:
         ...
 ```
 
-`r.n_oversamples(e)` and `r.n_frag(e)` give the counts; oversample k is paired with
+`ev["weight"]` is −1 for the hadrons to subtract (`pstat` < 0), 1 for all others: single events
+contain them unsubtracted. `r.n_oversamples(e)` and `r.n_frag(e)` give the counts; oversample k is paired with
 fragmentation k mod `n_frag(e)`.
 
 ### A subset of events
@@ -128,10 +132,14 @@ with HadronFileReader("/path/to/campaign") as r:
     E, px, py, pz = ev["p"].astype(np.float64).T
     pt = np.hypot(px, py)
     keep = np.isin(np.abs(ev["pid"]), CHARGED) & (pt > 0.15) & (np.abs(np.arcsinh(pz / pt)) < 1.1)
+    keep &= ev["pstat"] >= 0                                # not the negative hadrons (see below)
     parts = [fj.PseudoJet(px[i], py[i], pz[i], np.hypot(pt[i], pz[i])) for i in np.flatnonzero(keep)]
     cs = fj.ClusterSequence(parts, fj.JetDefinition(fj.antikt_algorithm, 0.4))
     jets = fj.sorted_by_pt(cs.inclusive_jets(10.0))         # pT > 10 GeV
 ```
+
+If the files have negative hadrons (`pstat` < 0), subtract those within ΔR < R from each jet afterwards:
+[Jets with the holes subtracted](../../analysis/writing.md#jets-with-the-holes-subtracted).
 
 ### Many samples at once: arrays for FastJet and awkward
 

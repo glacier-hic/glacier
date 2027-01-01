@@ -166,7 +166,7 @@ def event_file(stem):
 
 def find_stems(inputs):
     """-> sorted production-file stems (paths without ``_particlize.h5``)."""
-    from pyglacier.hadrons_h5 import EVENT_RECORD_TAGS
+    from pyglacier.hadrons_h5 import EVENT_RECORD_TAGS, without_afterburner
 
     suffixes = ("_particlize.h5",) + tuple(f"_hadrons_{t}.h5" for t in TAGS)
     paths = set()
@@ -185,7 +185,7 @@ def find_stems(inputs):
             if p.endswith(suf):
                 stems.add(os.path.abspath(p[:-len(suf)]))
                 break
-    return sorted(s for s in stems if event_file(s) is not None)
+    return sorted(s for s in without_afterburner(stems) if event_file(s) is not None)
 
 
 def _complete(path):

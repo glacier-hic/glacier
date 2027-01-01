@@ -67,6 +67,7 @@ decay vertices, 0.43 s without (2.6 / 2.5 us per decayed hadron); Python backend
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -366,6 +367,34 @@ def _core_module():
     return core if hasattr(core, "HadronDecayer") else None
 
 
+#: how many hadrons _warn_hadrons describes one by one, before it only counts
+N_WARN = 10
+_n_warned: dict[str, int] = {}
+
+
+def _warn_hadrons(what: str, pid, p, x) -> None:
+    """One warning per hadron (pid, pT, eta, phi and, with positions, eta_s) for the first
+    N_WARN of the process, after that only the count at 100, 1000, ..."""
+    for q, (e, px, py, pz), (t, _, _, z) in zip(pid, p, x):
+        n = _n_warned[what] = _n_warned.get(what, 0) + 1
+        if n <= N_WARN:
+            kin = "pT, eta and phi unknown"
+            if np.isfinite([px, py, pz]).all():
+                pt = np.hypot(px, py)
+                eta = np.arcsinh(pz / pt) if pt > 0 else np.copysign(np.inf, pz)
+                kin = f"pT = {pt:.3f} GeV, eta = {eta:.2f}, phi = {np.arctan2(py, px):.2f}"
+            # t and z nearly equal: their float32 difference has no digits, a lower limit
+            eta_s = (f", produced at eta_s = {0.5 * np.log((t + z) / (t - z)):.1f}"
+                     if t > abs(z) else
+                     f", produced at |eta_s| > 8, {'+' if z > 0 else '-'}z side" if t > 0 else "")
+            more = "; further ones are only counted" if n == N_WARN else ""
+            warnings.warn(f"pyglacier.decays: hadron {what}: pid {int(q)}, {kin}{eta_s}{more}",
+                          RuntimeWarning, stacklevel=3)
+        elif n >= 100 and n == 10 ** (len(str(n)) - 1):
+            warnings.warn(f"pyglacier.decays: {n} hadrons so far {what.split(',')[0]}",
+                          RuntimeWarning, stacklevel=3)
+
+
 class Decayer:
     """Decays stored hadrons to a level, with history.  See the module docstring.
 
@@ -428,13 +457,13 @@ class Decayer:
             self._decays_cache[a] = r
         return r
 
-    def _reset_failing(self, pid, p, m, m0, x, seeds, vertices) -> int:
+    def _reset_failing(self, pid, p, m, m0, x, seeds, vertices):
         """After a failed run: the hadrons Pythia cannot decay get the PDG mass (p, m changed in
-        place) -> how many.  A mass just above the threshold of a rarer channel (a rounded
-        Sigma0 at 1.1172 GeV, Lambda e+ e-) leaves Pythia no phase space when it picks that
-        channel.  Each hadron decays in its own event with its own seed, so the others' decays
-        stay the same.  One that fails with the PDG mass too raises in the second run."""
-        n = 0
+        place).  A mass just above the threshold of a rarer channel (a rounded Sigma0 at
+        1.1172 GeV, Lambda e+ e-) leaves Pythia no phase space when it picks that channel.
+        Each hadron decays in its own event with its own seed, so the others' decays stay the
+        same.  Returns how many, and a mask of those that fail with the PDG mass too."""
+        n, hopeless = 0, np.zeros(len(pid), bool)
         for i in range(len(pid)):
             one = slice(i, i + 1)
             try:
@@ -443,7 +472,11 @@ class Decayer:
                 m[i] = m0[i]
                 p[i, 0] = np.sqrt(np.sum(p[i, 1:] ** 2) + m0[i] ** 2)
                 n += 1
-        return n
+                try:
+                    self._backend.run(pid[one], p[one], m[one], x[one], seeds[one], vertices)
+                except RuntimeError:
+                    hopeless[i] = True
+        return n, hopeless
 
     def decay(self, pid, p, x=None, pstat=None, seed: int = 1, vertices: bool = True) -> dict:
         """Decay one sample's hadrons.  pid (n,), p (n, 4) [E, px, py, pz] GeV, x (n, 4)
@@ -451,7 +484,11 @@ class Decayer:
         the lifetimes and decay vertices (about twice as fast): products then take their
         input row's position and x_decay is NaN.  The two modes draw random numbers
         differently, so one seed gives different (equally valid) decays in each.  Returns {"final", "decayed",
-        "n_mass_reset", **info()}."""
+        "n_mass_reset", "n_undecayed", "n_dropped", **info()}.
+
+        Two kinds of hadrons do not stop the analysis, but give a warning with pid, pT, eta and
+        phi: one that Pythia cannot decay stays as it is (``n_undecayed``), and one whose stored
+        momentum is not a number is left out (``n_dropped``)."""
         pid = np.asarray(pid, dtype=np.int32)
         p = np.asarray(p, dtype=np.float64).reshape(-1, 4)
         n = len(pid)
@@ -467,11 +504,16 @@ class Decayer:
             uniq = np.unique(pid)
             dec = np.array([self._species_decays(q) for q in uniq], bool)
             mask = np.isin(pid, uniq[dec])
-        keep = np.flatnonzero(~mask)
-        go = np.flatnonzero(mask)
+        n_dropped = n_undecayed = 0
+        broken = np.zeros(n, bool)
+        if self._backend is not None and n:
+            broken = ~np.isfinite(p).all(axis=1)
+            n_dropped = int(broken.sum())
+            if n_dropped:
+                _warn_hadrons("left out, its stored momentum is not a number", pid[broken],
+                              p[broken], x[broken])
+        go = np.flatnonzero(mask & ~broken)
 
-        final = {"pid": pid[keep], "pstat": pstat[keep], "p": p[keep], "x": x[keep],
-                 "parent": np.full(len(keep), -1, np.int32), "origin": keep.astype(np.int64)}
         decayed = {"pid": np.zeros(0, np.int32), "pstat": np.zeros(0, np.int32),
                    "p": np.zeros((0, 4)), "x": np.zeros((0, 4)), "x_decay": np.zeros((0, 4)),
                    "parent": np.zeros(0, np.int32), "origin": np.zeros(0, np.int64)}
@@ -494,8 +536,21 @@ class Decayer:
             try:
                 rec = self._backend.run(pid[go], gp, m, x[go], seeds, vertices)
             except RuntimeError:
-                n_reset += self._reset_failing(pid[go], gp, m, m0, x[go], seeds, vertices)
+                k, hopeless = self._reset_failing(pid[go], gp, m, m0, x[go], seeds, vertices)
+                n_reset += k
+                n_undecayed = int(hopeless.sum())
+                if n_undecayed:
+                    bad = go[hopeless]
+                    _warn_hadrons("kept undecayed, Pythia cannot decay it", pid[bad], p[bad],
+                                  x[bad])
+                    mask[bad] = False
+                    ok = ~hopeless
+                    go, gp, m, seeds = go[ok], gp[ok], m[ok], seeds[ok]
                 rec = self._backend.run(pid[go], gp, m, x[go], seeds, vertices)
+        keep = np.flatnonzero(~mask & ~broken)
+        final = {"pid": pid[keep], "pstat": pstat[keep], "p": p[keep], "x": x[keep],
+                 "parent": np.full(len(keep), -1, np.int32), "origin": keep.astype(np.int64)}
+        if len(go):
             r_pid, r_mot, r_fin, r_p, r_x, r_xd = rec
             nr = len(r_pid)
             # root input row of every record entry (mothers precede their daughters)
@@ -525,4 +580,5 @@ class Decayer:
                 ("origin", root[fin_rows]))}
             final["pid"] = final["pid"].astype(np.int32)
             final["pstat"] = final["pstat"].astype(np.int32)
-        return {"final": final, "decayed": decayed, "n_mass_reset": n_reset, **self.info()}
+        return {"final": final, "decayed": decayed, "n_mass_reset": n_reset,
+                "n_undecayed": n_undecayed, "n_dropped": n_dropped, **self.info()}
