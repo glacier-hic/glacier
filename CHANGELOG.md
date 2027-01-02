@@ -39,6 +39,11 @@ stack was js-contrib's: its release notes are in
   modelled wake a warning says that only the background was rescattered. The files are made by the
   driver in glacier-hic/smash-fast (`afterburner/`).
 
+- **Undecayed bulk hadrons from a bulk-only job** (`run_prod_jet_single.py --bulk-only
+  --bulk-keep-primaries N`): `<stem>_hadrons_bulk_bg_primary.h5` with the first N samples per
+  hydro event as iSS drew them, in full precision and with positions, the input for SMASH
+  (glacier-hic/smash-fast). Sample k is the same draw as sample k of the decayed file. Off by default.
+
 - **`weight` in single events**: `jet_event` and `background_event` give per hadron 1, or −1 for the
   ones to subtract (`pstat` < 0: a modelled wake's missing hadrons, the medium's holes).
 
