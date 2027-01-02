@@ -38,6 +38,27 @@ def test_samples_drawn_by_the_task(tmp_path, extra, want):
     assert f"{want} sample(s) per hydro event" in out
 
 
+@pytest.mark.parametrize("extra, want", [
+    (("--bulk-only", "--bulk-oversample", "3", "--bulk-keep-primaries", "2"), 2),
+    (("--bulk-only", "--bulk-oversample", "3"), 0),                            # off by default
+])
+def test_keep_primaries_reaches_iss(tmp_path, extra, want):
+    _task_samples(tmp_path, "--events", "2", *extra)
+    iss = ET.parse(next(tmp_path.glob("*.xml"))).getroot().find("SoftParticlization/iSS")
+    assert int(iss.findtext("keep_primaries")) == want
+
+
+@pytest.mark.parametrize("extra", [("--bulk-keep-primaries", "2"),              # needs --bulk-only
+                                   ("--bulk-only", "--bulk-keep-primaries", "-1")])
+def test_keep_primaries_refused(tmp_path, extra):
+    cmd = [sys.executable, str(DRIVER), "--user-xml", str(XML_3D), "--seed", "3", "--events", "2",
+           "--seed-registry", "none", "--outdir", str(tmp_path), "--dry-run", *extra]
+    r = subprocess.run(cmd, cwd=DRIVER.parent, capture_output=True, text=True, timeout=300,
+                       check=False)
+    assert r.returncode != 0
+    assert "--bulk-keep-primaries" in r.stdout + r.stderr
+
+
 def test_layout_helpers():
     """bulk_in_task and bulk_sampling_mode, the two places the layout is decided."""
     import importlib.util

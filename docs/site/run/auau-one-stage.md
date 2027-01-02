@@ -177,6 +177,7 @@ The full runs, the OSDF copy of the stored samples and the figures:
 | `--bulk-eta-max X` | the jet file's `--eta-max` | the bulk file's acceptance (0: full); equal acceptances keep jet + bulk observables right |
 | `--bulk-charged`, `--bulk-no-x`, `--bulk-keep-bits-p/-x B` | | what the bulk file keeps |
 | `--bulk-only` | | the medium's bulk only, B samples per MUSIC event |
+| `--bulk-keep-primaries N` | 0 | with `--bulk-only`: also write the undecayed bulk hadrons of the first N samples per MUSIC event, the input for SMASH (`<stem>_hadrons_bulk_bg_primary.h5`) |
 | `--iss-xml FILE` | `config/hadronize.xml` | the iSS settings |
 | `--outdir`, `--out`, `--workdir`, `--keep-workdir`, `--build`, `--main-xml` | | where the files go and which X-SCAPE build runs |
 | `--dry-run` | | write the job XML and print the plan, run nothing |

@@ -198,6 +198,10 @@ def parse_args() -> argparse.Namespace:
                         "drawn in the job's one iSS pass (reuse x N samples per hydro event); with --bulk-only N "
                         "per hydro event. With F fragmentations, combined sample k uses fragmentation k mod F "
                         "and bulk sample k mod N")
+    b.add_argument("--bulk-keep-primaries", type=int, default=0, dest="bulk_keep_primaries", metavar="N",
+                   help="with --bulk-only: also write the undecayed bulk hadrons of the first N samples per "
+                        "hydro event (<stem>_hadrons_bulk_bg_primary.h5; full precision, positions, no "
+                        "selection: for SMASH). Default 0")
     b.add_argument("--bulk-sample0-compat", action="store_true", dest="bulk_sample0_compat",
                    help="with jets and --bulk-oversample N > 1: the layout before the one-pass default, the "
                         "job's pass draws reuse samples and N - 1 further iSS passes (own seeds) the rest, so "
@@ -251,6 +255,8 @@ def check_args(a) -> None:
         a.trigger_kind, a.pthat_windows = "none", None     # (set by configure_pythia_gun with jets)
     elif a.bulk_oversample != 1 and not a.bulk_hadrons:
         problems.append("--bulk-oversample goes with --bulk-hadrons or --bulk-only")
+    if a.bulk_keep_primaries < 0 or (a.bulk_keep_primaries and not a.bulk_only):
+        problems.append("--bulk-keep-primaries N >= 0 goes with --bulk-only")
     if a.bulk_oversample < 1:
         problems.append("--bulk-oversample must be >= 1")
     for k in ("bulk_keep_bits_p", "bulk_keep_bits_x"):
@@ -356,7 +362,8 @@ def job_xml(a, stem: str):
         if a.bulk_y_window > 0 and (a.bulk_eta_max is None or a.bulk_eta_max > a.bulk_y_window):
             a.bulk_eta_max = a.bulk_y_window            # complete only there
         add_inline_iss(root, a.iss_xml, bulk_in_task(a), a.bulk_y_sampled,
-                       uncorrelated=a.uncorrelated_sampling)
+                       uncorrelated=a.uncorrelated_sampling,
+                       keep_primaries=a.bulk_keep_primaries)
     path = stem + ".xml"
     bad = jsxml.check_xml_set(root, xml_set_applied)
     if bad:
@@ -374,7 +381,7 @@ def job_xml(a, stem: str):
 
 
 def add_inline_iss(root, iss_xml, n_samples, y_window: float = 0.0,
-                   uncorrelated: bool = False) -> None:
+                   uncorrelated: bool = False, keep_primaries: int = 0) -> None:
     """--bulk-hadrons: <SoftParticlization> of iss_xml (hadronize.py's settings) as the job's last
     task (its own random engine, so the other tasks' engines and the partons are unchanged), on
     MUSIC's surface, n_samples oversamples per hydro event; '../' paths are made absolute with
@@ -387,7 +394,7 @@ def add_inline_iss(root, iss_xml, n_samples, y_window: float = 0.0,
     iss = soft.find("iSS")
     jsxml.set_value(iss, "iSS_working_path", ".").text = "."
     jsxml.set_value(iss, "number_of_repeated_sampling", int(n_samples))
-    jsxml.set_value(iss, "keep_primaries", 0)
+    jsxml.set_value(iss, "keep_primaries", int(keep_primaries))
     if uncorrelated:      # --uncorrelated-sampling: iSS's conventional sampling
         jsxml.set_value(iss, "correlated_sampling", 0)
     if y_window > 0:      # a boost-invariant surface: iSS's boost-invariant mode, |y| < y_window
@@ -604,7 +611,8 @@ def main() -> int:
                keep_bits={"p": a.hadron_keep_bits_p, "x": a.hadron_keep_bits_x},
                eta_max=a.eta_max, charged_only=a.charged, positions=not a.no_x,
                initiators=True, partons=True)
-    bwriter = None
+    bwriter = pwriter = None
+    n_prim = min(a.bulk_keep_primaries, n_bulk) if a.bulk_only else 0
     if out_bulk:
         from pyglacier.hadrons_h5 import HadronH5Writer
         core.soft_set_compact_output(iss, True)     # arrays, ~8x less memory per sample
@@ -652,6 +660,16 @@ def main() -> int:
                    "bulk_sampling_mode": bulk_sampling_mode(a),
                    "medium_responds_to_jet": False, "hadrons_only": bool(a.bulk_only),
                    **level_attrs, **provenance})
+        if n_prim:                           # as pyglacier.hadronizer's primary files
+            pwriter = HadronH5Writer(
+                f"{stem}_hadrons_bulk_bg_primary.h5", tag="bulk_bg_primary", n_samples=n_prim,
+                attrs={**{k: v for k, v in bwriter.f.attrs.items()
+                          if k in ("inline", "source", "source_uuid", "generator", "hadronize_xml",
+                                   "music_input", "hadron_list", "iss_decays", "iss_sampling",
+                                   "bulk_sampling", "bulk_sampling_mode", "medium_responds_to_jet",
+                                   "hadrons_only")},
+                       **provenance, "decayed": False, "primaries_of": "bulk_bg",
+                       "keep_primaries": n_prim})
 
     # free streaming (TRENTo + free streaming + MUSIC): what each medium used, and whether
     # its combined history is consistent (MpiMusic.get_history_info)
@@ -691,6 +709,12 @@ def main() -> int:
                 empty = {"pid": np.zeros(0, np.int64), "pstat": np.zeros(0, np.int64),
                          "p": np.zeros((0, 4)), "x": np.zeros((0, 4))}
                 bulk_samples = split_samples(bulk, n_bulk) if bulk is not None else [empty] * n_bulk
+                if pwriter is not None:
+                    prim = core.soft_primaries_numpy(iss) if n_cells else None
+                    if n_cells and (prim is None or len(prim["sample_counts"]) != n_prim):
+                        raise RuntimeError(f"iSS did not keep the primaries of {n_prim} samples")
+                    pwriter.append_unit(split_samples(prim, n_prim) if prim is not None else [empty] * n_prim,
+                                        unit=i, event=i, seed=iss_seed, n_cells=n_cells, hydro_event=i)
                 # --bulk-sample0-compat only: further passes over the same cells, each with its
                 # own seed (iSS draws all samples of a species from one stream, so the one-pass
                 # default's sample 0 is not the B = 1 bulk; these passes keep it)
@@ -764,7 +788,11 @@ def main() -> int:
                          "bulk_y_window": float(getattr(a, "bulk_y_window", 0.0)),
                          "bulk_y_sampled": float(getattr(a, "bulk_y_sampled", 0.0))}.items():
                 bwriter.f.attrs[k] = v
+                if pwriter is not None:
+                    pwriter.f.attrs[k] = v
             bwriter.close(complete=finished and n == a.events)
+            if pwriter is not None:
+                pwriter.close(complete=finished and n == a.events)
 
     summary = {"out": out_frag or out_bulk, "seed": a.seed, "seed_source": a.seed_source,
                "campaign": a.campaign, "index": a.index, "system": system, "hard": hard_desc,
